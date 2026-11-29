@@ -85,3 +85,86 @@ Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
   entidade; o objeto com +0x70 e provavelmente 0x92A05920.
   PROXIMO PASSO UNICO: rastrear de onde FUN_800938dc obtem esse objeto
   (param_1) -- e ali, nao no despachante, que o clone precisa entrar.
+
+## 2026-11-30 — Investigacao da origem de param_1 (objetivo desta etapa)
+
+FATO 1 — Quem chama FUN_800938dc.
+- Chamador estatico: `FUN_80222a1c`, site `0x80222aac` (`or r3,r31,r31;
+  bl 0x800938dc`), onde r31 = r3 de entrada do proprio FUN_80222a1c.
+- Chamador REAL observado: chamada VIRTUAL via `bctrl` em `0x8005A8E4`, dentro
+  de `FUN_8005a814`, com retorno em `0x8005A8E8`. Evidencia: breakpoint GDB
+  (`Z0,800938dc,0`) parou com PC `0x800938dc`, `[SP+4] = 0x8005A8E8`.
+- `FUN_800938dc` tambem e entrada de vtable: enderecos `0x80351618` e
+  `0x80363e90` guardam `0x800938dc` (vtable +0x10).
+
+FATO 2 — Como param_1 e recebido.
+- `FUN_800938dc`: `stw r3` -> `or r30,r3,r3` em `0x800938f0`; param_1 vem
+  de r3, sem transformacao.
+- Na cadeia observada, `FUN_8005a814` em `0x8005a8d0/a8d4` faz
+  `lis r3,0x8048; lwz r3,0x63d8(r3)` -> carrega o GLOBAL `DAT_804863D8`,
+  depois `lwz r12,0(r3); lwz r12,0x10(r12); mtctr; bctrl`.
+- GDB capturou `r3 = 0x929EA3A0` na entrada de FUN_800938dc.
+
+FATO 3 — Estrutura do objeto apontado por param_1 (0x929EA3A0).
+- `+0x000 = 0x80363E80` (vtable; `0x80363E90` = FUN_800938dc).
+- `+0x070 = 0x92A020C0` (objeto de transformacao/matriz).
+- `+0x0E0 = 0`, `+0x0E4 = 0`, `+0x254 = 0` (estado ativo; 4 = inativo).
+- `+0x26C = 0x803501E8`, com 12 sub-objetos de passo `0xAC`.
+- `+0x163C = 0xFAFAFAFA` (sentinela de fim; tamanho ~0x1640 bytes).
+- `FUN_8006454c` usa `+0x40`, `+0x70`, `+0x84/88/8C`, `+0xE0/E4`,
+  `+0x10..0x24`, `+0x163C` — objeto grande, nao a entidade de desenho.
+
+FATO 4 — O que e o objeto (nao e o ator de BSS).
+- `DAT_804863D8` e um ARRAY de 33 ponteiros (`0x804863D8..0x80486458`),
+  lido em tempo real. Todos preenchidos; stride entre objetos varia por
+  classe (ex.: `0x1680` nos primeiros). O Raguna e o INDICE 7:
+  slot `0x804863F4 = 0x929EA3A0`.
+- Tabela de classes do array (vtable em +0, +0x70, +0x254):
+  indice 0 -> 0x803500D0, +0x70=0x929FC940, estado 2 (outra classe);
+  indice 7 -> 0x80363E80, +0x70=0x92A020C0, estado 0 (RAGUNA, unico ativo
+  com +0x70 preenchido nessa classe);
+  indices 1-6 e 8-13 -> 0x80363E80, +0x70=0, estados 0/4 (SLOTS LIVRES
+  DA MESMA CLASSE);
+  indices 14-29 e 32 -> 0x80351608; 30-31 -> 0x80378F60.
+- Conclusao confirmada: e um objeto de um POOL de 33 entidades da cena,
+  nao a struct global `0x804B9DA0`.
+
+FATO 5 — Quem cria e registra o objeto no array.
+- Construtor: `FUN_8013db70` (`0x8013DB70`, 92 bytes). Em `0x8013DBA4` faz
+  `stw r5,0(r31)` com `r5 = 0x80363E80`: grava a vtable. Chama
+  `FUN_800934f4` (construtor base). NADA nesse construtor escreve +0x70.
+- Registro no array: `FUN_800716f4` (`0x800716F4`), chamada por
+  `FUN_80071230`. Em `0x80071718` monta `r26 = 0x804863D8` e percorre
+  33 iteracoes (`cmplwi r29,0x20` em `0x80071724`), dispatch por tabela
+  `PTR_LAB_803502d0` (`bctr` em `0x80071738`). Cada bloco aloca o objeto
+  (tamanhos `0x164C` ou `0xB34`), chama um construtor — o bloco do Raguna
+  chama `FUN_8013db70` em `0x80071848` — e grava o ponteiro com
+  `stwx r25,r26,r27` em `0x8007184C` (outros: `0x800717C0`, `0x8007184C`...).
+- Escritas diretas em `DAT_804863D8` encontradas pelo Ghidra:
+  `0x80073690` (FUN_80073584) e `0x8007127c` (FUN_80071230) — ambas
+  ZERAM as 33 entradas; a atribuicao real e indireta (`stwx`).
+
+FATO 6 — Origem do ponteiro +0x70 (parcial).
+- O transform do Raguna e `0x92A020C0`: em `+0` tem `0x3F800000` (1.0f,
+  matriz) e em `+0x70` tem `0x91934780` (objeto com tag "BMXH" em +0).
+- `FUN_8006454c` passa `*(float**)(param_1+0x70)` para `FUN_800315c0`, que
+  so opera se o short em `param_1+0x32` for 1 (ou 2 -> FUN_8003149c).
+- GDB no watchpoint da matriz: `r3 = 0x92A020C0`, `r4 = 0x92A059F8`
+  (identico ao param_1+0x70 do objeto Raguna) — liga o objeto ao desenho.
+
+HIPOTESE NAO CONFIRMADA (precisa de teste dinamico):
+- Quem escreve `0x929EA3A0+0x70 = 0x92A020C0`. Nao ha xref estatico
+  (endereco de heap) e o construtor nao faz isso. Candidatos: funcoes de
+  setup apos a fabrica (`FUN_8008C0E0`, `FUN_8008C9F0`, chamadas em
+  FUN_80071230) ou inicializacao do jogador ao trocar de mapa. Teste que
+  decide: watchpoint de ESCRITA GDB (`Z3,929EA410,4`) e disparar uma
+  recarga de cena/estado; o PC parado identifica a funcao.
+
+MELHOR PONTO CANDIDATO PARA SEGUNDO CORPO (hipotese, nao implementado):
+- Reutilizar um slot LIVRE da MESMA vtable 0x80363E80 (indices 1-6 ou 8-13,
+  ex.: `0x929EAF00` no indice 8) e inicializar seu `+0x70` com um objeto de
+  transformacao proprio. Isso colocaria o segundo objeto no mesmo caminho
+  que FUN_8005a814 -> FUN_800938dc -> FUN_800f35d4 -> FUN_8006454c usa.
+- Bloqueio atual: nao sabemos reproduzir a inicializacao de +0x70 (acima).
+  Nao foi escrito codigo, nao foi instalado hook, hook segue no-op.
+
