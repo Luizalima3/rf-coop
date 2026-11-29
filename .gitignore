@@ -1,6 +1,9 @@
 # ============================================================
 # DADOS PESSOAIS E CONFIGURACAO LOCAL (nao versionar)
 # ============================================================
+# Referencia clonada do repositorio do playbook (nao e parte do mod)
+coop-anything-reference/
+
 # Pastas de usuario do Dolphin (contêm saves, configuracao e caminhos locais)
 dolphin1/
 dolphin2/

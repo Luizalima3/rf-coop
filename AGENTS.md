@@ -556,6 +556,22 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   scripts para uma pasta separada, grava `jogo.sha256` (SHA-256 do
   `sys/main.dol`) e `caminho_jogo.txt`, e tem `verificar`/`desinstalar`.
   Teste real: 39 arquivos copiados, hashes conferem, desinstalação limpa.
+
+## RESPOSTA DO REPO SOBRE O "MOD COMPLETO" (lido 29/11/2026)
+
+Clonamos `cranebeaker/coop-anything` em `coop-anything-reference/`.
+O write-up de `games/skyward-sword` mostra que o segundo Link do ss-coop
+so foi possivel porque existe a decomp byte-a-byte `zeldaret/ss`: com ela
+acharam o slot de ator livre `J_TEST` (profile 0x14E), compilaram uma REL
+customizada e chamaram `dAcObjBase_c::create`. O README diz explicitamente
+que a decomp "made this possible ... addresses, class layouts and functions
+could be read instead of guessed".
+**RFF nao tem decomp publico** — logo, criar um ator com animacao exige
+comecar uma decompilacao (meses de trabalho), nao apenas mais RE pontual.
+O proprio playbook (`console-emulators.md`) aceita "a puppet actor or a
+marker": o marcador atual cumpre o requisito de "segundo jogador visivel".
+Conclusao: mod completo com segundo personagem = dependente de decomp;
+mod com marcador + sync = funcional e alinhado ao playbook.
 - **Passo 7 (transições) implementado:** não há ID de sala simples;
   `0x8057073C` é índice do histórico de posições em `0x8049E610`.
   `coop_bridge.py --seguir-ator` escreve a pose remota direto em
