@@ -586,8 +586,25 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   mailbox ficou com o sentinela: **o callback nao foi chamado**, entao
   essas 4 entidades nao estao sendo desenhadas no estado atual.
 - A cena antiga (`0x8046D8C8`) agora tem contagem 0; o endereco da cena
-  tambem e volatil. Nao ha forma estavel de localizar o despachante sem
-  breakpoint de hardware.
+  tambem e volatil.
+- **Sonda de entry com backtrace (FUNCIONOU):** stub em `0x80408300` grava
+  retorno1, r4, contador e mais 2 retornos no mailbox `0x80408200`, executa
+  a instrucao original e pula para `entry+4`. Controle positivo em
+  `FUN_8003CDC0`: 61 chamadas em 2 s, ret1 `0x8003DCA0`.
+  - `FUN_8007BF90`: 12383 chamadas, r4=`0x91DBE910`, ret1 `0x8003187C`.
+  - `FUN_8007C164`: 288 chamadas, r4=**`0x92A05990` (o Raguna)**,
+    ret1 `0x8003187C`, ret2 `0x800318F8`, ret3 `0x80064C4C`.
+  - **Despachante:** `FUN_800317E0` (`0x800317E0`) percorre
+    `param_2[0]`=contagem e `param_2[1]`=array de entidades, checa flags
+    `0x3010` e chama o callback em `+0x5C`. O chamador e o `bctrl` em
+    `0x80031878`.
+  - `param_2` capturado em `0x91DBE908` (lista com 1 entidade).
+  - O stub so funcionou depois de corrigir o offset do mailbox e relancar
+    o Dolphin com `-d` (menu JIT disponivel para limpar o cache).
+- Tentativa de hookar o `bctrl` em `0x80031878` com `bl ModMain` nao deu
+  certo (instrucao gerada como `b` com alvo errado). Clone com matriz
+  deslocada chegou a ser criado (`92,1,323` vs `52,1,323`), mas nao foi
+  confirmado como desenhado.
 
 ## PISTAS DO USUARIO (30/11/2026) — seguidas, sem sucesso
 
