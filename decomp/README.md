@@ -125,4 +125,7 @@ todas as funções ou um número pequeno para teste.
 - `src/model_submit.c` — reconstrução tipada das transformações
   `FUN_8007BE18`/`FUN_8007BB88`/`FUN_8007B894` e da submissão de modelo
   `FUN_8003A404`. Os 4 arquivos passam na checagem de sintaxe PowerPC.
+- `src/entity_rotate.c` — reconstrução tipada de `FUN_8007BCA8` e
+  `FUN_8007B9FC` (modos 3 e 4 de transformação da entidade). Todos os 5
+  arquivos passam na checagem de sintaxe com `powerpc-eabi-gcc`.
 - Isto é reconstrução semântica, **não matching byte-a-byte**.
