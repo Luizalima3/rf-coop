@@ -734,9 +734,57 @@ num segundo ator sem mexer no Raguna, **se** existisse um ator valido —
 bloqueado pelo mesmo problema de registro na arvore de desenho ja
 documentado; (H4) o patch de `0x80035518` escala a constante `+0x1C`.
 
-PENDENTE: parte dinamica (parado vs. caminhando vs. NPC, comparacao de r3/
-r4/r5 e identificacao do no escrito). Aguardando reinicio do Dolphin com
-o stub GDB ativo.
+### Parte dinamica (executada parcialmente)
+
+- 2026-11-29 | sessao GDB unica com `-d -s RUFEMV.s04` (save carregado na
+  inicializacao) | PARCIAL | o stub so fica ouvindo por ~12 s apos o boot e
+  fecha se o cliente desconecta; a conexao precisa ser continua. Criados
+  `abrir_jogo1_debug_save.bat`, `sessao_gdb_completa.py`,
+  `captura_simples.py`, `gdb_estado.py`, `gdb_teste_interrupcao.py`,
+  `ler_input.py`, `monitorar_movimento.py`. Continue assincrono + interrupcao
+  via `0x03` funcionou (PC `0x8024852c` / `0x8022f45c`) | limitacao da
+  ferramenta, nao do jogo.
+- 2026-11-29 | breakpoint em `FUN_8007B194` | CONFIRMADO dinamicamente |
+  7 paradas rapidas com r3 = ponteiros de no distintos em MEM2:
+  `0x929FC940`, `0x91C70940`, `0x91C716E0`, `0x91C71480`, `0x91C72200`,
+  `0x91E29AC0`, `0x91E3BBC0`. Ou seja, a rotina e chamada para **varios nos
+  diferentes em sequencia**, exatamente como o loop do pool de passo 0x8C
+  previa. Nao aponta para uma struct unica do Raguna.
+- 2026-11-29 | breakpoint em `0x80068A8C` com 3 breakpoints simultaneos
+  | INCONCLUSIVO (crash) | apos 7 paradas em `FUN_8007B194` a conexao foi
+  reiniciada e o Dolphin fechou. Nova tentativa com **um unico** breakpoint
+  em `0x80068A8C` | TIMEOUT: a instrucao **nao foi executada em 10 s**,
+  indicando que o ponto so roda quando ha input de movimento (ou que o
+  Wiimote nao estava associado nessa janela). Nao ha registradores capturados
+  desse ponto; nao afirmar valores de r3/r4/r5 para ele.
+- 2026-11-29 | `0x800DB6E4` durante NPC em movimento | NAO EXECUTADO | o
+  stub nao sobreviveu o suficiente; sem evidencia dinamica desse ponto.
+
+### Classificacao final
+
+CONFIRMADOS (estatica): os tres enderecos estao no meio de funcoes, nao sao
+entradas; heroi e NPC usam a mesma soma de vetores (`FUN_80234380`) e a mesma
+interface de ator via vtable (`+0x28`/`+0x2C` leem, `+0x1C`/`+0x24` escrevem),
+com motores diferentes (analogico vs. comando de IA); `FUN_8007B194` atualiza
+estado de renderizacao do no (`FUN_80040144`), nao a posicao; o no vem de uma
+entrada de pool com passo 0x8C; o timer de animacao e generico; os helpers
+`80255a0c/58` nao sao pool.
+
+CONFIRMADO (dinamica): `FUN_8007B194` e chamada em sequencia com nos
+diferentes; `0x80068A8C` nao e executado sem input de movimento.
+
+HIPOTESES: (H1) os códigos Gecko de velocidade injetam multiplicador no
+delta antes da soma — bytes do codigo publico nao estao no projeto; (H2)
+`FUN_802343E4`/`FUN_80234440` seriam normaliza/modulo (inferido do uso);
+(H3) `0x80035518` escala a constante `+0x1C` do recurso de animacao; (H4) as
+rotinas de movimento poderiam servir um segundo ator **se** houvesse ator
+valido registrado na arvore — o construtor `FUN_8010A964` ja foi testado em
+sessoes anteriores e nao registrou corpo visivel; (H5) o timeout em
+`0x80068A8C` pode ser Wiimote nao associado, nao apenas ausencia de input.
+
+NAO EXECUTADO: comparacao registrador a registrador entre parado/caminhando
+e o ponto do NPC. Nenhum codigo Gecko foi aplicado; nenhuma ISO ou save
+original foi alterado; nenhuma escrita de dados ficou ativa na RAM.
 
 ## ETAPA EXPERIMENTAL — atualizador da matriz (resultados REAIS)
 
@@ -901,6 +949,93 @@ CLASSIFICACAO FINAL DAS PERGUNTAS:
 RESTAURACAO — hook no-op no source; nenhum breakpoint/watchpoint ativo
 (Dolphin encerrou apos as sessoes, sem alteracoes persistentes). Save
 original intacto. Nao foi declarado coop funcional.
+
+## ETAPA EXPERIMENTAL — associacao de segundo ator ao pool (analise)
+
+ESTADO INICIAL — CONFIRMADO: commit `b294a54`, `main.c` no-op, Dolphin
+fechado. Scripts nao rastreados (`gdb_estado.py`, `monitorar_movimento.py`,
+`sessao_movimento.py`, `captura_simples.py`, `gdb_teste_interrupcao.py`,
+`ler_input.py`, `sessao_gdb_completa.py`, `captura_*.txt`) NAO modificados.
+
+FATO 1 — formato do pool de cena (CONFIRMADO DINAMICAMENTE + RAM).
+- Breakpoint em `FUN_80089454` (`0x80089454`): `r3 = 0x8046D8C8` (base),
+  `r4 = 0x00000001` (mascara). Assembly: `or r26,r3,r3`, `or r27,r4,r4`;
+  laco com `r25 += 0x8C`; contagem `lwz r0,0x2288(r26)` = **14**.
+- Entradas lidas (base 0x8046D8C8, passo 0x8C):
+  `+0x7A4` = no A (para FUN_8007B194 / HXMB),
+  `+0x7A8` = no B (para FUN_8007B16C / desenho),
+  `+0x7AC` = mascara (2 ou 4), `+0x7B0` = 1.0 (limiar float),
+  `+0x7B4` = flag (0 em todas).
+- As 14 entradas apontam para nos em `0x91DBxxxx`/`0x91DCxxxx`.
+  **NENHUMA** aponta para a raiz do Raguna `0x92A020C0`.
+- Conclusao: este pool (0x8C) e da CENA, nao o pool de atores (0x1640).
+  Sao estruturas DIFERENTES, como suspeitado.
+
+FATO 2 — pool de atores (CONFIRMADO POR RAM).
+- `DAT_804863D8`, 33 entradas, passo 0x1640. Raguna = indice 7
+  (0x929EA3A0). Campos:
+  - `+0x000` vtable `0x80363E80`;
+  - `+0x040` matriz mundo inline de 12 floats;
+  - `+0x070` ponteiro para a raiz da arvore (`0x92A020C0`);
+  - `+0x074` id `0x13A7D`;
+  - `+0x254` estado (0 = ativo, 4 = inativo).
+
+FATO 3 — comparacao com slots nao ativos (CONFIRMADO POR RAM, sem escrita).
+| slot | objeto | +0x254 | +0x70 | matriz +0x40 (X,Y,Z) |
+|---|---|---|---|---|
+| 7 (Raguna) | 0x929EA3A0 | 0 | 0x92A020C0 | (52, 1, 323) |
+| 1 | 0x929E5F60 | 0 | 0 | (-232, 8.16, -430) |
+| 8 | 0x929EAF00 | 4 | 0 | (0, 0, 0) |
+- Slot 1 tem `+0x254 = 0` e matriz nao identidade, mas `+0x70 = 0`:
+  **NAO se pode concluir que esta livre apenas porque +0x70 e zero.**
+- Slot 8 tem estado 4 e matriz identidade — candidato mais limpo, mas
+  ainda sem prova de propriedade/ciclo de vida.
+
+FATO 4 — diagrama de associacao comprovado:
+```
+DAT_804863D8[7] = 0x929EA3A0  (objeto do ator, passo 0x1640)
+   +0x40 -> matriz mundo [1,0,0,52, 0,1,0,1, 0,0,1,323]
+        |  FUN_80031520 (0x80031544), r4 = ator+0x40
+        v
+   raiz 0x92A020C0
+        |  +0x38 = 0x92A02150, +0x3C = 0xC8, 73 filhos
+        v
+   filho 72 = 0x92A05990 (+0x50 = propria entidade)
+        |  FUN_8007C164 -> FUN_8003A22C (desenho)
+   +0x70 -> 0x92A020C0   (elo ator -> arvore)
+```
+- Pool de CENA separado: 0x8046D8C8, 14 entradas, passo 0x8C, usado por
+  FUN_80089454 (via FUN_8008BF14) para nos de renderizacao — NAO liga
+  diretamente ao Raguna.
+
+FATO 5 — rotina de registro (NAO IDENTIFICADA).
+- Nao foi encontrada uma funcao que associe, num so chamador, objeto do
+  pool + matriz `+0x40` + raiz `+0x70` + entrada do pool de cena.
+- `FUN_40040` (0x80040040) grava `*(no+0x70)` e `*(no+0x74)`, mas seus
+  chamadores conhecidos operam sobre NOS da arvore, nao sobre o ator.
+- Quem preenche `ator+0x70` continua SEM xref dinamico confirmado.
+
+CLASSIFICACAO DAS PERGUNTAS:
+1. Formato do pool de cena — CONFIRMADO DINAMICAMENTE + RAM.
+2. Ciclo de vida do objeto original — PARCIAL: alocacao em FUN_800716F4
+   e construtores FUN_8013DB70/800934F4/800F2A1C/80061FF8 (CONFIRMADO POR
+   ASSEMBLY em etapas anteriores); gravacao de +0x70 NAO IDENTIFICADA.
+3. Relacao entre pools — CONFIRMADO POR RAM: sao independentes; a entrada
+   do pool de cena nao referencia o ator, e o ator referencia a arvore
+   diretamente em +0x70.
+4. Comparacao com slot livre — CONFIRMADO POR RAM (tabela acima).
+5. Rotina de registro completo — NAO IDENTIFICADA.
+6. Experimento dinamico de associacao — NAO EXECUTADO: sem seguranca
+   suficiente sobre propriedade/ciclo de vida dos recursos e sem rotina
+   de registro confirmada. Escrever ponteiros manualmente seria cego.
+
+BLOQUEIO REAL: falta identificar quem grava `ator+0x70` e validar que um
+slot livre pode ser inicializado sem afetar o Raguna. Sem isso, qualquer
+associacao de segundo ator seria especulativa.
+
+RESTAURACAO — nenhum arquivo do projeto foi alterado nesta etapa (exceto
+este LOG). Nenhum hook, breakpoint ou watchpoint ativo. Dolphin fechado ao
+final. ISO e save original intactos. Nao foi declarado coop funcional.
 
 
 
