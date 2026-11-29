@@ -130,3 +130,8 @@ a escrita em `0x8049908C` feita por ela.
   `monitor_puppet.py` grava amostras a cada leitura para o bot poder ler durante
   a execução. Mutation twin: as duas fases usam alvos diferentes, então um
   puppet que ignora a ponte não pode passar nas duas.
+- **Etapa F — CONCLUÍDA:** `preparar_pacote.py` gera `dist/rf-coop-mod.zip`
+  somente com código/documentação (~51 KB). Barra ISO/RVZ, dumps, binários do
+  jogo, venv, saves e perfis; verifica regex de nome de usuário/e-mail antes de
+  incluir arquivos de texto; gera launchers com caminhos relativos e um
+  `LEIA-ME.txt` explicando que o usuário deve fornecer sua própria cópia do jogo.
