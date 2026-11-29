@@ -74,6 +74,13 @@ todas as funções ou um número pequeno para teste.
   `Invalid read from 0x00000034, PC=0x8007B184` — falta um ponteiro interno
   da entidade que o callback usa. Sem os tipos da decomp original não há
   como reconstruí-lo sem adivinhar. **Experimento desfeito; C voltou a no-op.**
-- Conclusão parcial: o dump é uma referência útil, mas transformá-lo em
-  segundo personagem ainda exige a decompilação completa com tipos reais.
-  Não inventar endereços.
+- **Tentativa de desenhar duas vezes (FALHOU):** movendo o hook para o `bl` de
+  `FUN_8007B1A8` dentro do loop (`0x800895F4`), recebendo `ctx` e `ent` reais,
+  e chamando `DesenharEntidade` com a matriz deslocada e depois restaurada:
+  o hook executa, mas nenhum segundo objeto aparece. As matrizes das
+  entidades da lista não são posições no espaço do jogador, então o corpo
+  desenhado fica fora da vista. Sem os tipos da decomp não há como saber
+  qual entidade é o Raguna nem como montar a matriz certa.
+- Conclusão: o dump é uma referência útil, mas transformá-lo em segundo
+  personagem exige a decompilação completa com tipos reais. Não inventar
+  endereços. Experimentos desfeitos; `main.c` voltou a no-op.
