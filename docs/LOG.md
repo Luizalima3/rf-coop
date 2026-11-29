@@ -216,4 +216,96 @@ construcao. Logo, em principio, a MESMA rotina poderia inicializar um slot
 livre ate o ponto de zerar o campo; falta descobrir a etapa que atribui o
 transform nao-nulo (a parte especifica do Raguna). NAO foi implementado.
 
+## Etapa seguinte — origem do transform 0x92A020C0 (investigacao estatica)
+
+FATO 1 — Estrutura de `0x92A020C0` (leitura direta da RAM, pool[7] conferido).
+- `+0x00..+0x2C`: matriz 4x3 com X=52, Y=1, Z=323 (a mesma da entidade
+  `0x92A05990`).
+- `+0x30 = 2` (TIPO 2); `+0x34 = 0x49` (73 FILHOS);
+  `+0x38 = 0x92A02150` (array de filhos); `+0x3C = 0xC8` (PASSO 200).
+- `+0x48 = 0x9215E9C0`; `+0x4C = 0x91934B20`; `+0x50 = 0x91938120`;
+  `+0x54 = 10.0`; `+0x70 = 0x91934780`; `+0x74 = 0x446`;
+  `+0x7C = 0x92A05A58`; `+0x90..+0xBC`: segunda matriz (X=51.73, Z=319.5).
+- Conclusao: NAO e uma matriz solta; e um NO DE CENA com arvore de 73 filhos.
+
+FATO 2 — Quem aloca/inicializa o no (Ghidra, assembly confere campo a campo).
+- `FUN_80030f50` (`0x80030F50`, 412 bytes) e o ALOCADOR:
+  - `0x80030FDC: sth r27,0x32(r31)` -> TIPO = param_4;
+  - `0x80030FE0: stw r28,0x34(r31)` -> contagem de filhos;
+  - `0x80030FE4: stw r3,0x3c(r31)` -> passo = `FUN_80030eb4(tipo)`;
+  - `0x80031034: stw r3,0x38(r31)` -> array de filhos;
+  - usa `FUN_80255a08`/`FUN_80255a54` (heap).
+- `FUN_80030eb4` (`0x80030EB4`) mapeia TIPO -> tamanho: 0->0x68, 1->0x98,
+  2->200 (0xC8). Casa com tipo 2 e passo 0xC8 observados.
+- `FUN_80030f50` NAO escreve `+0x70`.
+- `FUN_80031268` (`0x80031268`, 420 bytes) chama `FUN_80030f50` e, conforme
+  o tipo, cria cada filho com `FUN_800309e0` (tipo 0), `FUN_80030b04`
+  (tipo 1) ou `FUN_80030b70` (tipo 2), passando um nome lido da arvore
+  pai em `*(int *)(pai+0xc) + *(int *)(pai+0x28)*i`. Depois finaliza com:
+  - `FUN_800310ec`: para cada filho, `pfVar3[0xc] = pai` (byte `+0x30` do
+    filho aponta para o pai) e `FUN_802337a0(pai,filho,filho)`;
+  - `FUN_80030df0`: monta listas de desenho percorrendo os filhos;
+  - `FUN_800311a4`: para filhos com flag em `+0x3C`, chama
+    `FUN_8007c600` / `FUN_8007c76c` — liga a arvore ao sistema de desenho.
+- `FUN_80031268` tem 10 chamadores (FUN_8005854c, FUN_800776b4,
+  FUN_8008722c, FUN_80087a64, FUN_80090ac4, FUN_800916ac, FUN_800bede4,
+  FUN_8013eae8, FUN_8018a21c, FUN_8020e228), todos passando `-1` como tipo
+  (o tipo e herdado do pai em `+0x30`). Qual deles gerou este no NAO foi
+  determinado.
+
+FATO 3 — Quem escreve o ponteiro HXMB no no (descoberta principal).
+- `FUN_80040040` (`0x80040040`, 12 bytes) e EXATAMENTE:
+  - `0x80040040: stw r4,0x70(r3)`
+  - `0x80040044: stw r5,0x74(r3)`
+  - `0x80040048: blr`
+- Ou seja: `*(no+0x70) = param_2` e `*(no+0x74) = param_3`.
+- Nosso no tem `+0x70 = 0x91934780` e `+0x74 = 0x446` — casa com essa
+  funcao. E GENERICA (12 chamadores), nao especifica do Raguna.
+- 12 chamadores: FUN_8005854c, FUN_800776b4, FUN_8008722c, FUN_80090ac4,
+  FUN_800916ac, FUN_800bede4, FUN_8013eae8, FUN_8014f368, FUN_80175e44,
+  FUN_8018a21c, FUN_8020e228, FUN_8020fb5c.
+- Padrao tipico: `FUN_80031268(pai, flag, -1, no); FUN_80040040(no, nome, id)`.
+- `FUN_8014f368` / `FUN_80175e44` / `FUN_8020fb5c` obtem o recurso com
+  `FUN_8013ecb4(tabela, indice)` (entry `+0x60`) e o id com
+  `FUN_8013ece4` (entry `+0x6C`), ambos com `entry = tabela + indice*0x20`
+  e guarda `if (entry+0x70 == 0) return 0`.
+
+FATO 4 — O que e `0x91934780`.
+- uma de CENTENAS de estruturas com tag `HXMB` (bytes `48 58 4D 42`) em
+  MEM2 (varredura: de `0x917213A0` a `0x91E5DA40`, mais de 600).
+- `+0x28 = 0x3A0` (tamanho); `+0x30` contem o nome. Exemplos lidos:
+  `ITM_SD_KABU`, `ITM_SD_KYURI`, `ITM_SD_KYABE`, ... O nosso tem
+  nome `02 - DEFAULT`. E um RECURSO de modelo/material carregado em MEM2.
+
+FATO 5 — Arvore de desenho (73 filhos, passo 0xC8, base 0x92A02150).
+- Filho 72 = `0x92A05990`, com `model = 0x91938254` e
+  `flags = 0x31360200`: e a ENTIDADE DE DESENHO do Raguna (a encontrada
+  antes pelo backtrace em FUN_8007C164).
+- Filhos 13-18 e 49 tem modelos (`0x91938158` ... `0x91938230`) — provaveis
+  pecas de equipamento; os demais tem `model = 0` (ossos da hierarquia),
+  todos com `+0x30` = ponteiro para o pai (confirmando FUN_800310ec).
+- References ao transform em MEM2: `0x929EA410` (Raguna+0x70),
+  `0x92A02180` (filho 0 +0x30), `0x92A059C0` (entidade +0x30).
+
+HIPOTESE (razoavel, NAO confirmada dinamicamente):
+- a ligacao `Raguna+0x70 = transform` pode ter sido feita pela propria
+  `FUN_80040040`, pois o Raguna tambem tem `+0x74 = 0x13A7D` preenchido
+  (mesmo par de campos que a funcao escreve). Nao ha xref estatico que
+  prove o chamador exato.
+
+QUESTOES AINDA ABERTAS:
+- qual dos 10 chamadores de FUN_80031268 construiu este no;
+- qual entrada da tabela `FUN_8013ecb4` devolveu `0x91934780` (a busca
+  em `0x8046AE40 + idx*0x20` nao encontrou — a base pode ser outra);
+- quem escreveu `0x929EA410` (o campo do Raguna) — nao capturado.
+
+IMPLICACAO PARA O SEGUNDO CORPO (nao implementado):
+- Um "segundo corpo" exige um NO DE CENA proprio (ou um filho extra no
+  array de 73), com: matriz em `+0x00`, tipo em `+0x32`, filhos em
+  `+0x34/+0x38/+0x3C`, recurso HXMB em `+0x70` via `FUN_80040040`,
+  back-pointers dos filhos via `FUN_800310ec`, listas via `FUN_80030df0`
+  e callbacks via `FUN_800311a4`. Copiar apenas o objeto do pool NAO
+  reproduz isso — explica por que o clone anterior nao apareceu.
+
+
 
