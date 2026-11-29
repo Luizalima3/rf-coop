@@ -122,4 +122,7 @@ todas as funções ou um número pequeno para teste.
   (`DES_DrawSimple`, com os 6 modos de transformação em `+0x37`) e de
   `FUN_80031620` (`DES_SetupTransform`, que lê `+0x1E`/`+0x20` da entidade).
   Os 3 arquivos passam na checagem de sintaxe com `powerpc-eabi-gcc`.
+- `src/model_submit.c` — reconstrução tipada das transformações
+  `FUN_8007BE18`/`FUN_8007BB88`/`FUN_8007B894` e da submissão de modelo
+  `FUN_8003A404`. Os 4 arquivos passam na checagem de sintaxe PowerPC.
 - Isto é reconstrução semântica, **não matching byte-a-byte**.
