@@ -572,6 +572,11 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   o valor `(52,1,323)` casa com a matriz da entidade `0x92A05990`. Escrever
   nele é reescrito pelo jogo a cada frame (teste reversível).
 - Nenhuma das 27 entidades da lista de desenho mudou quando o jogador andou.
+- **Aviso de seguranca:** os testes de clone compartilharam ponteiros de heap
+  com o ator real; podem ter corrompido estado do jogo. Nao salvar partidas
+  feitas durante essas sessoes de teste.
+- `decomp/` passou a ser ignorado pelo Git: e um dump automatico de 13 mil
+  funcoes, mais proximo do codigo original do que uma decomp curada.
 
 ## PISTAS DO USUARIO (30/11/2026) — seguidas, sem sucesso
 
