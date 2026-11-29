@@ -517,6 +517,25 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   em aberto. Sem decomp ou toolchain de REL, nao ha forma segura de spawnar
   um ator clone. Nao inventar enderecos para preencher essa lacuna.
 
+## TENTATIVA DE TOOLCHAIN / SPAWN DE ATOR (2026-11-29)
+
+Seguindo o `how-coop-mods-work.md` do repo (Stage 2), tentei viabilizar o
+segundo corpo:
+- **Toolchain:** nao ha devkitPPC nem `powerpc-eabi-gcc` instalados; nao ha
+  compilador PowerPC no PATH. Instalar exigiria permissao e download grande.
+- **Pesquisa publica:** 0 resultados para "Rune Factory Frontier decomp" e
+  para "second player mod / Gecko spawn" (web search, 2026-11-29).
+- **Construtor do ator (Ghidra):** a vtable `0x803C66C4` e usada como getter
+  em `FUN_8004F57C` e registrada globalmente em `FUN_8004FB7C`. Nao ha um
+  construtor parametrizado por instancia: o ator e um objeto global em BSS
+  (`0x804B9DA0`), nao algo spawnado. Nao ha API de spawn acessivel.
+- `0x804BB6E0` tem a mesma vtable, mas contem ponteiro de volta para
+  `0x804B9DA0` — e um sub-objeto do jogador, nao um segundo ator.
+- **Conclusao:** sem decomp e sem REL/toolchain, criar um segundo personagem
+  real esta fora de alcance nesta sessao. O escopo do propio playbook para
+  "closed native engine, no loader" e de semanas e "likely out of scope"
+  para campanha completa. Nao inventar enderecos para burlar isso.
+
 ## CORRECOES E PONTE BIDIRECIONAL (2026-11-29, sessao do mod)
 
 - **Endereço do canal 1 estava errado:** `GetPlayerInputStruct(1)` é
