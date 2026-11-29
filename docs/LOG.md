@@ -465,6 +465,98 @@ RESPOSTAS FINAIS:
 5. Bloqueio para movimento: arvore fora do loop de desenho/atualizacao;
    sem ator que dirija suas matrizes; associacao ao pool nao identificada.
 
+## FASE SEGUINTE — despachante de desenho (analise + testes dinamicos)
+
+FATO 1 — FUN_80030df0 (`0x80030DF0`, 196 bytes) — NAO e o despachante.
+- Assinatura: `void FUN_80030df0(int *param_1, int param_2)`.
+- Chamador UNICO: FUN_80031268 em `0x800313E4` (ou seja, roda UMA vez na
+  construcao da arvore, nao a cada frame).
+- Corpo: 3x `FUN_80030d1c(param_1,param_2,i)` para i=0,1,2; 3x
+  `FUN_80030c18(param_2+0x78+i*8)`; depois um laco pelos filhos onde
+  `if (*(short *)(*(int *)(filho+0x3c)+0x66) != -1)` guarda o filho em
+  `*(int *)(param_2+0x68) + i*4`.
+- Assembly: `0x80030E5C: lwz r0,0x3c(r29)`, `0x80030E70: lha r0,0x66(r4)`,
+  `0x80030E74: cmpwi r0,-1`, `0x80030E80: stwx r5,r4,r3`.
+- Conclusao: construtor de listas, nao despachante.
+
+FATO 2 — FUN_80030d1c (`0x80030D1C`, 212 bytes) — monta listas por camada.
+- Assinatura: `void FUN_80030d1c(int *param_1,int param_2,uint param_3)`.
+- `r31 = param_2 + (param_3<<3)` (`rlwinm r6,r5,3,0,28` em 0x80030D24):
+  a estrutura da camada fica em `no + 0x78 + camada*8`.
+- `*(int *)(r31) = 0` (contador) e `*(int *)(r31+4) = *param_1` (array).
+- Percorre os filhos: `base = *(param_2+0x38)`, `passo = *(param_2+0x3c)`,
+  `contagem = *(param_2+0x34)`.
+- Inclui o filho se `(*(ushort *)(filho+0x34) & 0x1000) != 0` E
+  `*(byte *)(*(int *)(filho+0x3c)+0x61) == camada`
+  (`0x80030D6C: rlwinm. r0,r0,0,0x13,0x13`, `0x80030D7C: cmpw r0,r29`).
+- Chama `FUN_8007c250(filho,0)` para cada filho (0x80030DA0).
+- Atualiza `*param_1` para o fim do array.
+- Conclusao: monta as 3 listas de camada dentro do proprio no.
+
+FATO 3 — Listas das duas arvores (leitura direta, mesmo state):
+- Original 0x92A020C0: camada 0 em +0x78: contagem 8, array 0x92A05A58;
+  camadas 1 e 2 vazias. Entradas incluem 0x92A05990 (filho 72).
+- Nova 0x8040C000: camada 0 em +0x78: contagem 8, array 0x8040F998;
+  camadas 1 e 2 vazias. Entradas incluem 0x8040F8D0 (filho 72).
+- Formato confirmado: `count` em +0, `array` em +4, entradas de 4 bytes
+  (ponteiros para entidades). Mesmo formato esperado por FUN_800317E0.
+- Conclusao: a segunda arvore TEM listas de desenho validas e proprias.
+
+FATO 4 — Caminho real de desenho (estatico).
+- `FUN_800317e0(param_1, param_2)` — despachante: `if (*(int *)(*(int *)(param_1+0x50)+0x18)==0)`
+  entao para `uVar4 < *param_2`: `iVar3 = *(int *)(param_2[1] + iVar5)`,
+  filtro `(*(ushort *)(iVar3+0x34) & 0x3010)==0x3010`, e
+  `(**(code **)(iVar3+0x5c))(param_1,iVar3)` via `bctrl` em 0x80031878.
+- `FUN_800318a8(param_1, param_2)` — chamador imediato: para bit 1 de
+  param_2 usa `param_1+0x78`, bit 2 usa `param_1+0x80`, bit 4 usa
+  `param_1+0x88`; se count != 0 chama FUN_800317e0(param_1, &count).
+  Assembly: `0x800318D0: lwz r0,0x78(r30)`, `0x800318D4: addi r4,r30,0x78`,
+  `0x800318F4: bl 0x800317e0`.
+- 15 chamadores de FUN_800318A8; varios passam `*(obj+0x70)` — o MESMO
+  campo onde o transform e guardado (ex.: FUN_80064B98 linha 25,
+  FUN_80083EB8 linha 25, FUN_800B62F8 linha 46, FUN_8019886C linha 16).
+
+FATO 5 — Confirmacao dinamica (breakpoint GDB `Z0,800318a8,0`).
+- 27 paradas capturadas; na parada 27: `r3 = 0x92A020C0` (raiz do Raguna),
+  `r4 = 1` (mascara da camada 0). Outras paradas tinham raizes de outros
+  objetos (0x91DB3CE0 ... 0x91DC0AC0) com `LR = 0x80083F6C` ou `0x800F2288`.
+- Conclusao: `param_1` do despachante e exatamente o transform do Raguna;
+  a arvore original e alcancada por FUN_800318A8 com mascara 1.
+
+EXPERIMENTO 4 (integracao reversivel) — executado, SEM SUCESSO visual.
+- C injetado no hook de frame (0x8003CE20): uma vez constroi a arvore com
+  `BuildSceneTree(0x91934B20, 0x91938120, -1, 0x8040C000)` e, a cada frame,
+  chama `DrawTree(arvore, 1)` = FUN_800318A8.
+- Resultado medido: FLAG=1, RESULT=0x8040C000, CONTADOR subindo a 60/s
+  (0x250 em ~4 s). Jogo estavel, sem crash.
+- Screenshot `19-54-59.png`: Raguna original aparenta desgastado/translucido
+  em um frame; SEM segundo corpo. Screenshot `19-56-14.png` (com matriz do
+  filho 72 novo copiada de 52->252 X): imagem normal, TAMBEM sem segundo corpo.
+- Diff entre elas nao mostrou corpo novo fora da regiao do personagem.
+- `exp4_posicao_segundo.py restore` executado.
+
+HIPOTESES (nao confirmadas) para o insucesso:
+- chamar FUN_800318A8 a partir do hook de frame pode ocorrer fora da fase
+  correta de GX, descartando os comandos de desenho;
+- FUN_8007B194(param_1), chamada no inicio de FUN_800318A8, pode recalcular
+  as matrizes da arvore e sobrescrever a copia manual;
+- o callback em +0x5c pode nao ser disparado porque o filtro
+  `(*(ushort *)(entidade+0x34) & 0x3010)==0x3010` pode falhar para ambas
+  as arvores (o desenho real talvez passe por outro caminho);
+- recursos de GX compartilhados com a entidade original.
+
+RESTAURACAO FINAL — FEITO: matriz restaurada, `main.c`/`symbols.h`/tabela de
+simbolos restaurados do backup, object files apagados, recompilado e
+reinjetado. Hook volta a no-op (`b 0x80408000`, cave com `blr`).
+
+PROXIMO BLOQUEIO REAL: identificar por que o callback de desenho nao gera
+um corpo novo mesmo com a arvore e as listas corretas — em especial se o
+filtro 0x3010 em FUN_800317E0 e o callback 0x8007C164 sao realmente os
+caminhos usados para o Raguna, ou se ha um segundo caminho de desenho.
+Teste que distinguiria: breakpoint em 0x80031878 com a segunda arvore
+ativa, verificando se `bctrl` chega a ser executado com r4 = 0x8040F8D0.
+
+
 
 
 
