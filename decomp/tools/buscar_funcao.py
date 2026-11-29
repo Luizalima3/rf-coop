@@ -10,7 +10,10 @@ import re
 import sys
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "out"
+BASE = Path(__file__).resolve().parent.parent
+OUT = BASE / "out,0"
+if not OUT.is_dir():
+    OUT = BASE / "out"
 PADRAO = re.compile(r"^// ===== (\S+) (\S+) =====$", re.M)
 
 

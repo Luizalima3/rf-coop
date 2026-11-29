@@ -44,6 +44,20 @@ todas as funções ou um número pequeno para teste.
 4. Só então montar uma REL de puppet num slot livre, como o ss-coop fez com
    `J_TEST`.
 
-## Estado
-Infraestrutura iniciada em 29/11/2026: dump headless das 13.232 funções em
-execução. **Nenhuma função foi tornada matching ainda.**
+## Ferramentas auxiliares
+- `tools/buscar_funcao.py <endereco|nome>` — mostra o código C de uma função.
+- `tools/split_functions.py` — gera `functions/<endereco>_<nome>.c` (13.232 arquivos).
+
+## Estado (29/11/2026)
+- Dump headless concluído: **13.232 funções**, 27 arquivos, 15,6 MB em
+  `out,0/` (inclui os renomes e comentários que fizemos no Ghidra).
+- Funções separadas em `functions/` (uma por arquivo).
+- **Não há `mwcceppc` instalado** — só `powerpc-eabi-gcc` 12.1.0 (devkitPPC).
+  O jogo foi compilado com outro compilador, então **matching byte-a-byte com
+  GCC não é realista**. Para este mod não é necessário: o C-Game-Modding-
+  Utility já injeta C compilado com GCC no Dolphin. O dump serve como
+  **referência** para achar funções, offsets e chamar o código do jogo, que é
+  exatamente o que o hook `ModMain()` faz hoje.
+- Próximo uso prático: procurar no dump a função que registra o ator no
+  sistema de desenho (`FUN_8007C164`/`FUN_8007C218`) e chamá-la do C com uma
+  struct de entidade montada, para desenhar o segundo corpo.

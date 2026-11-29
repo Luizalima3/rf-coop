@@ -8,6 +8,7 @@ coop-anything-reference/
 decomp/out/
 decomp/out,0/
 decomp/out*/
+decomp/functions/
 
 # Pastas de usuario do Dolphin (contêm saves, configuracao e caminhos locais)
 dolphin1/
