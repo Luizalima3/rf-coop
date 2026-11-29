@@ -118,4 +118,8 @@ todas as funções ou um número pequeno para teste.
   com injeção automática e limpeza de JIT, **não produziram segundo corpo**.
   Conclusão: o desenho dessas entidades depende de estado interno que o
   Ghidra não nomeia; sem os tipos originais não há como clonar com segurança.
+- `src/entity_state.c` — reconstrução tipada de `FUN_8007BF90`
+  (`DES_DrawSimple`, com os 6 modos de transformação em `+0x37`) e de
+  `FUN_80031620` (`DES_SetupTransform`, que lê `+0x1E`/`+0x20` da entidade).
+  Os 3 arquivos passam na checagem de sintaxe com `powerpc-eabi-gcc`.
 - Isto é reconstrução semântica, **não matching byte-a-byte**.
