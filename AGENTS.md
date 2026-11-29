@@ -557,6 +557,22 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   `sys/main.dol`) e `caminho_jogo.txt`, e tem `verificar`/`desinstalar`.
   Teste real: 39 arquivos copiados, hashes conferem, desinstalação limpa.
 
+## NOVOS FATOS (30/11/2026)
+
+- `FUN_8007C164` (callback de desenho) **não** referencia `0x804B9DA0` nem
+  `0x804B9F14`: ele trabalha só com `param_2` (a entidade). Hipótese de que
+  o desenho acesse o jogador por endereço global **não se confirma** nessa
+  função.
+- Diff real vs. clone: no ator real os sub-objetos em `+0x20`, `+0x3C`,
+  `+0x54` apontam para heap MEM2 (`0x92863xxx`); no construído apontam para
+  dentro da própria struct. Copiar a struct real inteira para o clone e
+  rodar a máquina de estados **não** gerou corpo visível.
+- **Posição de desenho viva é `0x804B9F94` (ator+0x1F4)**, não `0x804B9F14`:
+  com o usuário andando, esse trio foi de `(213,1,163)` para `(438,1,216)`;
+  o valor `(52,1,323)` casa com a matriz da entidade `0x92A05990`. Escrever
+  nele é reescrito pelo jogo a cada frame (teste reversível).
+- Nenhuma das 27 entidades da lista de desenho mudou quando o jogador andou.
+
 ## PISTAS DO USUARIO (30/11/2026) — seguidas, sem sucesso
 
 O usuario corrigiu o diagnostico do `mwcceppc` (so importa para decomp
