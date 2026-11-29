@@ -58,6 +58,13 @@ todas as funções ou um número pequeno para teste.
   Utility já injeta C compilado com GCC no Dolphin. O dump serve como
   **referência** para achar funções, offsets e chamar o código do jogo, que é
   exatamente o que o hook `ModMain()` faz hoje.
-- Próximo uso prático: procurar no dump a função que registra o ator no
-  sistema de desenho (`FUN_8007C164`/`FUN_8007C218`) e chamá-la do C com uma
-  struct de entidade montada, para desenhar o segundo corpo.
+- Tentativa de usar o loop de desenho: `FUN_80089454` percorre uma lista com
+  passo `0x8C`, contagem em `+0x2288`, entidade em `+0x7A8`, e chama o callback
+  em `+0x5C` via `FUN_8007B1A8`. O ponteiro da cena vem de `FUN_80255A04`, mas
+  esta função é um **thunk de restaurar registradores** (a descompilação do
+  Ghidra a interpreta errado como retorno de valor): chamá-la do C devolveu
+  `0x800366C8`, um endereço de código, não a cena. A varredura da RAM também
+  não encontrou entradas com callback `0x8007C164`. **Ponto em aberto.**
+- Conclusão parcial: o dump é uma referência útil, mas transformá-lo em
+  segundo personagem ainda exige achar o registro de desenho (ou uma
+  decompilação completa com nomes de funções). Não inventar endereços.
