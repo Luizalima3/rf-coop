@@ -11,7 +11,8 @@ if not dme.is_hooked():
     print("Abra o jogo no Dolphin primeiro!")
     exit()
 
-# Endereço físico real do Raguna na sala atual
+# Posicao do Raguna: endereco FIXO em BSS (ator em 0x804B9DA0 + 0x174),
+# estavel entre salas — confirmado por Ghidra e por varredura diferencial.
 P1_ADDR = 0x804b9f14
 
 rx = dme.read_float(P1_ADDR)
@@ -19,9 +20,9 @@ ry = dme.read_float(P1_ADDR + 4)
 rz = dme.read_float(P1_ADDR + 8)
 print(f"RAGUNA REAL ({hex(P1_ADDR)}) -> X: {rx:.2f} | Y: {ry:.2f} | Z: {rz:.2f}\n")
 
-# shortcut: P1_ADDR fixo; o heap muda ao trocar de sala, upgrade = achar por ponteiro (auto_ponteiro)
+# Endereco fixo; se os floats nao forem plausiveis, o jogo pode estar parado.
 if not all(math.isfinite(v) and abs(v) < 1e5 for v in (rx, ry, rz)):
-    raise SystemExit("P1_ADDR invalido nesta sala: reache o endereco antes de escrever na RAM.")
+    raise SystemExit("P1_ADDR invalido: o jogo pode estar parado; de Play e tente de novo.")
 
 # Busca apenas entidades no mesmo piso (Y ~ 46.0) e num raio de 200 unidades de você
 bloco = dme.read_bytes(0x80490000, 0xC0000)

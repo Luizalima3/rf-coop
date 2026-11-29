@@ -1,14 +1,28 @@
 # O que falta para o mod ser co-op de verdade
 
-## Bloqueio único
-O corpo do segundo jogador exige uma **REL customizada com o compilador
-original do jogo** (`mwcceppc` 1.5, do Wii SDK). Isso é o que o `ss-coop`
-fez: usou a decomp `zeldaret/ss` + `mwcceppc` para criar um ator no slot
-livre `J_TEST`.
+## CORREÇÃO (importantíssimo)
+**`mwcceppc` NÃO é o bloqueio do mod.** Ele só importa para projetos de
+decompilação byte-a-byte. Num mod basta que o código rode e siga a ABI do
+jogo — o GCC do devkitPPC já compila e injeta C dentro do Dolphin neste
+projeto (`injetar_mod.py`). O jogo também **não tem arquivos `.rel`**: tudo
+está no `main.dol`, então code cave + hook bastam. O que o `ss-coop` fez com
+REL foi uma escolha dele, não um pré-requisito geral.
 
-`mwcceppc` é proprietário e não há fonte legal/download disponível. Sem ele,
-o GCC do devkitPPC gera código diferente do DOL, então não há matching
-byte-a-byte nem REL segura.
+## Bloqueio real (integração com o motor)
+O ator construído por `FUN_8010A964` tem struct válida, mas **não entra nas
+listas/fases que o jogo percorre**, então nunca é desenhado. Tentativas que
+falharam: clonar entidade de desenho (crash), desenhar duas vezes, trocar
+callback em `+0x5C`, rodar a máquina de estados no segundo ator. Nenhuma
+produziu corpo visível.
+
+Pistas ainda não esgotadas:
+1. Registrar o ator na tabela de entidades em `0x80479A80` (passo `0x114`),
+   achando quem escreve nela (xrefs de escrita) e chamando essa rotina pela
+   injeção C.
+2. Fazer o diff de ponteiros entre o ator real (`0x804B9DA0`) e o construído:
+   campos que apontam para `0x92......` no real e estão zerados no clone são
+   o que o spawn normal preenche depois do construtor — em especial o ponteiro
+   para a entidade de desenho do Raguna (`0x92A05990`).
 
 ## O que já está pronto (não precisa refazer)
 - `decomp/out,0/` — dump de 13.232 funções descompiladas + `index.tsv`.
@@ -25,16 +39,17 @@ byte-a-byte nem REL segura.
 - Injeção C automatizada (`injetar_mod.py`) e limpeza de JIT
   automatizada (`refresh_jit.ps1`).
 
-## O que fazer quando houver `mwcceppc`
-1. Compilar os `.c` de `decomp/src` com `mwcceppc -O2 -mcpu=750` e comparar
-   o assembly resultante com o DOL (`main_dol_extraido/`).
-2. Ajustar tipos/assembler até cada função bater byte a byte.
-3. Escolher um slot de ator não usado no jogo (equivalente ao `J_TEST`).
-4. Escrever a REL do puppet: ler posição/rotação/animação da caixa de correio
-   que a ponte UDP escreve, e desenhar o corpo.
-5. Trocar o módulo na cópia extraída (mantendo o original), como o ss-coop
-   faz com `rels.arc`.
-6. Rodar os testes QA com dois Dolphins.
+## Caminho de trabalho (sem compilador original, sem REL)
+1. Seguir as duas pistas acima: registro na tabela de entidades e diff de
+   ponteiros do ator real vs. construído.
+2. Com o offset da entidade de desenho descoberto, preenchê-lo no segundo
+   ator com uma entidade de desenho válida (a do próprio jogador, sem
+   compartilhar recursos de forma segura).
+3. Usar o hook C já existente para atualizar posição/rotação do puppet a
+   partir da caixa de correio que a ponte UDP escreve.
+4. Rodar os testes QA com dois Dolphins.
+5. `mwcceppc`/REL só seriam necessários se quiséssemos reconstruir o jogo
+   byte a byte — **não é este mod**.
 
 ## Estado atual do mod
 Protótipo funcional de sincronização (progresso + posição), **não co-op

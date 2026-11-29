@@ -557,6 +557,25 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   `sys/main.dol`) e `caminho_jogo.txt`, e tem `verificar`/`desinstalar`.
   Teste real: 39 arquivos copiados, hashes conferem, desinstalação limpa.
 
+## PISTAS DO USUARIO (30/11/2026) — seguidas, sem sucesso
+
+O usuario corrigiu o diagnostico do `mwcceppc` (so importa para decomp
+byte-a-byte, nao para mod) e sugeriu duas pistas:
+1. **Tabela de entidades `0x80479A80`:** nenhuma funcao no dump cita esse
+   endereco; a tabela e volatil (muda entre sessoes) e nao ha xref de escrita
+   estatica. Nao foi possivel achar a rotina de registro.
+2. **Diff de ponteiros ator real vs. construido:** o ator real tem sub-objetos
+   em `+0x20`, `+0x3C`, `+0x54` etc. apontando para heap MEM2 (`0x92863xxx`),
+   enquanto o construtor gera ponteiros auto-referentes dentro da propria
+   struct. Copiamos a struct real inteira (0x8C0 bytes, com esses ponteiros)
+   para um clone e rodamos a maquina de estados nele: **nenhum corpo apareceu**.
+   Tambem nao ha ponteiro para as entidades de desenho (`0x92A05990` etc.)
+   dentro do ator real.
+Tambem foi confirmado que o disco **nao tem arquivos `.rel`** (tudo no
+`main.dol`) e que `git ls-files` nao contem `sys/`, `disc/`, `.bin`, `.raw`.
+`RESUMO_FINAL.md`, `REQUISITOS_PARA_FINALIZAR.md` e `coop_funcionando.py`
+foram corrigidos (mwcceppc nao e bloqueio; endereco do Raguna e BSS fixo).
+
 ## RESPOSTA DO REPO SOBRE O "MOD COMPLETO" (lido 29/11/2026)
 
 Clonamos `cranebeaker/coop-anything` em `coop-anything-reference/`.
