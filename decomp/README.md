@@ -128,4 +128,15 @@ todas as funções ou um número pequeno para teste.
 - `src/entity_rotate.c` — reconstrução tipada de `FUN_8007BCA8` e
   `FUN_8007B9FC` (modos 3 e 4 de transformação da entidade). Todos os 5
   arquivos passam na checagem de sintaxe com `powerpc-eabi-gcc`.
+- `src/entity_visibility.c` — `FUN_80031774` (entidade ativa), `FUN_8007BE9C`
+  (blend/visibilidade) e os ponteiros globais de matriz
+  `0x803C6408`/`0x803C6430`/`0x803C6564`.
+- `src/actor_state.c` — esqueleto tipado da máquina de estados
+  `FUN_80067984`, com os campos confirmados (`+0x27`, `+0x1C`, `+0x223`,
+  `+0x252`, `+0x297`, `+0x299`, `+0x2A0`, `+0xA4`/`+0xA5`, `+0x282..285`)
+  e a transição para o estado `0x21`.
+- **Status:** os 7 arquivos passam na checagem de sintaxe PowerPC. O caminho
+  crítico (construtor, desenho, transformações, visibilidade, estado) está
+  tipado. Ainda falta o matching com o compilador original para gerar uma
+  REL de puppet.
 - Isto é reconstrução semântica, **não matching byte-a-byte**.
