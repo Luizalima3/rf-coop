@@ -104,4 +104,10 @@ todas as funções ou um número pequeno para teste.
   frame, com posição deslocada. O ator existe na RAM, mas o jogo não o desenha.
   Isto confirma que falta o **registro no sistema de desenho do jogador**,
   que não é a lista genérica de entidades nem os callbacks que encontramos.
+- **Busca automatizada pelo corpo do Raguna (sem resultado):** só existe uma
+  cena com callbacks de desenho (`0x8046D8C8`); os 27 ``RenderEntity`` dela
+  usam `FUN_8007BF90`, mas nenhum holder bate com os holders do sub-objeto do
+  jogador (`0x804BB6E0`), e os modelos não têm nomes identificáveis. Ou seja,
+  o corpo do jogador não passa por essa lista — é desenhado por outro caminho
+  que o dump não nomeia.
 - Isto é reconstrução semântica, **não matching byte-a-byte**.
