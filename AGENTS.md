@@ -602,9 +602,18 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   - O stub so funcionou depois de corrigir o offset do mailbox e relancar
     o Dolphin com `-d` (menu JIT disponivel para limpar o cache).
 - Tentativa de hookar o `bctrl` em `0x80031878` com `bl ModMain` nao deu
-  certo (instrucao gerada como `b` com alvo errado). Clone com matriz
-  deslocada chegou a ser criado (`92,1,323` vs `52,1,323`), mas nao foi
-  confirmado como desenhado.
+  certo (instrucao gerada como `b` com alvo errado).
+- **Stub de entrada em `FUN_8007C164` (0x8007C164) travou o jogo.** O hook
+  (`b 0x80408300`) foi instalado e o contador de clones chegou a 1; o jogo
+  parou logo depois. Causa provavel: o stub salvou LR em `r1+0x34`, fora da
+  frame de 0x30 que ele mesmo abriu, e chamou o corpo original em
+  `0x8007C168` duas vezes via CTR sem restaurar a frame corretamente.
+  O anel de 8 clones em `0x80408400` chegou a receber X=252 (52+200).
+  Projeto restaurado para hook no-op em `0x8003CE20`; jogo reiniciado e
+  rodando. Não tentar esse stub sem corrigir a frame.
+- Lição do assembler do projeto: registradores devem ser escritos **sem o
+  prefixo `r`** (`lwz 4,16(1)`, não `lwz r4,0x10(r1)`), e `bl` para
+  endereço absoluto estoura o alcance — usar `lis/ori/mtctr/bctrl`.
 
 ## PISTAS DO USUARIO (30/11/2026) — seguidas, sem sucesso
 
