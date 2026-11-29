@@ -307,5 +307,83 @@ IMPLICACAO PARA O SEGUNDO CORPO (nao implementado):
   e callbacks via `FUN_800311a4`. Copiar apenas o objeto do pool NAO
   reproduz isso — explica por que o clone anterior nao apareceu.
 
+## Etapa seguinte — reconstrucao da inicializacao do Raguna (analise estatica)
+
+FATO 1 — Exclusao de chamadores de FUN_80031268 com base em evidencia.
+- `FUN_800776b4` (chamada por FUN_80071230) grava
+  `FUN_80040040(DAT_804865dc, DAT_804865e8, 0xffffffff)` — ID fixo
+  0xFFFFFFFF, diferente do 0x446 observado. Alem disso, em tempo real
+  `DAT_804865DC..EC` = 0x929E4760, 0x929E4440, 0x929E4220, 0x929E4560,
+  0x929E4620 — nenhum e o transform 0x92A020C0 nem o HXMB 0x91934780.
+  EXCLUIDO como construtor deste transform.
+- `FUN_80090ac4` tambem passa ID 0xFFFFFFFF. EXCLUIDO.
+- Os 8 restantes (FUN_8005854c, FUN_8008722c, FUN_80087a64, FUN_800916ac,
+  FUN_800bede4, FUN_8013eae8, FUN_8018a21c, FUN_8020e228) passam um ID
+  derivado de tabela/parametro. Nao foi possivel determinar qual deles
+  construiu esta arvore — NAO escolhido por semelhanca. Questao ABERTA.
+
+FATO 2 — Tags de recurso no arquivo carregado (de FUN_800776b4/FUN_80090ac4).
+- `0x48584842` = "HXHB" -> `FUN_8003b444` (no raiz/pai);
+  `0x48584742` = "HXGB" -> `FUN_80038ce4` (flag);
+  `0x48584142` = "HXAB" -> `FUN_80031edc`;
+  `0x48584d42` = "HXMB" -> `FUN_8003e048` (recurso).
+- Arquivo carregado por `FUN_80050dd4(..., id=0x381)` para FUN_800776b4 e
+  `id=0x367` para FUN_80090ac4; enumeracao via FUN_80037914/FUN_80037988.
+
+FATO 3 — Estrutura HXMB de `0x91934780`.
+- Container em `0x91934750`: `+0x00` = 0x91934780 (ponteiro para a secao),
+  `+0x04` = 0x3A0 (tamanho), `+0x08` = 0x91934B20, `+0x0C` = 0x3600,
+  `+0x10` = 0x91938120, `+0x14` = 0x148E0; tag "HXMB" em `+0x30`.
+- Global `0x803BE670` = 0x91934780 (ponteiro para a secao HXMB).
+- Global `0x804896D0` = 0x929EA3A0 (ponteiro para o objeto Raguna);
+  Ghidra nao encontrou xref estatico (acesso indireto).
+- Nao ha xref estatico para `0x804896D0`.
+
+FATO 4 — Referencias globais (varredura MEM1 e MEM2):
+- objeto Raguna: MEM1 `0x804863F4` (pool[7]) e `0x804896D0`; MEM2
+  `0x92A03DD0` e `0x92A07F40`.
+- transform: MEM1 `0x803C1E40` (base do arena de heap) e `0x8058779C`
+  (pilha); MEM2 `0x929EA410` (Raguna+0x70), `0x92A02180` (filho 0 +0x30),
+  `0x92A059C0` (entidade desenho +0x30).
+- HXMB: MEM1 `0x803BE670`; MEM2 `0x91934750`, `0x9194CA2C`, `0x92A02130`.
+- entidade desenho 0x92A05990: MEM2 `0x92A059E0` e `0x92A05A70`.
+
+FATO 5 — Sequencia cronologica (estado das evidencias):
+1. Objeto do pool alocado em FUN_800716f4 e registrado via `stwx` em
+   0x804863D8 (CONFIRMADO).
+2. Construtores FUN_8013db70 -> FUN_800934f4 -> FUN_800f2a1c ->
+   FUN_80061ff8; `+0x70` zerado em 0x800620B0 (CONFIRMADO).
+3. Transform alocado por FUN_80030f50 via FUN_80255a08/80255a54 — assembly
+   confere tipo 2, 73 filhos, passo 0xC8 (CONFIRMADO).
+4. Recurso HXMB obtido de arquivo carregado (tags HXHB/HXGB/HXAB/HXMB)
+   (CONFIRMADO como mecanismo generico; instancia exata nao identificada).
+5. 73 filhos construidos por FUN_80031268 com FUN_800309e0/80030b04/80030b70
+   (CONFIRMADO como mecanismo generico).
+6. Recurso e ID gravados por FUN_80040040 (`stw r4,0x70(r3)` /
+   `stw r5,0x74(r3)`) (FUNCAO CONFIRMADA; chamador exato NAO confirmado).
+7. Back-pointers e matrizes pai-filho por FUN_800310ec (CONFIRMADO).
+8. Listas de desenho por FUN_80030df0 (CONFIRMADO).
+9. Callbacks de desenho por FUN_800311a4 -> FUN_8007c600/8007c76c
+   (CONFIRMADO); filho 72 = 0x92A05990 e o desenho real passa por
+   FUN_8007C164 (CONFIRMADO em sessoes anteriores).
+10. Associacao transform -> objeto do pool em `0x929EA410` (DESCONHECIDA).
+
+HIPOTESES / BLOQUEIOS:
+- A tabela de `FUN_8013ecb4`/`FUN_8013ece4` tem entradas de 0x20 bytes e
+  le `+0x60` (ponteiro) e `+0x6C` (ID); a base `0x8046AE40` testada nao
+  continha 0x91934780 — base real NAO encontrada.
+- O ID 0x446 pode ter sido gravado por FUN_80040040 ou sobrescrito depois.
+- Nao ha evidencia de que o recurso 02-DEFAULT seja exclusivo do Raguna;
+  e um recurso lido do arquivo, aparentemente compartilhav-el.
+- Existe uma referencia global ao objeto do jogador (`0x804896D0`) e
+  uma ao HXMB (`0x803BE670`), mas nao ha prova de que bloqueiem um segundo
+  objeto. O limite de input e conhecido: `DAT_805711C8/CC` (um so indice).
+
+AVALIACAO FINAL: a sequencia de inicializacao e GENERICA e parece
+reutilizavel (ha 12 slots livres da mesma vtable e as funcoes constroem
+arvores por parametro), mas NAO esta provado que basta duplicar: falta
+identificar quem grava `0x929EA410` e se algum callback usa indice de
+jogador fixo. NAO foi implementado segundo personagem.
+
 
 
