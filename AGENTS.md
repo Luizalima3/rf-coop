@@ -552,6 +552,10 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   aceito. `coop-build-from-zero` coloca "interactions" como passo 5. Seguindo
   isso, ampliei o sync para 53 variáveis incluindo o bitfield de ferramentas
   (`0x80499094`) e os 5 valores em `0x804991AC` (confirmados em `FUN_800A4858`).
+- **Passo 9 (instalador) implementado:** `instalar_mod.py` copia só os
+  scripts para uma pasta separada, grava `jogo.sha256` (SHA-256 do
+  `sys/main.dol`) e `caminho_jogo.txt`, e tem `verificar`/`desinstalar`.
+  Teste real: 39 arquivos copiados, hashes conferem, desinstalação limpa.
 - **Passo 7 (transições) implementado:** não há ID de sala simples;
   `0x8057073C` é índice do histórico de posições em `0x8049E610`.
   `coop_bridge.py --seguir-ator` escreve a pose remota direto em

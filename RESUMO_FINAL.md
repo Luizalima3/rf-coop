@@ -123,6 +123,16 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
   host, confere no guest e restaura. Última execução: PASSOU (100000 → 12345 →
   12345 → 100000).
 
+### Instalador (passo 9 do playbook)
+```
+py rf_coop_toolkit/instalar_mod.py instalar <pasta_do_jogo> [destino]
+py rf_coop_toolkit/instalar_mod.py verificar <destino>
+py rf_coop_toolkit/instalar_mod.py desinstalar <destino>
+```
+Copia só os scripts para uma pasta separada, registra o **SHA-256 do
+`sys/main.dol`** e nunca copia a ISO. Teste real: instalou 39 arquivos,
+`verificar` deu hashes iguais e `desinstalar` removeu a pasta.
+
 ### Demonstração de escrita de posição (um Dolphin)
 `py é/achar/coop_p2_por_analogico.py` — 12 s, move um marcador com o analógico e restaura.
 
