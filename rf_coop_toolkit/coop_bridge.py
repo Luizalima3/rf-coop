@@ -21,7 +21,8 @@ import time
 import dolphin_memory_engine as dme
 
 ATOR = 0x804B9DA0
-ESPELHO = ATOR + 0x174  # 0x804B9F14 - posicao real do jogador (confirmada)
+ESPELHO = ATOR + 0x174  # 0x804B9F14 - posicao real do jogador
+POSICAO = ESPELHO
 CANAL0 = 0x803BFF2C
 CANAL1 = 0x803C0880  # 0x803BFF2C + 0x954
 REGIAO = (0x80400000, 0x80600000)
@@ -70,6 +71,8 @@ def main():
     ap.add_argument("--peer", default="127.0.0.1")
     ap.add_argument("--peer-port", type=int, required=True)
     ap.add_argument("--alvo", type=lambda v: int(v, 16), default=0x804A8940)
+    ap.add_argument("--seguir-ator", action="store_true",
+                    help="escreve a pose remota no ator local (guest segue o host entre salas)")
     args = ap.parse_args()
 
     if args.alvo == 0x804A8940:
@@ -157,14 +160,20 @@ def main():
                 ultimo_log = agora
 
             # aplica pose remota com interpolacao suave
-            if remoto and alvo is not None:
-                for i, ch in enumerate("xyz"):
-                    atual = fl(alvo + 4 * i)
-                    desejado = float(remoto[ch])
-                    if math.isfinite(desejado):
-                        novo = atual + (desejado - atual) * 0.5
+            if remoto:
+                destino = POSICAO if args.seguir_ator else alvo
+                if destino is not None:
+                    for i, ch in enumerate("xyz"):
+                        desejado = float(remoto[ch])
+                        if not math.isfinite(desejado):
+                            continue
+                        if args.seguir_ator:
+                            novo = desejado  # teleporte direto entre salas
+                        else:
+                            atual = fl(destino + 4 * i)
+                            novo = atual + (desejado - atual) * 0.5
                         try:
-                            dme.write_bytes(alvo + 4 * i, struct.pack(">f", novo))
+                            dme.write_bytes(destino + 4 * i, struct.pack(">f", novo))
                         except Exception:
                             pass
 

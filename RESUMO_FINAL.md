@@ -45,7 +45,16 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - `sync_variaveis.py` agora respeita a ordem dos pacotes (`seq`), ignorando
   estados atrasados/duplicados.
 
-### 6. Ponte de posição entre dois Dolphins (validada em 29/11/2026)
+### 6. Transições (passo 7 do playbook, validada em 29/11/2026)
+- Não existe um "ID de sala" simples na RAM (o que parecia ser, em
+  `0x8057073C`, é só o índice de um histórico de posições).
+- Solução prática: o **guest escreve a posição recebida no próprio ator**
+  (`0x804B9F14`) via `--seguir-ator`, que sabemos mover o personagem.
+- Teste causal: host X 4217 → 4517 (+300) por 8 s; guest acompanhou para
+  X=4517,2 e voltou ao restaurar o host. **Sincronismo de posição/fase validado.**
+- O guest segue o host (autoridade); o host mostra o guest como marcador.
+
+### 7. Ponte de posição entre dois Dolphins (validada em 29/11/2026)
 - `rf_coop_toolkit/coop_bridge.py`: cada janela lê a posição real do seu
   jogador em `0x804B9F14` e envia por UDP (20 Hz); a outra janela escreve
   essa posição num NPC puppet (`0x804A8940` por padrão).

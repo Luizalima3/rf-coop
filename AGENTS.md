@@ -552,6 +552,12 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   aceito. `coop-build-from-zero` coloca "interactions" como passo 5. Seguindo
   isso, ampliei o sync para 53 variáveis incluindo o bitfield de ferramentas
   (`0x80499094`) e os 5 valores em `0x804991AC` (confirmados em `FUN_800A4858`).
+- **Passo 7 (transições) implementado:** não há ID de sala simples;
+  `0x8057073C` é índice do histórico de posições em `0x8049E610`.
+  `coop_bridge.py --seguir-ator` escreve a pose remota direto em
+  `0x804B9F14` do guest, que move o personagem entre fases. O `iniciar_coop.py`
+  já usa essa opção para o guest. Teste: host X 4217→4517, guest seguiu e
+  voltou ao restaurar.
 - **Rota NPC tentada e bloqueada:** não há ponteiros para os dados de aldeão
   (`0x8049AFE0..0x8049B800`) a partir de structs de entidade (só 1 ponteiro,
   dentro da própria tabela); nomes de NPC em `0x80Dxxxxx` não têm ponteiros;

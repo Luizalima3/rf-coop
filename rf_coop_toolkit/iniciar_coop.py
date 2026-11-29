@@ -26,7 +26,7 @@ SYNC = RAIZ / "sync_variaveis.py"
 
 TAREFAS = [
     ("posicao host ", "Dolphin.exe", [PONTE, "--port", "9001", "--peer", "127.0.0.1", "--peer-port", "9002"]),
-    ("posicao guest", "Dolphin2.exe", [PONTE, "--port", "9002", "--peer", "127.0.0.1", "--peer-port", "9001"]),
+    ("posicao guest", "Dolphin2.exe", [PONTE, "--port", "9002", "--peer", "127.0.0.1", "--peer-port", "9001", "--seguir-ator"]),
     ("variaveis host ", "Dolphin.exe", [SYNC, "--papel", "host", "--port", "9011", "--peer", "127.0.0.1", "--peer-port", "9012"]),
     ("variaveis guest", "Dolphin2.exe", [SYNC, "--papel", "guest", "--port", "9012", "--peer", "127.0.0.1", "--peer-port", "9011"]),
 ]
