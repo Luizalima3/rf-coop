@@ -131,6 +131,13 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
   host, confere no guest e restaura. Última execução: PASSOU (100000 → 12345 →
   12345 → 100000).
 
+### Injeção automatizada do mod C
+```
+py rf_coop_toolkit/injetar_mod.py
+```
+Compila o projeto `rfcoop`, injeta no Dolphin e limpa o cache JIT
+via `refresh_jit.ps1` (UI Automation) — **sem passo manual**.
+
 ### Instalador (passo 9 do playbook)
 ```
 py rf_coop_toolkit/instalar_mod.py instalar <pasta_do_jogo> [destino]

@@ -99,4 +99,9 @@ todas as funções ou um número pequeno para teste.
   ator) e `FUN_8010B7A8` (inicialização do jogador em `0x804B9DA0`).
 - `tools/verificar.py` — checa a sintaxe de todos os `.c` com o
   `powerpc-eabi-gcc` do devkitPPC (ambos passaram).
+- **Último experimento (FALHOU):** construir o segundo ator com
+  `FUN_8010A964` e chamar a máquina de estados `FUN_80067984` nele a cada
+  frame, com posição deslocada. O ator existe na RAM, mas o jogo não o desenha.
+  Isto confirma que falta o **registro no sistema de desenho do jogador**,
+  que não é a lista genérica de entidades nem os callbacks que encontramos.
 - Isto é reconstrução semântica, **não matching byte-a-byte**.
