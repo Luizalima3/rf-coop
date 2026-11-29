@@ -23,18 +23,57 @@ import time
 import dolphin_memory_engine as dme
 
 # (endereco, formato struct, tamanho) - os bits/valores confirmados pelo WiiRd
+# Todos os enderecos abaixo foram lidos da decompilacao de FUN_800A4914
+# (setter central, Ghidra) - nenhum foi inventado.
 VARIAVEIS = [
-    (0x80499080, ">H", 2),  # experiencia/valor parcial
-    (0x80499088, ">H", 2),  # HP
-    (0x8049908A, ">H", 2),  # HP maximo derivado
-    (0x8049908C, ">H", 2),  # RP
-    (0x8049908E, ">H", 2),  # madeira total
-    (0x80499090, ">I", 4),  # ouro
+    # bloco de progresso principal (0x80499060)
+    (0x80499080, ">H", 2),  # caso 0x3c: experiencia/valor parcial
+    (0x80499088, ">H", 2),  # caso 0x44: HP (param*100)
+    (0x8049908A, ">H", 2),  # caso 0x45: HP maximo derivado
+    (0x8049908C, ">H", 2),  # caso 0x46: RP (param*100)
+    (0x8049908E, ">H", 2),  # caso 0x18: madeira total
+    (0x80499090, ">I", 4),  # caso 0x17: ouro
     (0x80499098, ">B", 1),  # nivel
-    (0x80499099, ">B", 1),  # muscular
-    (0x8049909A, ">B", 1),  # rapidez
-    (0x8049909B, ">B", 1),  # intelecto
-    (0x8049909C, ">B", 1),  # forca
+    (0x80499099, ">B", 1),  # caso 0x3d: muscular
+    (0x8049909A, ">B", 1),  # caso 0x3e: rapidez
+    (0x8049909B, ">B", 1),  # caso 0x3f: intelecto
+    (0x8049909C, ">B", 1),  # caso 0x40: forca
+    (0x804990A0, ">B", 1),  # caso 0x70
+    (0x804990A1, ">B", 1),  # caso 0x71
+    (0x804990A2, ">B", 1),  # caso 0x72
+    (0x804990A3, ">B", 1),  # caso 0x73
+    (0x804990AC, ">B", 1),  # caso 0x52
+    (0x804990AD, ">B", 1),  # caso 0x53
+    (0x804990AE, ">B", 1),  # caso 0x54
+    (0x804990AF, ">B", 1),  # caso 0x55
+    (0x804990B0, ">B", 1),  # caso 0x56
+    (0x804990B1, ">B", 1),  # caso 0x57
+    (0x804990B2, ">B", 1),  # caso 0x58
+    (0x804990B3, ">B", 1),  # caso 0x59
+    (0x804990B4, ">B", 1),  # caso 0x5a
+    (0x804990B5, ">B", 1),  # caso 0x5b
+    (0x8049912A, ">B", 1),  # caso 0x48
+    (0x8049912E, ">B", 1),  # caso 0x4b
+    (0x80499130, ">B", 1),  # caso 0x4a
+    (0x80499131, ">B", 1),  # caso 0x49
+    (0x80499178, ">I", 4),  # caso 0x19
+    # flags de historia/progresso (0x80492800)
+    (0x80492830, ">B", 1),  # caso 0x84
+    (0x80492831, ">B", 1),  # caso 0x85
+    (0x80492832, ">B", 1),  # caso 0x86
+    (0x80492833, ">B", 1),  # caso 0x87
+    (0x80492834, ">B", 1),  # caso 0x8a
+    (0x80492836, ">H", 2),  # caso 0x1a
+    (0x80492B80, ">I", 4),  # caso 0x2d
+    (0x80492B84, ">I", 4),  # caso 0x2e
+    (0x80492B88, ">I", 4),  # caso 0x2f
+    (0x80492B98, ">B", 1),  # caso 0x16
+    (0x80492B99, ">B", 1),  # caso 0x1c
+    (0x8049DFA8, ">B", 1),  # caso 0x2a
+    (0x8049DFA9, ">B", 1),  # caso 0x2b
+    (0x80499430, ">B", 1),  # caso 0x88
+    (0x80499524, ">B", 1),  # caso 0x89
+    (0x80571190, ">I", 4),  # caso 0x29
 ]
 
 

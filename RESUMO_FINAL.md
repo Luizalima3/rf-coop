@@ -27,8 +27,10 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
   acompanhou o analógico; posição original restaurada.
 
 ### 4. Sincronização de progresso entre dois Dolphins (validada)
-- `rf_coop_toolkit/sync_variaveis.py`: host lê HP/RP/ouro/madeira/nível/
-  atributos (`0x804990xx`) e envia por UDP; guest aplica.
+- `rf_coop_toolkit/sync_variaveis.py`: host lê **47 variáveis confirmadas no
+  setter `FUN_800A4914`** (HP/RP/ouro/madeira/nível/atributos em `0x804990xx`,
+  flags de progresso em `0x804928xx`/`0x80492Bxx`/`0x8049DFxx`) e envia por UDP;
+  guest aplica só se `seq` for mais novo.
 - Teste causal: ouro do host 100000 -> 12345 -> guest 12345 -> restaurei ->
   guest 100000.
 - `DME_DOLPHIN_PROCESS_NAME` separa os processos (`Dolphin.exe` e
@@ -90,9 +92,12 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 4. Ctrl+C encerra as 4 pontes e restaura os NPCs.
    Para teste rápido: `py iniciar_coop.py --duracao 12` encerra sozinho.
 
-### Teste automático (sem jogar)
-`py rf_coop_toolkit/teste_qa_coop.py` — sobe as pontes, move o puppet para dois
-alvos e imprime PASSOU/FALHOU. Serve para checar se o mod ainda funciona.
+### Testes automáticos (sem jogar)
+- `py rf_coop_toolkit/teste_qa_coop.py` — posição: move o alvo para dois pontos
+  e imprime PASSOU/FALHOU.
+- `py rf_coop_toolkit/teste_qa_variaveis.py` — progresso: escreve ouro 12345 no
+  host, confere no guest e restaura. Última execução: PASSOU (100000 → 12345 →
+  12345 → 100000).
 
 ### Puppet de demonstração (um Dolphin)
 `py é/achar/coop_p2_por_analogico.py` — 12 s, move um NPC com o analógico e restaura.
