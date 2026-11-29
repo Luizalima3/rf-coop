@@ -547,6 +547,12 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
 - **Próximo real:** achar como o ator do jogador é registrado no sistema de
   desenho (provavelmente `FUN_8007C218` com a struct de entidade certa), ou
   seguir a rota do playbook: tomar um NPC existente e desligar a IA.
+- **Rota NPC tentada e bloqueada:** não há ponteiros para os dados de aldeão
+  (`0x8049AFE0..0x8049B800`) a partir de structs de entidade (só 1 ponteiro,
+  dentro da própria tabela); nomes de NPC em `0x80Dxxxxx` não têm ponteiros;
+  varredura de vtable+posição perto do jogador não achou candidato. Sem um
+  breakpoint de escrita no Dolphin (interface não automatizável aqui) não
+  há como identificar a struct de um NPC. Não inventar endereço.
 
 ## TENTATIVA DE TOOLCHAIN / SPAWN DE ATOR (2026-11-29)
 
