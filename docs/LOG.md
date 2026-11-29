@@ -556,6 +556,101 @@ caminhos usados para o Raguna, ou se ha um segundo caminho de desenho.
 Teste que distinguiria: breakpoint em 0x80031878 com a segunda arvore
 ativa, verificando se `bctrl` chega a ser executado com r4 = 0x8040F8D0.
 
+## ETAPA EXPERIMENTAL — rastreamento do callback (resultados REAIS)
+
+PREPARACAO — FEITO.
+- Hook confirmado no-op; backup em
+  `C:\Users\JAN\AppData\Local\Temp\opencode\backup_exp5\` de `main.c`,
+  `symbols.h` e `NTSC-U.txt`. Save original intacto; apenas savestate de teste.
+- Para habilitar o rastreamento foi reinjetado o C de diagnostico
+  (BuildSceneTree + DrawTree a cada frame) — NAO como solucao, apenas para
+  colocar a segunda arvore no caminho do despachante.
+
+TESTE 1 — filtro 0x3010 (Ghidra + leitura de RAM, sem escrita).
+- `0x8003181C: lhz r0,0x34(r29)`; `0x80031820: andi. r0,r0,0x3010`;
+  `0x80031824: cmpwi r0,0x3010`; `0x80031828: beq 0x80031834`.
+- Leitura em tempo real:
+  - Original 0x92A05990: flags(word) 0x31360200, half 0x3136,
+    `& 0x3010 = 0x3010`, callback +0x5C = 0x8007C164.
+  - Segundo 0x8040F8D0: flags(word) 0x31360200, half 0x3136,
+    `& 0x3010 = 0x3010`, callback +0x5C = 0x8007C164.
+- Resultado: AMBOS passam no filtro. O filtro NAO e o bloqueio.
+
+TESTE 2 — breakpoint no bctrl (`Z0,80031878,0`).
+- Parada 7: `r3 = 0x8040C000` (nova raiz), `r4 = 0x8040F8D0` (SEGUNDO),
+  `r12 = 0x8007C164`, `CTR = 0x8007C164`, `r3` = raiz, `r4` = entidade.
+- Outras paradas com entidades da propria arvore nova (0x8040CAB8 etc.)
+  usavam `r12 = 0x8007BF90`.
+- Anteriores a esta sessao: nenhuma parada com r4 = 0x8040F8D0.
+- Resultado: o SEGUNDO ALCANCA o bctrl com o callback correto.
+
+TESTE 3 — breakpoint na entrada de FUN_8007C164 (`Z0,8007c164,0`).
+- Alternancia regular: stop 1 SEGUNDO (r3=0x8040C000, r4=0x8040F8D0,
+  LR=0x8003187C); stop 4 ORIGINAL (r3=0x92A020C0, r4=0x92A05990,
+  LR=0x8003187C); stop 5 SEGUNDO; etc.
+- Campos lidos nos DOIS casos, identicos:
+  flags+0x34=0x31360200, modelo+0x38=0x91938254,
+  no+0x3C=0x91936D28, +0x50=propria entidade, +0x58=0x8007B158,
+  callback+0x5C=0x8007C164, modelo+0=0x50433037, modelo+0x1C=0x919386A0.
+- Resultado: o callback e EXECUTADO COMPLETAMENTE para a segunda entidade.
+
+TESTE 4 — condicao interna e fase GX.
+- `DAT_805706F8 = 0x1010100` (NAO zero) em 0x805706F8.
+- Assembly do callback: `0x8007C17C: lbz r0,-0x7f48(r13)`;
+  `0x8007C18C: beq 0x8007C1A0`; `0x8007C194: bl 0x8007B7CC`;
+  `0x8007C19C: beq 0x8007C204` (pula desenho se retorno 0).
+- Breakpoint em `0x8007C198` (retorno de FUN_8007B7CC):
+  TODAS as paradas (alternando SEGUNDO/ORIGINAL) retornaram
+  `r3 = 0x00000001` — ou seja, DESENHA. Nao ha salto para 0x8007C204.
+- Assim, o fluxo chega a `0x8007C1E4: bl 0x8003A22C` (desenho real do modelo)
+  para AMBAS as entidades, dentro da mesma fase de renderizacao.
+
+TESTE 5 — diferenca concreta encontrada (matriz mundo).
+- Leitura das matrizes do esqueleto (`+0x50`) apos o C ativo:
+  - ORIGINAL 0x92A05990: `+0x50 = 0x92A05990`, matriz
+    `[1,0,0,52, 0,1,0,1, 0,0,1,323]` (WORLD).
+  - SEGUNDO 0x8040F8D0: `+0x50 = 0x8040F8D0`, matriz
+    `[1,0,0,0, 0,1,0,0, 0,0,1,0]` (IDENTIDADE).
+  - Ambos compartilham `+0x3C = 0x91936D28` e a matriz `+0x70` dele
+    (identidade) — recurso de modelo compartilhado.
+- `modelo+0x28 = 0x9193F8E0` (nao zero) => FUN_80031620 toma o ramo ELSE,
+  que chama `FUN_8004CC20(0, NULL)`; a matriz da entidade NAO define a
+  posicao final diretamente — as matrizes do esqueleto fazem isso.
+- Escrita anterior de X+200 no +0x0C do segundo foi SOBRESCRITA para 0
+  pelo atualizador de animacao (FUN_8007B194, chamada no inicio de
+  FUN_800318A8) — confirmado por leitura apos alguns segundos.
+- Screenshot `20-08-11.png` (segundo com matriz copiada X=252,Y=1,Z=323,
+  C ativo): NENHUM segundo corpo visivel. Causa provavel: matriz ja
+  sobrescrita antes do desenho, ou o corpo e desenhado em (0,0,0),
+  fora do enquadramento da camera.
+
+CLASSIFICACAO DOS CRITERIOS:
+- [x] Segunda arvore alcancada pelo despachante (breakpoint 0x80031878).
+- [x] Filho 72 passa pelo filtro 0x3010 (0x3136 & 0x3010 == 0x3010).
+- [x] bctrl executado com r4 = 0x8040F8D0 e CTR = 0x8007C164.
+- [x] Callback correto identificado e executado (entrada + retorno).
+- [x] Rotina efetiva de desenho identificada: FUN_8003A22C em 0x8007C1E4.
+- [ ] Segundo corpo visivel em captura — NAO.
+- [ ] Movimento independente — NAO.
+
+ONDE A SEGUNDA ENTIDADE DEIXA DE AVANCAR: apos o desenho ser disparado,
+na matriz mundo — ela permanece identidade porque nenhum ator do pool
+atualiza a arvore nova. O desenho e iniciado, mas o corpo e colocado
+fora do enquadramento (ou com matrizes degeneradas).
+
+RESTAURACAO FINAL — FEITO: `main.c`, `symbols.h` e tabela de simbolos
+restaurados do backup, object files apagados, recompilado e reinjetado
+com hook no-op (`b 0x80408000`, cave com `blr`). Matriz restaurada.
+Nenhuma ISO ou save original alterado.
+
+PROXIMO EXPERIMENTO (baseado no resultado): nao mexer mais no despachante.
+Investigar FUN_8007B194 — quem escreve as matrizes do esqueleto a cada
+frame — e descobrir como ligar a arvore nova a essa atualizacao (ou entao
+como associar a arvore a um objeto do pool, que e o que o jogo usa
+naturalmente). Teste que distinguiria: breakpoint de escrita na matriz
++0x50 do filho 72 original durante um frame, para identificar a funcao
+que a atualiza.
+
 
 
 
