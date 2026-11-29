@@ -95,4 +95,8 @@ todas as funções ou um número pequeno para teste.
   As funções auxiliares (`DES_IsActive`, `DES_SubmitModel`, etc.) ainda são
   stubs: cada uma precisa ser ligada ao endereço real do DOL
   (`FUN_80031774`, `FUN_8003A22C`, `FUN_80040278`, `FUN_800309C8`, ...).
+- `src/actor_init.c` — reconstrução tipada de `FUN_8010A964` (construtor do
+  ator) e `FUN_8010B7A8` (inicialização do jogador em `0x804B9DA0`).
+- `tools/verificar.py` — checa a sintaxe de todos os `.c` com o
+  `powerpc-eabi-gcc` do devkitPPC (ambos passaram).
 - Isto é reconstrução semântica, **não matching byte-a-byte**.

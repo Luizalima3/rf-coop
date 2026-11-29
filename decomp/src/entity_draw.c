@@ -3,13 +3,14 @@
      8007B1A8, 8007BF90, 8007C164, 8007C218, 8007C250, 80030D1C, 80089454.
    Offsets de RenderEntity confirmados em tempo real no Dolphin. */
 #include "rff_types.h"
+#include "rff_symbols.h"
 
 /* 8007B1A8: desenha uma entidade se ela estiver ativa. */
 void DES_DrawEntity(u32 ctx, RenderEntity *ent)
 {
-    if (DES_IsActive(ent) != 0) {
-        ent->drawCb(ctx, ent);
-        DES_EndDraw();              /* FUN_80040278 */
+    if (FUN_80031774(ent) != 0) {
+        ((void(*)(u32, RenderEntity*))ent->drawCb)(ctx, ent);
+        FUN_80040278();
     }
 }
 
@@ -17,8 +18,8 @@ void DES_DrawEntity(u32 ctx, RenderEntity *ent)
 void *DES_PickDrawCallback(RenderEntity *ent)
 {
     if (ent->modelHolder == 0) return 0;
-    if ((ent->flags & 0x100) == 0) return (void*)0x8007BF90;
-    return (void*)0x8007C164;
+    if ((ent->flags & 0x100) == 0) return (void*)FUN_8007BF90;
+    return (void*)FUN_8007C164;
 }
 
 /* 8007C250: instala o callback na entidade. */
@@ -31,19 +32,18 @@ void DES_InstallCallback(RenderEntity *ent, void *cb)
 /* 8007C164: desenho de modelo com matriz de animacao. */
 void DES_DrawModel(u32 ctx, RenderEntity *ent)
 {
-    u32 model;
-    u32 *m1, *m2;
+    u32 model = *(u32*)((u32)ent->modelHolder + 0x1C);
+    u32 m1, m2;
 
-    model = *(u32*)((u32)ent->modelHolder + 0x1C);
-    if (DES_CheckVisibility(ctx, model) == 0 && DES_GlobalFlag() != 0) return;
+    if (*DAT_805706F8 == 0 || FUN_8007B7CC(ctx, model) != 0) {
+        m1 = (u32)FUN_800309C8();
+        m2 = (u32)FUN_800309D4();
+        FUN_80031620(ctx, (int)ent, model);
 
-    m1 = DES_GetMatrixA();          /* FUN_800309C8 */
-    m2 = DES_GetMatrixB();          /* FUN_800309D4 */
-    DES_SetupTransform(ctx, ent, model); /* FUN_80031620 */
-
-    if (ent->flags2 != 0) DES_PushState(0x800DADD0, ent->flags2);
-    DES_SubmitModel(model, (u32)m1, (u32)m2); /* FUN_8003A22C */
-    if (ent->flags2 != 0) DES_PopState();
+        if (ent->flags2 != 0) FUN_8003DD7C(0x800DADD0, ent->flags2);
+        FUN_8003A22C(model, m1, m2);
+        if (ent->flags2 != 0) FUN_80040128();
+    }
 }
 
 /* 80030D1C: constroi a lista de entidades visiveis de um layer.
