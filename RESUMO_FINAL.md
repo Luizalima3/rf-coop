@@ -90,8 +90,8 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
   compartilha progresso e posição, mas não cria um segundo personagem.
 - Câmera própria para o segundo jogador.
 - Sincronização de inimigos com dono único + epoch.
-- Instalador universal: o pacote é um ZIP com scripts, não um instalador que
-  mexe na cópia do jogo.
+- Instalador que modifica a ISO: o instalador apenas copia scripts para uma
+  pasta separada e verifica o SHA-256; ele não mexe na cópia do jogo.
 - ISO continua intacta; nada foi copiado ou distribuído.
 
 ## Como rodar o que funciona
@@ -111,8 +111,9 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 2. Rode `iniciar_coop.bat` (ou `py rf_coop_toolkit/iniciar_coop.py`).
    Ele inicia automaticamente as 4 pontes: posição (9001/9002) e variáveis
    (9011/9012), uma para cada Dolphin.
-3. Cada janela recebe a posição da outra como um **marcador** (struct de item)
-   e compartilha progresso. Não há segundo personagem com animação.
+3. O **guest segue o host** (posição escrita no próprio ator) e as 53
+   variáveis de progresso são compartilhadas. Não há segundo personagem
+   independente com animação.
 4. Ctrl+C encerra as 4 pontes e restaura os marcadores.
    Para teste rápido: `py iniciar_coop.py --duracao 12` encerra sozinho.
 
