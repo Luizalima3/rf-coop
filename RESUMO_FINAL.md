@@ -20,11 +20,12 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - Confirmado pelo Ghidra (`FUN_80067984` e centenas de xrefs) e pelo script
   antigo `coop_funcionando.py`, que já movia o personagem por esse endereço.
 
-### 3. Puppet de 12 segundos (validado pelo usuário)
-- `é/achar/coop_p2_por_analogico.py`: escolhe um NPC perto do jogador, lê o
-  analógico do canal ativo e move o NPC por 12 s, restaurando ao final.
-- Teste real: NPC `0x804A8940` foi de X=-90/Z=150 para X=-75/Z=142,73 e
-  acompanhou o analógico; posição original restaurada.
+### 3. Marcador que segue o analógico (validado pelo usuário)
+- `é/achar/coop_p2_por_analogico.py`: lê o analógico do canal ativo e move um
+  alvo por 12 s, restaurando ao final. Teste real: `0x804A8940` foi de
+  X=-90/Z=150 para X=-75/Z=142,73 acompanhando o analógico.
+- **Este alvo é uma struct de item (nomes de armas), não um personagem.**
+  Serve como prova de que a escrita de posição funciona, nada mais.
 
 ### 4. Sincronização de progresso entre dois Dolphins (validada)
 - `rf_coop_toolkit/sync_variaveis.py`: host lê **47 variáveis confirmadas no
@@ -62,13 +63,25 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
   está associado ao Dolphin 2. Por isso o co-op usa dois Dolphins, cada um com
   seu processo e seu controle.
 
-## O que NÃO foi feito
+### 7. Toolchain C funcionando (marco de 29/11/2026)
+- `C-Game-Modding-Utility` (C0mposer) compila código C e **injeta no Dolphin**.
+- Prova real: `ModMain()` mudou o ouro de 100000 para 424242 a cada frame,
+  após JIT → Refresh Cache. O ator do jogador também foi construído com
+  sucesso via `FUN_8010A964` (vtable e posição confirmadas na RAM).
+- **Mas o segundo ator não é desenhado**: o jogo não o registra no sistema de
+  desenho (`FUN_8007C164`). A rota NPC do playbook também ficou bloqueada:
+  não foi possível localizar a struct de um NPC sem breakpoint no Dolphin.
+- Decisão do usuário: **parar a busca do segundo corpo** e consolidar o que
+  funciona. O código C está no-op e a injeção some ao reiniciar o jogo.
 
-- Corpo do segundo jogador com animações/colisão/interação reais (hoje é um NPC
-  cuja posição é escrita; a IA do jogo ainda pode mexer nele).
+## O que NÃO foi feito (decisão final: fora de escopo por agora)
+
+- **Segundo jogador controlável com corpo, animação e interação** — o mod
+  compartilha progresso e posição, mas não cria um segundo personagem.
 - Câmera própria para o segundo jogador.
 - Sincronização de inimigos com dono único + epoch.
-- Pacote instalável (a ponte é externa, via `dolphin-memory-engine`).
+- Instalador universal: o pacote é um ZIP com scripts, não um instalador que
+  mexe na cópia do jogo.
 - ISO continua intacta; nada foi copiado ou distribuído.
 
 ## Como rodar o que funciona
@@ -88,8 +101,9 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 2. Rode `iniciar_coop.bat` (ou `py rf_coop_toolkit/iniciar_coop.py`).
    Ele inicia automaticamente as 4 pontes: posição (9001/9002) e variáveis
    (9011/9012), uma para cada Dolphin.
-3. Cada janela vê o outro jogador como um NPC e compartilha progresso.
-4. Ctrl+C encerra as 4 pontes e restaura os NPCs.
+3. Cada janela recebe a posição da outra como um **marcador** (struct de item)
+   e compartilha progresso. Não há segundo personagem com animação.
+4. Ctrl+C encerra as 4 pontes e restaura os marcadores.
    Para teste rápido: `py iniciar_coop.py --duracao 12` encerra sozinho.
 
 ### Testes automáticos (sem jogar)
@@ -99,8 +113,8 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
   host, confere no guest e restaura. Última execução: PASSOU (100000 → 12345 →
   12345 → 100000).
 
-### Puppet de demonstração (um Dolphin)
-`py é/achar/coop_p2_por_analogico.py` — 12 s, move um NPC com o analógico e restaura.
+### Demonstração de escrita de posição (um Dolphin)
+`py é/achar/coop_p2_por_analogico.py` — 12 s, move um marcador com o analógico e restaura.
 
 ## Endereços-chave
 
