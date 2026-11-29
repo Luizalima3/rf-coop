@@ -110,4 +110,12 @@ todas as funções ou um número pequeno para teste.
   jogador (`0x804BB6E0`), e os modelos não têm nomes identificáveis. Ou seja,
   o corpo do jogador não passa por essa lista — é desenhado por outro caminho
   que o dump não nomeia.
+- **Entidade de desenho do jogador identificada:** só 3 entidades em MEM2 usam
+  o callback `FUN_8007C164` (`0x929FF658`, `0x929FF720`, `0x92A05990`); a
+  terceira tem matriz `52,1,323`, igual ao global do ator em `+0x1F0`.
+  Tentativas de (a) clonar essa entidade, (b) deslocar a matriz original
+  durante o desenho e (c) trocar o callback em `+0x5C` pelo nosso, todas
+  com injeção automática e limpeza de JIT, **não produziram segundo corpo**.
+  Conclusão: o desenho dessas entidades depende de estado interno que o
+  Ghidra não nomeia; sem os tipos originais não há como clonar com segurança.
 - Isto é reconstrução semântica, **não matching byte-a-byte**.
