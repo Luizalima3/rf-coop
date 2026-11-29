@@ -385,5 +385,86 @@ arvores por parametro), mas NAO esta provado que basta duplicar: falta
 identificar quem grava `0x929EA410` e se algum callback usa indice de
 jogador fixo. NAO foi implementado segundo personagem.
 
+## FASE EXPERIMENTAL — primeiro teste de criacao de segundo corpo
+
+FASE 1 (seguranca) — FEITO.
+- Hook confirmado no-op (`main.c` vazio, byte em 0x8003CE20 original).
+- Backup em `C:\Users\JAN\AppData\Local\Temp\opencode\backup_exp2\`:
+  `main.c.bak`, `symbols.h.bak`, `lastState.sav.bak` (35.256.023 bytes).
+- Save original NAO foi alterado; todos os testes usaram copia/carregamento.
+- Baseline (state carregado, pool[7]=0x929EA3A0, vtable 0x80363E80):
+  transform 0x92A020C0, 73 filhos em 0x92A02150 passo 0xC8;
+  filho 72 = 0x92A05990, flags 0x31360200, modelo 0x91938254,
+  callback 0x8007C164; HXHB 0x91934B20 (73 filhos, nomes "BIP01"...);
+  HXMB 0x91934780. Tudo registrado antes de qualquer escrita.
+- Procedimento de restauracao: recarregar savestate + restaurar `main.c`
+  e `symbols.h` do backup + recompilar (apagando `object_files/*.o`) +
+  reinjetar. Executado ao final.
+
+FASE 2 — EXPERIMENTO 1 (arvore com HXHB como pai E como nomes).
+- C injetado no hook de frame (0x8003CE20), chamada UNICA com mailbox:
+  FLAG 0x80408200, RESULT 0x80408204, CONTADOR 0x80408208.
+  `BuildSceneTree = FUN_80031268`, buffer em 0x8040C000 (area validada
+  como zero de 0x8040A000 a 0x80430000).
+  `BuildSceneTree(0x91934B20, 0x91934B20, -1, 0x8040C000)`.
+- Resultado medido: FLAG=1, RESULT=0x8040C000, CONTADOR subindo (60/s).
+  Nova raiz em 0x8040C000: tipo +0x30=2, 73 filhos (+0x34=0x49),
+  base +0x38=0x8040C090, passo +0x3C=0xC8. Filho 0 +0x30=0x8040C000
+  (back-pointer correto). Arvore ORIGINAL intacta (pool[7], transform,
+  filho 72 inalterados).
+- Problema: filhos sem modelo/callback. Filho 72 novo: flags 0x20360200,
+  modelo +0x38=0, callback +0x5C=0 (original: 0x31360200 / 0x91938254 /
+  0x8007C164). Causa: param_2 errado (HXHB, nao HXGB).
+
+FASE 2 — EXPERIMENTO 1b (copia de campos de render, reversivel).
+- `rf_coop_toolkit/exp2_campos_render.py apply`: copiou matriz X+200,
+  flags, modelo e callback do filho 72 original para o novo; backup em
+  `.exp2_filho72_original.bin` (96 bytes).
+- Screenshot A `19-26-28.png` (antes) vs B `19-27-02.png` (depois):
+  soma 709501, 5064 pixels, bbox (251,189)-(421,458) — APENAS a regiao
+  do Raguna original. Referencia: diff normal entre 2 capturas seguidas
+  (sem mudanca) = 306231, 1662 pixels, mesmo bbox. Nenhum segundo corpo.
+- `restore` executado.
+
+FASE 2 — EXPERIMENTO 2 (param_2 = HXGB) — SUCESSO parcial.
+- Mesma chamada, mas `BuildSceneTree(0x91934B20, 0x91938120, -1, 0x8040C000)`.
+- Nova raiz 0x8040C000, 73 filhos, back-pointers corretos.
+- Filho 72 novo: flags 0x31360200, modelo 0x91938254, callback 0x8007C164
+  — IDENTITY aos valores do original (confirmado por leitura de RAM).
+- Recurso HXMB 0x91934780 e modelo 0x91938254 COMPARTILHADOS (nao copiados);
+  nenhum crash, jogo permaneceu rodando (frame avancando).
+- Screenshot `19-30-40.png`: NENHUM segundo corpo visivel; Raguna original
+  normal. Nenhuma corrupcao observada.
+
+FASE 2 — DIAGNOSTICO (por que nao aparece).
+- Matrizes da nova arvore sao LOCAIS (raiz identidade): filho 0 X=0,Z=0,Y=83.8;
+  filho 72 X=0,Y=0,Z=0; originais sao WORLD (filho 72 X=52,Y=1,Z=323).
+- Matrices da nova arvore estao ESTATICAS (6 s de leitura, X inalterado) —
+  a arvore NAO esta no loop de atualizacao do jogo.
+- EXPERIMENTO 3 (`exp3_matriz.py`, reversivel): copiou matriz X+200 do
+  filho 72 original para o novo. Screenshot `19-32-22.png`:仍然 nenhum
+  segundo corpo. `restore` executado.
+- Conclusao: a arvore e construida corretamente, mas NAO esta registrada
+  no despachante de desenho nem ligada a um ator que a atualize. O callback
+  em +0x5C existe, mas o despachante nao alcanca a nova entidade.
+
+FASE 3 — nao repetidas as tentativas de watchpoint anteriores. Nenhuma
+evidencia nova dinamica sobre quem grava `0x929EA410`; segue em aberto.
+
+RESTAURACAO FINAL — FEITO: campos restaurados, `main.c`/`symbols.h` e
+tabela de simbolos restaurados do backup, object files apagados,
+recompilado e reinjetado com hook no-op. Nenhuma ISO alterada.
+
+RESPOSTAS FINAIS:
+1. Segunda arvore criada? SIM — 73 filhos em 0x8040C000, comprovado por RAM.
+2. Associada a slot livre? NAO — foi criada em area livre de MEM1, sem
+   associacao ao pool; quem grava pool+0x70 continua desconhecido.
+3. HXMB compartilhado? SIM — mesmo recurso 0x91934780 e modelo 0x91938254,
+   sem copia e sem crash.
+4. Segundo corpo apareceu? NAO — nenhum pixel fora da regiao do original.
+5. Bloqueio para movimento: arvore fora do loop de desenho/atualizacao;
+   sem ator que dirija suas matrizes; associacao ao pool nao identificada.
+
+
 
 
