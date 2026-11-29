@@ -4,6 +4,9 @@
 # Referencia clonada do repositorio do playbook (nao e parte do mod)
 coop-anything-reference/
 
+# Dump de descompilacao (regeneravel via decomp/tools/ExportDecomp.java)
+decomp/out/
+
 # Pastas de usuario do Dolphin (contêm saves, configuracao e caminhos locais)
 dolphin1/
 dolphin2/
