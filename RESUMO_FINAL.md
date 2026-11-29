@@ -34,7 +34,14 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - `DME_DOLPHIN_PROCESS_NAME` separa os processos (`Dolphin.exe` e
   `Dolphin2.exe`, cópia local do executável).
 
-### 5. Ponte de posição entre dois Dolphins (validada em 29/11/2026)
+### 5. QA automatizado (validado em 29/11/2026)
+- `rf_coop_toolkit/teste_qa_coop.py` sobe as duas pontes, injeta duas poses
+  sintéticas e verifica o puppet sem nenhum playtest humano (playbook Etapa E).
+- Resultado real: erro `0.0` nas duas fases, separação `169.7`, tolerância `40`.
+- `sync_variaveis.py` agora respeita a ordem dos pacotes (`seq`), ignorando
+  estados atrasados/duplicados.
+
+### 6. Ponte de posição entre dois Dolphins (validada em 29/11/2026)
 - `rf_coop_toolkit/coop_bridge.py`: cada janela lê a posição real do seu
   jogador em `0x804B9F14` e envia por UDP (20 Hz); a outra janela escreve
   essa posição num NPC puppet (`0x804A8940` por padrão).
@@ -78,6 +85,10 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 3. Cada janela vê o outro jogador como um NPC e compartilha progresso.
 4. Ctrl+C encerra as 4 pontes e restaura os NPCs.
    Para teste rápido: `py iniciar_coop.py --duracao 12` encerra sozinho.
+
+### Teste automático (sem jogar)
+`py rf_coop_toolkit/teste_qa_coop.py` — sobe as pontes, move o puppet para dois
+alvos e imprime PASSOU/FALHOU. Serve para checar se o mod ainda funciona.
 
 ### Puppet de demonstração (um Dolphin)
 `py é/achar/coop_p2_por_analogico.py` — 12 s, move um NPC com o analógico e restaura.

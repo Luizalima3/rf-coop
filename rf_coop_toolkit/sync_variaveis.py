@@ -83,8 +83,10 @@ def main():
     print("Ctrl+C encerra. Somente as variaveis da lista sao escritas.\n")
 
     seq = 0
+    ultimo_seq_aplicado = -1  # Etapa D: so aceita estado mais novo (epoch)
     enviados = 0
     recebidos = 0
+    ignorados = 0
     ultimo_log = 0.0
     ultimo_envio = 0.0
     try:
@@ -98,9 +100,14 @@ def main():
                 msg = None
 
             if msg and args.papel == "guest":
-                n = aplicar(msg.get("estado", {}))
-                if n:
-                    recebidos += 1
+                s = msg.get("seq", -1)
+                if s > ultimo_seq_aplicado:
+                    n = aplicar(msg.get("estado", {}))
+                    if n:
+                        recebidos += 1
+                        ultimo_seq_aplicado = s
+                else:
+                    ignorados += 1  # pacote atrasado/duplicado: nao reaplica
 
             if args.papel == "host" and agora - ultimo_envio >= 0.25:
                 estado = ler()
@@ -113,7 +120,11 @@ def main():
                 ultimo_envio = agora
 
             if agora - ultimo_log > 5.0:
-                print(f"  papel={args.papel} enviados={enviados} recebidos={recebidos}", flush=True)
+                print(
+                    f"  papel={args.papel} enviados={enviados} recebidos={recebidos} "
+                    f"ignorados={ignorados}",
+                    flush=True,
+                )
                 ultimo_log = agora
     except KeyboardInterrupt:
         pass
