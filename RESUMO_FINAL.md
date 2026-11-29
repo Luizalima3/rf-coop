@@ -3,7 +3,14 @@
 Jogo: Rune Factory Frontier, Wii NTSC-U, RUFEMV, Disco 1 Rev 0.
 Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 
-## O que FUNCIONA e foi validado
+> **AVISO HONESTO: isto NÃO é um mod co-op jogável.** É um protótipo de
+> sincronização. O jogador 2 não controla um personagem independente: o ator
+> dele é sobrescrito pela posição do jogador 1, e o "marcador" é só uma struct
+> de item que se move. Não há interação, inimigos, dano ou câmera compartilhados.
+> Para co-op real falta um segundo ator controlável — o que exige a decompilação
+> iniciada em `decomp/` (histórico em `AGENTS.md`).
+
+## O que FUNCIONA e foi validado (protótipo, não jogo co-op)
 
 ### 1. Leitura dos controles (totalmente mapeada)
 - O jogo lê **4 canais** por frame em `ReadAllControllerChannels` (`0x80043290`).
