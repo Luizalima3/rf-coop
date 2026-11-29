@@ -84,3 +84,15 @@ todas as funções ou um número pequeno para teste.
 - Conclusão: o dump é uma referência útil, mas transformá-lo em segundo
   personagem exige a decompilação completa com tipos reais. Não inventar
   endereços. Experimentos desfeitos; `main.c` voltou a no-op.
+
+## Tipagem das funções críticas (iniciada)
+- `include/rff_types.h` — `RenderEntity` (matriz em +0x00, flags em +0x34,
+  holder em +0x38, modelo em +0x4C, matriz em +0x50, callbacks em +0x58/+0x5C),
+  `DrawEntry` e constantes da cena (base `0x8046D8C8`, passo `0x4150`,
+  entradas em `+0x7A4` com passo `0x8C`, contagem em `+0x2288`).
+- `src/entity_draw.c` — versões **tipadas** de `FUN_8007B1A8`, `FUN_8007C218`,
+  `FUN_8007C250`, `FUN_8007C164`, `FUN_80030D1C` e do resumo de `FUN_80089454`.
+  As funções auxiliares (`DES_IsActive`, `DES_SubmitModel`, etc.) ainda são
+  stubs: cada uma precisa ser ligada ao endereço real do DOL
+  (`FUN_80031774`, `FUN_8003A22C`, `FUN_80040278`, `FUN_800309C8`, ...).
+- Isto é reconstrução semântica, **não matching byte-a-byte**.
