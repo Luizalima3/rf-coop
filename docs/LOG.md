@@ -5,4 +5,57 @@ Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 - 2026-11-29 | verificador de patch com capstone (TAREFA A) | FEITO | script
   `rf_coop_toolkit/verificar_patch.py` desassembla PPC big-endian da RAM e
   checa branches, frame, LR, r27-r31, r3-r10 e limite do anel | evidencia:
-  ver execucao abaixo (preenchida apos rodar).
+  com hook no-op em 0x8003CE20 imprimiu "OK" (branch -> 0x80408000, sem frame
+  para checar). Com hook de clone sera rodado antes do teste B.
+- 2026-11-30 | BUG ENCONTRADO: `prepara_clone` so relocava ponteiros, mas
+  nunca copiava a entidade. Leitura direta: clone0 em 0x8040B000 = todos
+  zeros; entidade original 0x92A05990 = dados validos. | CORRIGIDO | adicionado
+  memcpy de 512 bytes antes da relocacao e deslocamento mudado de +200 para
+  +40 (dentro do enquadramento) | evidencia: leitura de RAM supra.
+  Hipoteses que a correcao testa: (H1) o clone era lixo e corrompia o GX →
+  teste A/B com screenshot decide; (H2) o callback le posicao de outro lugar
+  → variante C3 decide.
+- 2026-11-30 | verificador aceita `bl` para dentro da cave (0x80408000..0x8040B000)
+  | FEITO | branch agora permitido ate o anel | evidencia: verificar_patch.py
+  linha do branch.
+- 2026-11-30 | TAREFA B: A/B por screenshot, mesmo save state, mesmo frame
+  absoluto 380400, so o hook muda | FALHOU (sem diff) | no-op:
+  `RUFEMV_2026-11-29_17-58-40.png`; clone X+40 (com memcpy + relocacao):
+  `RUFEMV_2026-11-29_18-01-39.png`. Pillow: soma R,G,B = [0,0,0], 0 pixels
+  acima do limiar 24, bbox None. Controles positivos: stub 90 chamadas/s
+  (mailbox 5073->5253 em 2 s), clone0 X=92.0 (= posicao 52 + 40), frame
+  60/s. Logo o stub roda e o clone e preparado, mas NAO ha efeito visivel.
+  Hipotases para C: (H1) desenho adiado/enfileirado; (H2) callback le a
+  posicao de outro lugar; (H3) clone fora do quadro (descartada: +40 esta
+  dentro, conforme imagem).
+- 2026-11-30 | C1: chamar callback SO com o clone (sem desenhar a original)
+  | FALHOU (sem diff) | screenshot `18-03-34.png` identico ao no-op
+  (`17-58-40.png`): soma 0, 0 pixels. Controles: mailbox 1908 chamadas,
+  clone X=92. O Raguna continua visivel no lugar original. Conclusao: chamar
+  o callback com o clone NAO remove nem move o personagem.
+- 2026-11-30 | C2: C1 com deslocamento maior (+400) | FALHOU (sem diff) |
+  screenshot `18-06-07.png` identico ao no-op: soma 0, 0 pixels. Controles:
+  clone X=452, clone+0x50=0x8040B000 (relocado), mailbox 2757 chamadas.
+  Descarta "clone fora do quadro" e "deslocamento pequeno".
+- 2026-11-30 | TESTE DECISIVO (escrita reversivel): X da matriz da entidade
+  original 0x92A0599C de 52 -> 452 | FUNCIONOU | screenshot `18-06-37.png`
+  vs `18-06-07.png`: soma [124644,132441,116219] = 373304, 2191 pixels
+  acima do limiar 24, bbox (251,189)-(421,459). Valor restaurado para 52.0
+  no finally. Prova que O +0x0C DA ENTIDADE ORIGINAL controla a posicao
+  visivel, mas o clone com o mesmo campo nao produz efeito.
+- 2026-11-30 | C3 (estatico, Ghidra): FUN_8007C164 -> FUN_80031620 ->
+  FUN_8004cc20(0, *(float**)(ent+0x50)). ent+0x50 aponta para a propria
+  entidade; a matriz (X=52,Z=323) esta no inicio dela. O clone reloca esse
+  ponteiro para 0x8040B000 e escreve X=452, mas nada muda na imagem |
+  HIPOTESE: o desenho visivel depende de estado global/compartilhado, ou
+  ha um segundo caminho de desenho que le a entidade original.
+- 2026-11-30 | D: GDB stub do Dolphin 2609b | FUNCIONOU | `GDBPort = 9090`
+  em [General] de dolphin1/Config/Dolphin.ini; porta em Listen;
+  powerpc-eabi-gdb conectou, leu PC 0x8022f45c e memoria 0x92A05990
+  (0x3f800000,0,0,0x42500000), e aceitou watchpoints de escrita E leitura.
+  Cliente RSP proprio (`gdb_rsp_watch.py`): watchpoint de leitura em
+  0x92A0599C disparou com PC 0x80233834 (dentro da multiplicacao de matriz
+  FUN_802337A0, chamada por FUN_8004cc20). Uma conexao por sessao: apos o
+  teste com gdb, foi preciso reiniciar o Dolphin para nova conexao.
+- 2026-11-30 | Restauracao | FEITO | hook voltou a no-op em 0x8003CE20,
+  projeto recompilado. Nenhuma partida salva nas sessoes com clone.

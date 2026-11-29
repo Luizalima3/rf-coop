@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import struct
 
 from capstone import CS_ARCH_PPC, CS_MODE_32, CS_MODE_BIG_ENDIAN, Cs
@@ -63,11 +64,22 @@ def checar(hook, stub, ring, tamanho_stub):
     lr_ok = False
     for n, x in enumerate(insns):
         if x.mnemonic == "stwu" and x.op_str.startswith("r1,"):
+            partes = x.op_str.split(",", 1)
+            if len(partes) < 2:
+                continue
+            sm = re.search(r"(-?(?:0x)?[0-9a-fA-F]+)", partes[1])
+            if not sm:
+                continue
+            esperado = -int(sm.group(1), 0) + 4   # old_sp + 4
             for y in insns[n + 1:n + 6]:
-                if y.mnemonic == "stw" and y.op_str.startswith("r0,"):
-                    off = y.op_str.split(",")[1].strip().strip("()")
-                    if off in ("4", "0x4", "36", "0x24"):
-                        lr_ok = True
+                if y.mnemonic != "stw":
+                    continue
+                yp = y.op_str.split(",", 1)
+                if len(yp) < 2 or not yp[0].strip().startswith("r0"):
+                    continue
+                m = re.search(r"(-?(?:0x)?[0-9a-fA-F]+)\(r1\)", yp[1])
+                if m and int(m.group(1), 0) == esperado:
+                    lr_ok = True
     print(f"  LR salvo em old_sp+4: {lr_ok}")
     if not stwu:
         print("  stub sem frame (no-op): checagem de LR/frame nao se aplica")
@@ -108,7 +120,7 @@ def checar(hook, stub, ring, tamanho_stub):
                 t = int(x.op_str.strip(), 16)
             except ValueError:
                 continue
-            if not (stub <= t < stub + tamanho_stub) and t not in (0x8007C168, 0x8007C16C):
+            if not (stub <= t < ring) and t not in (0x8007C168, 0x8007C16C):
                 problemas.append(f"branch para {hex(t)} fora do esperado")
 
     if stub + tamanho_stub > ring:
