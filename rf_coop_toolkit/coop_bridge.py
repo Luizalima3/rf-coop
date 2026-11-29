@@ -72,6 +72,13 @@ def main():
     ap.add_argument("--alvo", type=lambda v: int(v, 16), default=0x804A8940)
     args = ap.parse_args()
 
+    if args.alvo == 0x804A8940:
+        print(
+            "AVISO: 0x804A8940 e uma struct de ITEM (apontra para nomes de armas), "
+            "nao um personagem. O 'puppet' e so um marcador movel, sem animacao.",
+            flush=True,
+        )
+
     dme.hook()
     if not dme.is_hooked():
         raise SystemExit("Abra o jogo no Dolphin primeiro.")

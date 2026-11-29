@@ -45,9 +45,13 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - `rf_coop_toolkit/coop_bridge.py`: cada janela lê a posição real do seu
   jogador em `0x804B9F14` e envia por UDP (20 Hz); a outra janela escreve
   essa posição num NPC puppet (`0x804A8940` por padrão).
-- Teste real: as duas pontes trocaram ~2000 pacotes cada; o puppet da janela 1
+- Teste real: as duas pontes trocaram ~2000 pacotes cada; o alvo da janela 1
   passou a ocupar exatamente a posição que o jogador da janela 2 alcançou
-  (Z 43.48 -> -5.55). Ctrl+C restaura o NPC.
+  (Z 43.48 -> -5.55). Ctrl+C restaura o valor.
+- **Correção honesta (Etapa B):** `0x804A8940` aponta para nomes de itens/armas
+  ("Two-handed Sword 21", "Spear", "Lance"), então é uma struct de item, não
+  um NPC. O "puppet" é apenas um marcador que se move — **não é um segundo
+  personagem com animação**. Localizar um NPC real está em aberto.
 - **Correção importante:** a struct de input do canal 1 é
   `0x803C0880` (`0x803BFF2C + 0x954`), não `0x803C0280` (estava errado nos
   scripts antigos). O patch em `0x800432C8` está desligado (`0x3b600000`).

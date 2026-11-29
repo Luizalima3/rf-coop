@@ -499,6 +499,24 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
 - `coop_bridge.py` foi atualizado para usar `ATOR + 0x174` (`0x804B9F14`)
   como posição local, em vez do vértice espelho `0x807B7FDC`.
 
+## ETAPA B BLOQUEADA: o "puppet" nao e um personagem (2026-11-29)
+
+- Seguindo os ponteiros da struct em `0x804A8940` chegamos a strings UTF-16BE:
+  `Two-handed Sword 21`, `2-handed sword 21`, `Spear`, `Lance`, `Halberd`,
+  `Heavy Lance` e descricoes. Portanto essa struct e de **item/arma**, nao um NPC.
+- O valor `-90, 45, 150` que parecia "posicao" faz parte dessa struct de item.
+  Escrever ali move um marcador, mas **nao cria um segundo personagem**.
+- Tentativas de achar um NPC real falharam:
+  - vtable `0x803C66C4` so existe no jogador (`0x804B9DA0`);
+  - varredura de vtables `0x80380000-0x803F0000` + posicao perto do jogador: 0;
+  - nomes de NPC ("Selphy", "Raguna", "Ganesha", "Eunice") existem em
+    `0x80Dxxxxx`, mas nao ha ponteiros para eles em MEM1 ou MEM2;
+  - gerenciador de entidades do Ghidra nao e global (montado por frame).
+- `coop_bridge.py` agora imprime aviso indicando que o alvo e um item.
+- **Conclusao:** Etapa B (segundo corpo real com animacao/interacao) continua
+  em aberto. Sem decomp ou toolchain de REL, nao ha forma segura de spawnar
+  um ator clone. Nao inventar enderecos para preencher essa lacuna.
+
 ## CORRECOES E PONTE BIDIRECIONAL (2026-11-29, sessao do mod)
 
 - **Endereço do canal 1 estava errado:** `GetPlayerInputStruct(1)` é
