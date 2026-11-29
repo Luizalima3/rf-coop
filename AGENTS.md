@@ -517,6 +517,27 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   em aberto. Sem decomp ou toolchain de REL, nao ha forma segura de spawnar
   um ator clone. Nao inventar enderecos para preencher essa lacuna.
 
+## TOOLCHAIN C FUNCIONANDO (2026-11-29) — marco importante
+
+- A ferramenta `E:\GAMES\mod\C-Game-Modding-Utility-master` (C0mposer) funciona.
+  Instalei dependências Python num `.venv` local e baixei o pacote GC/Wii
+  (devkitPPC + DolphinTool + wit, 106 MB) com autorização do usuario.
+- Copiei a RVZ para `E:\GAMES\mod\testgame` (original intacto) e extraí com
+  `ISOService.extract_iso` para `projects/rfcoop/.config/game_files/NTSC-U`.
+- Projeto `rfcoop` criado via API da própria ferramenta: plataforma Wii,
+  main.exe `sys/main.dol`, code cave em `0x80408000` (0x2000 bytes), hook
+  permanente no `blr` de `FUN_8003CDC0` (`0x8003CE20`, 1x por frame).
+- **Prova real:** `ModMain()` escrevendo `424242` em `0x80499090` (ouro) foi
+  compilado, injetado no Dolphin e, após JIT → Refresh Cache manual, o ouro
+  passou de 100000 para 424242 e se manteve. Injeção C em tempo real
+  confirmada.
+- Armadilhas resolvidas: `types.h` indisponível (remover include), macro
+  `B_HOOK` precisa ser definida em `include/symbols.h`, endereços sem `0x`,
+  hook automático não é injetado (registrar como Hook permanente),
+  `.config/output/object_files` precisa existir, JIT Refresh é obrigatório.
+- **Próximo:** usar esta base para chamar o construtor `FUN_8010A964` num
+  buffer livre e investigar como registrar o segundo ator no loop do jogo.
+
 ## TENTATIVA DE TOOLCHAIN / SPAWN DE ATOR (2026-11-29)
 
 Seguindo o `how-coop-mods-work.md` do repo (Stage 2), tentei viabilizar o
