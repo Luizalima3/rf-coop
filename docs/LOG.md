@@ -168,3 +168,52 @@ MELHOR PONTO CANDIDATO PARA SEGUNDO CORPO (hipotese, nao implementado):
 - Bloqueio atual: nao sabemos reproduzir a inicializacao de +0x70 (acima).
   Nao foi escrito codigo, nao foi instalado hook, hook segue no-op.
 
+## Etapa seguinte — quem escreve +0x70 (objetivo desta etapa)
+
+FATO 1 — Tipo de watchpoint no RSP (CORRECAO IMPORTANTE).
+- O docstring antigo de `gdb_rsp_watch.py` dizia "tipo 2 = leitura, tipo 3 =
+  escrita". ESTAVA ERRADO. Tipos corretos (padrao GDB RSP, confirmado no
+  Dolphin 2609b): `Z0` breakpoint software; `Z1` hardware; `Z2` WATCHPOINT
+  DE ESCRITA; `Z3` leitura; `Z4` leitura ou escrita.
+- Evidencia: `Z2` em `0x92A0599C` parou no PC `0x80233834`, cuja instrucao
+  e `psq_st f13,0x8(r5),0,GQR0` — um STORE. Logo Z2 = escrita.
+- Docstring corrigido em `rf_coop_toolkit/gdb_rsp_watch.py`.
+- `gdb_rsp_watch.py` passthrough: `Z{tipo},{end},4` — correto; so a
+  documentacao estava invertida.
+
+FATO 2 — Escrita de ZERAGEM em +0x70 (confirmada, estatica).
+- `FUN_80061ff8` (construtor base), instrucao `0x800620B0`:
+  `stw r29,0x70(r28)`, com `r29 = 0` (zerado em `0x80062024`).
+- Cadeia de construtores: `FUN_8013db70` (vtable 0x80363E80) ->
+  `FUN_800934f4` -> `FUN_800f2a1c` -> `FUN_80061ff8`. Nenhum dos quatro
+  escreve o ponteiro nao-nulo; o mais profundo apenas zera o campo.
+- `FUN_800934f4` tambem monta os 12 sub-objetos em `+0x26C`
+  (`FUN_80255624(...,0xac,0xc)`), confirmando o layout.
+
+TENTATIVAS DINAMICAS (nenhuma disparou; todas com `Z2` confirmado `OK`):
+- `gdb_capturar_escrita.py 929ea410 8` em jogo parado: 0 paradas.
+- `recarregar_estado.ps1` (menu Emulacao -> Carregar Estado, apos corrigir
+  encoding: padroes ASCII `Emula*`/`Carregar*`): 0 paradas. Causa: load de
+  savestate e memcpy do HOST, nao passa pelo watchpoint da CPU emulada.
+- `reset_e_iniciar.ps1` (Reset + A): o Reset zerou `pool[7]` (confirmado),
+  mas o jogo nao reexecutou a fabrica no estado observado (ficou em
+  `PC 0x8000403c`, frame 0); 0 paradas.
+- `forcar_transicao.py` (escrita reversivel `0x804B9F14`, X+12000 por 4 s,
+  restaurado): 0 paradas — nao houve transicao de cena.
+- `zerar_campo70.py` (escrita reversivel: 0 em `0x929EA410` por 6 s,
+  restaurado): 0 paradas — o jogo NAO reinicializa o campo espontaneamente.
+- Comando RSP `R` (reset do alvo): resposta vazia, nao suportado.
+
+CONCLUSAO (honesta): a instrucao que grava o ponteiro NAO-NULO
+`0x929EA410 = 0x92A020C0` NAO foi capturada. O que ha e evidencia de que
+a atribuicao acontece UMA vez, fora do alcance dos gatilhos testados
+(provavelmente no carregamento do jogador a partir do arquivo de save do
+jogo, e nao do savestate do Dolphin). Nao afirmar funcao sem evidencia.
+
+SLOT LIVRE: a rotina de construtores acima (especialmente `FUN_80061ff8`)
+e a mesma para TODOS os slots do pool — todos tem `+0x70` zerado na
+construcao. Logo, em principio, a MESMA rotina poderia inicializar um slot
+livre ate o ponto de zerar o campo; falta descobrir a etapa que atribui o
+transform nao-nulo (a parte especifica do Raguna). NAO foi implementado.
+
+

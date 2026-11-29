@@ -1,8 +1,19 @@
 """Cliente GDB Remote Serial Protocol minimo para o stub do Dolphin.
 
-Coloca um watchpoint de LEITURA na matriz da entidade e reporta o PC onde parou.
+Coloca um watchpoint via GDB RSP e reporta o PC onde parou.
+
+TIPOS RSP (confirmado no Dolphin 2609b):
+  Z0 = breakpoint de software
+  Z1 = breakpoint de hardware
+  Z2 = WATCHPOINT DE ESCRITA
+  Z3 = watchpoint de leitura
+  Z4 = leitura OU escrita
+
+Evidencia: watch Z2 em 0x92A0599C parou no PC 0x80233834, cuja instrucao
+e `psq_st f13,0x8(r5)` (STORE). O docstring antigo dizia o contrario e estava
+ERRADO.
+
 Uso: py gdb_rsp_watch.py [endereco] [tipo]
-  tipo = 2 (leitura) ou 3 (escrita)
 """
 import socket
 import sys
