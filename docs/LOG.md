@@ -651,6 +651,177 @@ naturalmente). Teste que distinguiria: breakpoint de escrita na matriz
 +0x50 do filho 72 original durante um frame, para identificar a funcao
 que a atualiza.
 
+## 2026-11-29 — INVESTIGACAO COMPLEMENTAR: rotinas de movimento (NTSC-U)
+
+Origem: tres pontos citados em codigos Gecko publicos — `0x80068A8C`
+("HERO MOVEMENT SPEED"), `0x800DB6E4` ("NPC MOVEMENT SPEED") e
+`0x80035518` ("velocidade da animacao"). Nao foram aplicados codigos Gecko,
+nao houve escrita na RAM e nenhuma ISO foi alterada. Os tres enderecos foram
+tratados como **pontos de patch**, nao como funcoes.
+
+- 2026-11-29 | reconstrucao dos 3 pontos no Ghidra + `full_disasm.txt`
+  | CONFIRMADO | `0x80068A8C` = `bl 0x80234380` dentro de `FUN_80068044`
+  (0x80068044..0x80068ADC); `0x800DB6E4` = `bl 0x80234380` dentro de
+  `FUN_800db3d0` (0x800DB3D0..0x800DB7AC); `0x80035518` = `fmuls f1,f2,f1`
+  dentro de `FUN_80035500` (0x80035500..0x800355AC). Nenhum dos tres e
+  entrada de funcao | hipotese decidia: "destino do branch e funcao original"
+  — REJEITADA.
+- 2026-11-29 | semantica dos pontos | CONFIRMADO | em ambos os movimentos o
+  `bl 0x80234380` e a **soma de vetores 3 floats**: em `FUN_80068044` ele
+  soma `posicao_atual (r1+0x38, vinda da vtable +0x28)` com o
+  `delta escalado (r1+0x44, escalado em 0x80068A50)` e grava em `param_3`;
+  em `FUN_800db3d0` ele soma o deslocamento AI ao vetor em `r1+0x14` e grava
+  em `param_4`. `FUN_80234380` = soma, `FUN_802343A4` = subtracao,
+  `FUN_802343C8` = escala (confirmado nas decompilacoes) | interpretação do
+  patch Gecko: HIPOTESE (bytes do codigo publico nao estao no projeto).
+- 2026-11-29 | comparacao heroi x NPC | CONFIRMADO | as duas rotinas usam a
+  **mesma biblioteca de vetores** (`80234380/3A4/3C8/3E4/4440`,
+  `80262C68`, `thunk_FUN_8025F2DC`) e a **mesma interface de ator via
+  vtable**: `+0x28` le posicao, `+0x2C` le angulo, `+0x1C` escreve posicao,
+  `+0x24` escreve angulo (visto em `FUN_800dbd88` e `FUN_800c1b58`). O que
+  muda e o **motor**: heroi le `DAT_805711cc+0x58/+0x5C` via
+  `FUN_800c677c`; NPC le uma struct de comando (`+0..+0xC`) cujo estado em
+  `+4` (0..5) escolhe `FUN_800db7ac`, `FUN_800dafa4`, `FUN_800db874`,
+  `FUN_800db3d0` ou `FUN_800dba78` | mecanismo compartilhado confirmado;
+  reutilizacao depende de existir segundo ator valido (HIPOTESE).
+- 2026-11-29 | `FUN_8007B194` | CONFIRMADO | nao e movimento: faz
+  `FUN_80040144(*(no+0x70), *(no+0x74))`; `FUN_80040144` escreve os globais
+  `DAT_803be670/674/67c/680/690/691/692/693/696/697` e chama
+  `FUN_8004004c`. Chamadores: `FUN_800318A8` (travessia da arvore, filhos em
+  `+0x78/+0x80/+0x88` via `FUN_800317E0`) e `FUN_80089454` | o "no" e da
+  arvore de cena, nao a struct do ator.
+- 2026-11-29 | pool e arvore de cena | CONFIRMADO | `FUN_8008bf14` calcula
+  `r3 = base + *(int*)(base+0x4150)*0x4150` e chama `FUN_80089454`; esse
+  percorre entradas com passo **0x8C**, contagem em `+0x2288`. Cada entrada
+  tem: `+0x7A4` = ponteiro do no passo a `FUN_8007B194` e `FUN_8007B1A8`;
+  `+0x7A8` = no com flag em `+0x34` e callback em `+0x5C`;
+  `+0x7AC` = mascara, `+0x7B0` = limiar float, `+0x7B4` = flag,
+  `+0x7B8` = flags de horario. E o elo pool -> arvore de cena | responde a
+  pergunta "a atualizacao do esqueleto depende de objeto do pool?": SIM,
+  depende do no referenciado pela entrada do pool.
+- 2026-11-29 | `0x80035518` | CONFIRMADO | `fmuls f1,f2,f1` onde `f2` e o
+  multiplicador em `param_1+0x58` e `f1` e o incremento em
+  `*(param_1+0x48)+0x1C`; resultado somado ao quadro atual em `+0x54`.
+  `FUN_800355ac` (unico chamador de `FUN_80035500`) tem 25 chamadores, logo
+  e um timer de animacao generico, nao exclusivo do heroi | hipotese do
+  patch: Gecko alteraria esse `fmuls` ou a constante `+0x1C`.
+- 2026-11-29 | CORRECAO de leitura anterior | CONFIRMADO |
+  `FUN_80255a0c`/`FUN_80255a58` (e `80255a04`/`80255a50`) sao helpers do
+  compilador que so salvam/restauram r25-r31 via `r11`; o decompilador do
+  Ghidra os mostra como "retornando" r3/r4 por nao conhecer o ABI. Nao sao
+  acessadores do pool | qualquer hipotese baseada neles foi descartada.
+- 2026-11-29 | ferramenta de rastreamento | FEITO | criado
+  `rf_coop_toolkit/monitorar_movimento.py`: conecta no GDB RSP 9090, poe
+  breakpoint Z0 temporario, le registradores e os vetores apontados por
+  r3/r4/r5 e **remove o breakpoint ao final**. Nao aplica Gecko. Nao rodou
+  ainda: a porta 9090 recusou conexao porque o Jogo 1 foi aberto sem
+  `DebugModeEnabled`. Criado `abrir_jogo1_debug.bat` (`-d`) para reiniciar.
+
+### Classificacao
+
+CONFIRMADOS: (1) os tres enderecos estao no meio de funcoes, nao sao
+entradas; (2) heroi e NPC usam a mesma soma de vetores e a mesma interface
+de ator, com motores diferentes (analógico vs. comando de IA); (3)
+`FUN_8007B194` atualiza estado de renderizacao do no, nao a posicao; (4) o
+no updateado vem de uma entrada de pool com passo 0x8C; (5) o timer de
+animacao e generico; (6) os helpers `80255a0c/58` nao sao pool.
+
+HIPOTESES: (H1) os códigos Gecko de velocidade injetam multiplicador no
+delta antes da soma — nao ha bytes do codigo no projeto para provar; (H2)
+`FUN_802343E4` normaliza e `FUN_80234440` calcula modulo (inferido do uso,
+sem decomp dedicated); (H3) as rotinas de movimento poderiam ser chamadas
+num segundo ator sem mexer no Raguna, **se** existisse um ator valido —
+bloqueado pelo mesmo problema de registro na arvore de desenho ja
+documentado; (H4) o patch de `0x80035518` escala a constante `+0x1C`.
+
+PENDENTE: parte dinamica (parado vs. caminhando vs. NPC, comparacao de r3/
+r4/r5 e identificacao do no escrito). Aguardando reinicio do Dolphin com
+o stub GDB ativo.
+
+## ETAPA EXPERIMENTAL — atualizador da matriz (resultados REAIS)
+
+PREPARACAO — FEITO. Hook no-op confirmado; backup em
+`C:\Users\JAN\AppData\Local\Temp\opencode\backup_exp6\`. Apenas savestate de
+teste; ISO e save original intactos.
+
+FATO 1 (CONFIRMADA POR ASSEMBLY) — FUN_8007b194 NAO escreve matrizes.
+- `0x8007B194: or r4,r3,r3`; `lwz r3,0x70(r3)`; `lwz r4,0x74(r4)`;
+  `b 0x80040144` — apenas passa `HXMB` e ID para FUN_80040144.
+- FUN_80040144 grava globais: `0x803BE670 = param_1` (recurso),
+  `0x803BE674 = param_2` (ID), `0x803BE67C = -1`, `0x803BE690 = 2`,
+  `0x803BE691 = 1`, e chama FUN_8004004C. Nao e escritor de matriz.
+- Correcao: a hipotese anterior de que FUN_8007B194 zerava as matrizes
+  estava ERRADA.
+
+FATO 2 (CONFIRMADA DINAMICAMENTE) — quem escreve a matriz do original.
+- Watchpoint Z2 em `0x92A0599C` (X da matriz do filho 72 original),
+  25 paradas: TODAS no PC `0x80233834`, 25/25.
+- `0x80233834` fica dentro de FUN_802337A0 (multiplicacao de matrizes):
+  `psq_st f13,0x8(r5),0,GQR0` (bytes `f1a50008`) — store de 8 bytes.
+- Registradores constantes em todas as paradas:
+  `r3 = 0x92A020C0` (raiz), `r4 = 0x92A059F8`,
+  `r5 = 0x92A05990` (destino = entidade), `r6 = 0x80570AB8`.
+- Capstone decodifica o bytes como `xsmaddasp` (particularidade do decoder);
+  Ghidra confirma `psq_st`. Ambos indicam STORE.
+- Conclusao: a posicao mundo do Raguna e produzida por FUN_802337A0
+  escrevendo na matriz da entidade.
+
+FATO 3 (CONFIRMADA POR ASSEMBLY) — chamadores de FUN_802337A0.
+- 100 chamadores. O padrao que casa com os registradores observados
+  (r3 = raiz, r5 = filho) e `FUN_800310ec` em `0x8003115c`:
+  `FUN_802337a0(pfVar2,pfVar3,pfVar3)` — `pfVar3[0xc] = pfVar2` (back-pointer).
+- OUTRO breakpoint em `0x8003115c` durante jogo normal: NENHUMA parada.
+  Logo, embora o assembly case, nao foi confirmado dinamicamente que esse
+  seja o chamador das 25 escritas. Pode haver outro chamador com o mesmo
+  padrao (questao EM ABERTO).
+- Breakpoint na entrada de FUN_802337A0 capturou 28 chamadas com
+  `r3 = 0x91DB3CE0` (raiz de outro personagem/NPC), nunca 0x92A020C0
+  nas primeiras 400 paradas — limitacao de ordem/quantidade, nao prova
+  de ausencia.
+
+FATO 4 (CONFIRMADA DINAMICAMENTE) — a segunda arvore TAMBEM e atualizada.
+- Com C de diagnostico ativo, watchpoint Z2 em `0x8040F8DC` (X da matriz
+  do filho 72 novo): 3 escritas:
+  - `0x80233C8C: stfs f1,0xc(r3)` com `r3 = 0x8040F8D0`,
+    LR `0x80030AA4` — escrita direta de float na translacao X.
+  - `0x80233834` (FUN_802337A0) 2x, com `r3 = 0x8040C000` (nova raiz)
+    e `r5 = 0x8040F8D0` (destino).
+- Leitura final apos as escritas: ORIG (52, 1, 323) / NOVA (0, 0, 0).
+- Conclusao: a arvore nova NAO esta "congelada" — o jogo escreve nas
+  matrizes dela. O problema e o VALOR escrito (identidade), nao a
+  ausencia de escrita. Correcao da conclusao anterior do LOG.
+
+FATO 5 (CONFIRMADA POR ASSEMBLY + RAM) — modelo e Global.
+- `DAT_805706F8 = 0x1010100` (nao zero) => callback depende de
+  FUN_8007B7CC (que retornou 1 para ambas).
+- `modelo+0x28 = 0x9193F8E0` (nao zero) => FUN_80031620 toma o ramo ELSE
+  e chama `FUN_8004CC20(0, NULL)`; as matrizes do esqueleto vem dos filhos.
+- Ambos os modelos sao o mesmo recurso `0x919386A0` (compartilhado).
+
+CLASSIFICACAO DAS PERGUNTAS:
+1. Instrucao que atualiza a matriz: `0x80233834` (`psq_st`) em
+   FUN_802337A0 — CONFIRMADA DINAMICAMENTE (25/25 escritas).
+2. Funcao: FUN_802337A0 — CONFIRMADA POR ASSEMBLY.
+3. Cadeia de chamadas: FUN_802337A0 <- FUN_800310EC (candidato por
+   assembly, NAO confirmado dinamicamente) <- FUN_80031268 (arvore);
+   tambem FUN_80031620 <- FUN_8007C164 <- FUN_800317E0 <- FUN_800318A8
+   (desenho) — CONFIRMADO POR ASSEMBLY.
+4. Objeto do pool associado: `0x929EA3A0` (slot 7), campo `+0x70` =
+   `0x92A020C0` — CONFIRMADO POR RAM.
+5. Como encontra o filho 72: via `no+0x38` (base, 0x92A02150),
+   `no+0x3C` (passo 0xC8), indice 72 => 0x92A05990 — CONFIRMADO POR RAM.
+6. Por que a segunda nao recebe atualizacao util: RECEBE escritas,
+   mas os VALORES sao identidade — HIPOTESE: falta o ator/animacao que
+   fornece a posicao mundo (52,1,323). NAO provado qual objeto fornece.
+7. Rotina reutilizavel para inicializar segundo ator: NAO identificada.
+8. Menor alteracao para testar: nao foi feita — falta identificar quem
+   fornece os valores das matrizes (ator/animacao).
+
+RESTAURACAO FINAL — FEITO: `main.c`, `symbols.h` e tabela de simbolos
+restaurados do backup, object files apagados, recompilado e reinjetado
+com hook no-op. Nenhum breakpoint/watchpoint ativo. Save original intacto.
+Nao foi declarado coop funcional.
+
 
 
 
