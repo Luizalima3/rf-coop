@@ -535,8 +535,18 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   `B_HOOK` precisa ser definida em `include/symbols.h`, endereços sem `0x`,
   hook automático não é injetado (registrar como Hook permanente),
   `.config/output/object_files` precisa existir, JIT Refresh é obrigatório.
-- **Próximo:** usar esta base para chamar o construtor `FUN_8010A964` num
-  buffer livre e investigar como registrar o segundo ator no loop do jogo.
+- **Experimento do segundo ator (resultado parcial):** chamei
+  `ConstructPlayerActor = FUN_8010A964` num buffer livre (`0x80409000`) via C
+  e escrevi posição = jogador + 20 em X. Confirmado na RAM: vtable
+  `0x803C66C4` e posição correta. **Mas o jogo não desenha o segundo corpo**
+  (usuário confirmou visualmente). O desenho de modelos passa por
+  `FUN_8007C164` (chamada só por `FUN_8007C218`), que espera uma struct de
+  entidade com ponteiro de modelo em `+0x38` — não a struct do jogador.
+- O gerenciador de entidades de `FUN_80030D1C` é montado na pilha por frame,
+  não é um global; não há onde registrar um novo ator sem mais engenharia.
+- **Próximo real:** achar como o ator do jogador é registrado no sistema de
+  desenho (provavelmente `FUN_8007C218` com a struct de entidade certa), ou
+  seguir a rota do playbook: tomar um NPC existente e desligar a IA.
 
 ## TENTATIVA DE TOOLCHAIN / SPAWN DE ATOR (2026-11-29)
 
