@@ -59,3 +59,29 @@ Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
   teste com gdb, foi preciso reiniciar o Dolphin para nova conexao.
 - 2026-11-30 | Restauracao | FEITO | hook voltou a no-op em 0x8003CE20,
   projeto recompilado. Nenhuma partida salva nas sessoes com clone.
+- 2026-11-30 | CONFERENCIA DO C1 | CONFIRMADO | `draw_hook.s` linha 48 mostra
+  "VARIANTE C1: NAO desenha a original (so o clone)": o stub chama
+  `draw_once` so com o clone. Logo a inferencia do usuario e valida:
+  FUN_8007C164(original) NAO e o que poe o Raguna na tela.
+- 2026-11-30 | GDB comparativo (1 conexao por sessao, 3 reinicios) | FEITO |
+  ferramenta `gdb_watch_compare.py`. Corrigido parsing: o stub devolve hex
+  big-endian (`m80570ff4,4` -> "0005c678" = 378744); `int(hex,16)`, nao
+  `from_bytes(...,"little")`. Stop reply `T05 40:PC;01:SP;` (reg 0x40=PC).
+  Resultados em 5 frames, mesmo save state:
+  - no-op + watch original 0x92A0599C: 3 leituras (0.6/frame), PC
+    0x80233834, cadeia LR 0x80031598 / 0x80031608 / 0x80064a78;
+  - clone + watch clone 0x8040B00C: 1 leitura, PC 0x804080E0 (DENTRO do meu
+    `prepara_clone`, o laco de relocacao) -> o jogo NAO le a matriz do clone;
+  - clone + watch original: 3 leituras (0.6/frame), MESMO PC e MESMA cadeia
+    do no-op -> o hook nao afeta o caminho real de desenho.
+- 2026-11-30 | Identificacao da cadeia (Ghidra) | FEITO | PC 0x80233834 e
+  FUN_802337A0; chamadores na cadeia: FUN_80031520 (0x80031598),
+  FUN_800315c0 (0x80031608, 26 chamadores) e FUN_8006454c (0x80064a78).
+  FUN_8006454c chama `FUN_800315c0(*(float**)(param_1+0x70), ...)`, ou seja,
+  a matriz vem do campo +0x70 de um objeto vizinho, NAO do array do
+  despachante FUN_800317E0. FUN_8006454c e chamada por FUN_800f35d4, que por
+  FUN_800938dc / FUN_80067cf0. Varredura MEM2: so ha 2 ponteiros para
+  0x92A05990 (0x92a059e0 e 0x92a05a70), ambos autorreferencias da propria
+  entidade; o objeto com +0x70 e provavelmente 0x92A05920.
+  PROXIMO PASSO UNICO: rastrear de onde FUN_800938dc obtem esse objeto
+  (param_1) -- e ali, nao no despachante, que o clone precisa entrar.
