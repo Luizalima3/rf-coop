@@ -822,6 +822,86 @@ restaurados do backup, object files apagados, recompilado e reinjetado
 com hook no-op. Nenhum breakpoint/watchpoint ativo. Save original intacto.
 Nao foi declarado coop funcional.
 
+## ETAPA EXPERIMENTAL — origem da posicao mundo (52,1,323)
+
+PREPARACAO — FEITO. Commit `ad2f999` confirmado, `main.c` no-op, backup em
+`backup_exp6`. Arquivos nao rastreados `gdb_estado.py`,
+`monitorar_movimento.py` e `sessao_movimento.py` NAO foram modificados.
+Nenhuma ISO/save original alterado.
+
+FATO 1 (CONFIRMADO DINAMICAMENTE) — quem escreve a matriz da RAIZ.
+- Watchpoint Z2 em `0x92A020CC` (translacao X da raiz do Raguna),
+  25 paradas: TODAS no PC `0x80031544`, dentro de `FUN_80031520`
+  (copia de 12 floats).
+- Registradores constantes: `r3 = 0x92A020C0` (DESTINO = raiz),
+  `r4 = 0x929EA3E0` (ORIGEM), `r5 = 0x929EA418`.
+- `0x929EA3E0 = objeto do pool (0x929EA3A0) + 0x40`.
+
+FATO 2 (CONFIRMADO POR RAM) — a origem dos valores.
+- `Raguna+0x40` contem UMA MATRIZ INLINE de 12 floats:
+  `[1,0,0,52, 0,1,0,1, 0,0,1,323]`.
+- A raiz `0x92A020C0` contem exatamente a mesma matriz.
+- Logo: a posicao mundo (52,1,323) NAO e calculada na arvore — ela ja
+  existe no objeto do pool, no campo `+0x40`, e e COPIADA para a raiz.
+
+FATO 3 (CONFIRMADO DINAMICAMENTE) — quem atualiza `Raguna+0x40`.
+- Watchpoint Z2 em `0x929EA3EC` (+0x40+0xC), 25 paradas agrupadas:
+  - `0x80233834` (FUN_802337A0) — 20 escritas; `r4 = r5 = 0x929EA3E0`,
+    `r3` = enderecos de pilha (matrizes temporarias).
+  - `0x80064810: stfs f0,0x4c(r30)` — 5 escritas; `r30 = 0x929EA3E0`.
+    Este store faz parte da REINICIALIZACAO da matriz para identidade em
+    FUN_8006454C (`0x800647E8..0x80064818` escreve 1.0/0.0 nos 12 floats).
+- Assim, a matriz do ator e recomposta a cada frame por multiplicacoes
+  (FUN_802337A0) e resetada/parcialmente escrita por FUN_8006454C.
+
+FATO 4 (CONFIRMADO POR ASSEMBLY) — cadeia completa da posicao:
+```
+objeto do pool (0x929EA3A0) +0x40  [matriz mundo 52,1,323]
+   | FUN_80031520 (0x80031544) copia 12 floats
+   v
+raiz da arvore 0x92A020C0 (+0x00..+0x2B)
+   | FUN_800310EC (0x8003115c) -> FUN_802337A0(pai,filho,filho)
+   | (ou FUN_80031620 no ramo de esqueleto)
+   v
+filho 72 original 0x92A05990 (+0x50 = propria entidade)
+   | FUN_8007C164 -> FUN_8003A22C (desenho)
+```
+- A arvore secundaria nao tem um objeto de pool correspondente com
+  matriz em `+0x40`; sua raiz 0x8040C000 fica identidade.
+
+FATO 5 (CONFIRMADO POR RAM) — comparacao no mesmo instante:
+- Objeto original 0x929EA3A0: `+0x40` = matriz (52,1,323);
+  `+0x70` = 0x92A020C0 (raiz); `+0x58` contem floats
+  `[0,1,0,0, 1,323,-0,0]` (posicao/rotacao em outro formato).
+- Raiz secundaria 0x8040C000: matriz identidade; nao existe objeto de
+  pool com `+0x70` apontando para ela.
+
+CLASSIFICACAO FINAL DAS PERGUNTAS:
+1. Funcao que calcula a posicao mundo: nao ha "calculo" unico — a matriz
+   ja esta no ator (`+0x40`) e e copiada por FUN_80031520 — CONFIRMADO
+   DINAMICAMENTE + RAM.
+2. Instrucao que fornece os valores: `0x80031544` (store de 12 floats a
+   partir de `r4 = ator+0x40`) — CONFIRMADO DINAMICAMENTE.
+3. Estrutura de origem: matriz inline de 12 floats em `ator+0x40` —
+   CONFIRMADO POR RAM.
+4. Cadeia: ator+0x40 -> FUN_80031520 -> raiz -> FUN_800310EC/
+   FUN_802337A0 -> filho 72 -> FUN_8007C164 -> FUN_8003A22C —
+   CONFIRMADO POR ASSEMBLY + DINAMICO (parcial).
+5. Diferenca original/secundario: o original tem objeto de pool com
+   matriz em +0x40 e +0x70 apontando para a raiz; o secundario nao —
+   CONFIRMADO POR RAM.
+6. Reutilizacao: FUN_80031520 e generica (recebe origem/destino), mas
+   depende de existir um objeto de pool com matriz valida em +0x40 e
+   +0x70 apontando para a raiz — HIPOTESE (nao testado com segundo ator).
+7. Menor alteracao experimental necessaria: criar/usar um slot livre do
+   pool, escrever a matriz mundo em `slot+0x40` e `slot+0x70` = nova
+   raiz, e garantir que a entrada do pool seja percorrida por
+   FUN_80089454 (passo 0x8C, fields +0x7A4/+0x7A8) — NAO EXECUTADO.
+
+RESTAURACAO — hook no-op no source; nenhum breakpoint/watchpoint ativo
+(Dolphin encerrou apos as sessoes, sem alteracoes persistentes). Save
+original intacto. Nao foi declarado coop funcional.
+
 
 
 
