@@ -70,11 +70,14 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
    `py sync_variaveis.py --papel guest --port 9012 --peer 127.0.0.1 --peer-port 9011`
 4. Ctrl+C encerra. Use o venv `rf_coop_toolkit\.venv`.
 
-### Ponte de posição (dois Dolphins)
+### Mod completo (um clique)
 1. Abra os dois jogos (`abrir_jogo1.bat` e `abrir_jogo2.bat`) e dê Play nos dois.
-2. Janela do jogador 1: `ponte_jogador1.bat`
-3. Janela do jogador 2: `ponte_jogador2.bat`
-4. Cada janela vê o outro jogador como um NPC. Ctrl+C em uma ponte restaura o NPC.
+2. Rode `iniciar_coop.bat` (ou `py rf_coop_toolkit/iniciar_coop.py`).
+   Ele inicia automaticamente as 4 pontes: posição (9001/9002) e variáveis
+   (9011/9012), uma para cada Dolphin.
+3. Cada janela vê o outro jogador como um NPC e compartilha progresso.
+4. Ctrl+C encerra as 4 pontes e restaura os NPCs.
+   Para teste rápido: `py iniciar_coop.py --duracao 12` encerra sozinho.
 
 ### Puppet de demonstração (um Dolphin)
 `py é/achar/coop_p2_por_analogico.py` — 12 s, move um NPC com o analógico e restaura.

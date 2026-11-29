@@ -13,10 +13,7 @@ StateSaves/
 opencode.jsonc
 
 # Lancadores locais (contêm caminhos absolutos desta maquina)
-abrir_jogo1.bat
-abrir_jogo2.bat
-ponte_jogador1.bat
-ponte_jogador2.bat
+*.bat
 
 # Estado local de scanners e cadernos de enderecos
 enderecos.json
