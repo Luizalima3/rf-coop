@@ -1,0 +1,394 @@
+============================================================
+RELATÓRIO DE ANÁLISE E COMPARAÇÃO DE DUMPS
+============================================================
+
+--- DUMP 1: mem1parado.raw ---
+Tamanho: 25,165,824 bytes (24576.00 KB)
+SHA-256: 81c6200a31e023780389dd42813b6e7ccccb01043b4052c03c5bbf5d25367501
+Primeiros 32 bytes (Hex): 52 55 46 45 4D 56 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5D 1C 9E A3 00 00 00 00
+Bytes nulos (0x00): 62.7%
+Total de strings legíveis: 30600 (19911 únicas)
+
+[Indícios / Palavras-chave detectadas]
+  0x00000000: RUFEMV
+  0x00001804: STUBHAXX
+  0x000044BF: Metrowerks Target Resident Kernel for PowerPC
+  0x00335C37: Error
+  0x003361CC: An error has occurred.
+  0x0033632F: un Error.
+  0x0033CAFE: Metrowerks CW runtime library initializing default heap
+  0x0033DA88: MetroTRK for Revolution v0.1
+  0x0033DAA8: ERROR : No buffer available
+  0x0033DAC9: MetroTRK Option : SerialIO -
+  0x0033DBA8: MetroTRK : Sizeof Reply - %ld bytes
+  0x0033DBD0: MetroTRK : Set to BBA
+  0x0033DBE8: MetroTRK : Set to NDEV hardware
+  0x0033DC0C: MetroTRK : Set to UNKNOWN hardware. (%ld)
+  0x0033DC38: MetroTRK : Invalid hardware ID passed from OS
+  0x0033DC68: MetroTRK : Defaulting to GDEV Hardware
+  0x003566B4: NW4R:Alignment Error(0x%x)
+  0x003568C8: NW4R:Pointer Error
+  0x003790C8: DBExceptionDestination
+  0x00379338: OS ERROR: boot program is not for RVL target. Please use correct boot program.
+  0x003793A0: OS ERROR: apploader[D].img is not for RVL target. Please use correct apploader[D].img.
+  0x00379450: >>> OSINIT: exception %d commandeered by TRK
+  0x00379480: >>> OSINIT: exception %d vectored to debugger
+  0x003794B0: Exceptions initialized...
+  0x003795F8: DMAErrorHandler(): An error occurred while processing DMA.
+  0x00379634: The following errors have been detected and cleared :
+  0x003799D4: Non-recoverable Exception %d
+  0x003799F4: Unhandled Exception %d
+  0x00379B61: Program exception : Possible illegal instruction/operation at or around 0x%x (read from SRR0)
+  0x003869B4: Error: The firmware doesn't support shutdown feature.
+
+--- DUMP 2: mem1 movendo.raw ---
+Tamanho: 25,165,824 bytes (24576.00 KB)
+SHA-256: c9c7e7b2e0656801ae558971a1005901b97c79fa37fbf37ef6a2d6f32e4f6b6b
+Primeiros 32 bytes (Hex): 52 55 46 45 4D 56 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5D 1C 9E A3 00 00 00 00
+Bytes nulos (0x00): 62.6%
+Total de strings legíveis: 30728 (20060 únicas)
+
+[Indícios / Palavras-chave detectadas]
+  0x00000000: RUFEMV
+  0x00001804: STUBHAXX
+  0x000044BF: Metrowerks Target Resident Kernel for PowerPC
+  0x00335C37: Error
+  0x003361CC: An error has occurred.
+  0x0033632F: un Error.
+  0x0033CAFE: Metrowerks CW runtime library initializing default heap
+  0x0033DA88: MetroTRK for Revolution v0.1
+  0x0033DAA8: ERROR : No buffer available
+  0x0033DAC9: MetroTRK Option : SerialIO -
+  0x0033DBA8: MetroTRK : Sizeof Reply - %ld bytes
+  0x0033DBD0: MetroTRK : Set to BBA
+  0x0033DBE8: MetroTRK : Set to NDEV hardware
+  0x0033DC0C: MetroTRK : Set to UNKNOWN hardware. (%ld)
+  0x0033DC38: MetroTRK : Invalid hardware ID passed from OS
+  0x0033DC68: MetroTRK : Defaulting to GDEV Hardware
+  0x003566B4: NW4R:Alignment Error(0x%x)
+  0x003568C8: NW4R:Pointer Error
+  0x003790C8: DBExceptionDestination
+  0x00379338: OS ERROR: boot program is not for RVL target. Please use correct boot program.
+  0x003793A0: OS ERROR: apploader[D].img is not for RVL target. Please use correct apploader[D].img.
+  0x00379450: >>> OSINIT: exception %d commandeered by TRK
+  0x00379480: >>> OSINIT: exception %d vectored to debugger
+  0x003794B0: Exceptions initialized...
+  0x003795F8: DMAErrorHandler(): An error occurred while processing DMA.
+  0x00379634: The following errors have been detected and cleared :
+  0x003799D4: Non-recoverable Exception %d
+  0x003799F4: Unhandled Exception %d
+  0x00379B61: Program exception : Possible illegal instruction/operation at or around 0x%x (read from SRR0)
+  0x003869B4: Error: The firmware doesn't support shutdown feature.
+
+============================================================
+COMPARAÇÃO ENTRE OS DOIS DUMPS
+============================================================
+Strings em comum: 19120
+Exclusivas do Dump 1: 791
+Exclusivas do Dump 2: 940
+
+>>> EXCLUSIVAS DO DUMP 1 (até 100 primeiras) <<<
+  - !!'"0
+  - !';7mXa
+  - !'?7mX
+  - !1BwrDC
+  - !8;M6
+  - !8?M6
+  - !BqQZC
+  - !C`p3
+  - !CaT4
+  - !Cb83
+  - !GDCO
+  - !NW$ <
+  - !z?7k{
+  - "#Sf5F
+  - "16a7
+  - "4&3#
+  - ">2TW
+  - "Of6v
+  - "d!36e,
+  - "vS3!
+  - #-%W2Ww
+  - #2&dFs%
+  - #4BY(
+  - #AFY3C
+  - #TC_Z;
+  - #e?zj
+  - #wX7GR$3"
+  - $$B%O
+  - $1BS$;e
+  - $5BS$?e
+  - $>?7ac
+  - $B$.gB
+  - $B-#[B
+  - $G`Ep
+  - $N?M,
+  - $NBDs5C
+  - $Vw1$
+  - $av/5
+  - $l;7aga
+  - $l?7ag
+  - $q;f,
+  - $q?f,
+  - $};M,
+  - $}?M,
+  - %9Cn1
+  - %?f0 >
+  - %BZ"SC
+  - %C`\3
+  - %CbL3
+  - %Cd83
+  - %GA52
+  - %R4v2
+  - %^C`H3
+  - %^Cb`3
+  - %x>~cg>
+  - &>'gO
+  - &B,}AB
+  - &BN:^<
+  - &CG6q
+  - &FB#IPB
+  - &FL?t
+  - &Ku?+
+  - &Q6"4cu
+  - &T"E6c
+  - &T%!B
+  - &u4DV
+  - '#130
+  - ''CT@6vwW2E22>
+  - ')B<L<B
+  - '3Pd'6R
+  - ';hCW
+  - '=04&
+  - '=B`|
+  - '?pic
+  - 'BBaa
+  - 'B`ZrC
+  - 'C4F2%1&
+  - 'Cg(5
+  - 'DvT1
+  - (0(# (#
+  - (MCV"4
+  - )0?g*
+  - )4Bza
+  - )T.?t
+  - )zL?t~Q>
+  - *<vurC
+  - *t?g*
+  - *y?g*
+  - ,Ca9'
+  - ,cBa5<B
+  - -73_WR2
+  - -B;S%C
+  - .CP3
+  - .IB!L
+  - .jCos@
+  - /3q7&2
+  - /ChF:
+  - 0?pCi>
+  - 0Ck<3
+  - 0WgSWu"TS
+
+>>> EXCLUSIVAS DO DUMP 2 (até 100 primeiras) <<<
+  - !"Fa77Q
+  - !T6U&M
+  - !W?t|
+  - !fBJ/
+  - !uvB 5
+  - "!i&QX
+  - "&@R6Gw
+  - "=^Es=
+  - "?dT[C
+  - "HB;t
+  - "NAeR
+  - "ecgP
+  - "ft27V
+  - "jB.
+  - "s62@
+  - #" 6d
+  - #$BFu
+  - #."Bw
+  - #6Tv305
+  - #>B:d
+  - #B.g&r
+  - #GB]n
+  - #MC'3V
+  - #Uv2@5
+  - #oB]P\B
+  - #v'A^
+  - $267?
+  - $?n7$C
+  - $@= ;E>
+  - $BhUHC
+  - $KBH(BC
+  - $`45]6
+  - %!O'cG6
+  - %;_(_:
+  - %>bwx?H5#A
+  - %?_(_>
+  - %B2/bB
+  - %BH4RB
+  - %`?G24B
+  - %`B^o
+  - &4B/J
+  - &FJ?t
+  - &Kt?+
+  - &RB:"UB
+  - &W$a
+  - &ZB<[
+  - &n?s#
+  - '#U$16!
+  - ');g}
+  - ')?g}
+  - ',;g}+:
+  - ',?g}+>
+  - '1?t~@=
+  - '1?t~D=
+  - '3?t~C=
+  - '4?g}*>
+  - '?_+bA
+  - 'B*=[C
+  - 'B:/a@"
+  - 'B<mX?
+  - 'BBaZ
+  - 'BBa\
+  - 'DBdc
+  - 'Q;k0
+  - 'Q?k0
+  - 'XCU~
+  - 'j >t
+  - '~BEj
+  - ($@:f
+  - (BMz5B
+  - (S!4EUDEWeC
+  - )!B/A
+  - ),?|D
+  - );hCRBF
+  - *B&c>B
+  - *B1#&C
+  - +";~L
+  - +"?~L
+  - +<vusAf
+  - +<vusC
+  - +=(v-?j/
+  - +?`r4
+  - +BDudB
+  - +BI}YB
+  - +Bt+mC
+  - +t>><]?z
+  - ,jB"b
+  - -AB?h>7jY?aB
+  - -LB:m
+  - -V?|T
+  - -VB&&qC
+  - .U?|_;
+  - .U?|_;@
+  - /%vw\
+  - /7 >A
+  - /7!>A
+  - /:4E`:g3
+  - /;c5P?sJ
+  - /=;][
+  - /=?][
+
+>>> EM COMUM ENTRE OS DOIS (até 100 primeiras) <<<
+  - ! ! ! C A U T I O N ! ! !
+  - ! *)**(('$'&&&&%##%####"!  !
+  - !!
+  - !!! L2CAP - buffer dropped
+  - !!!!
+  - !!!!!
+  - !!"5~
+  - !!"A"
+  - !!#%'' !"$%()*!"##"#$#&&&''((()),,,-+,,..///00#$#"##"!((''%%%$++*,,))(00/...++
+  - !!3:|
+  - !""""" "$(+-//
+  - !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`ABCDEFGHIJKLMNOPQRSTUVWXYZ{|}~
+  - !"#$%&'()*+,-./0123456789:;<=>?@abcdefghijklmnopqrstuvwxyz[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+  - !"&(*.1
+  - !"(+5#%'(,/14,-137;=C6=DLX]gl6;CLP[`h<>GHSV^fCFIMUZ_fsx
+  - !"-+,7,-8"#.
+  - !##$.;
+  - !#$'/67
+  - !#&+0268:<==<368:;=<;469:;<=<369:;<==;98:>DNX:97:?FOZ988;?GQ\;99;?GR]d{
+  - !#'*.
+  - !#',0
+  - !#(.05;
+  - !$!0!<!H!
+  - !$&(4579::;<045689:;-0046799*,-22577<=<=====;;<><<==:;<;<<<<999:::::===<===:===<;;<:;<;;;::8:::99876<::8722.:88731.-76421.-*4220.*)(-+)&$!
+  - !$'+.
+  - !$'+0
+  - !$(+/
+  - !$(+/2699;==<358:<<=<268:<===358:;<<=<89;AIR_:78<BHR]988<BFOV:88:>AHNm
+  - !$(,0
+  - !$?*FLk
+  - !$O0DOj%O1#N/DNj$N0"J.BJi#J/!I-BIi"I.
+  - !% <Wp{#
+  - !%+1/-/
+  - !%.8R
+  - !%]r}
+  - !&">\1)-273HnF;?DIY
+  - !&-9
+  - !&2E[_[Z&-;HL)
+  - !&?4YD
+  - !&BT.DINF
+  - !'$'.
+  - !'.2579
+  - !(/6<7??;9566;??7635;==95002<?83//.5D=Qqm
+  - !(0)"
+  - !),+-
+  - !).1*-
+  - !*.-).'$
+  - !*2+&
+  - !*ASD0
+  - !+ 0&o&m&j   !
+  - !+.8XnUBWGSvz
+  - !+3333
+  - !,<J@
+  - !-'.%
+  - !-6:;B@"/:??CB?0:ACAA=:;CED@=81=70*(.<R90)&,8Kd2)$%1D^q)$'.AWuRl`
+  - !/<AF?
+  - !0(|VU.
+  - !0(|Z].
+  - !0;?<7,
+  - !1!,
+  - !2DRk{
+  - !3N4=K`oiqePQTet^x
+  - !3w3#
+  - !5EL"
+  - !7M1#
+  - !<7-%
+  - !=Bz!=
+  - !>F v
+  - !? ff
+  - !?J`aF]P)DGW^AWO)@AU[=LL*=?RW<FH(
+  - !@$;(6,41.$/((,'1
+  - !DH| D
+  - !DI>M
+  - !DM&e
+  - !Dn(L
+  - !GNBGi
+  - !Hrym[Yo
+  - !N?)/
+  - !O;`start WUDiInitSub()
+  - !PyG,$"
+  - !SZ`iowxy
+  - !T`F>
+  - !U.<IU^fi
+  - !U>I>
+  - !V?t|
+  - !_6978
+  - !_;A|5?A
+  - !btu;
+  - !g?R)
+  - !h>Ir
+  - !m?Iq
+  - !p!q!r!s!t!u!v!w!x!y
+  - !p!q!r!s!t!u!v!w!x!y!`!a!b!c!d!e!f!g!h!i
+  - !wzzwmY88|{wrrT]]w{www]]]`r{zz]]]4bwzzgg]]]]]]][P]]]gg[M=]g]P>*
+  - " "##
+  - " cs" i
+  - "!!A"
+  - "!"3"34E#DDg4VV
+  - "!"A"
+  - "!"A"A"

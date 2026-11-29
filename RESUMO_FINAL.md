@@ -1,0 +1,81 @@
+# Rune Factory Frontier — estado atual do projeto (29/11/2026)
+
+Jogo: Rune Factory Frontier, Wii NTSC-U, RUFEMV, Disco 1 Rev 0.
+Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
+
+## O que FUNCIONA e foi validado
+
+### 1. Leitura dos controles (totalmente mapeada)
+- O jogo lê **4 canais** por frame em `ReadAllControllerChannels` (`0x80043290`).
+- `KPADRead` está em `0x802BA63C`; `0x8027A174` é `WPADProbe`-like.
+- Canal `n` grava 16 `KPADStatus` de 132 bytes em `0x803BF6E8 + n*0x954`.
+- Estrutura de input do jogador: `0x803BFF2C + n*0x954` (0x10C bytes).
+- `GetPlayerInputStruct` (`0x80043C20`) devolve essa estrutura para n = 0..3.
+- **Conclusão:** não é preciso criar segunda leitura de controle — o Wiimote 2
+  já é lido. Falta um consumidor para a estrutura do canal 1.
+
+### 2. Ator do jogador localizado
+- Base: `0x804B9DA0` (BSS, endereço fixo, vtable `0x803C66C4`).
+- Posição: `+0x174` = **`0x804B9F14`** (X/Y/Z floats).
+- Confirmado pelo Ghidra (`FUN_80067984` e centenas de xrefs) e pelo script
+  antigo `coop_funcionando.py`, que já movia o personagem por esse endereço.
+
+### 3. Puppet de 12 segundos (validado pelo usuário)
+- `é/achar/coop_p2_por_analogico.py`: escolhe um NPC perto do jogador, lê o
+  analógico do canal ativo e move o NPC por 12 s, restaurando ao final.
+- Teste real: NPC `0x804A8940` foi de X=-90/Z=150 para X=-75/Z=142,73 e
+  acompanhou o analógico; posição original restaurada.
+
+### 4. Sincronização de progresso entre dois Dolphins (validada)
+- `rf_coop_toolkit/sync_variaveis.py`: host lê HP/RP/ouro/madeira/nível/
+  atributos (`0x804990xx`) e envia por UDP; guest aplica.
+- Teste causal: ouro do host 100000 -> 12345 -> guest 12345 -> restaurei ->
+  guest 100000.
+- `DME_DOLPHIN_PROCESS_NAME` separa os processos (`Dolphin.exe` e
+  `Dolphin2.exe`, cópia local do executável).
+
+## O que NÃO foi feito
+
+- Segundo corpo estável (personagem clone, não NPC escolhido ao acaso).
+- Câmera, animações, colisão e interação do segundo jogador.
+- Sincronização de inimigos com dono único + epoch.
+- Distribuição em pacote instalável.
+- ISO continua intacta; nada foi copiado ou distribuído.
+
+## Como rodar o que funciona
+
+### Sincronização de variáveis (progresso compartilhado)
+1. Abra dois Dolphins (o segundo usa `Dolphin2.exe`, pasta `-u` própria).
+2. Host:
+   `set DME_DOLPHIN_PROCESS_NAME=Dolphin.exe`
+   `py sync_variaveis.py --papel host --port 9011 --peer 127.0.0.1 --peer-port 9012`
+3. Guest:
+   `set DME_DOLPHIN_PROCESS_NAME=Dolphin2.exe`
+   `py sync_variaveis.py --papel guest --port 9012 --peer 127.0.0.1 --peer-port 9011`
+4. Ctrl+C encerra. Use o venv `rf_coop_toolkit\.venv`.
+
+### Puppet de demonstração (um Dolphin)
+`py é/achar/coop_p2_por_analogico.py` — 12 s, move um NPC com o analógico e restaura.
+
+## Endereços-chave
+
+| Endereço | Significado |
+|---|---|
+| `0x80043290` | loop de leitura dos 4 controles |
+| `0x800432E4` | `KPADRead(chan, buf, 16)` |
+| `0x8027A174` | `WPADProbe`-like |
+| `0x803BF6E8` | buffers KPADStatus (16 x 132 bytes por canal) |
+| `0x803BFF2C` | struct de input do jogador 1 |
+| `0x80043C20` | `GetPlayerInputStruct(jogador)` |
+| `0x800A8474` | `RefreshPlayerInputPointers` |
+| `0x804B9DA0` | struct do ator do jogador |
+| `0x804B9F14` | posição X/Y/Z do jogador |
+| `0x804990xx` | bloco de variáveis (HP/RP/ouro/flags) |
+| `0x800A4914` | setter central de variáveis (0x8B IDs) |
+
+## Documentação detalhada
+
+- `AGENTS.md` — histórico completo de descobertas com evidências.
+- `ESTADO_DO_PROJETO.md` — inventário, rotas e diagnósticos.
+- `PLAYBOOK_APLICADO.md` — método do repositório `cranebeaker/coop-anything`
+  aplicado a este jogo, com o que já foi provado e o que falta.

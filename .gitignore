@@ -1,0 +1,82 @@
+# ============================================================
+# DADOS PESSOAIS E CONFIGURACAO LOCAL (nao versionar)
+# ============================================================
+# Pastas de usuario do Dolphin (contêm saves, configuracao e caminhos locais)
+dolphin1/
+dolphin2/
+Dolphin.ini
+GameSettings/
+Wii/
+StateSaves/
+
+# Config do OpenCode (contém caminhos absolutos com nome de usuario)
+opencode.jsonc
+
+# Lancadores locais (contêm caminhos absolutos desta maquina)
+abrir_jogo1.bat
+abrir_jogo2.bat
+ponte_jogador1.bat
+ponte_jogador2.bat
+
+# Estado local de scanners e cadernos de enderecos
+enderecos.json
+sessao.json
+local/
+*.log
+
+# ============================================================
+# DUMPS DE MEMORIA / IMAGENS (podem conter dados de save pessoais)
+# ============================================================
+*.raw
+*.dmp
+*.mem
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+
+# ============================================================
+# ARQUIVOS DO JOGO / DADOS PROPRIETARIOS (nao distribuir)
+# ============================================================
+*.iso
+*.rvz
+*.wbfs
+*.wad
+*.gcm
+*.img
+*.dol
+*.elf
+*.npy
+*.tmd
+*.cert
+*.ticket
+*.bin
+*.arc
+*.brres
+*.szs
+*.szx
+
+# ============================================================
+# PYTHON / CACHES / VIRTUALENV
+# ============================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+build/
+dist/
+
+# ============================================================
+# ARQUIVOS TEMPORARIOS DO SISTEMA
+# ============================================================
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
