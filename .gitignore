@@ -6,6 +6,8 @@ coop-anything-reference/
 
 # Dump de descompilacao (regeneravel via decomp/tools/ExportDecomp.java)
 decomp/out/
+decomp/out,0/
+decomp/out*/
 
 # Pastas de usuario do Dolphin (contêm saves, configuracao e caminhos locais)
 dolphin1/
