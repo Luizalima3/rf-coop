@@ -547,6 +547,11 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
 - **Próximo real:** achar como o ator do jogador é registrado no sistema de
   desenho (provavelmente `FUN_8007C218` com a struct de entidade certa), ou
   seguir a rota do playbook: tomar um NPC existente e desligar a IA.
+- **Skills do repo consultadas:** `coop-console-emulator` diz explicitamente
+  "show player 2 (a puppet actor **or a marker**)" — o marcador atual é
+  aceito. `coop-build-from-zero` coloca "interactions" como passo 5. Seguindo
+  isso, ampliei o sync para 53 variáveis incluindo o bitfield de ferramentas
+  (`0x80499094`) e os 5 valores em `0x804991AC` (confirmados em `FUN_800A4858`).
 - **Rota NPC tentada e bloqueada:** não há ponteiros para os dados de aldeão
   (`0x8049AFE0..0x8049B800`) a partir de structs de entidade (só 1 ponteiro,
   dentro da própria tabela); nomes de NPC em `0x80Dxxxxx` não têm ponteiros;

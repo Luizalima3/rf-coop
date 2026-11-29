@@ -33,6 +33,7 @@ VARIAVEIS = [
     (0x8049908C, ">H", 2),  # caso 0x46: RP (param*100)
     (0x8049908E, ">H", 2),  # caso 0x18: madeira total
     (0x80499090, ">I", 4),  # caso 0x17: ouro
+    (0x80499094, ">I", 4),  # FUN_800A4858: bitfield de ferramentas
     (0x80499098, ">B", 1),  # nivel
     (0x80499099, ">B", 1),  # caso 0x3d: muscular
     (0x8049909A, ">B", 1),  # caso 0x3e: rapidez
@@ -53,6 +54,12 @@ VARIAVEIS = [
     (0x804990B4, ">B", 1),  # caso 0x5a
     (0x804990B5, ">B", 1),  # caso 0x5b
     (0x8049912A, ">B", 1),  # caso 0x48
+    # FUN_800A4858 escreve 5 valores em 0x804991AC + indice*4
+    (0x804991AC, ">I", 4),
+    (0x804991B0, ">I", 4),
+    (0x804991B4, ">I", 4),
+    (0x804991B8, ">I", 4),
+    (0x804991BC, ">I", 4),
     (0x8049912E, ">B", 1),  # caso 0x4b
     (0x80499130, ">B", 1),  # caso 0x4a
     (0x80499131, ">B", 1),  # caso 0x49

@@ -28,9 +28,10 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
   Serve como prova de que a escrita de posição funciona, nada mais.
 
 ### 4. Sincronização de progresso entre dois Dolphins (validada)
-- `rf_coop_toolkit/sync_variaveis.py`: host lê **47 variáveis confirmadas no
-  setter `FUN_800A4914`** (HP/RP/ouro/madeira/nível/atributos em `0x804990xx`,
-  flags de progresso em `0x804928xx`/`0x80492Bxx`/`0x8049DFxx`) e envia por UDP;
+- `rf_coop_toolkit/sync_variaveis.py`: host lê **53 variáveis confirmadas no
+  setter `FUN_800A4914` e em `FUN_800A4858`** (HP/RP/ouro/madeira/nível/
+  atributos/ferramentas em `0x804990xx` e `0x804991AC`, flags de progresso em
+  `0x804928xx`/`0x80492Bxx`/`0x8049DFxx`) e envia por UDP;
   guest aplica só se `seq` for mais novo.
 - Teste causal: ouro do host 100000 -> 12345 -> guest 12345 -> restaurei ->
   guest 100000.
