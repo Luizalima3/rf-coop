@@ -65,6 +65,15 @@ todas as funções ou um número pequeno para teste.
   Ghidra a interpreta errado como retorno de valor): chamá-la do C devolveu
   `0x800366C8`, um endereço de código, não a cena. A varredura da RAM também
   não encontrou entradas com callback `0x8007C164`. **Ponto em aberto.**
+- **Experimento de clonar entidade (FALHOU):** encontramos a cena real em
+  `0x8046D8C8` (calculada em `FUN_8008BF14`: `base + *(base+0x4150)*0x4150`),
+  a lista em `cena + i*0x8C + 0x7A4`, contagem em `cena+0x2288`, e a entidade
+  com matriz em `+0x00`, modelo em `+0x4C`, callback `0x8007BF90` em `+0x5C`.
+  Copiamos uma entidade para `0x80408400`, deslocamos a matriz e registramos
+  a entrada 40. A entrada foi aceita (contagem 41), mas o Dolphin crashou:
+  `Invalid read from 0x00000034, PC=0x8007B184` — falta um ponteiro interno
+  da entidade que o callback usa. Sem os tipos da decomp original não há
+  como reconstruí-lo sem adivinhar. **Experimento desfeito; C voltou a no-op.**
 - Conclusão parcial: o dump é uma referência útil, mas transformá-lo em
-  segundo personagem ainda exige achar o registro de desenho (ou uma
-  decompilação completa com nomes de funções). Não inventar endereços.
+  segundo personagem ainda exige a decompilação completa com tipos reais.
+  Não inventar endereços.
