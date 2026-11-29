@@ -499,3 +499,25 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
 - `coop_bridge.py` foi atualizado para usar `ATOR + 0x174` (`0x804B9F14`)
   como posição local, em vez do vértice espelho `0x807B7FDC`.
 
+## CORRECOES E PONTE BIDIRECIONAL (2026-11-29, sessao do mod)
+
+- **Endereço do canal 1 estava errado:** `GetPlayerInputStruct(1)` é
+  `0x803BFF2C + 0x954` = **`0x803C0880`**, não `0x803C0280`. Corrigido em
+  `puppet_p2.py`, `coop_bridge.py` e `coop_p2_por_analogico.py`.
+- O patch em `0x800432C8` está **desligado** (`0x3b600000` = `li r27,0`).
+- **Posição real confirmada por varredura diferencial:** ao andar em linha reta,
+  `0x804B9F14` variou Z `43.48 -> -5.55` e Y `151.0 -> 150.4`. Portanto é a
+  posição autoritativa. `0x807B7FDC` é saída de câmera: salta com a rotação do
+  analógico, não acompanha o personagem — não deve ser usado como posição.
+- **Hardware:** só um Wiimote conectado (`dev_type=2` no canal 0,
+  `wpad_err=0`); canais 1-3 com `wpad_err=-1`. O controle está associado ao
+  Dolphin 2. Co-op local com dois controles no mesmo Dolphin não é possível
+  aqui; a arquitetura é dois Dolphins + ponte UDP.
+- **Falso positivo em varredura de NPC:** `0x805724A4` parece posição
+  `(4255, 3.14, 6.28)`, mas é uma tabela de constantes (`pi`, `2*pi`).
+  `0x804A8940` é estável e foi usado como puppet padrão.
+- **Ponte bidirecional validada:** `coop_bridge.py` com `--alvo 0x804A8940`
+  trocou ~2000 pacotes por lado; o puppet da janela 1 assumiu a posição final
+  do jogador da janela 2 (`Z = -5.55`). Arquivos: `ponte_jogador1.bat` /
+  `ponte_jogador2.bat` (portas 9001/9002).
+

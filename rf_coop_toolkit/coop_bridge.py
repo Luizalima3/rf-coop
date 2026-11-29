@@ -21,9 +21,9 @@ import time
 import dolphin_memory_engine as dme
 
 ATOR = 0x804B9DA0
-ESPELHO = ATOR + 0x174  # 0x804B9F14 - posicao autoritativa do jogador
+ESPELHO = ATOR + 0x174  # 0x804B9F14 - posicao real do jogador (confirmada)
 CANAL0 = 0x803BFF2C
-CANAL1 = 0x803C0280
+CANAL1 = 0x803C0880  # 0x803BFF2C + 0x954
 REGIAO = (0x80400000, 0x80600000)
 HZ = 20
 
@@ -69,6 +69,7 @@ def main():
     ap.add_argument("--port", type=int, required=True)
     ap.add_argument("--peer", default="127.0.0.1")
     ap.add_argument("--peer-port", type=int, required=True)
+    ap.add_argument("--alvo", type=lambda v: int(v, 16), default=0x804A8940)
     args = ap.parse_args()
 
     dme.hook()
@@ -115,7 +116,11 @@ def main():
                 atual_valido = t is not None and all(
                     math.isfinite(v) and abs(v) < 100000 for v in t
                 )
-            if not atual_valido and agora - ultimo_refind > 5.0:
+            if alvo is None:
+                alvo = args.alvo
+                original = trio(alvo)
+                print(f"Puppet em {hex(alvo)} {original}", flush=True)
+            elif not atual_valido and agora - ultimo_refind > 5.0:
                 p = trio(ESPELHO)
                 if p and all(math.isfinite(v) for v in p):
                     candidato = encontrar_puppet(*p)

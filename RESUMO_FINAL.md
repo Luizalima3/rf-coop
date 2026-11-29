@@ -34,12 +34,28 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - `DME_DOLPHIN_PROCESS_NAME` separa os processos (`Dolphin.exe` e
   `Dolphin2.exe`, cópia local do executável).
 
+### 5. Ponte de posição entre dois Dolphins (validada em 29/11/2026)
+- `rf_coop_toolkit/coop_bridge.py`: cada janela lê a posição real do seu
+  jogador em `0x804B9F14` e envia por UDP (20 Hz); a outra janela escreve
+  essa posição num NPC puppet (`0x804A8940` por padrão).
+- Teste real: as duas pontes trocaram ~2000 pacotes cada; o puppet da janela 1
+  passou a ocupar exatamente a posição que o jogador da janela 2 alcançou
+  (Z 43.48 -> -5.55). Ctrl+C restaura o NPC.
+- **Correção importante:** a struct de input do canal 1 é
+  `0x803C0880` (`0x803BFF2C + 0x954`), não `0x803C0280` (estava errado nos
+  scripts antigos). O patch em `0x800432C8` está desligado (`0x3b600000`).
+- `0x807B7FDC` é saída de câmera (salta com a rotação), não posição do jogador.
+- Neste hardware só **um** Wiimote está conectado (canal 0, `dev_type=2`), e ele
+  está associado ao Dolphin 2. Por isso o co-op usa dois Dolphins, cada um com
+  seu processo e seu controle.
+
 ## O que NÃO foi feito
 
-- Segundo corpo estável (personagem clone, não NPC escolhido ao acaso).
-- Câmera, animações, colisão e interação do segundo jogador.
+- Corpo do segundo jogador com animações/colisão/interação reais (hoje é um NPC
+  cuja posição é escrita; a IA do jogo ainda pode mexer nele).
+- Câmera própria para o segundo jogador.
 - Sincronização de inimigos com dono único + epoch.
-- Distribuição em pacote instalável.
+- Pacote instalável (a ponte é externa, via `dolphin-memory-engine`).
 - ISO continua intacta; nada foi copiado ou distribuído.
 
 ## Como rodar o que funciona
@@ -54,6 +70,12 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
    `py sync_variaveis.py --papel guest --port 9012 --peer 127.0.0.1 --peer-port 9011`
 4. Ctrl+C encerra. Use o venv `rf_coop_toolkit\.venv`.
 
+### Ponte de posição (dois Dolphins)
+1. Abra os dois jogos (`abrir_jogo1.bat` e `abrir_jogo2.bat`) e dê Play nos dois.
+2. Janela do jogador 1: `ponte_jogador1.bat`
+3. Janela do jogador 2: `ponte_jogador2.bat`
+4. Cada janela vê o outro jogador como um NPC. Ctrl+C em uma ponte restaura o NPC.
+
 ### Puppet de demonstração (um Dolphin)
 `py é/achar/coop_p2_por_analogico.py` — 12 s, move um NPC com o analógico e restaura.
 
@@ -65,7 +87,8 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 | `0x800432E4` | `KPADRead(chan, buf, 16)` |
 | `0x8027A174` | `WPADProbe`-like |
 | `0x803BF6E8` | buffers KPADStatus (16 x 132 bytes por canal) |
-| `0x803BFF2C` | struct de input do jogador 1 |
+| `0x803BFF2C` | struct de input do jogador 1 (canal 0) |
+| `0x803C0880` | struct de input do canal 1 (Wiimote 2) |
 | `0x80043C20` | `GetPlayerInputStruct(jogador)` |
 | `0x800A8474` | `RefreshPlayerInputPointers` |
 | `0x804B9DA0` | struct do ator do jogador |
