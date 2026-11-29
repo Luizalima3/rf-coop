@@ -9,7 +9,7 @@ $wins = $root.FindAll([System.Windows.Automation.TreeScope]::Children,
 
 $janela = $null
 foreach ($w in $wins) {
-    if ($w.Current.ClassName -eq 'MainWindow' -and $w.Current.Name -eq 'dolphin-emu') {
+    if ($w.Current.ClassName -eq 'MainWindow' -and ($w.Current.Name -eq 'dolphin-emu' -or $w.Current.Name -like 'Dolphin*')) {
         $janela = $w
     }
 }

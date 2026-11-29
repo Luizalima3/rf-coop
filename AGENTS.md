@@ -614,6 +614,24 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
 - Lição do assembler do projeto: registradores devem ser escritos **sem o
   prefixo `r`** (`lwz 4,16(1)`, não `lwz r4,0x10(r1)`), e `bl` para
   endereço absoluto estoura o alcance — usar `lis/ori/mtctr/bctrl`.
+- **Causa real dos travamentos anteriores:** `draw_once` não salvava
+  r27-r31 antes de chamar o corpo original, que faz `lmw 27,0xC(r1)` e
+  restaurava lixo — corrompia `r28` (`param_2` do despachante), gerando
+  `Invalid read from 0x00000004, PC=0x80031818`. Corrigido, o stub
+  passou a rodar 90 chamadas/s sem travar.
+- **Bisseccao (30/11):** passo 2 (duas chamadas com a MESMA entidade) rodou
+  estável. Passo 3 (clone relocado via `prepara_clone` em C, X+200, anel de
+  8 em `0x8040B000`) rodou 34.017 clones sem travar — **mas o usuario
+  relatou que o Raguna ficou parcialmente invisivel**, e a captura ScrShot
+  com clone mostrou o personagem quebrado. Apos restaurar o hook no-op,
+  captura ScrShot mostrou o personagem normal. Conclusao: chamar o callback
+  com um clone **interfere no estado de desenho da entidade original**
+  (recursos compartilhados / GX), entao "desenhar o clone" nao e seguro.
+- Captura de tela sem depender de foco: botao `ScrShot` do Dolphin via UI
+  Automation (`rf_coop_toolkit/tirar_screenshot.ps1`), arquivos em
+  `dolphin1/ScreenShots/RUFEMV/`.
+- Projeto restaurado para hook no-op em `0x8003CE20` com `main.c`; jogo
+  rodando e imagem normal.
 
 ## PISTAS DO USUARIO (30/11/2026) — seguidas, sem sucesso
 
