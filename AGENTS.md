@@ -577,6 +577,17 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   feitas durante essas sessoes de teste.
 - `decomp/` passou a ser ignorado pelo Git: e um dump automatico de 13 mil
   funcoes, mais proximo do codigo original do que uma decomp curada.
+- **Testes da sonda de callback (30/11):** escrever em `+0x174` nao alterou
+  `+0x1F4` (ambos estaticos no estado atual). As entidades com callback
+  mudaram para MEM1 estendido (`0x8149C470`, `0x8149C538`, `0x8149C600`,
+  `0x8149C6C8`). Busca reversa encontrou um array de 4 ponteiros em
+  `0x8149C790`. O stub montado em `0x80408300` (mflr r0 / stw LR e r4 no
+  mailbox / bctr para `FUN_8007BF90`) foi instalado e o JIT limpo, mas o
+  mailbox ficou com o sentinela: **o callback nao foi chamado**, entao
+  essas 4 entidades nao estao sendo desenhadas no estado atual.
+- A cena antiga (`0x8046D8C8`) agora tem contagem 0; o endereco da cena
+  tambem e volatil. Nao ha forma estavel de localizar o despachante sem
+  breakpoint de hardware.
 
 ## PISTAS DO USUARIO (30/11/2026) — seguidas, sem sucesso
 
