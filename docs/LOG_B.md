@@ -377,6 +377,24 @@ Criado `docs/RELATORIO_LISTAS_E_TRANSFORM.md`. Consultas somente leitura:
    (hipótese de "número de jogador").
 7. Projeto Ghidra não alterado; nenhuma ferramenta de execução/memória.
 
+## Investigação final — segundo ator jogável
+
+Criado `docs/RELATORIO_SEGUNDO_ATOR.md` (tarefas 1–6 e seções FEITO/FALHOU/
+EVIDÊNCIAS/PERGUNTAS/PRÓXIMO PASSO). Consultas somente leitura:
+
+1. `disassemble_function(80072ac4)` cabeçalho: `or r25,r3,r3`, `or r27,r4,r4`,
+   `or r26,r5,r5` — índice/pos/rot vêm dos argumentos; thunks
+   `FUN_802559FC/80255A04` só salvam registradores.
+2. `get_functions(deomp)` de `FUN_800A4340` e seus 5 chamadores: criação após
+   boot, `bl 0x80072AC4` em `0x800A444C`, `bl 0x800A4490` em `0x800A446C`,
+   recursão slot `0xB → 0x18`.
+3. `disassemble_function(80043c20)`: aceita 0..3; `FUN_8003C64C` varre 4
+   controles em configuração (`DAT_803BE2AC`), sem consumo de gameplay.
+4. `get_functions(deomp)` de `FUN_80255624`, `FUN_8007021C`, `FUN_80070278`:
+   12 subobjetos de `0xAC` em `+0x26C`, não callbacks.
+5. Varredura de vtables e de `FUN_8010A964`: nenhum escritor de `ator+0x70`.
+6. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -433,7 +451,10 @@ escrita foi usada; o projeto permanece como encontrado.
   pool, constantes por slot, caminho do controle). Falhou: identificar o
   escritor de `ator+0x70` e provar segundo jogador; ambos marcados
   NÃO IDENTIFICADO / HIPÓTESE.
-- **Próximo passo único:** na Janela A, watchpoint de escrita em
-  `0x804B9F10`/`0x929EA410` **e** breakpoint em `FUN_8007B03C` com
-  `r3=&DAT_8046B7E4`, para ligar o PC que instala a raiz ao ator inserido na
-  lista — fecha simultaneamente os dois bloqueios.
+- **Investigação final:** feito (fluxo completo de criação, correção da origem
+  do índice de slot, subobjetos de `+0x26C`, suporte a 4 controles em
+  configuração). Falhou: escritor de `ator+0x70`, slot adequado e associação de
+  controle por ator — marcados NÃO IDENTIFICADO.
+- **Próximo passo único:** ver relatório `docs/RELATORIO_SEGUNDO_ATOR.md` —
+  breakpoint combinado no GDB (janela A) entre watchpoint em `ator+0x70` e
+  `FUN_8007B03C` com `r3=&DAT_8046B7E4`.

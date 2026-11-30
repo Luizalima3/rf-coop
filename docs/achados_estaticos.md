@@ -166,6 +166,21 @@ Relatório completo em `docs/RELATORIO_LISTAS_E_TRANSFORM.md`. Achados novos:
 | Escritor de `ator+0x70` | — | **NÃO IDENTIFICADO**. `FUN_80040040` é setter de nós da árvore; `FUN_8021976C` é contador; `FUN_8014834C` é bloco de 0x30 bytes. | Alta para as exclusions |
 | Controle → ator | `FUN_80043C20`, `DAT_805711CC`, `DAT_80571140` | 8 chamadores de `GetPlayerInputStruct` com `li r3,0x0`; nenhum com `li r3,0x1`; único ponteiro de input ativo `DAT_805711CC`; único ponteiro de ator jogável `DAT_80571140`. | Alta |
 
+## Investigação final — segundo ator jogável (resumo)
+
+Relatório completo: `docs/RELATORIO_SEGUNDO_ATOR.md`.
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Índice do slot em `FUN_80072AC4` | `0x80072ADC` | `or r25,r3,r3` (r3 = slot); `or r27,r4,r4` (pos), `or r26,r5,r5` (rot). `FUN_802559FC/80255A04` são apenas thunks de save de regs (`stw r23,-0x24(r11)`), não origem do índice. | Alta (assembly) |
+| `FUN_800A4340` cria após boot | `0x800A444C`, `0x800A446C` | `bl 0x80072AC4` e depois `bl 0x800A4490`; chamadores `FUN_800A7C60`, `FUN_800ED5F4`, `FUN_8013DF88`, `FUN_80212B5C`. | Alta |
+| `FUN_80074E90` | `0x80074e90` | `pool[slot]==0 → 0`, senão devolve `pool[slot]+0x260` — verificação de slot carregado. | Alta |
+| GetPlayerInputStruct aceita 0..3 | `0x80043c20` | `cmpwi r3,0`/`cmplwi r3,4`/`mulli r0,r3,0x954`/`addi 0x844`. | Alta |
+| Configuração varre 4 controles | `FUN_8003C64C` | loop `uVar8=0..3` com `GetPlayerInputStruct`/`ProbeControllerType`, mas em `DAT_803BE2AC` (config), não gameplay. | Alta |
+| Subobjetos `+0x26C` (não callbacks) | `FUN_80255624` @ `FUN_800934F4` | 12 entradas de `0xAC`; init por `FUN_8007021C` (vtable `0x803501E8`), release por `FUN_80070278`; `FUN_800938DC` chama virtual `+0x10` em cada uma. | Alta |
+| Escritor de `ator+0x70` | — | **NÃO IDENTIFICADO**. Nenhum método das 4 vtables escreve; `FUN_8010A964` não escreve; `FUN_80040040` escreve em nós da árvore. | Alta (exclusões) |
+| Slot 8 / segundo jogador | — | **NÃO IDENTIFICADO**; código é genérico 0..0x20, sem reserva ou associação de controle por ator. | Alta |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
