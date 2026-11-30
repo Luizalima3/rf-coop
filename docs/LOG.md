@@ -1651,6 +1651,59 @@ reiniciados pelo savestate; nenhum breakpoint/watchpoint ativo; nenhuma
 ISO ou executavel alterado; save original intacto (resposta "No" no
 aviso de overwrite). Nao declarar coop funcional.
 
+## REPETICAO DAS TAREFAS 1-4 (30/11/2026, execucao nova)
+
+TAREFA 1 — controle de captura no guest (FEITO). Mesmo save state e frame
+absoluto 380000, regiao 3D (HUD fora):
+(a) hook no-op: frac=1.0000 (`02-13-17.png`);
+(b) hook ativo, mailbox=posicao original 132.732: frac=1.0000
+(`02-15-02.png`);
+(c) hook ativo, mailbox X=172.732: frac=0.99999 (172798/172800,
+`02-16-53.png`), slot0 X=172.73. CONCLUSAO: captura do guest esta boa;
+a tela preta anterior veio de posicoes extremas, nao da captura.
+
+TAREFA 2 — referencial e ponte (FEITO). Rotulado no guest com Raguna
+parado: (a) 0x804B9F14=(151,151,43.48); (b) pool[7]+4C/5C/6C=(52,1,323);
+(c) pool[7]+84/88/8C=(52,1,323); (d) 804B9DEC/DFC/E0C=(0,-0,15);
+(e) pool[0]=(172.73,1,134.27). O referencial do hook e (b)/(c), igual a
+docs/slots.md. `coop_bridge.py` JA lia pool[7]+4C/5C/6C (OFFS_XYZ),
+relido a cada tick — NAO foi preciso mudar.
+Teste com o hook que soma 0.2 apos 0x80120974 (flag mantida ativa por
+Python, pois a flag era resetada):
+- direcao guest -> host: guest fonteX 55281.66 -> 65373.96 (+10092.30);
+  host slot0X 54935.43 -> 64997.36 (+10061.93). Deltas iguais dentro de
+  0,3%. CONFIRMADO POR RAM.
+- direcao host -> guest: host fonteX 409895.31 -> 444972.44 (+35077.13);
+  guest slot0X 408179.25 -> 443184.38 (+35005.13). Deltas iguais dentro
+  de 0,2%. CONFIRMADO POR RAM.
+Obs.: as posicoes ficaram EXTREMAS (fora do mapa), por isso essas
+medicoes sao somente de RAM.
+
+TAREFA 3 — modos antigos (FEITO). Quatro processos de ponte ativos, todos
+com coop_bridge.py novo, NENHUM com --seguir-ator. Raguna do guest em
+0x804B9F14 esteve estavel em (153.305,153.305,43.484) por 3 s. Nenhum
+modo antigo teletransportou o Raguna do guest.
+
+TAREFA 4 — criterio visual (PARCIAL). Com posicoes controladas por mailbox
+(X=172.732, sem movimento extremo), 5 capturas do guest deram centroide
+do NPC relativo ao Raguna: -139.5, -140.1, -138.8, -139.1, -139.4 px;
+Raguna em x~388.3 (fixo); ID de mapa u8 em 0x8049912A = 33 em todas.
+CONFIRMADO POR CENTROIDE: o NPC fica deslocado e estavel, Raguna parado.
+A serie equivalente para a direcao host NAO foi capturada (apenas RAM).
+
+CLASSIFICACAO: 1 FEITO; 2 FEITO (RAM, dois sentidos); 3 FEITO; 4 PARCIAL
+(visual so no guest). Nao declarar coop funcional: o puppet e um NPC com
+vassoura deslizando, nao um segundo Raguna, e a ponte nao foi validada
+visualmente nos dois sentidos.
+
+RESTAURACAO — pontes e mailbox encerradas, dois Dolphins reiniciados pelo
+save state, hook original 9421fda0, slot0 X=132.73 no guest. Nenhum save
+feito, nenhum breakpoint/watchpoint ativo. Tarefa 5 (porta) NAO executada.
+
+PROXIMO PASSO UNICO: repetir a serie de 5 capturas com centroide tambem
+no host (direcao guest -> host), mantendo o alvo dentro da sala, para
+fechar a evidencia visual bidirecional.
+
 
 
 
