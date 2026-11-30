@@ -187,6 +187,36 @@ Continuação na mesma branch `janela-b-estatico`, Ghidra somente leitura.
     catálogo); `ghidra.search_strings` exige parâmetro `search_term`, não `query`.
     Nenhuma consequência para o projeto.
 
+## Terceira rodada (tabelas de ID, visibilidade, +0x40, estados)
+
+1. `disassemble_function` de `FUN_8007D13C`, `FUN_8007DAD4`, `FUN_8007DAE8`:
+   tabelas estáticas `0x803509A0` (passo 4) e `0x803369D8` (passo `0x18`);
+   `FUN_8007DAE8` lê BSS runtime `0x8049AFE0` (passo `0x38`, bytes `+0x55/+0x56`)
+   e usa dispatch estático `0x80350DD0`.
+2. `read_memory(0x803509A0,16)`: hex `00000000 00010001 00020002 00030003`.
+   IDs 16-bit derivados: 0,0,1,1,2,2,3,3,…; slot 7 = 3, compartilhado com slot 6.
+3. `get_xrefs_to(803c1c90)`: escritas em `0x80045018` (`FUN_80045008`) e
+   `0x800450BC` (`FUN_80045034`); chamadores `FUN_8003A9A0` e `FUN_8005B08C`.
+   `FUN_80045034` seleciona caminho por `param_1+0x194`.
+4. `search_instructions(sth, "0x34(")`: 34 sítios. `search_instructions(ori,
+   "0x2")`: 223 no total, 7 nos funções com `sth +0x34`; nenhum caso confirmado
+   de ligar literalmente o bit `0x2` na flag da entidade. Candidatos:
+   `FUN_800309E0` (`0x80030A68/84/CC/E0`), `FUN_8007B16C`
+   (`0x8007B17C/18C`, bit `0x10`), `FUN_8003149C` (`0x800314F0`, limpa `0x20`),
+   `FUN_8024C700` (`0x8024C75C`, cópia de `+0x36`).
+5. `disassemble_function(80070be4)` completa: 92 instruções; `stfs` em
+   `+0x40..+0x6C` com constantes de `r2`; nenhum `lfs` nessa faixa; posição vem
+   de `r31+0x4/+0x8/+0xC`; matriz final escrita em `r31+0x40`.
+   **Override em `+0x40` não persiste.**
+6. `read_memory(0x80363e80,64)`: método `+0x34` = `0x80070D58`; desmontado:
+   lê raiz via `+0x70`, copia matriz de `+0x50`, extrai translação dos offsets
+   `0x0C/0x1C/0x2C` para `r30+0/+4/+8`.
+7. `disassemble_function` de `80073184/800731a8/800731c8/80072f78/800a4490/
+   800a41b4/800a4260` e `get_xrefs_to` dos estados em `0x804866E4+i*0x34`:
+   predicados de estado, transições 0→1→2 e 2→descarga, e chamada de
+   `FUN_80072D2C` apenas por `FUN_800A4260` (`0x800A42D4`).
+8. Nenhuma ferramenta de escrita foi usada; nenhum save do Ghidra.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -209,7 +239,11 @@ escrita foi usada; o projeto permanece como encontrado.
   `FUN_8010A964`; busca de strings do main.dol da primeira rodada (regra do
   `.map`); alocador de "slot livre" lendo `+0x254` em laço de 33 (não existe
   estaticamente).
-- **Próximo passo único:** na Janela A, breakpoint na entrada de
-  `FUN_80031520` (`0x80031520`) lendo `r3`/`r4`, e observar se trocar apenas a
-  matriz de origem (`ator+0x40`) move o fantoche — isso valida diretamente o
-  plano do hook sem depender de classification por nome.
+- **Terceira rodada:** feito (tabelas de ID e slots que compartilham; escritores
+  de `0x803C1C90`; `FUN_80070BE4` recalcula `+0x40`; máquina de estados e
+  caminho de carga). Falhou: achar a instrução que liga literalmente o bit `0x2`
+  da flag `+0x34` (hipótese: vem copiada de outra flag).
+- **Próximo passo único:** na Janela A, breakpoint em `FUN_80031520`
+  (`0x80031520`) lendo `r4` **e** watchpoint de escrita em `ator+0x40` para
+  confirmar que o override é sobrescrito no mesmo quadro; se confirmado, o hook
+  deve trocar a matriz de origem passa em `r4`, não escrever em `+0x40`.

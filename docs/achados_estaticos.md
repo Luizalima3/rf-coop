@@ -64,6 +64,23 @@ Nenhuma consulta ao Dolphin. Nenhuma escrita na RAM.
 | Global da checagem de visibilidade | `0x803C1C90` | `FUN_800450E8`: `lis r3,-0x7fc4`; `lwz r3,0x1c90(r3)`; `blr` — lê uma palavra global. | Alta |
 | Strings dos construtores | — | Nenhuma referência direta a strings nos 33 blocos nem nas quatro funções de construção. Strings encontradas no programa: `Raguna` `0x803541FC` (xref `0x800AA9E8`, `FUN_800AA9C8`), `NPC_FACE%02dN_S/M/L` `0x8033B6A0/B0/C0` (`FUN_801B5320`), `Model` `0x80336651` (`FUN_800603F0`), `Lnk_xModel` `0x8033919F` (`FUN_800FA904`). **Nenhuma aponta para os construtores dos slots.** | Alta |
 
+## Terceira rodada — tabelas de ID, visibilidade, persistência de +0x40 e estados
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Tabela de IDs usada por `FUN_8007D13C` | `0x803509A0`, passo 4 | `lis r4,-0x7fcb` + `addi r4,r4,0x9a0`; `rlwinm r0,r3,0x2,0x0,0x1d` (×4); `add r3,r4,r0` → endereço **estático no DOL**. `FUN_80072D2C` lê `*(ushort*)(tab+0)` (16 bits, big-endian). | Alta |
+| IDs dos slots 0..32 | `0x803509A0 + i*4` | Hex bruto lido: `00000000 00010001 00020002 00030003 ... 000F000F 00100010`. Como cada palavra big-endian repete o mesmo valor nas duas metades, o ID 16-bit é: 0,0 (slots 0–1), 1,1 (2–3), 2,2 (4–5), **3,3 (6–7)**, 4,4 (8–9), …, 15,15 (30–31), 16 (32). **Slot 7 compartilha o ID com o slot 6 apenas.** | Alta |
+| Tabela usada por `FUN_8007DAD4` | `0x803369D8`, passo `0x18` | `mulli r0,r3,0x18`; `lis r3,-0x7fcd` + `addi r3,r3,0x69d8`; `add r3,r3,r0` → **estática no DOL**. | Alta |
+| `FUN_8007DAE8` — misto | tabela runtime `0x8049AFE0` + tabela estática `0x80350DD0` | `lis r4,-0x7fb6` + `subi r4,r4,0x5020` → `0x8049AFE0`; `mulli r0,r3,0x38`; lê bytes `+0x55` e `+0x56` (dados de aldeão, BSS = runtime). Para índice ≤ 0x20 usa `lis r4,-0x7fcb` + `addi 0xdd0` → `0x80350DD0`, `lwzx` de ponteiro de função (4 bytes) e `bctr`. Ou seja: **dados de slot em runtime, dispatch estático**. | Alta |
+| Escritas em `0x803C1C90` | `0x80045018`, `0x800450BC` | `FUN_80045008`: `li r5,0` + `stw r5,0x1c90(r3)` (zera). `FUN_80045034`: `lis r31,-0x7fc4` + `addi r31,r31,0x1c90`, `stw r30,0x0(r31)` (grava `param_1`). Chamadores: `FUN_8003A9A0` (`0x8003A9CC`) para o clear; `FUN_8005B08C` (`0x8005B338`, `0x8005B358`) para a gravação. `FUN_80045034` escolhe um caminho conforme `param_1+0x194` (0/1/2/3) chamando `FUN_8003E11C` com constantes `0x8003FD98/0x8003FE18/0x8003FE98`. | Alta |
+| Bit `0x2` da flag `+0x34` | — | **Não encontrei uma instrução que ligue literalmente o bit `0x2` na flag da entidade.** Escritores candidatos de `+0x34` (34 sítios `sth`): `FUN_800309E0` copia de `param_2+0x5C` e faz OR de `0x2000/0x1000/0x100` (`0x80030A68/84/CC/E0`); `FUN_8007B16C` liga/limpa `0x10` (`0x8007B17C/18C`); `FUN_8003149C` limpa `0x20` depois de `FUN_80041FC4` (`0x800314F0`); `FUN_8024C700` copia `+0x36` para `+0x34` (`0x8024C75C`) e acumula `0x2/0x20/0x200/0x2000` em outro r0. **Hipótese**: o bit 0x2 venha do valor copiado de uma flag de modelo/cena, não de um `ori` explícito. | Baixa (hipótese) |
+| `FUN_80070BE4` NÃO faz read-modify-write em `+0x40` | `0x80070be4` | Corpo completo (92 instruções): só `stfs` em `+0x40..+0x6C` com constantes `f0/f1` vindas de `r2` (`-0x7730`, `-0x772c`); **nenhum `lfs` de `+0x40..+0x6C`**. A posição usada vem de `r31+0x4/+0x8/+0xC` (`lfs f0,0x4/0x8/0xc(r31)` em `0x80070D24/2C/34`), copiada para a matriz na stack em `0x14/0x24/0x34`, e então `FUN_802337A0` multiplica e grava em `r31+0x40` (`addi r4,r31,0x40` em `0x80070CD0`/`0x80070CE4`). **Consequência: um override escrito em `ator+0x40` é recalculado e perdido no próximo update.** | Alta |
+| Métodos da vtable `0x80363E80` | `0x80363e80` | Leitura de 64 bytes: `+0x8=0x8013DBCC`, `+0xC=0x8013DD20`, `+0x10=0x800938DC`, `+0x14=0x8013DCAC`, `+0x18=0x8013DCB0`, `+0x1C=0x800661E8`, `+0x20=0x800555DC`, `+0x24=0x8005D1BC`, `+0x28=0x800555B4`, `+0x2C=0x80062990`, `+0x30=0x80055B48`, `+0x34=0x80070D58`, `+0x38=0x80070E18`, `+0x3C=0x80071134`. | Alta |
+| Método `+0x34` da vtable | `FUN_80070D58` | `lwz r3,0x70(r3)` (raiz), `bl 0x80031CF8`, `lwz r3,0x50(r3)`, copia 0x30 bytes com `psq_l/psq_st` para a stack, lê `f8=0x14(r1)`, `f7=0x24(r1)`, `f0=0x34(r1)` (translação nos offsets 0x0C/0x1C/0x2C da matriz) e grava em `r30+0/+4/+8`. Confirma a convenção row-major e que a posição é **lida de uma matriz**, não de `+0x40` do ator. | Alta |
+| Predicados de estado | `FUN_80073184/800731A8/800731C8` | Todos fazem `mulli r0,r3,0x34` e leem `0x18(r3)` da tabela `0x804866E4`; por comparação/cntlzw retornam "é 1", "é 0", "é 2" respectivamente (`0x80073194`, `0x800731B8`, `0x800731D8`). | Alta |
+| Transições da máquina de estados | tabela `0x804866E4 + i*0x34` | De `FUN_80072D2C`: se `+0x18==0` → carrega; `FUN_800580A0` retorna 0 → `+0x18=2`; retorna !=0 → `+0x18=1` e `+0x0=1`, depois `FUN_800583C8` bem-sucedido → `+0x10=1`, `FUN_80058DEC` bem-sucedido → `+0x8=1`. Se `+0x18==2` → `FUN_800A4490` (descarga). `FUN_800731EC`: se `+0x18==1` e `+0x0/+0x8/+0x10==2` → escreve `+0x18=2`. `+0x1C..+0x30` recebe 6 parâmetros do chamador. | Alta |
+| Quem chama o carregador | `FUN_80072D2C` ← `FUN_800A4260` (`0x800A42D4`) | `FUN_800A4260(slot, float3* opcional)`: se `FUN_800731A8(slot)` (estado 0) → monta 3 floats (de `r4` ou constantes) e chama `FUN_80072D2C` com `r5=0x803490C8`; se estado 1 → retorna 0; se estado 2 → `FUN_800A4500`. Slot `0x18` chama a si mesmo recursivamente (`0x800A42E8`). Chamado por `FUN_80212A74` (`0x80212ACC`) e por si; `FUN_80212A74` ← `FUN_80213CFC` (`0x80213D78`) e `FUN_80218760` (`0x8021878C`). **Sim: um slot com `+0x18==0` pode ser carregado; a entrada correta é `FUN_800A4260(slot, ...)` (que valida e fornece os parâmetros), não `FUN_80072D2C` direto.** | Alta |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -107,3 +124,23 @@ Perguntas curtas:
   hipótese; só a medição pode dizer.)
 - No despachante, a flag `0x3010` e a palavra global `0x803C1C90` explicam por
   que um NPC distante some? Não há teste de distância no código.
+
+Sondas da terceira rodada:
+
+- **Watchpoint de escrita em `0x803C1C90`** para ver quem muda o "foco" e em
+  que momento (clear em `0x80045018`, set em `0x800450BC`).
+- **Watchpoint de escrita na flag da entidade `+0x34`** do NPC fantoche
+  (endereço = entidade + `0x34`) para descobrir de onde vem o bit `0x2`.
+- **Breakpoint em `FUN_80070BE4` (`0x80070BE4`)** com watchpoint de escrita em
+  `ator+0x40`: confirmar que o valor escrito pelo mod é sobrescrito no mesmo
+  quadro. Se for, mover o hook para `r4` em `FUN_80031520` (`0x80031520`).
+- **Breakpoint em `FUN_800A4260` (`0x800A4260`)** com `r3` = slot; ler
+  `0x804866E4 + slot*0x34 + 0x18` antes e depois (0 → carregado).
+- **Leitura direta do ID**: `0x803509A0 + 7*4` = `0x803509BC` (palavra
+  `0x00030003` → ID 16-bit 3); slot 6 em `0x803509B8` tem o mesmo ID.
+
+Perguntas curtas da terceira rodada:
+- O ID 3 (slot 7) é realmente o modelo do Raguna? O slot 6 usa o mesmo modelo?
+- Vale mais carregar um slot com `+0x18==0` via `FUN_800A4260(slot, ...)` do que
+  tentar reaproveitar o slot 8?
+- O override em `+0x40`some no frame seguinte? (Evidência estática diz sim.)
