@@ -152,6 +152,20 @@ Nenhuma consulta ao Dolphin. Nenhuma escrita na RAM.
 | Outras constantes de limite/ângulo | `0x805725F8`=π/2 (`3fc90fdb`), `0x805725E4`=π (`40490fdb`), `0x805725DC`=`50.0` (`42480000`) | Comparações em `FUN_80067984`: `0x80067B0C` (`-0x784C(r2)`=π/2) e `0x80067C04/608` (`-0x7860`=π, `-0x7868`=50.0), `fcmpo` em `0x80067C10`. `FUN_80066204` só carrega `-0x7868` (50.0) em `0x80066224/2B8`, `80066650/6B8`, `80066784`, `8006680C/838` (sem `fcmpo`). **Não há teste de distância em `FUN_800317E0`/`FUN_80031774`**; o culling de distância está em `FUN_80089654` (`+0x7B0` vs `1.0`=``0x8057290C`` e `0.0667`=`0x80572938`, comparações em `0x80089734/760`). | Alta para valores/endereços; hipótese para semântica |
 | `0x11` vs `0x12` | `FUN_800c134c` (`0x800c134c`), chamado por `FUN_8006C388` e `FUN_800C0808` | `FUN_800C134C(obj, param_2)`: retorna **`0x11`** (parado) se `obj[0x44]==0 && param_2==0`; retorna **`0x12`** se `obj[0x44]!=0 || param_2!=0` (salvo IDs especiais em `[0x293]/[0x294]` que retornam 0). `FUN_8006C388` chama com `param_2=1` → força `0x12`; `FUN_800C0808` chama com `param_2=0` em `0x800C0924` → decide por `obj[0x44]` (byte offset `0x110`) e por outros seletores que gravam `+0x290` (word index `0xA4`). `FUN_801A9808` aplica as transições e grava `[0x296]=0x20`. **Dá para forçar escrevendo `+0x290` (estado) e `[0x293]/[0x294]` (IDs de animação), mas `FUN_8006C388`/`FUN_800C0808` podem sobrescrever no quadro seguinte se `obj[0x44]` não for ajustado.** "Velocidade/input" como fonte de `[0x44]`: **hipótese**. | Alta para a lógica; hipótese para a fonte de `[0x44]` |
 
+## Segunda etapa — listas e `+0x70` (resumo)
+
+Relatório completo em `docs/RELATORIO_LISTAS_E_TRANSFORM.md`. Achados novos:
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Nó das listas de update | `next` +0, `prev` +4, objeto +8 | `FUN_8007B03C`: `iVar1=FUN_8007AEDC(lista,lista[1],0)`, `*(iVar1+8)=objeto`, liga head/tail. `FUN_8007AFF0`/`FUN_8007B09C` removem; `FUN_8007AFCC` recicla; `FUN_8007AE84` limpa. | Alta (decomp) |
+| Inserção do ator do pool | `FUN_80072AC4` → `DAT_8046B7E4` | `FUN_8007B0F4(&DAT_8046B7E4, pool[i], 0)`; se 0, `FUN_8007B03C(&DAT_8046B7E4, pool[i])`. Também chama virtual `+0x48` em `pool[i]` e marca estado `+0x18=2`. | Alta (decomp) |
+| Objeto do ator jogador | `DAT_80571140` | `FUN_8005A414` copia `pool[0]+0x04..+0x18` para `DAT_80571140+0x28..+0x3C`; `FUN_8005A814` chama virtual `+0x10` nesse ponteiro (não numa lista). | Alta (decomp) |
+| Constante por grupo de slot | blocos de `FUN_800716F4` | slot 0=`0x164C`; slots 1–13=`0xB34` (inclui 7); slots 14–29 e 32=`0xB20`; slots 30–31=`0xB24`. Refina a classificação além da vtable. | Alta (assembly) |
+| Método `+0x48` de `0x80363E80` | `FUN_80064B54` | `lwz r5,0x70(r3)` / `lwz r3,0x70(r3)`: **lê** o transform, não o escreve. Nenhum método das 4 vtables tem `stw ...,0x70(`. | Alta (assembly) |
+| Escritor de `ator+0x70` | — | **NÃO IDENTIFICADO**. `FUN_80040040` é setter de nós da árvore; `FUN_8021976C` é contador; `FUN_8014834C` é bloco de 0x30 bytes. | Alta para as exclusions |
+| Controle → ator | `FUN_80043C20`, `DAT_805711CC`, `DAT_80571140` | 8 chamadores de `GetPlayerInputStruct` com `li r3,0x0`; nenhum com `li r3,0x1`; único ponteiro de input ativo `DAT_805711CC`; único ponteiro de ator jogável `DAT_80571140`. | Alta |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):

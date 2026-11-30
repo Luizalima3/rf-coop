@@ -355,6 +355,28 @@ exclusivamente estáticas, nenhuma ferramenta de execução/memória:
    e lido só por `RefreshPlayerInputPointers`; sem associação por ator.
 7. Projeto Ghidra não alterado; nenhuma renomeação, comentário ou save.
 
+## Segunda etapa (listas de update e instalação de +0x70)
+
+Criado `docs/RELATORIO_LISTAS_E_TRANSFORM.md`. Consultas somente leitura:
+
+1. `get_xrefs_to(8046adec,8046b7e4,8046ad74,8046adc4)`: dezenas de leitores,
+   nenhuma escrita direta nos cabeçalhos; `FUN_80071230`/`FUN_80077E38` os
+   inicializam via `FUN_8007AE84`/`FUN_8007AE0C` + `FUN_802551B8`.
+2. `get_functions(deomp)` de `FUN_8007B03C` (insere nó), `FUN_8007B0F4`
+   (procura), `FUN_8007AFF0`/`FUN_8007B09C` (removem), `FUN_8007AFCC`
+   (recicla), `FUN_8007AE84` (limpa): nó = next/prev/objeto em 12 bytes.
+3. `get_functions(deomp)` de `FUN_80072AC4`: insere `pool[i]` em
+   `DAT_8046B7E4` e chama virtual `+0x48` com posição/rotação.
+4. Varredura de todos os métodos das vtables `0x80363E80`, `0x803500D0`,
+   `0x80351608`, `0x80378F60`: **nenhum** contém `stw ...,0x70(`.
+   `FUN_80064B54` (`+0x48` de `0x80363E80`) apenas lê `+0x70`.
+5. Extração das constantes `li` por bloco de `FUN_800716F4`: slot 0=`0x164C`,
+   1–13=`0xB34`, 14–29/32=`0xB20`, 30–31=`0xB24`.
+6. `get_assembly_context` nos 12 chamadores de `FUN_80043C20`: 8 com
+   `li r3,0x0`, nenhum com `li r3,0x1`; `FUN_8003C64C` tem `cmplwi r3,1`
+   (hipótese de "número de jogador").
+7. Projeto Ghidra não alterado; nenhuma ferramenta de execução/memória.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -407,6 +429,11 @@ escrita foi usada; o projeto permanece como encontrado.
   `docs/RELATORIO_ARQUITETURA.md`. Caminho de criação confirmado até o registro
   no pool; bloqueios listados. Falhou: identificar estaticamente o escritor do
   ponteiro de transform em `ator+0x70` e provar associação de controle por ator.
+- **Segunda etapa:** feito (diagrama das listas, inserção/remoção, relação com o
+  pool, constantes por slot, caminho do controle). Falhou: identificar o
+  escritor de `ator+0x70` e provar segundo jogador; ambos marcados
+  NÃO IDENTIFICADO / HIPÓTESE.
 - **Próximo passo único:** na Janela A, watchpoint de escrita em
-  `ator+0x70` (`0x804B9F10` / `0x929EA410`) durante a troca de mapa, para
-  descobrir o PC que instala a raiz da árvore — é o bloqueio nº 1 relatado.
+  `0x804B9F10`/`0x929EA410` **e** breakpoint em `FUN_8007B03C` com
+  `r3=&DAT_8046B7E4`, para ligar o PC que instala a raiz ao ator inserido na
+  lista — fecha simultaneamente os dois bloqueios.
