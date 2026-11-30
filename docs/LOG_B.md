@@ -518,6 +518,27 @@ Atualizado `docs/RELATORIO_SEGUNDO_ATOR.md`, `LOG_B.md` e
    tem `+0x70 != 0` e `+0x18=0`). `+0x70` é o critério de carregado.
 6. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
 
+## IDs 3/4, script, r29 e descarga
+
+1. **REFUTADO:** bytes `0x8049AFB5/0x8049AFB6` **não** estão na lista de
+   variáveis sincronizadas; o bloco sincronizado é `0x80499060+offset`
+   (ex.: `0x804990B5`, caso 0x5B) e `0x8049912A/2E/30/31`. Diferença 0x1F00.
+   Leitura de `sync_variaveis.py`: 11 vars nesta worktree, ~53 no repo principal.
+2. Faixa de slots da tabela: `cmplwi r3,0x20` em `FUN_8007DAE8` → i=0..32.
+3. Setter IDs 3/4: jump table `0x803524C0` → `0x800A4A28/0x800A4A40`;
+   escrita em `+0x55/+0x56`. Chamadores `FUN_8009AA58` (valor de
+   `FUN_800A7460`) e `FUN_8009A788` (valor decodificado por `FUN_8009A654`).
+4. `FUN_8009ABD8` registra 7 handlers de comando; contexto de script/variável.
+5. `FUN_80219058`/`FUN_80218830`: struct de comando com slot `+0x68`,
+   personagem `+0x34`, posição `+0x24..0x2C`. Opcode NÃO IDENTIFICADO;
+   extração do disco não contém arquivo de script legível.
+6. `r29` = código de personagem; bloco 7 produz 0x23/0x24/0x25 ou b+0x26;
+   bloco 0 produz 0..4 conforme bytes e `DAT_805706EC`. Valores medidos
+   NÃO IDENTIFICADOS.
+7. Descarga em `FUN_80097798` (`i=1..0x20`); teste de duplicata em
+   `FUN_80072AC4` (`+0xAC==0x4E`, contador `DAT_8046B7EC`) — hipótese.
+8. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -601,6 +622,9 @@ escrita foi usada; o projeto permanece como encontrado.
   escritores via setter IDs 3/4, dispatch interno, origem de slot em script).
   Falhou: valor numérico de Raguna, opcode do comando e papel exato de
   `pool[0]`/update do BSS — NÃO IDENTIFICADOS.
-- **Próximo passo único:** na Janela A, ler `0x8049AFB5/0x8049AFB6` (slot 0)
-  e `0x8049B15D/0x8049B15E` (slot 7) e breakpoint em `0x8007DAE8` com r3=7 —
-  identificar o número de personagem "Raguna".
+- **Última rodada:** feito (refutação da lista de sync, faixa de slots, IDs 3/4,
+  decodificação de comando, lógica de `r29`, descarga). Falhou: opcode de script,
+  valores medidos de `r29`, momento exato da escrita e teste de unicidade.
+- **Próximo passo único:** na Janela A, ler `0x8049AFB5/0x8049AFB6` e
+  `0x8049B15D/0x8049B15E` e parar em `0x8007DBFC`/`0x8007DB38` — obtém os
+  códigos de personagem do slot 0 e do Raguna.

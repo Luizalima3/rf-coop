@@ -359,6 +359,26 @@ byte_variante  = [0x8049AFE0 + indice*0x38 + 0x56]
 | Quem seta `+0x70` | `FUN_800622F8` `0x800623B4` | `stw r3,0x70(r31)` com retorno de `FUN_8005854C` (nó da árvore). | Alta |
 | Quem seta `+0x18` | `0x804866E4 + i*0x34 + 0x18` | `FUN_80072D2C` escreve 1/2, `FUN_800731EC` escreve 2, `FUN_80073544` zera. Slot 7 = 2 (pronto), slot 0 = 0 — razão da diferença: **NÃO IDENTIFICADO**. | Alta |
 
+## IDs 3/4, script, r29 e descarga (última rodada)
+
+**REFUTADO POR LEITURA DE ARQUIVO / ESTÁTICO:**
+- "OS bytes `0x8049AFB5/0x8049AFB6` estão na lista de 53 variáveis sincronizadas":
+  **não estão**. A lista em `rf_coop_toolkit/sync_variaveis.py` (cópia da janela A)
+  usa o bloco `0x80499060 + offset` (ex.: `0x804990B5`, caso 0x5B) e globais
+  `0x8049912A/2E/30/31`, `0x804991AC..BC`, `0x804928xx` — nenhum em
+  `0x8049AFE0 + i*0x38`. Note a diferença **`0x804990B5` vs `0x8049AFB5`** (0x1F00).
+- A cópia do sync nesta worktree tem só 11 variáveis; a cópia no repositório
+  principal tem ~53 — não alterei nenhuma das duas.
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Faixa de índices da tabela de personagem | `0x8049AFB5 + i*0x38` | `FUN_8007DAE8`: `cmplwi r3,0x20` (`0x8007DAF4`) — dispatch só para i=0..32 (33 slots); acima disso retorna sem tabela. Setter aceita IDs 0..0x8A, mas os bytes de personagem são escritos com IDs 3/4. | Alta |
+| IDs 3/4 do setter | `FUN_800A4914` `0x800A4A38` (+0x55), `0x800A4A50` (+0x56) | Jump table `0x803524C0`: ID 3 → `0x800A4A28`, ID 4 → `0x800A4A40`. Valor gravado vem de `r31` (parâmetro), nos chamadores `FUN_8009AA58` (`param_3==3/4` chama `FUN_800A7460()` = estado atual da cena/vila) e `FUN_8009A788` (switch `local_18` case 2/3 → IDs 3/4, valor `local_14[0]` decodificado por `FUN_8009A654`). | Alta |
+| Contexto dos chamadores | `FUN_8009AA58` ← `FUN_8009ABD8` ← `FUN_80097EA8`; `FUN_8009A788` ← `FUN_8009AA58` | `FUN_8009ABD8` monta uma tabela de 7 handlers (índices 0..4) — é um registrador de comandos/variáveis de script. Contexto de escrita: **comando de script/variável**, não "nova partida" específica — **NÃO IDENTIFICADO** o momento exato. | Alta para a cadeia; hipótese para o momento |
+| Comando de script | `FUN_80219058`, `FUN_80218830` | Struct de comando em `FUN_80255A0C()`: `+0x68`=slot, `+0x34`=personagem, `+0x8C`=flag, `+0x24..+0x2C`=posição. `FUN_80218830` chama `FUN_80218760(dVar8,dVar9,...,iVar4,&local_28,local_38)`. **Opcode específico "carrega personagem no slot": NÃO IDENTIFICADO.** Dados de script no disco: a extração contém só `header.bin`, `region.bin`, `sys/bi2.bin`, `boot.bin`, `fst.bin`, `main.dol` — **nenhum arquivo de script legível identificado** (somente descrição, nada copiado). | Alta para os campos; opcode não identificado |
+| `r29` devolvido | `0x8007DD30` (`or r3,r29,r29`) | É um **código de tipo/personagem** derivado dos bytes `+0x55/+0x56`. Bloco 7 (`slot 7`, `0x8007DBFC`): r29(a=+0x55), r31(b=+0x56); a==0 → r29=b+0x26; a==1 → 0x25; a==2 → (b==3 ? 0x24 : 0x23); a>=3 → inalterado. Bloco 0 (`slot 0`, `0x8007DB38`): se a==0 e `DAT_805706EC==9` →4; senão se campo do modelo==2 →3; depois b: 0→inalterado, 1→1, 2→1, 3→2. **Valores exatos medidos: NÃO IDENTIFICADOS.** | Alta para a lógica dos blocos |
+| Unicidade / descarga | `FUN_80097798`, `FUN_80072AC4`, `FUN_800A4490` | `FUN_80097798`: se `FUN_800A74E4(-1,-1)==7`, laço `i=1..0x20` chama `FUN_800A4500(i)`/`FUN_800A4490(i)` (descarga no fim de cena); fora isso usa `DAT_8049912A != 0x21` para carregar cena. `FUN_80072AC4` procura na lista `DAT_8046B7E4` uma entrada com `+0xAC == 0x4E` e compara contador `DAT_8046B7EC` — possível teste de presença/duplicata, mas **sem prova de que seja "personagem único"**. Nenhum teste de unicidade explícito entre dois slots com mesmo personagem: **NÃO IDENTIFICADO**. | Alta para o laço; hipótese para unicidade |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -616,3 +636,14 @@ Quatro sondas finais (endereços exatos):
    (slot) / `+0x34` (personagem) no comando que carrega um slot.
 4. `0x804B9F10` (ator lógico BSS `+0x70`) e `0x804B9F14` — confirmar se o
    update de `FUN_80067984` pertence ao ator BSS ou só ao ator do pool.
+
+Quatro sondas desta rodada (endereços exatos):
+
+1. `0x8049AFB5`/`0x8049AFB6` e `0x8049B15D`/`0x8049B15E` — ler os bytes de
+   personagem dos slots 0 e 7.
+2. `0x8007DBFC` (bloco 7) e `0x8007DB38` (bloco 0) — breakpoints para obter
+   o `r29` exato de cada personagem.
+3. `0x8009AADC`/`0x8009AAF8` — observar o valor gravado pelos IDs 3/4 do setter
+   (origem `FUN_800A7460`).
+4. `0x8009ABD8` / `FUN_8009A8D0` — identificar o opcode de comando que dispara
+   `FUN_8009AA58` (setter de variável/personagem).
