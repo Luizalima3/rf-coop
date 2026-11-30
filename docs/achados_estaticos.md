@@ -1,5 +1,13 @@
 # Achados estáticos — Janela B (somente leitura no Ghidra)
 
+> **CORREÇÃO (medição da Janela A, 2026-11-29):** está **refutado por medição**
+> que `ator+0x1C/+0x20/+0x24` seja a posição lógica. O valor medido é
+> `(1,1,1)` e não há escritas nesses campos. As linhas das rodadas 4–7 que
+> chamam esses offsets de "posição", "trio de translação" ou "fonte real da
+> matriz" estão **invalidadas**; veja a rodada 8 para a interpretação correta
+> (fator de transformação lido por `FUN_802337A0`) e para os offsets de yaw
+> (`+0x10/+0x14/+0x18`, confirmados no assembly).
+
 Programa analisado: `main.dol`, projeto `RFF.gpr`, 13.232 funções, linguagem
 `PowerPC:BE:32:Gekko_Broadway`, image base `0x80000000`.
 Nenhuma renomeação, comentário, bookmark, xref, save ou import foi feito.
@@ -133,6 +141,16 @@ Nenhuma consulta ao Dolphin. Nenhuma escrita na RAM.
 | Yaw do objeto (slot 0) | `ator+0x14` | `FUN_80070BE4` (método `+0x1C8` da vtable `0x803500D0`): `lfs f1,0x14(r31)` em `0x80070C88`, `li r4,0x79` (`'y'`) em `0x80070C94`, matriz montada e `bl 0x80233A2C` em `0x80070CCC` → **rotação em torno de Y (yaw) lida de `+0x14`**. `FUN_8006454C` usa a mesma convenção: `+0x10`='x', `+0x14`='y', `+0x18`='z' via `FUN_80233A2C`. Translação em `+0x1C/+0x20/+0x24`. | Alta para os offsets; média para "slot 0" depender de `FUN_80070BE4` ser realmente o método usado |
 | Animação na classe `FUN_80066204` | `FUN_80067984` (`UpdateActorState`) | Decomp: estados em `param_9[0xA4]` (comparado com `0x11`, `0x12`, `0x18`, `0x19`, `0x1A`, `0x1D`, `0x1F`); timers/cooldowns em `[0x299]`, `[0x297]`, `[0x252]`; `[0x282..0x285]` recebem `0x21`; `FUN_8006C388` alterna estados `0x11↔0x12` via `FUN_800C134C(param_1,1)` e chama `FUN_801A9808` quando `[0x296] == 0x20`; `FUN_8006C5EC` troca referências em `[0xA48]/[0xA68]/[0xA6C]`. A escolha de animação passa por `FUN_8010A794(obj, (FUN_80040B64()&1)+0x424, pos)` → `FUN_8010B43C` → `FUN_8011FE08(obj+0xE0, ...)` (31 chamadores). **Um objeto pode ter a matriz animada sem IA própria** se outro sistema escrever `[0xA4]`/`[0x282..]` e a matriz em `+0x40`; a IA assume quando `[0x27]` (`<<1`) é negativo → `FUN_8006CA24`, e quando `FUN_800C4830(obj)==0` → `[0x2A0]=0`. Papéis "andar/parado" por estado: **hipótese** (sem nomes). | Alta para funções/campos; hipótese para rótulos |
 | Flag visível/oculto | `entidade+0x34`, bit `0x10` | `FUN_8007B16C(obj, param_2)` faz `*(ushort*)(obj+0x34) |= 0x10` se `param_2 != 0`, e `&= 0xFFEF` se `param_2 == 0` — **é exatamente um dos bits exigidos pelo despachante (`0x3010`)**. Chamadores: `FUN_80089454` (liga antes do desenho e desliga depois), `FUN_80089654` (distância: acumula `+0x7B0`, compara com `FLOAT_8057290C`, liga/desliga e escreve `+0x7B4`), `FUN_8014FD24` (API genérica: acha entidade por nome via `FUN_80031BE0` e alterna o bit; chamada por `FUN_80075094`, `FUN_80109BD8`, `FUN_80117094`, `FUN_8014FDD4`). **`FUN_8014FD24(obj, 0/1, id)` é o caminho para esconder/mostrar um corpo quando os jogadores estão em mapas diferentes.** | Alta |
+
+## Oitava rodada — correção de `+0x1C/+0x20/+0x24`, yaw, limites e animação
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| **REFUTADO POR MEDIÇÃO:** `+0x1C/+0x20/+0x24` como posição | `FUN_8006454c` `0x800645FC/604/60C` | Janela A mediu `(1,1,1)` e nenhuma escrita. O código só **lê** esses três floats (`lfs f0,0x1c/0x20/0x24(r30)`), copia para a stack (`0x1F8/0x20C/0x220`) e entrega a `FUN_802337A0` (`0x80064614`) como matriz de multiplicação com a matriz em `r30+0x40`. Ou seja: é um **fator de transformação (unitário no caso medido)**, não a posição do ator e não a fonte do movimento. | Alta (código + medição) |
+| Rotações reais (eixos) | `ator+0x10` (x), `+0x14` (**yaw/y**), `+0x18` (z) | `FUN_8006454C`: `lfs f1,0x10(r30)`+`li r4,0x78`('x')+`bl 0x80233A2C` em `0x80064618/24/5C`; `lfs f1,0x14(r30)`+`li r4,0x79`('y') em `0x80064670/7C/0x800646B4`; `lfs f1,0x18(r30)`+`li r4,0x7A`('z') em `0x800646C8/D4/0x8006470C`. `FUN_80070BE4` confirma o yaw em `+0x14` com `li r4,0x79` (`0x80070C88..CCC`). | Alta |
+| Limite de queda / plano | `FUN_80067984` `0x80067A5C`/`0x80067A60` | `lfs f0,-0x7850(r2)` = `FLOAT_805725F4` = **`10.0`** (hex `41200000`); `fcmpo cr0,f1,f0`. Decomp: condição `FLOAT_805725F4 <= *(float *)(param_9[0x1c]+0x54)`, com `DAT_8049908a==0` e estado ≠ `0x1D/0x1F` → chama `FUN_80065210`, set `param_9[0x223]=1`, estados `0x18/0x19/0x1A`. É uma comparação de altura/limite com **10.0**; "plano de queda" é **hipótese**. | Alta para valor/endereço; hipótese para o rótulo |
+| Outras constantes de limite/ângulo | `0x805725F8`=π/2 (`3fc90fdb`), `0x805725E4`=π (`40490fdb`), `0x805725DC`=`50.0` (`42480000`) | Comparações em `FUN_80067984`: `0x80067B0C` (`-0x784C(r2)`=π/2) e `0x80067C04/608` (`-0x7860`=π, `-0x7868`=50.0), `fcmpo` em `0x80067C10`. `FUN_80066204` só carrega `-0x7868` (50.0) em `0x80066224/2B8`, `80066650/6B8`, `80066784`, `8006680C/838` (sem `fcmpo`). **Não há teste de distância em `FUN_800317E0`/`FUN_80031774`**; o culling de distância está em `FUN_80089654` (`+0x7B0` vs `1.0`=``0x8057290C`` e `0.0667`=`0x80572938`, comparações em `0x80089734/760`). | Alta para valores/endereços; hipótese para semântica |
+| `0x11` vs `0x12` | `FUN_800c134c` (`0x800c134c`), chamado por `FUN_8006C388` e `FUN_800C0808` | `FUN_800C134C(obj, param_2)`: retorna **`0x11`** (parado) se `obj[0x44]==0 && param_2==0`; retorna **`0x12`** se `obj[0x44]!=0 || param_2!=0` (salvo IDs especiais em `[0x293]/[0x294]` que retornam 0). `FUN_8006C388` chama com `param_2=1` → força `0x12`; `FUN_800C0808` chama com `param_2=0` em `0x800C0924` → decide por `obj[0x44]` (byte offset `0x110`) e por outros seletores que gravam `+0x290` (word index `0xA4`). `FUN_801A9808` aplica as transições e grava `[0x296]=0x20`. **Dá para forçar escrevendo `+0x290` (estado) e `[0x293]/[0x294]` (IDs de animação), mas `FUN_8006C388`/`FUN_800C0808` podem sobrescrever no quadro seguinte se `obj[0x44]` não for ajustado.** "Velocidade/input" como fonte de `[0x44]`: **hipótese**. | Alta para a lógica; hipótese para a fonte de `[0x44]` |
 
 ## PERGUNTAS PARA A JANELA A
 
@@ -279,3 +297,21 @@ Perguntas curtas da sétima rodada:
 - O yaw do slot 0 está em `+0x14` e a posição em `+0x1C/+0x20/+0x24`?
 - Qual estado `[0xA4]` corresponde a andar e qual a parado?
 - Chamar `FUN_8014FD24` com `param_2=0` esconde o puppet sem afetar o corpo real?
+
+Sondas da oitava rodada (correção):
+
+- **Não usar `ator+0x1C/+0x20/+0x24` como alvo do hook** — refutado por medição.
+  Confirmar em `FUN_802337A0` (`0x802337A0`) que o valor é `(1,1,1)` e que a
+  matriz em `ator+0x40` é o destino da multiplicação.
+- **Yaw**: watchpoint em `ator+0x10/+0x14/+0x18` (jogador
+  `0x804B9DB0/4/8`) e breakpoint em `FUN_80233A2C` (`0x80233A2C`) para conferir
+  os eixos x/y/z.
+- **Limite de queda**: breakpoint em `0x80067A60` e leitura do float em
+  `param_9[0x1c]+0x54` quando cruza `10.0`; ver se há teleporte/reset.
+- **Animação**: escrever `0x12` em `ator+0x290` e observar se
+  `FUN_8006C388`/`FUN_800C0808` revertem; medir `obj[0x44]` (byte `+0x110`).
+
+Perguntas curtas da oitava rodada:
+- `+0x1C/+0x20/+0x24` é `(1,1,1)` fixo em todos os quadros?
+- O limite `10.0` em `FUN_80067984` é altura mínima (queda) ou outra métrica?
+- `obj[0x44]` é velocidade, input ou estado de cutscene? Forçar `0x12` gruda?

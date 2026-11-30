@@ -308,6 +308,26 @@ Continuação na mesma branch `janela-b-estatico`, Ghidra somente leitura.
    `+0x7B0`/`+0x7B4`; `FUN_8014FD24` é a API de hide/show por nome.
 6. Nenhuma ferramenta de escrita; nenhum save do Ghidra.
 
+## Oitava rodada (correção por medição da Janela A)
+
+1. **Refutado por medição:** `ator+0x1C/+0x20/+0x24` não é posição. O código
+   só lê (`FUN_8006454C` em `0x800645FC/604/60C`) e entrega a
+   `FUN_802337A0` em `0x80064614` como matriz de multiplicação. Registro
+   corrigido no topo de `docs/achados_estaticos.md`.
+2. `disassemble_function(8006454c)` trechos `0x80064618`, `0x80064670`,
+   `0x800646C8`: eixos `x`/`y`/`z` com `li r4,0x78/0x79/0x7A` e
+   `bl 0x80233A2C` — yaw em `+0x14` (confirmado também em `FUN_80070BE4`).
+3. `read_memory` de constantes: `0x805725F4`=`10.0` (`41200000`),
+   `0x805725F8`=π/2, `0x805725E4`=π, `0x805725DC`=`50.0`,
+   `0x8057290C`=`1.0`, `0x80572938`=`0.0667`. `FUN_80067984`: `fcmpo` em
+   `0x80067A60` (vs 10.0), `0x80067B0C`, `0x80067C10`. `FUN_80066204` só
+   carrega 50.0. Sem teste de distância em `FUN_800317E0`/`80031774`; culling
+   por distância em `FUN_80089654` (`+0x7B0`, `fcmpo` em `0x80089734/760`).
+4. `get_functions(decompiled_code)` de `FUN_800C134C` e `FUN_801A9808`: `0x11`
+   se `[0x44]==0` e `param_2==0`, `0x12` caso contrário; `FUN_8006C388` passa
+   `param_2=1`, `FUN_800C0808` passa 0 em `0x800C0924`.
+5. Nenhuma ferramenta de escrita; nenhum save do Ghidra.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -353,6 +373,9 @@ escrita foi usada; o projeto permanece como encontrado.
   visibilidade em `+0x34` bit `0x10` com `FUN_8014FD24` para esconder). Falhou:
   rotular os estados de animação como "andar/parado" e confirmar o papel de
   `0x8049912A` sem medição em troca de mapa.
-- **Próximo passo único:** na Janela A, watchpoint em `0x8049912A` durante uma
-  troca de mapa e testar `FUN_8014FD24(puppet, 0, id)` para esconder o corpo —
-  são as duas peças que faltam para co-op em mapas diferentes.
+- **Oitava rodada:** feito (correção refutada por medição, eixos de rotação,
+  constantes de limite, lógica `0x11`/`0x12`). Falhou: dizer se `obj[0x44]` é
+  velocidade/input/cutscene e se o limite 10.0 é altura de queda.
+- **Próximo passo único:** na Janela A, parar no `fcmpo` de `0x80067A60` e medir
+  `obj[0x44]` ao alternar `0x11`/`0x12` — corrige de vez a interpretação dos
+  campos e define onde o hook deve agir (matriz `+0x40` ou estado `+0x290`).
