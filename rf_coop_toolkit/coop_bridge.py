@@ -61,6 +61,15 @@ def u32(end):
         return 0
 
 
+def slot7_carregado():
+    """Verdadeiro somente se pool[7]+0x70 != 0 (Raguna realmente carregado)."""
+    try:
+        p7 = u32(POOL + 7 * 4)
+        return p7 != 0 and u32(p7 + 0x70) != 0
+    except Exception:
+        return False
+
+
 def mapa_local():
     try:
         return dme.read_bytes(0x8049912A, 1)[0]
@@ -147,7 +156,10 @@ def main():
                         ultimo_seq_recebido = s
                         recebidos += 1
                         mapa = int(msg.get("map", -1))
-                        if mapa != mapa_local():
+                        if not slot7_carregado() or not bool(msg.get("slot7_ok", False)):
+                            print("  slot7 descarregado (local ou remoto): valid=0", flush=True)
+                            escreve_mailbox(s, (0.0, 0.0, 0.0), 0)
+                        elif mapa != mapa_local():
                             print("  mapa divergente %d != %d: valid=0" %
                                   (mapa, mapa_local()), flush=True)
                             escreve_mailbox(s, (0.0, 0.0, 0.0), 0)
@@ -165,7 +177,8 @@ def main():
                 if p and all(math.isfinite(v) for v in p):
                     sock.sendto(
                         json.dumps({"seq": seq, "x": p[0], "y": p[1], "z": p[2],
-                                    "map": mapa_local()}).encode(),
+                                    "map": mapa_local(),
+                                    "slot7_ok": slot7_carregado()}).encode(),
                         (args.peer, args.peer_port),
                     )
                     seq += 1

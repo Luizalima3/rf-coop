@@ -27,7 +27,7 @@ Recorte: `docs/casa_corte.png`.
 
 | Slot carregado (`+0x70 != 0`) | Ponteiro | +0x70 | +0x254 | +0x18 | vtable | X/Y/Z (+0x84/88/8C) | dist XZ ao slot 7 |
 |---|---|---|---|---|---|---|---|
-| 0 | 0x929E48E0 | 0x929FC940 | 0 | 0 | 0x803500D0 | (-616.7, 15.2, -275.5) | 675.4 |
+| 0 | 0x929E48E0 | 0x929FC940 | 0 | 0 | 0x803500D0 | (-616.7, 15.2, -275.5) | 675.4 — **inválido (slot 7 não carregado)** |
 
 Slot 7: ponteiro 0x929EA3A0, `+0x70=0`, posição (0,0,0) — **não carregado**.
 Mapa `0x8049912A=33`, `2E=33`, `30=0`, `31=0`.
@@ -58,7 +58,7 @@ Recorte: `docs/igreja_corte.png`.
 
 | Slot carregado | Ponteiro | +0x70 | +0x254 | +0x18 | vtable | X/Y/Z | dist XZ ao slot 7 |
 |---|---|---|---|---|---|---|---|
-| 0 | 0x929E48E0 | 0x929FC940 | 2 | 0 | 0x803500D0 | (24.2, -0.0, 85.7) | 89.0 |
+| 0 | 0x929E48E0 | 0x929FC940 | 2 | 0 | 0x803500D0 | (24.2, -0.0, 85.7) | 89.0 — **inválido (slot 7 não carregado)** |
 | 19 | 0x929F2B80 | 0x92A02020 | 0 | 2 | 0x80351608 | (-225.0, 46.0, -494.0) | 542.8 |
 
 Slot 7: ponteiro 0x929EA3A0, `+0x70=0`, posição (0,0,0) — **não carregado**.
@@ -75,7 +75,12 @@ vestido roxo no altar (recorte). HIPÓTESE: esse personagem pode ser o slot 19
 | `pool[0]` ponteiro | 0x929E48E0 | 0x929E48E0 | 0x929E48E0 |
 | `pool[0]` vtable | 0x803500D0 | 0x803500D0 | 0x803500D0 |
 | `pool[0]` posição | (-616.7,15.2,-275.5) | (-150.5,1.0,800.4) | (24.2,0,85.7) |
-| Perto do Raguna? | não (slot 7 ausente) | não (518.6) | sim (89.0) |
+| Perto do Raguna? | inválido (slot 7 não carregado) | não (518.6) | inválido (slot 7 não carregado) |
+
+Nota (Tarefa 1, 30/11): as distâncias de casa (675.4) e igreja (89.0) foram
+calculadas contra `pool[7]` com `+0x70=0` e posição (0,0,0); portanto são
+inválidas e não devem ser usadas. Os números originais permanecem acima apenas
+como registro. Taverna é o único dos três com slot 7 carregado.
 | Slot 7 carregado? | não | sim | não |
 | ID de mapa `u8 8049912A` | 33 | 33 | 33 |
 | Bytes vizinhos 2E/30/31 | 33/0/0 | 33/0/0 | 33/0/0 |
@@ -96,6 +101,55 @@ Segunda tentativa sincronizada: X do mailbox em cada passo = 81.9, 81.9,
 61.5, 106.4, 61.5, enquanto o esperado era 82, 112, 152, 112, 82.
 O alvo não seguiu a escala; a série do host não foi feita.
 Causa: NÃO IDENTIFICADA. Nenhuma evidência visual aceita.
+
+## CORREÇÃO DA PROVA SINTÉTICA (30/11/2026)
+
+Causa da falha anterior identificada pelo contexto medido: em casa e igreja o
+slot 7 não estava carregado (`+0x70=0`, posição 0,0,0) e o clamp de 250 do
+receptor, que usa `pool[7]` como referência, puxou os alvos para perto da
+origem (82→81.9 etc.). Não era problema de sincronização.
+
+TAREFA 1 — anotações aplicadas acima: distâncias e "Perto do Raguna?" de casa
+e igreja marcadas como inválido (slot 7 não carregado); números originais
+mantidos.
+
+TAREFA 2 — guarda no receptor (CONFIRMADO POR RAM). `coop_bridge.py` agora
+envia `slot7_ok` e o receptor grava `valid=0` sem clamp/escrita se o slot 7
+local ou o remoto estiver descarregado. Teste nos três savestates com
+`slot7_ok=True`:
+- casa: pool7 `+0x70=0` → valid=0, slot0 em −616.69;
+- igreja: pool7 `+0x70=0` → valid=0, slot0 em 24.24;
+- taverna: pool7 `+0x70=0x92A020C0` → valid=1, slot0 em 131.76.
+
+TAREFA 3 — prova sintética na taverna (CONFIRMADO POR RAM + CENTROIDE).
+Capturas sincronizadas pelo próprio mailbox (3 ticks dentro de ±1 unidade):
+`seq/mbX/slot0X` = 3086/82.00/121.26; 3164/112.00/131.76;
+3203/152.00/149.36; 3242/112.00/131.76; 3281/82.00/121.26.
+Centroide NPC−Raguna no guest: −59.8, −68.4, −88.0, −70.4, −61.8 px.
+No host (direção invertida): −63.3, −68.6, −85.8, −68.6, −61.2 px.
+Monotônico nos dois sentidos; retorno simétrico dentro de 2,1 px (limite ±3).
+Sem clamp indevido e sem hook que mova o Raguna.
+
+## MONITOR SOMENTE LEITURA (Tarefa 4)
+
+`docs/monitor.csv`: 300 amostras, 1/s, sem hooks e sem watchpoints, enquanto
+o usuário jogou por várias áreas. Colunas ID 0x10/0x12 marcadas
+NAO_INFORMADO_JANELA_B (Janela B não forneceu as variáveis).
+
+Resultados (CONFIRMADO POR RAM):
+- `mapa_u8` em 0x8049912A: **uma única transição**, valor constante 33.
+- `pool0_ptr` = 0x929E48E0 e `pool0_vt` = 0x803500D0: nenhuma transição.
+- Bitmask de slots com `+0x70 != 0`: 8 transições —
+  0x81 (0 e 7) → 0x80001 (0 e 19) → 0x81 → 0x01 (só 0) → 0x201 (0 e 9)
+  → 0x01 → 0x201 → 0x01.
+- Pool0 X variou de −5279.258 a 4827.109; pool7 X de 0.0 a 52.0
+  (coerente com slot 7 carregado/descarregado).
+- Os números de frame voltam várias vezes (ex.: 383894 → 285586 → 12797),
+  indicando recargas de savestate durante a sessão do usuário.
+
+Nenhuma conclusão: o ID 33 não distingue as áreas nesta amostra; o bitmask
+mostra quais slots estavam carregados em cada momento. IDs 0x10/0x12
+permanecem NÃO IDENTIFICADOS.
 
 ## 4. Restauração (FEITO)
 
