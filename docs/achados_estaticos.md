@@ -308,6 +308,28 @@ de transição, não comparação de posição em `FUN_8005B08C`.
 | Bit `0x10` em entidade `+0x34` | `FUN_8007B16C` | `|=0x10` / `&=0xFFEF`; chamado por `FUN_80089454`, `FUN_80089654`, `FUN_8014FD24` — **o jogo reescreve o bit a cada quadro** por culling/visibilidade. | Alta |
 | Yaw em `FUN_80170644` | `0x80170644` | Não há `atan2`: usa `FUN_80262B10`/`FUN_80262704` (cosseno/seno) sobre ângulo derivado de índice `0..7` e constantes (`0x80574DF8`≈0.784, `0x80574CE4`=64.0, `0x80574D08`=0.5, `0x80574D04`=320.0, `0x80574DFC`=190.0); grava `+0x14` e `+0x10` para 8 subobjetos (`iVar10 += 0x174`). **Ângulo 0 e eixo frontal: NÃO IDENTIFICADOS.** | Alta para as funções; não identificado o zero |
 
+## Carregamento de um slot da classe `FUN_8013DB70` como "Raguna"
+
+**REFUTADO POR MEDIÇÃO/ESTÁTICO:** a leitura anterior "ID por slot = personagem
+(0x803509A0)" está **refutada como escolha de personagem**. A tabela estática
+`0x803509A0` (via `FUN_8007D13C`) fornece **ID de recurso/modelo** para os
+loaders; a escolha do personagem vem da tabela **BSS `0x8049AFE0 + índice*0x38`**,
+bytes `+0x55/+0x56`, resolvidos por `FUN_8007DAE8` e dispatch estático
+`0x80350DD0`.
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Resolvedor de personagem | `FUN_8007DAE8` (`0x8007DAE8`) | `lis r4,-0x7fb6; subi 0x5020` → `0x8049AFE0`; `mulli r0,r3,0x38`; `lbz r29,0x55(r4)`, `lbz r31,0x56(r4)` (`0x8007DB14/18`); se índice ≤0x20 usa tabela `0x80350DD0` (`lwzx`/`bctr`, `0x8007DB20..34`); devolve `r3 = r29` calculado dos bytes. | Alta (assembly) |
+| Campo que escolhe personagem | bytes `+0x55`/`+0x56` de `0x8049AFE0+i*0x38` | `r31` (=+0x56) seleciona ramos `0x8007DB8C..0x8007DD28` (valores 1,2,3…0x54); `r29` (=+0x55) é ajustado por contexto (`DAT_80571158`, `FUN_8007D150`). | Alta para o campo; **qual valor é Raguna: NÃO IDENTIFICADO** sem leitura da BSS em execução. |
+| Quem escreve a tabela BSS | `0x8049AFE0+i*0x38+0x55/+0x56` | `get_xrefs_to` nos bytes exatos retornou vazio; escritores de bytes vizinhos em `FUN_80082760` (`+0x57,+0x8F,…`); único leitor de `+0x55` encontrado: `FUN_80207A08` (`lbz r3,0x55(r3)` em `0x80207A58`). Escrita provavelmente por cópia em bloco de cena — **NÃO IDENTIFICADO**. | Alta para a ausência; hipótese para cópia |
+| Helpers de ID (recurso, não personagem) | `FUN_8007D13C` = `0x803509A0 + i*4`; `FUN_8007DAD4` = `0x803369D8 + i*0x18` | decomp: `return param_1*4 + -0x7fcaf660` e `param_1*0x18 + -0x7fcc9628`. Usados por loaders (`FUN_800580A0/583C8/58DEC`). | Alta |
+| Argumentos de `FUN_800A4260` | r3=slot, r4=float3 (posição; `cmpwi r4,0` em `0x800A426C`), r5=**`0x804890C8`** (constante, `lis/subi` em `0x800A42C4/D0`), r6..r10=contexto repassado | Assembly do próprio `FUN_800A4260`; chamadores: `FUN_80212A74` repassa 8 registros + slot + float3; `FUN_80213CFC` chama `FUN_80212A74` com **slot 9** fixo; `FUN_80218760` usa slot `*(param_9+0x64)` e float3 `*(param_9+0x68)`. | Alta |
+| `r5 = 0x804890C8` | `FUN_80072D2C` `0x80072E7C..94` | `r26 = r5`; `lfs` de `r26+0/+4/+8` → `state+0x28/+0x2C/+0x30`. É um **vetor de 3 floats/default** copiado para o estado do slot; semântica (escala/rotação) **HIPÓTESE**. | Alta para a cópia |
+| Caminhos de falha em `FUN_80072D2C` | `0x80072D2C` | se `+0x18 != 0` → retorno antecipado; slot `0x18` tem caminho especial; falha na checagem de lista (`DAT_8046B7EC`) → `LAB_80072D14`; `FUN_800580A0` retornando 0 → `+0x18=2`; retorno !=0 → `+0x18=1` e tenta `FUN_800583C8`/`FUN_80058DEC`; há chamada a `FUN_800A4490` (descarga) em `0x80072D78`. | Alta |
+| I/O de disco | loaders `FUN_800580A0/583C8/58DEC` | Usam IDs das tabelas estáticas e estruturas em memória; chamados diretos são `FUN_80050DD4`, `FUN_80057A90`, `FUN_8007D114` etc. — **nenhum acesso direto a DVD/DI identificado**. Conclusão: **HIPÓTESE** de dados residentes carregados pela cena. | Alta para ausência; hipótese para origem |
+| Ligação BSS ↔ render | `FUN_8005A414`, `DAT_80571140` | `FUN_8005A414` copia `pool[0]+0x04..+0x18` para `DAT_80571140+0x28..+0x3C`; as funções de update da classe do slot 7 (`FUN_800F35D4`, `FUN_8007C164`, `FUN_800938DC`, `FUN_800625B8`) **não contêm referência a `DAT_80571140` nem a `0x804B9DA0`** na decompilação. Logo o update não lê diretamente o ator lógico; risco de crash por ator lógico ausente: **NÃO IDENTIFICADO**. | Alta para ausência de leitura direta |
+| Descarga | `FUN_800A4490` chamada em `0x80073340`, `0x80072D78`, `0x800A446C`, `0x8009780C` | `FUN_8009780C` é o laço `i=1..0x20`; `0x800A446C` repassa o slot de `FUN_800A4340`. **Nenhum sítio com slot 6 literal** — caminho que descarregue só o slot 6: **NÃO IDENTIFICADO**. | Alta |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -534,3 +556,23 @@ Perguntas curtas:
   `pool[0]` com algum limite de área? (estaticamente NÃO IDENTIFICADO)
 - Qual chamador passa ID 0x48 a `FUN_800A4914`?
 - O bit 0x10 em `entidade+0x34` sobrevive a um quadro após `FUN_8007B16C`?
+
+Sondas para carregar slot da classe de Raguna (endereços exatos):
+
+- `0x8049AFE0 + slot*0x38 + 0x55` e `+0x56` — watchpoint de leitura/escrita:
+  descobrir qual par de bytes identifica Raguna (e quem os grava na carga de cena).
+- `0x80350DD0 + slot*4` — tabela de dispatch usada por `FUN_8007DAE8`.
+- `0x804890C8` — watchpoint de leitura: segundo vetor passado em r5 a
+  `FUN_80072D2C` e copiado para `state+0x28..+0x30`.
+- `0x80072D2C` — breakpoint com r3=slot para observar retornos dos loaders
+  (`FUN_800580A0/583C8/58DEC`) e se algo faz I/O de disco.
+- `0x8005A414` / `DAT_80571140` — observar se o update do slot 7 lê o ator
+  lógico BSS `0x804B9DA0` (estaticamente não encontrado).
+- `0x800A4490` — watchpoint de chamada com slot 6 para ver se há descarga
+  isolada (cena, cutscene, sono).
+
+Perguntas curtas:
+- Qual valor de `+0x56` em `0x8049AFE0+i*0x38` corresponde a Raguna?
+- `r5=0x804890C8` é escala ou rotação inicial do slot carregado?
+- Um slot da classe `FUN_8013DB70` sem ator lógico BSS chega a atualizar ou
+  faults em `FUN_800938DC`/`FUN_800625B8`?

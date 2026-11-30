@@ -478,6 +478,27 @@ Atualizado `docs/RELATORIO_SEGUNDO_ATOR.md`, `LOG_B.md` e
    0..7 e constantes; ângulo 0/eixo frontal NÃO IDENTIFICADOS.
 8. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
 
+## Carregamento de slot da classe FUN_8013DB70
+
+1. **REFUTADO:** "ID por slot = personagem" (`0x803509A0`). Esse ID é de
+   recurso/modelo (`FUN_8007D13C`); a escolha do personagem vem dos bytes
+   `+0x55/+0x56` da tabela BSS `0x8049AFE0 + i*0x38`, lidos por
+   `FUN_8007DAE8` (`lbz` em `0x8007DB14/18`) com dispatch `0x80350DD0`.
+2. Escritores dos bytes `+0x55/+0x56`: **NÃO IDENTIFICADOS** (xrefs diretas
+   vazias); `FUN_80082760` escreve bytes vizinhos; leitor de `+0x55` em
+   `FUN_80207A08` (`0x80207A58`).
+3. `FUN_800A4260`: r3=slot, r4=float3, r5=`0x804890C8` (vetor copiado para
+   `state+0x28..+0x30` em `FUN_80072D2C`), r6..r10=contexto. Chamadores:
+   `FUN_80212A74` (repassa), `FUN_80213CFC` (slot 9 fixo), `FUN_80218760`
+   (slot de `param_9+0x64`).
+4. `FUN_80072D2C`: falhas em `+0x18 != 0`, checagem de lista, e loaders;
+   sem acesso DVD/DI identificado nos callees diretos — origem dos dados
+   **HIPÓTESE** (residentes).
+5. Updates da classe slot 7 (`FUN_800F35D4`, `FUN_8007C164`, `FUN_800938DC`,
+   `FUN_800625B8`) **não referenciam** `DAT_80571140`/`0x804B9DA0`.
+6. Descarga: 4 sítios de `FUN_800A4490`; nenhum com slot 6 literal.
+7. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -553,7 +574,11 @@ escrita foi usada; o projeto permanece como encontrado.
   estático (fade é guarda persistente de transição, não só distância).
   Falhou: chamador do ID 0x48, subobjeto do virtual `+0x28`, ângulo 0/eixo
   frontal e comparação de posição com limites de área.
-- **Próximo passo único:** na Janela A, watchpoints em `0x805710EC` e
-  `0x803D26A4` ao empurrar `pool[0]` >600 unidades, com breakpoint em
-  `0x8005B0D4` — identificar o PC que prende a guarda e explica o fade
-  persistente após o override parar.
+- **Carregamento de slot:** feito (correção da escolha de personagem via BSS,
+  argumentos de `FUN_800A4260`/`FUN_80072D2C`, ausência de leitura do ator
+  lógico no update, sítios de descarga). Falhou: valor de `+0x56` que é Raguna,
+  escritor da tabela BSS, semântica de `r5` e descarga isolada do slot 6.
+- **Próximo passo único:** na Janela A, watchpoint nos bytes
+  `0x8049AFE0 + 7*0x38 + 0x55/+0x56` e breakpoint em `0x8007DAE8` com r3=7 —
+  identificar o valor de personagem "Raguna" e permitir reproduzi-lo noutro
+  slot da classe `FUN_8013DB70`.
