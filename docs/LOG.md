@@ -1418,6 +1418,79 @@ PROXIMO PASSO UNICO: usar registrador/endereço de flag que o jogo nao
 escreva (ou reescrever a flag a cada tick da ponte) e entao medir 5
 centroides por sentido com pool[7] como fonte e o Raguna local parado.
 
+## ETAPA EXPERIMENTAL — seletor de animacao e limite 10.0 (30/11/2026)
+
+Commit `aae5876` preservado (nao e ancestral do HEAD, mas existe intacto).
+Ghidra somente leitura. ISO, save original e arquivos de terceiros intactos.
+Nenhum hook, breakpoint ou watchpoint ativo ao final. Nenhum save feito.
+
+ESTADO INICIAL (CONFIRMADO POR RAM, execucao desta etapa):
+pool[0]=0x929E48E0 (NPC da vassoura), pool[7]=0x929EA3A0.
+NPC: +0x110=0, +0x290=0x00000000, +0x293=0, +0x294=0, +0x296..298=0,
+rotacoes +0x10/+0x14/+0x18=(0,0,0), coord +0x84=(132.73,1.00,134.27).
+Raguna: +0x110=0, +0x290=0x3F800000, coord +0x84=(52.00,1.00,323.00).
+FLOAT_805725F4 = 10.0 (lido da RAM). DAT_8049908A = 39.
+
+EXPERIMENTO A — origem de obj[0x44] (+0x110).
+- CONFIRMADO POR ASSEMBLY: FUN_800C134C comeca
+  `uVar3=0x11; if ((param_1[0x44]!=0)||(param_2!=0)) {...0x12...}`.
+  Ou seja: 0x11 somente se byte==0 E param_2==0; caso contrario 0x12.
+- CONFIRMADO POR ASSEMBLY: chamada em 0x800C0924 (`li r4,0`, `bl` em
+  0x800C0928); chamada em FUN_8006C388 (`li r4,1` em 0x8006C3BC, `bl` em
+  0x8006C3C0), resultado gravado em +0x290.
+- CONFIRMADO DINAMICAMENTE: breakpoints nos dois pontos (e nos retornos)
+  ficaram 30+ paradas sem disparar nesta cena — o seletor NAO e exercitado
+  pelo NPC enquanto ele varre. Objeto passado nesses pontos: NAO IDENTIFICADO.
+- CONFIRMADO DINAMICAMENTE + POR ASSEMBLY: watchpoint Z2 em 0x929E49F0
+  (obj+0x110), 160 paradas: 79 em 0x800625E8 (`stw r4,0x110(r3)`, r4=0,
+  inicio de FUN_800625B8) e 79 em 0x80064B80 (`stw r3,0x110(r31)`,
+  r3=retorno de FUN_800355AC(obj[0x1C]=obj+0x70)). Mais 2 paradas isoladas
+  em 0x80064D3C/0x80062944, de outros objetos. TODAS as escritas 0->0;
+  nenhuma transicao para 1 observada.
+- CONFIRMADO POR ASSEMBLY: FUN_800625B8 zera `param_1[0x44]` no inicio e
+  so o reajusta para 1 no final se `+0x3e!=0 && +0x44!=0` (callback via
+  vtable +0x5c pode alterar o byte no meio).
+- CONFIRMADO POR ASSEMBLY: FUN_800355AC chama FUN_80035500, que avanca o
+  timer de animacao em `param_1+0x54` pelo passo em `+0x58` e retorna 1
+  quando o timer atinge/wrap o limite (ou quando nao ha recurso em +0x48).
+  HIPOTESE (bem apoiada, nao provada dinamicamente): +0x110 sinaliza
+  "animacao em ponto de wrap/fim", nao velocidade, input ou cutscene.
+
+EXPERIMENTO B — comparacao com 10.0 em 0x80067A60.
+- CONFIRMADO POR ASSEMBLY: 0x80067A5C `lfs f0,-0x7850(r2)`;
+  0x80067A60 `fcmpo cr0,f1,f0`; 0x80067A64 `ble 0x80067A7C`.
+  f1 vem de FUN_802343A4 (subtracao de 3 floats) seguida de FUN_80234428
+  (soma dos quadrados: `ps_mul`/`ps_madd`/`ps_sum0`). Logo f1 =
+  |A-B|^2, uma DISTANCIA AO QUADRADO, nao altura nem velocidade.
+  CONFIRMADO POR RAM: constante = 10.0.
+- CONFIRMADO DINAMICAMENTE: FUN_80067984 e chamada com r3=0x929E48E0
+  (o NPC). +0xA80 = 0 e FUN_800C4830 retorna 0 em todas as 16 paradas.
+  O codigo desvia em 0x800679D8 para 0x80067A74 e NUNCA alcanca 0x80067A60.
+- CONFIRMADO POR ASSEMBLY: FUN_800C4830 retorna 1 somente quando
+  `*(obj+0x290) == 0x15`. O byte +0x110 nao participa dessa condicao.
+- NAO IDENTIFICADO: valor de f1 nas situacoes pedidas, vetores A/B em tempo
+  real, ramo do fcmpo e origem de obj[0x1C]+0x54. Nao foi possivel observar
+  sem alterar +0x290, que a regra desta etapa probe. DAT_8049908A=39 nao
+  pode ser correlacionado.
+
+CLASSIFICACAO CONSOLIDADA:
+- Objeto observado: CONFIRMADO POR RAM (0x929E48E0, o NPC da vassoura).
+- Escritores de +0x110: CONFIRMADO DINAMICAMENTE + POR ASSEMBLY.
+- Relacao +0x110 -> 0x11/0x12: CONFIRMADO POR ASSEMBLY; nao observada
+  dinamicamente (chamadas de FUN_800C134C nao dispararam nesta cena).
+- Origem semantica do byte: HIPOTESE (timer/wrap de animacao).
+- Comparacao 10.0: CONFIRMADO POR ASSEMBLY + RAM quanto a forma
+  (distancia ao quadrado > 10); NAO IDENTIFICADO o comportamento dinamico
+  porque a condicao de entrada (+0x290==0x15 e +0xA80!=0) nunca ocorreu.
+
+O QUE AINDA FALTA PROVAR: (1) escrita 0->1 em +0x110 e o estado que a
+dispara; (2) execucao real de 0x80067A60 com os dois vetores e o ramo;
+(3) se FUN_80035500 e o mesmo timer da animacao de varrer.
+
+RESTAURACAO FINAL — dois Dolphins reiniciados pelo save state, hooks
+originais (9421fda0 / d01f0054), nenhum breakpoint/watchpoint ativo,
+commit aae5876 intacto, nenhum save feito. Nao implementar coop nesta etapa.
+
 
 
 
