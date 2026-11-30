@@ -1095,6 +1095,85 @@ RESTAURACAO — input em 0x80546190 restaurado ao valor original; nenhum
 breakpoint/watchpoint ativo; nenhum arquivo do projeto alterado alem deste
 LOG; ISO e save original intactos. Nao foi declarado coop funcional.
 
+## ETAPA ATUAL — xrefs do pool e registrador (ESTATICO)
+
+CORRECOES DO USUARIO ACEITAS: pool = array de 33 PONTEIROS (passo 4);
+ator logico em BSS 0x804B9DA0 (FUN_8010A964) != ator de render em MEM2
+(slot 7 = 0x929EA3A0). So o de render importa para o segundo corpo pela
+ponte UDP.
+
+TAREFA 1a — TODAS as xrefs de 0x804863D8..0x8048645B (CONFIRMADO POR ASSEMBLY).
+- Escritas classificadas como WRITE:
+  - 0x8007127C/84/8C em FUN_80071230 (3 palavras por iteracao, 11 iteracoes
+    = 33 entradas) — ZERA o pool.
+  - 0x80073690 em FUN_80073584 (laco 0x21, `*piVar6 = 0`) — ZERA o pool.
+  - 0x80071284/8C tambem em FUN_80071230 — zeram as 3 palavras.
+  => NENHUMA escrita WRITE com valor nao-nulo. O registro real e INDIRETO.
+- Leituras READ: mais de 200, em dezenas de funcoes (FUN_8005FB58,
+  FUN_800A7C60, FUN_800716F4, FUN_80073FE4, FUN_8005D53C, ...).
+- Xrefs DATA (literais que carregam o endereco para acesso indireto):
+  FUN_80073390 (0x800733C4/D8/FC/410), FUN_80072AC4 (0x80072B88..2D08),
+  FUN_80072D2C (0x80072DF8), FUN_800AE478, FUN_800A4340/4500/4630,
+  FUN_800CE7C0, FUN_8017E7CC, FUN_80074E90.
+
+REGISTRADOR ENCONTRADO (CONFIRMADO POR ASSEMBLY):
+- FUN_800716F4 (`0x800716F4`, 316 bytes):
+  - `0x80071708: lis r4,0x8048`; `0x80071718: addi r26,r4,0x63D8` ->
+    r26 = base do pool.
+  - laco 33 iteracoes (`cmplwi r29,0x20` em 0x80071724), dispatch por
+    `PTR_LAB_803502d0` via `bctr` (0x80071738); cada bloco aloca o objeto
+    (FUN_80040CD8 / FUN_80040DB8 / FUN_80094E80, tamanho FUN_8003140C),
+    chama construtor (ex.: FUN_8013DB70 para slot 7) e grava o ponteiro
+    com `stwx r25,r26,r27` em `0x8007184C` (e 0x800717C0 etc).
+  - O `stwx` com endereco calculado NAO aparece como xref do Ghidra — por
+    isso as xrefs WRITE so mostravam as zeragens.
+
+CADEIA DE CHAMADAS (3 niveis, CONFIRMADO POR ASSEMBLY):
+```
+FUN_8005C648 (raiz, sem chamadores)
+  -> FUN_80071230 (0x80071230, 1220 bytes)
+       -> FUN_800716F4 (0x800716F4) -> stwx no pool
+```
+- FUN_800716F4: 1 chamador (FUN_80071230).
+- FUN_80071230: 1 chamador (FUN_8005C648).
+- FUN_8005C648: 0 chamadores (provavelmente chamado por tabela/vtable).
+
+TAREFA 2 — descricao parcial do registrador (CONFIRMADO POR ASSEMBLY):
+- FUN_800716F4 cria os 33 objetos de render de uma vez, usando tabela de
+  dispatch PTR_LAB_803502D0 (um bloco por classe), alocadores genericos de
+  heap (FUN_80040CD8/40DB8/94E80) e construtores de classe (FUN_8013DB70
+  para vtable 0x80363E80). Nao e um spawn unitario por evento — e a
+  inicializacao completa do pool.
+- Rotinas de (des)carregamento por slot existem: FUN_80072AC4 (parametro
+  slot, chama vtable +0x48 e marca estado 2) e FUN_80072D2C (marca estado
+  1/2 em `DAT_804866FC + idx*0x34`, carrega modelo/animacao via
+  FUN_800580A0/583C8/58DEC). Chamadores: FUN_800A4340 e FUN_800A4260.
+- CICLO DE VIDA COMPLETO (quando cada recurso e carregado/liberado e como
+  reutilizar um slot sem afetar o Raguna) NAO foi totalmente descrito:
+  as funcoes FUN_800580A0/583C8/58DEC leem arquivos do jogo por parametro
+  (identificadores de recurso); sem mapear esses identificadores a um
+  slot livre, nao ha seguranca para chamar o spawn.
+
+TAREFA 2b/3/4/5 — NAO EXECUTADAS (conforme regra 5: sem prova de
+propriedade/ciclo de vida, nao escrever ponteiros). Nenhuma injecao C,
+nenhum screenshot A/B, nenhuma ponte UDP ligada.
+
+CLASSIFICACAO:
+- Xrefs do pool classificadas: CONFIRMADO POR ASSEMBLY.
+- Registrador FUN_800716F4 e cadeia 3 niveis: CONFIRMADO POR ASSEMBLY.
+- Rotinas por slot FUN_80072AC4/80072D2C: CONFIRMADO POR ASSEMBLY.
+- Ciclo de vida completo dos recursos: NAO IDENTIFICADO (bloqueio).
+- Segundo ator: NAO CRIADO.
+
+PROXIMO PASSO UNICO: descrever os parametros de FUN_800580A0/583C8/58DEC
+(identificadores de modelo/animacao) e confirmar qual slot livre pode ser
+passado a FUN_80072D2C sem sobrescrever o Raguna — antes de qualquer
+injeção. Se isso exigir arquivos do jogo nao mapeados, PARAR e reportar.
+
+RESTAURACAO — nenhum arquivo modificado alem deste LOG; nenhum hook,
+breakpoint ou watchpoint ativo; ISO e save original intactos. Nao declarar
+coop funcional.
+
 
 
 
