@@ -1174,6 +1174,70 @@ RESTAURACAO — nenhum arquivo modificado alem deste LOG; nenhum hook,
 breakpoint ou watchpoint ativo; ISO e save original intactos. Nao declarar
 coop funcional.
 
+## ETAPA ATUAL — sonda e override do NPC (resultados reais)
+
+ESTADO INICIAL — commit `451777a`, hook no-op, Dolphin fechado, scripts nao
+rastreados intactos.
+
+TAREFA 0 — tabela dos 33 slots (CONFIRMADO POR RAM, `docs/slots.md`).
+- Slot 7 = Raguna: ponteiro 0x929EA3A0, +0x254=0, +0x70=0x92A020C0,
+  matriz (52.00, 1.00, 323.00), dist 0.
+- Slot 0 = NPC mais proximo e visivel: ponteiro 0x929E48E0, +0x254=2,
+  +0x70=0x929FC940, matriz (132.73, 1.00, 134.27), dist XZ 205.3.
+- Slots 3-6, 8, 10-18, 20-22, 24-25, 27-32: matriz zero, +0x254=4.
+- X/Y/Z confirmados em `matriz+0x0C/+0x1C/+0x2C` (slot 7 = 52,1,323).
+
+TAREFA 1 — sonda na entrada de FUN_80031520 (CONFIRMADO DINAMICAMENTE).
+- Controle positivo: 10 paradas em ReadAllControllerChannels (0x80043290).
+- 700 paradas em 0x80031520: apenas `r4 = slot+0x40` dos slots 0 e 7,
+  20 chamadas cada. r3 = +0x70 correspondente (0x929FC940 / 0x92A020C0).
+- Outros pares r3/r4 (0x91DBxxxx/0x91DCxxxx) nao pertencem ao pool.
+- Ordem X/Y/Z confirmada.
+
+TAREFA 2 — hook de override (FALHOU).
+- Hook assembly em 0x80031520: executa `stwu r1,-0x10(r1)` original, se
+  r4 == 0x929E4920 (slot0+0x40) soma +40.0 em r4+0x0C, restaura e faz
+  `bctr` para 0x80031524. Verificador de patch: branch correto, registradores
+  preservados; as checagens de frame/LR nao se aplicam (hook nao usa bl).
+- O injetor da ferramenta NAO gravou o hook na RAM neste endereço (reportou
+  sucesso, mas bytes inalterados); usei escrita manual via DME do binario
+  compilado (`injetar_manual.py`) + JIT clear. Confirmado hook ativo e jogo
+  rodando.
+- A/B no frame absoluto 380000:
+  A `21-37-35.png` (hook ativo), B `21-39-06.png` (sem hook).
+  Diff: soma 845697, 6744 pixels, bbox (357,185)-(456,319) — REGIAO DO
+  RAGUNA, nao do NPC. Raguna em A aparece desgastado/translucido; em B
+  normal. NPC Selphy na mesma posicao nos dois. Calibracao: duas capturas
+  consecutivas sem mudanca deram diff maior (1204173, bbox 251,159-431,458).
+- Conclusao: o hook NAO moveu o NPC; afetou o desenho do Raguna. Criterio
+  de sucesso NAO atendido.
+
+TAREFA 3 — watchpoint e flags (CONFIRMADO DINAMICAMENTE + RAM).
+- Watchpoint Z2 em 0x929E492C (X do slot 0): 25 paradas —
+  20 em 0x80233834 (FUN_802337A0) e 5 em 0x80064810
+  (`stfs f0,0x4c(r30)` em FUN_8006454C). A matriz do NPC e reescrita
+  a cada frame, tornando o +40 do hook temporario/ineficaz.
+- Flags do filho 72: `+0x34 = 0x31360200`, `& 0x3010 = 0x0000` (NAO passa
+  no filtro do despachante FUN_800317E0). `0x803C1C90 = 0`, bit 2 = 0.
+- Isso explica por que o desenho do Raguna vem de outro caminho.
+
+CLASSIFICACAO:
+- Tabela de slots: CONFIRMADO POR RAM.
+- Sonda com controle positivo: CONFIRMADO DINAMICAMENTE.
+- Override do NPC: FALHOU (diff no Raguna, nao no NPC; NPC nao moveu).
+- Watchpoint e flags: CONFIRMADO DINAMICAMENTE + RAM.
+- Mailbox/UDP: NAO EXECUTADO (requeria sucesso na Tarefa 2).
+
+RESTAURACAO FINAL — projeto recompilado e reinjetado com hook no-op em
+0x8003CE20; `main.c`, `symbols.h` e `rf_frame_hook.s` restaurados; arquivo
+`draw_hook.s` removido; slot 0 de volta a X=132.732. Nenhum breakpoint ou
+watchpoint ativo. ISO e save original intactos. Nao declarar coop funcional.
+
+PROXIMO PASSO UNICO: encontrar o ponto APOS a ultima escrita da matriz do
+NPC (FUN_802337A0/FUN_8006454C) e antes do desenho, para aplicar o +40 onde
+nao seja sobrescrito — ou abandonar a via NPC e associar o transform
+secundario 0x8040C000 a um objeto do pool com +0x70 valido.
+
 
 
 
