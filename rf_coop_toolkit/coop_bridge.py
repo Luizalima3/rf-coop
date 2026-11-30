@@ -61,12 +61,20 @@ def u32(end):
         return 0
 
 
+def mapa_local():
+    try:
+        return dme.read_bytes(0x8049912A, 1)[0]
+    except Exception:
+        return 0
+
+
 def escreve_mailbox(seq, xyz, valid):
-    """seq(u32), x,y,z(f32), valid(u32)."""
+    """seq(u32), x/y/z(f32), valid(u32), map_id(u32)."""
     dme.write_bytes(
         MAILBOX,
-        struct.pack(">IfffI", int(seq) & 0xFFFFFFFF,
-                    float(xyz[0]), float(xyz[1]), float(xyz[2]), int(valid)),
+        struct.pack(">IfffII", int(seq) & 0xFFFFFFFF,
+                    float(xyz[0]), float(xyz[1]), float(xyz[2]),
+                    int(valid), int(mapa_local())),
     )
 
 

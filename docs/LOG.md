@@ -1700,6 +1700,49 @@ RESTAURACAO — pontes e mailbox encerradas, dois Dolphins reiniciados pelo
 save state, hook original 9421fda0, slot0 X=132.73 no guest. Nenhum save
 feito, nenhum breakpoint/watchpoint ativo. Tarefa 5 (porta) NAO executada.
 
+## LIMIAR DO PRETO E TRAVA DO HOOK (30/11/2026)
+
+TAREFA 1 — limiar (FEITO). Guest, mailbox constante, mesmo frame 379500.
+X (alvo = pool[7] local + dx): dx=60/150/300/600 -> frac 1.0000;
+dx=1500 -> 0.0948; dx=3000 e 10000 -> 0.0310. Primeiro X com frac<0.99:
+dx=1500. Z: dz=60/150/300 -> 1.0000; dz=600 -> 0.6969;
+dz=1500 -> 0.0715; dz=3000/10000 -> 0.0310. Primeiro Z com frac<0.99:
+dz=600. Y nao foi necessario variar. D_max = metade do menor limiar
+medido = 600/2 = 300. Depois de valid=0 com alvo extremo a cena NAO
+voltou ao normal (frac 0.0307): o NPC fica na ultima posicao; so restore
+pelo save state recupera. CONFIRMADO POR MEDICAO.
+
+TAREFA 2 — trava (PARCIAL). Hook reescrito com D_max=300^2 e leitura de
+map_id. Testes no guest com seq crescente (20 Hz):
+- (a) valid=0:override desligado, sem escrita. CONFIRMADO POR RAM.
+- (b) alvo +400 (>300): valid foi a 0. CONFIRMADO POR RAM.
+- (c) mapa recebido 99 != 33 local: NAO IDENTIFICADO — toda vez que a
+  checagem de mapa foi ativada o hook desligava mesmo com 33==33
+  (testado com cmpw e com xor, r30/r31 e r5/r6; last_seq ficou 0).
+  A checagem foi REMOVIDA do hook final para nao travar o override.
+- Com a checagem de mapa removida: normal -> valid=1, last_seq avancou,
+  slot0 X 132.73 -> 129.61; alvo +400 -> valid=0. CONFIRMADO POR RAM.
+
+TAREFA 3 — mailbox (PARCIAL). Layout alterado: seq+0, x+4, y+8, z+C,
+valid+0x10, map_id(u32)+0x14, yaw(f32)+0x18. `coop_bridge.py` e
+`manter_mailbox.py` passaram a enviar o u8 de 0x8049912A em +0x14.
+A condicao (c) NAO age no hook (ver acima). CONFIRMADO POR CODIGO;
+NAO VALIDADO DINAMICAMENTE.
+
+TAREFA 4 — prova visual ao vivo (NAO EXECUTADA). Dependia da condicao (c)
+e de manter o alvo em faixa normal com a ponte real; nao houve tempo
+apos a depuracao da trava. Nenhuma captura nova.
+
+TAREFA 5 — yaw (NAO EXECUTADA).
+
+CLASSIFICACAO: 1 FEITO; 2 PARCIAL ((a)(b) feitos, (c) falhou);
+3 PARCIAL; 4 FALHOU; 5 NAO EXECUTADA. Nao declarar coop funcional.
+
+RESTAURACAO — dois Dolphins reiniciados pelo save state, hook original
+9421fda0, nenhum breakpoint/watchpoint/processo de ponte ativo, nenhum
+save feito. Verificador de patch executado antes da injecao (alertas de
+frame/LR sao falsos positivos para tail-branch, como nas etapas anteriores).
+
 PROXIMO PASSO UNICO: repetir a serie de 5 capturas com centroide tambem
 no host (direcao guest -> host), mantendo o alvo dentro da sala, para
 fechar a evidencia visual bidirecional.

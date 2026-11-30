@@ -14,7 +14,8 @@ seq = 1
 fim = time.time() + dur
 while time.time() < fim:
     dme.write_bytes(0x80408200,
-                    struct.pack(">IfffI", seq, x, y, z, 1))
+                    struct.pack(">IfffII", seq, x, y, z, 1,
+                                dme.read_bytes(0x8049912A, 1)[0]))
     seq += 1
     time.sleep(0.05)
 print("fim seq", seq, flush=True)
