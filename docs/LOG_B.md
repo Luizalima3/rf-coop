@@ -328,6 +328,33 @@ Continuação na mesma branch `janela-b-estatico`, Ghidra somente leitura.
    `param_2=1`, `FUN_800C0808` passa 0 em `0x800C0924`.
 5. Nenhuma ferramenta de escrita; nenhum save do Ghidra.
 
+## Investigação de arquitetura — relatório separado
+
+Criado `docs/RELATORIO_ARQUITETURA.md` com as seções A–G pedidas. Consultas
+exclusivamente estáticas, nenhuma ferramenta de execução/memória:
+
+1. `get_xrefs_to(80071230,800716f4,80073584,80073544)`: fábrica com um único
+   chamador (`FUN_8005C648`); `FUN_800716F4` chamada só por `FUN_80071230`.
+2. `get_functions(decompiled_code)` de `FUN_80071230`/`FUN_800716F4`: pool
+   zerado, 33 estados inicializados, 33 construtores fixos da tabela
+   `0x803502D0` com argumento `0x80480000`, `stwx` no pool, chamada virtual
+   `+0x48` em pool[0].
+3. Cadeia `FUN_8013DB70 → FUN_800934F4 → FUN_800F2A1C → FUN_80061FF8`
+   decompilada: vtables `0x80363E80/0x80351608/0x8035BD28/0x8034FF48`,
+   `+0x70` zerado em `0x800620B0`, 12 callbacks registrados em `+0x26C`
+   por `FUN_80255624`, campos `+0x254/+0x25C/+0x264/+0x268`.
+4. `search_instructions(stw,"0x70(")` (240 writes) + interseções: `FUN_80040040`
+   é setter de nós da árvore (9/12 chamadores também chamam `FUN_80031268`);
+   único escritor que também tem xref ao pool é `FUN_800D07EC` (flags/zeros);
+   `FUN_8021976C` usa `+0x70` como contador; `FUN_8014834C` como parte de bloco.
+   **Nenhum escritor estático do ponteiro de transform em ator+0x70.**
+5. `get_functions(deomp)` de `FUN_8005A814`, `FUN_800938DC`, `FUN_800625B8`,
+   `FUN_80031268`, `FUN_800310EC`: update por listas ligadas, 12 subobjetos,
+   matriz e árvore.
+6. `get_xrefs_to(805711c8)`: índice do jogador escrito por `FUN_800A8424` (=0)
+   e lido só por `RefreshPlayerInputPointers`; sem associação por ator.
+7. Projeto Ghidra não alterado; nenhuma renomeação, comentário ou save.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -376,6 +403,10 @@ escrita foi usada; o projeto permanece como encontrado.
 - **Oitava rodada:** feito (correção refutada por medição, eixos de rotação,
   constantes de limite, lógica `0x11`/`0x12`). Falhou: dizer se `obj[0x44]` é
   velocidade/input/cutscene e se o limite 10.0 é altura de queda.
-- **Próximo passo único:** na Janela A, parar no `fcmpo` de `0x80067A60` e medir
-  `obj[0x44]` ao alternar `0x11`/`0x12` — corrige de vez a interpretação dos
-  campos e define onde o hook deve agir (matriz `+0x40` ou estado `+0x290`).
+- **Investigação de arquitetura:** relatório A–G entregue em
+  `docs/RELATORIO_ARQUITETURA.md`. Caminho de criação confirmado até o registro
+  no pool; bloqueios listados. Falhou: identificar estaticamente o escritor do
+  ponteiro de transform em `ator+0x70` e provar associação de controle por ator.
+- **Próximo passo único:** na Janela A, watchpoint de escrita em
+  `ator+0x70` (`0x804B9F10` / `0x929EA410`) durante a troca de mapa, para
+  descobrir o PC que instala a raiz da árvore — é o bloqueio nº 1 relatado.
