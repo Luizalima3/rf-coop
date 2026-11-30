@@ -1559,6 +1559,58 @@ RESTAURACAO — dois Dolphins reiniciados pelo save state; nenhum breakpoint,
 watchpoint ou hook ativo; commit aae5876 intacto; nenhum save feito.
 Nao implementar segundo jogador nesta etapa.
 
+## JANELA A — tentativa de capturar a inicializacao real (30/11/2026)
+
+Boot limpo SEM savestate: avancou da tela de seguranca do Wii (tecla A via
+UI Automation) para FMVs e para o menu NEW GAME / CONTINUE / MEMORIES,
+mas CONTINUE voltava ao titulo apos as cinematicas e nao foi possivel
+confirmar entrada no gameplay. Pool continuou nulo (frame ~39000).
+Por isso a coleta final foi feita no savestate, QUE CHEGA AO GAMEPLAY:
+frame 378488, pool[0]=0x929E48E0, pool[7]=0x929EA3A0.
+
+TAREFA 1 — watchpoint em pool[7]+0x70 = 0x929EA410 (CONFIRMADO POR RAM +
+NEGATIVO DINAMICO). Z2 de 4 bytes, 8 continues de 12 s: ZERO paradas.
+O escritor estatico permanece 0x800623B4 `stw r3,0x70(r31)` em
+FUN_800622F8 (r3 = retorno de FUN_8005854C em 0x800623AC). NAO
+OBSERVADO DINAMICAMENTE nesta execucao. Nao havia escrita de no em +0x70.
+
+TAREFA 2 — FUN_8007B03C (CONFIRMADO POR RAM + POR ASSEMBLY).
+Lista DAT_8046B7E4: head=tail=0x804896C8; no+0=0, no+4=0,
+no+8=0x929EA3A0 = pool[7]. Funcao: `*(no+8)=param_2` e encadeamento.
+Filtro r3==&DAT_8046B7E4: nenhuma chamada vista no estado carregado;
+as chamadas observadas usam r3=0x803CB90C com objetos fora do pool.
+
+TAREFA 3 — correlacao (MISTO).
+- 0x804B9F10: raw=0x00000006 (inteiro 6), NAO e ponteiro e NAO e o mesmo
+  campo de 0x929EA410 (=0x92A020C0). CONFIRMADO POR RAM.
+- Ordem estatica: FUN_800622F8 preenche +0x70 ANTES da insercao em
+  DAT_8046B7E4 via FUN_80072AC4 -> funcao virtual +0x48. CONFIRMADO
+  POR ASSEMBLY; ordem temporal NAO OBSERVADA.
+- Relacao direta entre registrar no e preencher +0x70: NAO IDENTIFICADO.
+  Os dados sao distintos: no+8 guarda o ator; +0x70 guarda o objeto
+  interno retornado por FUN_8005854C.
+
+TAREFA 4 — slot 8 / FUN_800A4340 (NAO IDENTIFICADO). Nenhuma chamada
+natural de FUN_800A4340 ou FUN_80072AC4 no savestate (8 continues sem
+parada nos breakpoints). Nao houve criacao, nao forcada.
+
+RESPOSTAS FINAIS:
+1. Escritor de +0x70: FUN_800622F8 / 0x800623B4 (CONFIRMADO POR ASSEMBLY;
+   NAO OBSERVADO DINAMICAMENTE).
+2. Valor: retorno de FUN_8005854C, aparentemente objeto de modelo/
+   animacao (HIPOTESE; FUN_80064B54 consome +0x70 via FUN_800355AC).
+3. Relacao com FUN_8007B03C: estaticamente sequencial e independente
+   (CONFIRMADO POR ASSEMBLY); dinamicamente NAO IDENTIFICADO.
+4. 0x804B9F10 = inteiro 6, campo do ator BSS, distinto de 0x929EA410
+   (CONFIRMADO POR RAM).
+5. Slot 8 pela mesma cadeia: NAO IDENTIFICADO.
+6. Caminho de segunda instancia controlavel: NAO IDENTIFICADO.
+
+Motivo das nao-ocorrencias: o savestate e um estado estavel, sem
+carregamento de atores; o boot limpo nao alcancou gameplay de forma
+confiavel. Nenhum breakpoint/watchpoint ficou ativo. Dois Dolphins
+reiniciados pelo savestate. Nenhum save feito. Nao declarar coop funcional.
+
 
 
 
