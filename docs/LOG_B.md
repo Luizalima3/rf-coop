@@ -457,6 +457,27 @@ Atualizado `docs/RELATORIO_SEGUNDO_ATOR.md`, `LOG_B.md` e
    (`DAT_CC008000`) — gatilho da tela preta NÃO IDENTIFICADO.
 6. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
 
+## Escurecimento/transição/entidade/yaw (medição prevalecendo)
+
+1. **REFUTADO POR MEDIÇÃO:** escurecimento persiste após override em `pool[0]`
+   parar; o fade não é só "culling por distância" — é estado de transição.
+2. `get_xrefs_to(805710ec,803d26a4)`: `FUN_8005B08C` lê e reescreve as guardas
+   (`0x8005B0D4/EC`, `0x8005B1BC`, `0x8005B380`); `FUN_80051B20` e
+   `FUN_8003DBA8` as alteram em sequência 0→operação→restaura. Nenhum `fcmpo`
+   de posição de `pool[0]` nesses locais.
+3. Vtable `0x803500D0` word `+0x28` = `0x800555B4`: stub
+   `lwz r0,0xe0(r3)` → virtual `+0x28` do subobjeto. Subobjeto NÃO IDENTIFICADO.
+4. Interseção pool[0] × globais de câmera/guarda: `FUN_8005B08C`,
+   `FUN_8005B5A4`, `FUN_80071230`.
+5. Jump table `0x803524C0`: `0x800A4E2C` em `0x803525E0` → ID 0x48; corpo
+   `stb r31,0xca(r3)` em `0x800A4E34` escreve `0x8049912A`. Chamador com 0x48
+   NÃO IDENTIFICADO. `FUN_80097798` faz a descarga de slots 1..32.
+6. `FUN_8007C218`: entidade com `+0x38 != 0` e flag `+0x34 & 0x100` usa
+   callback `+0x5C = FUN_8007C164`; `FUN_8007B16C` reescreve o bit 0x10.
+7. `FUN_80170644`: sem `atan2`; `FUN_80262B10`/`FUN_80262704` sobre índice
+   0..7 e constantes; ângulo 0/eixo frontal NÃO IDENTIFICADOS.
+8. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -528,7 +549,11 @@ escrita foi usada; o projeto permanece como encontrado.
   `FUN_800625B8` rastreada, yaw em radianos, nó do despachante e câmera/fade).
   Falhou: ligação direta BSS→slot7, chamador de `FUN_800625B8` para slot 0,
   eixo frontal, nó exato do slot 0 e gatilho da tela preta.
-- **Próximo passo único:** na Janela A, combinar watchpoint em `0x804B9E24`
-  (`+0x84`), `0x804B9DB4` (`+0x14`) e `0x803D267C` com breakpoint em
-  `0x80062890` — identifica quem grava a posição autoritativa e se a câmera/
-  fade reage no quadro em que Y≈231.
+- **Medição do escurecimento:** registrada como refutação parcial do modelo
+  estático (fade é guarda persistente de transição, não só distância).
+  Falhou: chamador do ID 0x48, subobjeto do virtual `+0x28`, ângulo 0/eixo
+  frontal e comparação de posição com limites de área.
+- **Próximo passo único:** na Janela A, watchpoints em `0x805710EC` e
+  `0x803D26A4` ao empurrar `pool[0]` >600 unidades, com breakpoint em
+  `0x8005B0D4` — identificar o PC que prende a guarda e explica o fade
+  persistente após o override parar.

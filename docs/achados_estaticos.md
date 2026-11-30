@@ -287,6 +287,27 @@ Detalhes em `docs/RELATORIO_SEGUNDO_ATOR.md`, seção "Etapa de dependências".
 | Leitura da posição do ator | `FUN_8005B08C` (`0x8005B08C`) | Copia `DAT_803D267C..84` para `param_1+0xC8/CC/D0`; depois chama virtual `+0x28` em `DAT_804863D8` (pool[0]) e grava `param_1+0xD4/D8/DC`. | Alta |
 | Fallback/fade | `FUN_8005B08C` `0x8005B1xx` | Guarda `DAT_805710EC != 0`, `DAT_803D26A4 != 0`; escreve sequência de cores/alpha em `DAT_CC008000` (GXFIFO) via `FUN_80250B74` e `FUN_8004CB58` — fade de tela. Se `pool[0]-1 (`-200`)`, não copia a posição. **Ligação com ID `0x21` e Y≈231: NÃO IDENTIFICADA**. | Alta para o fade; não identificado o gatilho |
 
+## Escurecimento, transição, entidade de desenho e yaw (medição prevalecendo)
+
+**REFUTADO POR MEDIÇÃO:** empurrar `pool[0]` a >~600 unidades do Raguna escurece
+toda a cena 3D e o escurecimento **persiste após o override parar**. O registro
+estático que tratava o fade como puramente "por distância de culling" está
+incompleto: a guarda `DAT_805710EC`/`DAT_803D26A4` é **estado persistente**
+de transição, não comparação de posição em `FUN_8005B08C`.
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Guardas em `FUN_8005B08C` | `0x8005B0D4`, `0x8005B0EC`, `0x8005B1BC`, `0x8005B380` | `lwz DAT_805710EC`, `lwz DAT_803D26A4` no início; `stw 0` em `0x8005B1BC` e `stw 1` em `0x8005B380` — mesma função zera e reativa a guarda ao redor do fade. **Nenhum `fcmpo` com posição de `pool[0]` nessa função.** | Alta |
+| Quem escreve `DAT_805710EC` | `FUN_80051B20` (`0x80051B44/90/A4/1C`), `FUN_8003DBA8` (`0x8003DBF8/14`), `FUN_8005B08C`, `FUN_8005B5A4`, `FUN_8005C40C`, `FUN_80071230`, `FUN_800F73F0`, `FUN_80161594`, `FUN_8021AFF0` | maioria em pares "0 → operação → restaura valor antigo" (`FUN_80051B20` salva `iVar2` e restaura no fim). | Alta para os escritores |
+| Quem escreve `DAT_803D26A4` | `FUN_80051B20` (`0x80051BAC`, `0x80051C50`), `FUN_80071230` (`0x800715C0`) | `FUN_80051B20`: zera, `FUN_8003D7B0(...,0)`, depois seta 1 e `FUN_8003D7B0(...,1)` — sequência de transição de cena. **Comparação com limites de área: NÃO IDENTIFICADA** nas funções examinadas. | Alta |
+| Virtual `+0x28` de `0x803500D0` | ponteiro `0x800555B4` (word `+0x28` da vtable) | Não é entrada de função: stub `lwz r0,0xe0(r3)`; `cmpwi r0,0`; `beq`; `or r3,r0,r0`; `lwz r12,0(r3)`; `lwz r12,0x28(r12)`; `mtspr CTR,r12`; `bctrl` (`0x800555B4..CC`). Ou seja: segue o subobjeto em `ator+0xE0` e chama o virtual `+0x28` dele; o tipo desse subobjeto é **NÃO IDENTIFICADO**. `FUN_8005B08C` usa esse retorno para `param_1+0xD4/D8/DC`. | Alta |
+| Funções que leem `pool[0]` em lógica de cena/câmera/fade | `FUN_8005B08C` (câmera/fade: pool ∩ `0x803D267C`/`0x803D26A4`/`0x805710EC`), `FUN_80071230` (init de cena), `FUN_8005B5A4` (transição) | Interseção calculada entre funções com xref a `0x804863D8` e às globais de câmera/guardas. `FUN_8005A814`/`FUN_8005A4F0` leem `pool[0]` para atualização, não fade. | Alta |
+| Cadeia até o setter do mapa | `FUN_800A4914`, byte `0x8049912A` | Jump table `0x803524C0`: palavra `0x800A4E2C` em `0x803525E0` → índice `(0x120/4)=0x48`. Corpo: `stb r31,0xca(r3)` em `0x800A4E34` = ID 0x48. Chamador que passa `0x48`: **NÃO IDENTIFICADO** (20 sítios examinados não mostram `li r3,0x48`). | Alta para o ID; não identificado o chamador |
+| Descarga | `FUN_80097798` | Chamada por `FUN_80071230` (`0x8007137C`) e outros; laço `for i=1..0x20` chamando `FUN_800A4500(i)`/`FUN_800A4490(i)` quando `FUN_800A74E4(-1,-1)==7`; também usa `DAT_8049912A != 0x21` para carregar cena. | Alta |
+| Entidade de desenho | `FUN_8007C218` | `param_1+0x38 != 0` (modelo) e flag `+0x34 & 0x100` → callbacks `FUN_8007C164` (raguna) ou `FUN_8007BF90`. Instalados por `FUN_8007C250` em `+0x5C`. Raiz = `*(pool[0]+0x70)`; filhos em `+0x38`, passo `+0x3C` (0xC8 no caso Raguna), contagem `+0x34`. | Alta |
+| Bit `0x10` em entidade `+0x34` | `FUN_8007B16C` | `|=0x10` / `&=0xFFEF`; chamado por `FUN_80089454`, `FUN_80089654`, `FUN_8014FD24` — **o jogo reescreve o bit a cada quadro** por culling/visibilidade. | Alta |
+| Yaw em `FUN_80170644` | `0x80170644` | Não há `atan2`: usa `FUN_80262B10`/`FUN_80262704` (cosseno/seno) sobre ângulo derivado de índice `0..7` e constantes (`0x80574DF8`≈0.784, `0x80574CE4`=64.0, `0x80574D08`=0.5, `0x80574D04`=320.0, `0x80574DFC`=190.0); grava `+0x14` e `+0x10` para 8 subobjetos (`iVar10 += 0x174`). **Ângulo 0 e eixo frontal: NÃO IDENTIFICADOS.** | Alta para as funções; não identificado o zero |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -492,3 +513,24 @@ Perguntas curtas:
 - Qual é o eixo frontal do modelo e o intervalo final do yaw após `0x80064AAC`?
 - A entidade testada em `0x80031820` é o nó em `ator+0x70` ou um filho dele?
 - A tela preta em Y≈231 vem de `FUN_8005B08C`/GXFIFO ou de `DAT_8049912A`?
+
+Sondas desta rodada (endereços exatos):
+
+- `0x805710EC` e `0x803D26A4` — watchpoints de escrita ao empurrar `pool[0]`
+  além de ~600 unidades; ver quem muda e se o valor fica preso após parar o
+  override (medição: escurecimento persistente).
+- `0x800555B4` — breakpoint para confirmar o stub do virtual `+0x28` da vtable
+  `0x803500D0` e o subobjeto em `pool[0]+0xE0`.
+- `0x800A4E34` — breakpoint no setter ID 0x48 (`DAT_8049912A`) e watchpoint em
+  `0x8049912A` na troca de área.
+- `0x8007C250` / `FUN_8007C218` (`0x8007C218`) — localizar a entidade com
+  `+0x38 != 0` e callback `+0x5C = FUN_8007C164`; nela, observar `+0x34` e
+  testar `&= 0xFFEF` para esconder (o jogo reescreve por `FUN_8007B16C`).
+- `0x80170644` — observar os floats `+0x78/+0x7C/+0x14/+0x10` dos 8 subobjetos
+  para achar o ângulo 0 e o eixo frontal.
+
+Perguntas curtas:
+- A transição que seta `DAT_805710EC`/`DAT_803D26A4` compara posição de
+  `pool[0]` com algum limite de área? (estaticamente NÃO IDENTIFICADO)
+- Qual chamador passa ID 0x48 a `FUN_800A4914`?
+- O bit 0x10 em `entidade+0x34` sobrevive a um quadro após `FUN_8007B16C`?
