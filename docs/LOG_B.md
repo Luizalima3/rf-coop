@@ -414,6 +414,29 @@ Atualizado `docs/RELATORIO_SEGUNDO_ATOR.md`, `LOG_B.md` e
    vazia — criação genérica.
 5. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
 
+## Correção por medição e novas verificações
+
+1. `disassemble_function(8006454c)`: `+0x1C/+0x20/+0x24` lidos em
+   `0x800645FC/604/60C` e entregues a `FUN_802337A0` (`0x80064614`) como
+   fator de matriz — escala, conforme medição `(1,1,1)`. Translação em
+   `+0x4C/+0x5C/+0x6C` copiada para `+0x84/+0x88/+0x8C` e `+4/+8/+0xC`
+   em `0x8006479C..0x800647C8`. Eixos `x/y/z` em `+0x10/+0x14/+0x18` com
+   `li r4,0x78/0x79/0x7A` e `bl 0x80233A2C`; yaw regravado normalizado
+   em `0x80064AAC` com constantes 2π/π/π2.
+2. Escritor de `ator+0x70`: `0x800623B4` (`stw r3,0x70(r31)` em
+   `FUN_800622F8`), com `r3` = retorno de `FUN_8005854C`
+   (`bl` em `0x800623AC`); `FUN_8005854C` chama `FUN_80031268` e
+   `FUN_80040040` no nó da árvore. Confirma a janela A.
+3. Limites: `FUN_80067984` `0x80067A60` compara módulo com 10.0
+   (`0x805725F4`); `0x80067B14` compara `transform+0x54` com π/2;
+   `0x80067C10` clamp de `+0x948` com 50.0/π. Constantes `±2π` e
+   `0x48742400`≈500000 em `FUN_80068044/800694F8/8006B53C`.
+   Despachante sem `fcmpo`; culling em `FUN_80089654`.
+4. IDs: `0x8049912A/2E/30/31` u8, escritos por `FUN_800A4914`, lidos
+   por `FUN_800A51F8` cases 0x48/4B/4A/49 e `FUN_80097798`/
+   `FUN_8013DF88`. Projeto Ghidra não alterado; nenhuma ferramenta de
+   execução/memória.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -478,6 +501,10 @@ escrita foi usada; o projeto permanece como encontrado.
   fluxo de controle, `+0x290` por classe, cadeia de criação sem dependência do
   jogador). Falhou: escritor de `+0x70`, slot para Raguna, consumo de índice 1
   e escritor de `+0x290` na classe `0x80363E80` — NÃO IDENTIFICADO.
-- **Próximo passo único:** ver `docs/RELATORIO_SEGUNDO_ATOR.md` — breakpoint
-  combinado (janela A) entre watchpoint em `ator+0x70` e `FUN_8007B03C` com
-  `r3=&DAT_8046B7E4`.
+- **Correção por medição:** feito (posição `+0x84..`, escala `+0x1C..`,
+  yaw `+0x14`, escritor `+0x70` em `0x800623B4`, limites 10.0/50.0/500000).
+  Falhou: causa da tela preta em Y≈231 e papel exato de `0x8049912E`.
+- **Próximo passo único:** na Janela A, observar `ator+0x84` e `ator+0x14`
+  com o hook em `0x8006454C` já validado no slot 0 — confirmar se o override
+  deve gravar posição autoritativa e yaw, e se `+0x948`/limite 10.0 disparam
+  no Y≈231.

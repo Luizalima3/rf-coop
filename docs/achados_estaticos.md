@@ -194,6 +194,35 @@ Detalhes em `docs/RELATORIO_SEGUNDO_ATOR.md`, seção "Etapa de dependências".
 | `+0x290` | `FUN_800C0808` | 71 `stw`; construtores não escrevem; único chamador `FUN_80067984` (vtable `0x803500D0`); Raguna usa `FUN_8013DD20`, que termina em `FUN_80093790`. | Alta; escritor em Raguna NÃO IDENTIFICADO |
 | Cadeia de criação vs jogador | — | interseção vazia entre `{800A4340,80072AC4,800A4260,80072D2C,80074E90,80064B54,8007B03C}` e funções com xref a `DAT_80571140`: criação genérica. | Alta |
 
+## Correção por medição da Janela A — matriz, posição, yaw e limites
+
+**REFUTADO POR MEDIÇÃO:**
+- "Posição em `+0x174` (`0x804B9F14`)" (relatos antigos): a posição
+  autoritativa é **`+0x84/+0x88/+0x8C`**.
+- "`+0x84/+0x88/+0x8C` é cache" (relatórios anteriores desta janela):
+  é o valor autoritativo; o cache é **`+0x04/+0x08/+0x0C`**.
+- "`+0x1C/+0x20/+0x24` é posição": é **escala**, medida `(1,1,1)`, sem
+  escritas observadas.
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| `+0x1C/+0x20/+0x24` = escala | `FUN_8006454c` `0x800645FC/604/60C` | `lfs f0,0x1c/0x20/0x24(r30)` → `stfs` na stack `0x1F8/0x20C/0x220` → `bl 0x802337A0` (`0x80064614`) como matriz A da multiplicação com `ator+0x40`. Medição `(1,1,1)` e nenhuma escrita. | Alta (assembly + medição) |
+| Origem da translação gravada em `+0x84..` | `0x8006479C..0x800647C8` | `lfs f2,0x6c(r30)`, `lfs f1,0x5c(r30)`, `lfs f0,0x4c(r30)` → `stfs` em `+0x84/+0x88/+0x8C` **e** em `+0x04/+0x08/+0x0C`; antes disso `lwz r3,0x70(r30)` + `bl 0x800315C0` (`0x80064790/98`). Ou seja: a matriz em `+0x40` (coluna de translação em `+0x4C/+0x5C/+0x6C`) alimenta o valor autoritativo. | Alta |
+| Rotações/yaw | `0x80064618`, `0x80064670`, `0x800646C8` | `lfs f1,0x10(r30)`+`li r4,0x78`('x'), `lfs f1,0x14(r30)`+`li r4,0x79`('y'), `lfs f1,0x18(r30)`+`li r4,0x7A`('z'), cada um seguido de `bl 0x80233A2C`. **Yaw = `+0x14`**. | Alta |
+| Normalização do yaw | `0x80064A7C..0x80064AAC` | compara `+0x14` com `-0x78C4(r2)`=2π (`0x80572580`), subtrai 2π se maior; depois compara com `-0x78BC(r2)`=π/2 (`0x80572588`) e soma `-2π`; grava de volta `stfs f1,0x14(r30)` em `0x80064AAC`. | Alta |
+| Escritor de `ator+0x70` confirmado | `0x800623B4` | `FUN_800622F8`: `bl 0x8005854c` em `0x800623AC`, `stw r3,0x70(r31)` em `0x800623B4`. `FUN_8005854C` chama `FUN_80031268` e `FUN_80040040` (`+0x70` do nó da árvore) e devolve o nó. Confirma a janela A. | Alta |
+| ID de mapa e IDs relacionados | `0x8049912A`, `0x8049912E`, `0x80499130`, `0x80499131` | todos u8, escritos por `FUN_800A4914` (`0x800A4E34/54/44/9C`), lidos por `FUN_800A51F8` cases 0x48/0x4B/0x4A/0x49; `0x8049912A` também em `FUN_80097798` (descarga), `FUN_8013DF88` (carga de ator), `FUN_801CB0A0`, `FUN_800CE11C`. `0x8049912E` usa valores `0x1E`/`0x1F` → 1/2; "interior/exterior/cutscene" é **HIPÓTESE**. | Alta para endereços; hipótese para papel |
+
+## Limites de mundo (tarefa 3)
+
+| Comparação | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Distância > `10.0` | `FUN_80067984` `0x80067A5C/60` | `lfs f0,-0x7850(r2)` = `0x41200000` = 10.0; `fcmpo cr0,f1,f0`; se `f1 > 10.0` (`ble` não tomado) → `li r0,0` + `stw r0,0xa80(r31)` (`0x80067A6C`). `f1` vem de `bl 0x80234428` (`0x80067A58`, módulo de vetor). Limite de distância, **não Y**. | Alta |
+| `+0x54` do transform vs π/2 | `0x80067B08/10/14` | `lwz r3,0x70(r31)`; `lfs f0,-0x784C(r2)` = π/2; `lfs f1,0x54(r3)`; `fcmpo`; `cror eq,gt,eq`; `bne` — teste de ângulo, não posição. | Alta |
+| clamp em `+0x948` com 50.0 e π | `0x80067C00..0x80067C20` | `lfs f1,0x948(r31)`; `f0=-0x7860(r2)`=π; `f2=-0x7868(r2)`=50.0; `fsubs f0,f1,f0`; `fcmpo f2,f0`; `fmr f2,f0` se pretendido; `stfs f2,0x948(r31)`. | Alta |
+| constantes grandes `±2π`, `500000.0` | `0x805725E8/EC/F0` | `-0x785C`=2π, `-0x7858`=-2π, `-0x7854`=`0x48742400`≈500000; usadas em `FUN_80068044`, `FUN_800694F8`, `FUN_8006B53C` (`fcmpo` em `0x800681D0`, `0x80069658`, `0x8006B54C`). Causa da tela preta com Y~231: **NÃO IDENTIFICADO**. | Alta para constantes; não identificado para o efeito |
+| Despachante/culling | `FUN_800317E0`, `FUN_80031774`, `FUN_80089654` | despachante só testa flags `0x3010` e `FUN_800450E8` — nenhum `fcmpo`; culling compara `+0x7B0` com `1.0` (`0x8057290C`) e `0.0667` (`0x80572938`) em `0x80089734/760`. | Alta |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -357,3 +386,24 @@ Perguntas curtas da oitava rodada:
 - `+0x1C/+0x20/+0x24` é `(1,1,1)` fixo em todos os quadros?
 - O limite `10.0` em `FUN_80067984` é altura mínima (queda) ou outra métrica?
 - `obj[0x44]` é velocidade, input ou estado de cutscene? Forçar `0x12` gruda?
+
+Sondas da correção por medição:
+
+- **Watchpoint de escrita em `ator+0x84`** (jogador `0x804B9E24`, Raguna MEM2
+  `0x929EA424`): confirmar que é a posição autoritativa e que `+0x04`
+  (`0x804B9DA4`) é apenas cache.
+- **Watchpoint em `ator+0x14`** (jogador `0x804B9DB4`) para testar se um
+  override de yaw sobrevive: `FUN_8006454C` lê em `0x80064670` e regrava
+  normalizado em `0x80064AAC`.
+- **Breakpoint em `0x800623B4`** (`FUN_800622F8`): confirmar que `r3` (retorno
+  de `FUN_8005854C`) é o ponteiro gravado em `ator+0x70`.
+- **Watchpoint em `ator+0x948`** (jogador BSS `0x804BA6E8`): observar o clamp
+  com 50.0/π em `0x80067C20` quando Y ≈ 231 e a tela fica preta.
+- **Watchpoint em `0x8049912A`, `0x8049912E`, `0x80499130`, `0x80499131`**
+  durante troca de cena/cutscene: distinguir mapa de "tipo de cena".
+
+Perguntas curtas finais:
+- O hook em `0x8006454C` deve escrever `+0x84..` (autoritativo) e não `+0x40`?
+- Escrever só `+0x14` gira o corpo sem a IA reverter no mesmo quadro?
+- `+0x948` com 50.0/π está ligado à tela preta em Y≈231?
+- `0x8049912E` (0x1E/0x1F) distingue interior/exterior ou cutscene?
