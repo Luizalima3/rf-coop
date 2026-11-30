@@ -1700,6 +1700,44 @@ RESTAURACAO — pontes e mailbox encerradas, dois Dolphins reiniciados pelo
 save state, hook original 9421fda0, slot0 X=132.73 no guest. Nenhum save
 feito, nenhum breakpoint/watchpoint ativo. Tarefa 5 (porta) NAO executada.
 
+## TESTE DE SPAWN PELO CARREGADOR DO JOGO (30/11/2026)
+
+TAREFA 0 — leitura (FEITO, CONFIRMADO POR RAM). Pool relido:
+slot6=0x929E9840 (+0x18=0, +0x254=4, +0x70=0),
+slot7=0x929EA3A0 (+0x18=2, +0x254=0, +0x70=0x92A020C0),
+slots 1,2,9 = +0x18=0, +0x254=0, +0x70=0 (DIFERENTE do snapshot informado,
+que dizia 1,2,9 carregados — este save state está em outro ponto).
+Tabela 0x8049AFE0 despejada 13 entradas × 0x38 em `dump_tabela.py`.
+Campos que diferem entre tab[7] e tab[6]: tab[0] primeiro word é
+0x803555E0 em tab[0] e 0x2E8 nos demais; word7 = 0xFF000000 em quase
+todos (0xFF020000 em tab[8]); word8 = 0x00010000 em tab[2], 0 nos
+demais. NENHUMA CONCLUSAO tirada aqui, conforme pedido.
+
+TAREFA 1 — captura natural (FALHOU). Armados com sucesso (ver
+`docs/captura_carga.txt`): Z0 em 0x800A4260 e 0x80072D2C, Z2 em +0x18
+dos slots 1..13 e em +0x70 dos slots 6 e 7. Feito o UNICO pedido ao
+usuario para atravessar uma porta; resposta: "Não consigo agora".
+Sem a travessia nao houve chamadas: o log registrou somente timeouts.
+O emulador ficou nao responsivo com 17 watchpoints ativos; o logger foi
+encerrado e os dois Dolphins reiniciados pelo save state.
+
+TAREFAS 2 e 3 — NAO EXECUTADAS. Dependem da Tarefa 1 e da confirmacao
+da Janela B sobre o campo da tabela que escolhe o personagem. Nao foi
+feita nenhuma chamada artificial a FUN_800A4260, nenhuma escrita em
++0x18/+0x70 e nenhuma copia de campo entre slots.
+
+CLASSIFICACAO: 0 FEITO; 1 FALHOU (sem atravessia); 2 e 3 BLOQUEADAS.
+Nao declarar spawn funcional.
+
+RESTAURACAO — dois Dolphins reiniciados pelo save state, nenhum
+breakpoint/watchpoint ativo, nenhum save feito, nenhuma ISO/executavel
+alterado.
+
+PROXIMO PASSO UNICO: refazer a Tarefa 1 com menos watchpoints (apenas
++0x18 dos slots 6 e 7 e +0x70 do 6) quando o usuario puder atravessar
+a porta, e entao obter a confirmacao da Janela B antes de qualquer
+chamada a FUN_800A4260.
+
 ## TRAVA NO RECEPTOR, LIMITE 250 E TENTATIVA VISUAL (30/11/2026)
 
 TAREFA 1 — trava de mapa no Python (FEITO). `coop_bridge.py` le o u8 de

@@ -1,0 +1,25 @@
+status T0f40:8022f45c;01:80587ce8;
+Z0 800A4260 FUN_800A4260 OK
+Z0 80072D2C FUN_80072D2C OK
+Z2 +18 slot1 OK
+Z2 +18 slot2 OK
+Z2 +18 slot3 OK
+Z2 +18 slot4 OK
+Z2 +18 slot5 OK
+Z2 +18 slot6 OK
+Z2 +18 slot7 OK
+Z2 +18 slot8 OK
+Z2 +18 slot9 OK
+Z2 +18 slot10 OK
+Z2 +18 slot11 OK
+Z2 +18 slot12 OK
+Z2 +18 slot13 OK
+Z2 +70 slot6 OK
+Z2 +70 slot7 OK
+timeout
+timeout
+timeout
+timeout
+timeout
+timeout
+timeout
