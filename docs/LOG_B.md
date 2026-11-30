@@ -437,6 +437,26 @@ Atualizado `docs/RELATORIO_SEGUNDO_ATOR.md`, `LOG_B.md` e
    `FUN_8013DF88`. Projeto Ghidra não alterado; nenhuma ferramenta de
    execução/memória.
 
+## Nova correção por medição e tarefas 1–5
+
+1. **REFUTADO POR MEDIÇÃO:** `0x804B9F14` (`0x804B9DA0+0x174`) medido
+   X=Y=153.305 com Raguna parado → papel NÃO IDENTIFICADO; `0x21` em
+   `0x8049912A` ocorre em gameplay → hipótese "sem mapa" refutada, registrado
+   como "ID da área atual neste save state; semântica não confirmada".
+2. `disassemble_function(800625b8)`: `stfs` em `0x80062890/98/A0` (`+0x84..`)
+   e `0x800628D0/D8/E0` (`+4..+0xC`); origem vetor `r1+0x2C/30/34` via
+   `FUN_80234380` (`0x8006287C`) e `FUN_800629E8` (`0x80062888`).
+   Chamadores `FUN_8007E314`, `FUN_8007E5D0`, `FUN_800F2C58`.
+3. Yaw radianos: `0x80064A80/94/AAC` com 2π/π/π2; eixos `+0x10/+0x14/+0x18`
+   via `FUN_80233A2C`; caminho input→yaw NÃO IDENTIFICADO (só
+   `FUN_80170644` cruza bits `0x803541C8` com escrita em `+0x14`).
+4. Despachante: `0x80031820` testa `+0x34` da entidade do array; `FUN_8007B16C`
+   grava o mesmo bit; lista montada por `FUN_80030DF0`/`FUN_80030D1C`.
+5. Câmera: `FUN_80053AC8` escreve `0x803D267C/80/84`; `FUN_8005B08C` lê esses
+   globals e o virtual `+0x28` de `pool[0]`, e faz fade via GXFIFO
+   (`DAT_CC008000`) — gatilho da tela preta NÃO IDENTIFICADO.
+6. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -504,7 +524,11 @@ escrita foi usada; o projeto permanece como encontrado.
 - **Correção por medição:** feito (posição `+0x84..`, escala `+0x1C..`,
   yaw `+0x14`, escritor `+0x70` em `0x800623B4`, limites 10.0/50.0/500000).
   Falhou: causa da tela preta em Y≈231 e papel exato de `0x8049912E`.
-- **Próximo passo único:** na Janela A, observar `ator+0x84` e `ator+0x14`
-  com o hook em `0x8006454C` já validado no slot 0 — confirmar se o override
-  deve gravar posição autoritativa e yaw, e se `+0x948`/limite 10.0 disparam
-  no Y≈231.
+- **Nova correção:** feito (papel de `0x804B9F14` e de `0x21` corrigidos,
+  `FUN_800625B8` rastreada, yaw em radianos, nó do despachante e câmera/fade).
+  Falhou: ligação direta BSS→slot7, chamador de `FUN_800625B8` para slot 0,
+  eixo frontal, nó exato do slot 0 e gatilho da tela preta.
+- **Próximo passo único:** na Janela A, combinar watchpoint em `0x804B9E24`
+  (`+0x84`), `0x804B9DB4` (`+0x14`) e `0x803D267C` com breakpoint em
+  `0x80062890` — identifica quem grava a posição autoritativa e se a câmera/
+  fade reage no quadro em que Y≈231.

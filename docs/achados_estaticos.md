@@ -223,6 +223,70 @@ Detalhes em `docs/RELATORIO_SEGUNDO_ATOR.md`, seção "Etapa de dependências".
 | constantes grandes `±2π`, `500000.0` | `0x805725E8/EC/F0` | `-0x785C`=2π, `-0x7858`=-2π, `-0x7854`=`0x48742400`≈500000; usadas em `FUN_80068044`, `FUN_800694F8`, `FUN_8006B53C` (`fcmpo` em `0x800681D0`, `0x80069658`, `0x8006B54C`). Causa da tela preta com Y~231: **NÃO IDENTIFICADO**. | Alta para constantes; não identificado para o efeito |
 | Despachante/culling | `FUN_800317E0`, `FUN_80031774`, `FUN_80089654` | despachante só testa flags `0x3010` e `FUN_800450E8` — nenhum `fcmpo`; culling compara `+0x7B0` com `1.0` (`0x8057290C`) e `0.0667` (`0x80572938`) em `0x80089734/760`. | Alta |
 
+## Nova correção por medição (prevalece sobre o registro anterior)
+
+**REFUTADO POR MEDIÇÃO:**
+- `0x804B9F14` (BSS `0x804B9DA0 + 0x174`) **não é posição**: com o Raguna
+  parado, X=Y=153.305. Papel: **NÃO IDENTIFICADO / não verificado**.
+- "`0x21` = sem mapa" para `0x8049912A`: **refutado**. O byte vale `0x21`
+  (33) em gameplay neste save state. Registro correto: **ID da área atual
+  neste save state; semântica de `0x21` não confirmada**.
+- "`+0x84/+0x88/+0x8C` é cache" e "`+0x4/+8/+0xC` é posição": invertido.
+  A posição autoritativa do ator de render (slot 7) é
+  **`pool[7] + 0x84/+0x88/+0x8C` = `+0x4C/+0x5C/+0x6C`**; `+0x04/+0x08/+0x0C`
+  é cache. `+0x1C/+0x20/+0x24` é escala `(1,1,1)`.
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Objeto lógico BSS | `0x804B9DA0` | Ator do jogador, vtable runtime `0x803C66C4` (medida anterior); usado por centenas de funções e por `DAT_80571140`. `+0x174` (`0x804B9F14`) medido X=Y=153.305 — **papel não verificado**. | Alta para existência; papel de `+0x174` NÃO IDENTIFICADO |
+| Objeto de render (slot 7) | `pool[7] = 0x804863F4`, instância MED2 `0x929EA3A0` | Mesmo ponteiro medido pela janela A; vtable `0x80363E80`; posição em `+0x84/+0x88/+0x8C`. | Alta (medição + assembly) |
+| O que liga os dois objetos | `FUN_8005A414`, `DAT_80571140`, `FUN_800625B8` | `FUN_8005A414` copia campos de `pool[0]` e das listas para `DAT_80571140`; `FUN_800625B8` escreve a matriz/posição do ator de render. Cópia direta BSS→slot7 **NÃO IDENTIFICADA** como uma única função. | Alta para as peças; ligação completa HIPÓTESE |
+| `DAT_80571140` | `0x80571140` | 85 refs, lido como `-0x7500(r13)`, quase sempre com `cmpwi rX,0` — ponteiro global do ator jogador (único). | Alta |
+
+## Tarefa 2 — `FUN_800625B8` e a cópia da posição
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Assinatura | `FUN_800625B8` | `undefined __stdcall FUN_800625b8(int * param_1)`; `r3` = ator (todos os acessos são `param_1+offset`). 3 chamadores: `FUN_8007E314`, `FUN_8007E5D0`, `FUN_800F2C58`. | Alta |
+| Escritas observadas por watchpoint | `0x80062890/98/A0` e `0x800628D0/D8/E0` | `stfs f0,0x84(r31)` (`0x80062890`), `+0x88` (`98`), `+0x8C` (`A0`); `stfs f0,0x4(r31)` (`D0`), `+0x8` (`D8`), `+0xC` (`E0`). Origem: vetor em `r1+0x2C/30/34`. | Alta |
+| Transformação aplicada | `0x80062874..0x80062888` | `addi r4,r31,0x90`; `bl 0x80234380` (transforma vetor com matriz do ator); `bl 0x800629E8` (`FUN_800629e8(param_1,&vec)`) que chama `FUN_80063D50`, `FUN_80062AF4` e virtual `+0x64/+0x68` para ajustar Y conforme solo/altura antes da gravação. | Alta |
+| O que lê | `param_1+0x90` (vetor de entrada), `+0xF8`, `+0x110` | além de `0x804890C8/CC/D0` (defaults) e `DAT_804890EC/F0/F4` no final. | Alta |
+| Quem chama / fase | `FUN_800F2C58` ← `FUN_80067984`, `FUN_80093790`, `FUN_80210628`; `FUN_8007E314` ← `FUN_800B3C44`, `FUN_801C2FE4`, `FUN_801DC800`, `FUN_801DF164`; `FUN_8007E5D0` ← `FUN_8007E314` | padrão de **update/movimento**, não init. | Alta |
+| Roda para slot 0? | — | **NÃO IDENTIFICADO**: nenhum chamador de `FUN_800625B8` passa `pool[0]` de forma comprovada estaticamente; `FUN_80067984` é método `+0xC` da vtable do slot 0, mas `FUN_800F2C58` é método da classe de render (`0x80363E80`). | Alta para a incerteza |
+
+## Tarefa 3 — convenção do yaw
+
+- **CONFIRMADO POR ASSEMBLY:** unidade = **radianos**. `0x80064A80` compara `+0x14` com `2π` (`0x80572580`); `0x80064A94` compara com `π/2` (`0x80572588`); correspondências em `-2π` (`0x80572584`); regrava `stfs f1,0x14(r30)` em `0x80064AAC`. Faixa após a operação: depende do caminho (uma passagem de wrap), **não** assumir `[-π,π]` — NÃO IDENTIFICADO o intervalo final exato.
+- Eixos: `+0x10`='x' (`0x80064618`), `+0x14`='yaw' (`0x80064670`), `+0x18`='z' (`0x800646C8`), `bl 0x80233A2C`. Eixo frontal do modelo: **NÃO IDENTIFICADO** estaticamente (depende do recurso/modelo).
+- Entrada: `FUN_800A86F0` converte analógico em bits `DAT_803541C0..CC`. A interseção entre leitores desses bits e funções que gravam `+0x14` contém apenas `FUN_80170644` (sistema de animação/cutscene de 8 subobjetos, `iVar10 += 0x174`). Caminho input→yaw do Raguna: **NÃO IDENTIFICADO**; NPC da classe `FUN_80066204` usa a mesma convenção de `+0x14` em `FUN_80070BE4` (`li r4,0x79` em `0x80070C94`) — **CONFIRMADO POR ASSEMBLY** para a leitura; escrita por IA **NÃO IDENTIFICADA**.
+
+## Tarefa 4 — esconder o puppet
+
+- **CONFIRMADO POR ASSEMBLY:** `FUN_800317E0` testa `lhz r0,0x34(r29)` onde
+  `r29 = param_2[1][i]` (array na estrutura apontada por `param_2+4`); exige
+  `flags & 0x3010 == 0x3010` (`0x80031820/24`). `FUN_8007B16C(obj, bool)` grava
+  exatamente esse campo: `|= 0x10` / `&= 0xFFEF` em `obj+0x34`.
+- Chamadores do despachante: `FUN_800318A8` passa `param_1+0x78`, `+0x80` ou
+  `+0x88` como `param_2` (listas de desenho). `FUN_80030DF0` monta a lista de
+  entidades a partir dos filhos da árvore (`+0x34` contagem, `+0x38` base,
+  `+0x3C` passo), gravando em `param_2+0x68`; `FUN_80030D1C` filtra por
+  `flags & 0x1000` e byte `+0x61` do modelo.
+- Caminho: `ator+0x70` (gravado em `0x800623B4` com retorno de `FUN_8005854C`)
+  → nó raiz da árvore → filhos (`+0x38`, passo `0xC8`) → entidade da lista de
+  desenho, que é o objeto cujo `+0x34` é testado. **Qual nó exato corresponde
+  ao slot 0: NÃO IDENTIFICADO sem medição.** `FUN_8007B16C` deve receber o
+  ponteiro da **entidade da lista de desenho**, não o ator.
+- Nota: `FUN_80089654` liga/distancia visibilidade via `+0x7B0` e também chama
+  `FUN_8007B16C` — **CONFIRMADO POR ASSEMBLY**.
+
+## Tarefa 5 — câmera e tela preta
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Atualização da câmera | `FUN_80053AC8` (`0x80053AC8`) | Escreve `DAT_803D267C/2680/2684` (`0x80053D1C/24/28`) = vetor de posição calculado de `DAT_80336598..A4` e dos bytes `DAT_80492824/25` (horário). Chamado só por `FUN_80053F58`. | Alta |
+| Leitura da posição do ator | `FUN_8005B08C` (`0x8005B08C`) | Copia `DAT_803D267C..84` para `param_1+0xC8/CC/D0`; depois chama virtual `+0x28` em `DAT_804863D8` (pool[0]) e grava `param_1+0xD4/D8/DC`. | Alta |
+| Fallback/fade | `FUN_8005B08C` `0x8005B1xx` | Guarda `DAT_805710EC != 0`, `DAT_803D26A4 != 0`; escreve sequência de cores/alpha em `DAT_CC008000` (GXFIFO) via `FUN_80250B74` e `FUN_8004CB58` — fade de tela. Se `pool[0]-1 (`-200`)`, não copia a posição. **Ligação com ID `0x21` e Y≈231: NÃO IDENTIFICADA**. | Alta para o fade; não identificado o gatilho |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -407,3 +471,24 @@ Perguntas curtas finais:
 - Escrever só `+0x14` gira o corpo sem a IA reverter no mesmo quadro?
 - `+0x948` com 50.0/π está ligado à tela preta em Y≈231?
 - `0x8049912E` (0x1E/0x1F) distingue interior/exterior ou cutscene?
+
+Sondas finais (endereços exatos):
+
+- `0x804B9F14` — watchpoint de leitura/escrita: confirmar papel de `+0x174`
+  (medido X=Y=153.305, não é posição).
+- `0x8049912A` — watchpoint de escrita/leitura: confirmar mudança de área e o
+  significado de `0x21` neste save state (hipótese "sem mapa" refutada).
+- `0x804B9E24` / `0x929EA424` — watchpoint em `+0x84` (posição autoritativa)
+  e `0x804B9DA4` / `0x929EA3A4` (`+0x04`, cache).
+- `0x80062890/98/A0` e `0x800628D0/D8/E0` — breakpoint/watchpoint para ver
+  `FUN_800625B8` gravando posição e cache no mesmo quadro.
+- `0x804B9DB4` (`+0x14`) — testar override de yaw e a normalização em
+  `0x80064AAC`.
+- `0x803D267C/2680/2684` e `0x803D270C/2710/2714` — observar câmera;
+  `DAT_CC008000` (GXFIFO) e `DAT_805710EC` para o fade de tela preta.
+
+Perguntas curtas:
+- `FUN_800625B8` roda para o slot 0 (além do slot 7)? Qual é o chamador exato?
+- Qual é o eixo frontal do modelo e o intervalo final do yaw após `0x80064AAC`?
+- A entidade testada em `0x80031820` é o nó em `ator+0x70` ou um filho dele?
+- A tela preta em Y≈231 vem de `FUN_8005B08C`/GXFIFO ou de `DAT_8049912A`?
