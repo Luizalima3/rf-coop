@@ -330,6 +330,35 @@ bytes `+0x55/+0x56`, resolvidos por `FUN_8007DAE8` e dispatch estático
 | Ligação BSS ↔ render | `FUN_8005A414`, `DAT_80571140` | `FUN_8005A414` copia `pool[0]+0x04..+0x18` para `DAT_80571140+0x28..+0x3C`; as funções de update da classe do slot 7 (`FUN_800F35D4`, `FUN_8007C164`, `FUN_800938DC`, `FUN_800625B8`) **não contêm referência a `DAT_80571140` nem a `0x804B9DA0`** na decompilação. Logo o update não lê diretamente o ator lógico; risco de crash por ator lógico ausente: **NÃO IDENTIFICADO**. | Alta para ausência de leitura direta |
 | Descarga | `FUN_800A4490` chamada em `0x80073340`, `0x80072D78`, `0x800A446C`, `0x8009780C` | `FUN_8009780C` é o laço `i=1..0x20`; `0x800A446C` repassa o slot de `FUN_800A4340`. **Nenhum sítio com slot 6 literal** — caminho que descarregue só o slot 6: **NÃO IDENTIFICADO**. | Alta |
 
+## Correção da tabela de personagem e critério de carga (medição prevalecendo)
+
+**REFUTADO POR MEDIÇÃO/ARITHMÉTICA:** a afirmação anterior de que os bytes
+`+0x55/+0x56` ficam "dentro" da entrada de passo `0x38` de `0x8049AFE0` está
+**refutada** (`0x55 > 0x38`). Fórmula correta, do assembly de
+`FUN_8007DAE8`:
+
+```
+r4 = lis(-0x7fb6) - 0x5020 = 0x8049AFE0
+r0 = r3 * 0x38                      (mulli r0,r3,0x38 em 0x8007DAFC)
+r4 = 0x8049AFE0 + indice*0x38       (add r4,r4,r0 em 0x8007DB08)
+byte_personagem = [0x8049AFE0 + indice*0x38 + 0x55]
+                = [0x8049AFB5 + indice*0x38]      (0x8007DB14)
+byte_variante  = [0x8049AFE0 + indice*0x38 + 0x56]
+                = [0x8049AFB6 + indice*0x38]      (0x8007DB18)
+```
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Escritores dos bytes | `FUN_800A4914` ID 0x3 → `stb r31,0x55(r3)` (`0x800A4A38`); ID 0x4 → `stb r31,0x56(r3)` (`0x800A4A50`) | Jump table `0x803524C0`: ID 0x3 → `0x800A4A28`, ID 0x4 → `0x800A4A40`. Ambos com `mulli r0,r29,0x38` + base `0x8049AFE0`. Chamadores com `li r3,0x3`/`0x4` em `0x8009AADC/AAF8` e `0x8009A804/A818`. `FUN_80082760` escreve bytes vizinhos (`+0x57,+0x8F,…`). | Alta |
+| Tabela de dispatch | `0x80350DD0`, 33 ponteiros | Todas as entradas são blocos **dentro do próprio `FUN_8007DAE8`** (`0x8007DB38..0x8007DD28`), não funções separadas. Slot 0 → `0x8007DB38`; slot 7 → `0x8007DBFC`. Cada bloco calcula `r29` a partir dos dois bytes lidos e de contexto (`DAT_80571158`, `FUN_8007D150`). | Alta |
+| O que `FUN_8007DAE8` devolve | `r3 = r29` (`0x8007DD30`) | Um **número de tipo/personagem** usado por `FUN_80072D2C` para escolher recursos (`FUN_8007DAD4`, `FUN_8007D13C`, loaders). Qual número é Raguna e qual é a vassoura do slot 0: **NÃO IDENTIFICADO** sem ler os bytes BSS. | Alta para o retorno; não identificado o mapeamento |
+| Origem do slot em script | `FUN_80219058` / `FUN_80218830` | `iVar4 = FUN_80255A0C()` é a struct de comando; `+0x68` = slot (testado por `FUN_80074E90`), `+0x34` = personagem, `+0x8C` = flag, `+0x24/+0x28/+0x2C` = posição. `FUN_80218830` chama `FUN_80218760(dVar8,dVar9,...,iVar4,&local_28,local_38)`; `FUN_80218760` usa `param_9+0x64` como slot e `+0x68` como float3. **Opcode que "carrega slot X": NÃO IDENTIFICADO.** | Alta para os campos; opcode não identificado |
+| `pool[0]` na câmera/fade | `FUN_8005A414`, `FUN_8005B08C` | `FUN_8005A414` copia `pool[0]+0x04..+0x18` para `DAT_80571140`; `FUN_8005B08C` chama virtual `+0x28` de `pool[0]` (`0x800555B4` → subobjeto em `+0xE0`) e grava em `param_1+0xD4/D8/DC`, além do fade em GXFIFO. Papel exato (líder/câmera/NPC comum): **HIPÓTESE**; medição mostra que afastá-lo >600 escurece a cena. | Alta para os acessos; papel hipotético |
+| Update do slot 0 vs BSS | `FUN_80067984` = `+0xC` de `0x803500D0`; ator BSS vtable `0x803C66C4` | Vtables distintas; **não foi provado** que o ator BSS use `FUN_80067984`. NÃO IDENTIFICADO. | Alta para as vtables |
+| **REFUTADO POR MEDIÇÃO:** "+0x18 == 0" = descarregado | slot 0 tem `+0x70 != 0` e `+0x18 = 0` | Carregado = `pool[i]+0x70 != 0` (medição). `+0x18` é estado de recurso, não sinônimo de carregado. Slots 1,2,9 com `+0x70 = 0`. | Alta (mediçao) |
+| Quem seta `+0x70` | `FUN_800622F8` `0x800623B4` | `stw r3,0x70(r31)` com retorno de `FUN_8005854C` (nó da árvore). | Alta |
+| Quem seta `+0x18` | `0x804866E4 + i*0x34 + 0x18` | `FUN_80072D2C` escreve 1/2, `FUN_800731EC` escreve 2, `FUN_80073544` zera. Slot 7 = 2 (pronto), slot 0 = 0 — razão da diferença: **NÃO IDENTIFICADO**. | Alta |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -576,3 +605,14 @@ Perguntas curtas:
 - `r5=0x804890C8` é escala ou rotação inicial do slot carregado?
 - Um slot da classe `FUN_8013DB70` sem ator lógico BSS chega a atualizar ou
   faults em `FUN_800938DC`/`FUN_800625B8`?
+
+Quatro sondas finais (endereços exatos):
+
+1. `0x8049AFB5` e `0x8049AFB6` (slot 7: `+7*0x38` → `0x8049B15D/15E`) — ler
+   os dois bytes de personagem e comparar com o slot 0 (`0x8049AFB5/B6`).
+2. `0x8007DAE8` — breakpoint com r3=7 e r3=0; anotar o `r29` devolvido e o
+   bloco de `0x80350DD0` usado.
+3. `0x80219058` — observar a struct de comando de script e o campo `+0x68`
+   (slot) / `+0x34` (personagem) no comando que carrega um slot.
+4. `0x804B9F10` (ator lógico BSS `+0x70`) e `0x804B9F14` — confirmar se o
+   update de `FUN_80067984` pertence ao ator BSS ou só ao ator do pool.

@@ -499,6 +499,25 @@ Atualizado `docs/RELATORIO_SEGUNDO_ATOR.md`, `LOG_B.md` e
 6. Descarga: 4 sítios de `FUN_800A4490`; nenhum com slot 6 literal.
 7. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
 
+## Correção aritmética da tabela de personagem e critério de carga
+
+1. **REFUTADO:** bytes `+0x55/+0x56` não pertencem à entrada de passo `0x38`.
+   `FUN_8007DAE8`: `lis -0x7fb6 - 0x5020 = 0x8049AFE0`, `mulli r0,r3,0x38`,
+   `add r4,r4,r0`, `lbz 0x55/0x56(r4)` → endereços
+   `0x8049AFB5 + i*0x38` e `0x8049AFB6 + i*0x38`.
+2. Escritores: `FUN_800A4914` ID 0x3 (`0x800A4A38` → byte 0x55) e ID 0x4
+   (`0x800A4A50` → byte 0x56); jump table `0x803524C0` confirma IDs 3/4.
+3. `0x80350DD0` tem 33 ponteiros, todos para blocos dentro de
+   `FUN_8007DAE8` (`0x8007DB38..0x8007DD28`); slot 0 → `0x8007DB38`,
+   slot 7 → `0x8007DBFC`. O retorno `r29` é um número de tipo/personagem;
+   qual é Raguna **NÃO IDENTIFICADO**.
+4. Slot/float3 vêm da struct de comando de script em `FUN_80219058`/
+   `FUN_80218830` (`+0x68` slot, `+0x34` personagem, `+0x24..0x2C` posição);
+   opcode não identificado.
+5. **REFUTADO POR MEDIÇÃO:** `+0x18 == 0` não significa descarregado (slot 0
+   tem `+0x70 != 0` e `+0x18=0`). `+0x70` é o critério de carregado.
+6. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -578,7 +597,10 @@ escrita foi usada; o projeto permanece como encontrado.
   argumentos de `FUN_800A4260`/`FUN_80072D2C`, ausência de leitura do ator
   lógico no update, sítios de descarga). Falhou: valor de `+0x56` que é Raguna,
   escritor da tabela BSS, semântica de `r5` e descarga isolada do slot 6.
-- **Próximo passo único:** na Janela A, watchpoint nos bytes
-  `0x8049AFE0 + 7*0x38 + 0x55/+0x56` e breakpoint em `0x8007DAE8` com r3=7 —
-  identificar o valor de personagem "Raguna" e permitir reproduzi-lo noutro
-  slot da classe `FUN_8013DB70`.
+- **Correção aritmética:** feito (fórmula exata dos bytes de personagem,
+  escritores via setter IDs 3/4, dispatch interno, origem de slot em script).
+  Falhou: valor numérico de Raguna, opcode do comando e papel exato de
+  `pool[0]`/update do BSS — NÃO IDENTIFICADOS.
+- **Próximo passo único:** na Janela A, ler `0x8049AFB5/0x8049AFB6` (slot 0)
+  e `0x8049B15D/0x8049B15E` (slot 7) e breakpoint em `0x8007DAE8` com r3=7 —
+  identificar o número de personagem "Raguna".
