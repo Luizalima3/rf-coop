@@ -1700,6 +1700,42 @@ RESTAURACAO — pontes e mailbox encerradas, dois Dolphins reiniciados pelo
 save state, hook original 9421fda0, slot0 X=132.73 no guest. Nenhum save
 feito, nenhum breakpoint/watchpoint ativo. Tarefa 5 (porta) NAO executada.
 
+## TRAVA NO RECEPTOR, LIMITE 250 E TENTATIVA VISUAL (30/11/2026)
+
+TAREFA 1 — trava de mapa no Python (FEITO). `coop_bridge.py` le o u8 de
+0x8049912A a cada tick; se `map_id` recebido != local, escreve valid=0
+e NAO escreve xyz. Teste com UDP simulado na porta 9003:
+- map_id 34 (local 33): valid=0, slot0 parado em 132.73;
+- map_id 33: valid=1, slot0 foi a 142.31;
+CONFIRMADO POR RAM. Nenhuma checagem de mapa no hook.
+
+TAREFA 2 — limitar a 250 (FEITO). No receptor, se a distancia XZ entre o
+alvo e pool[7] local (relido) passa de 250, o alvo vira pool7 + direcao*250
+(Y inalterado). Teste com alvo remoto a 1000: mailboxX=302.00
+(pool7 local X=52 + 250), slot0X=301.41, fracao de nao-pretos=1.0000.
+CONFIRMADO POR RAM + PIXEL.
+
+TAREFA 3 — prova visual ao vivo (FALHOU). O acumulador do hook em
+pool[7]+0x84 realimenta a base do jogo: com flag=1 e passo=0, pool7X
+subiu para 135492 (nao fica em 52+Delta). O ponte limitou o alvo a 302 e
+as 5 capturas do guest deram centroides quase constantes (-215.6, -212.8,
+-214.0, -212.1, -211.4 px), nao monotonicos em Delta 30/60/100/60/30.
+A serie do host nao foi feita. Nao ha evidencia visual bidirecional.
+
+TAREFA 4 — diagnostico do escurecimento (NAO EXECUTADA). Dependia de 1-3
+concluidas com sucesso.
+
+CLASSIFICACAO: 1 FEITO; 2 FEITO; 3 FALHOU; 4 NAO EXECUTADA.
+Nao declarar coop funcional.
+
+RESTAURACAO — dois Dolphins reiniciados pelo save state, hook original
+9421fda0, nenhuma ponte/processo ativo, nenhum save feito.
+
+PROXIMO PASSO UNICO: substituir o mecanismo de acumulador por escrita
+controlada da base de pool[7] (ou hook que ZERA o acumulador e grave
+diretamente 52+Delta), para que Delta 30/60/100 seja estavel antes de
+repetir as capturas.
+
 ## LIMIAR DO PRETO E TRAVA DO HOOK (30/11/2026)
 
 TAREFA 1 — limiar (FEITO). Guest, mailbox constante, mesmo frame 379500.

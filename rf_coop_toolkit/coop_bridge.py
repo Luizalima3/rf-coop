@@ -68,6 +68,19 @@ def mapa_local():
         return 0
 
 
+def limitar_alvo(destino, local):
+    """Limita a distancia XZ a 250 em relacao ao Raguna local; Y inalterado."""
+    if local is None:
+        return destino
+    dx = destino[0] - local[0]
+    dz = destino[2] - local[2]
+    d = math.hypot(dx, dz)
+    if d > 250.0 and d > 0.0:
+        k = 250.0 / d
+        return (local[0] + dx * k, destino[1], local[2] + dz * k)
+    return destino
+
+
 def escreve_mailbox(seq, xyz, valid):
     """seq(u32), x/y/z(f32), valid(u32), map_id(u32)."""
     dme.write_bytes(
@@ -120,7 +133,17 @@ def main():
                         remoto = msg
                         ultimo_seq_recebido = s
                         recebidos += 1
-                        escreve_mailbox(s, (msg["x"], msg["y"], msg["z"]), 1)
+                        mapa = int(msg.get("map", -1))
+                        if mapa != mapa_local():
+                            print("  mapa divergente %d != %d: valid=0" %
+                                  (mapa, mapa_local()), flush=True)
+                            escreve_mailbox(s, (0.0, 0.0, 0.0), 0)
+                        else:
+                            alvo = limitar_alvo(
+                                (float(msg["x"]), float(msg["y"]), float(msg["z"])),
+                                posicao_jogador(),
+                            )
+                            escreve_mailbox(s, alvo, 1)
             except (socket.timeout, ValueError, OSError, KeyError, TypeError):
                 pass
 
@@ -128,7 +151,8 @@ def main():
                 p = posicao_jogador()
                 if p and all(math.isfinite(v) for v in p):
                     sock.sendto(
-                        json.dumps({"seq": seq, "x": p[0], "y": p[1], "z": p[2]}).encode(),
+                        json.dumps({"seq": seq, "x": p[0], "y": p[1], "z": p[2],
+                                    "map": mapa_local()}).encode(),
                         (args.peer, args.peer_port),
                     )
                     seq += 1

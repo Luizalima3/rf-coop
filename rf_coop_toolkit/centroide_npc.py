@@ -19,7 +19,8 @@ def centroid(im, pred, box):
 
 
 def rosa(r, g, b):
-    return r > 120 and b > 110 and r > g + 10 and b > g + 5 and r < 240
+    # cabelo verde claro e vestido rosa/branco da NPC da vassoura
+    return r > 165 and g > 160 and b > 135 and (g >= r - 12 or r > g + 5)
 
 
 def cinza_azul(r, g, b):
@@ -28,7 +29,7 @@ def cinza_azul(r, g, b):
 
 for path in sys.argv[1:]:
     im = Image.open(path).convert("RGB")
-    c_npc, n_npc = centroid(im, rosa, (150, 250, 360, 470))
+    c_npc, n_npc = centroid(im, rosa, (90, 180, 340, 380))
     c_rag, n_rag = centroid(im, cinza_azul, (350, 180, 440, 330))
     print(path.split("\\")[-1], "NPC", tuple(round(v, 1) for v in c_npc) if c_npc else None, n_npc,
           "Raguna", tuple(round(v, 1) for v in c_rag) if c_rag else None, n_rag)
