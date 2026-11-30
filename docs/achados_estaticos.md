@@ -181,6 +181,19 @@ Relatório completo: `docs/RELATORIO_SEGUNDO_ATOR.md`.
 | Escritor de `ator+0x70` | — | **NÃO IDENTIFICADO**. Nenhum método das 4 vtables escreve; `FUN_8010A964` não escreve; `FUN_80040040` escreve em nós da árvore. | Alta (exclusões) |
 | Slot 8 / segundo jogador | — | **NÃO IDENTIFICADO**; código é genérico 0..0x20, sem reserva ou associação de controle por ator. | Alta |
 
+## Etapa de dependências do jogador (resumo)
+
+Detalhes em `docs/RELATORIO_SEGUNDO_ATOR.md`, seção "Etapa de dependências".
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| `DAT_80571140` | 85 refs | leitura `lwz rX,-0x7500(r13)` + `cmpwi rX,0`; grupo de comparação `cmplw` em `0x800EE398`, `0x800EE82C`, `0x801BF07C`; atualização via `FUN_8005A4F0`/`FUN_8005A814`; escrita em `0x800712A4` (init), `0x80075300`, `0x800B2708`. | Alta (assembly) |
+| `DAT_805711C8` | `0x800A8440`, `0x800A848C` | escrito uma vez com 0; lido só por `RefreshPlayerInputPointers`. | Alta |
+| `DAT_805711CC` | `0x800A8494` | `GetPlayerInputStruct(DAT_805711C8)`; `FUN_800A86F0` lê `+0x58/+0x5C` e grava `DAT_803541C0..CC`. | Alta |
+| Índice 1 em gameplay | — | 8 chamadores de `GetPlayerInputStruct` com `li r3,0`; nenhum com `li r3,0x1`; `FUN_8003C64C` varre 0..3 só em configuração. Não rejeitado, nunca solicitado. | Alta |
+| `+0x290` | `FUN_800C0808` | 71 `stw`; construtores não escrevem; único chamador `FUN_80067984` (vtable `0x803500D0`); Raguna usa `FUN_8013DD20`, que termina em `FUN_80093790`. | Alta; escritor em Raguna NÃO IDENTIFICADO |
+| Cadeia de criação vs jogador | — | interseção vazia entre `{800A4340,80072AC4,800A4260,80072D2C,80074E90,80064B54,8007B03C}` e funções com xref a `DAT_80571140`: criação genérica. | Alta |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):

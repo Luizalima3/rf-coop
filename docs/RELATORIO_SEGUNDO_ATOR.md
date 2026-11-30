@@ -203,42 +203,183 @@ FUN_800938DC: se obj+0x254 != 3 → FUN_800F35D4; depois 12×
 
 ---
 
+# Etapa de dependências do jogador e segundo ator
+
+Rótulos: **CONFIRMADO POR ASSEMBLY**, **HIPÓTESE**, **NÃO IDENTIFICADO**.
+
+## Tarefa 1 — dependências de `DAT_80571140`
+
+**CONFIRMADO POR ASSEMBLY:** 85 referências (Ghidra `get_xrefs_to`); o global
+é sempre lido como `-0x7500(r13)` e quase toda leitura é seguida de
+`cmpwi rX,0x0` — ator jogador único e anulável.
+
+Grupos por fluxo de dados (não por nome):
+
+| Finalidade | Endereços / funções representativas | Evidência |
+|---|---|---|
+| Atualização | `0x8005A648`/`0x8005A8A0` (`FUN_8005A4F0`/`FUN_8005A814`), `0x80073D78` (`FUN_80073D0C`) | `lwz r3,-0x7500(r13)` → `cmpwi r3,0` → `lwz r12,0x0(r3)` (vtable) e chamada virtual `+0x10`; `FUN_8005A414` copia `pool[0]+0x04..+0x18` para o global. |
+| Controle / movimento | `0x800AC190`, `0x800AE270`, `0x800B8578`, `0x800C0A70`, `0x800D2010`, `0x801B392C` | leem o global e campos `+0x4`, `+0x9C`, `+0xE0`, `+0x1BC`; em vários casos chamam método virtual do ator. |
+| Identidade / comparação | `0x800EE398`, `0x800EE82C`, `0x800BB2E8`, `0x801BF07C`, `0x801CA61C` | `lwz r0,-0x7500(r13)` seguido de `cmplw r3,r0` / `cmplw r4,r0` — compara outro ator com o jogador. |
+| Câmera / colisão / combate | `0x800BB130`, `0x800BB148`, `0x800C4800`, `0x800C4EE0`, `0x801E7044`, `0x801E7D40` | leem o global e chamam método virtual `+0xCC`, `+0x0`, `+0x28` ou gravam campos `+0xA50`; `FUN_800C0A70`/`FUN_800D2010` escrevem floats `+0x94/+0x98`. |
+| Animação / interface | `0x801177D0`, `0x801180D8`, `0x80175578`, `0x80175A68`, `0x801EF754`, `0x801EF880` | leem global → `cmpwi` → chamada virtual; em `0x80208xxx` leem bytes `+0x29..+0x2F` do ator global. |
+| Escrita / registro | `0x800712A4` (init, zera), `0x800737DC`, `0x800739C0`, `0x80075300/08`, `0x800B2708`, `0x800B2A18`, `0x80117854` | `stw rX,-0x7500(r13)` em contexto de carga de cena/seleção de personagem. |
+
+**Dependência de jogador único:** SIM para todas as leituras — **CONFIRMADO POR
+ASSEMBLY** (global único, sem índice). **Poderia receber ator por argumento?**
+HIPÓTESE: a maioria das funções já recebe outro ator em `r3` e compara com o
+global; bastaria um segundo parâmetro, mas isso exige mudança de assinatura e
+dos 11 chamadores de `FUN_8005DF48` — não foi feito.
+
+## Tarefa 2 — `DAT_805711C8` e `DAT_805711CC`
+
+- **CONFIRMADO POR ASSEMBLY:** índice escrito **uma vez** em `0x800A8440`
+  (`li r3,0` + `stw r3,-0x7478(r13)`, `FUN_800A8424`); lido uma vez em
+  `0x800A848C` por `RefreshPlayerInputPointers`. `DAT_805711CC` é escrito em
+  `0x800A8494` e lido por dezenas de funções.
+- **CONFIRMADO POR ASSEMBLY:** obtenção dos ponteiros:
+  `DAT_805711CC = GetPlayerInputStruct(DAT_805711C8)`;
+  `FUN_80043C20` calcula `0x804BFF? ...` → `lis r4,-0x7fc4` (`0x803C0000`),
+  `subi 0x918` (`0x803BFF2C`), `mulli r0,r3,0x954`, `addi 0x844` →
+  `0x803BFF2C + i*0x954 + 0x844`. Aceita `0..3`, fora isso devolve 0.
+- **CONFIRMADO POR ASSEMBLY:** `FUN_800A86F0` lê `DAT_805711CC+0x58/+0x5C`
+  (analógico X/Y) e grava bits em `DAT_803541C0/C4/C8/CC` — saída global,
+  não por ator.
+- **CONFIRMADO POR ASSEMBLY:** 8 dos 12 chamadores de `FUN_80043C20` usam
+  `li r3,0x0`; nenhum usa `li r3,0x1`. `FUN_8003C64C` faz loop `0..3` com
+  `GetPlayerInputStruct`/`ProbeControllerType`, mas em configuração
+  (`DAT_803BE2AC`).
+- **Resposta objetiva:** índice 1 **não é rejeitado** (`GetPlayerInputStruct`
+  aceita), apenas **nunca é solicitado** no gameplay examinado — CONFIRMADO
+  POR ASSEMBLY para os chamadores examinados. Estrutura independente de
+  controle para 1 existe em `0x803C0880`, mas **NÃO IDENTIFICADO** consumo por
+  ator. Nenhuma função found associa controle a ator específico — **NÃO
+  IDENTIFICADO**.
+
+## Tarefa 3 — inicialização de `+0x290` (word `0xA4`)
+
+- **CONFIRMADO POR ASSEMBLY:** não há `stw ...,0x290(` em `FUN_80061FF8`,
+  `FUN_800F2A1C`, `FUN_800934F4` ou `FUN_8013DB70` — o construtor não inicializa.
+- **CONFIRMADO POR ASSEMBLY:** 71 escritas; principais: `FUN_800C0808` (switch
+  de estados; grava `param_9[0xA4] = iVar2` com retorno de cada função de
+  estado), `FUN_8006C388`, `FUN_80067334`, `FUN_80066FAC`, `FUN_8006B570`,
+  `FUN_80089874`. Leu-se `lwz ...,0x290(` em 95 sítios, incluindo
+  `FUN_80067984`, `FUN_800C4830`, `FUN_801A9808`.
+- **CONFIRMADO POR ASSEMBLY:** `FUN_800C0808` tem **um único chamador**,
+  `FUN_80067984`, que é método `+0xC` da vtable `0x803500D0` (slot 0).
+  A vtable de Raguna `0x80363E80` tem `+0xC = FUN_8013DD20`, que **não** chama
+  `FUN_800C0808` e termina em `FUN_80093790`.
+- **Conclusão:** a fase de inicialização depende da classe. Para o slot 0 é o
+  primeiro `update` via `FUN_800C0808`; para a classe de Raguna, o escritor de
+  `+0x290` é **NÃO IDENTIFICADO** (provavelmente `FUN_800C134C` via
+  `FUN_8006C388`, mas sem prova de fluxo). Diferenças entre as quatro vtables
+  confirmadas no offset `+0xC` e nos métodos `+0x48`: classes diferentes.
+
+## Tarefa 4 — dependências da cadeia de criação
+
+**CONFIRMADO POR ASSEMBLY:** interseção entre as funções com xref a
+`DAT_80571140` e o conjunto
+`{FUN_800A4340, FUN_80072AC4, FUN_800A4260, FUN_80072D2C, FUN_80074E90,
+FUN_80064B54, FUN_8007B03C}` = **vazia**. A cadeia de criação é **genérica**,
+não pressupõe o jogador original. As dependências são: `DAT_804863D8` (pool),
+estado `0x804866E4+i*0x34`, `DAT_8046B7E4` (lista), `DAT_804890C8..D0`
+(defaults de transform) e os métodos virtuais da vtable escolhida pelo slot.
+
+`FUN_800A7C60` mostra o único ponto de contato com o jogador: para `param_1==0`
+ele manipula diretamente `DAT_804863D8` (slot 0); para outros slots chama
+`FUN_800A4580` + `FUN_800A4340`. **CONFIRMADO POR ASSEMBLY**. O slot 0 é o
+jogador; os demais seguem o caminho genérico.
+
+## Tarefa 5 — segunda instância da classe de Raguna
+
+- **CONFIRMADO POR ASSEMBLY:** `FUN_8013DB70` → `FUN_800934F4` →
+  `FUN_800F2A1C` → `FUN_80061FF8` não escrevem globais de jogador; gravam
+  vtable `0x80363E80`, subobjetos e campos por instância. Os 12 subobjetos de
+  `+0x26C` são por instância (`FUN_80255624` com base `obj+0x26C`).
+- **CONFIRMADO POR ASSEMBLY:** IDs de modelo por slot são compartilhados
+  (`0x803509A0`; slots 6 e 7 = 3) — recurso não é exclusivo.
+- **NÃO IDENTIFICADO:** escritor de `ator+0x70`; sem isso não há raiz de
+  desenho independente.
+- **HIPÓTESE:** duas instâncias poderiam coexistir sem compartilhar estado
+  mutável indevidamente **se** usassem slots distintos (estado por slot),
+  transform próprio e callbacks próprios. Estado mutável global que ainda
+  seria compartilhado: `DAT_80571140`, `DAT_805711CC`, `DAT_8049912A`,
+  `DAT_804890C8..D0`, `DAT_803541C0..CC`.
+
+## Tarefa 6 — proposta arquitetural (sem implementação)
+
+**Operações já existentes e comprovadas (CONFIRMADO POR ASSEMBLY):**
+1. `FUN_800A4260(slot)` para carregar recursos do slot (usa `FUN_80072D2C`).
+2. `FUN_800A4340(slot, &pos)` → `FUN_80072AC4` (virtual `+0x48`, insere em
+   `DAT_8046B7E4` via `FUN_8007B03C`).
+3. Cadeia `FUN_8013DB70 → FUN_800934F4 → FUN_800F2A1C → FUN_80061FF8`
+   (vtable, subobjetos, campos por instância).
+4. Árvore `FUN_80031268`/`FUN_80031520` e despacho `FUN_800317E0`.
+
+**Operações que precisam de novos parâmetros (HIPÓTESE):**
+- um slot livre confirmado (não o 8 "por aparecer em chamada");
+- pos/rot próprias já são parâmetros em `FUN_80072AC4`;
+- identificação do escritor de `+0x70` para apontar a raiz da nova árvore.
+
+**Operações que exigiriam mudança do sistema de controle (NÃO IDENTIFICADO
+como existente):**
+- segundo `DAT_805711CC`-equivalente e segundo `DAT_80571140`;
+- conversão analógico→bits por ator (hoje global em `0x803541C0..CC`).
+
+**Câmera, colisão, interface (CONFIRMADO POR ASSEMBLY):** dezenas de leituras
+de `DAT_80571140` nesses subsistemas; sem um segundo global, todos continuam
+apontando para o jogador original.
+
+**Validação dinâmica pela janela A:** escritor de `+0x70`, slot aceito com
+vtable `0x80363E80` e subobjetos, e consumo de `GetPlayerInputStruct(1)` fora
+da configuração.
+
+---
+
 ## FEITO
-Mapeamento completo de `FUN_80072AC4` e `FUN_800A4340` com fluxo de chamadas e
-endereços; correção da origem do índice de slot (r3, não artefato de
-decompilação); distinção entre subobjetos de `+0x26C` e callbacks; confirmação
-de que `GetPlayerInputStruct` aceita 0..3 e que `FUN_8003C64C` varre 4
-controles em configuração; enumeração de vtables/constantes/IDs dos 33 slots.
+Mapeamento completo de `FUN_80072AC4`/`FUN_800A4340`; 85 referências a
+`DAT_80571140` agrupadas por finalidade com as instruções de acesso; fluxo
+completo de `DAT_805711C8`/`DAT_805711CC`; escritas em `+0x290` e diferença
+entre as vtables (`FUN_80067984` no slot 0 vs `FUN_8013DD20` em Raguna);
+interseção vazia entre a cadeia de criação e `DAT_80571140`; proposta
+arquitetural separando operações comprovadas, hipóteses e pendências.
 
 ## FALHOU
-Identificar estaticamente o escritor de `ator+0x70`; provar que o slot 8 (ou
-qualquer outro) aceita um segundo Raguna com animação/controle próprios;
-encontrar associação de controle por ator ou estrutura de segundo jogador.
+Escritor de `ator+0x70`; slot confirmado para segundo Raguna; associação de
+controle por ator; consumo de `GetPlayerInputStruct(1)` em gameplay; escritor
+de `+0x290` na classe `0x80363E80`.
 
 ## EVIDÊNCIAS
-- `FUN_80072AC4`: `or r25,r3,r3` (0x80072ADC), `or r27,r4,r4`, `or r26,r5,r5`;
-  chamadas em `0x80072AF0`, `0x80072B??`, `0x80072C??`, `0x80072D??`.
-- `FUN_800A4340`: `bl 0x80072AC4` em `0x800A444C`; `bl 0x800A4490` em
-  `0x800A446C`; `cmpwi r29,0xb` em `0x800A4450`.
+- `FUN_80072AC4`: `or r25,r3,r3` (`0x80072ADC`), `or r27,r4,r4`, `or r26,r5,r5`;
+  `bl 0x80072F78` (`0x80072AF0`); `bl 0x8007B03C` (inserção na lista).
+- `FUN_800A4340`: `bl 0x80072AC4` (`0x800A444C`), `bl 0x800A4490`
+  (`0x800A446C`), `cmpwi r29,0xb` (`0x800A4450`).
 - `FUN_80074E90`: `lwz` de `0x804863D8[slot]` e de `+0x260`.
+- `DAT_80571140`: 85 refs; leitura `lwz r3,-0x7500(r13)` + `cmpwi r3,0`;
+  comparações `cmplw` em `0x800EE398`, `0x800EE82C`, `0x801BF07C`.
+- `FUN_800A8424`: `li r3,0` + `stw r3,-0x7478(r13)` (`DAT_805711C8`);
+  `RefreshPlayerInputPointers`: `bl 0x80043C20` (`0x800A8490`) e
+  `stw r3,-0x7474(r13)` (`0x800A8494`).
 - `FUN_80043C20`: `cmpwi r3,0` / `cmplwi r3,4` / `mulli r0,r3,0x954` /
   `addi r3,r3,0x844`.
-- `FUN_80061FF8`: `stw r29,0x70(r28)` em `0x800620B0`.
-- `FUN_80064B54`: `lwz r5,0x70(r3)` em `0x80064B70`.
+- `FUN_800C0808`: 71 `stw ...,0x290(`; único chamador `FUN_80067984`
+  (método `+0xC` de `0x803500D0`); Raguna usa `FUN_8013DD20`.
+- `FUN_80061FF8`: `stw r29,0x70(r28)` (`0x800620B0`);
+  `FUN_80064B54`: `lwz r5,0x70(r3)` (`0x80064B70`).
 - `FUN_80255624`: chamada em `FUN_800934F4` com `(obj+0x26C, FUN_8007021C,
   FUN_80070278, 0xAC, 0xC)`.
-- `FUN_800A8424`: `li r3,0` + `stw r3,-0x7478(r13)` (`DAT_805711C8`).
 
 ## PERGUNTAS PARA A JANELA A
 1. Qual PC escreve `0x92A020C0` em `0x804B9F10` / `0x929EA410` (`ator+0x70`)?
 2. `FUN_800A4260(8, float3)` gera ator com vtable `0x80363E80`, entra em
    `DAT_8046B7E4` e recebe 12 subobjetos em `+0x26C`?
-3. `FUN_8003C64C` é apenas configuração ou algum código de gameplay consome
-   `GetPlayerInputStruct(1)`?
-4. O valor inicial de `+0x290` é gravado por `FUN_800C0808` no primeiro quadro?
+3. Algum código de gameplay consome `GetPlayerInputStruct(1)` fora de
+   `FUN_8003C64C`?
+4. Quem grava `+0x290` na classe `0x80363E80` (não é `FUN_800C0808`)?
+5. `FUN_8013DD20` chega a `FUN_800C0808` por outro caminho além de
+   `FUN_80093790`?
 
 ## PRÓXIMO PASSO ÚNICO
 Na Janela A, usar **um único breakpoint combinado**: watchpoint de escrita em
 `ator+0x70` (`0x804B9F10`/`0x929EA410`) **e** breakpoint em `FUN_8007B03C` com
-`r3=&DAT_8046B7E4`, anotando o PC e o valor de `r4` — isso identifica o elo
-que falta entre o ator registrado na lista e a raiz da árvore de desenho.
+`r3=&DAT_8046B7E4`, anotando PC e `r4` — fecha o elo entre o ator registrado e
+a raiz da árvore, que é o bloqueio comum a criação, desenho e controle.

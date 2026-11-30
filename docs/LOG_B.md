@@ -395,6 +395,25 @@ EVIDÊNCIAS/PERGUNTAS/PRÓXIMO PASSO). Consultas somente leitura:
 5. Varredura de vtables e de `FUN_8010A964`: nenhum escritor de `ator+0x70`.
 6. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
 
+## Etapa de dependências do jogador e segundo ator
+
+Atualizado `docs/RELATORIO_SEGUNDO_ATOR.md`, `LOG_B.md` e
+`achados_estaticos.md`. Consultas somente leitura:
+
+1. `get_xrefs_to(80571140)` + `get_assembly_context` em lotes de 20: 85 refs,
+   agrupadas por fluxo de dados (atualização, identidade, câmera/colisão,
+   animação/interface, escrita), todas com guarda `cmpwi rX,0`.
+2. `get_functions(deomp)` de `FUN_800A8424`, `RefreshPlayerInputPointers`,
+   `FUN_800A86F0`, `FUN_8003C64C`: índice escrito uma vez com 0; ponteiro de
+   input global; `GetPlayerInputStruct` aceita 0..3; loop de 4 controles só em
+   configuração (`DAT_803BE2AC`).
+3. `search_instructions(stw/lwz, "0x290(")`: 71/95 escritas/leituras;
+   construtores não escrevem; `FUN_800C0808` é chamado só por `FUN_80067984`
+   (vtable `0x803500D0`); Raguna usa `FUN_8013DD20` (`+0xC` de `0x80363E80`).
+4. Interseção entre funções da cadeia de criação e xrefs a `DAT_80571140`:
+   vazia — criação genérica.
+5. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -455,6 +474,10 @@ escrita foi usada; o projeto permanece como encontrado.
   do índice de slot, subobjetos de `+0x26C`, suporte a 4 controles em
   configuração). Falhou: escritor de `ator+0x70`, slot adequado e associação de
   controle por ator — marcados NÃO IDENTIFICADO.
-- **Próximo passo único:** ver relatório `docs/RELATORIO_SEGUNDO_ATOR.md` —
-  breakpoint combinado no GDB (janela A) entre watchpoint em `ator+0x70` e
-  `FUN_8007B03C` com `r3=&DAT_8046B7E4`.
+- **Etapa de dependências:** feito (85 refs a `DAT_80571140` classificadas,
+  fluxo de controle, `+0x290` por classe, cadeia de criação sem dependência do
+  jogador). Falhou: escritor de `+0x70`, slot para Raguna, consumo de índice 1
+  e escritor de `+0x290` na classe `0x80363E80` — NÃO IDENTIFICADO.
+- **Próximo passo único:** ver `docs/RELATORIO_SEGUNDO_ATOR.md` — breakpoint
+  combinado (janela A) entre watchpoint em `ator+0x70` e `FUN_8007B03C` com
+  `r3=&DAT_8046B7E4`.
