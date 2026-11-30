@@ -110,6 +110,20 @@ Nenhuma consulta ao Dolphin. Nenhuma escrita na RAM.
 | Slot 0 — sobrevivência e update | pool `0x804863D8`, vtable `0x803500D0` | `FUN_800A4260` rejeita slot 0 (`cmpwi r3,0` → retorna 0); `FUN_80097798` descarrega `for (i=1; i<0x21; i++)`, **começando em 1** → slot 0 não é descarregado. Update: `FUN_80067984` (vtable `+0xC`), com `FUN_8007091C` (`+0x178`) e `FUN_80070BE4` (`+0x1C8`). Classificar como NPC/câmera/companheiro: **hipótese** (sem strings ligadas ao construtor `FUN_80066204`). | Alta para sobrevivência/update; baixa para rótulo |
 | `r4` e `r5` de `FUN_800A4260` | `FUN_80072d2c` `0x80072e60..0x80072e94` | `lfs f1/f0/f1,0x0/0x4/0x8(r25)` → `stfs` em `state+0x1C/+0x20/+0x24` (r25 = `r4` do chamador = float3); `lfs f0/f1/f0,0x0/0x4/0x8(r26)` → `stfs` em `state+0x28/+0x2C/+0x30` (r26 = `r5` = `0x804890C8`). Como `FUN_8006454C` trata `+0x1C/+0x20/+0x24` como translação, **r4 é muito provavelmente a posição de spawn**; r5 é uma segunda tripla (escala/rotação) — **hipótese**. `0x804890C8` é BSS, sem valor estático no DOL; tem dezenas de xrefs em código de UI/objetos. | Alta para o destino dos valores; hipótese para o significado de r5 |
 
+## Sexta rodada — varredura de ponteiros de função, `FUN_8008D864`, escritores de `+4/+8/+0xC`
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Palavras `0x80070BE4` no DOL | `0x8001D5A4`, `0x80350298`, `0x803723E0` | `search_byte_patterns("80070be4")`. `0x80350298 = 0x803500D0 + 0x1C8` → **método da vtable do slot 0**. `0x803723E0` fica numa tabela de ponteiros onde `0x803723DC=0x80070BE0`, `0x803723E4=0x801AE38C`, `0x803723E8=0x80070BDC` (provável vtable de outra classe). `0x8001D5A4` está em `.data1`, numa tabela de trios `{ponteiro, ponteiro, contador}` — não vtable. | Alta |
+| Palavras `0x8006454C` no DOL | `0x8001D064`, `0x8034FF58` | `search_byte_patterns("8006454c")`. `0x8034FF58 = 0x8034FF48 + 0x10`, com zeros em `+0/+4` → **método de uma vtable em `0x8034FF48`** (não uma das 4 conhecidas). `0x8001D064` em `.data1`, tabela de trios. | Alta |
+| Quais vtables contêm os quatro ponteiros | — | Das 4 conhecidas, somente **`0x803500D0` contém `0x80070BE4` (em `+0x1C8`)**. `0x80363E80`, `0x80351608` e `0x80378F60` **não contêm** nenhum dos quatro valores (busca byte a byte em todo o DOL). A vtable runtime do jogador **`0x803C66C4` fica em BSS**, portanto não tem bytes no DOL — não pode ser pesquisada estaticamente. | Alta |
+| `0x8007E64C` — método de classe | `0x8001DCB8`, `0x80350E68`, `0x8037578C` | `0x80350E68 = 0x80350E58 + 0x10` e `0x8037578C = 0x8037577C + 0x10`, ambos com zeros em `+0/+4` → **são métodos virtuais** em duas vtables. `0x8001DCB8` em `.data1`, tabela de trios. | Alta |
+| `0x800F35D4` — método de classe | `0x800221A0`, `0x8035BD38`, `0x803785E0` | `0x8035BD38 = 0x8035BD28 + 0x10` e `0x803785E0 = 0x803785D0 + 0x10`, com zeros em `+0/+4` → **métodos virtuais**. `0x800221A0` em `.data1`, tabela de trios. Portanto os dois chamadores de `FUN_8006454C` são métodos de classe. | Alta |
+| `FUN_8008D864` | `0x8008d864` | `undefined __stdcall FUN_8008d864(int param_1)`; `r3` é um objeto de `0x9C` bytes. Se `+0x48 != 0`: zera/regrava a matriz de `0x5C` a `0x88` com `FLOAT_80572968/6c`, multiplica a translação de `+0x50/+0x54/+0x58` e chama `FUN_800315C0(+0x48, +0x5C)`. Se `+4 != 0`: o mesmo para a matriz em `+0x18..+0x44` com translação de `+0xC/+0x10/+0x14` e `FUN_800315C0(+0x4, +0x18)`. É um **reset/reconstrução de duas matrizes**, não uma escrita de posição do ator. | Alta |
+| Chamador e fase de `FUN_8008D864` | `FUN_800901e8` ← `FUN_800914c4` | `FUN_800901E8` itera `for j < param_1[1]` × `for i < param_1[0]`, índice `(j + param_1[1]*i)*0x9C`, chamando `FUN_8008D9DC(entry,3)` e `FUN_8008D864(entry)` — atualização em massa de uma grade de objetos, não AI por quadro de um ator. | Alta |
+| Escritores de `+4/+8/+0xC` com base no ator (não `r1`) | ver evidência | Filtrando `stfs/stw` por funções que chamam `FUN_800315C0` e excluindo `r1`: 1) `FUN_8006454C` (`+4/+8/+0xC` via `r30`, de `+0x4C/+0x5C/+0x6C`); 2) `FUN_80066204` (`+4/+8/+0xC` em subobjeto `r5`, init do slot 0); 3) `FUN_80148258` (`+4/+8` em `r30`, `bool(float*,float*)`, chamador `FUN_8014DE90`); 4) `FUN_80147EE0` (`+4` em `r29`, chamadores `FUN_8014DE90`/`FUN_801602A0`); 5) `FUN_80180028` (`+4/+8/+0xC` em `r5/r4`, 0 chamadores estáticos). Também `FUN_801AE660` (`stw +4` em `r5`, 0 chamadores). `FUN_80072D2C` escreve `stw +8` mas em **entrada de estado**, não ator. **Papel (IA/física/cutscene) não confirmado**: as assinaturas `bool(float*,float*)` sugerem helpers de teste/colisão, mas é hipótese; nenhum desses cinco ponteiros aparece em vtable estática (_classes runtime_). | Alta para endereços; baixa para papéis |
+| Slot 0 — referências e papéis | `FUN_80066204`, vtable `0x803500D0` | `get_xrefs_to(80066204)`: **1 chamada**, em `0x800717BC` (bloco do slot 0 em `FUN_800716F4`, no boot). `get_xrefs_to(803500d0)`: **1 referência**, `0x80066238` dentro de `FUN_80066204` (gravando a vtable). Callees de `FUN_80066204`: `FUN_8006C34C`, `8006C418`, `8006C858`, `8006F1B4`, `8007021C`, `800949D0`, `800A17A4`, `800CDB68`, `800F2A1C`, `8018B660`, `8019FA70`, `801A0954`, `80255624` — nenhum nome/string esclarece o papel. String `CAMERA_0` em `0x80337B34` tem xref em `FUN_80087A64`, **sem ligação com o slot 0**. Conclusão: slot 0 é um objeto persistente criado no boot, com update `FUN_80067984` e métodos de matriz `FUN_8007091C`/`FUN_80070BE4`; **classificar como NPC/câmera/companheiro continua hipótese**. | Alta para as referências; baixa para o rótulo |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -216,3 +230,24 @@ Perguntas curtas da quinta rodada:
 - O slot 0 é câmera, companheiro ou apenas o "mundo"? Nenhuma string ligada ao
   construtor `FUN_80066204` foi encontrada.
 - `r4` de `FUN_800A4260` é posição de spawn? `r5=0x804890C8` é escala/rotação?
+
+Sondas da sexta rodada:
+
+- **Watchpoint de escrita em `ator+0x4/+0x8/+0xC`** (jogador
+  `0x804B9DA4/A8/AC`) com breakpoint em `FUN_8006454C` (`0x8006454C`) para
+  separar "cache da matriz" de "posição autoritativa".
+- **Breakpoint em `FUN_8008D864` (`0x8008D864`)**: ler `param_1+0x4`, `+0xC..0x14`,
+  `+0x48`, `+0x50..0x58` — confirmar se é reset de matriz de uma grade de
+  objetos (mapa) e se o ator do Raguna passa por ali.
+- **Vtables estáticas** `0x8034FF48`, `0x80350E58`, `0x8035BD28`, `0x803785D0`
+  e a outra tabela em `0x803723DC`: inspecionar em runtime para saber a que
+  classes pertencem (não há símbolos no DOL).
+- **Slot 0**: observar `FUN_80067984` (`0x80067984`) em execução e o valor da
+  vtable runtime em `ator+0` — é o objeto do jogador, da câmera ou do mundo?
+
+Perguntas curtas da sexta rodada:
+- `FUN_8006454C` é método da vtable runtime `0x803C66C4` (jogador)? A busca
+  estática só encontrou sua palavra em `0x8034FF48` e em `.data1`.
+- Quem chama `FUN_80180028`/`FUN_801AE660` (0 chamadores estáticos) — são
+  métodos de vtable runtime de física/colisão?
+- O que é a grade de objetos de `0x9C` bytes que `FUN_800901E8` percorre?

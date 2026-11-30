@@ -263,6 +263,32 @@ Continuação na mesma branch `janela-b-estatico`, Ghidra somente leitura.
    `state+0x28/+0x2C/+0x30` (de `r26`=r5=`0x804890C8`).
 6. Nenhuma ferramenta de escrita; nenhum save do Ghidra.
 
+## Sexta rodada (varredura de function pointers, reset de matriz, slot 0)
+
+1. `search_byte_patterns` para `80070be4`, `8006454c`, `8007e64c`, `800f35d4`
+   em todo o DOL: 3, 2, 3 e 3 hits. `0x80350298` = vtable `0x803500D0+0x1C8`;
+   os demais hits em `.data1`/`.data5`.
+2. `read_memory` ao redor de cada hit: vtables adicionais identificadas em
+   `0x8034FF48`, `0x80350E58`, `0x8035BD28`, `0x8037577C`, `0x803785D0` e tabela
+   em `0x803723DC`; os quatro ponteiros aparecem em `+0x10` dessas vtables
+   (exceto `0x80070BE4` em `+0x1C8` da vtable do slot 0).
+3. `get_functions(8008d864)`: assinatura `(int param_1)`; decomp mostra dois
+   blocos que regravam matrizes `+0x18..+0x44` e `+0x5C..+0x88` com constantes
+   e translação de `+0xC..0x14`/`+0x50..0x58`, chamando `FUN_800315C0`.
+   Único chamador `FUN_800901E8`, que itera uma grade de passo `0x9C`; chamado
+   por `FUN_800914C4`.
+4. `search_instructions(stfs/stw, "0x4("/"0x8("/"0xc(")` filtrado por chamadores
+   de `FUN_800315C0` e excluindo `r1`: escritores confirmados
+   `FUN_8006454C`, `FUN_80066204`, `FUN_80148258`, `FUN_80147EE0`,
+   `FUN_80180028`, `FUN_801AE660` (e `FUN_80072D2C` em estado, não ator).
+5. `get_functions(callers)` para `80148258/80147ee0/80180028/801ae660` e
+   `search_byte_patterns` desses endereços: nenhum aparece em vtable estática.
+6. `get_xrefs_to(80066204,803500d0)`: uma chamada (`0x800717BC`) e uma gravação
+   da vtable (`0x80066238`). `get_functions(callees)` de `FUN_80066204`: 13
+   funções, nenhuma com nome de papel. String `CAMERA_0` (`0x80337B34`) só tem
+   xref em `FUN_80087A64` — sem ligação com o slot 0.
+7. Nenhuma ferramenta de escrita; nenhum save do Ghidra.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -298,8 +324,12 @@ escrita foi usada; o projeto permanece como encontrado.
   sobrevivência do slot 0, destino dos dois trios de floats). Falhou: listar um
   top 10 confiável de escritores de `+0x1C/+0x20/+0x24` (a varredura é dominada
   por writes na stack `r1`) e classificar o slot 0 sem símbolos.
+- **Sexta rodada:** feito (varredura dos quatro function pointers, identificação
+  das vtables, `FUN_8008D864` como reset de matriz em grade de `0x9C` bytes,
+  lista de escritores de `+4/+8/+0xC`, referências ao slot 0). Falhou: classificar
+  o slot 0 e os escritores por papel (IA/física/cutscene) sem símbolos; a vtable
+  runtime `0x803C66C4` não existe como bytes no DOL.
 - **Próximo passo único:** na Janela A, breakpoint em `FUN_8006454C`
-  (`0x8006454C`) e em `FUN_802337A0` (`0x802337A0`) lendo `r3/r4/r5` e
-  `ator+0xE0/+0xE4` — isso resolve se o caminho de matriz do jogador pode ser
-  reaproveitado pelo fantoche e qual dos dois trios de `FUN_800A4260` é a
-  posição.
+  (`0x8006454C`) com watchpoint em `ator+0x4/+0x8/+0xC` — separar o cache da
+  matriz da posição autoritativa e decidir se o hook deve atuar em `+0x1C..` ou
+  no `r4` de `FUN_80031520`.
