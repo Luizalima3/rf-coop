@@ -1491,6 +1491,74 @@ RESTAURACAO FINAL — dois Dolphins reiniciados pelo save state, hooks
 originais (9421fda0 / d01f0054), nenhum breakpoint/watchpoint ativo,
 commit aae5876 intacto, nenhum save feito. Nao implementar coop nesta etapa.
 
+## CICLO DE VIDA DO ATOR — escritor de +0x70 e listas (30/11/2026)
+
+Regras respeitadas: sem saves, ISO/saves originais intactos, savestate
+restaurado no fim, nenhum hook/breakpoint/watchpoint ativo, nao alterar
++0x110/+0x290/IA/animacao/escala, nenhum teste de criacao de atores.
+
+TAREFA 1 — watchpoint em +0x70 (CONFIRMADO POR RAM + NEGATIVO DINAMICO).
+Ponheiros relidos no inicio: pool[0]=0x929E48E0 (+0x70=0x929FC940),
+pool[7]=0x929EA3A0 (+0x70=0x92A020C0).
+Z2 de 4 bytes em 0x929E4950 e 0x929EA410: 50 paradas possiveis, ZERO
+escritas no estado carregado. Boot limpo (sem savestate) tambem nao alcancou
+o ponto de carregar atores (frame 76, pool ainda nulo) antes da tela inicial.
+- CONFIRMADO POR ASSEMBLY: o escritor e
+  `0x800623B4: stw r3,0x70(r31)` em `FUN_800622F8`, com r3 = retorno de
+  `FUN_8005854C` (`bl` em 0x800623AC). `FUN_800622F8` e chamada por
+  FUN_800F2B5C e FUN_8007DF64.
+- Cadeia estatica: FUN_80072AC4 -> vtable+0x48 -> FUN_80066FAC (NPC) ou
+  0x8013DC80 (Raguna) -> FUN_800F2B5C -> FUN_800622F8 -> +0x70.
+- Vtables lidas: 0x803500D0 (NPC) e 0x80363E80 (Raguna); o metodo +0x48
+  respectivo e 0x80066FAC e 0x8013DC80; +0x4C em ambos e FUN_80064B54.
+- NAO OBSERVADO DINAMICAMENTE: nenhuma execucao de 0x800623B4, 0x800622F8,
+  0x8007DF64 ou 0x80072AC4 em 10+ continue/12 s no estado carregado.
+
+TAREFA 2 — listas (MISTO).
+- CONFIRMADO DINAMICAMENTE: FUN_8007B03C roda quase todo frame, mas com
+  r3=0x803CB90C ou 0x803CB90C-like e objetos que NAO sao pool (ex.:
+  0x80486DC0, +0x70=0x437F0000 = 256.0f). FUN_8007AEDC cria os nos em
+  0x80489790, passo 0xC. Nenhuma chamada com r3=0x8046B7E4 foi vista.
+- CONFIRMADO POR RAM: lista em DAT_8046B7E4 tem head=tail=0x804896C8,
+  count=1; o no 0x804896C8 tem next=0, prev=0, obj=0x929EA3A0 = pool[7].
+- CONFIRMADO POR ASSEMBLY: FUN_8007B03C(param_1,param_2) cria no via
+  FUN_8007AEDC, grava `*(no+8)=param_2` e encadeia em param_1[0]/[1].
+  FUN_80072AC4 usa FUN_8007B0F4(&DAT_8046B7E4,pool[i],0) e, se ausente,
+  FUN_8007B03C(&DAT_8046B7E4,pool[i]).
+- No: FUN_800622F8 roda ANTES da insercao e ja preenche +0x70 (ordem estatica).
+
+TAREFA 3 — FUN_80072AC4 (PARCIAL). CONFIRMADO POR ASSEMBLY: pega indice
+de FUN_80255A04, chama vtable+0x48 com (pool[i], uVar2, &pos, &rot),
+FUN_8007B0F4/FUN_8007B03C na lista, marca bits em +0x9C, chama +0x4C
+10 vezes e grava estado 2 em 0x804866FC+i*0xD. Chamador unico:
+FUN_800A4340. NAO OBSERVADO DINAMICAMENTE (nenhuma chamada em 2 janelas).
+
+TAREFA 4 — slots 1..32 (CONFIRMADO POR RAM, estado atual). Todos os 33
+slots tem objeto alocado. +0x70 valido SOMENTE em 0 e 7. Vtable 0x80363E80
+(mesma de Raguna) em 1..13 e 30..31; 0x80351608 em 14..29 e 32; 0x803500D0
+no slot 0. Slots 1,2,9,19,23,26 tem coordenadas em +0x84 mas +0x70=0.
+Estado em 0x804866E4+i*0x34+0x18: slot 7 = 2, todos os outros = 0.
+NAO FOI possivel observar inicializacaonormal/troca de mapa (tela inicial
+sem input; nenhuma funcao de carga disparou).
+
+TAREFA 5 — respostas:
+1. PC que instala +0x70: CONFIRMADO POR ASSEMBLY — 0x800623B4
+   (`stw r3,0x70(r31)`), NAO OBSERVADO DINAMICAMENTE.
+2. Funcao que cria/obtem o objeto: CONFIRMADO POR ASSEMBLY —
+   FUN_8005854C, chamada por FUN_800622F8; cadeia via FUN_800F2B5C e o
+   metodo virtual +0x48. Identidade do objeto interno: NAO IDENTIFICADO.
+3. Funcao que registra nas listas: CONFIRMADO POR ASSEMBLY + RAM —
+   FUN_8007B03C / FUN_8007B0F4, lista DAT_8046B7E4, no 0x804896C8 -> pool[7].
+4. Sequencia de inicializacao: HIPOTESE (ordem estatica apenas, nao medida).
+5. Slot livre para outro ator: NAO IDENTIFICADO. Ha slots com a mesma
+   vtable de Raguna e +0x70=0, mas nada prova que possam ser usados.
+6. Caminho de segundo personagem: NAO IDENTIFICADO. Nada aqui mostra
+   criacao de segundo ator; apenas o ciclo de um ja existente.
+
+RESTAURACAO — dois Dolphins reiniciados pelo save state; nenhum breakpoint,
+watchpoint ou hook ativo; commit aae5876 intacto; nenhum save feito.
+Nao implementar segundo jogador nesta etapa.
+
 
 
 
