@@ -68,6 +68,16 @@ def mapa_local():
         return 0
 
 
+DEGRAUS = (30.0, 60.0, 100.0, 60.0, 30.0)
+DURACAO_DEGRAU = 2.0
+
+
+def fonte_sintetica(inicio):
+    """X = 52 + Delta, Y = 1, Z = 323; Delta em escala, 2 s por degrau."""
+    k = int((time.time() - inicio) / DURACAO_DEGRAU) % len(DEGRAUS)
+    return (52.0 + DEGRAUS[k], 1.0, 323.0)
+
+
 def limitar_alvo(destino, local):
     """Limita a distancia XZ a 250 em relacao ao Raguna local; Y inalterado."""
     if local is None:
@@ -98,6 +108,8 @@ def main():
     ap.add_argument("--peer-port", type=int, required=True)
     ap.add_argument("--seguir-ator", action="store_true",
                     help="mantido por compatibilidade; o destino e sempre o mailbox")
+    ap.add_argument("--fonte-sintetica", action="store_true",
+                    help="envia X=52+Delta em escala sem mover o Raguna local")
     args = ap.parse_args()
 
     dme.hook()
@@ -114,6 +126,7 @@ def main():
     recebidos = 0
     ultimo_envio = 0.0
     ultimo_log = 0.0
+    inicio = time.time()
 
     escreve_mailbox(0, (0.0, 0.0, 0.0), 0)  # override desligado ate chegar pose
     print(f"Bridge UDP {args.port} -> {args.peer}:{args.peer_port} a {HZ} Hz")
@@ -148,7 +161,7 @@ def main():
                 pass
 
             if agora - ultimo_envio >= 1.0 / HZ:
-                p = posicao_jogador()
+                p = fonte_sintetica(inicio) if args.fonte_sintetica else posicao_jogador()
                 if p and all(math.isfinite(v) for v in p):
                     sock.sendto(
                         json.dumps({"seq": seq, "x": p[0], "y": p[1], "z": p[2],

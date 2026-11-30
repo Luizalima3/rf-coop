@@ -10,9 +10,7 @@ import dolphin_memory_engine as dme
 
 AQUI = os.path.dirname(__file__)
 ITENS = [
-    ("input_hook.bin", 0x8040D000, 0x8003CE20),
     ("draw_hook.bin", 0x8040C000, 0x8006454C),
-    ("move_hook.bin", 0x8040E000, 0x80120974),
 ]
 
 
