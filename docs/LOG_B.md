@@ -217,6 +217,33 @@ Continuação na mesma branch `janela-b-estatico`, Ghidra somente leitura.
    `FUN_80072D2C` apenas por `FUN_800A4260` (`0x800A42D4`).
 8. Nenhuma ferramenta de escrita foi usada; nenhum save do Ghidra.
 
+## Quarta rodada (argumentos de carga, slot 6, teste 0x3010, origem da posição)
+
+1. `disassemble_function(800a4260)` + `get_functions(decompiled_code)`:
+   r3=slot, r4=float3* (ou nulo → `FLOAT_80572AD8`), r5=`0x804890C8`,
+   r6..r10 repassados; validação com `FUN_800731A8/80073184/800731C8`;
+   carga via `FUN_80072D2C`; exceção slot `0xB` → recursão com slot `0x18`;
+   descarga/`get` via `FUN_800A4500`.
+2. `search_instructions(bl, "0x800a4260")` e `(bl, "0x80212a74")` e
+   `(bl, "0x80072d2c")`: apenas 2, 2 e 1 sites; nenhum com literal 6 ou 7.
+   `FUN_80213CFc` fixa slot 9; `FUN_80218760` lê slot de `param_9+0x64`.
+3. `get_functions(decompiled_code)` de `FUN_80097798`: loop `for i=1..0x20`
+   chamando `FUN_800A4500(i)` e `FUN_800A4490(i)` quando
+   `FUN_800A74E4(-1,-1)==7` — descarga de todos os slots, inclusive 6 e 7.
+4. `search_instructions(operand "0x3010")`: 8 matches; dois testes reais,
+   `FUN_80031774` (`0x8003178c/90`, chamada por `FUN_8007B1A8` em
+   `0x8007B1C8`) e `FUN_800317E0` (`0x80031820/24`). Ambos usam
+   `lhz r,0x34(entidade)` + `andi 0x3010` + `cmpwi 0x3010`.
+5. Interpretação big-endian: palavra `0x31360200` em `+0x34` → `lhz` lê
+   `0x3136`; `0x3136 & 0x3010 == 0x3010`. O teste passa.
+6. `get_functions(decompiled_code)` de `FUN_8006454C`: reconstrói a matriz em
+   `+0x40` a partir de `+0x10/+0x14/+0x18` e translação `+0x1C/+0x20/+0x24`
+   (ou `+0x84..`/`+0xE8..`), chama `FUN_800315C0` e copia a translação da
+   matriz para `+0x84/+0x88/+0x8C` e `+4/+8/+0xC`.
+7. Tentativa de `read_memory(0x803C66C4)` falhou: vtable em BSS, preenchida
+   em runtime — não é dado estático do DOL.
+8. Nenhuma ferramenta de escrita; nenhum save do Ghidra.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -243,7 +270,12 @@ escrita foi usada; o projeto permanece como encontrado.
   de `0x803C1C90`; `FUN_80070BE4` recalcula `+0x40`; máquina de estados e
   caminho de carga). Falhou: achar a instrução que liga literalmente o bit `0x2`
   da flag `+0x34` (hipótese: vem copiada de outra flag).
-- **Próximo passo único:** na Janela A, breakpoint em `FUN_80031520`
-  (`0x80031520`) lendo `r4` **e** watchpoint de escrita em `ator+0x40` para
-  confirmar que o override é sobrescrito no mesmo quadro; se confirmado, o hook
-  deve trocar a matriz de origem passa em `r4`, não escrever em `+0x40`.
+- **Quarta rodada:** feito (argumentos/validação de `FUN_800A4260`, cadeia de
+  carga, descarga em massa, duplo teste `0x3010` com `lhz`, origem da posição
+  em `+0x1C/+0x20/+0x24`). Falhou: provar que o slot 6 é cópia do Raguna e
+  determinar o gatilho exato (cutscene vs. mapa) sem símbolos.
+- **Próximo passo único:** na Janela A, breakpoint em `FUN_800A4260`
+  (`0x800A4260`) lendo `r3`/`r4` e comparar `FUN_800A4260(6, …)` com
+  `FUN_800A4260(7, …)`; em paralelo, medir se escrever em
+  `ator+0x1C/+0x20/+0x24` sobrevive a `FUN_8006454c` — é a fonte real da
+  matriz, não `+0x40`.

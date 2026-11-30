@@ -81,6 +81,21 @@ Nenhuma consulta ao Dolphin. Nenhuma escrita na RAM.
 | Transições da máquina de estados | tabela `0x804866E4 + i*0x34` | De `FUN_80072D2C`: se `+0x18==0` → carrega; `FUN_800580A0` retorna 0 → `+0x18=2`; retorna !=0 → `+0x18=1` e `+0x0=1`, depois `FUN_800583C8` bem-sucedido → `+0x10=1`, `FUN_80058DEC` bem-sucedido → `+0x8=1`. Se `+0x18==2` → `FUN_800A4490` (descarga). `FUN_800731EC`: se `+0x18==1` e `+0x0/+0x8/+0x10==2` → escreve `+0x18=2`. `+0x1C..+0x30` recebe 6 parâmetros do chamador. | Alta |
 | Quem chama o carregador | `FUN_80072D2C` ← `FUN_800A4260` (`0x800A42D4`) | `FUN_800A4260(slot, float3* opcional)`: se `FUN_800731A8(slot)` (estado 0) → monta 3 floats (de `r4` ou constantes) e chama `FUN_80072D2C` com `r5=0x803490C8`; se estado 1 → retorna 0; se estado 2 → `FUN_800A4500`. Slot `0x18` chama a si mesmo recursivamente (`0x800A42E8`). Chamado por `FUN_80212A74` (`0x80212ACC`) e por si; `FUN_80212A74` ← `FUN_80213CFC` (`0x80213D78`) e `FUN_80218760` (`0x8021878C`). **Sim: um slot com `+0x18==0` pode ser carregado; a entrada correta é `FUN_800A4260(slot, ...)` (que valida e fornece os parâmetros), não `FUN_80072D2C` direto.** | Alta |
 
+## Quarta rodada — argumentos de `FUN_800A4260`, slot 6, teste `0x3010` e origem da posição
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Argumentos reais de `FUN_800A4260` | `0x800a4260` | Assembly: `r3` = índice do slot (`cmpwi r3,0`); `r4` = ponteiro para 3 floats (`cmpwi r4,0` → se 0 usa `FLOAT_80572AD8` para os três, senão `lfs 0x0/0x4/0x8(r4)`); `r5` = `0x804890C8` (`lis -0x7fb7`/`subi 0x6f38`) passado a `FUN_80072D2C`; `r6..r10` são apenas repassados. Assinatura Ghidra: `undefined4 __stdcall (8×undefined8, int param_9, undefined4* param_10)` — o decomp chama o slot de `param_9` e o float3 de `param_10`, mas o assembly é autoritativo: slot=r3, float3=r4. | Alta |
+| O que `FUN_800A4260` valida e grava | `0x800a4260` | Não escreve diretamente: `FUN_800731A8(slot)` (estado `+0x18==0`) → monta 3 floats e chama `FUN_80072D2C` (que escreve `+0x18`, `+0x0/+8/+0xC/+0x10/+0x14`, `+0x1C..+0x30`); se `slot==0xB` chama a si mesma com slot `0x18` e float3 nulo; `FUN_80073184` (==1) → retorna 0 sem fazer nada; `FUN_800731C8` (==2) → `FUN_800A4500(slot)` devolve o ponteiro do pool. **Não grava `+0x70`** (isso é `FUN_80040040`). | Alta |
+| Cadeia de chamada e contexto | `FUN_80212A74`, `FUN_80213CFC`, `FUN_80218760` | `FUN_80212A74` recebe slot em `param_10` e float3 em `param_11`; chama `FUN_8021288C` (se !=0, marca `param_12=1` e não carrega), depois `FUN_800A4260`, e ao obter ator chama método virtual `+0x54` e `FUN_80064B48`. `FUN_80213CFC` **fixa o slot 9** (`FUN_80074E90(9)`, `FUN_80212A74(...,9,...)`, `FUN_800A4500(9)`) e é chamada por `FUN_80214788`. `FUN_80218760` tira o slot de `param_9+0x64` e o float3 de `param_9+0x68` (dados, não constante), e chama `FUN_80218690`. **Não há literal 6 ou 7 em nenhum site de carga**: slots 6/7 são data-driven; a única exceção codificada é 0xB→0x18. | Alta |
+| Descarga dos slots 6/7 | `FUN_80097798` | `if (FUN_800A74E4(-1,-1) == 7) { for (i=1; i<0x21; i++) { a=FUN_800A4500(i); if (a) FUN_800A4490(i); } }` — **todos os slots 1..32 (inclui 6 e 7) são descarregados** nesse caminho (típico de troca de mapa/cutscene). O teste `==7` é o estado retornado por `FUN_800A74E4`; a interpretação "troca de mapa/cutscene" é **hipótese** (sem símbolos). | Alta para o loop; hipótese para o rótulo |
+| Slot 6 vs 7 na carga | ID 3 em `0x803509B8` e `0x803509BC` | Mesmo ID 16-bit (3), mesmo construtor (`FUN_8013DB70`/vtable `0x80363E80`), mesma tabela de estado. **Não encontrei código que use o slot 6 explicitamente como cópia do Raguna**; a única relação codificada é `FUN_800A4260`: slot 0xB carrega também o slot 0x18. "Slot 6 = cópia" é **hipótese** não confirmada estaticamente. | Alta (mesmo ID) / hipótese (cópia) |
+| Teste `0x3010` — campo e offset | `0x8003178c`/`0x80031790` e `0x80031820`/`0x80031824` | **Duas** checagens idênticas: `lhz r0,0x34(entidade)`; `andi. r0,r0,0x3010`; `cmpwi r0,0x3010`. Em `FUN_800317E0` a entidade vem de `param_2[1]` (array, `lwzx` em `0x80031818`) e o teste é no **offset `+0x34` da entidade**; em `FUN_80031774` a entidade é `r3` direto (mesmo offset), e essa função é chamada por `FUN_8007B1A8` (`0x8007B1C8`). É `lhz` (16 bits), não `lwz`. | Alta |
+| Por que o valor `0x31360200` passa | interpretação big-endian | O valor citado é uma **palavra de 32 bits**: bytes `31 36 02 00`. O `lhz` em `+0x34` lê a **metade alta `0x3136`**; `0x3136 & 0x3010 = 0x3010` → o teste passa. O cálculo do usuário (`0x31360200 & 0x3010 = 0`) usou a palavra inteira, não a meia-palavra que o código lê. | Alta (se o valor relatado estiver em `+0x34`) |
+| Exceção do global | `FUN_80031774`, `FUN_800317E0` | Depois do `0x3010`, ambas chamam `FUN_800450E8` (palavra global `0x803C1C90`); se ela for 0 → callback/desenho; se !=0 → `rlwinm. r0,r0,0,0x1e,0x1e` (bit 30 da palavra, que está acima dos 16 bits carregados por `lhz`). | Alta para a instrução; efeito prático do bit a confirmar |
+| Origem de `r31+0x4/+0x8/+0xC` em `FUN_80070BE4` | `0x80070be4` | `FUN_8006454c` (decomp) reconstrói a matriz em `param_1+0x40` a partir de rotações `+0x10/+0x14/+0x18`, translação `+0x1C/+0x20/+0x24` (e caminho alternativo com `+0x84/+0x88/+0x8C` e `+0xE8/+0xEC/+0xF0`), chama `FUN_800315C0`, e **copia a translação da matriz** (`+0x4C/+0x5C/+0x6C`) para `+0x84/+0x88/+0x8C` **e para `+4/+8/+0xC`**. Portanto `+4/+8/+0xC` é um **cache da translação da matriz**, não a fonte autoritativa do movimento; o que move o ator é o que alimenta `+0x1C/+0x20/+0x24` (ou o caminho com `+0x84..`), e a matriz é read-modify-write. | Alta |
+| O que move o slot 6 | — | Não determinado estaticamente: não há xrefs diretas para a entrada do pool `0x804863F0` nem para um ator de slot 6; o slot 6 compartilha ID/construtor/estado com o 7 e é carregado/descarregado pelos mesmos caminhos genéricos. **Hipótese**: seja um segundo corpo da mesma classe acionado pelos dados de cena (`param_9+0x64` em `FUN_80218760`), não por um código especial. | Baixa (hipótese) |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -144,3 +159,26 @@ Perguntas curtas da terceira rodada:
 - Vale mais carregar um slot com `+0x18==0` via `FUN_800A4260(slot, ...)` do que
   tentar reaproveitar o slot 8?
 - O override em `+0x40`some no frame seguinte? (Evidência estática diz sim.)
+
+Sondas da quarta rodada:
+
+- Breakpoint em `FUN_800A4260` (`0x800A4260`): ler `r3` (slot), `r4` (float3
+  ou 0) e, na volta, `0x804866E4 + slot*0x34 + 0x18` (0 → 1/2).
+- Breakpoint em `FUN_80218760` (`0x80218760`) e leitura de `param_9+0x64`:
+  é ali que vem o índice 6 ou 7? Confirmar se os dois slots são carregados
+  juntos numa troca de cena.
+- Watchpoint de escrita em `0x804863F0` (entrada do pool do slot 6) e no
+  estado `0x8048681C` (`0x804866E4 + 6*0x34`).
+- Watchpoint em `entidade+0x34` do filho `0x92A05990` (= `0x92A059C4`):
+  confirmar que a palavra é `0x31360200` e que o `lhz` lê `0x3136` (passa no
+  teste `0x3010`). Se falhar, verificar `FUN_80031774` vs `FUN_800317E0`.
+- Watchpoint em `ator+0x1C/+0x20/+0x24` (jogador `0x804B9DBC/C0/C4`) e em
+  `ator+0x84/+0x88/+0x8C` (`0x804B9E24/28/2C`): são a fonte real que realimenta
+  `+0x40` e `+4/+8/+0xC`.
+
+Perguntas curtas da quarta rodada:
+- `FUN_800A4260(6, ...)` e `FUN_800A4260(7, ...)` são chamados no mesmo instante?
+  O slot 6 é cópia do Raguna ou outro personagem com o mesmo modelo?
+- O teste `0x3010` passa no filho 72 quando se lê a meia-palavra `0x3136`?
+- Se o mod escrever `+0x1C/+0x20/+0x24` em vez de `+0x40`, a posição do
+  fantoche persiste depois de `FUN_8006454c` reconstruir a matriz?
