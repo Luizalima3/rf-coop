@@ -1304,6 +1304,61 @@ PROXIMO PASSO UNICO: ligar a ponte UDP existente ao mailbox 0x80408200
 (guest com o hook de override ativo) e validar que o NPC segue o host
 em tempo real, com o Raguna permanecendo no lugar.
 
+## ETAPA FINAL — mailbox com seq, ponte UDP e teste nos dois Dolphins (29/11/2026)
+
+TAREFA 1 — identificacao (FEITO). Recorte 200x200 em volta do centroide medido
+(245,342) da captura A salvo em `docs/slot0.png`. Mostra uma personagem
+feminina pequena, cabelo claro esverdeado, vestido rosa/branco com faixa
+marrom, segurando um bastao/arma, sobre piso de lajotas com mesa de madeira
+ao fundo. Identidade NAO afirmada (so descricao do que aparece).
+
+TAREFA 2 — mailbox e suavizacao (FEITO). Layout 0x80408200: seq(u32),
+x/y/z(f32), valid(u32), last_seq, last_frame, restore x/y/z. Hook em
+0x8006454C rele a cada chamada; `pos += (alvo-pos)*0.35` por chamada;
+teleporte se dist² > 90000 (300²); pool[0]==0 (carga) sem escrever; se seq
+nao avancar em 60 frames, valid=0 e posicao atual salva para restaurar.
+- Teste local: X 132.732 -> 171.457 -> 172.382 -> ... -> 172.732
+  (~8 amostras de 0,1 s). Apos parar o seq: valid=0 e
+  restore=(172.732,1.000,134.269). CONFIRMADO POR RAM.
+
+TAREFA 3 — ponte (FEITO). `coop_bridge.py` reescrito: destino = mailbox
+0x80408200 (seq crescente, x/y/z, valid=1), origem = posicao real do
+jogador 0x804B9F14. ctrl+C escreve valid=0. Protocolo UDP inalterado.
+
+TAREFA 4 — teste automatico (PARCIAL). Injeção de input: hook em 0x8003CE20
+escreve analogico X=0.7 cada quadro, mas o jogador nao andou; os bits de
+direcao (0x803541C0/C8) ligaram, porem a maquina de estados bloqueou.
+Watchpoint em 0x804B9F14: unico escritor PC 0x80120974 (`stfs f0,0x54(r31)`,
+FUN_80120914). Hook nessa instrucao soma um acumulador (passo 0.2) APOS a
+escrita do jogo: X 231.77 -> 246.48 em 2 s (flag ligada). CONFIRMADO POR RAM.
+- Duas pontes UDP rodando (9001<->9002) nos dois Dolphins.
+- Erro slot0 vs alvo suavizado: 0.000 em quase todas as amostras, nas
+  DUAS janelas (ver `medir_coop.py`). CONFIRMADO POR RAM.
+- FALHA VISUAL: 5 screenshots do guest (`23-23-15` a `23-23-25`) mostraram
+  so HUD, cena 3D preta; centroide do NPC/Raguna retornou None. Nao ha
+  evidencia visual de que o corpo acompanhou. Criterio de sucesso NAO
+  plenamente atendido.
+
+TAREFA 5 — duas direcoes (PARCIAL). Erro 0.000 medido nos dois sentidos
+(host->guest e guest->host) por RAM. Sem validacao visual (mesma falha).
+
+OBSERVACOES DE SEGURANCA: hooks manuais (input 0x8040D000, draw
+0x8040C000, move 0x8040E000) foram injetados via DME; o injetor da ferramenta
+escreve o codigo INLINE e sobrescreve instrucoes seguintes — por isso os
+hooks de teste foram injetados manualmente. Nenhum save foi feito.
+
+CLASSIFICACAO: Tarefa 1 FEITO; Tarefa 2 FEITO; Tarefa 3 FEITO; Tarefa 4
+PARCIAL (RAM ok, visual falhou); Tarefa 5 PARCIAL (RAM ok, visual falhou).
+Nao declarar coop funcional: falta evidencia visual do segundo corpo.
+
+RESTAURACAO FINAL — pontes encerradas; dois Dolphins reiniciados pelo save
+state; hooks originais (`9421fda0` em 0x8006454C, `d01f0054` em 0x80120974);
+slot0 X=132.73 nos dois. Projeto da ferramenta compilado com hook no-op.
+
+PROXIMO PASSO UNICO: corrigir a cena preta do guest (verificar se e
+consequencia de Y do alvo ser 231 em vez de ~1, ou do estado de carga do
+save state do dolphin2) e repetir o A/B visual com o alvo dentro da sala.
+
 
 
 

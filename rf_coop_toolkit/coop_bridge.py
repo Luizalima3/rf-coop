@@ -1,13 +1,17 @@
 """Bridge de co-op por memoria para Rune Factory Frontier (Dolphin).
 
-Le a posicao do jogador local na RAM do Dolphin, envia por UDP ao outro
-jogador e escreve a posicao recebida num NPC usado como puppet.
+Le a posicao real do jogador local (0x804B9F14), envia por UDP e grava
+a posicao remota no MAILBOX do hook de override do slot 0. O hook faz a
+suavizacao (0.35 por chamada) e desliga sozinho se o seq parar por 60 frames.
+
+Layout do mailbox (0x80408200): seq(u32), x/y/z(f32), valid(u32),
+last_seq(u32), last_frame(u32), restore x/y/z(f32).
 
 Uso (um processo por Dolphin):
   py coop_bridge.py --port 9001 --peer 127.0.0.1 --peer-port 9002
   py coop_bridge.py --port 9002 --peer 127.0.0.1 --peer-port 9001
 
-Somente escreve X/Y/Z de UM NPC por vez. Ctrl+C restaura o valor original.
+Ctrl+C desliga o override (valid=0) e encerra. Nao salva o jogo.
 """
 from __future__ import annotations
 
@@ -21,19 +25,9 @@ import time
 import dolphin_memory_engine as dme
 
 ATOR = 0x804B9DA0
-ESPELHO = ATOR + 0x174  # 0x804B9F14 - posicao real do jogador
-POSICAO = ESPELHO
-CANAL0 = 0x803BFF2C
-CANAL1 = 0x803C0880  # 0x803BFF2C + 0x954
-REGIAO = (0x80400000, 0x80600000)
+POSICAO_LOCAL = ATOR + 0x174  # 0x804B9F14 - posicao autoritativa do jogador
+MAILBOX = 0x80408200
 HZ = 20
-
-
-def fl(end):
-    try:
-        return struct.unpack(">f", dme.read_bytes(end, 4))[0]
-    except Exception:
-        return 0.0
 
 
 def trio(end):
@@ -43,26 +37,20 @@ def trio(end):
         return None
 
 
-def encontrar_puppet(px, py, pz):
-    """Escolhe o NPC valido mais proximo do jogador (regra, nao endereco fixo)."""
-    candidatos = []
-    for end in range(REGIAO[0], REGIAO[1], 4):
-        t = trio(end)
-        if t is None:
-            continue
-        x, y, z = t
-        if not all(math.isfinite(v) and abs(v) < 10000 for v in (x, y, z)):
-            continue
-        if abs(x) < 1.0 and abs(z) < 1.0:
-            continue
-        if abs(y - py) > 10.0:
-            continue
-        dist = math.hypot(x - px, z - pz)
-        if dist < 5 or dist > 300:
-            continue
-        candidatos.append((dist, end))
-    candidatos.sort()
-    return candidatos[0][1] if candidatos else None
+def u32(end):
+    try:
+        return struct.unpack(">I", dme.read_bytes(end, 4))[0]
+    except Exception:
+        return 0
+
+
+def escreve_mailbox(seq, xyz, valid):
+    """seq(u32), x,y,z(f32), valid(u32)."""
+    dme.write_bytes(
+        MAILBOX,
+        struct.pack(">IfffI", int(seq) & 0xFFFFFFFF,
+                    float(xyz[0]), float(xyz[1]), float(xyz[2]), int(valid)),
+    )
 
 
 def main():
@@ -70,17 +58,9 @@ def main():
     ap.add_argument("--port", type=int, required=True)
     ap.add_argument("--peer", default="127.0.0.1")
     ap.add_argument("--peer-port", type=int, required=True)
-    ap.add_argument("--alvo", type=lambda v: int(v, 16), default=0x804A8940)
     ap.add_argument("--seguir-ator", action="store_true",
-                    help="escreve a pose remota no ator local (guest segue o host entre salas)")
+                    help="mantido por compatibilidade; o destino e sempre o mailbox")
     args = ap.parse_args()
-
-    if args.alvo == 0x804A8940:
-        print(
-            "AVISO: 0x804A8940 e uma struct de ITEM (apontra para nomes de armas), "
-            "nao um personagem. O 'puppet' e so um marcador movel, sem animacao.",
-            flush=True,
-        )
 
     dme.hook()
     if not dme.is_hooked():
@@ -91,103 +71,58 @@ def main():
     sock.settimeout(0.02)
 
     seq = 0
-    alvo = None
-    original = None
     remoto = None
-    ultimo_envio = 0.0
-    ultimo_refind = 0.0
-    recebidos = 0
-    ultimo_log = 0.0
     ultimo_seq_recebido = -1
+    recebidos = 0
+    ultimo_envio = 0.0
+    ultimo_log = 0.0
 
+    escreve_mailbox(0, (0.0, 0.0, 0.0), 0)  # override desligado ate chegar pose
     print(f"Bridge UDP {args.port} -> {args.peer}:{args.peer_port} a {HZ} Hz")
-    print("Ctrl+C restaura o NPC e encerra.\n")
+    print("Destino: mailbox", hex(MAILBOX), "| origem:", hex(POSICAO_LOCAL))
+    print("Ctrl+C desliga o override.\n", flush=True)
 
     try:
         while True:
             agora = time.time()
 
-            # recebe pose do outro jogador
             try:
                 dados, _ = sock.recvfrom(4096)
                 msg = json.loads(dados.decode("utf-8"))
-                s = msg.get("seq", -1)
-                if s >= ultimo_seq_recebido:
-                    remoto = msg
-                    ultimo_seq_recebido = s
-                    recebidos += 1
-            except (socket.timeout, ValueError, OSError):
+                s = int(msg.get("seq", -1))
+                if s > ultimo_seq_recebido:
+                    if all(math.isfinite(float(msg[k])) for k in "xyz"):
+                        remoto = msg
+                        ultimo_seq_recebido = s
+                        recebidos += 1
+                        escreve_mailbox(s, (msg["x"], msg["y"], msg["z"]), 1)
+            except (socket.timeout, ValueError, OSError, KeyError, TypeError):
                 pass
 
-            # so troca de puppet se o atual sumiu/ ficou invalido (nao por estar mais perto)
-            atual_valido = alvo is not None and original is not None
-            if atual_valido:
-                t = trio(alvo)
-                atual_valido = t is not None and all(
-                    math.isfinite(v) and abs(v) < 100000 for v in t
-                )
-            if alvo is None:
-                alvo = args.alvo
-                original = trio(alvo)
-                print(f"Puppet em {hex(alvo)} {original}", flush=True)
-            elif not atual_valido and agora - ultimo_refind > 5.0:
-                p = trio(ESPELHO)
-                if p and all(math.isfinite(v) for v in p):
-                    candidato = encontrar_puppet(*p)
-                    if candidato is not None:
-                        alvo = candidato
-                        original = trio(alvo)
-                        print(f"Puppet em {hex(alvo)} {original}", flush=True)
-                ultimo_refind = agora
-
-            # envia pose local
             if agora - ultimo_envio >= 1.0 / HZ:
-                p = trio(ESPELHO)
+                p = trio(POSICAO_LOCAL)
                 if p and all(math.isfinite(v) for v in p):
-                    msg = {"seq": seq, "x": p[0], "y": p[1], "z": p[2]}
                     sock.sendto(
-                        json.dumps(msg).encode("utf-8"), (args.peer, args.peer_port)
+                        json.dumps({"seq": seq, "x": p[0], "y": p[1], "z": p[2]}).encode(),
+                        (args.peer, args.peer_port),
                     )
                     seq += 1
                 ultimo_envio = agora
 
             if agora - ultimo_log > 5.0:
                 print(
-                    f"  pose local enviada={seq} recebida={recebidos} "
-                    f"puppet={hex(alvo) if alvo else 'nenhum'}",
+                    f"  enviados={seq} recebidos={recebidos} "
+                    f"seq_remoto={ultimo_seq_recebido} mailbox_valid={u32(MAILBOX + 0x10)}",
                     flush=True,
                 )
                 ultimo_log = agora
-
-            # aplica pose remota com interpolacao suave
-            if remoto:
-                destino = POSICAO if args.seguir_ator else alvo
-                if destino is not None:
-                    for i, ch in enumerate("xyz"):
-                        desejado = float(remoto[ch])
-                        if not math.isfinite(desejado):
-                            continue
-                        if args.seguir_ator:
-                            novo = desejado  # teleporte direto entre salas
-                        else:
-                            atual = fl(destino + 4 * i)
-                            novo = atual + (desejado - atual) * 0.5
-                        try:
-                            dme.write_bytes(destino + 4 * i, struct.pack(">f", novo))
-                        except Exception:
-                            pass
 
             time.sleep(1.0 / HZ)
     except KeyboardInterrupt:
         pass
     finally:
-        if alvo is not None and original is not None:
-            for i, v in enumerate(original):
-                try:
-                    dme.write_bytes(alvo + 4 * i, struct.pack(">f", v))
-                except Exception:
-                    pass
-            print("Puppet restaurado.")
+        escreve_mailbox(ultimo_seq_recebido, (0.0, 0.0, 0.0), 0)
+        print("Override desligado (valid=0).", flush=True)
         sock.close()
 
 
