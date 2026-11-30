@@ -1238,6 +1238,72 @@ NPC (FUN_802337A0/FUN_8006454C) e antes do desenho, para aplicar o +40 onde
 nao seja sobrescrito — ou abandonar a via NPC e associar o transform
 secundario 0x8040C000 a um objeto do pool com +0x70 valido.
 
+## ETAPA SEGUINTE — override na FONTE do NPC (SUCESSO PARCIAL, 29/11/2026)
+
+CORRECAO MEDIDA (contradiz a hipotese da janela B): em AMBOS os slots,
+`+0x1C/+0x20/+0x24 = (1,1,1)` e ESCALA — nunca recebe escrita (watchpoint
+Z2: 0 paradas). A posicao autoritativa e `+0x84/+0x88/+0x8C`; `+4/+8/+0xC`
+e apenas cache copiado da matriz. O hook anterior somou +40 em `+0x1C`,
+transformando a escala em 41 — causa provavel do travamento anterior.
+Nao escrever em `+0x1C/+0x20/+0x24`.
+
+TAREFA 1 — sondas de entrada (CONFIRMADO DINAMICAMENTE, controle positivo 10).
+- `FUN_80070BE4`: so nos 25 atores de cena `0x91DBxxxx/0x91DCxxxx` (~43 cada);
+  nenhum slot do pool. `+0x40` desses nos e zero (nao sao atores com posicao).
+- `FUN_8006454C`: r3 = slot 0 (`0x929E48E0`) e slot 7 (`0x929EA3A0`), 42 cada.
+- `FUN_8008D864`: zero chamadas.
+- r3 e confirmado ator pelos offsets: slot0 matriz (132.73,1,134.27),
+  slot7 (52,1,323), em `+0x40..+0x5C`; `+0x70` = raiz da arvore.
+
+TAREFA 2 — watchpoints (CONFIRMADO DINAMICAMENTE, uma conexao GDB).
+- Fonte `+0x84/+0x88/+0x8C` escrita por `0x80062890/98/a0` (FUN_800625b8),
+  a cada 2 contagens de frame.
+- Cache `+4/+8/+0xC` escrito por `0x800628d0/d8/e0` (mesma funcao).
+- `+0x1C/+0x20/+0x24`: ZERO escritas (escala estatica).
+- Ordem no quadro (Z0 duplo): escritor, escritor, matriz, matriz.
+  FUN_800625b8 roda ANTES de FUN_8006454C — logo hookar a entrada da
+  matriz permite gravar a fonte no mesmo quadro.
+
+TAREFA 3 — override (SUCESSO, evidencia RAM + screenshot).
+- Hook em `0x8006454C`, chave `r3 == pool[0]` relido a cada chamada.
+- Mailbox `0x80408200/04/08` com xyz FIXO (nao acumulativo) — evitar
+  somar +40 a cada chamada (2x por quadro). Contador em `0x8040820C`.
+- Grava `+0x84/+0x88/+0x8C` (fonte) e `+4/+8/+0xC` (cache). NAO toca
+  `+0x1C/+0x20/+0x24` nem `+0x40`.
+- Bug corrigido: branch para cave calculado dinamicamente
+  (`483a3ab4`), nao o hardcoded `483d6ae0` do endereco antigo.
+- Verificador: branch correto, LR salvo, r27-r31 preservados; unico
+  aviso e "frame desbalanceado" — falso positivo (hook e tail-branch,
+  a funcao original faz o epilogo).
+- RAM no frame 380500: A (override) slot0 fonte/cache/matriz X=172.73;
+  B (no-op, mesmo mailbox) X=132.73; escala (1,1,1) nos dois; slot7 X=52.0
+  inalterado em ambos. Jogo rodou (1940 chamadas) sem travar.
+- A/B no MESMO frame absoluto 380500, imagens `22-41-24.png` (A) e
+  `22-42-52.png` (B). Diff pixel total 19.145.810 com bbox da tela toda —
+  a camera girou entre as capturas, entao bbox nao localiza o NPC.
+- Medida objetiva alternativa (centroide por cor, `centroide_npc.py`):
+  NPC relativo ao Raguna: X=132.73 -> dx=-95.9 px; X=172.73 -> dx=-143.3;
+  X=212.73 -> dx=-187.9. Raguna em x=387.9/387.8/388.0 (inalterado).
+  Movimento monotonico de ~-46 px por +40 unidades de X.
+
+TAREFA 5 — serie de screenshots (FEITO em parte): terceira captura
+`22-45-24.png` com mailbox X=212.73 confirmou slot0=212.73, slot7=52.0
+e dx=-187.9. Ponte UDP NAO foi implementada nesta etapa.
+
+CLASSIFICACAO: Tarefa 1 FEITO; Tarefa 2 FEITO; Tarefa 3 FEITO
+(evidencia RAM + centroide, Raguna inalterado); Tarefa 4 NAO APLICAVEL
+(NPC nao voltou); Tarefa 5 PARCIAL (mailbox + screenshots feitos,
+ponte UDP pendente). Nao declarar coop funcional: ainda ha um unico
+corpo controlavel e a ponte nao liga o puppet.
+
+RESTAURACAO FINAL — `rf_frame_hook.s` recompilado/reinjetado com no-op em
+0x8003CE20; `draw_hook.s` removido; slot0 X=132.73, slot7 X=52.0; sem
+breakpoints/watchpoints ativos. Save original intacto, nenhum save feito.
+
+PROXIMO PASSO UNICO: ligar a ponte UDP existente ao mailbox 0x80408200
+(guest com o hook de override ativo) e validar que o NPC segue o host
+em tempo real, com o Raguna permanecendo no lugar.
+
 
 
 
