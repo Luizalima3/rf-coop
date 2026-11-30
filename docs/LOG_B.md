@@ -135,6 +135,58 @@ Data: 29/11/2026.
   `0x80492800` usados pelo setter: `0x30,0x31,0x32,0x33,0x34,0x36,0x380,
   0x384,0x388,0x398,0x399`. **Nenhum** em `0x24/0x25` ou `0x39c..0x3bb`.
 
+## Segunda rodada (tarefas 1–7) — consultas feitas
+
+Continuação na mesma branch `janela-b-estatico`, Ghidra somente leitura.
+
+1. `get_functions(80031520,800315c0,800317e0)` — assinaturas:
+   `FUN_80031520(float* param_1, float* param_2)`;
+   `FUN_800315c0(float* param_1, float* param_2)`;
+   `FUN_800317e0(int param_1, uint* param_2)`.
+   `FUN_800317e0` tem 1 chamador (`FUN_800318a8`) e 3 sites de chamada
+   (`0x800318f4`, `0x80031924`, `0x80031968`).
+2. `get_functions(8003cdc0, decompiled_code)` — ordem no quadro registrada
+   (ver tabela). `ReadAllControllerChannels` em `0x8003cdf8`.
+3. `get_xrefs_to(800318a8)`: 25 chamadores; entre eles `FUN_8006AC58`
+   (`0x8006ae28`) e `FUN_800779B0` (`0x80077a84`), que também chamam
+   `FUN_800315c0` logo antes.
+4. Desmontagem filtrada de 5 chamadores de `FUN_800315c0`
+   (`800515dc`, `8006454c`, `8006ac58`, `8007091c`, `800779b0`): em todos,
+   `r3` é um ponteiro lido de `+0x70` ou de uma global; `r4` é `obj+0x40` ou
+   uma matriz na stack montada por `FUN_802337A0`.
+5. `get_xrefs_to(8006ac58,800779b0,8007091c,800515dc,8006454c)` e subida por
+   `FUN_80069F9C`/`FUN_8005B5A4`/`FUN_800778D4`/`FUN_8005AB74`.
+6. `disassemble_function(80070be4)`: 12 `stfs` em `+0x40..+0x6C`. Em
+   `FUN_8006454c`, logo após `bl 0x800315c0`, o trio `+0x4C/+0x5C/+0x6C` é
+   lido e copiado para `+4/+8/+C` e `+0x84/+0x88/+0x8C`.
+7. `disassemble_function(8004cc20)` — copia matriz de `r3+0x28` para
+   `r31+0x88`/`r31+0xe8`, monta identidade e chama `FUN_802337A0`;
+   `FUN_802337A0` é multiplicação de matrizes em paired-single (3 `psq_l`
+   de cada lado, 6 `psq_st` no destino).
+8. Extração programática, a partir de `FUN_800716f4`, dos 33 blocos apontados
+   por `0x803502D0`: quatro grupos pela última chamada
+   (`80066204`, `8013db70`, `800934f4`, `802228b0`). Nenhum bloco grava vtable
+   diretamente nem chama os resource loaders.
+9. Vtables lidas nas quatro funções de construção: `0x803500D0`,
+   `0x80363E80`, `0x80351608`, `0x80378F60` (instruções exatas na tabela).
+10. `get_xrefs_to(800580a0,800583c8,80058dec)`: um chamador único para cada,
+    `FUN_80072D2C` nos PCs `0x80072ebc`, `0x80072f00`, `0x80072f30`.
+11. `get_functions(80072d2c, decompiled_code)`: `mulli r28,r3,0x34`, estado
+    em `0x804866E4 + slot*0x34`, seis valores copiados para `+0x1C..+0x30`,
+    IDs 16/16/32 bits e tabelas de callbacks `0x80373014/0x80373090/0x8037310C`.
+    `read_memory` nesses três endereços mostrou ponteiros `0x801Axxxx`,
+    portanto **não são strings**.
+12. `disassemble_function(800317e0)` e `disassemble_function(800450e8)`:
+    checagem `flags & 0x3010 == 0x3010`, teste da palavra global `0x803C1C90`,
+    bit `0x2` como exceção, callback em `+0x5C` via `bctrl` em `0x80031878`.
+13. `search_strings` com `search_term` regex encontrou 10 strings; xrefs:
+    `Raguna` `0x803541FC` ← `0x800AA9E8`; `NPC_FACE*` `0x8033B6A0/B0/C0`
+    ← `FUN_801B5320`; `Model` `0x80336651` ← `FUN_800603F0`;
+    `Lnk_xModel` `0x8033919F` ← `FUN_800FA904`. Nenhuma ligada aos construtores.
+14. Tentativa de `ghidra.search(query=...)` falhou (ferramenta inexistente no
+    catálogo); `ghidra.search_strings` exige parâmetro `search_term`, não `query`.
+    Nenhuma consequência para o projeto.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -145,15 +197,19 @@ escrita foi usada; o projeto permanece como encontrado.
 - `docs/LOG_B.md`
 - `docs/achados_estaticos.md`
 
-## Relatório final
+## Relatório final (atualizado após a segunda rodada)
 
-- **Feito:** Tarefas 1, 2 (com ressalva), 3, 4 (parcial), 5; Tarefa 0 reportada
-  e interrompida conforme a regra do `.map`.
-- **Falhou / não executado:** busca de strings do main.dol (regra do `.map`);
-  identificação estática do alocador que leria `+0x254` em laço de 33; prova de
-  qual chamador de `FUN_80040040` grava a raiz do Raguna; prova de que o bloco do
-  slot 7 chama `FUN_8010A964`.
-- **Próximo passo único:** medir no GDB (Janela A) os watchpoints de escrita
-  listados em `docs/achados_estaticos.md`, começando por `0x804863F4` e
-  `0x929EA410` — isso resolve o formato do pool em tempo real e identifica o PC
-  que instala a raiz.
+- **Feito:** Tarefas 1, 2 (com ressalva quanto à ordem global), 3, 5, 6, 7 e a
+  parte estrutural da Tarefa 4 (grupos, vtables, ausência de chamadas aos
+  resource loaders). Tarefa 0 da rodada anterior reportada e interrompida pela
+  regra do `.map`.
+- **Falhou / não executado:** classificação jogador/NPC/monstro/efeito/câmera
+  de cada um dos 33 slots (sem símbolos, só hipótese); valor numérico do ID do
+  modelo do Raguna (depende da RAM); prova de que o bloco do slot 7 chama
+  `FUN_8010A964`; busca de strings do main.dol da primeira rodada (regra do
+  `.map`); alocador de "slot livre" lendo `+0x254` em laço de 33 (não existe
+  estaticamente).
+- **Próximo passo único:** na Janela A, breakpoint na entrada de
+  `FUN_80031520` (`0x80031520`) lendo `r3`/`r4`, e observar se trocar apenas a
+  matriz de origem (`ator+0x40`) move o fantoche — isso valida diretamente o
+  plano do hook sem depender de classification por nome.

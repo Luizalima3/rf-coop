@@ -42,6 +42,28 @@ Nenhuma consulta ao Dolphin. Nenhuma escrita na RAM.
    indiretamente (via `FUN_8013db70`).
 4. Semântica exata de `0x80492824/25` e de `0x80492B9C..BBC`.
 
+## Segunda rodada — matriz, ordem no quadro, construtores e recursos
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Assinatura de `FUN_80031520` | `0x80031520` | Ghidra: `undefined __stdcall FUN_80031520(float * param_1, float * param_2)`. `r3`=param_1=**raiz/destino**; `r4`=param_2=**matriz de 0x30 bytes (origem)**, em geral `ator+0x40`. Cópia: `psq_l f1,0x0(r4)` → `psq_st f1,0x0(r3)` (repete em 0x8,0x10,0x18,0x20,0x28). `r30 = r3`; laço da árvore lê `0x34` (contagem), `0x38` (base), `0x3c` (passo) e chama `lwz r12,0x58(r4)`/`bctrl`. | Alta |
+| `r3`/`r4` em `FUN_800315c0` | `0x800315c0` | `or r30,r3,r3`; `or r31,r4,r4`; `lha r0,0x32(r3)`; se 1 ou 2 → `bl 0x80031520` com os mesmos parâmetros. | Alta |
+| `r3` nos 5 chamadores examinados | ver evidência | `FUN_800515dc`: `lwz r3,0x0(r31)`, `addi r4,r1,0x108`. `FUN_8006454c`: `lwz r3,0x70(r30)`, `addi r4,r30,0x40`. `FUN_8006ac58`: `lwz r3,0xc4c(r31)` (global `0x80472A1C`), `addi r4,r1,0x38`. `FUN_8007091c`: `lwz r3,0x70(r31)`, `addi r4,r31,0x40`. `FUN_800779b0`: `lwz r3,0x4(r31)` (global `0x804865DC`), `addi r4,r1,0x38`. Ou seja: **r3 = ponteiro da raiz (lido de +0x70 ou de global); r4 = matriz (ator+0x40 ou montada na stack)**. | Alta |
+| Ordem dentro de `FUN_8003CDC0` | `0x8003cdc0` | Decomp: `FUN_8003ABB8()` → `FUN_8004D69C()` → `FUN_80252904()` → `FUN_8024FF34()` → `FUN_8004CA04()` → `if (param_9) { ReadAllControllerChannels(); FUN_8004F224(); }` → `FUN_80036E14(...)` → `FUN_80036660()`. | Alta |
+| Ordem IA → matriz → desenho | `FUN_8007091c`, `FUN_8006ac58`, `FUN_800318a8` | `FUN_8007091c`: `bl 0x80070BE4` (escreve 12 floats em `r31+0x40..+0x6C`) → `lwz r3,0x70(r31)` → `addi r4,r31,0x40` → `bl 0x800315c0`. `FUN_8006ac58`: monta matriz na stack (`bl 0x802337a0`) → `bl 0x800315c0` → `bl 0x800318a8` (que chama `FUN_800317E0`). **A posição/matriz é escrita ANTES da cópia em `FUN_80031520`; o despachante roda DEPOIS.** Confiança alta dentro da função do ator; hipótese para a ordem global entre `ReadAllControllerChannels` e essas funções em todos os casos. | Alta (local) / hipótese (global) |
+| Matriz do ator: 12 floats | `ator+0x40 .. +0x6C` | `FUN_80070BE4` e `FUN_8006454c` gravam `stfs` em `+0x40,+0x44,+0x48,+0x4C,+0x50,+0x54,+0x58,+0x5C,+0x60,+0x64,+0x68,+0x6C`. | Alta |
+| Trio de translação X/Y/Z | `ator+0x4C`, `ator+0x5C`, `ator+0x6C` | `FUN_8006454c` (logo após `bl 0x800315c0`): `lfs f0,0x4c(r30)`, `lfs f1,0x5c(r30)`, `lfs f2,0x6c(r30)`, depois `stfs` em `+0x4/+0x8/+0xC` e `+0x84/+0x88/+0x8C`. Convenção row-major: translação nos elementos 3/7/11 (offsets 0x0C/0x1C/0x2C da matriz). Casa com o filho `0x92A05990` ter X em `+0x0C` (matriz base do filho em +0). **Ordem X/Y/Z inferida pela convenção, não medida.** | Média |
+| Grupos dos 33 construtores | tabela `0x803502D0` | Os 33 blocos dentro de `FUN_800716f4` chamam sempre `FUN_80040DB8`, `FUN_80094E80`, `FUN_80040CD8`; a última chamada define o grupo: slot 0 → `FUN_80066204`; slots 1–13 → `FUN_8013DB70`; slots 14–29 e 32 → `FUN_800934F4`; slots 30–31 → `FUN_802228B0`. | Alta |
+| Vtables por grupo | ver evidência | `FUN_80066204`: `lis r3,-0x7fcb` + `addi 0xd0` → `0x803500D0` gravada em `+0` (e `0x80350198` num subobjeto). `FUN_8013DB70`: `lis r5,-0x7fca` + `addi 0x3e80` → `0x80363E80` em `+0` (chama antes `FUN_800934F4`). `FUN_800934F4`: `lis r3,-0x7fcb` + `addi 0x1608` → `0x80351608`. `FUN_802228B0`: `lis r4,-0x7fc8` + `subi 0x70a0` → `0x80378F60` (chama antes `FUN_800934F4`). **A vtable NÃO é gravada nos blocos da tabela, mas nas funções chamadas.** | Alta |
+| Slots 1–13 compartilham o construtor do slot 7 | `0x803502D0 + i*4` | Todos os blocos 1..13 chamam `FUN_8013DB70`, que grava a mesma vtable `0x80363E80`. Classificar cada um como jogador/NPC/monstro/efeito/câmera **sem símbolos é hipótese**; o que é fato é o agrupamento. | Alta (grupo) / hipótese (classe) |
+| Nenhum bloco chama os resource loaders | `FUN_800716f4` | Os 33 blocos não contêm `bl 0x800580A0/800583C8/80058DEC`. Essas três funções têm **um único chamador cada**: `FUN_80072D2C` (`0x80072EBC`, `0x80072F00`, `0x80072F30`). | Alta |
+| `FUN_80072D2C` — carregador por slot | `0x80072d2c` | Ghidra: `undefined __stdcall FUN_80072D2C(8×undefined8, undefined4 param_9, undefined4 param_10, undefined4 * param_11)`. `mulli r28,r3,0x34`; estado em `0x804866E4 + slot*0x34`; `(&DAT_804866fc)[slot*0xd]` = estado `+0x18` (0/1/2); copia 6 valores de `param_11` para `+0x1C..+0x30`; chama `FUN_8007DAE8(slot)`. | Alta |
+| Tipo do ID de recurso | `FUN_800580A0`, `FUN_800583C8`, `FUN_80058DEC` | Assinaturas: `undefined4 FUN_800580A0(..., undefined4* param_9, int param_10, undefined4* param_11, undefined4 param_12, undefined4 param_13)`; `bool FUN_800583C8(..., int param_9, int param_10, undefined4*, undefined4, undefined4)`; `bool FUN_80058DEC(...)` idem. Na chamada real, o ID é `(uint)*puVar6` com `puVar6 = (ushort*)FUN_8007D13C(*(int*)(entidade+8))` → **16 bits**; para `FUN_800583C8` é `*(ushort*)(tabela+2)` → 16 bits; para `FUN_80058DEC` é `*(int*)(tabela+0xC)` → **32 bits**. `param_12` é ponteiro para tabela de callbacks (`0x80373014`, `0x80373090`, `0x8037310C`) — **não são strings**: os bytes lidos são ponteiros `0x801Axxxx`. `param_13` = índice do slot. | Alta |
+| Origem do ID do modelo do slot 7 | caminho estático | `ent = FUN_8007DAD4(FUN_8007DAE8(7))`; `tab = FUN_8007D13C(*(int*)(ent+8))`; ID = `*(ushort*)(tab+0)` → passado como `param_10` de `FUN_800580A0`. O valor numérico depende da RAM (Janela A). | Alta para o caminho; valor não medido |
+| Flags `0x3010` no despachante | `FUN_800317E0` (`0x800317e0`) | `lhz r0,0x34(r29)`; `andi. r0,r0,0x3010`; `cmpwi r0,0x3010`; `beq` (pula se faltar algum bit). Depois `bl 0x800450E8`; se retornar 0 → chama callback; se !=0 → chama somente se `rlwinm. r0,r0,0,0x1e,0x1e` (bit `0x2`) estiver setado. Callback em `lwz r12,0x5c(r29)` + `bctrl` (`0x80031878`), seguido de `bl 0x80040278`. **Não há teste de distância nem de mapa nesta função.** | Alta |
+| Global da checagem de visibilidade | `0x803C1C90` | `FUN_800450E8`: `lis r3,-0x7fc4`; `lwz r3,0x1c90(r3)`; `blr` — lê uma palavra global. | Alta |
+| Strings dos construtores | — | Nenhuma referência direta a strings nos 33 blocos nem nas quatro funções de construção. Strings encontradas no programa: `Raguna` `0x803541FC` (xref `0x800AA9E8`, `FUN_800AA9C8`), `NPC_FACE%02dN_S/M/L` `0x8033B6A0/B0/C0` (`FUN_801B5320`), `Model` `0x80336651` (`FUN_800603F0`), `Lnk_xModel` `0x8033919F` (`FUN_800FA904`). **Nenhuma aponta para os construtores dos slots.** | Alta |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -55,8 +77,33 @@ Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
 7. `0x92A020F8` — raiz + `0x38` (base da árvore de filhos).
 8. `0x80492824` — 1 byte; e `0x80492B9C` — 1 byte (opcional; confirma papel das variáveis).
 
+Sondas acrescentadas nesta rodada:
+
+- **Breakpoint (não watchpoint) na entrada de `FUN_80031520` (`0x80031520`)**
+  e em `FUN_800315c0` (`0x800315c0`): ler `r3` e `r4` no PC. É a forma direta
+  de confirmar raiz vs. matriz.
+- **Matriz do ator do jogador em BSS** (`base 0x804B9DA0`):
+  X `0x804B9DEC`, Y `0x804B9DFC`, Z `0x804B9E0C` (ator+`0x4C/+0x5C/+0x6C`).
+- **Matriz do ator do slot 7 em MEM2** (`base 0x929EA3A0`, valor da sua sessão):
+  X `0x929EA3EC`, Y `0x929EA3FC`, Z `0x929EA40C`.
+- **Destino da cópia**: raiz `0x92A020C0` (matriz em `+0x00..+0x30`);
+  filho 72 `0x92A05990`, X em `0x92A0599C`.
+- **Slots do grupo "mesmo construtor do slot 7"** (entradas do pool,
+  `0x804863D8 + i*4`): slot 1 `0x804863DC`, slot 13 `0x8048640C`,
+  slot 14 `0x80486410` (outro construtor), slot 29 `0x8048644C`,
+  slot 30 `0x80486450` (terceiro construtor), slot 32 `0x80486458`.
+- **Carregador de recursos por slot**: breakpoint em `0x80072D2C` com
+  `r3` = índice; conferir o ID 16-bit lido em `FUN_8007D13C` e o valor gravado
+  em `0x804866E4 + slot*0x34 + 0x4/+0xC/+0x14/+0x18`.
+
 Perguntas curtas:
-- No watchpoint 1/2: quem escreve o ponteiro e com que valor? Confirma passo 4?
-- No watchpoint 5: o valor escrito é `0x92A020C0`? Em que PC?
-- No watchpoint 6: `+0x254` passa por 4 no slot 8? É o critério de "livre"/"ocupado"?
-- No watchpoint 7: a base `0x92A02150` e o passo `0xC8` são gravados juntos? Por qual PC?
+- Em `0x80031520`, `r3` é `0x92A020C0` e `r4` é `ator+0x40` no quadro em que o
+  Raguna anda? Se o hook da Janela A trocar apenas `r4`, o boneco se move?
+- Os floats em `ator+0x4C/+0x5C/+0x6C` são X/Y/Z (nesta ordem)? Confirmar
+  comparando com `0x804B9F14` (trio X/Y/Z conhecido).
+- O NPC fantoche escolhido está em qual dos quatro grupos de vtable
+  (`0x803500D0`, `0x80363E80`, `0x80351608`, `0x80378F60`)?
+- As entradas dos slots 1–13 e 14–29 viram NPCs da cidade? (classificação é
+  hipótese; só a medição pode dizer.)
+- No despachante, a flag `0x3010` e a palavra global `0x803C1C90` explicam por
+  que um NPC distante some? Não há teste de distância no código.
