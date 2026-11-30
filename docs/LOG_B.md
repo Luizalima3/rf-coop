@@ -1,0 +1,159 @@
+# LOG da Janela B — análise estática (somente leitura)
+
+Worktree: `C:\Users\JAN\.local\share\kilo\worktree-pool\rf-coop-707bae08846c\admitted-rattlesnake`
+Branch criada nesta janela: `janela-b-estatico` (a worktree estava em HEAD destacado `769b6f3`).
+Data: 29/11/2026.
+
+## Regras cumpridas
+
+- Ghidra: **somente ferramentas de leitura** (`list_instances`, `list_open_programs`,
+  `get_metadata`/`list_program_items`, `get_xrefs_to`, `search_instructions`,
+  `disassemble_function`, `read_memory`, `get_functions`, `search_strings` não usada).
+  Nenhum `rename_*`, `set_*`, `apply_documentation`, `save_*`, `create_*`,
+  `add_memory_reference` ou `remove_*` foi chamado.
+- Nenhum corpo de função decompilada foi copiado para arquivo rastreado.
+  O decomp foi usado apenas para interpretação local; o documento só traz
+  endereços, assinaturas, instruções-chave e descrições curtas.
+- Não houve consultas ao Dolphin, nem escrita em RAM, saves ou arquivos do jogo.
+- Nenhum `git add` de `sys/`, `disc/`, `main_dol_extraido/`, `decomp/`, `*.raw`, `*.bin`.
+- Nenhum push.
+
+## Sequência de consultas e resultados brutos (resumo)
+
+### Tarefa 0 — mapa e símbolos
+
+1. Varredura recursiva por extensão em `C:\Users\JAN\rf coop\disc`, `...\sys`,
+   `...\.modtool` e na worktree: somente `header.bin` (256), `region.bin` (32),
+   `bi2.bin` (8192), `boot.bin` (1088), `fst.bin` (185660), `main.dol` (3803104).
+   Nenhum `.map/.sym/.elf/.rel/.arc/.arg/.rso/.lst/.nm`.
+2. Varredura em `E:\GAMES\mod\C-Game-Modding-Utility-master` encontrou:
+   - `...\projects\rfcoop\.config\memory_map\MyMod.map` (4669 bytes, 82 linhas);
+   - `...\projects\rfcoop\symbols\NTSC-U.txt` (78 bytes).
+3. Conteúdo do `MyMod.map` (lido, **não importado**): `LOAD symbols/NTSC-U.txt`,
+   `UpdateActorState = 0x80067984`, `rf_hook @ 0x80408000` (`ModMain`),
+   `rf_frame_hook @ 0x8003CE20`. É o linker map do mod.
+4. **Tarefa 0 encerrada aqui pela regra "se existir um .map, reporte e pare"**.
+   A busca de strings (`.c`, `.cpp`, `assert`, `Actor`, `Spawn`, `Alloc`, `Pool`,
+   `Slot`, etc.) no main.dol **não foi executada**.
+
+### Tarefa 1 — formato do pool
+
+- `get_xrefs_to("804863D8")`: 456 xrefs (principalmente READ), apenas **2 WRITE**:
+  `0x80073690` (`FUN_80073584`) e `0x8007127c` (`FUN_80071230`, `stwx`).
+- `search_instructions(mulli, "0x1640")` → 0 em 791.006 instruções.
+  `search_instructions(mullw, "0x1640")` → 0.
+- `disassemble_function(FUN_80073584)`: `lis r29,-0x7fb9`, `subi r29,0x66b8`,
+  `addis r31,r29,0x2`, `subi r30,r31,0x3570` → `0x804863D8`; laço
+  `lwz r3,0x0(r30)`, `bctrl`, `stw r31,0x0(r30)`, `cmplwi r27,0x21`,
+  `addi r30,r30,0x4`, `blt`.
+- `disassemble_function(FUN_80071230)`: `lis r30,-0x7fb9`, `subi r30,0x66b8`,
+  `addis r31,r30,0x2`, `subi r4,r31,0x3570`, `li r0,0xb`, quatro `stwx`
+  por volta de `0x8007127c`, `bdnz`; depois `li r28,0` / `bl 0x80073544` /
+  `cmplwi r28,0x21` / `blt 0x800712c0`.
+- `disassemble_function(FUN_80073544)`: `mulli r5,r3,0x34`,
+  `lis r4,-0x7fb8` + `addi r4,r4,0x66e4`, zera 7 palavras por entrada.
+- `disassemble_function(FUN_8004ca64)`: `lis r3,-0x7fc4` + `addi r3,0x63d8`
+  → `0x803C63D8` (é outro endereço, não confundir com o pool).
+- **Conclusão:** pool = ponteiros de 4 bytes, 33 entradas, base `0x804863D8`.
+
+### Tarefa 2 — alocador de slot livre
+
+- `search_instructions(cmplwi, "0x21")`: 39 matches. Candidatos examinados:
+  `FUN_8005b5a4`, `FUN_800716f4`, `FUN_800731ec`, `FUN_80073584`,
+  `FUN_80075520`, `FUN_800c8fd4`, `FUN_800f5e20` (entre outros).
+- `search_instructions(operand "0x254")`: funções que tocam o campo:
+  `FUN_80056604`, `FUN_8006d898`, `FUN_80084df4`, `FUN_80093790`,
+  `FUN_800938dc`, `FUN_80093948`, `FUN_80093ad4`, `FUN_800d07ec`,
+  `FUN_8014dba4`, `FUN_8014de90`, `FUN_8015f83c`, `FUN_801e8f2c`, etc.
+  **Interseção com as funções de laço 33: vazia.**
+- Ordem de confiança (maior → menor):
+  1. `FUN_800731ec` — laço 33, ponteiro passo 4 e estado passo 0x34; critério
+     `(+0x18==1, +0x0==2, +0x8==2, +0x10==2)` → grava `+0x18=2`.
+  2. `FUN_800716f4` — laço 33 chamando os construtores e gravando os ponteiros.
+  3. `FUN_80073544` — inicializa uma entrada da tabela de estado por índice.
+  4. `FUN_80073584` — zera os 33 ponteiros (resete/liberação).
+  5. `FUN_80071230` — init global (zera ponteiros e chama `FUN_80073544` 33×).
+- **Não confirmado:** alocador que leia `+0x254` do ator para decidir "livre".
+
+### Tarefa 3 — escritas em +0x70
+
+- `search_instructions(stw, "0x70(")`: dezenas de matches. Filtrados:
+  - `FUN_80040040` (`0x80040040`): `stw r4,0x70(r3)` + `stw r5,0x74(r3)` +
+    `blr`; 12 chamadores diretos.
+  - `FUN_800d07ec`: `0x800d0f80` grava `0xf`, `0x800d0f8c` grava `0x7`,
+    `0x800d1144` decrementa; mesmo function lê/grava `+0x254`.
+  - `FUN_80084df4`: zera faixa contígua de `+0x24` a `+0x160` (inclui +0x70
+    e +0x254) — memset, não atribuição semântica.
+- `get_xrefs_to("80031520")`: único chamador, `FUN_800315c0` em `0x80031604`.
+- `FUN_800315c0` tem 26 chamadores: `FUN_800515dc`, `FUN_8006454c`,
+  `FUN_8006ac58`, `FUN_8007038c`, `FUN_8007091c`, `FUN_800779b0`,
+  `FUN_80083f8c`, `FUN_8008d864`, `FUN_800b5f28`, `FUN_800d5f58`,
+  `FUN_800da0d8`, `FUN_80147ee0`, `FUN_80148258`, `FUN_8014834c`,
+  `FUN_8014de90`, `FUN_8015323c`, `FUN_80160144`, `FUN_801602a0`,
+  `FUN_801675f0`, `FUN_80180028`, `FUN_8018b458`, `FUN_801ae660`,
+  `FUN_8020b8b0`, `FUN_8020cf64`, `FUN_80210ffc`, `FUN_80222bb4`.
+- `FUN_80031520`: `psq_l/psq_st` copiando 0x30 bytes; laço com `0x34` (contagem),
+  `0x38` (base), `0x3c` (passo), chamada indireta via `+0x58` de cada filho.
+
+### Tarefa 4 — spawn / árvore
+
+- `read_memory(0x803502D0, 132)` — 33 ponteiros:
+  `8007173c 800717c8 80071854 800718e0 8007196c 800719f8 80071a84 80071b10
+   80071b9c 80071c28 80071cb4 80071d40 80071dcc 80071e58 80071ee4 80071f70
+   80071ffc 80072088 80072114 800721a0 8007222c 800722b8 80072344 800723d0
+   8007245c 800724e8 80072574 80072600 8007268c 80072718 800727a4 80072830
+   800728bc`
+  (hex bruto salvo no relatório não rastreado; resumo na tabela).
+- `get_xrefs_to("803502D0")`: 1 leitura, em `0x80071730`.
+- `get_functions(FUN_800716f4)`: único chamador `FUN_80071230`; 2 callees
+  (`FUN_80255a04`, `FUN_80255a50`).
+- Slot 7 = `0x80071b10` (consequência direta do índice 7 da tabela).
+- `search_instructions(operand "0xc8")`: `li r3,0xc8` em `0x80030ee8`
+  (`FUN_80030eb4`) e `mulli r4,r6,0xc8` em `0x8003145c` (`FUN_8003140c`).
+  `FUN_80030eb4` mapeia tipo→passo: 0→0x68, 1→0x98, 2→0xC8.
+- Não foi possível provar, só com análise estática, qual chamador de
+  `FUN_80040040` escreve a raiz `0x92A020C0`.
+
+### Tarefa 5 — variáveis
+
+- `get_xrefs_to` em lote para `80492824, 80492825, 80492B9C..80492BBC`:
+  - `0x80492824`: dezenas de leitores; 3 escritas (`0x80076a3c`, `0x80080d6c`,
+    `0x80080f6c`). `0x80492825`: leitores paralelos; escritas em
+    `0x80076a40`, `0x80080d68`, `0x80080f58`.
+  - `0x80492B9C`: leituras em `FUN_8017bff8` e `FUN_801eae2c`, além de
+    referências DATA em `0x8017cxxx`/`0x8017dxxx`. `0x80492BB0/BC/BB8` sem xrefs;
+    `0x80492BBC` com 3 referências DATA em `FUN_8017d28c`.
+- `read_memory` falhou para `0x80492810` e `0x80492B90`: região BSS não
+  inicializada no arquivo. Não é problema; as xrefs bastam.
+- `disassemble_function(FUN_80076994)`: base `lis r5,-0x7fb7` +
+  `addi r5,r5,0x2800`; `stb r3,0x24(r5)`, `stb r4,0x25(r5)`, com `r3`
+  escolhido entre 6/8/9/10 e `r4=0`.
+- `disassemble_function(FUN_8017bff8)`: base `0x80492800`, 9 entradas passo 4,
+  lê 4 bytes em `+0x39c..+0x39f`, compara com `0x23`/0, gera bits e `stwx`.
+- `disassemble_function(FUN_800A4914)`: `cmplwi r30,0x8a`, jump table
+  `0x803524C0`; bases de escrita `0x80499060` e `0x80492800`. Offsets na base
+  `0x80492800` usados pelo setter: `0x30,0x31,0x32,0x33,0x34,0x36,0x380,
+  0x384,0x388,0x398,0x399`. **Nenhum** em `0x24/0x25` ou `0x39c..0x3bb`.
+
+## Estado final do Ghidra
+
+Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
+escrita foi usada; o projeto permanece como encontrado.
+
+## Arquivos criados nesta janela
+
+- `docs/LOG_B.md`
+- `docs/achados_estaticos.md`
+
+## Relatório final
+
+- **Feito:** Tarefas 1, 2 (com ressalva), 3, 4 (parcial), 5; Tarefa 0 reportada
+  e interrompida conforme a regra do `.map`.
+- **Falhou / não executado:** busca de strings do main.dol (regra do `.map`);
+  identificação estática do alocador que leria `+0x254` em laço de 33; prova de
+  qual chamador de `FUN_80040040` grava a raiz do Raguna; prova de que o bloco do
+  slot 7 chama `FUN_8010A964`.
+- **Próximo passo único:** medir no GDB (Janela A) os watchpoints de escrita
+  listados em `docs/achados_estaticos.md`, começando por `0x804863F4` e
+  `0x929EA410` — isso resolve o formato do pool em tempo real e identifica o PC
+  que instala a raiz.
