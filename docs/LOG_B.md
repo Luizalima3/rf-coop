@@ -539,6 +539,25 @@ Atualizado `docs/RELATORIO_SEGUNDO_ATOR.md`, `LOG_B.md` e
    `FUN_80072AC4` (`+0xAC==0x4E`, contador `DAT_8046B7EC`) — hipótese.
 8. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
 
+## Hora/data, índice de cena e slot 7
+
+1. **REFUTADO:** bytes `0x8049AFB5/6` não decidem carregamento (slot 7 com
+   `00 02` carregado só na taverna, descarregado em casa/igreja).
+2. **REFUTADO:** IDs 0x10/0x12 do setter não são área/sala em
+   `0x80499060+offset`. Jump `0x803524C0` → `0x800A4A74/0x800A4A90`, que
+   chamam `FUN_800A45E4` → `FUN_80080F48`: gravam `DAT_80492821..25` (u8,
+   hora/data). Getters `FUN_80081034`/`FUN_80081094` derivam u8 desses bytes.
+3. `FUN_800A74E4(a,b)` procura par de u8 na tabela `0x804BC118` (entrada
+   `0x18`) e devolve índice; "7" em `FUN_80097798` é esse índice de agenda,
+   não o slot 7, e dispara descarga de slots 1..32.
+4. Nenhum sítio com slot 7 literal em `FUN_800A4260`/`FUN_800A4490`;
+   `FUN_8013DF88` usa `DAT_8049912E` como slot. Raguna desenhado com slot 7
+   descarregado: **NÃO IDENTIFICADO**.
+5. Bloco 0 de `FUN_8007DAE8` usa gerenciador de cena `0x8046D8C8`
+   (`+0x4150` passo) e `FUN_8007D150(entrada)+4`, além de `DAT_805706EC` —
+   personagem do slot 0 vem de dados de cena, não só dos bytes.
+6. Nenhuma ferramenta de execução/memória; projeto Ghidra não alterado.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -625,6 +644,11 @@ escrita foi usada; o projeto permanece como encontrado.
 - **Última rodada:** feito (refutação da lista de sync, faixa de slots, IDs 3/4,
   decodificação de comando, lógica de `r29`, descarga). Falhou: opcode de script,
   valores medidos de `r29`, momento exato da escrita e teste de unicidade.
-- **Próximo passo único:** na Janela A, ler `0x8049AFB5/0x8049AFB6` e
-  `0x8049B15D/0x8049B15E` e parar em `0x8007DBFC`/`0x8007DB38` — obtém os
-  códigos de personagem do slot 0 e do Raguna.
+- **Última rodada:** feito (IDs 0x10/0x12 = hora/data, índice de agenda,
+  ausência de slot 7 literal, identidade do slot 0 por cena). Falhou: índice
+  numérico de cada cena, escritor de `DAT_8049912E` e desenho alternativo do
+  Raguna — NÃO IDENTIFICADOS.
+- **Próximo passo único:** na Janela A, observar `0x80492821..25` e
+  `0x804BC118` nas três cenas medidas, com watchpoint em `0x8049912E` —
+  identificar o índice de agenda que carrega o slot 7 (taverna) e por que o
+  Raguna ainda é desenhado em casa.

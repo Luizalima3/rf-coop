@@ -379,6 +379,25 @@ byte_variante  = [0x8049AFE0 + indice*0x38 + 0x56]
 | `r29` devolvido | `0x8007DD30` (`or r3,r29,r29`) | É um **código de tipo/personagem** derivado dos bytes `+0x55/+0x56`. Bloco 7 (`slot 7`, `0x8007DBFC`): r29(a=+0x55), r31(b=+0x56); a==0 → r29=b+0x26; a==1 → 0x25; a==2 → (b==3 ? 0x24 : 0x23); a>=3 → inalterado. Bloco 0 (`slot 0`, `0x8007DB38`): se a==0 e `DAT_805706EC==9` →4; senão se campo do modelo==2 →3; depois b: 0→inalterado, 1→1, 2→1, 3→2. **Valores exatos medidos: NÃO IDENTIFICADOS.** | Alta para a lógica dos blocos |
 | Unicidade / descarga | `FUN_80097798`, `FUN_80072AC4`, `FUN_800A4490` | `FUN_80097798`: se `FUN_800A74E4(-1,-1)==7`, laço `i=1..0x20` chama `FUN_800A4500(i)`/`FUN_800A4490(i)` (descarga no fim de cena); fora isso usa `DAT_8049912A != 0x21` para carregar cena. `FUN_80072AC4` procura na lista `DAT_8046B7E4` uma entrada com `+0xAC == 0x4E` e compara contador `DAT_8046B7EC` — possível teste de presença/duplicata, mas **sem prova de que seja "personagem único"**. Nenhum teste de unicidade explícito entre dois slots com mesmo personagem: **NÃO IDENTIFICADO**. | Alta para o laço; hipótese para unicidade |
 
+## Tempo/área, índice de cena e identidade do slot 0 (medição prevalecendo)
+
+**REFUTADO POR MEDIÇÃO/ESTÁTICO:**
+- "Bytes `0x8049AFB5/6` distinguem o personagem carregado": **refutado**. O
+  slot 7 medido com `00 02` está carregado só na taverna e descarregado em casa
+  e igreja, com os mesmos bytes. Os bytes não decidir nem carregamento nem,
+  sozinhos, o personagem.
+- "IDs 0x10/0x12 são área/sala em `0x80499060+offset`": **refutado**. Os casos
+  do setter não escrevem nesse bloco.
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| IDs 0x10/0x12 do setter | jump `0x803524C0`: ID 0x10 → `0x800A4A74`, ID 0x12 → `0x800A4A90` | Cases fazem `rlwinm` do byte do valor e chamam `FUN_800A45E4` → `FUN_80080F48`, que grava `DAT_80492825/24/23/22/21` (u8 cada) — componentes de **hora/data**, não área/sala, e não `0x80499060+offset`. | Alta (assembly + decomp) |
+| Getters 0x10/0x12 | `FUN_800A5160`/`FUN_800A51D0` → `FUN_800AC3D4`/`FUN_800AC3F8` → `FUN_80081034`/`FUN_80081094` | `FUN_80081034`: usa `DAT_80492821` com ajuste de `DAT_80492822*6 + DAT_80492823 + 1` e `DAT_80492824`; `FUN_80081094`: `(DAT_80492823 + DAT_80492822*6 + 1)&0xff`, retorna `0x1E` se <2. Ambos **u8**. | Alta |
+| `FUN_800A74E4(a,b)` devolve | índice de `FUN_80118E24` | Se a/b <0, usa `FUN_800A51F8(0x10,-1)` e `(0x12,-1)`; procura par `(byte0,byte1)` na tabela de pares de `FUN_80118CD8` (base `0x804BC118`, entrada `0x18`), retornando `i` (ou -1). É um **índice de agenda de cena/horário**, não ID de mapa. Quais índices = casa/exterior/igreja/taverna: **NÃO IDENTIFICADO** (tabela em BSS). | Alta para o mecanismo |
+| Comparação com 7 em `FUN_80097798` | `FUN_80097798` | `if (FUN_800A74E4(-1,-1)==7)` → laço `i=1..0x20` descarrega slots. Ou seja, **índice 7 da agenda dispara descarga geral**; não é o "slot 7". Este é o sentido de "7" — hipótese forte, mas **NÃO IDENTIFICADO** o nome da cena. | Alta para o laço; hipótese para o rótulo |
+| Quem carrega/descarrega slot 7 | nenhum sítio com literal 7 em `FUN_800A4260`/`FUN_800A4490` | Caminhos genéricos: `FUN_8013DF88` chama `FUN_800A4340(DAT_8049912E,0)` (slot vem do global escrito pelo setter ID 0x4B); descarga em `FUN_800A4490` (`0x80073340`, `0x80072D78`, `0x800A446C`, `0x8009780C`). **NÃO IDENTIFICADO** qual cena/escritor escolhe 7. Raguna aparece em casa com slot 7 descarregado: **NÃO IDENTIFICADO** o desenho alternativo (provável ator BSS `0x804B9DA0`). | Alta para a ausência; não identificado o mecanismo |
+| Identidade real do slot 0 | bloco 0 de `FUN_8007DAE8` (`0x8007DB38`) | Mesmo com bytes `00 02`, o bloco 0 lê `r30 = -0x7f58(r13)` (global `DAT_805706EC`, sem xref direta) e `lis r3,-0x7fb9; subi 0x2738` → `0x8046D8C8` (gerenciador de cena), `lwz 0x4150(r3)`/passo `0x4150` → entrada de cena, chama `FUN_8007D150(entrada)` e usa `+4`. Logo o personagem do slot 0 é decidido por **dados de cena**, não só pelos bytes. | Alta para as instruções; HIPÓTESE para a semântica de `+4` |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -647,3 +666,14 @@ Quatro sondas desta rodada (endereços exatos):
    (origem `FUN_800A7460`).
 4. `0x8009ABD8` / `FUN_8009A8D0` — identificar o opcode de comando que dispara
    `FUN_8009AA58` (setter de variável/personagem).
+
+Quatro sondas finais (endereços exatos):
+
+1. `0x80492821..0x80492825` — observar os bytes de hora/data usados pelos
+   getters 0x10/0x12 em cada uma das três cenas medidas.
+2. `0x804BC118` — ler a tabela de pares `(u8,u8)` e o índice devolvido por
+   `FUN_800A74E4(-1,-1)` em casa/igreja/taverna (testar se taverna ≠ 7).
+3. `0x8049912E` — watchpoint de escrita: quem escolhe o slot passado a
+   `FUN_800A4340` e por que ele é 7 só na taverna.
+4. `0x8046D8C8` — observar a entrada de cena lida pelo bloco 0 de
+   `FUN_8007DAE8` (`+0x4150` passo) e o valor de `FUN_8007D150(entrada)+4`.
