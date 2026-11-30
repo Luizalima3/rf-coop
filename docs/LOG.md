@@ -1821,6 +1821,38 @@ PROXIMO PASSO UNICO: repetir a serie de 5 capturas com centroide tambem
 no host (direcao guest -> host), mantendo o alvo dentro da sala, para
 fechar a evidencia visual bidirecional.
 
+## VERIFICACAO DO HOOK E CORRECAO DA ESCRITA (30/11/2026)
+
+PASSO 1 — fluxo de execucao (CONFIRMADO DINAMICAMENTE). Breakpoint em
+0x8006454C: 12 paradas. Watchpoint em pool[7]+0x84 (0x929EA424):
+30 paradas, todas no PC 0x80062890 (FUN_800625B8), que roda ANTES de
+FUN_8006454C. O hook na entrada de 0x8006454C esta no lugar certo.
+
+PASSO 2 — escrita aplicada de verdade (CONFIRMADO POR RAM). Com hook ativo
+e mailbox fixo: host alvo X=152 -> slot0X=152.0 (erro 0.000); ao desligar
+o override (valid=0), o slot 0 PERMANECE em 152.0 — o jogo nao restaura a
+posicao antiga.
+
+PASSO 3 — validacao nos dois Dolphins (CONFIRMADO POR RAM). Teste cruzado:
+- host 152 / guest 112 -> host 152.0 (erro 0.0), guest 131.76 (erro 19.76);
+- host 112 / guest 152 -> host 131.76 (erro 19.76), guest 152.0 (erro 0.0).
+O erro de 19.76 ACOMPANHA O ALVO (112), nao o Dolphin. Caves byte a byte
+iguais. Nao ha defeito especifico do guest.
+
+PASSO 4 — ponte bidirecional e prova visual (CONFIRMADO POR CENTROIDE).
+Ponte real com --fonte-sintetica de um lado e capturas do outro; centroide
+NPC−Raguna no host: −63.3/−68.6/−85.8/−68.6/−61.2 px para
+82/112/152/112/82. Serie do guest em docs/mapas.md
+(−59.8/−68.4/−88.0/−70.4/−61.8). Ambas monotônicas e simétricas.
+
+OBSERVACAO: nao foi necessario alterar o hook — a "falha" anterior era
+o clamp com pool[7] descarregado (corrigido no receptor) e a expiracao
+do mailbox fixo (60 s), que desligava o override. O hook de teste que
+movia o Raguna foi REMOVIDO; injetar_hooks.py injeta apenas draw_hook.bin.
+
+RESTAURACAO — pontes encerradas, dois Dolphins reiniciados pelo save state,
+hook original 9421fda0, nenhum save feito. RESUMO_FINAL.md reescrito.
+
 
 
 
