@@ -244,6 +244,25 @@ Continuação na mesma branch `janela-b-estatico`, Ghidra somente leitura.
    em runtime — não é dado estático do DOL.
 8. Nenhuma ferramenta de escrita; nenhum save do Ghidra.
 
+## Quinta rodada (`FUN_8006454C`, `FUN_802337A0`, slot 0, float3)
+
+1. `get_functions(8006454c,802337a0,fields=signature,callers)`:
+   `FUN_8006454C(int param_1)` com 2 chamadores (`FUN_8007E64C`, `FUN_800F35D4`);
+   `FUN_802337A0(float* r3, float* r4, float* r5)` com 100 chamadores.
+2. `read_memory` das vtables `0x803500D0` e `0x80363E80` (0x200 bytes): slot 0
+   tem `+0xC=0x80067984`, `+0x178=0x8007091C`, `+0x1C8=0x80070BE4`; slot 7 não
+   tem nenhum desses. Nem `FUN_8006454C` nem seus chamadores aparecem em nenhuma
+   das duas vtables.
+3. `get_xrefs_to(804890c8)`: dezenas de xrefs (BSS, sem valor estático).
+4. `search_instructions(stfs/stw, "0x1c("/"0x20("/"0x24(")` com filtro por
+   chamadores de `FUN_800315C0`: quase todos os matches são em `r1` (stack).
+   Confirmados como escritores em ator/estado: `FUN_80072D2C` (estado) e
+   `FUN_8008D864` (ator `r31`, logo após `bl 0x800315c0`).
+5. `disassemble_function(80072d2c)` trecho `0x80072E60..0x80072E94`: dois trios
+   de floats copiados para `state+0x1C/+0x20/+0x24` (de `r25`=r4 do chamador) e
+   `state+0x28/+0x2C/+0x30` (de `r26`=r5=`0x804890C8`).
+6. Nenhuma ferramenta de escrita; nenhum save do Ghidra.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -274,8 +293,13 @@ escrita foi usada; o projeto permanece como encontrado.
   carga, descarga em massa, duplo teste `0x3010` com `lhz`, origem da posição
   em `+0x1C/+0x20/+0x24`). Falhou: provar que o slot 6 é cópia do Raguna e
   determinar o gatilho exato (cutscene vs. mapa) sem símbolos.
-- **Próximo passo único:** na Janela A, breakpoint em `FUN_800A4260`
-  (`0x800A4260`) lendo `r3`/`r4` e comparar `FUN_800A4260(6, …)` com
-  `FUN_800A4260(7, …)`; em paralelo, medir se escrever em
-  `ator+0x1C/+0x20/+0x24` sobrevive a `FUN_8006454c` — é a fonte real da
-  matriz, não `+0x40`.
+- **Quinta rodada:** feito (assinatura/chamadores de `FUN_8006454C`, condição do
+  caminho alternativo, papel de `FUN_802337A0`, methods da vtable do slot 0,
+  sobrevivência do slot 0, destino dos dois trios de floats). Falhou: listar um
+  top 10 confiável de escritores de `+0x1C/+0x20/+0x24` (a varredura é dominada
+  por writes na stack `r1`) e classificar o slot 0 sem símbolos.
+- **Próximo passo único:** na Janela A, breakpoint em `FUN_8006454C`
+  (`0x8006454C`) e em `FUN_802337A0` (`0x802337A0`) lendo `r3/r4/r5` e
+  `ator+0xE0/+0xE4` — isso resolve se o caminho de matriz do jogador pode ser
+  reaproveitado pelo fantoche e qual dos dois trios de `FUN_800A4260` é a
+  posição.

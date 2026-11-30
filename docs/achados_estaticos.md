@@ -96,6 +96,20 @@ Nenhuma consulta ao Dolphin. Nenhuma escrita na RAM.
 | Origem de `r31+0x4/+0x8/+0xC` em `FUN_80070BE4` | `0x80070be4` | `FUN_8006454c` (decomp) reconstrói a matriz em `param_1+0x40` a partir de rotações `+0x10/+0x14/+0x18`, translação `+0x1C/+0x20/+0x24` (e caminho alternativo com `+0x84/+0x88/+0x8C` e `+0xE8/+0xEC/+0xF0`), chama `FUN_800315C0`, e **copia a translação da matriz** (`+0x4C/+0x5C/+0x6C`) para `+0x84/+0x88/+0x8C` **e para `+4/+8/+0xC`**. Portanto `+4/+8/+0xC` é um **cache da translação da matriz**, não a fonte autoritativa do movimento; o que move o ator é o que alimenta `+0x1C/+0x20/+0x24` (ou o caminho com `+0x84..`), e a matriz é read-modify-write. | Alta |
 | O que move o slot 6 | — | Não determinado estaticamente: não há xrefs diretas para a entrada do pool `0x804863F0` nem para um ator de slot 6; o slot 6 compartilha ID/construtor/estado com o 7 e é carregado/descarregado pelos mesmos caminhos genéricos. **Hipótese**: seja um segundo corpo da mesma classe acionado pelos dados de cena (`param_9+0x64` em `FUN_80218760`), não por um código especial. | Baixa (hipótese) |
 
+## Quinta rodada — `FUN_8006454C`, `FUN_802337A0`, slot 0 e os float3
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Assinatura de `FUN_8006454C` | `0x8006454c` | `undefined __stdcall FUN_8006454c(int param_1)`; `r3` = ator (todos os acessos são `param_1+offset`). | Alta |
+| Chamadores de `FUN_8006454C` | `0x8007e64c`, `0x800f35d4` | Apenas 2 chamadores diretos. Nem `FUN_8006454C` nem seus chamadores aparecem como ponteiro nas vtables estáticas `0x803500D0` (classe de `FUN_80066204`) ou `0x80363E80` (classe de `FUN_8013DB70`) nos primeiros `0x200` bytes. **Hipótese:** pertence à classe do jogador, cuja vtable `0x803C66C4` é preenchida em runtime (não há como ler no DOL). | Alta para os fatos; hipótese para a classe |
+| Condição do caminho alternativo | `FUN_8006454c` | Decomp: `if (*(param_1+0xE0) != 0) { iVar2 = FUN_80031CF8(*(param_1+0xE0)+0x70, *(param_1+0xE4)); if (iVar2) {usa `+0x84/+0x88/+0x8C` e a matriz do pai via `FUN_8007DAD4`/`FUN_8007D13C`} else FUN_80065210(param_1); }` — ou seja: exige ponteiro em `+0xE0` **e** `FUN_80031CF8(...) != 0`. Depois disso, o caminho comum reconstrói a matriz e chama `FUN_800315C0`. | Alta |
+| Métodos da classe do slot 0 | vtable `0x803500d0` | Leitura de `0x200` bytes: `+0xC=0x80067984` (`UpdateActorState`), `+0x178=0x8007091C`, `+0x1C8=0x80070BE4`. Na vtable `0x80363E80` (slot 7), **nenhum** desses três aparece; em vez disso `+0x34=0x80070D58`, `+0x38=0x80070E18`, `+0x3C=0x80071134`. | Alta |
+| `FUN_802337A0` | `0x802337a0` | `undefined __stdcall FUN_802337a0(float* param_1, float* param_2, float* param_3)`: `r3`=matriz A (0x30), `r4`=matriz B (0x30), `r5`=destino (0x30). Faz multiplicação com paired-singles (`ps_muls0`/`ps_madds1`/`ps_madds0`) e grava **somente** em `r5+0x0..+0x28` — **não escreve `+0x1C/+0x20/+0x24` por conta própria**. 100 chamadores (inclui `FUN_8006454C`, `FUN_80070BE4`, `FUN_8006AC58`, `FUN_8007091C`, `FUN_8004CC20`). | Alta |
+| Ordem `FUN_802337A0` vs `FUN_8006454C` | `0x8006454c`, `0x80070be4` | Em `FUN_8006454C`, as chamadas a `FUN_802337A0` vêm **antes** de `FUN_800315C0`; em `FUN_80070BE4`, várias `FUN_802337A0` montam a matriz final em `ator+0x40`, e o chamador (`FUN_8007091C`, `FUN_8006454C`, etc.) chama `FUN_800315C0` depois. `FUN_802337A0` é o **construtor** da matriz; `FUN_8006454C`/`FUN_80070BE4` são os **escritores**. | Alta |
+| Escritores confirmados de `+0x1C/+0x20/+0x24` | ver evidência | `FUN_80072D2C`: `lfs f1/f0,0x0/0x4/0x8(r25)` → `stfs ...,0x1c/0x20/0x24(r30)` (r30 = entrada de estado). `FUN_8008D864`: depois de `bl 0x800315c0`, escreve `stfs` em `r31+0x18,0x1c,0x20,0x24,0x28..0x44` (r31 = ator). **A maioria dos 648/593/604 matches de `stfs` nesses offsets é em `r1` (stack), não no ator.** Não foi possível produzir um "top 10" confiável só por varredura; os demais candidatos (`FUN_8014834C` etc.) **leem** `+0x24` em vez de escrever. | Alta para os confirmados; baixa para a lista completa |
+| Slot 0 — sobrevivência e update | pool `0x804863D8`, vtable `0x803500D0` | `FUN_800A4260` rejeita slot 0 (`cmpwi r3,0` → retorna 0); `FUN_80097798` descarrega `for (i=1; i<0x21; i++)`, **começando em 1** → slot 0 não é descarregado. Update: `FUN_80067984` (vtable `+0xC`), com `FUN_8007091C` (`+0x178`) e `FUN_80070BE4` (`+0x1C8`). Classificar como NPC/câmera/companheiro: **hipótese** (sem strings ligadas ao construtor `FUN_80066204`). | Alta para sobrevivência/update; baixa para rótulo |
+| `r4` e `r5` de `FUN_800A4260` | `FUN_80072d2c` `0x80072e60..0x80072e94` | `lfs f1/f0/f1,0x0/0x4/0x8(r25)` → `stfs` em `state+0x1C/+0x20/+0x24` (r25 = `r4` do chamador = float3); `lfs f0/f1/f0,0x0/0x4/0x8(r26)` → `stfs` em `state+0x28/+0x2C/+0x30` (r26 = `r5` = `0x804890C8`). Como `FUN_8006454C` trata `+0x1C/+0x20/+0x24` como translação, **r4 é muito provavelmente a posição de spawn**; r5 é uma segunda tripla (escala/rotação) — **hipótese**. `0x804890C8` é BSS, sem valor estático no DOL; tem dezenas de xrefs em código de UI/objetos. | Alta para o destino dos valores; hipótese para o significado de r5 |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -182,3 +196,23 @@ Perguntas curtas da quarta rodada:
 - O teste `0x3010` passa no filho 72 quando se lê a meia-palavra `0x3136`?
 - Se o mod escrever `+0x1C/+0x20/+0x24` em vez de `+0x40`, a posição do
   fantoche persiste depois de `FUN_8006454c` reconstruir a matriz?
+
+Sondas da quinta rodada:
+
+- **Breakpoint em `FUN_8006454C` (`0x8006454C`)** com watchpoint em
+  `ator+0xE0` (ponteiro) e `ator+0xE4` (índice): é esse par que escolhe o
+  caminho com `+0x84..`/`+0xE8..`?
+- **Breakpoint em `FUN_802337A0` (`0x802337A0`)**: ler `r3`, `r4`, `r5` — `r5`
+  é sempre `ator+0x40` ou alguma vez `ator+0x1C`? Isso fecha a dúvida sobre quem
+  escreve `+0x1C/+0x20/+0x24`.
+- **Slot 0**: watchpoint na entrada do pool `0x804863D8` e no estado
+  `0x804866E4`; confirmar que não é apagado quando `FUN_80097798` roda.
+- **Breakpoint em `FUN_80072D2C` (`0x80072D2C`)**: ler `r4` e `r5` como 3 floats
+  cada; comparar os dois trios gravados em `state+0x1C` e `state+0x28`.
+
+Perguntas curtas da quinta rodada:
+- `FUN_8006454C` roda para o ator do jogador (vtable runtime `0x803C66C4`) ou
+  também para os atores das classes `0x803500D0`/`0x80363E80`?
+- O slot 0 é câmera, companheiro ou apenas o "mundo"? Nenhuma string ligada ao
+  construtor `FUN_80066204` foi encontrada.
+- `r4` de `FUN_800A4260` é posição de spawn? `r5=0x804890C8` é escala/rotação?
