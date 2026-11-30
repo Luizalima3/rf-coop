@@ -1611,6 +1611,46 @@ carregamento de atores; o boot limpo nao alcancou gameplay de forma
 confiavel. Nenhum breakpoint/watchpoint ficou ativo. Dois Dolphins
 reiniciados pelo savestate. Nenhum save feito. Nao declarar coop funcional.
 
+## JANELA A — entrada no gameplay por boot limpo (30/11/2026)
+
+DIAGNOSTICO DE CONTROLE (CONFIRMADO POR OBSERVACAO VISUAL).
+O Wiimote 1 usa `DInput/0/Keyboard Mouse`; no backup original
+`Buttons/A = Button W`, D-pad I/K/J/L. `SendKeys` ("a", "i", "k") funciona
+no menu; `keybd_event` (pressionar_tecla2.ps1) NAO funcionou — nao usar.
+O combo A + "-" sugerido pelo usuario, enviado por keybd_event, tambem
+nao funcionou; com SendKeys nao foi possivel testar simultaneidade.
+
+SEQUENCIA QUE FUNCIONOU (CONFIRMADO POR RAM + VISUAL), sem breakpoints:
+boot limpo -> A (tela de seguranca, 2 paginas) -> A (logos/FMVs) -> menu
+-> I (NEW GAME) -> A -> SELECT journal -> primeiro journal (partida do
+Raguna) mostrava aviso de sobrescrever; escolhido "No" (NAO sobrescreveu)
+-> journal vazio (terceiro) -> A -> "All your saves will be recorded here"
+-> A (Yes) -> gameplay. No frame 69259: pool[0]=0x929E48E0,
+pool[7]=0x929EA3A0. CONFIRMADO: e possivel entrar no gameplay sem
+savestate e sem sobrescrever o save original. Foi criado um journal NOVO
+em slot vazio — nao houve overwrite do save original.
+
+TENTATIVA DE CAPTURA COM BREAKPOINTS (FALHOU).
+Com Z0 em 0x800623B4/FUN_800622F8/FUN_80072AC4 ativos desde o boot, o
+jogo ficou lento (~25 fps) e os eventos de teclado foram perdidos: apos
+varias centenas de teclas A o jogo ainda estava entre logos/FMVs
+(frame ~6600, pool nulo). Com Z0 adicional em FUN_8007B03C piorou
+(centenas de paradas por segundo). `docs/captura_init.txt` registrou
+apenas timeouts e nenhuma parada nos tres pontos de inicializacao. Nao
+foi possivel observar a escrita em +0x70 nem FUN_80072AC4.
+
+RESULTADO FINAL: (1) como entrar no gameplay — CONFIRMADO (sequencia
+acima); (2) FUN_800622F8 durante inicializacao — NAO OBSERVADO;
+(3) retorno de FUN_8005854C — NAO IDENTIFICADO; (4) objeto que recebe
++0x70 — NAO IDENTIFICADO dinamicamente (estaticamente o ator em r31);
+(5) insercao em DAT_8046B7E4 — NAO OBSERVADA; (6) ordem — NAO
+IDENTIFICADA (sequencia estatica permanece como hipotese).
+
+RESTAURACAO — config WiimoteNew.ini restaurada do backup; dois Dolphins
+reiniciados pelo savestate; nenhum breakpoint/watchpoint ativo; nenhuma
+ISO ou executavel alterado; save original intacto (resposta "No" no
+aviso de overwrite). Nao declarar coop funcional.
+
 
 
 
