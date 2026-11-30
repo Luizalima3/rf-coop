@@ -1037,6 +1037,64 @@ RESTAURACAO — nenhum arquivo do projeto foi alterado nesta etapa (exceto
 este LOG). Nenhum hook, breakpoint ou watchpoint ativo. Dolphin fechado ao
 final. ISO e save original intactos. Nao foi declarado coop funcional.
 
+## ETAPA SEGUINTE — formato do pool e quem grava ator+0x70
+
+ESTADO — commit `127373f`, `main.c` no-op. Scripts nao rastreados nao
+modificados.
+
+TAREFA 0 — formato do pool (CONFIRMADO POR RAM).
+- `0x804863D8 + 7*0x1640 = 0x8048FF98` contem **0**, NAO o ator.
+- O pool e um ARRAY DE 33 PONTEIROS com **passo 4**:
+  `0x804863D8 + 7*4 = 0x804863F4` = `0x929EA3A0` (Raguna).
+- Portanto o ator `0x929EA3A0` **NAO vive dentro do pool** — e uma
+  alocacao separada em MEM2; o pool so guarda ponteiros para ele.
+- `0x1640` NAO e o passo do pool: a busca de instrucoes com `0x1640`
+  encontrou apenas 8 ocorrencias (`stw r29,0x1640(r31)` em
+  FUN_80066204/8006DD5C/800AF074, e loads/stores float em FUN_800B9C40) —
+  nenhuma delas e um laco de alocacao de slots. Correcao registrada.
+
+TAREFA 1a — estatica (PARCIAL / NAO IDENTIFICADO).
+- Nao foi encontrado `mulli ...,0x1640` usado como passo de alocador.
+- Quem grava `ator+0x70` continua sem xref dinamico confirmado.
+- `FUN_80040040` grava `*(no+0x70)` mas seus chamadores conhecidos sao nos
+  da arvore, nao o ator do pool.
+
+TAREFA 1b — dinamica (TENTADA, SEM SUCESSO).
+- Boot fresco SEM savestate (`-d` sem `-s`), PC inicial `0x8000403C`.
+  Watchpoint Z2 em `0x804863F4` (pool[7]) instalado com OK; nenhuma
+  escrita em 25 tentativas — o jogo fica no titulo.
+- Input injetado reversivelmente em `0x80546192` (byte A = 0x08),
+  2 s, restaurado. Frame avancou (1458 -> 2568), mas **todas as 33
+  entradas do pool continuam zero** — o jogo entrou no loop, nao na partida.
+- Sem spawn real, nao ha transicao de mapa para observar associacao.
+- Bloqueio da ferramenta: navegar o menu do titulo exigiria sequencia
+  confiavel de entradas de controle; nao ha evidencia de que o byte unico
+  em 0x80546192 seja suficiente. Nao foi possivel confirmar o que a
+  injecao de A fez (nao ha diff de tela because nao ha savestate de partida).
+
+TAREFA 2/3/4/5 — NAO EXECUTADAS.
+- Sem rotina de registro identificada e sem prova de propriedade/ciclo de
+  vida de um slot livre, escrever ponteiros seria "no escuro" (regra 5).
+- Nenhuma injeção C de associacao foi feita; nenhum screenshot A/B.
+
+CLASSIFICACAO FINAL:
+- Formato do pool: CONFIRMADO POR RAM (array de ponteiros, passo 4).
+- Ator fora do pool: CONFIRMADO POR RAM.
+- 0x1640 como passo de alocador: REJEITADO (8 ocorrencias, nenhuma laco).
+- Quem grava ator+0x70: NAO IDENTIFICADO.
+- Ciclo de vida/spawn: NAO IDENTIFICADO (jogo ficou no titulo).
+- Associacao de segundo ator: NAO EXECUTADA.
+
+PROXIMO PASSO UNICO: obter uma sessao em que o jogo esteja REALMENTE na
+partida (com o ator 0x929EA3A0 existindo) e entao colocar watchpoint de
+escrita em `0x929EA410` (ator7+0x70) ALEM de `0x804863F4`, capturando a
+primeira escrita com valor 0x92xxxxxx e sua cadeia SP/LR. Sem isso, nao
+ha base para chamar qualquer rotina de spawn.
+
+RESTAURACAO — input em 0x80546190 restaurado ao valor original; nenhum
+breakpoint/watchpoint ativo; nenhum arquivo do projeto alterado alem deste
+LOG; ISO e save original intactos. Nao foi declarado coop funcional.
+
 
 
 
