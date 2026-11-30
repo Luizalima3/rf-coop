@@ -1359,6 +1359,65 @@ PROXIMO PASSO UNICO: corrigir a cena preta do guest (verificar se e
 consequencia de Y do alvo ser 231 em vez de ~1, ou do estado de carga do
 save state do dolphin2) e repetir o A/B visual com o alvo dentro da sala.
 
+## CONTROLE DE CAPTURA E REFERENCIAL (29/11/2026, janela 1)
+
+O recorte `docs/slot0.png` mostra uma VASSOURA (cerdas na ponta), nao arma:
+o slot 0 e um NPC em loop de varrer. MVP = deslizar varrendo, sem animacao
+de andar. Nao e "outro Raguna".
+
+TAREFA 1 — controle de captura (FEITO). Mesmo save state, frame absoluto
+380000, regiao 3D x=120..660,y=120..440 (HUD fora):
+- no-op (hook original): frac=1.0000 (`23-38-59.png`), cena normal;
+- hook ativo, mailbox=posicao original (132.73,1,134.27): frac=1.0000
+  (`23-40-37.png`); o timeout desligou o override, pois nao havia seq;
+- hook ativo, mailbox=original+40 em X, seq crescente: frac=0.99999
+  (`23-42-15.png`), slot0 X=172.73, cena normal.
+CONCLUSAO: a captura do guest esta boa. A tela preta anterior NAO foi
+captura — veio de posicoes extremas do alvo (o usuario confirmou que o
+corpo teleporta para area nao renderizada). Nao usar posicoes extremas.
+
+TAREFA 2 — referencial (PARCIAL). Medicoes rotuladas no guest com Raguna
+parado, pool[7]=0x929EA3A0:
+- (a) 0x804B9F14 = (151.0, 151.0, 43.48) — OUTRO referencial;
+- (b) pool[7]+0x4C/+0x5C/+0x6C = (52.0, 1.0, 323.0) — IGUAL slots.md;
+- (c) pool[7]+0x84/+0x88/+0x8C = (52.0, 1.0, 323.0) — IGUAL slots.md;
+- (d) 0x804B9DEC/DFC/E0C = (0.0, -0.0, 15.0);
+- (e) pool[0] = (172.73, 1.0, 134.27) (puppet, nao jogador).
+Logo a fonte correta e pool[7]+0x4C/5C/6C (ou +84/88/8C), relida a cada
+tick. `coop_bridge.py` foi alterado para essa fonte. CONFIRMADO POR RAM.
+- TESTE DE MOVIMENTO FALHOU: o hook que soma 0.2 apos o escritor
+  0x80120974 move 0x804B9F14 (802.02 no host) mas NAO move pool[7], que
+  ficou em (52,1,323) nos dois Dolphins. Esse campo nao alimenta a matriz.
+- Watchpoint em pool[7]+0x4C (0x929EA3EC): PCs 0x80064810 e 0x80233834.
+  Watchpoint em pool[7]+0x84 (0x929EA424): PC 0x80062890 (FUN_800625b8),
+  o mesmo escritor do slot 0.
+- Adaptei o hook de desenho para acumular em pool[7]+0x84 e moveu a fonte
+  de 52.0 para 54.4 no guest — mas a flag @0x80408230 voltou a 0 nos dois
+  lados durante o teste, entao nao houve serie controlada nos dois sentidos.
+
+TAREFA 3 — modos antigos (CONFIRMADO). Quatro processos de ponte ativos,
+todos com o `coop_bridge.py` novo, NENHUM com `--seguir-ator`. Raguna do
+guest esteve estavel em (151.0,151.0,43.48) durante a medicao. Nenhum modo
+antigo escreveu em 0x804B9F14 do guest.
+
+TAREFA 4 — nao concluida: nao foi possivel obter 5 capturas por sentido
+com o Raguna local fixo e o outro Raguna efetivamente em movimento, porque
+a flag de movimento nao se manteve ligada. Mapa logado: u8 em 0x8049912A
+= 0 nos dois lados.
+
+CLASSIFICACAO: Tarefa 1 FEITO; Tarefa 2 PARCIAL (referencial identificado
+e ponte corrigida, teste de movimento falhou); Tarefa 3 FEITO; Tarefa 4
+FALHOU. Erro 0.000 anterior media apenas o hook, nao a correcao do
+referencial — nao usar como prova de sincronismo.
+
+RESTAURACAO FINAL — pontes encerradas, dois Dolphins reiniciados pelo save
+state, hooks originais (9421fda0), slot0 X=132.73 nos dois. Nenhum save
+feito. Nao declarar coop funcional.
+
+PROXIMO PASSO UNICO: usar registrador/endereço de flag que o jogo nao
+escreva (ou reescrever a flag a cada tick da ponte) e entao medir 5
+centroides por sentido com pool[7] como fonte e o Raguna local parado.
+
 
 
 

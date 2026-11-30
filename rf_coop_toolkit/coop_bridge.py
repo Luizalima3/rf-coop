@@ -24,10 +24,27 @@ import time
 
 import dolphin_memory_engine as dme
 
-ATOR = 0x804B9DA0
-POSICAO_LOCAL = ATOR + 0x174  # 0x804B9F14 - posicao autoritativa do jogador
+POOL = 0x804863D8
 MAILBOX = 0x80408200
 HZ = 20
+
+# A origem correta e a translação da matriz do slot 7 (Raguna), relida a cada
+# tick. 0x804B9F14 esta em outro referencial (medido: 151,151,43.48 contra
+# 52,1,323 do pool[7]).
+OFFS_XYZ = (0x4C, 0x5C, 0x6C)
+
+
+def posicao_jogador():
+    """Le pool[7] de novo e devolve a translação da matriz do Raguna."""
+    try:
+        p7 = u32(POOL + 7 * 4)
+        if p7 == 0:
+            return None
+        return struct.unpack(">fff", dme.read_bytes(p7 + OFFS_XYZ[0], 4) +
+                             dme.read_bytes(p7 + OFFS_XYZ[1], 4) +
+                             dme.read_bytes(p7 + OFFS_XYZ[2], 4))
+    except Exception:
+        return None
 
 
 def trio(end):
@@ -79,7 +96,7 @@ def main():
 
     escreve_mailbox(0, (0.0, 0.0, 0.0), 0)  # override desligado ate chegar pose
     print(f"Bridge UDP {args.port} -> {args.peer}:{args.peer_port} a {HZ} Hz")
-    print("Destino: mailbox", hex(MAILBOX), "| origem:", hex(POSICAO_LOCAL))
+    print("Destino: mailbox", hex(MAILBOX), "| origem: pool[7]+4C/5C/6C (relido)")
     print("Ctrl+C desliga o override.\n", flush=True)
 
     try:
@@ -100,7 +117,7 @@ def main():
                 pass
 
             if agora - ultimo_envio >= 1.0 / HZ:
-                p = trio(POSICAO_LOCAL)
+                p = posicao_jogador()
                 if p and all(math.isfinite(v) for v in p):
                     sock.sendto(
                         json.dumps({"seq": seq, "x": p[0], "y": p[1], "z": p[2]}).encode(),
