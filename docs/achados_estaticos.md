@@ -124,6 +124,16 @@ Nenhuma consulta ao Dolphin. Nenhuma escrita na RAM.
 | Escritores de `+4/+8/+0xC` com base no ator (não `r1`) | ver evidência | Filtrando `stfs/stw` por funções que chamam `FUN_800315C0` e excluindo `r1`: 1) `FUN_8006454C` (`+4/+8/+0xC` via `r30`, de `+0x4C/+0x5C/+0x6C`); 2) `FUN_80066204` (`+4/+8/+0xC` em subobjeto `r5`, init do slot 0); 3) `FUN_80148258` (`+4/+8` em `r30`, `bool(float*,float*)`, chamador `FUN_8014DE90`); 4) `FUN_80147EE0` (`+4` em `r29`, chamadores `FUN_8014DE90`/`FUN_801602A0`); 5) `FUN_80180028` (`+4/+8/+0xC` em `r5/r4`, 0 chamadores estáticos). Também `FUN_801AE660` (`stw +4` em `r5`, 0 chamadores). `FUN_80072D2C` escreve `stw +8` mas em **entrada de estado**, não ator. **Papel (IA/física/cutscene) não confirmado**: as assinaturas `bool(float*,float*)` sugerem helpers de teste/colisão, mas é hipótese; nenhum desses cinco ponteiros aparece em vtable estática (_classes runtime_). | Alta para endereços; baixa para papéis |
 | Slot 0 — referências e papéis | `FUN_80066204`, vtable `0x803500D0` | `get_xrefs_to(80066204)`: **1 chamada**, em `0x800717BC` (bloco do slot 0 em `FUN_800716F4`, no boot). `get_xrefs_to(803500d0)`: **1 referência**, `0x80066238` dentro de `FUN_80066204` (gravando a vtable). Callees de `FUN_80066204`: `FUN_8006C34C`, `8006C418`, `8006C858`, `8006F1B4`, `8007021C`, `800949D0`, `800A17A4`, `800CDB68`, `800F2A1C`, `8018B660`, `8019FA70`, `801A0954`, `80255624` — nenhum nome/string esclarece o papel. String `CAMERA_0` em `0x80337B34` tem xref em `FUN_80087A64`, **sem ligação com o slot 0**. Conclusão: slot 0 é um objeto persistente criado no boot, com update `FUN_80067984` e métodos de matriz `FUN_8007091C`/`FUN_80070BE4`; **classificar como NPC/câmera/companheiro continua hipótese**. | Alta para as referências; baixa para o rótulo |
 
+## Sétima rodada — ID de mapa, yaw, animação e visibilidade
+
+| Item | Endereço | Evidência | Confiança |
+|---|---|---|---|
+| Global candidato a mapa/área | `DAT_8049912A` | **1 byte (u8)**. Única escrita: `FUN_800A4914` em `0x800A4E34` (`stb r31,0xca(r3)`, base `0x80499060`, ID do setter `0x48`). Leitores: `FUN_80097798` (`0x80097838`, compara com `0x21` antes de descarregar todos os slots), `FUN_800A51F8` (`case 0x48`), `FUN_800CE11C`, `FUN_8013DCB0`, `FUN_8013DF88`, `FUN_80207A08`, `FUN_801CB0A0`. Em `FUN_80097798`, `uVar5 != 0x21` dispara `FUN_800A2D20(...)` e duas chamadas a `FUN_800A70B0`. **Hipótese**: é o mapa/área atual (0x21 = "nenhum"). | Alta para local/tipo/escritor; hipótese para o papel |
+| Outra representação de mapa em `FUN_800A74E4` | `FUN_800a74e4`, `FUN_80118cd8`, `FUN_80118e24` | Não é getter simples: `FUN_800A74E4(a,b)` = `FUN_80118E24(FUN_800A4040(), *(char*)(obj), *(char*)(obj+1), a, b)`; com `-1/-1`, `FUN_80118E24` substitui por `FUN_800A51F8(0x10,-1)` e `FUN_800A51F8(0x12,-1)` → `FUN_800A5160`/`FUN_800A51D0` (leem o par de IDs do jogador via `FUN_800AC3D4`/`FUN_800AC3F8`), e procura esse par numa tabela, retornando o índice. `FUN_80097798` compara esse índice com **7**. | Alta |
+| Yaw do objeto (slot 0) | `ator+0x14` | `FUN_80070BE4` (método `+0x1C8` da vtable `0x803500D0`): `lfs f1,0x14(r31)` em `0x80070C88`, `li r4,0x79` (`'y'`) em `0x80070C94`, matriz montada e `bl 0x80233A2C` em `0x80070CCC` → **rotação em torno de Y (yaw) lida de `+0x14`**. `FUN_8006454C` usa a mesma convenção: `+0x10`='x', `+0x14`='y', `+0x18`='z' via `FUN_80233A2C`. Translação em `+0x1C/+0x20/+0x24`. | Alta para os offsets; média para "slot 0" depender de `FUN_80070BE4` ser realmente o método usado |
+| Animação na classe `FUN_80066204` | `FUN_80067984` (`UpdateActorState`) | Decomp: estados em `param_9[0xA4]` (comparado com `0x11`, `0x12`, `0x18`, `0x19`, `0x1A`, `0x1D`, `0x1F`); timers/cooldowns em `[0x299]`, `[0x297]`, `[0x252]`; `[0x282..0x285]` recebem `0x21`; `FUN_8006C388` alterna estados `0x11↔0x12` via `FUN_800C134C(param_1,1)` e chama `FUN_801A9808` quando `[0x296] == 0x20`; `FUN_8006C5EC` troca referências em `[0xA48]/[0xA68]/[0xA6C]`. A escolha de animação passa por `FUN_8010A794(obj, (FUN_80040B64()&1)+0x424, pos)` → `FUN_8010B43C` → `FUN_8011FE08(obj+0xE0, ...)` (31 chamadores). **Um objeto pode ter a matriz animada sem IA própria** se outro sistema escrever `[0xA4]`/`[0x282..]` e a matriz em `+0x40`; a IA assume quando `[0x27]` (`<<1`) é negativo → `FUN_8006CA24`, e quando `FUN_800C4830(obj)==0` → `[0x2A0]=0`. Papéis "andar/parado" por estado: **hipótese** (sem nomes). | Alta para funções/campos; hipótese para rótulos |
+| Flag visível/oculto | `entidade+0x34`, bit `0x10` | `FUN_8007B16C(obj, param_2)` faz `*(ushort*)(obj+0x34) |= 0x10` se `param_2 != 0`, e `&= 0xFFEF` se `param_2 == 0` — **é exatamente um dos bits exigidos pelo despachante (`0x3010`)**. Chamadores: `FUN_80089454` (liga antes do desenho e desliga depois), `FUN_80089654` (distância: acumula `+0x7B0`, compara com `FLOAT_8057290C`, liga/desliga e escreve `+0x7B4`), `FUN_8014FD24` (API genérica: acha entidade por nome via `FUN_80031BE0` e alterna o bit; chamada por `FUN_80075094`, `FUN_80109BD8`, `FUN_80117094`, `FUN_8014FDD4`). **`FUN_8014FD24(obj, 0/1, id)` é o caminho para esconder/mostrar um corpo quando os jogadores estão em mapas diferentes.** | Alta |
+
 ## PERGUNTAS PARA A JANELA A
 
 Watchpoints de **escrita** no GDB (4 bytes, exceto onde indicado):
@@ -251,3 +261,21 @@ Perguntas curtas da sexta rodada:
 - Quem chama `FUN_80180028`/`FUN_801AE660` (0 chamadores estáticos) — são
   métodos de vtable runtime de física/colisão?
 - O que é a grade de objetos de `0x9C` bytes que `FUN_800901E8` percorre?
+
+Sondas da sétima rodada:
+
+- **Watchpoint de escrita em `0x8049912A`** (1 byte) ao trocar de mapa: confirma
+  que é o ID de área e quem o escreve (`FUN_800A4914`, ID 0x48).
+- **Watchpoint em `ator+0x14`** (jogador `0x804B9DB4`) para confirmar que é o
+  yaw e que `FUN_80233A2C` o consome com `'y'`.
+- **Breakpoint em `FUN_80067984` (`0x80067984`)** lendo `[0xA4]`, `[0x282..0x285]`
+  e `FUN_8010A794`'s `param_2` (0x424/0x425) — identificar "parado" vs "andar".
+- **Watchpoint em `entidade+0x34`** (filho `0x92A059C4`) ao chamar
+  `FUN_8014FD24(obj,0/1,id)` — confirmar que o bit `0x10` esconde/mostra.
+
+Perguntas curtas da sétima rodada:
+- `DAT_8049912A` muda no GDB exatamente na troca de mapa? Qual valor significa
+  "sem mapa" (0x21)?
+- O yaw do slot 0 está em `+0x14` e a posição em `+0x1C/+0x20/+0x24`?
+- Qual estado `[0xA4]` corresponde a andar e qual a parado?
+- Chamar `FUN_8014FD24` com `param_2=0` esconde o puppet sem afetar o corpo real?

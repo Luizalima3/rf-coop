@@ -289,6 +289,25 @@ Continuação na mesma branch `janela-b-estatico`, Ghidra somente leitura.
    xref em `FUN_80087A64` — sem ligação com o slot 0.
 7. Nenhuma ferramenta de escrita; nenhum save do Ghidra.
 
+## Sétima rodada (ID de mapa, yaw, animação, visibilidade)
+
+1. `get_xrefs_to(8049912a)`: 1 escrita (`FUN_800A4914` em `0x800A4E34`,
+   `stb` em `base+0xCA`) e 7 leituras, incluindo `FUN_80097798` (descarga) e
+   `FUN_800A51F8` (`case 0x48`). `FUN_800A4914` confirma base `0x80499060`.
+2. `get_functions(decompiled_code)` de `FUN_800A51F8`: switch com IDs; `case 0x21`
+   chama `FUN_800A74E4(-1,-1)` (retorna índice+10), `case 0x48` lê
+   `DAT_8049912A`. `FUN_800A5160`/`FUN_800A51D0` leem o par de IDs do jogador.
+3. `disassemble_function(80070be4)` trecho `0x80070C88..0x80070CCC`: yaw em
+   `+0x14`, `li r4,0x79` ('y'), `bl 0x80233A2C`.
+4. `get_functions(decompiled_code)` de `FUN_80067984`, `FUN_8006C388`,
+   `FUN_8006C5EC`, `FUN_8010A794`: estados em `[0xA4]`, transições via
+   `FUN_800C134C`, timers `[0x299]/[0x297]/[0x252]`, animação via
+   `FUN_8010A794(...,0x424/0x425,...)`.
+5. `get_functions(decompiled_code)` de `FUN_8007B16C` e seus 3 chamadores:
+   bit `0x10` em `ushort +0x34`; `FUN_80089654` faz o teste de distância com
+   `+0x7B0`/`+0x7B4`; `FUN_8014FD24` é a API de hide/show por nome.
+6. Nenhuma ferramenta de escrita; nenhum save do Ghidra.
+
 ## Estado final do Ghidra
 
 Nenhuma alteração. `get_change_token` não foi chamado, mas nenhuma ferramenta de
@@ -329,7 +348,11 @@ escrita foi usada; o projeto permanece como encontrado.
   lista de escritores de `+4/+8/+0xC`, referências ao slot 0). Falhou: classificar
   o slot 0 e os escritores por papel (IA/física/cutscene) sem símbolos; a vtable
   runtime `0x803C66C4` não existe como bytes no DOL.
-- **Próximo passo único:** na Janela A, breakpoint em `FUN_8006454C`
-  (`0x8006454C`) com watchpoint em `ator+0x4/+0x8/+0xC` — separar o cache da
-  matriz da posição autoritativa e decidir se o hook deve atuar em `+0x1C..` ou
-  no `r4` de `FUN_80031520`.
+- **Sétima rodada:** feito (global `0x8049912A` e sua escrita, outra via
+  `FUN_800A74E4`, yaw em `+0x14`, funções/campos de animação, flag de
+  visibilidade em `+0x34` bit `0x10` com `FUN_8014FD24` para esconder). Falhou:
+  rotular os estados de animação como "andar/parado" e confirmar o papel de
+  `0x8049912A` sem medição em troca de mapa.
+- **Próximo passo único:** na Janela A, watchpoint em `0x8049912A` durante uma
+  troca de mapa e testar `FUN_8014FD24(puppet, 0, id)` para esconder o corpo —
+  são as duas peças que faltam para co-op em mapas diferentes.
