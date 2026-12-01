@@ -42,9 +42,11 @@ credentials.json
 *.sav
 *.csv
 docs/backup_mapas/
+docs/backup_*.txt
 docs/*disasm*.txt
 docs/hook_novo_disasm.txt
 docs/captura_*.txt
+rf_coop_toolkit/captura_*.txt
 rf_coop_toolkit/teste_alvo.ps1
 relatorio_dumps.txt
 
