@@ -18,7 +18,7 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 >
 > Capturas e arquivos de teste ficam locais e não são publicados.
 
-## Protótipo isolado de recompilação estática (01-02/12/2026)
+## Protótipo isolado de recompilação estática (01/12/2026)
 - Em experimento separado do mod Dolphin, o DolRecomp gerou 195 blocos e o
   runtime ModernGekko carregou `gRUFEMV_recomp.dll` para o título `RUFEMV`
   (entrada `0x8000403C`).
@@ -30,7 +30,7 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - O runtime estava calculando o hash SHA-256 dos 2,3 GB de arquivos duas
   vezes na inicialização. A cópia isolada do ModernGekko foi ajustada para
   reutilizar os metadados já inspecionados.
-- No teste gráfico de 02/12, com Vulkan e `--user-dir` isolado, o núcleo
+- No teste gráfico de 01/12, com Vulkan e `--user-dir` isolado, o núcleo
   StaticRecomp inicializou e carregou o módulo. O título da janela informou
   Rune Factory: Frontier (`RUFEMV`) e 18,1 FPS. A captura de tela não pôde ser
   obtida pela ferramenta; portanto, **a imagem do jogo não foi confirmada**.

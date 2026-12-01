@@ -2272,7 +2272,7 @@ Depois de `valid=0`, frame 15649: flag=0 e ambos voltaram a
 continuou igual. O movimento foi confirmado por RAM, nao por captura visual.
 Dolphin1 foi fechado sem salvar a partida.
 
-2026-12-02 | SMOKE TEST GRAFICO MODERNGEKKO | PARCIAL | execucao com
+2026-12-01 | SMOKE TEST GRAFICO MODERNGEKKO | PARCIAL | execucao com
 `--graphics Vulkan --mute --no-mods` e `--user-dir` novo, sem savestate. A
 extracao local foi usada sem alteracoes; SHA-256 de `sys/main.dol`:
 `6257218C1BD7C86C648999D0510FED5C7B5AC341F9805FADE5505013C99CAE11`.
