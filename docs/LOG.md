@@ -2304,3 +2304,34 @@ No fechamento, o runtime gerou automaticamente
 `user-data/Wii/title/00010000/52554645/data/RuneFF00` (140,576 bytes), ambos
 somente no perfil isolado; nao foram carregados nem copiados para os saves
 originais. O processo encerrou. Nenhuma ISO ou DOL foi alterada.
+
+2026-12-01 | TESTE DE MOVIMENTO EM GAMEPLAY NATIVO | PASS PARCIAL | O runner
+foi iniciado novamente com `--graphics Vulkan --mute --no-mods`, o mesmo
+`--user-dir` isolado e um `--automation-dir` novo; nenhum savestate foi
+carregado. O módulo `gRUFEMV_recomp.dll` iniciou e o jogo chegou ao exterior
+da igreja, com HUD e controle livre (Spring 2, Monday, 10:00). O nome padrão
+`AAAAAA` foi aceito somente no perfil de teste. Runtime em aproximadamente
+8–11 FPS e 0,27–0,40x; prova de execução/renderização e movimento básico, não
+de desempenho de jogo pronto nem de co-op.
+
+Leituras de stick em `0x803BFF84/+4` durante os testes: X/Y foram
+`(-1,0)`, `(1,0)`, `(0,1)` e `(0,-1)`. A posição lida em
+`0x804B9F14` acompanhou as entradas; o contador `0x80570FF4` avançou em
+cada amostra:
+
+| Entrada | Frame antes → depois | Posição antes (X,Y,Z) | Posição depois (X,Y,Z) | Delta (X,Y,Z) |
+|---|---:|---|---|---|
+| Esquerda `(-1,0)` | 21408 → 21886 | (-3072.582,-1079.542,6766.761) | (-3471.924,-1086.721,6798.657) | (-399.343,-7.179,+31.896) |
+| Direita `(1,0)` | 22634 → 22994 | (-3471.924,-1086.721,6798.657) | (-3072.582,-1079.466,6766.761) | (+399.343,+7.255,-31.896) |
+| Frente `(0,1)` | 30192 → 30726 | (-3269.096,-1077.006,6782.457) | (-3216.247,-1077.344,6778.236) | (+52.849,-0.338,-4.221) |
+| Trás `(0,-1)` | 33070 → 33300 | (-3984.666,-1298.620,6839.611) | (-4610.854,-1326.834,6889.626) | (-626.188,-28.214,+50.015) |
+
+As capturas locais `after-left.png`, `after-right3.png`,
+`after-y-serial.png` e `yminus-held.png` mostram Raguna em movimento na área
+externa. As medições Y foram repetidas com os comandos enviados em sequência;
+uma tentativa anterior com comandos concorrentes foi descartada.
+O runner terminou com `state=stopped`, `last_error` vazio e sem processo
+ativo. Nenhum savestate novo foi criado. O `RuneFF00` já existente no perfil
+isolado permaneceu com 140.576 bytes e timestamp 03:37; o DOL continuou com
+SHA-256 `6257218C1BD7C86C648999D0510FED5C7B5AC341F9805FADE5505013C99CAE11`.
+Nenhum save original, DOL ou ISO foi alterado.

@@ -1,4 +1,4 @@
-# Rune Factory Frontier — estado atual do projeto (30/11/2026)
+# Rune Factory Frontier — estado atual do projeto (01/12/2026)
 
 Jogo: Rune Factory Frontier, Wii NTSC-U, RUFEMV, Disco 1 Rev 0.
 Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
@@ -30,21 +30,25 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - O runtime estava calculando o hash SHA-256 dos 2,3 GB de arquivos duas
   vezes na inicialização. A cópia isolada do ModernGekko foi ajustada para
   reutilizar os metadados já inspecionados.
-- No teste gráfico de 01/12, com Vulkan e `--user-dir` isolado, o núcleo
-  StaticRecomp inicializou, carregou o módulo e chegou à abertura 3D. Capturas
-  do runtime mostram os logos, a narrativa inicial e Raguna na igreja com a
-  sacerdotisa. O contador conhecido `0x80570FF4` avançou de 0 a 9366.
-- Entrega de input: `nunchuk_x=1` por 30 frames no controle virtual 1 mudou
-  `0x803BFF84` de `(0,0)` para `(1,0)`. Isso confirma que o analógico chegou à
-  estrutura de input, mas não confirma movimento do ator: `0x804B9F94` ficou
-  num trio implausível e constante nesta inicialização. A sessão avançou até
-  a tela de nome; foi fechada sem escolher ou confirmar um nome.
-- O runtime criou automaticamente um savestate em `StateSaves` e dados do
-  título dentro do `--user-dir` isolado ao encerrar. Nenhum foi carregado ou
-  copiado para os saves originais; nenhum DOL ou ISO foi alterado.
-- **Movimento em gameplay e co-op nativo continuam sem validação ou
-  implementação.** As capturas e os arquivos do teste ficam na pasta de
-  sessão local, fora do repositório.
+- No teste de gameplay de 01/12, com Vulkan e perfil isolado, o runtime
+  `StaticRecomp` carregou `gRUFEMV_recomp.dll` e chegou à área externa da
+  igreja: HUD visível, Raguna controlável, Spring 2, Monday, 10:00. O
+  contador do jogo em `0x80570FF4` avançou durante os testes.
+- **Movimento pelo Nunchuk está confirmado em gameplay.** Com o controle
+  virtual 1, os eixos de `0x803BFF84/+4` receberam `±1.0`; as coordenadas do
+  ator em `0x804B9F14` mudaram em sentidos opostos para esquerda/direita e
+  também mudaram com frente/trás. As medições estão em [docs/LOG.md](./docs/LOG.md).
+- O runtime operou lentamente, em torno de 8–11 FPS e 0,27–0,40x da
+  velocidade normal. Isso confirma renderização e movimento básico, mas não
+  um port pronto para jogar. **Co-op nativo continua não implementado.**
+- Para chegar à área jogável, foi aceito o nome padrão `AAAAAA`, somente no
+  perfil isolado. Nenhum savestate foi carregado. Ao encerrar, não apareceu
+  savestate novo; o `RuneFF00` existente continuou com 140.576 bytes e o
+  timestamp anterior. A verificação do DOL manteve o SHA-256
+  `6257218C1BD7C86C648999D0510FED5C7B5AC341F9805FADE5505013C99CAE11`.
+  Nenhum DOL, ISO ou save original foi alterado.
+- Capturas e arquivos de teste permanecem na pasta de sessão local, fora do
+  repositório.
 
 ## O que FUNCIONA e foi medido
 
