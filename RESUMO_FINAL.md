@@ -18,19 +18,28 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 >
 > Capturas e arquivos de teste ficam locais e não são publicados.
 
-## Protótipo isolado de recompilação estática (01/12/2026)
+## Protótipo isolado de recompilação estática (01-02/12/2026)
 - Em experimento separado do mod Dolphin, o DolRecomp gerou 195 blocos e o
   runtime ModernGekko carregou `gRUFEMV_recomp.dll` para o título `RUFEMV`
   (entrada `0x8000403C`).
 - O teste headless registrou 284 amostras de despacho nativo, chegando a
   `296747008`; a primeira execução recompilada começou em `0x8000403C`.
-  Isso confirma execução do código PowerPC recompilado, não um jogo jogável.
+  Uma verificação adicional confirmou que todos os PCs amostrados ficam nas
+  faixas de código do módulo. Isso confirma execução do código PowerPC
+  recompilado, não um jogo jogável.
 - O runtime estava calculando o hash SHA-256 dos 2,3 GB de arquivos duas
   vezes na inicialização. A cópia isolada do ModernGekko foi ajustada para
   reutilizar os metadados já inspecionados.
-- **Ainda sem validação gráfica, controles ou co-op nativo.** Os artefatos e
-  o teste ficaram na pasta de sessão local, fora do repositório; nenhum DOL,
-  ISO ou save original foi alterado.
+- No teste gráfico de 02/12, com Vulkan e `--user-dir` isolado, o núcleo
+  StaticRecomp inicializou e carregou o módulo. O título da janela informou
+  Rune Factory: Frontier (`RUFEMV`) e 18,1 FPS. A captura de tela não pôde ser
+  obtida pela ferramenta; portanto, **a imagem do jogo não foi confirmada**.
+  O trace estava desativado nessa execução; a evidência de despacho vem do
+  teste headless. O processo foi fechado; nenhum save ou savestate do jogo foi
+  usado.
+- **Controles e co-op nativo continuam sem validação ou implementação.** Os
+  artefatos e testes ficaram na pasta de sessão local, fora do repositório;
+  nenhum DOL, ISO ou save original foi alterado.
 
 ## O que FUNCIONA e foi medido
 

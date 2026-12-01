@@ -2271,3 +2271,17 @@ Depois de `valid=0`, frame 15649: flag=0 e ambos voltaram a
 `(52.0, 0.9999707, 323.0)`. Apos mais 1 s, frame 16023 -> 16061, a posicao
 continuou igual. O movimento foi confirmado por RAM, nao por captura visual.
 Dolphin1 foi fechado sem salvar a partida.
+
+2026-12-02 | SMOKE TEST GRAFICO MODERNGEKKO | PARCIAL | execucao com
+`--graphics Vulkan --mute --no-mods` e `--user-dir` novo, sem savestate. A
+extracao local foi usada sem alteracoes; SHA-256 de `sys/main.dol`:
+`6257218C1BD7C86C648999D0510FED5C7B5AC341F9805FADE5505013C99CAE11`.
+Console: `[staticrecomp] core init`, modulo `gRUFEMV_recomp.dll` carregado
+com entry `0x8000403C`; trace dessa rodada estava desativado. Titulo da janela:
+`ModernGekko - Rune Factory: Frontier [RUFEMV] | 18.1 FPS`. A ferramenta de
+UI nao conseguiu capturar a imagem, entao nao ha confirmacao visual do frame.
+Teste headless separado: 284 amostras, primeira PC `0x8000403C`, ultimo
+dispatch `296747008`; todas as PCs dentro das faixas de codigo do modulo
+(verificacao local, rc=0). O runner foi fechado; nenhum save/savestate do jogo
+foi carregado. Somente arquivos de configuracao foram criados no user-dir
+isolado. Nenhuma ISO ou DOL foi alterada.
