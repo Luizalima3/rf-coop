@@ -48,6 +48,36 @@ docs/captura_*.txt
 rf_coop_toolkit/teste_alvo.ps1
 relatorio_dumps.txt
 
+# Sondas locais ainda nao portaveis (paths absolutos desta maquina)
+rf_coop_toolkit/anexar_evidencia_snow.py
+rf_coop_toolkit/anexar_ponte_snow.py
+rf_coop_toolkit/capturar_ab_raguna.py
+rf_coop_toolkit/capturar_janela.ps1
+rf_coop_toolkit/capturar_ponte_visual.py
+rf_coop_toolkit/checar_chars.py
+rf_coop_toolkit/converter_regs.py
+rf_coop_toolkit/corrigir_e_adicionar_log.py
+rf_coop_toolkit/corrigir_modproj.py
+rf_coop_toolkit/diagnosticar_relaunch.py
+rf_coop_toolkit/estado_execucao.py
+rf_coop_toolkit/hexdump_linha.py
+rf_coop_toolkit/iniciar_host_snow.py
+rf_coop_toolkit/injetar_e_retomar_atual.py
+rf_coop_toolkit/injetar_raguna.py
+rf_coop_toolkit/injetar_snow.py
+rf_coop_toolkit/montar_hook.ps1
+rf_coop_toolkit/preparar_guest_snow.py
+rf_coop_toolkit/probe_hook_gdb.py
+rf_coop_toolkit/prova_visual_snow.py
+rf_coop_toolkit/recuperar_log.py
+rf_coop_toolkit/reinjeta_probe.py
+rf_coop_toolkit/relancar_d_gdb.py
+rf_coop_toolkit/relancar_host_gdb.py
+rf_coop_toolkit/relancar_injetar.py
+rf_coop_toolkit/retomar_snow.py
+rf_coop_toolkit/teste_as.py
+rf_coop_toolkit/teste_ponte_raguna.py
+
 # ============================================================
 # DUMPS DE MEMORIA / IMAGENS (podem conter dados de save pessoais)
 # ============================================================
