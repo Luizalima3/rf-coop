@@ -95,6 +95,8 @@ rf_coop_toolkit/teste_ponte_raguna.py
 # ============================================================
 # PORT NATIVO (rf-recomp-poc copiado do estado de sessao)
 # ============================================================
+# toolchains baixados: pesados e regeneraveis (zips + pastas extraidas)
+port/tools/
 # main.dol e o dump do disco do jogo (proprietario) — manter local
 port/generated-rff/generated/main.dol
 # artefatos binarios do port — regeneraveis
