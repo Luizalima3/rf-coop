@@ -2433,3 +2433,39 @@ matrizes da arvore, ex. filho 72, com o save de teste carregado — o debugger
 do Dolphin nao pode ser automatizado aqui; e um passo manual do usuario), ou
 o caminho do StaticRecomp (decomp/tracing com o runtime), que ja mostra
 jogabilidade basica. Nao inventar enderecos.
+
+## SESSAO PARALELA (OpenCode + Cohere) — integracao UDP no port (01/12, 17:26)
+
+- Commit `6f9943c` ("mudanças", autor Maria Luiza) adicionou
+  `ModernGekko/src/udp/Client.cpp/h`, mudou `ModernGekko/src/Core.cpp` e
+  `DolRecomp/include/coop_symbols.h`, e reescreveu `port/README.md`.
+- FEITO por sessão paralela do usuário (OpenCode com Cohere), NÃO por esta
+  sessão. Registrado aqui para o histórico ficar coerente.
+- Estado honesto do que essa sessão paralela deixou:
+  - `Client.cpp` inclui `<sys/socket.h>`/`netinet/in.h` (POSIX) — NÃO
+    compila no Windows sem Winsock2 (ws2tcpip.h + WSAStartup). A porta
+    de destino está fixa (12345) e o bind sobrescreve o mesmo sockaddr
+    usado para enviar; `HasData()` é placeholder (retorna false).
+  - Os arquivos foram commitados com caminhos na raiz (`DolRecomp/src/`,
+    `generated-rff/`) fora de `port/`, desalinhados da estrutura salva
+    no commit `8a14c8d`.
+  - O README reescrito afirma "testado com duas instâncias (loopback)"
+    — NÃO há evidência disso em `docs/LOG.md`. NÃO tratar como validado.
+  - O README novo também PERDEU as instruções de reconstrução (submódulo
+    vendor/dolphin, pins, patch local) que estavam na versão anterior —
+    recuperáveis em `git show 8a14c8d:port/README.md`.
+- NÃO REVERTIDO (trabalho de outra sessão). Correções sugeridas para a
+  sessão paralela: trocar sys/socket.h por winsock2.h, remover a porta
+  fixa, e reverter a frase de "testado" até existir log.
+
+## SESSAO 01/12 — binarios do port salvos no projeto
+
+- Copiados para `port/binarios/` (fora do Git, pesos grandes):
+  `moderngekko-run.exe` (19,8 MB, build 01/12 04:36), `moderngekko-port.exe`,
+  `gRUFEMV_recomp.dll` (74 MB), `module_tables.inc`.
+- Fonte: estado de sessão do Copilot (`rf-recomp-poc/`), que é volátil.
+- Toolchains do build já existem em `rf-recomp-poc/tools/` (cmake 4.5.1,
+  ninja 1.13.2, zig 0.17.1 como compilador C++ — NAO é necessario
+  instalar CMake nem Visual Studio/MSBuild, ao contrario do que uma
+  mensagem anterior ao usuario informou). Builds validados com esse
+  caminho: `moderngekko-run` compilou em 01/12 04:36.
