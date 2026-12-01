@@ -44,18 +44,29 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - A NPC segura uma **vassoura** e fica em loop de varrer; a captura usada na
   análise é local e não faz parte do repositório.
 
-### 4. Hooks injetados no build atual (2)
+### 4. Hooks instalados e testados em RAM
 - `0x8003CE20` → cave `0x80408000` (`rf_hook.bin`, 184 B): hook de frame,
   1× por frame; só age por flag do mailbox `0x80408220` (spawn — PARADO).
-- `0x8006454C` → cave `0x80408A00` (`rf_frame_hook.bin`, 300 B): hook de
-  override do **Raguna**, chave `r3 == pool[7]` relida a cada chamada.
+- `0x800F35E8` → cave `0x80408A00` (`rf_frame_hook.bin`, 376 B): wrapper
+  logo após `FUN_8006454C` retornar em `FUN_800F35D4`; chama primeiro a função
+  original e só então aplica o override; o teste em RAM confirmou que o restante
+  da rotina não sobrescreveu o alvo.
+- Os dois branches são gerados por `B_HOOK` e têm 4 bytes cada; os binários das
+  code caves são separados. Build compilado sem overflow e instalado no Dolphin1.
+- Teste controlado: posição inicial `(52, 1.0, 323)`; mailbox ativo moveu
+  `pool[7]` e o espelho para `(62, 1.0, 323)`. Ao enviar `valid=0`, ambos
+  voltaram ao snapshot `(52, 1.0, 323)`; permaneceram estáveis por mais 38
+  frames. Confirmado por RAM; **movimento visual não foi verificado**.
+- As regiões de code cave agora não se sobrepõem: `0x80408000–0x804089FF`
+  (orçamento `0xA00`) e `0x80408A00–0x80408BFF` (`0x200`).
 - Mailbox do Raguna `0x80408240`: `seq(+0)`, `x(+4)`, `y(+8)`, `z(+C)`,
-  `valid(+0x10)`, `last_seq(+0x1C)`, `last_frame(+0x20)`, `flag(+0x30)`.
+  `valid(+0x10)`, estado interno do hook em `+0x1C..+0x30` (sequência,
+  frame, posição original e flag).
   A região `0x1C+` é **interna do hook** — clientes/testes nunca escrevem
   nela (um bug de teste que zerava isso foi corrigido em `teste_raguna.py`).
-- Lógica: nova seq + `valid=1` ⇒ salva a origem UMA vez e escreve a posição
-  em `pool[7]+0x84/88/8C`; `valid=0` ou 60 frames sem seq nova ⇒ restaura a
-  origem e zera `valid`/`flag`; inerte ⇒ não escreve nada.
+- Lógica: `valid=1` salva a posição original uma vez e escreve a posição remota;
+  `valid=0` ou 60 frames sem sequência nova restaura o snapshot. Teste com
+  `valid=0` confirmado por RAM; timeout ainda não testado.
 - Validação ao vivo (30/11, frames avançando): origem 52 → alvo 82 (erro
   <0,5), restore, reativação, alvo 112, auto-shutdown por timeout, inerte,
   e slot 0 intacto o tempo todo. CONFIRMADO POR RAM — **movimento visível
@@ -136,7 +147,7 @@ py rf_coop_toolkit/teste_qa_coop.py        # QA automatizado
 | `0x804863D8` | pool de 33 ponteiros de atores |
 | `0x929E48E0` / `0x929EA3A0` | pool[0] (NPC vassoura) / pool[7] (Raguna) |
 | `0x80062890` | escritor da matriz de `pool[7]` |
-| `0x8006454C` / `0x80408A00` | hook do Raguna / cave injetada |
+| `0x800F35E8` / `0x80408A00` | hook pós-atualização do Raguna / code cave |
 | `0x80408200` | mailbox antigo do puppet (sem consumidor no build) |
 | `0x80408220` | mailbox do spawn (parado) |
 | `0x80408240` | mailbox do Raguna (seq/x/y/z/valid) |
@@ -144,8 +155,36 @@ py rf_coop_toolkit/teste_qa_coop.py        # QA automatizado
 | `0x804990xx` | bloco de variáveis (HP/RP/ouro/flags) |
 | `0x800A4914` | setter central de variáveis |
 
+## Consolidação das Etapas 15–17 (somente análise)
+
+- **Correção:** `0x804B9DA0+0x70` vale `0x56` (ID), **não** é ponteiro de
+  container. O container de Raguna está em `0x929EA3A0+0x70 = 0x92A020C0`
+  (lido em runtime na Etapa 15, autorizada). **[COMPROVADO EM RUNTIME]**
+- Pool em `0x804863D8`: **33 slots** (`0..0x20`); os slots 1–13 usam a mesma
+  classe (`FUN_8013DB70`, vtable `0x80363E80`, alocação de `0xB34` bytes).
+  Raguna é o slot 7. `0x804863D4` **não** está comprovado como contagem.
+  **[COMPROVADO ESTATICAMENTE]**
+- `0x56` é **ID de definição de personagem** (tabela `FUN_8007DAD4`, entrada em
+  `0x803371E8`), não índice do pool. **[COMPROVADO ESTATICAMENTE]**
+- Spawn nativo: `FUN_800A4260(r3=slot, r4=&posição)` → `FUN_80072D2C` →
+  `FUN_800731EC` → `vtable+0x48` (`FUN_8013DC80` → `FUN_80093AD4`) →
+  `FUN_800F2B5C` → `FUN_800622F8` (container visual). O ID é derivado do slot
+  e do mapa por `FUN_8007DAE8`; **não há argumento de ID livre** nas funções
+  analisadas. **[COMPROVADO ESTATICAMENTE]**
+- Atualização global: `DAT_8046B7E4` → `FUN_800AB4E0` (`vtable+0x98`) e
+  `FUN_800AB534` (`+0x9C`); agregador `FUN_800ABE6C`. **[COMPROVADO
+  ESTATICAMENTE]** Execução por frame: **[PENDENTE]**.
+- Destruição: `FUN_80073390` (pool) e `FUN_8013DCB0` → `FUN_80093A5C` →
+  `FUN_800F2D8C` → `FUN_80062284` (container). A lista `DAT_805719B0` é
+  diferente e não foi ligada aos atores do pool. **[FORTE INDÍCIO]**
+- **Nada disso foi implementado.** Segundo Raguna, ID independente e co-op
+  local continuam sem prova funcional. Detalhes em
+  `DOCUMENTACAO_TECNICA_COOP.md`, seção 11.1.
+
 ## Documentação detalhada
 
+- `DOCUMENTACAO_TECNICA_COOP.md` — **referência técnica central** (arquitetura
+  Wii/PowerPC, ferramentas, entidades, hooks, UDP, roadmap e links).
 - `AGENTS.md` — histórico completo de descobertas com evidências.
 - `docs/LOG.md` — log cronológico de experimentos (feito / falhou / evidência).
 - `docs/mapas.md` — comparação de mapas e monitor.

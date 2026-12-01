@@ -14,6 +14,7 @@ typedef void (*fn10)(unsigned, unsigned, unsigned, unsigned, unsigned,
 
 static volatile unsigned int *const mb = (volatile unsigned int *)SPAWN_MB;
 
+B_HOOK(0x8003CE20)
 void ModMain(void)
 {
     if (mb[0] != 1u)
@@ -30,3 +31,6 @@ void ModMain(void)
 
     mb[0] = 0u;
 }
+
+B_HOOK(0x800F35E8)
+void ModMainRaguna(void);

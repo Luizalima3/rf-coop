@@ -2086,3 +2086,188 @@ PROXIMO PASSO UNICO — para mover o protagonista de verdade, encontrar a
 fonte autoritativa de desenho (o jogo le de outro lugar, nao de
 pool[7]+0x84 nem de ator+0x1F4). Isso exige breakpoint de leitura no
 Dolphin ou decomp — fora do escopo desta sessao.
+
+2026-11-30 | ETAPA 15 (leitura autorizada) | FEITO | leitura de MEM1 via DME e
+MEM2 via GDB RSP apos relancar somente o guest com -d, sem escrever hooks |
+evidencia: 0x804B9DA0+0x70 = 0x56 (ID, NAO ponteiro); ator do pool
+0x929EA3A0+0x70 = 0x92A020C0; container com count 73, base 0x92A02150,
+stride 0xC8; entrada 72 = 0x92A05990 com flags 0x3136, modelo 0x91938254,
+esqueleto 0x91936D28, pose 0x919386A0, callbacks 0x8007B158/0x8007C164.
+Nenhum ponteiro direto do jogador logico para o ator do pool. Guest retomado
+(frame 383632 -> 383706). CORRECAO registrada.
+
+2026-11-30 | ETAPA 16 (estatico) | FEITO | pool de 33 slots em 0x804863D8;
+0x804863D4 nao e contagem comprovada; 13 construtores (slots 1-13) alocam
+0xB34 via FUN_80040CD8 e gravam vtable 0x80363E80 via FUN_8013DB70;
+FUN_800A4500 resolve slot -> ator; ID 0x56 e de definicao de personagem,
+nao indice do pool; fluxo FUN_800A4260 -> FUN_80072D2C -> FUN_800731EC;
+remocao FUN_80072AC4 / FUN_80073390 | evidencia: assembly + decomp + jumptable
+PTR_LAB_803502D0. Nada implementado.
+
+2026-11-30 | ETAPA 17 (estatico) | FEITO | laco global identificado:
+DAT_8046B7E4 -> FUN_800AB4E0 (vtable+0x98) e FUN_800AB534 (+0x9C),
+agregador FUN_800ABE6C; FUN_8005A414 copia posicoes de todos os atores da
+lista. Parametros reais de spawn: FUN_800A4260 recebe r3=slot e r4=&posicao,
+SEM ID; ID vem de FUN_8007DAE8(slot). vtable+0x48 = FUN_8013DC80 (stub) ->
+FUN_80093AD4 -> FUN_800F2B5C -> FUN_800622F8 (container visual). Nao ha
+API nativa com ID arbitrario nas funcoes analisadas. Destrutor da classe:
+FUN_8013DCB0 -> FUN_80093A5C -> FUN_800F2D8C -> FUN_80062284. Lista
+DAT_805719B0 parece separada dos atores do pool. | PENDENTE: provar
+execucao por frame, saber quais slots 1-13 estao livres e validar
+idempotencia do destrutor. Documentacao atualizada: DOCUMENTACAO_TECNICA_COOP.md
+secao 11.1, RESUMO_FINAL.md. NENHUM Dolphin, RAM, GDB, hook, ISO ou save
+foi alterado nesta etapa.
+
+2026-12-01 | FASE A (estatico) | FEITO | entregue docs/achados_estaticos.md com
+tabela item/endereco/evidencia/confianca e resumo de 10 linhas | evidencia: A1
+confirmado (lis r4=0x804A0000, subi 0x5020 -> 0x8049AFE0, +slot*0x38, lbz
++0x55/+0x56 = 0x8049B035/36); A2: 0x800647B4..C8 copia +0x4C/5C/6C para
++0x84/88/8C e FUN_800625B8 tambem escreve +0x84/88/8C em 0x80062890..A0;
++0x4C/5C/6C sao zerados com f0=0.0 (0x80572550) em 0x800645C0/C4/C8 e
+0x80064810/14/18; A3: FUN_800938DC -> FUN_800F35D4 -> FUN_8006454C;
+A4: FUN_800A4260 carrega, FUN_800731EC ativa/insere no e chama +0x48,
+FUN_800A4340 reposiciona; call sites 80218760/80212A74/80213CFC mapeados.
+Hipoteses: hook do Raguna pode ser sobrescrito dentro de FUN_8006454C;
+ligacao BSS 0x804B9DA0 -> ator do pool ainda nao provada. Nada implementado.
+
+2026-12-01 | FASE 0.1 | FEITO | Dolphins fechados; backups
+<USUARIO>/dolphin1/Config/Dolphin.ini.bak-20261201 e
+<USUARIO>/dolphin2/Config/Dolphin.ini.bak-20261201 | evidencia: as chaves
+PauseOnFocusLost e BackgroundInput NAO existiam nesta versao; foram adicionadas:
+dolphin1 PauseOnFocusLost=False, BackgroundInput=True; dolphin2
+PauseOnFocusLost=False, BackgroundInput=False. GDBPort 9090/9091 intacto.
+
+2026-12-01 | FASE 0.2 | PARCIAL -> RECUPERADO | relancar_d_gdb.py conectou e
+esperou FRAME_STATE=378488, mas o state carregou em 383254 e o script parou
+antes do 'c' | evidencia: GDB '?' em 9091 devolveu T0f40:8022f45c; enviado 'c';
+frame 383392 -> 383474 (delta 82) em duas leituras separadas por 2 s. Guest
+Dolphin2 PID 23680 rodando. Nao foi usado menu Play nem tecla P.
+Observacao: FRAME_STATE do script esta desatualizado para o state atual.
+
+2026-12-01 | FASE 0.3 | FEITO | criado <USUARIO>/andar.py (ctypes SendInput,
+KEYEVENTF_SCANCODE; andar(direcao,segundos) e circulo(segundos), passo 0,5 s;
+ANDAR_EXTENDED=1 ativa KEYEVENTF_EXTENDEDKEY) | evidencia:
+<USUARIO>/dolphin1/Config/WiimoteNew.ini: Wiimote1 = SDL/0/Xbox 360 Wireless
+Controller com Extension=Classic (botoes W/S/N/E, stick esquerdo); Wiimote2 =
+DInput/0/Keyboard Mouse com Extension=Nunchuk e Stick cima/baixo/esq/dir =
+UP/DOWN/LEFT/RIGHT; Botao A = A.
+
+2026-12-01 | FASE 0.4(a) anterior | INVALIDO | tentativas com Dolphin2
+(BackgroundInput=False), OpenCode em primeiro plano e teclado em Wiimote2/canal
+1; nao testaram o canal 0 lido pelo heroi. Os valores de posicao registrados
+na tentativa nao comprovam falha do teste corrigido.
+
+2026-12-01 | FASE 0.4(b) | PARADA POR INSTRUCAO DO USUARIO | ViGEmBus e
+vgamepad nao instalados. Nao instalar nem recomendar instalacao sem nova decisao
+explicita do usuario. Nao foi tentada alternativa por gamepad virtual.
+
+2026-12-01 | FASE 0.0 | FEITO | criada copia de teste fora do repositorio:
+%LOCALAPPDATA%/RFCoopTest/save snowstyletavern.sav; SHA-256
+0F7CC756C022F3E805ED06D46CA42A4A67C4F96D8DA793F49867653A43177BE4, igual ao
+arquivo de origem na verificacao. Primeira leitura apos carregar: frame
+0x80570FF4 = 14671 (0x394F). relancar_d_gdb.py atualizado para usar essa copia
+e esperar frame 14671.
+
+2026-12-01 | FASE 0.1 | FEITO | Dolphin1 foi a instancia dirigida,
+BackgroundInput=True; Dolphin2 permaneceu aberto com BackgroundInput=False.
+Dolphin1 foi retomado pelo GDB na porta 9090; contador avancou de 14775 para
+14855 em cerca de 2 s.
+
+2026-12-01 | FASE 0.2 | FEITO E RESTAURADO | temporariamente copiado para
+Wiimote1 o bloco de Wiimote2 (DInput/0/Keyboard Mouse, Extension=Nunchuk,
+Source=1, stick mapeado a UP/DOWN/LEFT/RIGHT). Dolphin1 foi fechado e
+WiimoteNew.ini restaurado do backup
+WiimoteNew.ini.bak-20261201-001715; SHA-256 do arquivo restaurado e do backup
+coincidem.
+
+2026-12-01 | FASE 0.3 | PARCIAL; INTERROMPIDA POR INTERACAO DO USUARIO |
+Wiimote1 temporariamente recebeu o bloco Wiimote2: DInput/0/Keyboard Mouse,
+Source=1, Extension=Nunchuk, stick UP/DOWN/LEFT/RIGHT. Dolphin2 estava fechado.
+andar.py usa os scancodes right=0x4D, left=0x4B, up=0x48, down=0x50;
+KEYEVENTF_EXTENDEDKEY=False nas teclas enviadas.
+Dolphin1 foi lancado com -d -s usando a copia de teste, sem os hooks de
+relancar_host_gdb.py (que escreve caves/branches na RAM). GDB 9090: stop
+reason T0f40:8022f45c; c enviado; frame 14767 -> 14841 (delta 74 em 2 s).
+Execucao de andar.py: right 3 s e left 3 s com Chrome em primeiro plano,
+scancodes normais; up 3 s ocorreu com Dolphin em primeiro plano (nao e uma
+medida valida de BackgroundInput); down nao foi enviado.
+
+Leituras antes do right, frame 18953: mirror 0x804B9F94=(52,0.999971,323);
+ator 0x804B9F14=(4217.184,151.000,43.484); 0x804B9DEC/DFC/E0C=(0,
+-1.85e-28,15); pool[7]=0x929EA3A0, +0x4C/5C/6C=(52,0.999971,323),
++0x84/88/8C=(52,0.999971,323); pool[0]=0x929E48E0,
++0x84/88/8C=(-150.507,0.999962,800.420).
+Depois right, frame 19733: todos esses campos iguais; pool[0] tambem igual.
+Depois left, frame 21261: mirror/ator/BSS/pool[7] iguais; pool[0] +0x84/88/8C
+=(156.369,0.999962,725.176), delta=(+306.876,0,-75.244). Depois up, frame
+23359: campos iguais aos lidos depois left. Os ponteiros de pool foram relidos
+em cada snapshot.
+
+Capturas: dolphin1/ScreenShots/RUFEMV/RUFEMV_2026-12-01_00-28-51.png (antes
+right), dolphin1/ScreenShots/RUFEMV/RUFEMV_2026-12-01_00-29-13.png (depois
+right/antes left), dolphin1/ScreenShots/RUFEMV/RUFEMV_2026-12-01_00-29-56.png
+(depois left). Diff Pillow, right: soma RGB=(47113,51196,45980), total=144289,
+800 pixels acima de 24, bbox=(360,105,511,313). Diff left: soma
+RGB=(16978423,13645682,8893682), total=39517787, 251021 pixels acima de 24,
+bbox=(0,0,778,480). A mudanca visual grande e pool[0] variou, mas os campos
+registrados do ator e pool[7] nao mudaram; nao atribuir a mudanca ao heroi sem
+confirmacao. Nao houve captura depois up.
+
+Durante a captura e ao tentar fechar Dolphin1, a UI retornou "interrupted:
+user input detected in Dolphin". Dolphin1 PID 46584 permaneceu aberto; nao
+enviei mais teclas depois disso. WiimoteNew.ini foi restaurado do backup
+WiimoteNew.ini.bak-inputtest-20261201-002530; SHA-256 restaurado e backup
+coincidem (FA3A55B4BC56990DD084967D216E9FB90BD1F44E19A073E68835D8DE66EED4FE).
+Nenhum savestate foi salvo; nenhum driver/pacote foi instalado. Sequencia
+direita/esquerda/cima/baixo completa, repeticao estendida e fechamento do
+Dolphin continuam pendentes por causa da interrupcao.
+
+2026-12-01 | RETESTE DE ENTREGA DE INPUT | INTERROMPIDO POR INTERACAO DO
+USUARIO | Stop-Process -Id 46584 encerrou o processo anterior. Foi feito novo
+backup WiimoteNew.ini.bak-inputtest-20261201-0035 (SHA-256
+FA3A55B4BC56990DD084967D216E9FB90BD1F44E19A073E68835D8DE66EED4FE) e o
+mapeamento temporario de teclado/Nunchuk foi reaplicado. Novo Dolphin1 retomado
+por GDB c; frame 14767 -> 14841 em 2 s.
+O comando ativo quando a UI retornou "interrupted: user input detected in
+Dolphin" era o monitor Python/DME de pool[0]+0x84/88/8C a cada 1 s durante
+60 s; a acao bloqueada era clicar ScrShot para a captura inicial. O monitor foi
+parado antes de obter/guardar leituras; nenhum scancode foi enviado nesta
+tentativa. Limpeza: Stop-Process -Id 41160; WiimoteNew.ini restaurado e hash
+igual ao backup; atalho temporario removido; nenhum Dolphin ficou aberto.
+
+2026-12-01 | RETESTE DE INPUT | INTERROMPIDO ANTES DE ABRIR O JOGO | O
+Wiimote1 recebeu temporariamente o bloco Wiimote2 e o Dolphin1 foi iniciado
+(PID 47508). A acao File > Open do Dolphin expirou; a chamada seguinte foi
+interrompida. Nenhum jogo/save foi confirmado como carregado, nenhuma tecla foi
+enviada e nao houve leitura de frames, entrada, posicoes ou screenshots.
+Limpeza concluida: PID 47508 encerrado; WiimoteNew.ini restaurado do backup
+WiimoteNew.ini.bak-inputtest-20261201-0035 com SHA-256 igual
+(FA3A55B4BC56990DD084967D216E9FB90BD1F44E19A073E68835D8DE66EED4FE). Nenhuma
+escrita na RAM, driver ou pacote instalado.
+
+2026-12-01 | WRAPPER APOS FUN_8006454C | RAM VALIDADA; VISUAL PENDENTE | A
+analise estatica mostrou que o call site `0x800F35E8` em
+`FUN_800F35D4` chama `FUN_8006454C` e continua em `0x800F35EC`. O wrapper em
+`rf_frame_hook.s` agora chama a funcao original antes de aplicar o override.
+O teste mediu a posicao depois do retorno da rotina inteira, incluindo o trecho
+posterior a `0x800F35EC`.
+No projeto do C-Game-Modding-Utility, os hooks manuais que tratavam a secao
+inteira como patch foram desativados; `B_HOOK` gera dois branches separados de
+4 bytes: `0x8003CE20 -> 0x80408000` (`48 3C B1 E0`) e
+`0x800F35E8 -> 0x80408A00` (`48 31 54 18`). Build: sucesso, sem overflow;
+`rf_hook.bin` = 184 bytes em orçamento de `0xA00`; `rf_frame_hook.bin` =
+376 de 512 bytes. O wrapper agora salva a posição original em `0x80408264`,
+`+0x28/+0x2C` e usa a flag em `+0x30` para restaurar ao receber `valid=0` ou
+após timeout de 60 frames. As regiões reservadas foram ajustadas para não se sobrepor.
+Os launchers locais foram atualizados para o segundo site. Nenhuma alteracao foi
+salva na ISO ou no save. O INI manteve o SHA-256 original
+`FA3A55B4BC56990DD084967D216E9FB90BD1F44E19A073E68835D8DE66EED4FE`.
+
+Teste em Dolphin1 com o save de teste: `pool[7]=0x929EA3A0`, frame 15645,
+posicao inicial e espelho `(52.0, 0.9999707, 323.0)`. Com mailbox `valid=1`
+e alvo `(62.0, 0.9999707, 323.0)`, frame 15647: snapshot guardado igual ao
+original, flag=1 e os dois trios passaram a `(62.0, 0.9999707, 323.0)`.
+Depois de `valid=0`, frame 15649: flag=0 e ambos voltaram a
+`(52.0, 0.9999707, 323.0)`. Apos mais 1 s, frame 16023 -> 16061, a posicao
+continuou igual. O movimento foi confirmado por RAM, nao por captura visual.
+Dolphin1 foi fechado sem salvar a partida.
