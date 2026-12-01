@@ -1,0 +1,4 @@
+command=read_memory
+address=0x803bff84
+size=8
+path=memory\input-held-2.bin

@@ -1,0 +1,4 @@
+command=pad_frames
+port=0
+frames=1
+wii_a=1

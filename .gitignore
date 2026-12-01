@@ -93,6 +93,20 @@ rf_coop_toolkit/teste_ponte_raguna.py
 *.bmp
 
 # ============================================================
+# PORT NATIVO (rf-recomp-poc copiado do estado de sessao)
+# ============================================================
+# main.dol e o dump do disco do jogo (proprietario) — manter local
+port/generated-rff/generated/main.dol
+# artefatos binarios do port — regeneraveis
+port/generated-rff/module-build/*.dll
+port/generated-rff/module-build/*.a
+port/generated-rff/module-build/.ninja_*
+port/generated-rff/module-build/CMakeCache.txt
+port/generated-rff/module-build/cmake_install.cmake
+# perfis de teste: capturas/pixels nao entram (imagens em geral ja ignoradas)
+port/perfis-teste/**/*.bin
+
+# ============================================================
 # ARQUIVOS DO JOGO / DADOS PROPRIETARIOS (nao distribuir)
 # ============================================================
 main_dol_extraido/

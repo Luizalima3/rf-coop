@@ -1,0 +1,3 @@
+command=pad
+port=0
+nunchuk_y=-1

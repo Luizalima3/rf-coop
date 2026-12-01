@@ -1,0 +1,2 @@
+command=screenshot
+path=screenshots\intro.png

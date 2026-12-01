@@ -1,0 +1,4 @@
+command=pad_frames
+port=0
+frames=180
+nunchuk_x=-1

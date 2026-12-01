@@ -1,0 +1,4 @@
+command=read_memory
+address=0x804b9f14
+size=12
+path=memory\pos-after-yminus.bin
