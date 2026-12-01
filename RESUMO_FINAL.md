@@ -18,7 +18,7 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 >
 > Capturas e arquivos de teste ficam locais e não são publicados.
 
-## Protótipo isolado de recompilação estática (02/12/2026)
+## Protótipo isolado de recompilação estática (01/12/2026)
 - Em experimento separado do mod Dolphin, o DolRecomp gerou 195 blocos e o
   runtime ModernGekko carregou `gRUFEMV_recomp.dll` para o título `RUFEMV`
   (entrada `0x8000403C`).
