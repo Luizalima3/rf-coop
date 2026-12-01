@@ -2335,3 +2335,45 @@ ativo. Nenhum savestate novo foi criado. O `RuneFF00` já existente no perfil
 isolado permaneceu com 140.576 bytes e timestamp 03:37; o DOL continuou com
 SHA-256 `6257218C1BD7C86C648999D0510FED5C7B5AC341F9805FADE5505013C99CAE11`.
 Nenhum save original, DOL ou ISO foi alterado.
+
+2026-12-01 | COMPARACAO INICIAL STATICRECOMP/JIT | DIAGNOSTICO, SEM ALTERACAO
+DE CODIGO | Dois perfis novos e isolados; mesmo runner, jogo extraido, modulo,
+Vulkan, mute e sem mods; nenhum savestate carregado. Build verificado como
+CMake `Release` (`-O3 -DNDEBUG`). Com `MODERNGEKKO_STATICRECOMP=1`, o modo
+StaticRecomp carregou `gRUFEMV_recomp.dll`; amostras finais ficaram em torno
+de 18 FPS, 35 VPS e 0,16-0,17x. Com `MODERNGEKKO_STATICRECOMP=0`, o JIT de
+referencia ficou em ~30 FPS, ~60 VPS e ~1,0x. As execucoes foram na abertura,
+mas sem alinhar exatamente o frame; usar como diagnostico, nao como benchmark
+final. O resultado mostra que o gargalo observado esta no caminho do core
+StaticRecomp, nao na configuracao de depuracao; ainda nao separa despacho,
+fallback de instrucoes e outros custos do core.
+
+Na rodada refinada (`STATICRECOMP_DISPATCH_SAMPLES=1`): `native=173897430`,
+`fallback=0`, `native_exc=61233`, `hook_fb=14952447`, `interp_fb=39607`,
+`smc_failed=0`, `verifications=134`, `reverify_events=7`, `bursts=1332356`,
+`cycles=13868636186`. `hook_fb` conta entradas em `HookInstructionFallback`,
+mas isso nao significa que todas executaram o interpretador: as amostras
+iniciais apontaram `0x80227728` (`dcbi`) e `0x80227754` (`dcbf`), operacoes
+de cache que o proprio hook atende pelo caminho rapido. O contador separado
+`interp_fb` mede somente as instrucoes que realmente chamaram o interpretador.
+
+PC de despacho mais amostrado: `0x8022F45C` (11.840 amostras; estimativa de
+~28% dos despachos). A desassemblagem mostra `lwz` de um global, comparacao e
+desvio de volta para a mesma instrucao; e um loop de espera/consulta. O nome
+da funcao e a razao da espera ainda nao foram identificados, portanto nao
+atribuir a ele sozinho a lentidao. Na amostragem real do interpretador,
+`0x80225098` (`mtdec`) foi o unico PC reportado (9 amostras, uma a cada 4096
+fallbacks); isso nao sustenta que o interpretador seja o gargalo dominante.
+O perfilador diagnostico foi ajustado para separar esses casos e o runner foi
+recompilado com sucesso. A etapa de geracao de versao imprimiu
+`fatal: bad revision '^master'`, mas o build terminou com rc=0 e ligou
+`moderngekko-run.exe`.
+
+As execucoes foram encerradas pelo comando `stop`, com
+`state=stopped` e `last_error` vazio; nenhum processo ModernGekko ficou ativo.
+Os perfis de teste criaram arquivos locais de configuracao e dados de jogo
+(`RuneFF00`, 140.576 bytes), somente dentro das pastas temporarias da sessao;
+nenhum save original, DOL ou ISO foi alterado. Proximo passo: identificar a
+funcao do loop em `0x8022F45C` e medir o custo de despacho nesse caso antes
+de tentar uma otimizacao que preserve a entrega de interrupcoes. Nao alterar
+o comportamento do loop sem confirmar sua semantica.

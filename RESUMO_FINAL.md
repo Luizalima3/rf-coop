@@ -41,6 +41,19 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - O runtime operou lentamente, em torno de 8–11 FPS e 0,27–0,40x da
   velocidade normal. Isso confirma renderização e movimento básico, mas não
   um port pronto para jogar. **Co-op nativo continua não implementado.**
+- **Comparação inicial de desempenho (01/12):** no mesmo PC, com Vulkan,
+  sem mods e em perfis de teste separados, o modo StaticRecomp ficou perto de
+  18 FPS / 35 VPS e terminou a amostra em ~0,16x; o JIT de referência chegou
+  a ~30 FPS / 60 VPS e ~1,0x. A comparação foi na abertura, sem alinhar o
+  frame exato, então é evidência diagnóstica, não benchmark final. O build já
+  era `Release -O3`: não era uma compilação de depuração.
+- A amostragem encontrou um loop de espera em `0x8022F45C` em cerca de 28%
+  das amostras de despacho. Só 39.607 instruções realmente chegaram ao
+  interpretador, contra 173,9 milhões de despachos nativos. O contador bruto
+  `hook_fb` também inclui operações de cache atendidas por um caminho rápido;
+  não representa 14,9 milhões de chamadas lentas ao interpretador. O loop de
+  espera e o custo do despachante são os próximos alvos, mas ainda não há uma
+  correção segura identificada. Nenhuma otimização foi aplicada.
 - Para chegar à área jogável, foi aceito o nome padrão `AAAAAA`, somente no
   perfil isolado. Nenhum savestate foi carregado. Ao encerrar, não apareceu
   savestate novo; o `RuneFF00` existente continuou com 140.576 bytes e o
