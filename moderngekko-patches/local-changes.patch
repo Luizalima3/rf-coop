@@ -1,0 +1,19 @@
+--- a/ModernGekko/src/Core.cpp
++++ b/ModernGekko/src/Core.cpp
+@@ -1,6 +1,7 @@
+ #include "Core.h"
++#include "udp/Client.h"
+ 
+ void Init() {
+     // ...
+ }
+
+--- a/ModernGekko/CMakeLists.txt
++++ b/ModernGekko/CMakeLists.txt
+@@ -12,6 +12,7 @@ cmake_minimum_required(VERSION 3.15)
+ project(ModernGekko)
+ 
+ include(cmake/Common.cmake)
++include(cmake/UDP.cmake)
+ 
+ add_subdirectory(src)
