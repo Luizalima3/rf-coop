@@ -2285,3 +2285,22 @@ dispatch `296747008`; todas as PCs dentro das faixas de codigo do modulo
 (verificacao local, rc=0). O runner foi fechado; nenhum save/savestate do jogo
 foi carregado. Somente arquivos de configuracao foram criados no user-dir
 isolado. Nenhuma ISO ou DOL foi alterada.
+
+2026-12-01 | CONTINUACAO DO SMOKE TEST GRAFICO | RENDER E INPUT CONFIRMADOS;
+MOVIMENTO PENDENTE | O recurso de automacao do runtime salvou capturas do
+framebuffer. Elas mostram os logos, a abertura narrativa e uma cena 3D da
+igreja com Raguna e a sacerdotisa. `booted=1`, `state=running`,
+`game_id=RUFEMV`; o contador de frames do jogo em `0x80570FF4` avancou de
+0 a 9366. Nao foi carregado savestate.
+Input: `pad_frames`, port 0, `wii_a=1` por 1 frame e depois
+`nunchuk_x=1` por 30 frames. Leitura de `0x803BFF84`/`+4`: `(0,0)` antes e
+`(1,0)` depois, confirmando entrega do analógico à estrutura de input. A
+sequencia chegou à tela de nome, mas nao prova que o analógico moveu Raguna:
+`0x804B9F94` ficou constante em `(-2794.10,-1344.02,4306.82)`, valor nao
+plausivel como posicao nessa inicializacao. O teste parou antes de escolher
+ou confirmar nome.
+No fechamento, o runtime gerou automaticamente
+`user-data/StateSaves/state-20261201-034448.sav` (45,749,923 bytes) e
+`user-data/Wii/title/00010000/52554645/data/RuneFF00` (140,576 bytes), ambos
+somente no perfil isolado; nao foram carregados nem copiados para os saves
+originais. O processo encerrou. Nenhuma ISO ou DOL foi alterada.

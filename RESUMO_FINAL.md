@@ -31,15 +31,20 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
   vezes na inicialização. A cópia isolada do ModernGekko foi ajustada para
   reutilizar os metadados já inspecionados.
 - No teste gráfico de 01/12, com Vulkan e `--user-dir` isolado, o núcleo
-  StaticRecomp inicializou e carregou o módulo. O título da janela informou
-  Rune Factory: Frontier (`RUFEMV`) e 18,1 FPS. A captura de tela não pôde ser
-  obtida pela ferramenta; portanto, **a imagem do jogo não foi confirmada**.
-  O trace estava desativado nessa execução; a evidência de despacho vem do
-  teste headless. O processo foi fechado; nenhum save ou savestate do jogo foi
-  usado.
-- **Controles e co-op nativo continuam sem validação ou implementação.** Os
-  artefatos e testes ficaram na pasta de sessão local, fora do repositório;
-  nenhum DOL, ISO ou save original foi alterado.
+  StaticRecomp inicializou, carregou o módulo e chegou à abertura 3D. Capturas
+  do runtime mostram os logos, a narrativa inicial e Raguna na igreja com a
+  sacerdotisa. O contador conhecido `0x80570FF4` avançou de 0 a 9366.
+- Entrega de input: `nunchuk_x=1` por 30 frames no controle virtual 1 mudou
+  `0x803BFF84` de `(0,0)` para `(1,0)`. Isso confirma que o analógico chegou à
+  estrutura de input, mas não confirma movimento do ator: `0x804B9F94` ficou
+  num trio implausível e constante nesta inicialização. A sessão avançou até
+  a tela de nome; foi fechada sem escolher ou confirmar um nome.
+- O runtime criou automaticamente um savestate em `StateSaves` e dados do
+  título dentro do `--user-dir` isolado ao encerrar. Nenhum foi carregado ou
+  copiado para os saves originais; nenhum DOL ou ISO foi alterado.
+- **Movimento em gameplay e co-op nativo continuam sem validação ou
+  implementação.** As capturas e os arquivos do teste ficam na pasta de
+  sessão local, fora do repositório.
 
 ## O que FUNCIONA e foi medido
 
