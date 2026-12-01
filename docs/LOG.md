@@ -2377,3 +2377,59 @@ nenhum save original, DOL ou ISO foi alterado. Proximo passo: identificar a
 funcao do loop em `0x8022F45C` e medir o custo de despacho nesse caso antes
 de tentar uma otimizacao que preserve a entrega de interrupcoes. Nao alterar
 o comportamento do loop sem confirmar sua semantica.
+
+## SESSAO 01/12 (tarde) — validacao do hook no host + teste A/B visual (NEGATIVO de novo)
+
+Preparacao: Dolphin1 relancado via `relancar_host_gdb.py` com o save de teste
+(`%LOCALAPPDATA%/RFCoopTest/save snowstyletavern.sav`, SHA conferido em 01/12),
+hooks 0x483cb1e0 (0x8003CE20) e 0x48315418 (0x800F35E8) injetados apos a carga,
+CPU retomada via GDB 'c' na porta 9090 (frame 14927->15009). Nota: o primeiro
+relancamento com `py` falhou (dolphin_memory_engine so esta no Python da Store);
+usar `python` da Store para os scripts do toolkit.
+
+TAREFA 1 — hook do Raguna no host (CONFIRMADO DINAMICAMENTE, `teste_raguna.py`
+com `DME_DOLPHIN_PROCESS_NAME=Dolphin.exe`):
+- T1 pool[7]=0x929EA3A0, posicao inicial (52,1,323); slot 0 (-150.51,1,800.42).
+- T2 seq=1 valid=1 -> posicao 52->82 (last_seq=1, last_frame=17287, flag=1).
+- T3 valid=0 -> restaurou (52,1,323), flag 1->0.
+- T4 seq=2 -> 82 de novo; T5 seq=3 -> 112.
+- T6 estabilidade: posicao estavel; timeout de 60 frames desligou o override
+  (valid=0, flag=0) e restaurou 52 — comportamento de auto-shutdown OK.
+- T7 valid=0 final: no-op (ja inerte).
+- slot 0 intacto o tempo todo. REPETE a validacao da sessao anterior, agora
+  no host.
+
+TAREFA 2 — teste A/B VISUAL da fonte de desenho (NEGATIVO, reproduz o
+resultado de 30/11 com mais duas fontes):
+- `ab_visual_ator.py` (novo): hold 20 Hz em `ator+0x174` (0x804B9F14) com
+  X+200 por 6 s. A escrita NAO permanece: o valor lido segue (4217.18, 151.00,
+  43.48) em todas as leituras — o jogo reescreve o campo a cada frame.
+  Script atualizado para imprimir cada aplicacao (o log mostra as escritas).
+- Hold em `ator+0x1F4` (0x804B9F94): a escrita PERMANECE enquanto o script
+  escreve a 30 Hz; ao parar, o jogo restaura 52.0 em ~1 s. Durante o hold de
+  4-12 s, `pool[7]+0x84` NAO acompanha (leitura falha durante a escrita
+  intensa; quando le, fica em 52.0). LOG: "escritas em +0x84 nao mudaram
+  durante o hold de +0x1F4 — fontes independentes".
+- Capturas: base `16-03-09.png` (Raguna no tapete, NPC loira — normal);
+  durante hold X=252 `16-03-28.png` e `16-03-39.png`: Raguna NO MESMO PONTO
+  da tela em todas. CONFIRMADO VISUALMENTE que nenhuma das tres fontes
+  (0x804B9F14, 0x804B9F94, pool7+0x84) move o personagem desenhado.
+- Leitura adicional no hold de +0x1F4: `ator+0x174` ficou (4217.18,151,43.48)
+  — constante — enquanto o mirror mudou para 252. As duas fontes nao estao
+  ligadas por copia neste estado.
+
+CLASSIFICACAO: Tarefa 1 FEITO (RAM); Tarefa 2 FALHOU (visual) — as tres
+fontes de posicao testadas sao espelhos, como ja suspeitado. Nao declarar
+coop funcional.
+
+RESTAURACAO FINAL — posicoes base regravadas (0x804B9F14=(4217.184,151,43.484),
+0x804B9F94=(52,1,323)), mailbox do Raguna com seq nova e valid=0 (inerte),
+hooks intactos na RAM, frames avancando. Nenhum save feito, nenhuma ISO
+alterada, nenhum breakpoint ativo.
+
+PROXIMO PASSO UNICO — para mover o protagonista de verdade, falta achar a
+fonte autoritativa de desenho ( breakpoint de LEITURA no Dolphin em uma das
+matrizes da arvore, ex. filho 72, com o save de teste carregado — o debugger
+do Dolphin nao pode ser automatizado aqui; e um passo manual do usuario), ou
+o caminho do StaticRecomp (decomp/tracing com o runtime), que ja mostra
+jogabilidade basica. Nao inventar enderecos.

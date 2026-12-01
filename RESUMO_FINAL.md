@@ -17,6 +17,16 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 > mudam. Não declarar co-op funcional.
 >
 > Capturas e arquivos de teste ficam locais e não são publicados.
+>
+> **Atualização (01/12, tarde):** o hook do Raguna foi REVALIDADO por RAM no
+> host (Dolphin1) com o save de teste — aplicar (52→82→112), restaurar,
+> reativar e auto-shutdown por timeout funcionam, slot 0 intacto. Porém o
+> teste A/B visual repetiu NEGATIVO com mais duas fontes: manter escritas em
+> `ator+0x174`, `ator+0x1F4` ou `pool[7]+0x84` não move o personagem na tela
+> (capturas `16-03-09/28/39.png` mostram o Raguna no mesmo ponto). As três
+> fontes são espelhos. A fonte autoritativa de desenho continua sem ser
+> achada — exige breakpoint de leitura manual no Dolphin ou o caminho do
+> StaticRecomp.
 
 ## Protótipo isolado de recompilação estática (01/12/2026)
 - Em experimento separado do mod Dolphin, o DolRecomp gerou 195 blocos e o
