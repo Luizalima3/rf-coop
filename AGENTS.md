@@ -33,7 +33,8 @@
   mas o comando `bridge-mcp-ghidra` não existe no PATH e o servidor `ghidra` não conecta.
   Não foi possível renomear funções nem usar xrefs dentro do Ghidra.
 - A análise foi feita com o que já existe no projeto:
-  `main_dol_extraido/disassembly_powerpc.txt` (desassemblagem LLVM PowerPC big-endian),
+  `main_dol_extraido/disassembly_powerpc.txt` (desassemblagem LLVM PowerPC big-endian,
+  mantida apenas localmente e não incluída no repositório),
   `strings.txt`, e a documentação oficial do RVL_SDK (manual `kpad.html`/`KPADRead.html`/
   `WPADProbe.html` e o cabeçalho `kpad.h` do pacote Wii Development Package no Archive.org).
 - **Nenhuma ISO foi modificada e nenhuma escrita na RAM foi feita.** Nenhum teste manual foi pedido.
@@ -519,10 +520,10 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
 
 ## TOOLCHAIN C FUNCIONANDO (2026-11-29) — marco importante
 
-- A ferramenta `E:\GAMES\mod\C-Game-Modding-Utility-master` (C0mposer) funciona.
+- A ferramenta C0mposer funciona (o caminho de instalação é local e não é publicado).
   Instalei dependências Python num `.venv` local e baixei o pacote GC/Wii
   (devkitPPC + DolphinTool + wit, 106 MB) com autorização do usuario.
-- Copiei a RVZ para `E:\GAMES\mod\testgame` (original intacto) e extraí com
+- Copiei uma RVZ para uma pasta local de teste (original intacto) e extraí com
   `ISOService.extract_iso` para `projects/rfcoop/.config/game_files/NTSC-U`.
 - Projeto `rfcoop` criado via API da própria ferramenta: plataforma Wii,
   main.exe `sys/main.dol`, code cave em `0x80408000` (0x2000 bytes), hook
@@ -627,9 +628,9 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   captura ScrShot mostrou o personagem normal. Conclusao: chamar o callback
   com um clone **interfere no estado de desenho da entidade original**
   (recursos compartilhados / GX), entao "desenhar o clone" nao e seguro.
-- Captura de tela sem depender de foco: botao `ScrShot` do Dolphin via UI
-  Automation (`rf_coop_toolkit/tirar_screenshot.ps1`), arquivos em
-  `dolphin1/ScreenShots/RUFEMV/`.
+- Captura de tela sem depender de foco: botão `ScrShot` do Dolphin via UI
+  Automation (`rf_coop_toolkit/tirar_screenshot.ps1`); capturas ficam locais
+  e são ignoradas pelo Git.
 - Projeto restaurado para hook no-op em `0x8003CE20` com `main.c`; jogo
   rodando e imagem normal.
 

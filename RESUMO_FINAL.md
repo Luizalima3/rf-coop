@@ -1,155 +1,128 @@
-# Rune Factory Frontier — estado atual do projeto (29/11/2026)
+# Rune Factory Frontier — estado atual do projeto (30/11/2026)
 
 Jogo: Rune Factory Frontier, Wii NTSC-U, RUFEMV, Disco 1 Rev 0.
 Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 
 > **AVISO HONESTO: isto NÃO é um mod co-op jogável.** É um protótipo de
-> sincronização. O jogador 2 não controla um personagem independente: o ator
-> dele é sobrescrito pela posição do jogador 1, e o "marcador" é só uma struct
-> de item que se move. Não há interação, inimigos, dano ou câmera compartilhados.
-> Para co-op real falta um segundo ator controlável — o que exige a decompilação
-> iniciada em `decomp/` (histórico em `AGENTS.md`).
+> sincronização. O "jogador 2" é a NPC da vassoura do próprio jogo, que
+> desliza varrendo — não é um segundo Raguna, não tem animação de andar,
+> interação, câmera ou dano compartilhados. Não declarar coop funcional.
+>
+> **Estado no fim da sessão (30/11):** o hook e a ponte alteram os valores de
+> posição em RAM (host → guest `82/112/152/112/82`, com restauração automática
+> para `(52,1,323)`), **mas o A/B visual controlado foi negativo**: com X=52
+> e X=300 travados por 7 s, o Raguna não mudou de lugar na tela. Suas capturas
+> mostram o Raguna desenhado normalmente em repouso. Ou seja:
+> não há prova visual de que o hook mova o protagonista — só os números em RAM
+> mudam. Não declarar co-op funcional.
+>
+> Capturas e arquivos de teste ficam locais e não são publicados.
 
-## O que FUNCIONA e foi validado (protótipo, não jogo co-op)
+## O que FUNCIONA e foi medido
 
-### 1. Leitura dos controles (totalmente mapeada)
-- O jogo lê **4 canais** por frame em `ReadAllControllerChannels` (`0x80043290`).
-- `KPADRead` está em `0x802BA63C`; `0x8027A174` é `WPADProbe`-like.
+### 1. Leitura dos controles
+- O jogo lê 4 canais por frame em `ReadAllControllerChannels` (`0x80043290`).
+- `KPADRead` em `0x802BA63C`; `0x8027A174` é WPADProbe-like.
 - Canal `n` grava 16 `KPADStatus` de 132 bytes em `0x803BF6E8 + n*0x954`.
-- Estrutura de input do jogador: `0x803BFF2C + n*0x954` (0x10C bytes).
-- `GetPlayerInputStruct` (`0x80043C20`) devolve essa estrutura para n = 0..3.
-- **Conclusão:** não é preciso criar segunda leitura de controle — o Wiimote 2
-  já é lido. Falta um consumidor para a estrutura do canal 1.
+- Struct de input: `0x803BFF2C + n*0x954`; `GetPlayerInputStruct` em `0x80043C20`.
+- O patch em `0x800432C8` está DESLIGADO (`0x3b600000`).
 
-### 2. Ator do jogador localizado
-- Base: `0x804B9DA0` (BSS, endereço fixo, vtable `0x803C66C4`).
-- Posição: `+0x174` = **`0x804B9F14`** (X/Y/Z floats).
-- Confirmado pelo Ghidra (`FUN_80067984` e centenas de xrefs) e pelo script
-  antigo `coop_funcionando.py`, que já movia o personagem por esse endereço.
+### 2. Ator do jogador e fontes de posição
+- Ator BSS: `0x804B9DA0`, posição `+0x174` = `0x804B9F14` — **outro
+  referencial**, medido (151,151,43.48); não é fonte utilizável pela ponte.
+- Fonte correta do Raguna: `pool[7]+0x84/+0x88/+0x8C`. No save padrão:
+  `(52,1,323)`. **O jogo não a reescreve com o ator parado** (valor escrito
+  persistiu 15+ s de frames vivos) — é a base que o hook de override usa.
+- Escritor da matriz copiada para a raiz: `0x80062890` em `FUN_800625B8`
+  (CONFIRMADO POR RAM, 30 paradas de watchpoint).
 
-### 3. Marcador que segue o analógico (validado pelo usuário)
-- `é/achar/coop_p2_por_analogico.py`: lê o analógico do canal ativo e move um
-  alvo por 12 s, restaurando ao final. Teste real: `0x804A8940` foi de
-  X=-90/Z=150 para X=-75/Z=142,73 acompanhando o analógico.
-- **Este alvo é uma struct de item (nomes de armas), não um personagem.**
-  Serve como prova de que a escrita de posição funciona, nada mais.
+### 3. Puppet (NPC da vassoura)
+- `pool[0]` = `0x929E48E0`, vtable `0x803500D0`; `+0x70=0x929FC940`.
+- Posição autoritativa do NPC: `+0x84/+0x88/+0x8C`.
+- `+4/+8/+0xC` é cache de matriz. `+0x1C/+0x20/+0x24` é **escala (1,1,1)** —
+  nunca escrever ali como posição.
+- A NPC segura uma **vassoura** e fica em loop de varrer; a captura usada na
+  análise é local e não faz parte do repositório.
 
-### 4. Sincronização de progresso entre dois Dolphins (validada)
-- `rf_coop_toolkit/sync_variaveis.py`: host lê **53 variáveis confirmadas no
-  setter `FUN_800A4914` e em `FUN_800A4858`** (HP/RP/ouro/madeira/nível/
-  atributos/ferramentas em `0x804990xx` e `0x804991AC`, flags de progresso em
-  `0x804928xx`/`0x80492Bxx`/`0x8049DFxx`) e envia por UDP;
-  guest aplica só se `seq` for mais novo.
-- Teste causal: ouro do host 100000 -> 12345 -> guest 12345 -> restaurei ->
-  guest 100000.
-- `DME_DOLPHIN_PROCESS_NAME` separa os processos (`Dolphin.exe` e
-  `Dolphin2.exe`, cópia local do executável).
+### 4. Hooks injetados no build atual (2)
+- `0x8003CE20` → cave `0x80408000` (`rf_hook.bin`, 184 B): hook de frame,
+  1× por frame; só age por flag do mailbox `0x80408220` (spawn — PARADO).
+- `0x8006454C` → cave `0x80408A00` (`rf_frame_hook.bin`, 300 B): hook de
+  override do **Raguna**, chave `r3 == pool[7]` relida a cada chamada.
+- Mailbox do Raguna `0x80408240`: `seq(+0)`, `x(+4)`, `y(+8)`, `z(+C)`,
+  `valid(+0x10)`, `last_seq(+0x1C)`, `last_frame(+0x20)`, `flag(+0x30)`.
+  A região `0x1C+` é **interna do hook** — clientes/testes nunca escrevem
+  nela (um bug de teste que zerava isso foi corrigido em `teste_raguna.py`).
+- Lógica: nova seq + `valid=1` ⇒ salva a origem UMA vez e escreve a posição
+  em `pool[7]+0x84/88/8C`; `valid=0` ou 60 frames sem seq nova ⇒ restaura a
+  origem e zera `valid`/`flag`; inerte ⇒ não escreve nada.
+- Validação ao vivo (30/11, frames avançando): origem 52 → alvo 82 (erro
+  <0,5), restore, reativação, alvo 112, auto-shutdown por timeout, inerte,
+  e slot 0 intacto o tempo todo. CONFIRMADO POR RAM — **movimento visível
+  do personagem NÃO confirmado** (ver A/B negativo em `docs/LOG.md`).
+- Retomada sem GUI: `relancar_d_gdb.py` relança com `-d -s`, espera o state,
+  injeta os hooks DEPOIS da carga e retoma via GDB (`c` na porta 9091);
+  confirmar sempre pelo contador de frames `0x80570FF4`.
+- Histórico: o mesmo site já teve o override do **puppet** (NPC da vassoura,
+  chave `pool[0]`, mailbox `0x80408200`, suavização 0,35, clamp 250 e
+  timeout 60 — validado em sessão anterior). A ponte `coop_bridge.py` aponta
+  para o mailbox do Raguna (`0x80408240`) e lê `+0x4C/5C/6C` — confirmado
+  ao vivo que esses trios são iguais a `+0x84/88/8C` e acompanham juntos
+  quando o hook move o personagem (não foi preciso mudar os offsets).
 
-### 5. QA automatizado (validado em 29/11/2026)
-- `rf_coop_toolkit/teste_qa_coop.py` sobe as duas pontes, injeta duas poses
-  sintéticas e verifica o puppet sem nenhum playtest humano (playbook Etapa E).
-- Resultado real: erro `0.0` nas duas fases, separação `169.7`, tolerância `40`.
-- `sync_variaveis.py` agora respeita a ordem dos pacotes (`seq`), ignorando
-  estados atrasados/duplicados.
+### 5. Ponte e validação
+- `coop_bridge.py`: UDP 20 Hz, origem `pool[7]+0x4C/5C/6C` (offsets antigos;
+  a posição confirmada ao vivo é `+0x84/88/8C`), destino `0x80408240`.
+- Fonte sintética (`--fonte-sintetica`): X=52+Delta, Delta 30/60/100/60/30.
+- Prova na taverna: `mbX = 82/112/152/112/82`; centroide NPC−Raguna no guest
+  `−59.8/−68.4/−88.0/−70.4/−61.8 px` e no host
+  `−63.3/−68.6/−85.8/−68.6/−61.2 px` — monotônico e simétrico (±2,1 px).
+- Limiar do escurecimento: X 1500 ⇒ fração 0,09; Z 600 ⇒ 0,70;
+  Z 1500 ⇒ 0,07. Nunca usar posições extremas.
+- **Ponte real com o hook novo (30/11, CONFIRMADO POR RAM):**
+  `teste_ponte_raguna.py` com os dois Dolphins, host com `--fonte-sintetica`
+  e guest normal. ~196 enviados / 195 recebidos por lado; os valores de X
+  lidos no guest seguiram `82/112/152/112/82` (Y=1, Z=323) e voltaram a 52
+  quando as pontes encerraram (timeout de 60 frames). **Porém** o A/B visual
+  com X=52 vs X=300 (`capturar_ab_raguna.py`) deu negativo: cenário sem
+  deslocamento (0 px) e Raguna no mesmo ponto da tela. Os campos que mudam
+  (`pool[7]+0x84`, `ator+0x1F4`, matriz raiz) parecem ser espelhos; a fonte
+  autoritativa de desenho não foi encontrada. As capturas de centroide
+  acima são do override antigo (puppet), que continua sendo o único com
+  prova visual de movimento.
 
-### 6. Transições (passo 7 do playbook, validada em 29/11/2026)
-- Não existe um "ID de sala" simples na RAM (o que parecia ser, em
-  `0x8057073C`, é só o índice de um histórico de posições).
-- Solução prática: o **guest escreve a posição recebida no próprio ator**
-  (`0x804B9F14`) via `--seguir-ator`, que sabemos mover o personagem.
-- Teste causal: host X 4217 → 4517 (+300) por 8 s; guest acompanhou para
-  X=4517,2 e voltou ao restaurar o host. **Sincronismo de posição/fase validado.**
-- O guest segue o host (autoridade); o host mostra o guest como marcador.
+### 6. Sincronização de progresso e QA
+- `sync_variaveis.py`: 53 variáveis confirmadas (HP/RP/ouro/madeira/nível/
+  atributos/ferramentas), host autoritativo.
+- `teste_qa_coop.py` e `iniciar_coop.py` automatizam pontes e verificação.
 
-### 7. Ponte de posição entre dois Dolphins (validada em 29/11/2026)
-- `rf_coop_toolkit/coop_bridge.py`: cada janela lê a posição real do seu
-  jogador em `0x804B9F14` e envia por UDP (20 Hz); a outra janela escreve
-  essa posição num NPC puppet (`0x804A8940` por padrão).
-- Teste real: as duas pontes trocaram ~2000 pacotes cada; o alvo da janela 1
-  passou a ocupar exatamente a posição que o jogador da janela 2 alcançou
-  (Z 43.48 -> -5.55). Ctrl+C restaura o valor.
-- **Correção honesta (Etapa B):** `0x804A8940` aponta para nomes de itens/armas
-  ("Two-handed Sword 21", "Spear", "Lance"), então é uma struct de item, não
-  um NPC. O "puppet" é apenas um marcador que se move — **não é um segundo
-  personagem com animação**. Localizar um NPC real está em aberto.
-- **Correção importante:** a struct de input do canal 1 é
-  `0x803C0880` (`0x803BFF2C + 0x954`), não `0x803C0280` (estava errado nos
-  scripts antigos). O patch em `0x800432C8` está desligado (`0x3b600000`).
-- `0x807B7FDC` é saída de câmera (salta com a rotação), não posição do jogador.
-- Neste hardware só **um** Wiimote está conectado (canal 0, `dev_type=2`), e ele
-  está associado ao Dolphin 2. Por isso o co-op usa dois Dolphins, cada um com
-  seu processo e seu controle.
+### 7. Mapas e monitor
+- `docs/mapas.md`: tabelas de casa / taverna / igreja e comparativo.
+  `pool[0]` mantém ponteiro `0x929E48E0` e vtable `0x803500D0` nos três.
+  ID `u8 0x8049912A = 33` nos três — não distingue os lugares.
+- Backups e amostras CSV ficam locais e são ignorados pelo Git.
 
-### 7. Toolchain C funcionando (marco de 29/11/2026)
-- `C-Game-Modding-Utility` (C0mposer) compila código C e **injeta no Dolphin**.
-- Prova real: `ModMain()` mudou o ouro de 100000 para 424242 a cada frame,
-  após JIT → Refresh Cache. O ator do jogador também foi construído com
-  sucesso via `FUN_8010A964` (vtable e posição confirmadas na RAM).
-- **Mas o segundo ator não é desenhado**: o jogo não o registra no sistema de
-  desenho (`FUN_8007C164`). A rota NPC do playbook também ficou bloqueada:
-  não foi possível localizar a struct de um NPC sem breakpoint no Dolphin.
-- Decisão do usuário: **parar a busca do segundo corpo** e consolidar o que
-  funciona. O código C está no-op e a injeção some ao reiniciar o jogo.
+## O que NÃO foi feito
 
-## O que NÃO foi feito (decisão final: fora de escopo por agora)
+- Segundo personagem (spawn) — PARADO. `FUN_800A4260` e `FUN_80072D2C`
+  identificados, mas nenhuma chamada artificial foi feita.
+- Câmera, interação, dano, animação do puppet — não implementados.
+- Yaw espelhado — não implementado.
+- Movimento visível do Raguna pelo hook — NÃO CONFIRMADO (A/B negativo);
+  exige achar a fonte autoritativa de desenho (breakpoint/decomp).
+- O "jogador 2" continua sendo o NPC da vassoura, não um segundo Raguna com
+  animação/interação — depende de decomp (fora de alcance nesta sessão).
 
-- **Segundo jogador controlável com corpo, animação e interação** — o mod
-  compartilha progresso e posição, mas não cria um segundo personagem.
-- Câmera própria para o segundo jogador.
-- Sincronização de inimigos com dono único + epoch.
-- Instalador que modifica a ISO: o instalador apenas copia scripts para uma
-  pasta separada e verifica o SHA-256; ele não mexe na cópia do jogo.
-- ISO continua intacta; nada foi copiado ou distribuído.
+## Comandos rápidos
 
-## Como rodar o que funciona
-
-### Sincronização de variáveis (progresso compartilhado)
-1. Abra dois Dolphins (o segundo usa `Dolphin2.exe`, pasta `-u` própria).
-2. Host:
-   `set DME_DOLPHIN_PROCESS_NAME=Dolphin.exe`
-   `py sync_variaveis.py --papel host --port 9011 --peer 127.0.0.1 --peer-port 9012`
-3. Guest:
-   `set DME_DOLPHIN_PROCESS_NAME=Dolphin2.exe`
-   `py sync_variaveis.py --papel guest --port 9012 --peer 127.0.0.1 --peer-port 9011`
-4. Ctrl+C encerra. Use o venv `rf_coop_toolkit\.venv`.
-
-### Mod completo (um clique)
-1. Abra os dois jogos (`abrir_jogo1.bat` e `abrir_jogo2.bat`) e dê Play nos dois.
-2. Rode `iniciar_coop.bat` (ou `py rf_coop_toolkit/iniciar_coop.py`).
-   Ele inicia automaticamente as 4 pontes: posição (9001/9002) e variáveis
-   (9011/9012), uma para cada Dolphin.
-3. O **guest segue o host** (posição escrita no próprio ator) e as 53
-   variáveis de progresso são compartilhadas. Não há segundo personagem
-   independente com animação.
-4. Ctrl+C encerra as 4 pontes e restaura os marcadores.
-   Para teste rápido: `py iniciar_coop.py --duracao 12` encerra sozinho.
-
-### Testes automáticos (sem jogar)
-- `py rf_coop_toolkit/teste_qa_coop.py` — posição: move o alvo para dois pontos
-  e imprime PASSOU/FALHOU.
-- `py rf_coop_toolkit/teste_qa_variaveis.py` — progresso: escreve ouro 12345 no
-  host, confere no guest e restaura. Última execução: PASSOU (100000 → 12345 →
-  12345 → 100000).
-
-### Injeção automatizada do mod C
 ```
-py rf_coop_toolkit/injetar_mod.py
+py rf_coop_toolkit/injetar_mod.py          # compila, injeta e limpa JIT
+py rf_coop_toolkit/iniciar_coop.py         # 4 processos (2 pontes + 2 sync)
+py rf_coop_toolkit/iniciar_coop.py --verificar
+py rf_coop_toolkit/teste_qa_coop.py        # QA automatizado
 ```
-Compila o projeto `rfcoop`, injeta no Dolphin e limpa o cache JIT
-via `refresh_jit.ps1` (UI Automation) — **sem passo manual**.
 
-### Instalador (passo 9 do playbook)
-```
-py rf_coop_toolkit/instalar_mod.py instalar <pasta_do_jogo> [destino]
-py rf_coop_toolkit/instalar_mod.py verificar <destino>
-py rf_coop_toolkit/instalar_mod.py desinstalar <destino>
-```
-Copia só os scripts para uma pasta separada, registra o **SHA-256 do
-`sys/main.dol`** e nunca copia a ISO. Teste real: instalou 39 arquivos,
-`verificar` deu hashes iguais e `desinstalar` removeu a pasta.
-
-### Demonstração de escrita de posição (um Dolphin)
-`py é/achar/coop_p2_por_analogico.py` — 12 s, move um marcador com o analógico e restaura.
+`DME_DOLPHIN_PROCESS_NAME` separa os processos (`Dolphin.exe` e `Dolphin2.exe`).
 
 ## Endereços-chave
 
@@ -157,20 +130,24 @@ Copia só os scripts para uma pasta separada, registra o **SHA-256 do
 |---|---|
 | `0x80043290` | loop de leitura dos 4 controles |
 | `0x800432E4` | `KPADRead(chan, buf, 16)` |
-| `0x8027A174` | `WPADProbe`-like |
-| `0x803BF6E8` | buffers KPADStatus (16 x 132 bytes por canal) |
-| `0x803BFF2C` | struct de input do jogador 1 (canal 0) |
-| `0x803C0880` | struct de input do canal 1 (Wiimote 2) |
-| `0x80043C20` | `GetPlayerInputStruct(jogador)` |
-| `0x800A8474` | `RefreshPlayerInputPointers` |
-| `0x804B9DA0` | struct do ator do jogador |
-| `0x804B9F14` | posição X/Y/Z do jogador |
+| `0x803BF6E8` | buffers KPADStatus (16 × 132 bytes por canal) |
+| `0x803BFF2C` / `0x803C0880` | structs de input dos canais 0 e 1 |
+| `0x804B9DA0` / `0x804B9F14` | ator do jogador / posição (outro referencial) |
+| `0x804863D8` | pool de 33 ponteiros de atores |
+| `0x929E48E0` / `0x929EA3A0` | pool[0] (NPC vassoura) / pool[7] (Raguna) |
+| `0x80062890` | escritor da matriz de `pool[7]` |
+| `0x8006454C` / `0x80408A00` | hook do Raguna / cave injetada |
+| `0x80408200` | mailbox antigo do puppet (sem consumidor no build) |
+| `0x80408220` | mailbox do spawn (parado) |
+| `0x80408240` | mailbox do Raguna (seq/x/y/z/valid) |
+| `0x80570FF4` | contador de frames (prova de que o jogo está rodando) |
 | `0x804990xx` | bloco de variáveis (HP/RP/ouro/flags) |
-| `0x800A4914` | setter central de variáveis (0x8B IDs) |
+| `0x800A4914` | setter central de variáveis |
 
 ## Documentação detalhada
 
 - `AGENTS.md` — histórico completo de descobertas com evidências.
-- `ESTADO_DO_PROJETO.md` — inventário, rotas e diagnósticos.
-- `PLAYBOOK_APLICADO.md` — método do repositório `cranebeaker/coop-anything`
-  aplicado a este jogo, com o que já foi provado e o que falta.
+- `docs/LOG.md` — log cronológico de experimentos (feito / falhou / evidência).
+- `docs/mapas.md` — comparação de mapas e monitor.
+- Capturas de tela e dados de memória são locais e não são publicados.
+- `PLAYBOOK_APLICADO.md` — método do repositório `cranebeaker/coop-anything`.

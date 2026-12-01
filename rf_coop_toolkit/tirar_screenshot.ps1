@@ -21,7 +21,7 @@ if ($null -eq $botao) { Write-Output 'Botao ScrShot nao encontrado'; exit 1 }
 $botao.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
 Start-Sleep -Milliseconds 800
 
-$pasta = 'C:\Users\JAN\rf coop\dolphin1\ScreenShots'
+$pasta = Join-Path $PSScriptRoot '..\dolphin1\ScreenShots'
 $arquivo = Get-ChildItem $pasta -File -Recurse -ErrorAction SilentlyContinue |
            Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if ($arquivo) { Write-Output $arquivo.FullName } else { Write-Output 'nenhum arquivo' }

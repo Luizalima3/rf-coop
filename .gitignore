@@ -26,6 +26,27 @@ enderecos.json
 sessao.json
 local/
 *.log
+.modtool/
+
+# Segredos e configuracao privada
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+
+# Saves e dados de teste locais
+*.sav
+*.csv
+docs/backup_mapas/
+docs/*disasm*.txt
+docs/hook_novo_disasm.txt
+docs/captura_*.txt
+rf_coop_toolkit/teste_alvo.ps1
+relatorio_dumps.txt
 
 # ============================================================
 # DUMPS DE MEMORIA / IMAGENS (podem conter dados de save pessoais)
@@ -42,6 +63,9 @@ local/
 # ============================================================
 # ARQUIVOS DO JOGO / DADOS PROPRIETARIOS (nao distribuir)
 # ============================================================
+main_dol_extraido/
+disc/
+sys/
 *.iso
 *.rvz
 *.wbfs

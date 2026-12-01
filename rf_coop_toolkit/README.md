@@ -54,6 +54,12 @@ de mapa. Para sair, pressione Esc.
 Se aparecer uma mensagem de conexão, confirme que o jogo já está rodando no
 Dolphin e tente novamente. Não é necessário iniciar o toolkit como administrador.
 
+Os utilitários experimentais de injeção não armazenam caminhos da máquina no
+código. Configure `C_GAME_MODDING_UTILITY_DIR` para usar `injetar_mod.py` e
+`DOLPHIN_MOD_BINARY` para usar `injetar_manual.py` ou o modo `override` de
+`preparar_ab.py`. Esses utilitários escrevem na memória do Dolphin; use apenas
+com uma sessão descartável e entenda o efeito do hook antes de executá-los.
+
 ## Segundo protagonista (continuidade do mod)
 
 A opção **A** do menu guarda duas fichas de posição (P1 e P2) sobre a mesma

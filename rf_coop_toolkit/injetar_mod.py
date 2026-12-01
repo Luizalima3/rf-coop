@@ -7,14 +7,13 @@ Uso:
 """
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-FERRAMENTA = Path(
-    r"E:\GAMES\mod\C-Game-Modding-Utility-master\C-Game-Modding-Utility-master"
-)
+FERRAMENTA = Path(os.environ.get("C_GAME_MODDING_UTILITY_DIR", "")).expanduser()
 VENV_PY = FERRAMENTA / ".venv" / "Scripts" / "python.exe"
 CLI = FERRAMENTA / "CLI.py"
 PROJETO = "rfcoop"
@@ -27,8 +26,11 @@ def rodar(cmd, cwd) -> int:
 
 
 def main() -> int:
-    if not FERRAMENTA.is_dir():
-        print("Ferramenta C-Game-Modding-Utility nao encontrada:", FERRAMENTA)
+    if not os.environ.get("C_GAME_MODDING_UTILITY_DIR") or not FERRAMENTA.is_dir():
+        print(
+            "Defina C_GAME_MODDING_UTILITY_DIR para a pasta da ferramenta "
+            "C-Game-Modding-Utility."
+        )
         return 1
 
     if rodar([VENV_PY, CLI, "compile", PROJETO], FERRAMENTA) != 0:
