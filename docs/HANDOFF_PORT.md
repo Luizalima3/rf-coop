@@ -69,6 +69,16 @@ NÃO FUNCIONA / BLOQUEADO:
     Endereços-chave no gameplay do port: frame `0x80570FF4`,
     analógicos `0x803BFF84/+4`, posição `0x804B9F14`.
 
+## Protocolo de escrita no port (VALIDADO 02/12)
+
+`write_memory` do port **só efetiva com o core PAUSADO**. Com o jogo
+rodando, responde `processed` mas o dado não muda. Sequência correta:
+1. `command=pause`
+2. `write_memory` (hex, big-endian)
+3. `read_memory` de verificação (o hex tem que bater)
+4. `screenshot` (enquanto pausado)
+5. `command=resume` — confirmar retorno pelo frame `0x80570FF4`
+
 ## Regras do projeto (obrigatórias)
 
 - Nunca inventar endereços; hipótese marcada como hipótese.

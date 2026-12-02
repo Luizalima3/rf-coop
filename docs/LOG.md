@@ -2515,3 +2515,43 @@ jogo estabilizar.
 RESTAURACAO — runner foi deixado rodando no gameplay (perfil de teste
 isolado, savestate local). Nenhuma ISO/save original alterado. A
 escrita de teste (252) foi efemera (sobrescrita pelo jogo).
+
+## DESCOBERTA CRITICA: write_memory do port so funciona PAUSADO (02/12, sessao A/B)
+
+FATO 1 (CONFIRMADO POR RAM): com o core rodando, `write_memory` responde
+`processed` mas NAO altera o dado: hex lido antes/depois idêntico
+(`0x804B9F94` permaneceu `c5 4f 8c 44...` = -2487.09 apoes escrever
+`c5 53 2a 3d` = -3378.64). Com o core PAUSADO (`command=pause`), a MESMA
+escrita muda o hex imediatamente (`c5 53 2a 3d  c4 88 00 00...`).
+- Causa provavel: `CopyToEmu`/guard de CPU do runtime aceita a escrita
+  mas o dado e sobrescrito pelo ciclo de leitura/copyback do core em
+  execucao (ou o write so e visivel ao CPU apos cache flush).
+- IMPLICACAO: todos os testes A/B anteriores de 02/12 (AB-A/B/C, os
+  writes de 252) tinham escrita INEFETIVA — o screenshot era tirado com
+  o jogo rodando e o dado original. NAO invalidam a conclusao (no Dolphin
+  o A/B com hold a 30 Hz tambem foi negativo), mas o protocolo correto e:
+  `pause` -> write -> verificar -> `screenshot` -> `resume`.
+
+FATO 2 (TESTE CORRIGIDO, pausado): pause -> write (252,1,323) em
+`0x804B9F94` E em `0x804B9F14` -> leitura confirma (`c5 53 2a 3d` =
+252.0) -> screenshot PAUSADO (`PA-C.png`) -> Raguna DESENHADO NO LUGAR
+NORMAL (fora da igreja, junto a caixa de correio). O dado 252 esta na
+RAM e o renderizador IGNORA — usa outra fonte calculada por frame.
+- Reexecutar o `resume` devolve o jogo ao normal (frame 36347 avancando;
+  a posicao reescrita pelo jogo em ~0,5 s volta a (~-2633,-1293,6869)).
+
+CONCLUSAO CONSOLIDADA (2 backends + escrita pausada verificada):
+os tres campos testados NAO alimentam o desenho. A fonte autoritativa e
+calculada em cadeia (feeds de FUN_800629e8: FUN_80063d50/FUN_80062af4;
+decomp em `decomp/functions/800625b8`, `800629e8`, `80063d50`,
+`80063ef8` — leem u16 de ator+0xA0/0xB0 e ajustam por vtable+0x28).
+O proximo experimento racional: pausado, escrever (252,1,323) na posicao
+consumida por FUN_80234380 (param_2 de 800629e8) — o campo que 800625b8
+passa — e screengrab pausado. Endereco concreto ainda nao identificado;
+exige mapear param_2 do call site 0x800629e8 em RAM (GDB breakpoint ou
+probe de codigo no port).
+
+PROTOCOLO DE ESCRITA VALIDADO (para o projeto):
+1. command=pause; 2. write_memory; 3. read_memory de verificacao;
+4. screenshot; 5. command=resume; 6. confirmar retorno do jogo pelo
+frame counter 0x80570FF4.
