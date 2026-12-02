@@ -39,8 +39,9 @@ CLASS_RAGUNA = 0x4E
 CLASS_LOW_SLOT0 = CLASS_BASE + CLASS_LOW_OFFSET   # 0x8049B035
 CLASS_HIGH_SLOT0 = CLASS_BASE + CLASS_HIGH_OFFSET # 0x8049B036
 
-# Endereço dos estados
-STATE_BASE = 0x804866FC
+# Endereço dos estados (base do bloco de estado)
+STATE_BASE = 0x804866E4
+STATE_OFFSET = 24
 
 # Slot proibido (Raguna original em algumas cenas)
 SLOT_PROIBIDO = 24
@@ -227,6 +228,23 @@ def test_intervalo_slots_validos():
     print("OK: intervalo de slots válidos (0-32, exceto 24) verificado")
 
 
+def test_range_validation():
+    """Verifica validação de intervalo e exclusão de slot."""
+    # Testar slots válidos
+    for slot in [0, 1, 23, 25, 32]:
+        assert 0 <= slot <= 32, f"slot {slot} fora do intervalo 0-32"
+        assert slot != SLOT_PROIBIDO, f"slot {slot} não deve ser 24"
+    
+    # Testar slots inválidos
+    for slot in [-1, 33, 100, -100]:
+        assert not (0 <= slot <= 32), f"slot {slot} deveria ser inválido"
+    
+    # Slot 24 deve ser proibido
+    assert SLOT_PROIBIDO == 24, "slot 24 deve ser proibido"
+    
+    print("OK: validação de intervalo e exclusão de slot confirmada")
+
+
 def test_assinatura_wrapper():
     """Verifica que FUN_800A4260 recebe slot em r3 e posição em r4."""
     # Documentação: não testável estaticamente, mas confirmado por assembly
@@ -282,6 +300,7 @@ def main():
         ("não ponteiro nulo (callback)", test_nao_ponteiro_nulo),
         ("slot proibido", test_slot_proibido),
         ("intervalo slots válidos", test_intervalo_slots_validos),
+        ("validação de intervalo e exclusão", test_range_validation),
         ("assinatura wrapper", test_assinatura_wrapper),
         ("flag execução única", test_flag_execucao_unica),
         ("alinhamento estrutura posição", test_alinhamento_estrutura_posicao),

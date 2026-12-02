@@ -26,9 +26,9 @@
 
 #define FUN_800A4260_ADDR   ((uintptr_t)0x800A4260)
 
-#define STATE_BASE          ((uintptr_t)0x804866FC)
-#define STATE_STRIDE        52u
+#define STATE_BASE          ((uintptr_t)0x804866E4)   /* base do bloco de estado */
 #define STATE_OFFSET        24u   /* offset do estado dentro do bloco de 52 */
+#define STATE_STRIDE        52u
 
 #define CLASS_LOW_BASE      ((uintptr_t)0x8049B035)
 #define CLASS_HIGH_BASE     ((uintptr_t)0x8049B036)
@@ -97,13 +97,18 @@ static void spawn_second_raguna_doc(void)
     /* Ler slot candidato */
     int slot = (int)*SPAWN_MB_SLOT;
 
+    /* Validar intervalo de slot (0-32) e excluir slot 24 */
+    if (slot < 0 || slot > 32) {
+        *SPAWN_MB_FLAG = SPAWN_FLAG_ERROR;
+        return;
+    }
     /* Proibido: slot 24 (Raguna original em algumas cenas) */
     if (slot == 24) {
         *SPAWN_MB_FLAG = SPAWN_FLAG_ERROR;
         return;
     }
 
-    /* Ler estado do slot: *(uint32_t*)(STATE_BASE + slot * 52 + 24) */
+    /* Ler estado do slot: *(uint32_t*)(STATE_BASE + slot * STATE_STRIDE + STATE_OFFSET) */
     uintptr_t state_addr = STATE_BASE + (uintptr_t)slot * STATE_STRIDE + STATE_OFFSET;
     uint32_t state = *(volatile uint32_t *)state_addr;
 

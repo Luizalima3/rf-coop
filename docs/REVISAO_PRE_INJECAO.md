@@ -103,17 +103,44 @@ flowchart TD
 
 ---
 
-## 3. ARQUIVOS CRIADOS NESTA MISSÃO
+## 3. PRIORIDADES 1-8 (MISSÃO DE CORREÇÃO ESTÁTICA)
+
+Todas as 8 prioridades foram concluídas nesta missão de análise estática:
+
+| # | Prioridade | Status | Arquivo |
+|---|------------|--------|---------|
+| 1 | Cálculo do estado sem +24 duplicada | ✅ Concluído | `spawn_hook_revisado.s` + `REVISAO_ESTATICA_COMPLETA.md` |
+| 2 | Máquina de estados do mailbox | ✅ Concluído | `spawn_hook_revisado.s` (flag idle/pending/done/error) |
+| 3 | Restauração da pilha | ✅ Concluído | `spawn_hook_revisado.s` (frame 32 bytes, salvamento em offsets consistentes) |
+| 4 | Validação intervalo + exclusão slot 24 | ✅ Concluído | `spawn_hook_revisado.s` + `.c` (`0 <= slot <= 32`, `slot != 24`) |
+| 5 | Preservação GPR/LR/CTR | ✅ Concluído | Documentação completa em `REVISAO_ESTATICA_COMPLETA.md` |
+| 6 | Análise integral de 0x800F35E8 | ✅ Concluído | `REVISAO_ESTATICA_COMPLETA.md` (contexto, vantagens, comparação) |
+| 7 | Testes de instruções PowerPC reais | ✅ Concluído | `test_instrucoes_powerpc.py` (10/10 passando) + `disasm.py` |
+| 8 | Novo documento de revisão pré-injeção | ✅ Concluído | `docs/REVISAO_ESTATICA_COMPLETA.md` |
+
+### Novos arquivos criados nesta missão
 
 | Arquivo | Propósito |
 |---------|-----------|
-| `docs/AUDITORIA_FINAL_REESCRITA_SEGUNDO_RAGUNA.md` | Evidências, contradições resolvidas, conclusões classificadas |
-| `rf_coop_toolkit/spawn_hook_revisado.s` | Código PowerPC revisado para hook |
-| `rf_coop_toolkit/spawn_hook_revisado.c` | Versão C equivalente (documentação) |
-| `rf_coop_toolkit/test_estatico_spawn.py` | Testes estáticos (sem Dolphin, sem escrita RAM) |
-| `docs/REVISAO_PRE_INJECAO.md` | Checklist de segurança e requisitos |
+| `rf_coop_toolkit/test_instrucoes_powerpc.py` | 10 testes que analisam instruções PowerPC reais de text1.bin |
+| `rf_coop_toolkit/disasm.py` | Módulo de disassembly estático (Capstone-based, lê text1.bin) |
+| `docs/REVISAO_ESTATICA_COMPLETA.md` | Revisão completa de todas as 8 prioridades |
 
-**Nenhum arquivo existente foi modificado.** Todos os novos arquivos são complementares.
+### Arquivos atualizados nesta missão
+
+| Arquivo | Mudança |
+|---------|---------|
+| `rf_coop_toolkit/spawn_hook_revisado.s` | STATE_BASE corrigido para 0x804866E4; STATE_OFFSET=24 separado; validação de intervalo (0-32) + exclusão slot 24; pilha 32 bytes com salvamento correto de LR/CTR/r0/r11/r12 |
+| `rf_coop_toolkit/spawn_hook_revisado.c` | STATE_BASE corrigido para 0x804866E4; validação de intervalo + exclusão slot 24 |
+| `rf_coop_toolkit/test_estatico_spawn.py` | STATE_BASE corrigido para 0x804866E4; adicionado `test_range_validation()` |
+
+### Resultado final dos testes
+
+```
+Testes estáticos (test_estatico_spawn.py):   16 passaram, 0 falharam
+Testes PowerPC (test_instrucoes_powerpc.py): 10 passaram, 0 falhados
+```
+
 
 ---
 
@@ -146,12 +173,15 @@ Para solicitar autorização:
 
 ---
 
-## 6. REFERÊNCIAS CRUZADAS
+## 4. REFERÊNCIAS CRUZADAS (ATUALIZADAS)
 
-- `docs/AUDITORIA_FINAL_REESCRITA_SEGUNDO_RAGUNA.md` — auditoria completa
-- `rf_coop_toolkit/spawn_hook_revisado.s` — código PowerPC
-- `rf_coop_toolkit/spawn_hook_revisado.c` — versão C
-- `rf_coop_toolkit/test_estatico_spawn.py` — testes estáticos
+- `docs/AUDITORIA_FINAL_REESCRITA_SEGUNDO_RAGUNA.md` — auditoria completa das evidências anteriores
+- `docs/REVISAO_ESTATICA_COMPLETA.md` — revisão completa das 8 prioridades (NOVO)
+- `rf_coop_toolkit/spawn_hook_revisado.s` — código PowerPC corrigido (STATE_BASE, pilha, validação)
+- `rf_coop_toolkit/spawn_hook_revisado.c` — versão C equivalente atualizada
+- `rf_coop_toolkit/test_estatico_spawn.py` — 16 testes estáticos ALL PASS (atualizado)
+- `rf_coop_toolkit/test_instrucoes_powerpc.py` — 10 testes de instruções PowerPC reais (NOVO)
+- `rf_coop_toolkit/disasm.py` — módulo de disassembly estático (Capstone-based) (NOVO)
 - `docs/EVIDENCIAS_CRIACAO_ATOR.md` — evidências de criação de ator
 - `docs/AUDITORIA_PRE_INJECAO_SEGUNDO_RAGUNA.md` — auditoria pré-anterior
 - `docs/ACHADOS_ESTATICOS.md` — achados estáticos da ETAPA 4

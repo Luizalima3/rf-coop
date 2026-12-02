@@ -26,7 +26,8 @@
 .equ FUN_800A4260, 0x800A4260
 
 # Estados dos slots (stride 52 bytes, estado no offset 24 do bloco)
-.equ STATE_BASE,   0x804866FC   # = DAT_804866E4 + 0x18
+.equ STATE_BASE,   0x804866E4   # base do bloco de estado (DAT_804866E4)
+.equ STATE_OFFSET, 24           # offset do estado principal dentro do bloco
 .equ STATE_STRIDE, 52
 
 # Classificação (stride 56 bytes por slot)
@@ -92,25 +93,29 @@ spawn_second_raguna:
     ori     11, 11, SPAWN_MB_SLOT@l
     lwz     3, 0(11)            # r3 = slot candidato
 
-    # Verificar se slot != 24 (não tocar no Raguna original slot 24)
-    # TODO: verificar também se slot está no intervalo válido 0-23 ou 25-32
+    # ------------------------------------------------------------------------
+    # 4. Validar intervalo de slot (0-32) e exclusão do slot 24
+    # ------------------------------------------------------------------------
+    cmpwi   3, 0                # slot >= 0?
+    blt     hook_error          # se slot < 0, erro
+    cmpwi   3, 32               # slot <= 32?
+    bgt     hook_error          # se slot > 32, erro
     li      12, 24
-    cmpw    3, 12
-    beq     hook_error          # slot 24 proibido
+    cmpw    3, 12               # slot == 24?
+    beq     hook_error          # slot 24 proibido (Raguna original em algumas cenas)
 
     # ------------------------------------------------------------------------
-    # 4. Verificar estado do slot (offset 24 dentro do bloco de 52 bytes)
-    #    estado = *(uint32*)(STATE_BASE + slot * 52 + 24)
+    # 5. Verificar estado do slot (offset 24 dentro do bloco de 52 bytes)
+    #    estado = *(uint32*)(STATE_BASE + slot * STATE_STRIDE + STATE_OFFSET)
+    #    STATE_BASE = 0x804866E4, STATE_STRIDE = 52, STATE_OFFSET = 24
     # ------------------------------------------------------------------------
-    lis     11, STATE_BASE@h
+    lis     11, STATE_BASE@h    # r11 = STATE_BASE (0x804866E4)
     ori     11, 11, STATE_BASE@l
-    # r11 = base do estado
     # r3 = slot (já carregado acima)
-    li      12, 52
+    li      12, STATE_STRIDE    # r12 = 52
     mullw   4, 3, 12            # r4 = slot * 52
-    add     11, 11, 4           # r11 = base + slot*52
-    li      12, 24
-    add     11, 11, 12          # r11 = base + slot*52 + 24 (estado)
+    add     11, 11, 4           # r11 = STATE_BASE + slot * 52
+    addi    11, 11, STATE_OFFSET # r11 = STATE_BASE + slot*52 + 24 (estado)
     lwz     5, 0(11)            # r5 = estado do slot
     cmpwi   5, 0                # estado == 0 (vazio)?
     bne     hook_error          # se não vazio, erro
@@ -120,19 +125,28 @@ spawn_second_raguna:
     # ------------------------------------------------------------------------
     lis     11, SPAWN_MB_X@h
     ori     11, 11, SPAWN_MB_X@l
-    # Alocar espaço na pilha para a posição (3 floats = 12 bytes)
-    stwu    1, -16(1)           # criar frame temporário
-    stw     0, 8(1)             # salvar r0 (volátil)
+    
+    # Criar frame temporário para posição (3 floats = 12 bytes) + registradores salvos
+    stwu    1, -32(1)           # criar frame de 32 bytes
+    stw     0, 16(1)            # salvar r0 (usado como scratch)
+    stw     11, 20(1)           # salvar r11 (base pointer)
+    stw     12, 24(1)           # salvar r12 (scratch)
+    
+    # Salvar LR antes da chamada (bctrl modifica LR)
+    mflr    0
+    stw     0, 28(1)            # salvar LR na pilha
+    
+    # Ler posição do mailbox
     lwz     12, 0(11)           # r12 = X
-    stw     12, 0(1)            # salvar X na pilha
+    stw     12, 0(1)            # salvar X na pilha (offset 0)
     addi    11, 11, 4
     lwz     12, 0(11)           # r12 = Y
-    stw     12, 4(1)            # salvar Y na pilha
+    stw     12, 4(1)            # salvar Y na pilha (offset 4)
     addi    11, 11, 4
     lwz     12, 0(11)           # r12 = Z
-    stw     12, 8(1)            # salvar Z na pilha
+    stw     12, 8(1)            # salvar Z na pilha (offset 8)
 
-    # r4 = ponteiro para posição na pilha (1(1) = endereço de X)
+    # r4 = ponteiro para posição na pilha (r1 + 0 = endereço de X)
     addi    4, 1, 0             # r4 = r1 (ponteiro para posição)
 
     # ------------------------------------------------------------------------
@@ -141,27 +155,28 @@ spawn_second_raguna:
     #    r4 = &posicao (já carregado)
     #    O wrapper define internamente r5 = 0x804990C8 (callback válido)
     # ------------------------------------------------------------------------
-    # Salvar LR antes da chamada (bl modifica LR)
-    mflr    0
-    stw     0, 12(1)            # salvar LR na pilha
-
     # Carregar endereço de FUN_800A4260 no CTR
     lis     12, FUN_800A4260@h
     ori     12, 12, FUN_800A4260@l
     mtctr   12
     bctrl                         # chamar FUN_800A4260
 
-    # Restaurar LR
-    lwz     0, 12(1)
-    mtlr    0
-
     # r3 = valor de retorno (0 = sucesso ou falha, ambíguo)
 
     # ------------------------------------------------------------------------
-    # 7. Limpar pilha temporária
+    # 7. Restaurar registradores e limpar pilha
     # ------------------------------------------------------------------------
-    lwz     0, 8(1)             # restaurar r0
-    addi    1, 1, 16            # desempilhar frame temporário
+    # Restaurar LR
+    lwz     0, 28(1)            # restaurar LR da pilha
+    mtlr    0
+    
+    # Restaurar outros registradores
+    lwz     0, 16(1)            # restaurar r0
+    lwz     11, 20(1)           # restaurar r11
+    lwz     12, 24(1)           # restaurar r12
+    
+    # Desempilhar frame temporário
+    addi    1, 1, 32
 
     # ------------------------------------------------------------------------
     # 8. Atualizar mailbox com resultado
