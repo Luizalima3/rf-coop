@@ -25,13 +25,11 @@ CSV = (Path(__file__).resolve().parents[1] / "port" / "perfis-teste"
 CAMPOS = ["t", "fase", "frame", "sx", "sy"]
 
 # ator BSS: 256 floats de +0x000 a +0x400
-N_FLOATS = 256
+N_FLOATS = 96  # +0x000..+0x17C (cobre +0x174)
 
 HEADERS = (CAMPOS
            + ["bss%03X" % (i * 4) for i in range(N_FLOATS)]
-           + ["slots70"]
-           + ["p7base"] + ["p7%03X" % (i * 4) for i in range(0x28)]
-           + ["p0base"] + ["p0%03X" % (i * 4) for i in range(0x28)])
+           + ["p7base"] + ["p7%03X" % (i * 4) for i in range(0x28)])
 
 
 def ler(nome, addr, n):
@@ -55,7 +53,7 @@ def amostra(fase):
         sx = sy = float("nan")
     linha += [sx, sy]
     bss = ler("bss.bin", 0x804B9DA0, N_FLOATS * 4)
-    if bss:
+    if bss and len(bss) == N_FLOATS * 4:
         vals = struct.unpack(">" + "f" * N_FLOATS, bss)
     else:
         vals = [float("nan")] * N_FLOATS
@@ -76,12 +74,6 @@ def amostra(fase):
         if b:
             pool7_f = list(struct.unpack(">" + "f" * 0x28, b))
     linha += pool7_f
-    linha += [p0]
-    if p0:
-        b = ler("p0.bin", p0, 0x28 * 4)
-        if b:
-            pool0_f = list(struct.unpack(">" + "f" * 0x28, b))
-    linha += pool0_f
     return linha
 
 
@@ -137,7 +129,7 @@ def main():
             linha = amostra(fase)
             f.write(",".join(fmt(v) for v in linha) + "\n")
             f.flush()
-            time.sleep(0.1)
+            time.sleep(0.2)  # ~5 Hz
         print("fase", fase, "concluida", flush=True)
 
     # 1 s parado antes

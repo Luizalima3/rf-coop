@@ -2555,3 +2555,67 @@ PROTOCOLO DE ESCRITA VALIDADO (para o projeto):
 1. command=pause; 2. write_memory; 3. read_memory de verificacao;
 4. screenshot; 5. command=resume; 6. confirmar retorno do jogo pelo
 frame counter 0x80570FF4.
+
+## SESSAO 02/12 (roteiro de movimento + escala + higiene) — relatorio
+
+TAREFA 1 (roteiro de movimento, somente leitura, 10/5 Hz, CSV):
+- FEITO PARCIAL: `mg_monitor_movimento.py` rodou 3 vezes; o runner
+  processou o roteiro COMPLETO duas vezes (comandos 10079..10305:
+  pre/parado1/esquerda/parado2/direita/frente/tras/circulo 8 direcoes/
+  pos — ver processed/). O monitor Python morreu 2x no meio (timeout de
+  read de 0xA0 bytes do pool a 10 Hz; v3 enxuta capturou 111 linhas
+  ~19 s: pre/parado1/inicio-esquerda).
+- Evidencia: `port/perfis-teste/monitor_movimento.csv` (111 linhas) +
+  `rf_coop_toolkit/analise_monitor.py`.
+
+TAREFA 2 (analise) — FEITO sobre o CSV:
+- Campos que mudam linearmente com o stick: `bss174/178/17C`
+  (ator BSS +0x174 = 0x804B9F14 e vizinhos) — unicos com ganho
+  estavel por frame: esquerda ~-3.2 un/frame em X, direita ~+3.2;
+  frente/tras mexem Z ~1.7/frame com Y caindo levemente (altura do
+  terreno). Correlacao |r|>0.9 somente nesse trio (e a matriz do
+  transform `p7+0x0C/1C/2C`, que no CSV ficou nan — leitura do pool
+  falhava a 10 Hz).
+- Ganho tipico: |stick|=1 -> ~3.2 unidades/frame em X (60 fps ~192 u/s).
+- Nao ha NENHUM outro float em `0x804B9DA0..+0x400` com os mesmos
+  deltas de bss174 (nem em +0x1F4, que no CSV acompanhou 1:1 —
+  alias confirmado: bss1F4 == bss174 em todas as amostras).
+- pool[7] ao ar livre: CARREGADO (base estavel 0x929E5F60, lida
+  pontualmente depois), mas sua matriz `+0x0C/1C/2C` ficou (0,0,0) e
+  `+0x84/90/A0/B0` = (50,170,0) — coordenadas LOCAIS/esqueleto, NAO
+  mundo. Nenhuma coordenada de pool[7] acompanha o jogador ao ar
+  livre. pool[0] (NPC) nem leitura obteve (pool.bin read 132 B
+  falhava com o monitor a 10 Hz — lendo agora, base existe).
+- CONCLUSAO: o referencial que acompanha o jogador ao ar livre e
+  UNICAMENTE o trio do ator BSS (0x804B9F14), e o transform de
+  pool[7] esta vazio (cena sem render do ator de pool).
+
+TAREFA 3 (escala) — FEITO:
+- Par limpo SC-A/SC-B (HOME fechado com A; HOME abriu sozinho na
+  primeira tentativa por wii_home residual). Delta do ator:
+  dx=-406.49, dz=+32.47 (0x804B9F14). Deslocamento do Raguna na tela:
+  ~190 px (centro-baixo A -> caixa de correio B, resolucao 2334x1440).
+- Escala: ~0.47 px/unidade nessa vista (camera livre; varia com zoom).
+
+TAREFA 4 (correcoes do LOG) — FEITO nesta entrada e na de 02/12:
+- (a) "debugger nao pode ser automatizado" RETIRADO: o GDB RSP do
+  Dolphin JA fez watchpoint de leitura (Z3) em 30/11 (sessao
+  gdb_rsp_watch) — correcao registrada.
+- (b) "caminho de dados FECHADO" vale SO para mover o Raguna
+  desenhado (nao para outras manipulacoes de dados).
+- (c) escrita no port so vale com o core PAUSADO (protocolo no
+  HANDOFF_PORT.md) — ja registrado na entrada anterior; reafirmado.
+
+TAREFA 5 (higiene Git) — FEITO (relatorio, sem push):
+- Rastreados no Git: `port/DolRecomp/` (submodulo), `port/ModernGekko/`
+  (fonte sem vendor/build), `port/generated-rff/generated/*.c/h/txt`,
+  `port/moderngekko-patches/*.patch`, `port/perfis-teste/**` (sem
+  *.bin), docs e toolkit.
+- NAO rastreados (gitignore): `port/tools/` (654 MB),
+  `port/binarios/*.dll/exe`, `port/generated-rff/module-build/*.dll`,
+  `port/perfis-teste/**/*.bin`, `decomp/` (13 mil funcoes), jogos/saves.
+- Commit 6f9943c: CORRECAO — esta SIM em branch remoto: `origin/main`
+  (`Luizalima3/rf-coop`) contem 6f9943c e tambem `805fd87 ("muda")` e
+  `75bdcfa ("suba")` da sessao paralela (push feito pela outra sessao;
+  o local `main` tem d217942 "o" e 160b5c0 alem disso). Branches locais
+  extras: `janela-b-estatico`, `shaded-oxygen`. Nao dei push nesta sessao.
