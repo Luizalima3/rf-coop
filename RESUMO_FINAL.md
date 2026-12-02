@@ -31,6 +31,18 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 > fontes são espelhos. A fonte autoritativa de desenho continua sem ser
 > achada — exige breakpoint de leitura manual no Dolphin ou o caminho do
 > StaticRecomp.
+>
+> **Atualização (02/12, teste A/B NO PORT):** com a automação do
+> ModernGekko (cliente novo `mg_automacao.py`), o A/B foi repetido em
+> gameplay real do port (Raguna fora da igreja, controle positivo: o
+> Nunchuk moveu o personagem +225/-101). Escrever (252,1,323) em
+> `0x804B9F94` e em `0x804B9F14` via `write_memory` altera a leitura por
+> <1 frame — o jogo reescreve e o personagem NÃO se move (shots
+> `AB-A/B/C.png`). **Caminho de dados fechado em dois backends**: a
+> fonte autoritativa de desenho não é dado, é a cadeia de atualização
+> (feeds de `FUN_800629E8`); mover o protagonista exige instrumentar
+> CÓDIGO (breakpoint de leitura no Dolphin ou override C no módulo
+> recompilado). Detalhes em `docs/LOG.md` e `docs/HANDOFF_PORT.md`.
 
 ## Protótipo isolado de recompilação estática (01/12/2026)
 - Em experimento separado do mod Dolphin, o DolRecomp gerou 195 blocos e o

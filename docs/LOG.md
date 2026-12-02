@@ -2469,3 +2469,49 @@ jogabilidade basica. Nao inventar enderecos.
   instalar CMake nem Visual Studio/MSBuild, ao contrario do que uma
   mensagem anterior ao usuario informou). Builds validados com esse
   caminho: `moderngekko-run` compilou em 01/12 04:36.
+
+## TESTE A/B NO PORT (ModernGekko) — fonte de desenho nao e nenhum dos 3 espelhos (02/12)
+
+Setup: perfil isolado `%LOCALAPPDATA%/RFCoopMg/perfil-ab`, runner
+`port/binarios/moderngekko-run.exe` + `gRUFEMV_recomp.dll`, automacao por
+arquivos (cliente novo `rf_coop_toolkit/mg_automacao.py` + `mg_ab_avancar.py`).
+Savestate do usuario (`state-20261201-231011.sav` do perfil-guest da sessao
+paralela) carregado; boot ate o gameplay real (fora da igreja, Raguna em
+pe, sem dialogo) feito pela sequencia: load_state -> journal -> B x2 ->
+abertura (A xN) -> nome -> dialogos da igreja -> controle livre.
+
+CONTROLE POSITIVO (prova de que o teste esta no lugar certo):
+`pad_frames` com `nunchuk_x=1` por 60 frames moveu o Raguna:
+`0x804B9F14` de (-3298.24, -1293.00, 6868.52) para (-3072.58, -1293.00,
+6766.76) — delta (+225.7, 0, -101.8), identico ao da sessao de 01/12.
+PROVA DE INPUT E MOVIMENTO NO PORT CONFIRMADAS.
+
+A/B (mesmo estado, so muda a escrita):
+- Baseline shot `AB-A.png`.
+- write_memory `0x804B9F94` = (252,1,323): leitura imediata OK (252), mas
+  0,5 s depois o campo ja voltou a (-2633, -1293, 6869) — o jogo
+  reescreve a cada frame. Shot `AB-B.png`: Raguna no mesmo lugar.
+- write_memory `0x804B9F14` = (252,1,323): mesmo resultado. Shot
+  `AB-C.png`: mesmo lugar.
+- Diffs de imagem B-A/C-A/C-B: ~2500-3400 pixels, bbox tela toda
+  (animação/HUD), sem deslocamento do personagem.
+
+CONCLUSAO (com prova em DOIS backends: Dolphin JIT e port recompilado):
+nenhum dos tres campos testados (`ator+0x174`, `ator+0x1F4`,
+`pool7+0x84`) e a fonte autoritativa de desenho. Escrever neles e
+inutil — o jogo recalcula por frame. A cadeia provavel esta nos feeds de
+FUN_800629E8 (FUN_80063D50 / FUN_80062AF4) ou antes — ver
+docs/achados_estaticos.md A3. O caminho de dados via write_memory esta
+FECHADO; o que resta e instrumentar CODIGO (breakpoint de leitura no
+Dolphin, ou override C no modulo recompilado — terreno da sessao
+paralela OpenCode).
+
+FERRAMENTA: cliente de automacao validado (mg_automacao.py): comandos
+pad_frames EXIGEM `port=0` (sem isso vai para failed/ com mensagem
+"port required"); read/write/screenshot ok; load_state reinicia o boot
+de tela inicial se o runner acabou de subir — carregar de novo apos o
+jogo estabilizar.
+
+RESTAURACAO — runner foi deixado rodando no gameplay (perfil de teste
+isolado, savestate local). Nenhuma ISO/save original alterado. A
+escrita de teste (252) foi efemera (sobrescrita pelo jogo).
