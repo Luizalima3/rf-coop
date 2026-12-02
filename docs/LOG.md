@@ -2732,3 +2732,37 @@ compilar_hook_31520.py, teste_hook_31520.py (RAM),
 teste_hook_31520_visual.py + analise_ab_31520.py (visual),
 port/binarios/hook_31520.bin. Hook restaurado ao original apos o teste
 (0x80031520 = 9421fff0), mailbox zerado. Nenhum save feito.
+
+## HOOK em 0x80233834 (store da matriz de desenho): nao dispara nesta cena (02/12, continuacao)
+
+TAREFA: hook no store 0x80233834 (`psq_st f13,8(r5),0,3`) — cave
+0x80408D00, binario 88 B (`hook_33834.bin`, compilado com uma unica
+psq_st; a primeira versao tinha 2 por engano — corrigida), mailbox
+0x80408280 (dx/dy/dz/valid), branch 0x481D54CC verificado por RAM.
+
+RESULTADO:
+- O hook APLICA (branch/cave/mbox confirmados por leitura), mas a
+  matriz da entidade 0x92A05990 NAO MUDA com dx=2000: fica 200.00
+  (resquicio do dx=200 do hook 31520 anterior, que entrou no estado
+  do jogo e persistiu apos restore — o jogo assumiu a posicao movida
+  como posicao logica).
+- Watchpoint Z3 em 92a0599c por 8 frames (mg_sessao_gdb): 0 stops —
+  a matriz de desenho NAO e reescrita enquanto o ator esta parado.
+- Input sintetico por DME em 0x803BFF84 (1 s): nada muda (bss174
+  permanece 4217.18, entX 52.00) — no Dolphin, o analogico emulado
+  nao move o ator (ja sabido: o input real vem do teclado/gc; a
+  escrita direta em 0x803BFF84 nao alimenta a maquina de estados).
+
+CONCLUSAO: o store 0x80233834 so acontece quando a matriz de desenho
+e recomposta (animacao/movimento). Com o ator parado ela permanece.
+O hook ESTA no lugar certo para mover o Raguna em movimento, mas para
+VALIDAR por screenshot precisa do ator ANDANDO (input real do
+usuario) ou do port (pad_frames move). Tambem e preciso testar se o
+X=200 (estado interno alterado pelo hook 31520) ja nao seria visivel
+com a captura correta — o A/B 31520 anterior comparou frames com o
+ator movido EM RELACAO a casa mas a camera tampouco seguiu.
+
+PROXIMO PASSO UNICO: com o hook 33834 aplicado, pedir AO USUARIO para
+andar com o controle (input real) por ~5 s com dx=0 e dx=200 e tirar
+2 pares de screenshots; analise por centroide do Raguna. O
+deslocamento deve ser (200 un * 0.47 px/un) ~ 94 px entre os pares.
