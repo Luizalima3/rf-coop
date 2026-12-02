@@ -2766,3 +2766,32 @@ PROXIMO PASSO UNICO: com o hook 33834 aplicado, pedir AO USUARIO para
 andar com o controle (input real) por ~5 s com dx=0 e dx=200 e tirar
 2 pares de screenshots; analise por centroide do Raguna. O
 deslocamento deve ser (200 un * 0.47 px/un) ~ 94 px entre os pares.
+
+## AUDITORIA do hook 0x80233834 — 4 erros confirmados, novo plano na AUDITORIA_HOOK_80233834.md (02/12)
+
+Auditoria aceita (usuario). Desassemblagem bruta de FUN_802337A0
+(0x802337A0..0x80233868, `disasm_802337a0_raw.txt`):
+
+1. OFFSETS ERRADOS confirmados: a funcao grava a matriz em 6 pares
+   (psq_st): +0x00, +0x10, +0x08, +0x18, +0x20, +0x28. A translacao
+   (coluna 3) fica em +0x0C (par @0x80233834), +0x1C (par @0x80233848)
+   e +0x2C (par @0x8023385C — o ULTIMO store da funcao). O hook antigo
+   somava em +0x08/+0x10/+0x18 (rotacao) — teste sem efeito por causa
+   disso (o teste lia +0x0C/1C/2C certos, o hook escrevia errados).
+2. REGISTRADORES: o cave clobberizava r0/r11/r12/f0/f11/CTR sem
+   salvar; f11 e USADO depois do ponto de hook (ps_merge @0x8023384C)
+   — corrompia o par gravado em +0x20. GQR3 (nao GQR0) e o registrador
+   das psq_* (correcao de comentario).
+3. CTR: substituido pelo mtctr/bctr do retorno — risco real (o
+   despachante usa bctrl); substituir por epilogo proprio.
+4. PONTO DE CORTE: store unico de 0x80233834 nao cobre os 3
+   componentes (X em +0x0C sai antes de Y/Z serem gravados). Ponto
+   seguro: hook no EPILOGO (0x80233864), com r1 na frame e r5 valido,
+   somando os 3 componentes com f0/r11/r12 (mortos apos 0x8023385C),
+   epilogo proprio (addi r1,r1,0x40; blr) — nao toca CTR/GQR/f11+.
+5. FILTRO: derivar a entidade em runtime de pool[7] (0x804863F4 ->
+   +0x70 container -> +0x38/0x3C) e comparar com r5. Nada hardcoded.
+
+Documento completo: docs/AUDITORIA_HOOK_80233834.md (inclui o plano
+da cave proposta e o teste de idle para validar o disparo continuo).
+NENHUM binario novo gerado ou injetado nesta etapa.

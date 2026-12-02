@@ -37,7 +37,9 @@ Fonte: `AGENTS.md`, `docs/LOG.md` e medições em memória. Memória em PowerPC 
 | `0x92A02150` | base dos 73 filhos, passo `0xC8`; filho 72 = `0x92A05990` |
 | `0x8007C164` | callback de desenho da entidade Raguna |
 | `0x800318A8` / `0x800317E0` | despachante de desenho |
-| `0x80233834` | `psq_st` que escreve a matriz mundo (FUN_802337A0) |
+| `0x802337A0` | `FUN_802337A0` — monta a matriz 4x3 da entidade de desenho (6 pares `psq_st`: +0x00, +0x10, +0x08, +0x18, +0x20, +0x28); translação em **+0x0C (X), +0x1C (Y), +0x2C (Z)**; usa **GQR3** |
+| `0x80233834` | `psq_st f13,8(r5)` — grava o par +0x08/+0x0C (X da translação é o +0x0C); **não** é o ponto único de injeção (Y e Z saem depois) |
+| `0x80233864` | epilogo de `FUN_802337A0` (`addi r1,r1,0x40; blr`) — ponto de corte proposto para a cave (detalhes em `AUDITORIA_HOOK_80233834.md`) |
 | `0x807B7FDC` | **espelho** da posição (vértice transformado) — não é autoritativo |
 
 ## Hijos / arquivo de save (diagnóstico)
