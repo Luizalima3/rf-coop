@@ -2698,3 +2698,37 @@ de ator+0x40 para a raiz) ou no escritor da matriz de desenho
 Validacao: centroide do Raguna no screenshot com 3 valores de
 translacao (0/+100/+200) — o metodo de centroide que ja funcionou
 para o NPC da vassoura.
+
+## HOOK em FUN_80031520: RAM ok, visual NEGATIVO — injeção deve ir para o store de desenho (02/12)
+
+TAREFA (hook do proximo passo): compilado `hook_31520.s` com
+powerpc-eabi-as do devkit (`port/tools/prereq/...bin`,
+`compilar_hook_31520.py`, 356 bytes) — reimplementa a copia dos 12
+floats de ator+0x40 para a raiz, aplica a translacao do mailbox
+0x80408260 (dx/dy/dz/valid) na coluna 3/7/11 e roda o laco de
+callbacks dos filhos igual ao original. Testado no Dolphin (taverna):
+- RAM CONFIRMADA: com dx=100, a coluna de translacao da raiz leu
+  (100.00, 1.00, 0.00); dx=200 -> (200.00, ...). O hook roda e
+  escreve de verdade (teste_hook_31520.py).
+- VISUAL NEGATIVO (A/B dx=0/100/200, cross-correlation ±160 px):
+  deslocamento horizontal do cenario = 0 px nos dois casos
+  (analise_ab_31520.py). Raguna no mesmo ponto nas 3 capturas; a NPC
+  Selphy muda de lugar entre elas (IA dela, nao efeito do hook).
+DIAGNOSTICO: a matriz da RAIZ nao alimenta o desenho do corpo — o
+callback do filho 72 (entidade 0x92A0599C) RECALCULA a propria matriz
+de desenho dentro do callback (0x80233834, psq_st de FUN_802337A0),
+depois da copia da raiz. O store de 0x80233834 e a ULTIMA escrita da
+matriz de desenho antes do render — e o ponto correto de injecao.
+PROXIMO PASSO UNICO: hook no store de 0x80233834 (ou na entrada de
+FUN_802337A0 com r5 = matriz de desenho): quando o destino for a
+entidade do Raguna (r3/r5 == 0x92A05990/9C), somar a translacao do
+mailbox na coluna 3/7/11 da matriz gravada. Chave por endereco pode
+falhar entre cenas (heap); alternativa: chave por conteudo (o store
+que grava a matriz cujo origem em r4 e o esqueleto 0x91936D28) ou por
+contagem (o store do frame cuja raiz tem o callback 0x8007C164).
+Validacao: mesmo A/B de centroide com dx=0/100/200.
+Artefatos: rf_coop_toolkit/hook_31520.s (comentarios no topo),
+compilar_hook_31520.py, teste_hook_31520.py (RAM),
+teste_hook_31520_visual.py + analise_ab_31520.py (visual),
+port/binarios/hook_31520.bin. Hook restaurado ao original apos o teste
+(0x80031520 = 9421fff0), mailbox zerado. Nenhum save feito.
