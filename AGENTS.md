@@ -294,6 +294,18 @@ de entidades (ETAPA 4/5). O esforço agora é de atores/entidades, não de input
 
 # ETAPA 4 (em andamento) — Localizando a entidade do protagonista
 
+## Nova ferramenta de diagnóstico
+
+Foi implementada `rf_coop_toolkit/teste_segundo_ator.py` para validar a criação de um segundo Raguna.
+
+- `status`: auditoria completa do pool de atores.
+- `inspecionar`: detalhamento de um slot específico.
+- `validar`: verifica se um slot pode ser usado para criação.
+- `preparar`: mostra o que seria escrito (somente leitura).
+- `criar`: executa a preparação e requer `--confirm` explícito.
+
+A ferramenta usa apenas leitura da RAM e escrita de classificação do slot como preparação. A criação real de ator ainda requer injeção de código PowerPC, que está fora do escopo atual.
+
 ## Dados medidos com o jogo em partida (somente leitura)
 
 - Canal 0 ativo: `0x803BFF84` (analógico X) variou amplitude ~2.0 quando o

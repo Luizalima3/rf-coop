@@ -1,4 +1,16 @@
-# Estado atual do mod co-op — 2026-12-01
+# Estado atual do mod co-op — 2026-12-02
+
+> **Atualização 02/12 (cave do epílogo):** nova cave
+> `hook_epilogo_80233864.bin` (184 B) compilada e validada offline
+> (39 testes unitários PASS em
+> `rf_coop_toolkit/teste_unitario_cave.py`), **sem injeção na RAM**.
+> Ferramenta de teste controlado:
+> `rf_coop_toolkit/teste_ram_epilogo.py` (modo leitura por padrão).
+> Plano de validação manual:
+> `docs/VALIDACAO_HOOK_EPILOGO_80233864.md`. Correções vs. tentativa
+> anterior: translação em **+0x0C/1C/2C** (não +0x08/10/18), GQR0
+> (não GQR3), sem tocar LR/CTR/f11+, filtro da entidade por
+> r4-r5==0x68 e r3==*(r5+0x30), delta absoluto não acumulativo.
 
 Este é o documento **autoritativo**. Se `RESUMO_FINAL.md`, `ESTADO_DO_PROJETO.md`
 ou outro arquivo antigo disser o contrário, **este prevalece**.

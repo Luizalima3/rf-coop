@@ -2795,3 +2795,131 @@ Auditoria aceita (usuario). Desassemblagem bruta de FUN_802337A0
 Documento completo: docs/AUDITORIA_HOOK_80233834.md (inclui o plano
 da cave proposta e o teste de idle para validar o disparo continuo).
 NENHUM binario novo gerado ou injetado nesta etapa.
+
+## MISSAO COMPLETA — cave do epilogo 0x80233864: auditoria, implementacao e testes offline (02/12, sem injecao)
+
+Execucao em 10 tasks (nenhum commit/push, nenhuma injecao, nenhum
+reinicio de Dolphin, conforme regras da missao):
+
+TASK 1 (auditoria) — FEITO. Estado: hook efetivamente implementado =
+apenas o cave de 0x80233834 (invalidado na auditoria anterior); nenhum
+hook na RAM agora (branch restaurado em 02/12); ferramentas testadas:
+DME, GDB stub (1 conexao/sessao), automacao do port, assembler devkit.
+Scripts que modificam memoria: teste_raguna.py, teste_hook_*.py,
+injetar_hooks.py, teste_ram_epilogo.py (novo, modo leitura padrao).
+Testes pendentes de interacao manual: input real (andar), Clear Cache
+JIT, captura visual.
+
+TASK 2 (revalidacao) — FEITO. docs/REVALIDACAO_ASSEMBLY_802337A0.md:
+- CORRECAO: todas as psq_st/psq_ld usam GQR0 (campo I=00 em todas);
+  o "GQR3" da auditoria anterior era leitura errada do encoding.
+- Prologo: stwu r1,-0x40 (frame 0x40) em 0x802337A0 confirmado.
+- Spills: stfd f14/f15/f13 em 8/16/40(r1); recarregados por lfd em
+  0x80233844/58/60 — celulas 24..39(r1) livres na entrada do epilogo.
+- Ordem dos 6 stores da matriz: +0x00, +0x10, +0x08, +0x18, +0x20,
+  +0x28 (ultimo = 0x8023385C). Translacao: X +0x0C (par @0x80233834),
+  Y +0x1C (par @0x80233848), Z +0x2C (par @0x8023385C, ULTIMO store).
+  Depois do 0x8023385C nada regrava a translacao: epilogo e ponto
+  seguro estaticamente. X=+0x0C ja validado EM MEMORIA em 30/11
+  (escrita em 0x92A0599C moveu o desenho).
+- Liveness na 0x80233864: r1 (frame), r3/r4 (parametros, intocados),
+  r5 (matriz), f0/f2 mortos, f11/f12 mortos, f13..f16 restaurados
+  (valores do chamador — NAO tocar), LR = retorno do chamador (nao
+  tocar), CTR morto no contexto da funcao, GQR0 nao tocar.
+- Enderecos verificados contra o binario (0x80233834/48/5C/64/68):
+  todos conformes.
+
+TASK 3 (parecer) — FEITO. docs/PARECER_CAVE_EPILOGO_80233864.md:
+- R1 (cadeia pool[7] morta ao ar livre) — filtro trocado para
+  r4-r5==0x68 E r3==*(r5+0x30) (parametros vivos na 0x80233864;
+  evidencia de 30/11: r4=0x92A059F8=r5+0x68, r3=container).
+- R2 (acumulo) — mecanismo de DELTA ABSOLUTO: applied[] guardado no
+  proprio mailbox (+0x10/+0x14/+0x18), delta = target - applied.
+- R3..R9 tratados (espaco na frame 24..39(r1), valid so 0/1, NaN
+  rejeitado, cave nova 0x80408D00, filtro por entidade dinamica).
+- DECISAO: APROVADA com R1/R2 obrigatorios.
+
+TASK 4 (implementacao) — FEITO, SEM injecao:
+- rf_coop_toolkit/hook_epilogo_80233864.s (nova, separada da antiga)
+- port/binarios/hook_epilogo.bin — 184 bytes, compilado com
+  powerpc-eabi-as/objcopy do devkit. Detalhes no cabecalho do .s:
+  hook site 0x80233864 (branch), cave 0x80408D00, mailbox 0x80408280
+  (target dx/dy/dz + valid + applied dx/dy/dz + counter),
+  epilogo original (addi r1,r1,0x40; blr) ao final.
+- Instrucoes substituidas: apenas 0x80233864 (addi) — 0x80233868 (blr)
+  fica intacto e e reexecutado pela cave com o LR original.
+
+TASK 5 (testes automatizados, offline) — FEITO:
+- rf_coop_toolkit/teste_unitario_cave.py — 39 checks, TODOS PASS:
+  BE floats (252.0 = 437c0000 corrigido do valor errado da v1),
+  offsets +0x0C/1C/2C, branch e alcance, bytes da cave (lis/ori/lwz/
+  cmpwi/addi/blr, sem mtctr/bctr/bl/psq_*), cadeia da entidade
+  (0x92A05990 derivada), mailbox (acumulo, valid invalido, NaN,
+  reativacao), preservacao de registradores (nenhum proibido
+  clobberizado), faixas de endereco, on/off logico.
+- NAO comprovam funcionamento no jogo (declarado no proprio script).
+
+TASK 6 (ferramenta de RAM) — FEITO, NAO EXECUTADA:
+- rf_coop_toolkit/teste_ram_epilogo.py: comandos status/inject/
+  desligar/restaurar/ler-matriz/aplicar; protecoes: bytes originais
+  conferidos antes de injetar, blr seguinte conferido, cave verificada
+  apos gravar, mailbox zerada antes de ativar, log de tudo em
+  port/perfis-teste/ram_epilogo_log.txt, modo leitura por padrao,
+  inject exige --autorizar. NAO executada (nenhuma escrita na RAM).
+
+TASK 7/8 (planos) — FEITO: docs/VALIDACAO_HOOK_EPILOGO_80233864.md
+(Testes A-E passo a passo + protocolo visual A/B por centroide com
+input real do usuario).
+
+TASK 9 — docs atualizados (esta entrada, REVALIDACAO, PARECER,
+VALIDACAO; ESTADO_ATUAL/ENDERECOS/AUDITORIA pontuais abaixo).
+
+TASK 10 — avaliacao no fim deste log.
+
+## TASK 10 — IMPACTO NO CO-OP (avaliacao honesta, 02/12)
+
+A cave do epilogo (se validada) resolve UMA coisa: transladar
+VISUALMENTE a entidade de desenho do Raguna (modelo + animacao) a
+partir de um mailbox externo. E um OVERRIDE DE DESENHO da entidade
+JA EXISTENTE — nao e um segundo personagem.
+
+O que isso habilita:
+- (1) segundo MODELO visivel: parcialmente — a ponte UDP do Dolphin
+  pode transladar a entidade pool[7] do GUEST para seguir o HOST
+  (prova de conceito "posicao remota desenhada"). Como pool[7] e a
+  entidade do proprio Raguna local, o resultado visual seria o Raguna
+  local deslocado, NAO um clone.
+- (10) sincronizacao de estado: ja funciona (sync_variaveis, 53 vars).
+- Movimento visual do protagonista: ainda PENDENTE de validacao
+  (Testes A-E do plano).
+
+O que a cave NAO resolve:
+- (2) segundo personagem com posicao independente: NAO — a entidade
+  transladada e a do jogador local; nao ha segunda instancia com
+  logica propria (input, fisica, inventario).
+- (3) animacao independente: NAO — a animacao e a do Raguna local.
+- (4) controle independente: NAO — o input continua single-player
+  (DAT_805711C8/CC, um unico jogador ativo; canal 1 nao tem
+  consumidor).
+- (5) camera: NAO — a camera segue a posicao LOGICA (ator BSS), nao a
+  matriz desenhada (verificado 02/12: leitura de 0x804B9F14 e do
+  sistema de AUDIO; a camera usa outro caminho).
+- (6) colisoes: NAO — o deslocamento e so visual; o mundo colide com a
+  posicao logica.
+- (7) equipamentos: NAO — nenhum segundo conjunto.
+- (8) combate: NAO.
+- (9) transicoes de mapa: PARCIALMENTE — a entidade de pool e recriada
+  por mapa; o hook teria que sobreviver a recarregamento (branch/cave
+  persistem na RAM do Dolphin entre cenas? o branch em 0x80233864
+  permanece, mas a entidade muda de endereco: o filtro dinamico lida
+  com isso, desde que pool[7] exista no novo mapa).
+- (11) multiplayer online: NAO (e co-op local com 2 instancias).
+
+Conclusao honesta: a cave e um passo (posicao remota desenhada para a
+entidade do Raguna), util como mecanismo de sincronizacao visual
+entre as DUAS instancias do jogo (host/guest, cada uma com o seu
+Raguna local): o GUEST translada o SEU Raguna para a posicao remota
+recebida — visualmente, cada janela ve "dois Ragunas" (o local e o
+remoto transladado). Isso aproxima o MVP do playbook (marcador/puppet),
+mas ainda nao e um segundo personagem independente com
+animacao/controle proprios (depende de decomp, fora de alcance).
