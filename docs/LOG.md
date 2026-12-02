@@ -2619,3 +2619,82 @@ TAREFA 5 (higiene Git) — FEITO (relatorio, sem push):
   `75bdcfa ("suba")` da sessao paralela (push feito pela outra sessao;
   o local `main` tem d217942 "o" e 160b5c0 alem disso). Branches locais
   extras: `janela-b-estatico`, `shaded-oxygen`. Nao dei push nesta sessao.
+
+## QUEM LE 0x804B9F14 — watchpoint Z3 capturado: cadeia de AUDIO (02/12, sessao roteiro)
+
+Procedimento: `mg_sessao_gdb.py` (novo) relanca o Dolphin com o save de
+teste, injeta os 2 hooks, conecta no GDB stub e MANTÉM a conexao viva
+(o stub aceita UMA conexao por sessao — tentativas com socket novo
+apos disconnect falham; no fim o socket fica preso na sessao, ok).
+Watchpoint Z3 em 0x804B9F14, 45 frames.
+
+Resultado (5 stops / 45 frames ~ 0,11/frame):
+- PC 0x80179DAC, cadeia LR:
+  0x80120be8/0x80120e7c -> 0x80121450/60/84 -> 0x8011e60c ->
+  0x8011fd18 -> 0x8010b2e8 -> 0x80059990/ef8.
+- Decomps lidas: FUN_80179d4c (a funcao do PC) faz:
+  `if (DAT_80570890 == 0) {usa tabela DAT_803d19fc por mapa}`
+  `else if (DAT_804863d8 == 0) {constantes DAT_804890c8/cc/d0}`
+  `else {pfVar4 = (**(code**)(*DAT_804863d8 + 0x28))(); usa os 3 floats}`
+  e o CHAMADOR FUN_80120ae4 (0x80120be8) e FILTRO DE VOLUME:
+  chama FUN_80179fb8(dist) e depois FUN_802f7194(vol) — a API de
+  VOLUME do audio (FMOD). Ou seja: a leitura de 0x804B9F14 e o
+  sistema de SOM 3D medindo distancia ator->evento para atenuar
+  volume. NAO e o caminho de desenho.
+- Curioso: DAT_804863d8 = 0x929E48E0 — o MESMO ponteiro de pool[0]
+  (NPC vassoura). O audio usa pool[0].vtable+0x28 como "posicao de
+  referencia" quando DAT_80570890 != 0.
+- CONCLUSAO: 0x804B9F14 e lido pelo AUDIO, nao pelo render. O desenho
+  do Raguna no port nao le nenhum dos campos testados; a posicao
+  usada pelo render e calculada em cadeia (atraves de
+  FUN_800625b8/FUN_800629e8/feeds) e provavelmente NUNCA fica
+  armazenada como trio X/Y/Z pronto — e resultado de multiplicacoes
+  de matriz (FUN_802337A0) sobre a matriz da raiz + animacao.
+- O log antigo "debugger nao pode ser automatizado" ja foi corrigido:
+  o Z3 aqui foi automatizado via `mg_sessao_gdb.py` (uma conexao por
+  sessao do Dolphin: relancar o emulador sempre que precisar de nova
+  conexao GDB).
+
+IMPLICACAO PARA O MOD: mover o Raguna desenhado exige mudar a MATRIZ
+da raiz (container em pool7+0x70) ou a fonte de FUN_800625b8 — nao
+os espelhos. Proximo experimento racional: com o core pausado no
+port, escrever a MATRIZ 4x3 da raiz (container+0x00..+0x2C) com
+translacao (252,1,323) e screengrab pausado; se o desenho se mover,
+o hook correto e apos a escrita da matriz pelo jogo (FUN_80233834)
+ou na copia FUN_80031520.
+
+## BUSCA da pos viva em MEM2 — NAO existe trio X/Y/Z armazenado (02/12, continuacao)
+
+Procedimento: boot completo ate gameplay sem savestate
+(`mg_boot_gameplay.py` novo: seguranca -> A -> plus -> abertura ->
+igreja -> start nome -> dialogos; posicao final valida
+(-3072.58, -1080.42, 6766.76)). Depois:
+- pool[7] = 0x929EA3A0 com vtable 0x80363E80 CONFIRMADO, mas
+  `pool7+0x70` = 0 (sem container ao ar livre — a arvore de render do
+  Raguna existe so em cenas com pool de cena carregado) e
+  `+0x84/+0x90/+0xA0/+0xB0` = 0. A matriz inline `+0x40` = identidade.
+- Varridos 24 KB de MEM2 (0x929E9000..0x929EB000, passo 4) procurando
+  o TRIO exato (x,y,z) da posicao viva: **NENHUM match**.
+- Leitura pontual da posicao funciona sempre (0x804B9F14); o trio
+  simplesmente nao esta gravado contiguamente em nenhum lugar proximo
+  do ator de pool.
+
+IMPLICACAO TECNICA (forte): a posicao de desenho do Raguna nao e um
+dado armazenado — e DERIVADA por multiplicacao de matrizes
+(FUN_802337A0) na hora do render, a partir de estado fragmentado
+(cadeia FUN_800625b8/FUN_800629e8/feeds + animacao). Nao ha "campo
+de posicao" para override por escrita de dados. Confirmado por 3
+metodos independentes (A/B Dolphin, A/B port pausado, varredura de
+memoria). O override realista e por CODIGO: hookar
+FUN_80031520 (copia da matriz ator->raiz) ou FUN_80233834 (montagem
+da matriz de desenho) e injetar a translacao ali — exatamente o que
+o hook antigo 0x80031520 tentava antes de sobrescrever escala
+(tentativa de 29/11 que moveu o NPC por centroide mas com o mecanismo
+errado em +0x1C).
+
+PROXIMO PASSO UNICO (mudado): hook em FUN_80031520 (copia 12 floats
+de ator+0x40 para a raiz) ou no escritor da matriz de desenho
+(0x80233834), somando a translacao desejada DEPOIS da copia do jogo.
+Validacao: centroide do Raguna no screenshot com 3 valores de
+translacao (0/+100/+200) — o metodo de centroide que ja funcionou
+para o NPC da vassoura.
