@@ -1,3 +1,7 @@
+> ⚠️ **DOCUMENTO HISTÓRICO (Dolphin).** O estado atual está em
+> `docs/ESTADO_ATUAL.md`. Este arquivo descreve a fase antiga, baseada em
+> Dolphin. O co-op agora roda no **ModernGekko** por automação.
+
 # Rune Factory Frontier — estado atual do projeto (01/12/2026)
 
 Jogo: Rune Factory Frontier, Wii NTSC-U, RUFEMV, Disco 1 Rev 0.

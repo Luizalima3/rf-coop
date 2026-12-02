@@ -1,6 +1,10 @@
-> **Resumo executivo atualizado:** veja `RESUMO_FINAL.md` na raiz do projeto —
-> lista o que funciona (input, ator, puppet de 12 s, sync de variáveis),
-> o que falta e como rodar cada parte.
+> 📌 **ATUALIZAÇÃO 2026-12-01:** o resumo executivo atual NÃO é mais
+> `RESUMO_FINAL.md` (fase Dolphin, desatualizado). Comece por **`LEIA-ME.md`**
+> na raiz e **`docs/ESTADO_ATUAL.md`**. O mod agora roda no **ModernGekko**
+> via automação (`read_memory`/`write_memory` + UDP), com duas janelas
+> bootando a 30 FPS. O histórico abaixo permanece intacto.
+>
+> **Resumo executivo antigo (para contexto histórico):** `RESUMO_FINAL.md`.
 
 # Projeto: Co-op para Rune Factory Frontier (NTSC-U, Rev 0)
 

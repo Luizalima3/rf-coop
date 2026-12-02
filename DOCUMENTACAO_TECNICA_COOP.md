@@ -1,3 +1,6 @@
+> ⚠️ **DOCUMENTO HISTÓRICO (Dolphin).** A implementação atual usa ModernGekko.
+> Estado atual: `docs/ESTADO_ATUAL.md`. Endereços: `docs/ENDERECOS.md`.
+
 # Documentação Técnica Central — Co-op em Rune Factory Frontier
 
 Jogo: **Rune Factory: Frontier**, Nintendo Wii, NTSC-U, RUFEMV, Disco 1 Rev 0.

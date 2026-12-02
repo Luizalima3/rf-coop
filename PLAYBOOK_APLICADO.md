@@ -1,3 +1,6 @@
+> ⚠️ **DOCUMENTO HISTÓRICO.** Consulte `docs/ESTADO_ATUAL.md` para o estado
+> atual do mod no ModernGekko.
+
 # Plano co-op aplicado (baseado em cranebeaker/coop-anything)
 
 Fonte: https://github.com/cranebeaker/coop-anything — `AGENTS.md`,

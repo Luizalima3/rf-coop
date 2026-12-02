@@ -1,3 +1,6 @@
+> ⚠️ **DOCUMENTO HISTÓRICO (Dolphin).** Consulte `docs/ESTADO_ATUAL.md` e
+> `docs/COMO_RODAR.md` para o estado e o procedimento atuais (ModernGekko).
+
 # O que falta para o mod ser co-op de verdade
 
 ## CORREÇÃO (importantíssimo)

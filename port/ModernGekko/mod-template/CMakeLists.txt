@@ -1,43 +1,47 @@
-cmake_minimum_required(VERSION 3.20)
-project(ModernGekkoMod LANGUAGES C)
+# ModernGekko Mod Build Script
+# This script builds a mod for the ModernGekko runtime
 
-set(MODERNGEKKO_SOURCE_DIR "" CACHE PATH "ModernGekko source directory")
-set(MOD_GAME_ID "" CACHE STRING "Target disc ID")
-set(MOD_ID "example_mod" CACHE STRING "Mod ID")
-set(MOD_VERSION "1.0.0" CACHE STRING "Mod version")
-set(MOD_DISPLAY_NAME "Example Mod" CACHE STRING "Mod display name")
-set(MOD_PATCH_ADDRESS "" CACHE STRING "Guest function address")
-set(MOD_SYMBOL_HEADER "" CACHE FILEPATH "DolRecomp generated symbol header")
-
-if(NOT IS_DIRECTORY "${MODERNGEKKO_SOURCE_DIR}/include/moderngekko")
-    message(FATAL_ERROR "Set MODERNGEKKO_SOURCE_DIR to the ModernGekko checkout")
-endif()
-if(MOD_GAME_ID STREQUAL "")
-    message(FATAL_ERROR "Set MOD_GAME_ID to the target disc ID")
-endif()
-if(MOD_PATCH_ADDRESS STREQUAL "")
-    message(FATAL_ERROR "Set MOD_PATCH_ADDRESS to a guest function address")
+# Get the ModernGekko source directory
+if(NOT DEFINED MODERNGEKKO_SOURCE_DIR)
+    message(FATAL_ERROR "MODERNGEKKO_SOURCE_DIR not defined. Set it to the path to ModernGekko source.")
 endif()
 
-add_library(mod SHARED mod.c)
-target_include_directories(mod PRIVATE "${MODERNGEKKO_SOURCE_DIR}/include")
-target_compile_definitions(mod PRIVATE
-    MOD_GAME_ID="${MOD_GAME_ID}"
-    MOD_ID="${MOD_ID}"
-    MOD_VERSION="${MOD_VERSION}"
-    MOD_DISPLAY_NAME="${MOD_DISPLAY_NAME}"
-    MOD_PATCH_ADDRESS=${MOD_PATCH_ADDRESS}
-)
-if(NOT MOD_SYMBOL_HEADER STREQUAL "")
-    if(MSVC)
-        target_compile_options(mod PRIVATE "/FI${MOD_SYMBOL_HEADER}")
-    else()
-        target_compile_options(mod PRIVATE "-include${MOD_SYMBOL_HEADER}")
-    endif()
-endif()
-set_target_properties(mod PROPERTIES
+# Include ModernGekko's build system
+find_package(ModernGekko REQUIRED)
+
+# Define the mod
+add_library(mod_template SHARED mod.c)
+
+set_target_properties(mod_template PROPERTIES
+    OUTPUT_NAME "mod_template.mgm"
     PREFIX ""
-    OUTPUT_NAME "mod"
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${MOD_ID}.mgm"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${MOD_ID}.mgm"
+    SUFFIX ""
+)
+
+target_include_directories(mod_template PRIVATE
+    ${MODERNGEKKO_SOURCE_DIR}/include
+)
+
+target_link_libraries(mod_template PRIVATE ModernGekko::ABI)
+
+# Set mod metadata
+target_compile_definitions(mod_template PRIVATE
+    MOD_GAME_ID="SUKE01"
+    MOD_ID="co_op_template"
+    MOD_VERSION="1.0.0"
+    MOD_DISPLAY_NAME="Co-op Mod Template"
+)
+
+# Install the mod
+install(TARGETS mod_template
+    LIBRARY DESTINATION "Mods"
+)
+
+# Copy to mods directory for easy testing
+add_custom_command(TARGET mod_template POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/Mods"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "$<TARGET_FILE:mod_template>"
+        "${CMAKE_CURRENT_BINARY_DIR}/Mods/"
+    COMMENT "Copying mod to Mods directory"
 )
