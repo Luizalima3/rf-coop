@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
-"""G1 ONLINE (somente leitura): espera o jogo carregar, roda o resolvedor
-v9 no modo ONLINE (DME), classifica candidatos e monitora os campos
-+0x84..+0x98 dos atores do pool enquanto o jogo roda.
+"""G1 ONLINE v2 (somente leitura) — monitora campos do ator lógico.
 
-Uso: python g1_online.py [segundos_de_monitoramento]
+Correções (03/12, auditadas):
+1. FASES SEPARADAS com marcação temporal real (não divisão por terços).
+2. Eixo Y (+0x88 ou +0x94) explicitamente incluído no relatório.
+3. ATORES LÓGICOS monitorados explicitamente, sem assumir que pertencem
+   ao slot 7. Derivar retorna candidatos estruturais (pool → ator → container
+   → entidade), mas o 'ator' aqui é o campo p do pool. Monitoramos TODOS os
+   candidatos do v9 + os ponteiros de pool não-zero independentemente.
+4. Por fase, cada campo mostra min/max/range, para detectar quem se move.
+5. Suporta 4 direções separadas (esquerda/direita/frente/trás).
+
+Uso: python g1_online.py [segundos_por_fase] [--mover]
 """
 import os
 import struct
@@ -15,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dolphin_memory_engine as dme
 from resolver_entidade_v9 import derivar, POOL, POOL_N
 
-MON_S = float(sys.argv[1]) if len(sys.argv) > 1 else 12.0
+MON_S = float(sys.argv[1]) if len(sys.argv) > 1 else 10.0
 MOVER = len(sys.argv) > 2 and sys.argv[2] == "--mover"
 
 print("Esperando DME hook...", flush=True)
@@ -47,16 +55,7 @@ def u32(a):
     except Exception:
         return None
 
-# frame counter (leitura leve para saber se o jogo roda)
-FC = 0x80570FF4
-fc = u32(FC)
-print("frame counter: %s" % (fc,))
-if fc is None:
-    print("AVISO: frame counter ilegivel; seguindo mesmo assim.")
-else:
-    print("Jogo rodando.", flush=True)
-
-# ---- resolvedor v9 online ----
+# ---- resolvedor v9 online (classifica candidatos) ----
 class ReaderOnline:
     def read_bytes(self, a, size):
         try:
@@ -70,8 +69,8 @@ class ReaderOnline:
         b = self.read_bytes(a, 4)
         return struct.unpack(">f", b)[0] if b and len(b) == 4 else None
 
+print("\n=== RESOLVEDOR v9 ONLINE ===", flush=True)
 est, cand, inval = derivar(ReaderOnline())
-print("\n=== RESOLVEDOR v9 ONLINE ===")
 print("estado:", est)
 for c in cand:
     print("  slot=%d ator=0x%08X ent=0x%08X X=%.2f Y=%.2f Z=%.2f "
@@ -81,79 +80,108 @@ for c in cand:
 for s, p, m in inval:
     print("  invalido slot=%d ptr=0x%08X (%s)" % (s, p, m))
 
-# ---- monitoramento dos campos do ator de cada slot valido ----
-print("\n=== MONITORAMENTO +0x84..+0x98 (atos validos) por %.0f s ===" % MON_S)
-slots_ativos = [c["slot"] for c in cand]
-alvos = []
+# ---- coleta de atores lógicos: TODOS os não-zero do pool (sem assumir slot) ----
+print("\n=== ATORES LÓGICOS (pool não-zero, sem filtro de slot) ===", flush=True)
+alvos = []  # lista de (rotulo, ator_addr)
+vistos = set()
+# 1) candidatos do v9
 for c in cand:
-    alvos.append((c["slot"], c["ator"]))
-# tambem monitorar o ator do slot 0 e do slot 7, para comparacao
-for slot in (0, 7):
+    if c["ator"] and c["ator"] not in vistos:
+        alvos.append(("v9-slot%d" % c["slot"], c["ator"]))
+        vistos.add(c["ator"])
+# 2) todos os não-zero do pool, rotulados pelo slot real
+for slot in range(POOL_N):
     a = u32(POOL + slot * 4)
-    if a and all(x[0] != slot for x in alvos):
-        alvos.append((slot, a))
+    if a and a not in vistos:
+        alvos.append(("pool-slot%d" % slot, a))
+        vistos.add(a)
+print("atores monitorados: %d" % len(alvos))
+for rot, a in alvos:
+    print("  %s: 0x%08X" % (rot, a))
 
-amostras = {s: [] for s, _ in alvos}
+CAMPOS = [("+0x84", 0x84), ("+0x88(Y)", 0x88), ("+0x8C(Z?)", 0x8C),
+          ("+0x90", 0x90), ("+0x94", 0x94), ("+0x98", 0x98)]
+# Também monitora a entidade visual derivada (eixo X/Y/Z no offset de matriz)
+ENT_FIELDS = [("ent+0x0C", 0x0C), ("ent+0x1C", 0x1C), ("ent+0x2C", 0x2C)]
 
-# Monitor por FASE: enquanto MOVER nao esta ativo, o monitor e continuo;
-# com --mover, grava 3 janelas: parado, movendo, parado2.
-def registrar(t_gasto):
-    for slot, ator in alvos:
-        vals = []
-        for off in (0x84, 0x88, 0x8C, 0x90, 0x94, 0x98):
+# amostras: {(rotulo, campo_nome): [(t, val), ...]}
+# com fase anexada no momento de registro
+def registrar(fase, t_inicio):
+    for rot, ator in alvos:
+        for nome, off in CAMPOS:
             v = f32(ator + off)
-            vals.append(v if v is not None else float("nan"))
-        amostras[slot].append((time.time() - t_gasto, vals))
+            if v is not None:
+                AMOSTRAS[(rot, nome)].append((fase, time.time() - t_inicio, v))
+    # entidade visual do candidato confirmado (primeiro com callback reconhecido)
+    for c in cand:
+        if c["identidade"] in ("callback_ok", "confirmada"):
+            for nome, off in ENT_FIELDS:
+                v = f32(c["entidade"] + off)
+                if v is not None:
+                    AMOSTRAS[("ENT-slot%d" % c["slot"], nome)].append(
+                        (fase, time.time() - t_inicio, v))
+            break
 
-if not MOVER:
-    t0 = time.time()
-    while time.time() - t0 < MON_S:
-        registrar(t0)
-        time.sleep(0.5)
-else:
-    # fase 1: parado
-    print("FASE 1: Raguna PARADO (%.0f s)..." % MON_S, flush=True)
-    t0 = time.time()
-    while time.time() - t0 < MON_S:
-        registrar(t0)
-        time.sleep(0.5)
-    print("FASE 2: Mova Raguna para TODAS as direcoes agora (%.0f s)!" % MON_S,
-          flush=True)
-    t0 = time.time()
-    while time.time() - t0 < MON_S:
-        registrar(t0)
-        time.sleep(0.25)
-    print("FASE 3: Raguna PARADO de novo (%.0f s)..." % MON_S, flush=True)
-    t0 = time.time()
-    while time.time() - t0 < MON_S:
-        registrar(t0)
-        time.sleep(0.5)
+AMOSTRAS = {}
 
-print("\nresumo por slot/ator:")
-for slot, ator in alvos:
-    a = amostras[slot]
-    if not a:
-        continue
-    n = len(a)
-    if MOVER and n >= 3 * 4:
-        ter = n // 3
-        partes = [("fase1-parado", a[:ter]), ("fase2-movendo", a[ter:2*ter]),
-                  ("fase3-parado", a[2*ter:])]
+FASES = (
+    [("parado1", MON_S, None)] if not MOVER else
+    [("parado1",     MON_S, None),
+     ("esquerda",    MON_S, "Movimento ESQUERDA"),
+     ("direita",     MON_S, "Movimento DIREITA"),
+     ("frente",      MON_S, "Movimento FRENTE"),
+     ("tras",        MON_S, "Movimento TRAS"),
+     ("parado2",     MON_S, None)]
+)
+
+for f, _, _ in FASES:
+    # Inicializa amostras com nome de fase
+    for rot, ator in alvos:
+        for nome, _ in CAMPOS:
+            AMOSTRAS[(rot, nome)] = []
+    for c in cand:
+        if c["identidade"] in ("callback_ok", "confirmada"):
+            for nome, _ in ENT_FIELDS:
+                AMOSTRAS[("ENT-slot%d" % c["slot"], nome)] = []
+            break
+
+print("\n=== MONITORAMENTO (%d fases x %.0f s) ===" % (len(FASES), MON_S), flush=True)
+t_global = time.time()
+for fase, dur, instrucao in FASES:
+    if instrucao:
+        print(">>> %s (%.0f s) <<<" % (instrucao, dur), flush=True)
     else:
-        partes = [("janela-continua", a)]
-    for i, nome in enumerate(["+0x84", "+0x88", "+0x8C", "+0x90", "+0x94", "+0x98"]):
-        linha = "  slot=%d ator=0x%08X %s" % (slot, ator, nome)
-        algum_range = False
-        for pname, p in partes:
-            vals = [x[1][i] for x in p if x[1][i] == x[1][i]]
-            if not vals:
-                continue
-            rng = max(vals) - min(vals)
-            linha += " | %s min=%.3f max=%.3f rng=%.3f" % (pname, min(vals),
-                                                           max(vals), rng)
-            if rng > 0.001:
-                algum_range = True
+        print(">>> Raguna PARADO — fase '%s' (%.0f s) <<<" % (fase, dur), flush=True)
+    t0 = time.time()
+    while time.time() - t0 < dur:
+        registrar(fase, t0)
+        time.sleep(0.25)
+
+# ---- relatório ----
+print("\n=== RELATORIO POR FASE ===")
+rotulos = sorted(set(rot for rot, _ in AMOSTRAS))
+for rot in rotulos:
+    for nome, _ in CAMPOS + ENT_FIELDS if rot.startswith("ENT") else CAMPOS:
+        key = (rot, nome)
+        if key not in AMOSTRAS or not AMOSTRAS[key]:
+            continue
+        series = AMOSTRAS[key]
+        partes = {}
+        for f, _, _ in FASES:
+            vals = [v for (f_, _, v) in series if f_ == f]
+            if vals:
+                partes[f] = (min(vals), max(vals), max(vals) - min(vals))
+        linha = "%-12s %-10s" % (rot, nome)
+        moveu = False
+        for f, (_, _, rng) in partes.items():
+            linha += " | %s rng=%.3f" % (f, rng)
+            if rng > 0.01:
+                moveu = True
         print(linha)
-        if algum_range and i in (0, 2):
-            print("      ^ Campo COM variacao — candidato a posicao")
+        if moveu:
+            detalhe = ", ".join("%s=%.2f..%.2f" % (f, mn, mx)
+                                for f, (mn, mx, _) in partes.items()
+                                if mx - mn > 0.01)
+            print("      ^ CAMPO CANDIDATO A POSICAO: %s" % detalhe)
+
 print("\nFIM (somente leitura; nada foi escrito).")
