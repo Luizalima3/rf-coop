@@ -1,0 +1,30 @@
+--- desmontagem hook_v4.bin ---
+80408D00: mfcr     r0
+80408D04: stw      r0, 0x20(r1)
+80408D08: stw      r11, 0x18(r1)
+80408D0C: stw      r12, 0x1c(r1)
+80408D10: lis      r11, -0x7fc0
+80408D14: ori      r11, r11, 0x8280
+80408D18: lwz      r12, 0xc(r11)
+80408D1C: cmpwi    r12, 1
+80408D20: bne      0x80408dbc
+80408D24: subf     r12, r5, r4
+80408D28: cmpwi    r12, 0x68
+80408D2C: bne      0x80408dbc
+80408D30: lwz      r12, 0x30(r5)
+80408D34: cmpw     r3, r12
+80408D38: bne      0x80408dbc
+80408D3C: lfs      f0, 0(r11)
+80408D40: lfs      f12, 4(r11)
+80408D44: lfs      f13, 8(r11)
+80408D48: fcmpu    cr0, f0, f0
+80408D4C: bne      0x80408dbc
+80408D50: fcmpu    cr0, f12, f12
+80408D54: bne      0x80408dbc
+80408D58: fcmpu    cr0, f13, f13
+80408D5C: bne      0x80408dbc
+80408D60: lis      r12, 0x7f80
+80408D64: ori      r12, r12, 0
+80408D68: stw      r12, 0x24(r1)
+80408D6C: lfs      f12, 0x24(r1)
+80408D70: fabs     f0, f0

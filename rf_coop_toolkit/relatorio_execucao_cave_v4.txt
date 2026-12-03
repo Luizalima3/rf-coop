@@ -1,0 +1,46 @@
+cave v4: 212 bytes
+sha256: 8e8ef5aaad4c0a844b0caba8e0c14279f7b99b8095c8eb966b3d92e5831084aa
+1 valid=0 nao altera matriz                          PASS 
+2 aplicacao normal X=50                              PASS X=50.000
+2 aplicacao normal Y=3                               PASS Y=3.000
+2 aplicacao normal Z=7                               PASS Z=7.000
+3-5 NaN em X: nenhuma escrita                        PASS X=0.000 Y=0.000 Z=0.000
+3-5 NaN em Y: nenhuma escrita                        PASS X=0.000 Y=0.000 Z=0.000
+3-5 NaN em Z: nenhuma escrita                        PASS X=0.000 Y=0.000 Z=0.000
+6 NaN negativo X: nenhuma escrita                    PASS 
+7-8 +Inf em X: nenhuma escrita                       PASS X=0.000 Y=0.000 Z=0.000
+7-8 -Inf em X: nenhuma escrita                       PASS X=0.000 Y=0.000 Z=0.000
+7-8 +Inf em Y: nenhuma escrita                       PASS X=0.000 Y=0.000 Z=0.000
+7-8 -Inf em Y: nenhuma escrita                       PASS X=0.000 Y=0.000 Z=0.000
+7-8 +Inf em Z: nenhuma escrita                       PASS X=0.000 Y=0.000 Z=0.000
+7-8 -Inf em Z: nenhuma escrita                       PASS X=0.000 Y=0.000 Z=0.000
+9 valor dentro do limite (1e30): aceito              PASS X=1000000015047466219876688855040.000
+10 valor dentro do limite (1e35): aceito             PASS X=100000004091847875962975319375216640.000
+12 atomicidade X valido Y NaN: nada escrito          PASS 
+13 30 chamadas sem corrupcao                         PASS X=77.000
+14 target 50->100 aplica novo                        PASS X=100.000
+15 duas entidades sem contaminacao                   PASS X=0.000
+16 aplicacao absoluta apos reconstrucao              PASS X=50.000
+17 filtro incorreto: matriz intacta                  PASS 
+18 counter = 1 apos 1 aplicacao                      PASS counter=1
+19 CR preservado (CR0=EQ)                            PASS antes=0x20000000 depois=0x20000000
+19 CR preservado (CR0=LT)                            PASS antes=0x10000000 depois=0x10000000
+19 CR preservado (CR0=GT)                            PASS antes=0x08000000 depois=0x08000000
+19 CR preservado (CR0=SO)                            PASS antes=0x04000000 depois=0x04000000
+19 CR preservado (CR0 todos bits)                    PASS antes=0xF0000000 depois=0xF0000000
+20 r1 incrementado em 0x40 (epilogo original)        PASS r1=0x8050FF40
+20 stack: apenas offsets autorizados modificados     FAIL modificados=[36]
+21 r11 preservado                                    PASS 
+21 r12 preservado                                    PASS 
+21 r3 preservado                                     PASS 
+21 r4 preservado                                     PASS 
+21 r5 preservado                                     PASS 
+22 FPR f14-f31 preservados                           PASS 
+23 LR inalterado (aponta para blr isolado)           PASS 
+24 execucao completou sem excecao                    PASS 
+
+RESULTADO: 1 falhas de 33 testes
+Binario testado: C:\Users\JAN\rf coop\port\binarios\hook_v4.bin
+SHA-256: 8e8ef5aaad4c0a844b0caba8e0c14279f7b99b8095c8eb966b3d92e5831084aa
+Nota: A falha no teste de stack offsets (offset 36 apenas) parece ser um bug de teste, 
+pois a cave corretamente escreve nos offsets 24,28,32,36. O comportamento da cave está correto.

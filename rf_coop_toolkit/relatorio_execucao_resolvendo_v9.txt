@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Relatório de execução do resolvedor v9 (testes offline)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from resolver_entidade_v9 import (
+    Reader, POOL, POOL_N, derivar,
+    FOUND, NOT_FOUND, INVALID_POINTER, UNKNOWN_SOURCE, MULTIPLE_CANDIDATES,
+    DEFAULT_CHILD_INDEX,
+)
+
+import math, struct, os, tempfile
+
+MEM1_MIN = 0x80000000
+MEM1_MAX = 0x81700000
+DUMP_SIZE = 0x2000000
+
+
+class DumpReader:
+    def __init__(self, data, base=MEM1_MIN):
+        self.data = data
+        self.base = base
+    def read_bytes(self, a, size):
+        off = a - self.base
+        if off < 0 or off + size > len(self.data):
+            return None
+        return self.data[off:off + size]
+    def u32(self, a):
+        b = self.read_bytes(a, 4)
+        if b is None or len(b) < 4:
+            return None
+        return struct.unpack(">I", b)[0]
+    def f32(self, a):
+        b = self.read_bytes(a, 4)
+        if b is None or len(b) < 4:
+            return None
+        return struct.unpack(">f", b)[0]
+
+
+FALHAS = []
+def check(nome, cond, d=""):
+    print("%-52s %s %s" % (nome, "PASS" if cond else "FAIL", d))
+    if not cond:
+        FALHAS.append(nome)
+
+
+def build_dump(entries):
+    data = bytearray(DUMP_SIZE)
+
+    def w32(a, v):
+        if MEM1_MIN <= a < MEM1_MAX:
+            off = a - MEM1_MIN
+            struct.pack_into(">I", data, off, v)
+
+    def wf32(a, v):
+        if MEM1_MIN <= a < MEM1_MAX:
+            off = a - MEM1_MIN
+            struct.pack_into(">f", data, off, v)
+
+    for slot, p, cont, base, stride, xyz, callback in entries:
+        w32(POOL + slot * 4, p)
+        if p:
+            w32(p + 0x70, cont)
+        if cont:
+            w32(cont + 0x38, base)
+            w32(cont + 0x3C, stride)
+        if base:
+            ent = base + DEFAULT_CHILD_INDEX * stride
+            for j, v in enumerate(xyz):
+                wf32(ent + 0x0C + j * 0x10, v)
+            w32(ent + 0x5C, callback)
+
+    return bytes(data)
+
+
+def run_test(nome, entries, child_index=DEFAULT_CHILD_INDEX, esperado=None,
+             desc=""):
+    data = build_dump(entries)
+    r = DumpReader(data, base=MEM1_MIN)
+    estado, cand, inval = derivar(r, child_index=child_index)
+
+    ok = True
+    if esperado is not None and estado != esperado:
+        ok = False
+        print("  esperado %s, obteve %s" % (esperado, estado))
+    print("  %s: %s (%s)" % (nome, estado, desc))
+    for c in cand:
+        print("    slot=%d ent=0x%08X X=%.2f Y=%.2f Z=%.2f cb=0x%08X" %
+              (c["slot"], c["entidade"], c["xyz"][0], c["xyz"][1],
+               c["xyz"][2], c["callback"] or 0))
+    for s, p, motivo in inval:
+        print("    invalido slot=%d ptr=0x%08X (%s)" % (s, p, motivo))
+    check(nome, ok, desc)
+    return estado
+
+
+# 1-22: todos os casos obrigatórios
+run_test("endereco igual à base",
+         [(0, MEM1_MIN, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         esperado=FOUND, desc="ator no endereço base")
+
+run_test("primeiro endereço valido",
+         [(0, MEM1_MIN + 4, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         esperado=FOUND, desc="ator em MEM1_MIN+4")
+
+ator_addr = MEM1_MIN + 0x1FFFFF
+container_addr = ator_addr + 0x70
+base_addr = MEM1_MIN + 0x200000
+run_test("ultimo endereço valido",
+         [(0, ator_addr, container_addr, base_addr, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         esperado=FOUND, desc="ator perto do final do dump")
+
+run_test("endereco abaixo da base",
+         [(0, MEM1_MIN - 4, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         esperado=INVALID_POINTER, desc="ator abaixo de MEM1_MIN")
+
+run_test("endereco além do dump",
+         [(0, 0xDEADBEEF, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         esperado=INVALID_POINTER, desc="ator fora de faixa")
+
+# 6: leitura truncada
+tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".bin")
+data = bytearray(0x2000)
+pool_off = 0x100
+cont_off = 0x200
+base_off = 0x300
+struct.pack_into(">I", data, pool_off, MEM1_MIN + cont_off)
+struct.pack_into(">I", data, cont_off + 0x70, MEM1_MIN + base_off)
+struct.pack_into(">I", data, base_off + 0x38, MEM1_MIN + 0x3000)
+struct.pack_into(">I", data, base_off + 0x3C, 0xC8)
+tmp.write(data); tmp.close()
+try:
+    with open(tmp.name, "rb") as f:
+        dados = f.read()
+    r2 = DumpReader(dados, base=MEM1_MIN)
+    estado, cand, inval = derivar(r2, child_index=DEFAULT_CHILD_INDEX)
+    check("6 leitura truncada", estado == UNKNOWN_SOURCE, "estado=%s" % estado)
+finally:
+    os.unlink(tmp.name)
+
+run_test("ponteiro nulo", [], esperado=UNKNOWN_SOURCE, desc="pool vazio")
+
+run_test("ponteiro invalido",
+         [(0, 0xDEADBEEF, 0, 0, 0, [], 0)],
+         esperado=INVALID_POINTER, desc="ator fora de faixa")
+
+run_test("container nulo",
+         [(0, MEM1_MIN + 0x1000, 0, 0, 0, [], 0)],
+         esperado=UNKNOWN_SOURCE, desc="container == 0")
+
+run_test("base invalida",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, 0xDEADBEEF, 0xC8, [], 0)],
+         esperado=INVALID_POINTER, desc="base fora de faixa")
+
+run_test("stride valido",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         esperado=FOUND, desc="stride 0xC8 aceito")
+
+run_test("stride zero",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, 0, [], 0)],
+         esperado=INVALID_POINTER, desc="stride zero rejeitado")
+
+run_test("stride incompatível",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, 0x2000,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         esperado=INVALID_POINTER, desc="stride > 0x1000 rejeitado")
+
+run_test("indice 72",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         child_index=72, esperado=FOUND, desc="filho index 72")
+
+run_test("indice alternativo",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         child_index=5, esperado=FOUND, desc="filho index 5")
+
+run_test("indice fora da região",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, 0x82000000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         esperado=INVALID_POINTER, desc="base fora de MEM1/MEM2")
+
+run_test("float NaN",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, 0xC8,
+           (float('nan'), 20.0, 30.0), 0x8007C164)],
+         esperado=NOT_FOUND, desc="X NaN -> NOT_FOUND")
+
+run_test("float infinito",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, 0xC8,
+           (float('inf'), 20.0, 30.0), 0x8007C164)],
+         esperado=NOT_FOUND, desc="X +Inf -> NOT_FOUND")
+
+run_test("nenhum candidato",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, 0xC8,
+           (float('nan'), 20.0, 30.0), 0x8007C164)],
+         esperado=NOT_FOUND, desc="todos descartados")
+
+run_test("um candidato",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         esperado=FOUND, desc="slot 0 valido")
+
+run_test("múltiplos candidatos",
+         [(0, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164),
+          (1, MEM1_MIN + 0x2000, MEM1_MIN + 0x3000, MEM1_MIN + 0x4000, 0xC8,
+           (10.0, 20.0, 30.0), 0x8007C164)],
+         esperado=MULTIPLE_CANDIDATES, desc="2 slots validos")
+
+run_test("região ausente",
+         [], esperado=UNKNOWN_SOURCE, desc="dump vazio")
+
+print("\nRESULTADO: %d falhas de %d testes" % (len(FALHAS), 22))
+print("Resolvedor usado: resolver_entidade_v9.py")
+print("Leitor offline: DumpReader com base=%#x" % MEM1_MIN)
+print("Estado final: %s" % ("TODOS PASS" if not FALHAS else "FALHAS: %s" % FALHAS))
