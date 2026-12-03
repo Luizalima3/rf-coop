@@ -1,0 +1,15 @@
+cave: 184 bytes
+valid=0 nao altera matriz                            PASS 
+execucao real: X=50                                  PASS X=50.000
+execucao real: Y=3                                   PASS Y=3.000
+execucao real: Z=7                                   PASS Z=7.000
+applied gravado                                      PASS applied=50.00
+2a chamada sem acumular                              PASS X=50.000
+target 50->100 aplica +50                            PASS X=100.000
+NaN em Y: X REALMENTE alterado (nao atomico)         PASS X=10.000 Y=0.000 Z=0.000
+Inf em Y: aceito (sem validacao)                     PASS Y=inf
+matriz reconstruida: delta 0                         PASS X=0.000
+30 chamadas sem acumular                             PASS X=77.000
+estado global: 2a entidade sem delta                 PASS X=0.000
+
+RESULTADO: 0 falhas

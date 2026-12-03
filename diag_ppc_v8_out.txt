@@ -1,0 +1,88 @@
+--- disasm cave ---
+80408D00: lis      r11, -0x7fc0
+80408D04: ori      r11, r11, 0x8280
+80408D08: lwz      r12, 0xc(r11)
+80408D0C: cmpwi    r12, 1
+80408D10: bne      0x80408db0
+80408D14: subf     r12, r5, r4
+80408D18: cmpwi    r12, 0x68
+80408D1C: bne      0x80408db0
+80408D20: lwz      r12, 0x30(r5)
+80408D24: cmpw     r3, r12
+80408D28: bne      0x80408db0
+80408D2C: lfs      f0, 0(r11)
+80408D30: lfs      f12, 0x10(r11)
+80408D34: fsubs    f0, f0, f12
+80408D38: fcmpu    cr0, f0, f0
+80408D3C: bne      0x80408db0
+80408D40: lfs      f12, 0xc(r5)
+80408D44: fadds    f0, f0, f12
+80408D48: stfs     f0, 0xc(r5)
+80408D4C: lfs      f0, 4(r11)
+80408D50: lfs      f12, 0x14(r11)
+80408D54: fsubs    f0, f0, f12
+80408D58: fcmpu    cr0, f0, f0
+80408D5C: bne      0x80408db0
+80408D60: lfs      f12, 0x1c(r5)
+80408D64: fadds    f0, f0, f12
+80408D68: stfs     f0, 0x1c(r5)
+80408D6C: lfs      f0, 8(r11)
+80408D70: lfs      f12, 0x18(r11)
+80408D74: fsubs    f0, f0, f12
+80408D78: fcmpu    cr0, f0, f0
+80408D7C: bne      0x80408db0
+80408D80: lfs      f12, 0x2c(r5)
+80408D84: fadds    f0, f0, f12
+80408D88: stfs     f0, 0x2c(r5)
+80408D8C: lwz      r0, 0(r11)
+80408D90: stw      r0, 0x10(r11)
+80408D94: lwz      r0, 4(r11)
+80408D98: stw      r0, 0x14(r11)
+80408D9C: lwz      r0, 8(r11)
+80408DA0: stw      r0, 0x18(r11)
+80408DA4: lwz      r12, 0x1c(r11)
+80408DA8: addi     r12, r12, 1
+80408DAC: stw      r12, 0x1c(r11)
+80408DB0: addi     r1, r1, 0x40
+80408DB4: blr      
+MSR=0x2000 escrito
+PC 80408D00
+PC 80408D04
+PC 80408D08
+PC 80408D0C
+PC 80408D10
+PC 80408D14
+PC 80408D18
+PC 80408D1C
+PC 80408D20
+PC 80408D24
+PC 80408D28
+PC 80408D2C
+PC 80408D30
+PC 80408D34
+PC 80408D38
+PC 80408D3C
+PC 80408D40
+PC 80408D44
+PC 80408D48
+PC 80408D4C
+PC 80408D50
+PC 80408D54
+PC 80408D58
+PC 80408D5C
+PC 80408D60
+PC 80408D64
+PC 80408D68
+PC 80408D6C
+PC 80408D70
+PC 80408D74
+PC 80408D78
+PC 80408D7C
+PC 80408D80
+PC 80408D84
+PC 80408D88
+PC 80408D8C
+PC 80408D90
+PC 80408D94
+PC 80408D98
+OK instrucoes: 46

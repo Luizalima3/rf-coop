@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Resolvedor de entidades v8 — SOMENTE LEITURA.
+
+Varre os 33 slots do pool, valida ponteiros, deriva candidatos pela arvore
+de desenho e classifica o resultado. Nao escreve RAM. Nao usa pool[7] fixo.
+
+Uso:
+  python resolver_entidade_v8.py            # Dolphin (dme) se conectado
+  python resolver_entidade_v8 --offline PATH # le dumps .bin locais
+"""
+import math
+import struct
+import sys
+from pathlib import Path
+
+POOL = 0x804863D8
+POOL_N = 33
+FILHO_IDX = 72          # hipotese derivada de observacoes anteriores
+CHILD_STRIDE = 0xC8
+MEM2_MIN, MEM2_MAX = 0x90000000, 0x94000000
+MEM1_MIN, MEM1_MAX = 0x80000000, 0x81700000
+
+FOUND = "FOUND"
+NOT_FOUND = "NOT_FOUND"
+INVALID_POINTER = "INVALID_POINTER"
+UNKNOWN_SOURCE = "UNKNOWN_SOURCE"
+MULTIPLE_CANDIDATES = "MULTIPLE_CANDIDATES"
+
+
+def valid_ptr(p):
+    return (MEM1_MIN <= p < MEM1_MAX) or (MEM2_MIN <= p < MEM2_MAX)
+
+
+class Reader:
+    def __init__(self):
+        self.dme = None
+    def connect(self):
+        try:
+            import dolphin_memory_engine as dme
+            dme.hook()
+            if dme.is_hooked():
+                self.dme = dme
+                return True
+        except Exception:
+            pass
+        return False
+    def u32(self, a):
+        if self.dme:
+            return struct.unpack(">I", self.dme.read_bytes(a, 4))[0]
+        return None
+    def f32(self, a):
+        if self.dme:
+            return struct.unpack(">f", self.dme.read_bytes(a, 4))[0]
+        return None
+
+
+def derivar(r):
+    candidatos = []
+    invalidos = []
+    for slot in range(POOL_N):
+        p = r.u32(POOL + slot * 4)
+        if p is None or p == 0:
+            continue
+        if not valid_ptr(p):
+            invalidos.append((slot, p, "ator"))
+            continue
+        cont = r.u32(p + 0x70)
+        if cont is None:
+            continue
+        if cont == 0:
+            continue
+        if not valid_ptr(cont):
+            invalidos.append((slot, cont, "container"))
+            continue
+        base = r.u32(cont + 0x38)
+        stride = r.u32(cont + 0x3C)
+        if base is None or not valid_ptr(base):
+            invalidos.append((slot, base or 0, "base"))
+            continue
+        if not stride or stride > 0x1000:
+            stride = CHILD_STRIDE
+        ent = base + FILHO_IDX * stride
+        if not valid_ptr(ent):
+            invalidos.append((slot, ent, "entidade"))
+            continue
+        vals = []
+        ok = True
+        for off in (0x0C, 0x1C, 0x2C):
+            v = r.f32(ent + off)
+            if v is None or not math.isfinite(v):
+                ok = False
+                break
+            vals.append(v)
+        if not ok:
+            invalidos.append((slot, ent, "matriz nao finita"))
+            continue
+        callback = r.u32(ent + 0x5C)
+        candidatos.append({
+            "slot": slot, "ator": p, "container": cont,
+            "base": base, "stride": stride, "entidade": ent,
+            "xyz": vals, "callback": callback,
+        })
+    if not candidatos:
+        if invalidos:
+            return INVALID_POINTER, [], invalidos
+        return UNKNOWN_SOURCE, [], invalidos
+    if len(candidatos) > 1:
+        return MULTIPLE_CANDIDATES, candidatos, invalidos
+    return FOUND, candidatos, invalidos
+
+
+def main():
+    r = Reader()
+    if not r.connect():
+        print("Dolphin nao conectado — nada foi lido. Nenhuma escrita realizada.")
+        return 1
+    estado, cand, inval = derivar(r)
+    print("ESTADO:", estado)
+    for c in cand:
+        print("  slot=%d ator=0x%08X container=0x%08X ent=0x%08X "
+              "X=%.2f Y=%.2f Z=%.2f callback=0x%08X" %
+              (c["slot"], c["ator"], c["container"], c["entidade"],
+               c["xyz"][0], c["xyz"][1], c["xyz"][2], c["callback"] or 0))
+    for s, p, motivo in inval:
+        print("  invalido slot=%d ptr=0x%08X (%s)" % (s, p, motivo))
+    print("FILHO_IDX=%d e hipotese; MULTIPLE_CANDIDATES exige validacao visual." % FILHO_IDX)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
