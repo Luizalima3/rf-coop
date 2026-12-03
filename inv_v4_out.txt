@@ -1,0 +1,212 @@
+
+--- FUN_800731A8 (teste de slot) @ 0x800731A8 ---
+0x800731A8: mulli   r0, r3, 0x34
+0x800731AC: lis     r3, -0x7fb8
+0x800731B0: addi    r3, r3, 0x66e4
+0x800731B4: add     r3, r3, r0
+0x800731B8: lwz     r0, 0x18(r3)
+0x800731BC: cntlzw  r0, r0
+0x800731C0: srwi    r3, r0, 5
+0x800731C4: blr     
+
+--- FUN_80073184 @ 0x80073184 ---
+0x80073184: mulli   r0, r3, 0x34
+0x80073188: lis     r3, -0x7fb8
+0x8007318C: addi    r3, r3, 0x66e4
+0x80073190: add     r3, r3, r0
+0x80073194: lwz     r3, 0x18(r3)
+0x80073198: addi    r0, r3, -1
+0x8007319C: cntlzw  r0, r0
+0x800731A0: srwi    r3, r0, 5
+0x800731A4: blr     
+
+--- FUN_800731C8 @ 0x800731C8 ---
+0x800731C8: mulli   r0, r3, 0x34
+0x800731CC: lis     r3, -0x7fb8
+0x800731D0: addi    r3, r3, 0x66e4
+0x800731D4: add     r3, r3, r0
+0x800731D8: lwz     r3, 0x18(r3)
+0x800731DC: addi    r0, r3, -2
+0x800731E0: cntlzw  r0, r0
+0x800731E4: srwi    r3, r0, 5
+0x800731E8: blr     
+
+--- FUN_80073014 callback 1 @ 0x80073014 ---
+0x80073014: stwu    r1, -0x20(r1)
+0x80073018: mflr    r0
+0x8007301C: stw     r0, 0x24(r1)
+0x80073020: stw     r31, 0x1c(r1)
+0x80073024: stw     r30, 0x18(r1)
+0x80073028: stw     r29, 0x14(r1)
+0x8007302C: mr      r29, r3
+0x80073030: bl      0x8007dae8
+0x80073034: mulli   r29, r29, 0x34
+0x80073038: lis     r30, -0x7fb8
+0x8007303C: addi    r30, r30, 0x66e4
+0x80073040: add     r31, r30, r29
+0x80073044: bl      0x8007dad4
+0x80073048: lwz     r3, 8(r3)
+0x8007304C: bl      0x8007d13c
+0x80073050: lhz     r5, 0(r3)
+0x80073054: lis     r3, -0x7fb9
+0x80073058: lwz     r4, 4(r31)
+0x8007305C: addi    r3, r3, -0x66a8
+0x80073060: bl      0x80058158
+0x80073064: li      r3, 0
+0x80073068: li      r0, 2
+0x8007306C: stw     r3, 4(r31)
+0x80073070: stwx    r0, r30, r29
+0x80073074: lwz     r31, 0x1c(r1)
+0x80073078: lwz     r30, 0x18(r1)
+0x8007307C: lwz     r29, 0x14(r1)
+0x80073080: lwz     r0, 0x24(r1)
+0x80073084: mtlr    r0
+0x80073088: addi    r1, r1, 0x20
+
+--- FUN_80073090 callback 2 @ 0x80073090 ---
+0x80073090: stwu    r1, -0x20(r1)
+0x80073094: mflr    r0
+0x80073098: stw     r0, 0x24(r1)
+0x8007309C: stw     r31, 0x1c(r1)
+0x800730A0: stw     r30, 0x18(r1)
+0x800730A4: stw     r29, 0x14(r1)
+0x800730A8: mr      r29, r3
+0x800730AC: bl      0x8007dae8
+0x800730B0: mulli   r29, r29, 0x34
+0x800730B4: lis     r30, -0x7fb8
+0x800730B8: addi    r30, r30, 0x66e4
+0x800730BC: add     r31, r30, r29
+0x800730C0: bl      0x8007dad4
+0x800730C4: lwz     r3, 8(r3)
+0x800730C8: bl      0x8007d13c
+0x800730CC: lhz     r5, 2(r3)
+0x800730D0: lis     r3, -0x7fb9
+0x800730D4: lwz     r4, 0x14(r31)
+0x800730D8: addi    r3, r3, -0x66a8
+0x800730DC: bl      0x80058468
+0x800730E0: li      r0, 0
+0x800730E4: stw     r0, 0x14(r31)
+0x800730E8: li      r0, 2
+0x800730EC: stw     r0, 0x10(r31)
+0x800730F0: lwz     r31, 0x1c(r1)
+0x800730F4: lwz     r30, 0x18(r1)
+0x800730F8: lwz     r29, 0x14(r1)
+0x800730FC: lwz     r0, 0x24(r1)
+0x80073100: mtlr    r0
+0x80073104: addi    r1, r1, 0x20
+
+--- FUN_8007310C callback 3 @ 0x8007310C ---
+0x8007310C: stwu    r1, -0x20(r1)
+0x80073110: mflr    r0
+0x80073114: stw     r0, 0x24(r1)
+0x80073118: stw     r31, 0x1c(r1)
+0x8007311C: stw     r30, 0x18(r1)
+0x80073120: stw     r29, 0x14(r1)
+0x80073124: mr      r29, r3
+0x80073128: bl      0x8007dae8
+0x8007312C: mulli   r29, r29, 0x34
+0x80073130: lis     r30, -0x7fb8
+0x80073134: addi    r30, r30, 0x66e4
+0x80073138: add     r31, r30, r29
+0x8007313C: bl      0x8007dad4
+0x80073140: mr      r5, r3
+0x80073144: lis     r3, -0x7fb9
+0x80073148: lwz     r4, 0xc(r31)
+0x8007314C: addi    r3, r3, -0x5e00
+0x80073150: lwz     r5, 0xc(r5)
+0x80073154: bl      0x80058e84
+0x80073158: li      r0, 0
+0x8007315C: stw     r0, 0xc(r31)
+0x80073160: li      r0, 2
+0x80073164: stw     r0, 8(r31)
+0x80073168: lwz     r31, 0x1c(r1)
+0x8007316C: lwz     r30, 0x18(r1)
+0x80073170: lwz     r29, 0x14(r1)
+0x80073174: lwz     r0, 0x24(r1)
+0x80073178: mtlr    r0
+0x8007317C: addi    r1, r1, 0x20
+0x80073180: blr     
+
+--- FUN_80072F78 @ 0x80072F78 ---
+0x80072F78: stwu    r1, -0x10(r1)
+0x80072F7C: mflr    r0
+0x80072F80: stw     r0, 0x14(r1)
+0x80072F84: stw     r31, 0xc(r1)
+0x80072F88: li      r31, 0xb
+0x80072F8C: stw     r30, 8(r1)
+0x80072F90: lis     r30, -0x7fb8
+0x80072F94: addi    r3, r30, 0x66e4
+0x80072F98: li      r4, 0
+0x80072F9C: li      r5, 0
+0x80072FA0: mtctr   r31
+0x80072FA4: lwz     r0, 0x18(r3)
+0x80072FA8: cmpwi   r0, 1
+0x80072FAC: bne     0x80072fb8
+0x80072FB0: li      r4, 1
+0x80072FB4: b       0x80072fec
+0x80072FB8: lwz     r0, 0x4c(r3)
+0x80072FBC: cmpwi   r0, 1
+0x80072FC0: bne     0x80072fcc
+0x80072FC4: li      r4, 1
+0x80072FC8: b       0x80072fec
+0x80072FCC: lwz     r0, 0x80(r3)
+0x80072FD0: cmpwi   r0, 1
+0x80072FD4: bne     0x80072fe0
+0x80072FD8: li      r4, 1
+0x80072FDC: b       0x80072fec
+0x80072FE0: addi    r3, r3, 0x9c
+0x80072FE4: addi    r5, r5, 2
+0x80072FE8: bdnz    0x80072fa4
+0x80072FEC: cmpwi   r4, 0
+0x80072FF0: beq     0x80072ffc
+0x80072FF4: bl      0x800731ec
+0x80072FF8: b       0x80072f94
+0x80072FFC: lwz     r0, 0x14(r1)
+0x80073000: lwz     r31, 0xc(r1)
+
+--- FUN_800731EC (insere nó) @ 0x800731EC ---
+0x800731EC: stwu    r1, -0x30(r1)
+0x800731F0: mflr    r0
+0x800731F4: stw     r0, 0x34(r1)
+0x800731F8: stmw    r24, 0x10(r1)
+0x800731FC: lis     r30, -0x7fb8
+0x80073200: lis     r31, -0x7fb8
+0x80073204: li      r29, 0
+0x80073208: addi    r30, r30, 0x63d8
+0x8007320C: li      r25, 2
+0x80073210: addi    r31, r31, 0x66e4
+0x80073214: lis     r26, -0x7fb9
+0x80073218: mr      r27, r30
+0x8007321C: lis     r28, -0x7fb7
+0x80073220: lwz     r0, 0x18(r31)
+0x80073224: cmpwi   r0, 1
+0x80073228: bne     0x80073368
+0x8007322C: lwz     r0, 0(r31)
+0x80073230: cmpwi   r0, 2
+0x80073234: bne     0x80073368
+0x80073238: lwz     r0, 8(r31)
+0x8007323C: cmpwi   r0, 2
+0x80073240: bne     0x80073368
+0x80073244: lwz     r0, 0x10(r31)
+0x80073248: cmpwi   r0, 2
+0x8007324C: bne     0x80073368
+0x80073250: stw     r25, 0x18(r31)
+0x80073254: mr      r3, r29
+0x80073258: bl      0x8007dae8
+0x8007325C: mr      r24, r3
+0x80073260: bl      0x8007dad4
+0x80073264: lwz     r3, 8(r3)
+0x80073268: bl      0x80082760
+0x8007326C: lwz     r3, 0(r30)
+0x80073270: mr      r4, r24
+0x80073274: addi    r5, r31, 0x1c
+0x80073278: addi    r6, r31, 0x28
+0x8007327C: lwz     r12, 0(r3)
+0x80073280: lwz     r12, 0x48(r12)
+0x80073284: mtctr   r12
+0x80073288: bctrl   
+0x8007328C: lwz     r4, 0(r30)
+0x80073290: addi    r3, r26, -0x481c
+0x80073294: li      r5, 0
+0x80073298: bl      0x8007b0f4
+0x8007329C: cmpwi   r3, 0
