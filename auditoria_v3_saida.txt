@@ -1,0 +1,383 @@
+======================================================================
+AUDITORIA ESTÁTICA v3 — Rune Factory Frontier (RUFEMV)
+Nenhuma injeção. Nenhuma escrita. Apenas leitura de text1.bin.
+======================================================================
+
+=== FUN_800F35D4 (contém hook 0x800F35E8) :: 0x800F35D4 (20 instruções) ===
+0x800F35D4:  94 21 ff f0  stwu     r1, -0x10(r1)
+0x800F35D8:  7c 08 02 a6  mflr     r0
+0x800F35DC:  90 01 00 14  stw      r0, 0x14(r1)
+0x800F35E0:  93 e1 00 0c  stw      r31, 0xc(r1)
+0x800F35E4:  7c 7f 1b 78  mr       r31, r3
+0x800F35E8:  4b f7 0f 65  bl       0x8006454c
+0x800F35EC:  80 1f 01 b8  lwz      r0, 0x1b8(r31)
+0x800F35F0:  2c 00 00 00  cmpwi    r0, 0
+0x800F35F4:  41 82 00 18  beq      0x800f360c
+0x800F35F8:  81 9f 01 48  lwz      r12, 0x148(r31)
+0x800F35FC:  38 7f 01 48  addi     r3, r31, 0x148
+0x800F3600:  81 8c 00 10  lwz      r12, 0x10(r12)
+0x800F3604:  7d 89 03 a6  mtctr    r12
+0x800F3608:  4e 80 04 21  bctrl    
+0x800F360C:  80 01 00 14  lwz      r0, 0x14(r1)
+0x800F3610:  83 e1 00 0c  lwz      r31, 0xc(r1)
+0x800F3614:  7c 08 03 a6  mtlr     r0
+0x800F3618:  38 21 00 10  addi     r1, r1, 0x10
+0x800F361C:  4e 80 00 20  blr      
+0x800F3620:  94 21 ff f0  stwu     r1, -0x10(r1)
+
+=== FUN_800938DC (chamador de FUN_800F35D4) :: 0x800938DC (28 instruções) ===
+0x800938DC:  94 21 ff f0  stwu     r1, -0x10(r1)
+0x800938E0:  7c 08 02 a6  mflr     r0
+0x800938E4:  90 01 00 14  stw      r0, 0x14(r1)
+0x800938E8:  93 e1 00 0c  stw      r31, 0xc(r1)
+0x800938EC:  93 c1 00 08  stw      r30, 8(r1)
+0x800938F0:  7c 7e 1b 78  mr       r30, r3
+0x800938F4:  80 03 02 54  lwz      r0, 0x254(r3)
+0x800938F8:  2c 00 00 03  cmpwi    r0, 3
+0x800938FC:  41 82 00 34  beq      0x80093930
+0x80093900:  48 05 fc d5  bl       0x800f35d4
+0x80093904:  3b fe 02 6c  addi     r31, r30, 0x26c
+0x80093908:  3b c0 00 00  li       r30, 0
+0x8009390C:  81 9f 00 00  lwz      r12, 0(r31)
+0x80093910:  7f e3 fb 78  mr       r3, r31
+0x80093914:  81 8c 00 10  lwz      r12, 0x10(r12)
+0x80093918:  7d 89 03 a6  mtctr    r12
+0x8009391C:  4e 80 04 21  bctrl    
+0x80093920:  3b de 00 01  addi     r30, r30, 1
+0x80093924:  3b ff 00 ac  addi     r31, r31, 0xac
+0x80093928:  2c 1e 00 0c  cmpwi    r30, 0xc
+0x8009392C:  41 80 ff e0  blt      0x8009390c
+0x80093930:  80 01 00 14  lwz      r0, 0x14(r1)
+0x80093934:  83 e1 00 0c  lwz      r31, 0xc(r1)
+0x80093938:  83 c1 00 08  lwz      r30, 8(r1)
+0x8009393C:  7c 08 03 a6  mtlr     r0
+0x80093940:  38 21 00 10  addi     r1, r1, 0x10
+0x80093944:  4e 80 00 20  blr      
+0x80093948:  94 21 ff c0  stwu     r1, -0x40(r1)
+
+=== FUN_800A4260 (wrapper de criação) :: 0x800A4260 (60 instruções) ===
+0x800A4260:  94 21 ff e0  stwu     r1, -0x20(r1)
+0x800A4264:  7c 08 02 a6  mflr     r0
+0x800A4268:  c0 02 8c 98  lfs      f0, -0x7368(r2)
+0x800A426C:  2c 04 00 00  cmpwi    r4, 0
+0x800A4270:  90 01 00 24  stw      r0, 0x24(r1)
+0x800A4274:  93 e1 00 1c  stw      r31, 0x1c(r1)
+0x800A4278:  7c 7f 1b 78  mr       r31, r3
+0x800A427C:  d0 01 00 08  stfs     f0, 8(r1)
+0x800A4280:  d0 01 00 0c  stfs     f0, 0xc(r1)
+0x800A4284:  d0 01 00 10  stfs     f0, 0x10(r1)
+0x800A4288:  41 82 00 1c  beq      0x800a42a4
+0x800A428C:  c0 04 00 00  lfs      f0, 0(r4)
+0x800A4290:  d0 01 00 08  stfs     f0, 8(r1)
+0x800A4294:  c0 04 00 04  lfs      f0, 4(r4)
+0x800A4298:  d0 01 00 0c  stfs     f0, 0xc(r1)
+0x800A429C:  c0 04 00 08  lfs      f0, 8(r4)
+0x800A42A0:  d0 01 00 10  stfs     f0, 0x10(r1)
+0x800A42A4:  2c 03 00 00  cmpwi    r3, 0
+0x800A42A8:  40 82 00 0c  bne      0x800a42b4
+0x800A42AC:  38 60 00 00  li       r3, 0
+0x800A42B0:  48 00 00 7c  b        0x800a432c
+0x800A42B4:  7f e3 fb 78  mr       r3, r31
+0x800A42B8:  4b fc ee f1  bl       0x800731a8
+0x800A42BC:  2c 03 00 00  cmpwi    r3, 0
+0x800A42C0:  41 82 00 34  beq      0x800a42f4
+0x800A42C4:  3c a0 80 49  lis      r5, -0x7fb7
+0x800A42C8:  7f e3 fb 78  mr       r3, r31
+0x800A42CC:  38 81 00 08  addi     r4, r1, 8
+0x800A42D0:  38 a5 90 c8  addi     r5, r5, -0x6f38
+0x800A42D4:  4b fc ea 59  bl       0x80072d2c
+0x800A42D8:  2c 1f 00 0b  cmpwi    r31, 0xb
+0x800A42DC:  40 82 00 10  bne      0x800a42ec
+0x800A42E0:  38 60 00 18  li       r3, 0x18
+0x800A42E4:  38 80 00 00  li       r4, 0
+0x800A42E8:  4b ff ff 79  bl       0x800a4260
+0x800A42EC:  38 60 00 00  li       r3, 0
+0x800A42F0:  48 00 00 3c  b        0x800a432c
+0x800A42F4:  7f e3 fb 78  mr       r3, r31
+0x800A42F8:  4b fc ee 8d  bl       0x80073184
+0x800A42FC:  2c 03 00 00  cmpwi    r3, 0
+0x800A4300:  41 82 00 0c  beq      0x800a430c
+0x800A4304:  38 60 00 00  li       r3, 0
+0x800A4308:  48 00 00 24  b        0x800a432c
+0x800A430C:  7f e3 fb 78  mr       r3, r31
+0x800A4310:  4b fc ee b9  bl       0x800731c8
+0x800A4314:  2c 03 00 00  cmpwi    r3, 0
+0x800A4318:  41 82 00 10  beq      0x800a4328
+0x800A431C:  7f e3 fb 78  mr       r3, r31
+0x800A4320:  48 00 01 e1  bl       0x800a4500
+0x800A4324:  48 00 00 08  b        0x800a432c
+0x800A4328:  38 60 00 00  li       r3, 0
+0x800A432C:  80 01 00 24  lwz      r0, 0x24(r1)
+0x800A4330:  83 e1 00 1c  lwz      r31, 0x1c(r1)
+0x800A4334:  7c 08 03 a6  mtlr     r0
+0x800A4338:  38 21 00 20  addi     r1, r1, 0x20
+0x800A433C:  4e 80 00 20  blr      
+0x800A4340:  94 21 ff d0  stwu     r1, -0x30(r1)
+0x800A4344:  7c 08 02 a6  mflr     r0
+0x800A4348:  2c 83 00 00  cmpwi    cr1, r3, 0
+0x800A434C:  90 01 00 34  stw      r0, 0x34(r1)
+
+=== FUN_80072D2C (criação interna, início) :: 0x80072D2C (40 instruções) ===
+0x80072D2C:  94 21 ff d0  stwu     r1, -0x30(r1)
+0x80072D30:  7c 08 02 a6  mflr     r0
+0x80072D34:  90 01 00 34  stw      r0, 0x34(r1)
+0x80072D38:  39 61 00 30  addi     r11, r1, 0x30
+0x80072D3C:  48 1e 2c c1  bl       0x802559fc
+0x80072D40:  3f a0 80 47  lis      r29, -0x7fb9
+0x80072D44:  7c 78 1b 78  mr       r24, r3
+0x80072D48:  3b bd 99 48  addi     r29, r29, -0x66b8
+0x80072D4C:  7c 99 23 78  mr       r25, r4
+0x80072D50:  3f dd 00 02  addis    r30, r29, 2
+0x80072D54:  7c ba 2b 78  mr       r26, r5
+0x80072D58:  1f 83 00 34  mulli    r28, r3, 0x34
+0x80072D5C:  38 1e cd 9c  addi     r0, r30, -0x3264
+0x80072D60:  7f e0 e2 14  add      r31, r0, r28
+0x80072D64:  80 1f 00 18  lwz      r0, 0x18(r31)
+0x80072D68:  2c 00 00 00  cmpwi    r0, 0
+0x80072D6C:  41 82 00 18  beq      0x80072d84
+0x80072D70:  2c 00 00 02  cmpwi    r0, 2
+0x80072D74:  40 82 00 08  bne      0x80072d7c
+0x80072D78:  48 03 17 19  bl       0x800a4490
+0x80072D7C:  38 60 00 01  li       r3, 1
+0x80072D80:  48 00 01 e0  b        0x80072f60
+0x80072D84:  28 03 00 18  cmplwi   r3, 0x18
+0x80072D88:  41 82 00 60  beq      0x80072de8
+0x80072D8C:  80 bd 1e 9c  lwz      r5, 0x1e9c(r29)
+0x80072D90:  38 80 00 00  li       r4, 0
+0x80072D94:  48 00 00 24  b        0x80072db8
+0x80072D98:  7c a3 2b 78  mr       r3, r5
+0x80072D9C:  80 a5 00 00  lwz      r5, 0(r5)
+0x80072DA0:  80 63 00 08  lwz      r3, 8(r3)
+0x80072DA4:  80 03 00 ac  lwz      r0, 0xac(r3)
+0x80072DA8:  2c 00 00 4e  cmpwi    r0, 0x4e
+0x80072DAC:  40 82 00 0c  bne      0x80072db8
+0x80072DB0:  38 80 00 01  li       r4, 1
+0x80072DB4:  48 00 00 0c  b        0x80072dc0
+0x80072DB8:  2c 05 00 00  cmpwi    r5, 0
+0x80072DBC:  40 82 ff dc  bne      0x80072d98
+0x80072DC0:  7c 04 00 d0  neg      r0, r4
+0x80072DC4:  38 7d 1e 9c  addi     r3, r29, 0x1e9c
+0x80072DC8:  7c 00 23 78  or       r0, r0, r4
+
+=== FUN_80072D2C (leitura de estado) :: 0x80072D58 (20 instruções) ===
+0x80072D58:  1f 83 00 34  mulli    r28, r3, 0x34
+0x80072D5C:  38 1e cd 9c  addi     r0, r30, -0x3264
+0x80072D60:  7f e0 e2 14  add      r31, r0, r28
+0x80072D64:  80 1f 00 18  lwz      r0, 0x18(r31)
+0x80072D68:  2c 00 00 00  cmpwi    r0, 0
+0x80072D6C:  41 82 00 18  beq      0x80072d84
+0x80072D70:  2c 00 00 02  cmpwi    r0, 2
+0x80072D74:  40 82 00 08  bne      0x80072d7c
+0x80072D78:  48 03 17 19  bl       0x800a4490
+0x80072D7C:  38 60 00 01  li       r3, 1
+0x80072D80:  48 00 01 e0  b        0x80072f60
+0x80072D84:  28 03 00 18  cmplwi   r3, 0x18
+0x80072D88:  41 82 00 60  beq      0x80072de8
+0x80072D8C:  80 bd 1e 9c  lwz      r5, 0x1e9c(r29)
+0x80072D90:  38 80 00 00  li       r4, 0
+0x80072D94:  48 00 00 24  b        0x80072db8
+0x80072D98:  7c a3 2b 78  mr       r3, r5
+0x80072D9C:  80 a5 00 00  lwz      r5, 0(r5)
+0x80072DA0:  80 63 00 08  lwz      r3, 8(r3)
+0x80072DA4:  80 03 00 ac  lwz      r0, 0xac(r3)
+
+=== FUN_80072D2C (corpo) :: 0x80072D7C (40 instruções) ===
+0x80072D7C:  38 60 00 01  li       r3, 1
+0x80072D80:  48 00 01 e0  b        0x80072f60
+0x80072D84:  28 03 00 18  cmplwi   r3, 0x18
+0x80072D88:  41 82 00 60  beq      0x80072de8
+0x80072D8C:  80 bd 1e 9c  lwz      r5, 0x1e9c(r29)
+0x80072D90:  38 80 00 00  li       r4, 0
+0x80072D94:  48 00 00 24  b        0x80072db8
+0x80072D98:  7c a3 2b 78  mr       r3, r5
+0x80072D9C:  80 a5 00 00  lwz      r5, 0(r5)
+0x80072DA0:  80 63 00 08  lwz      r3, 8(r3)
+0x80072DA4:  80 03 00 ac  lwz      r0, 0xac(r3)
+0x80072DA8:  2c 00 00 4e  cmpwi    r0, 0x4e
+0x80072DAC:  40 82 00 0c  bne      0x80072db8
+0x80072DB0:  38 80 00 01  li       r4, 1
+0x80072DB4:  48 00 00 0c  b        0x80072dc0
+0x80072DB8:  2c 05 00 00  cmpwi    r5, 0
+0x80072DBC:  40 82 ff dc  bne      0x80072d98
+0x80072DC0:  7c 04 00 d0  neg      r0, r4
+0x80072DC4:  38 7d 1e 9c  addi     r3, r29, 0x1e9c
+0x80072DC8:  7c 00 23 78  or       r0, r0, r4
+0x80072DCC:  80 83 00 08  lwz      r4, 8(r3)
+0x80072DD0:  54 03 0f fe  srwi     r3, r0, 0x1f
+0x80072DD4:  38 03 00 07  addi     r0, r3, 7
+0x80072DD8:  7c 04 00 40  cmplw    r4, r0
+0x80072DDC:  41 80 00 0c  blt      0x80072de8
+0x80072DE0:  38 60 00 00  li       r3, 0
+0x80072DE4:  48 00 01 7c  b        0x80072f60
+0x80072DE8:  7f 03 c3 78  mr       r3, r24
+0x80072DEC:  48 00 ac fd  bl       0x8007dae8
+0x80072DF0:  57 00 10 3a  slwi     r0, r24, 2
+0x80072DF4:  38 9e ca 90  addi     r4, r30, -0x3570
+0x80072DF8:  7c 84 00 2e  lwzx     r4, r4, r0
+0x80072DFC:  7c 7b 1b 78  mr       r27, r3
+0x80072E00:  80 04 02 60  lwz      r0, 0x260(r4)
+0x80072E04:  2c 00 00 00  cmpwi    r0, 0
+0x80072E08:  41 82 00 54  beq      0x80072e5c
+0x80072E0C:  81 84 00 00  lwz      r12, 0(r4)
+0x80072E10:  7c 83 23 78  mr       r3, r4
+0x80072E14:  82 e4 00 ac  lwz      r23, 0xac(r4)
+0x80072E18:  81 8c 00 18  lwz      r12, 0x18(r12)
+
+=== FUN_8007DAE8 (cálculo de classe) :: 0x8007DAE8 (90 instruções) ===
+0x8007DAE8:  94 21 ff e0  stwu     r1, -0x20(r1)
+0x8007DAEC:  7c 08 02 a6  mflr     r0
+0x8007DAF0:  3c 80 80 4a  lis      r4, -0x7fb6
+0x8007DAF4:  28 03 00 20  cmplwi   r3, 0x20
+0x8007DAF8:  90 01 00 24  stw      r0, 0x24(r1)
+0x8007DAFC:  1c 03 00 38  mulli    r0, r3, 0x38
+0x8007DB00:  38 84 af e0  addi     r4, r4, -0x5020
+0x8007DB04:  93 e1 00 1c  stw      r31, 0x1c(r1)
+0x8007DB08:  7c 84 02 14  add      r4, r4, r0
+0x8007DB0C:  93 c1 00 18  stw      r30, 0x18(r1)
+0x8007DB10:  93 a1 00 14  stw      r29, 0x14(r1)
+0x8007DB14:  8b a4 00 55  lbz      r29, 0x55(r4)
+0x8007DB18:  8b e4 00 56  lbz      r31, 0x56(r4)
+0x8007DB1C:  41 81 02 10  bgt      0x8007dd2c
+0x8007DB20:  3c 80 80 35  lis      r4, -0x7fcb
+0x8007DB24:  54 60 10 3a  slwi     r0, r3, 2
+0x8007DB28:  38 84 0d d0  addi     r4, r4, 0xdd0
+0x8007DB2C:  7c 84 00 2e  lwzx     r4, r4, r0
+0x8007DB30:  7c 89 03 a6  mtctr    r4
+0x8007DB34:  4e 80 04 20  bctr     
+0x8007DB38:  3c 60 80 47  lis      r3, -0x7fb9
+0x8007DB3C:  83 cd 80 a8  lwz      r30, -0x7f58(r13)
+0x8007DB40:  38 63 d8 c8  addi     r3, r3, -0x2738
+0x8007DB44:  80 03 41 50  lwz      r0, 0x4150(r3)
+0x8007DB48:  1c 00 41 50  mulli    r0, r0, 0x4150
+0x8007DB4C:  7c 63 00 2e  lwzx     r3, r3, r0
+0x8007DB50:  4b ff f6 01  bl       0x8007d150
+0x8007DB54:  2c 03 00 00  cmpwi    r3, 0
+0x8007DB58:  41 82 00 0c  beq      0x8007db64
+0x8007DB5C:  80 03 00 04  lwz      r0, 4(r3)
+0x8007DB60:  48 00 00 08  b        0x8007db68
+0x8007DB64:  38 00 00 03  li       r0, 3
+0x8007DB68:  2c 1d 00 00  cmpwi    r29, 0
+0x8007DB6C:  40 82 00 20  bne      0x8007db8c
+0x8007DB70:  2c 1e 00 09  cmpwi    r30, 9
+0x8007DB74:  40 82 00 0c  bne      0x8007db80
+0x8007DB78:  3b a0 00 04  li       r29, 4
+0x8007DB7C:  48 00 00 10  b        0x8007db8c
+0x8007DB80:  2c 00 00 02  cmpwi    r0, 2
+0x8007DB84:  40 82 00 08  bne      0x8007db8c
+0x8007DB88:  3b a0 00 03  li       r29, 3
+0x8007DB8C:  2c 1f 00 02  cmpwi    r31, 2
+0x8007DB90:  41 82 00 2c  beq      0x8007dbbc
+0x8007DB94:  40 80 00 14  bge      0x8007dba8
+0x8007DB98:  2c 1f 00 00  cmpwi    r31, 0
+0x8007DB9C:  41 82 01 90  beq      0x8007dd2c
+0x8007DBA0:  40 80 00 14  bge      0x8007dbb4
+0x8007DBA4:  48 00 01 88  b        0x8007dd2c
+0x8007DBA8:  2c 1f 00 04  cmpwi    r31, 4
+0x8007DBAC:  40 80 01 80  bge      0x8007dd2c
+0x8007DBB0:  48 00 00 14  b        0x8007dbc4
+0x8007DBB4:  3b a0 00 01  li       r29, 1
+0x8007DBB8:  48 00 01 74  b        0x8007dd2c
+0x8007DBBC:  3b a0 00 01  li       r29, 1
+0x8007DBC0:  48 00 01 6c  b        0x8007dd2c
+0x8007DBC4:  3b a0 00 02  li       r29, 2
+0x8007DBC8:  48 00 01 64  b        0x8007dd2c
+0x8007DBCC:  3b bf 00 0b  addi     r29, r31, 0xb
+0x8007DBD0:  48 00 01 5c  b        0x8007dd2c
+0x8007DBD4:  3b bf 00 0f  addi     r29, r31, 0xf
+0x8007DBD8:  48 00 01 54  b        0x8007dd2c
+0x8007DBDC:  3b bf 00 13  addi     r29, r31, 0x13
+0x8007DBE0:  48 00 01 4c  b        0x8007dd2c
+0x8007DBE4:  3b bf 00 17  addi     r29, r31, 0x17
+0x8007DBE8:  48 00 01 44  b        0x8007dd2c
+0x8007DBEC:  3b bf 00 1b  addi     r29, r31, 0x1b
+0x8007DBF0:  48 00 01 3c  b        0x8007dd2c
+0x8007DBF4:  3b bf 00 1f  addi     r29, r31, 0x1f
+0x8007DBF8:  48 00 01 34  b        0x8007dd2c
+0x8007DBFC:  2c 1d 00 01  cmpwi    r29, 1
+0x8007DC00:  41 82 00 28  beq      0x8007dc28
+0x8007DC04:  40 80 00 10  bge      0x8007dc14
+0x8007DC08:  2c 1d 00 00  cmpwi    r29, 0
+0x8007DC0C:  40 80 00 14  bge      0x8007dc20
+0x8007DC10:  48 00 01 1c  b        0x8007dd2c
+0x8007DC14:  2c 1d 00 03  cmpwi    r29, 3
+0x8007DC18:  40 80 01 14  bge      0x8007dd2c
+0x8007DC1C:  48 00 00 14  b        0x8007dc30
+0x8007DC20:  3b bf 00 26  addi     r29, r31, 0x26
+0x8007DC24:  48 00 01 08  b        0x8007dd2c
+0x8007DC28:  3b a0 00 25  li       r29, 0x25
+0x8007DC2C:  48 00 01 00  b        0x8007dd2c
+0x8007DC30:  28 1f 00 03  cmplwi   r31, 3
+0x8007DC34:  40 82 00 0c  bne      0x8007dc40
+0x8007DC38:  3b a0 00 24  li       r29, 0x24
+0x8007DC3C:  48 00 00 f0  b        0x8007dd2c
+0x8007DC40:  3b a0 00 23  li       r29, 0x23
+0x8007DC44:  48 00 00 e8  b        0x8007dd2c
+0x8007DC48:  3b bf 00 2a  addi     r29, r31, 0x2a
+0x8007DC4C:  48 00 00 e0  b        0x8007dd2c
+
+=== FUN_8006454C (atualização de entidade) :: 0x8006454C (30 instruções) ===
+0x8006454C:  94 21 fd a0  stwu     r1, -0x260(r1)
+0x80064550:  7c 08 02 a6  mflr     r0
+0x80064554:  90 01 02 64  stw      r0, 0x264(r1)
+0x80064558:  93 e1 02 5c  stw      r31, 0x25c(r1)
+0x8006455C:  93 c1 02 58  stw      r30, 0x258(r1)
+0x80064560:  7c 7e 1b 78  mr       r30, r3
+0x80064564:  80 83 00 e0  lwz      r4, 0xe0(r3)
+0x80064568:  2c 04 00 00  cmpwi    r4, 0
+0x8006456C:  41 82 02 6c  beq      0x800647d8
+0x80064570:  80 64 00 70  lwz      r3, 0x70(r4)
+0x80064574:  80 9e 00 e4  lwz      r4, 0xe4(r30)
+0x80064578:  4b fc d7 81  bl       0x80031cf8
+0x8006457C:  2c 03 00 00  cmpwi    r3, 0
+0x80064580:  7c 7f 1b 78  mr       r31, r3
+0x80064584:  41 82 02 4c  beq      0x800647d0
+0x80064588:  c0 02 87 10  lfs      f0, -0x78f0(r2)
+0x8006458C:  38 9e 00 40  addi     r4, r30, 0x40
+0x80064590:  c0 22 87 14  lfs      f1, -0x78ec(r2)
+0x80064594:  7c 85 23 78  mr       r5, r4
+0x80064598:  d0 1e 00 50  stfs     f0, 0x50(r30)
+0x8006459C:  38 61 01 f8  addi     r3, r1, 0x1f8
+0x800645A0:  d0 3e 00 40  stfs     f1, 0x40(r30)
+0x800645A4:  d0 1e 00 60  stfs     f0, 0x60(r30)
+0x800645A8:  d0 1e 00 44  stfs     f0, 0x44(r30)
+0x800645AC:  d0 3e 00 54  stfs     f1, 0x54(r30)
+0x800645B0:  d0 1e 00 64  stfs     f0, 0x64(r30)
+0x800645B4:  d0 1e 00 48  stfs     f0, 0x48(r30)
+0x800645B8:  d0 1e 00 58  stfs     f0, 0x58(r30)
+0x800645BC:  d0 3e 00 68  stfs     f1, 0x68(r30)
+0x800645C0:  d0 1e 00 4c  stfs     f0, 0x4c(r30)
+
+=== Busca: lis para 0x804A82xx (possível mailbox) (80 4a 04 82) ===
+  (nenhuma ocorrência)
+
+=== Busca: lis 0x8040 (cave) (80 40 82 00) ===
+  0x80035B77
+  0x800AC6BB
+  0x800B457B
+  0x800CA38B
+  0x800F00FF
+  0x8018ABAB
+  0x801DCE03
+  0x8022616F
+  0x8022948B
+  0x80229773
+  0x8022DE3B
+  0x802310CB
+  0x80231143
+  0x80232ABF
+  0x802349EF
+  0x80234A4B
+  0x80234AA7
+  0x802350D3
+  0x802368AF
+  0x802369AB
+  0x80265083
+  0x8026873F
+  0x80275B3B
+  0x80275B97
+  0x80275BF3
+  0x80299277
+  0x802BC3CF
+  0x802FA487
+
+FIM DA AUDITORIA
