@@ -197,6 +197,7 @@ def test_derivar_with_wrong_index():
     assert cand['callback'] == cb5, \
         f"FALHA: callback=0x{cand['callback'] or 0:08X} != 0x{cb5:08X}"
     assert cand['indice'] == 5
+    assert cand['identidade'] == 'confirmada'
     print(f"  entidade = 0x{cand['entidade']:08X} (construída explicitamente)")
     print(f"  X = {cand['xyz'][0]:.2f} (marcador {x5})")
     print(f"  Y = {cand['xyz'][1]:.2f} (marcador {y5})")
@@ -217,10 +218,18 @@ def test_derivar_with_wrong_index():
         assert c['entidade'] == addrs2['base_addr'] + 5 * stride
         assert c['callback'] in (0, None), \
             "FALHA: região zerada teria callback?"
-        print("[AVISO] Região zerada aceita como candidato (callback 0).")
-        print("[OK] Distinguível do caso real via callback != 0.")
+        # Região zerada NUNCA é 'confirmada': sem callback reconhecido e
+        # com coordenadas todas zero, a identidade fica no máximo 'estrutural'.
+        assert c['identidade'] != 'confirmada', \
+            "FALHA: região zerada promovida a entidade confirmada!"
+        print("[AVISO] Região zerada aceita como candidato estrutural "
+              "(callback 0) — NÃO confirmada (identidade=%s)." % c['identidade'])
     else:
         print(f"[OK] Dump sem entidade no índice 5 -> {estado2} (sem falso FOUND)")
+    # O candidato REAL do índice 5 deve ser classificado como confirmada.
+    assert cand['identidade'] == 'confirmada', \
+        f"FALHA: entidade real classificada como {cand['identidade']}"
+    print("[OK] Entidade real do índice 5 classificada como 'confirmada'.")
     return True
 
 

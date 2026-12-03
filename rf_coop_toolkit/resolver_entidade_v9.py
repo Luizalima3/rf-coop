@@ -33,6 +33,31 @@ INVALID_POINTER = "INVALID_POINTER"
 UNKNOWN_SOURCE = "UNKNOWN_SOURCE"
 MULTIPLE_CANDIDATES = "MULTIPLE_CANDIDATES"
 
+# Callbacks conhecidos da arvore de desenho (CONFIRMADO em breakpoints:
+# FUN_8007C164 desenha a entidade do Raguna; FUN_8007BF90 e o caminho
+# alternativo). Um callback fora desta lista deixa o candidato como
+# "estrutural", nao "confirmado".
+CALLBACKS_CONHECIDOS = (0x8007C164, 0x8007BF90)
+
+# Classificacao de identidade do candidato:
+#   "estrutural"   — cadeia de ponteiros valida + coordenadas finitas
+#   "callback_ok"  — callback reconhecido (dentro de CALLBACKS_CONHECIDOS)
+#   "confirmada"   — callback reconhecido E coordenadas nao-nulas
+#                    (coordenadas todas zero em dump real indicam
+#                    entidade nao inicializada)
+ID_ESTRUTURAL = "estrutural"
+ID_CALLBACK_OK = "callback_ok"
+ID_CONFIRMADA = "confirmada"
+
+
+def classificar_identidade(xyz, callback):
+    """Classifica a identidade de um candidato sem afirmar demais."""
+    if callback in CALLBACKS_CONHECIDOS:
+        if any(v != 0.0 for v in xyz):
+            return ID_CONFIRMADA
+        return ID_CALLBACK_OK
+    return ID_ESTRUTURAL
+
 
 def valid_ptr(p):
     """Endereco dentro de MEM1 ou MEM2."""
@@ -195,6 +220,7 @@ def derivar(r, child_index=DEFAULT_CHILD_INDEX):
             "entidade": ent,
             "xyz": vals,
             "callback": callback,
+            "identidade": classificar_identidade(vals, callback),
         })
 
     # Classificacao do estado final
@@ -264,6 +290,8 @@ def main():
     for s, p, motivo in inval:
         print("  invalido slot=%d ptr=0x%08X (%s)" % (s, p, motivo))
     print("MULTIPLE_CANDIDATES exige validacao visual.")
+    for c in cand:
+        print("  identidade=%s" % c["identidade"])
     return 0
 
 
