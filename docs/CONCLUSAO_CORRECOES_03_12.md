@@ -286,6 +286,8 @@ Cada relatório indica qual arquivo de assembly e qual binário foram efetivamen
 | Índice 72 configurável | CONFIRMADO |
 | Stride inválido não substituído | CONFIRMADO |
 | Desmontagem completa | CONFIRMADO (53 instruções) |
+| FC006040 = fcmpo cr0, f0, f12 | CONFIRMADO (análise manual) |
+| Teste integrado Reader real + derivar() | CONFIRMADO (FOUND com 1 candidato) |
 | Testado no jogo | NÃO EXECUTADO |
 
 ---

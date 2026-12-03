@@ -218,6 +218,8 @@ Leitor offline: Reader (classe real) com base=0x80000000
 
 ### 6.5 Cobertura completa
 - ✅ 22 casos obrigatórios todos PASS
+- ✅ 8 testes da classe Reader real (métodos individuais)
+- ✅ 3 testes integrados: derivar() com Reader real + dump offline + FOUND
 - ✅ Todos os estados funcionais testados
 - ✅ Edge cases cobertos (truncado, fora de faixa, etc.)
 

@@ -268,7 +268,7 @@ for i in range(0, 64, 4):
         elif i not in offset_permanente:
             frame_ok = False
             print("  ERRO: offset %d nao autorizado foi modificado" % i)
-    if i == offset_permanente and antes == depois:
+    if i in offset_permanente and antes == depois:
         frame_ok = False
         print("  ERRO: offset 36 deveria permanecer modificado")
 check("20 stack: 24/28/32 restaurados, 36 permanece, nenhum outro modificado", frame_ok,
