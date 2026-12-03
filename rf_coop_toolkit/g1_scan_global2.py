@@ -18,8 +18,8 @@ dme.hook()
 BLOCOS = []
 for base in range(0x92900000, 0x92B00000, 0x40000):
     BLOCOS.append((base, 0x40000 // 4))
-BLOCOS += [(0x80570000, 0x2000), (0x804863D8 - 0x80000000 + 0x80000000, 0x800),
-           (0x803BF000, 0x1000), (0x80500000, 0x2000)]
+BLOCOS += [(0x80570000, 0x2000), (0x804863D8, 0x800 // 4),
+           (0x803BF000, 0x1000 // 4), (0x80500000, 0x2000)]  # P1 corrigido: n em PALAVRAS
 
 def read(end, n):
     try:

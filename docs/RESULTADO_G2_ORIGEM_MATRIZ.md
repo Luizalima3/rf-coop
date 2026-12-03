@@ -2,6 +2,16 @@
 
 **Data:** 03/12/2026 · **Status:** CONCLUÍDA · **Nenhuma escrita na RAM.**
 
+> **REVISÃO 03/12 (pós-auditoria — ver `AUDITORIA_SCRIPTS_G1_G2_03_12.md` §6):**
+> a cadeia abaixo dependia da base `0x929C0000` do G1, rebaixada a
+> HIPÓTESE. O comportamento robusto que sobrevive à auditoria é:
+> **as matrizes 0x929FC9D0..FD4C0 são view-space** (movem-se juntas com a
+> câmera — MANTIDO), e a ligação `pos lógica → cópia no ator` volta a
+> HIPÓTESE até a posição lógica ser revalidada. Correção do docstring
+> invertido em `g2_resultado.py` aplicada.
+
+---
+
 ## Cadeia confirmada (por correlação de movimento real)
 
 ```

@@ -129,6 +129,20 @@ Move-Item "C:\Users\JAN\rf coop\dolphin1\Cache\Shaders\D3D-specialized-*-RUFEMV-
 
 ## 8. Estado deixado pelo diagnóstico
 
+*(Estado ao fim da fase de diagnóstico, ANTES da correção autorizada —
+ver seção 6a para o que mudou depois.)*
+
 - Dolphin (teste 9) **aberto** com savestate carregado e tela verde.
 - ROM original e savestates **intactos** (nenhum `.sav` gravado).
-- Nenhum arquivo de config alterado; caches apenas inspecionados.
+- Nenhum arquivo de config alterado **até este ponto**; caches apenas inspecionados.
+
+**Histórico de alterações posteriores (para eliminar ambiguidade):**
+1. Caches de shader movidos para `backup_mapas/shader_cache_backup_0312`
+   (autorizado; **não era a causa** — regeneraram e o sintoma persistiu).
+2. `Dolphin.ini [General]`: `GDBPort = 9090` → `GDBPort = 0` (autorizado;
+   **era a causa real**). Backup pré-alteração em
+   `backup_mapas/Dolphin.ini.bak-0312-comGDB` (commitado). O ini corrigido
+   **não está no commit** porque `dolphin1/Config/` não é rastreado pelo
+   git (config local de emulador); o estado local verificado em
+   `AUDITORIA_SCRIPTS_G1_G2_03_12.md` §1 confirma `GDBPort = 0` ativo e
+   a porta 9090 sem listener.

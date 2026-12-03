@@ -6,15 +6,40 @@ Também monitora entidade visual (0x92A0599C) e DAT_805711CC.
 """
 import os
 import struct
+import sys
 import time
 
 os.environ["DME_DOLPHIN_PROCESS_NAME"] = "Dolphin.exe"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dolphin_memory_engine as dme
+from resolver_entidade_v9 import derivar
 
 dme.hook()
-ATOR = 0x929EA3A0
-ENT = 0x92A05990
+
+class RO:
+    def read_bytes(self, a, s):
+        try:
+            return dme.read_bytes(a, s)
+        except Exception:
+            return None
+    def u32(self, a):
+        b = self.read_bytes(a, 4)
+        return struct.unpack(">I", b)[0] if b and len(b) == 4 else None
+    def f32(self, a):
+        b = self.read_bytes(a, 4)
+        return struct.unpack(">f", b)[0] if b and len(b) == 4 else None
+
+# CORREÇÃO P3 (auditoria): ENT não pode ser hardcoded — heap muda por mapa.
+# Deriva a entidade visual confirmada via v9 online.
+est, cand, _ = derivar(RO())
+ENT = None
+for c in cand:
+    if c["identidade"] in ("callback_ok", "confirmada"):
+        ENT = c["entidade"]
+        break
+ATOR = cand[0]["ator"] if cand else 0x929EA3A0
 INP0 = 0x803BFF2C
+print("ENT derivada: 0x%08X (estado %s)" % (ENT or 0, est))
 
 def f(a):
     try:

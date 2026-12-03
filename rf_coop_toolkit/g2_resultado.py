@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""G2 análise: a série de 15 amostras mostra E7 (slot 7, entidade visual
-do Raguna) mudando CONTINUAMENTE durante o movimento — a matriz visual
-se move com o jogador, mas em OUTRO referencial (diferenças não constantes).
+"""G2 análise: correlaciona a posição lógica (base POS) com a translação
+da entidade visual do slot 7 (derivada por v9 online) durante movimento.
+
+RESULTADO REAL obtido (BD, 03/12): E7 ficou CONGELADA durante o movimento
+— a entidade do slot 7 não é a matriz visual do Raguna nesse mapa. Este
+script registra a correlação; a interpretação deve considerar que
+entidade visual ≠ posição lógica.
 
 Testa hipóteses de transformação:
   1. ent = pos * s + k (escala + offset)? Regressão linear dos deltas.
@@ -45,7 +49,7 @@ ent7 = next((c["entidade"] for c in cand
              if c["identidade"] == "confirmada" and c["slot"] == 7), None)
 print("ent7 = 0x%08X" % ent7)
 
-POS = 0x929C0000
+POS = 0x929C0000  # HIPÓTESE (auditoria §6): base não estável entre sessões/mapas
 print("=== coletando 20 amostras (2 s) — mova o Raguna ===")
 serie = []
 for i in range(20):

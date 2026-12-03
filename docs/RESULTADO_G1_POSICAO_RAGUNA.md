@@ -3,6 +3,18 @@
 **Data:** 03/12/2026 · **Status:** CONCLUÍDA (com ressalva de breakpoint) ·
 **Nenhuma escrita na RAM durante os testes.**
 
+> **REVISÃO 03/12 (pós-auditoria — ver `AUDITORIA_SCRIPTS_G1_G2_03_12.md` §6):**
+> a confirmação de `0x929C0000+0x248E4/EC` foi **rebaixada de CONFIRMADO
+> para HIPÓTESE** — a reexecução do derivador dinâmico com o Raguna em
+> movimento mostrou que +0x248EC lê ~1.2e22 (inválido como posição) e o
+> padrão X de +0x248E4 acompanha a câmera (junto com dezenas de
+> entidades). A confirmação original coincidiu com uma troca de mapa.
+> **Novo candidato principal:** `pool[0] + 0x28CEC` (movimento
+> independente da câmera) — aguardando protocolo de validação de 4 passos.
+> As seções abaixo são preservadas como registro histórico do método.
+
+---
+
 ## Pré-condições validadas nesta sessão
 
 | Pré-condição | Estado | Evidência |
