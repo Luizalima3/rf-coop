@@ -1,6 +1,43 @@
-# Estado atual do mod co-op — 2026-12-02
+# Estado atual do mod co-op
 
-> **Atualização 02/12 (cave do epílogo):** nova cave
+> **Atualização 03/12 (auditoria v4/v9):** a cave do epílogo evoluiu para
+> **v4** (`port/binarios/hook_v4.bin`, 212 bytes, SHA-256
+> `8e8ef5aaad4c0a844b0caba8e0c14279f7b99b8095c8eb966b3d92e5831084aa`),
+> compilada de `port/hook_epilogo_80233864_v4.s`, testada no Unicorn
+> (35/35 PASS em `rf_coop_toolkit/teste_ppc_real_v4.py`) e documentada em
+> `docs/AUDITORIA_CAVE_V4_03_12.md`. Novidades da v4 vs. a cave de 184 B
+> de 02/12: preservação de CR0 (`mfcr`/`mtcrf 0x80`), salvamento de
+> r11/r12 no frame, +Inf armazenado como float32 e verificação de
+> NaN/infinito nos 3 eixos antes das escritas. O resolvedor de entidades
+> chegou a **v9** (`rf_coop_toolkit/resolver_entidade_v9.py`) com leitura
+> unificada online/offline, rejeição de stride inválido, índice
+> configurável e classificação FOUND/NOT_FOUND/INVALID_POINTER/
+> UNKNOWN_SOURCE/MULTIPLE_CANDIDATES; integração validada por
+> `rf_coop_toolkit/teste_reader_real_integrado.py`.
+>
+> **Ressalvas da auditoria de 03/12 (corrigidas nesta data):**
+> 1. `docs/CONFIRMACAO_FC006040_DESMONTAGEM_03_12.md` tinha endereços
+>    deslocados — foi reescrito: FC006040 = `fcmpo cr0, f0, f12`,
+>    nas posições **0x80408D74, 0x80408D80 e 0x80408D90** (a v4 tem 3
+>    ocorrências, não 2), coerente com `hook_v4_disasm.txt`.
+> 2. O teste do índice alternativo (`child_index=5`) em
+>    `teste_reader_real_integrado.py` aceitava FOUND sobre região
+>    zerada do dump (falso positivo). Corrigido: a entidade do índice 5
+>    é construída explicitamente e o FOUND só vale com coordenadas e
+>    callback marcadores. Nota: coordenadas 0.0 finitas continuam
+>    aceitas por `derivar()` por design — a distinção de entidade real
+>    é feita pelo callback (`0` = região vazia).
+> 3. Este documento (seções de 02/12) é histórico; os dados v4/v9
+>    acima prevalecem.
+>
+> **Ainda não executado (não reportar como feito):** G1 — breakpoint no
+> Dolphin; G2 — watchpoint no Dolphin; injeção da cave v4 na RAM;
+> movimento do Raguna pela cave; segundo personagem independente.
+> Os 35/35 PASS são execução no **Unicorn**, não no Dolphin.
+
+---
+
+> **Registro 02/12 (cave do epílogo, histórica — substituída pela v4):** nova cave
 > `hook_epilogo_80233864.bin` (184 B) compilada e validada offline
 > (39 testes unitários PASS em
 > `rf_coop_toolkit/teste_unitario_cave.py`), **sem injeção na RAM**.
