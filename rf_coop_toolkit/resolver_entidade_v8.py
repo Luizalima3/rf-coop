@@ -100,9 +100,18 @@ def derivar(r):
             "base": base, "stride": stride, "entidade": ent,
             "xyz": vals, "callback": callback,
         })
+    # Regra: se tem pelo menos um container valido, mas nenhum candidato valido,
+    # e INVALID_POINTER (ponteiros sujos), nao UNKNOWN_SOURCE.
+    # Clasificar invalidos: ponteiro sujo (ator/container/base/entidade fora de faixa)
+    # vs. matriz nao finita (leitura completa, mas valores invalidos).
+    ponteiros_sujos = any(motivo != "matriz nao finita" for _, _, motivo in invalidos)
+
     if not candidatos:
-        if invalidos:
+        if ponteiros_sujos:
             return INVALID_POINTER, [], invalidos
+        if any(motivo == "matriz nao finita" for _, _, motivo in invalidos):
+            # todos os slots validos foram descartados por matriz nao finita
+            return NOT_FOUND, [], invalidos
         return UNKNOWN_SOURCE, [], invalidos
     if len(candidatos) > 1:
         return MULTIPLE_CANDIDATES, candidatos, invalidos
@@ -110,10 +119,37 @@ def derivar(r):
 
 
 def main():
-    r = Reader()
-    if not r.connect():
-        print("Dolphin nao conectado — nada foi lido. Nenhuma escrita realizada.")
-        return 1
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "--offline":
+        if len(sys.argv) < 3:
+            print("Uso: python resolver_entidade_v8.py --offline PATH")
+            return 1
+        dump_path = sys.argv[2]
+        r = Reader()
+        r.dme = None  # modo offline
+        # Carregar dump binario
+        try:
+            with open(dump_path, "rb") as f:
+                data = f.read()
+        except Exception as e:
+            print("Erro ao ler dump:", e)
+            return 1
+        # Implementar modo offline: ler regioes conhecidas
+        def u32_off(a):
+            if a < 0 or a + 4 > len(data):
+                return None
+            return struct.unpack(">I", data[a:a+4])[0]
+        def f32_off(a):
+            if a < 0 or a + 4 > len(data):
+                return None
+            return struct.unpack(">f", data[a:a+4])[0]
+        r.u32 = u32_off
+        r.f32 = f32_off
+    else:
+        r = Reader()
+        if not r.connect():
+            print("Dolphin nao conectado -- modo offline nao suportado.")
+            return 1
     estado, cand, inval = derivar(r)
     print("ESTADO:", estado)
     for c in cand:
