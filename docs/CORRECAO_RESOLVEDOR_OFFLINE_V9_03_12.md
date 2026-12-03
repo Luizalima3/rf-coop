@@ -217,7 +217,7 @@ Todos os 22 casos obrigatórios implementados e testados:
 | Endereço-base correto no modo offline | CONFIRMADO |
 | Stride inválido não substituído | CONFIRMADO |
 | Índice 72 configurável | CONFIRMADO |
-| 22 testes offline PASS | CONFIRMADO |
+| 30 testes offline PASS (22 obrigatórios + 8 Reader real) | CONFIRMADO |
 | Mesma lógica de derivação | CONFIRMADO |
 | Execução em cenas (Dolphin) | NÃO EXECUTADO |
 
@@ -238,7 +238,7 @@ O resolvedor v9 implementa **todas as correções exigidas**:
 - ✅ Endereço-base correto no modo offline
 - ✅ Validação estrita de stride (nenhuma substituição silenciosa)
 - ✅ Índice 72 configurável com documentação de hipótese
-- ✅ 22 testes obrigatórios todos PASS
+- ✅ 30 testes offline todos PASS (22 obrigatórios + 8 da classe Reader real)
 - ✅ Mesma lógica de derivação para ambos os modos
 
 **Status:** Versão v9 completa e pronta para uso em ambos os modos (online/offline).

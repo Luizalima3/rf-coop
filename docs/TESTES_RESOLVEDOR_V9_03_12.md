@@ -19,7 +19,7 @@ Validar que o resolvedor v9 implementa corretamente todas as correções exigida
 
 ## 2. Estrutura dos testes
 
-### 2.1 Classe `DumpReader`
+### 2.1 Classe `DumpReader` (auxiliar para testes principais)
 ```python
 class DumpReader:
     """Leitor de dump que simula a interface Reader offline, com base."""
@@ -38,7 +38,7 @@ class DumpReader:
     def f32(self, a):  # Leitura float32
 ```
 
-### 2.2 Função `run_test`
+### 2.2 Função `run_test` (testes principais com DumpReader)
 ```python
 def run_test(nome, entries, child_index=72, esperado=None, desc=""):
     # Cria dump com as entradas fornecidas
@@ -51,6 +51,21 @@ def run_test(nome, entries, child_index=72, esperado=None, desc=""):
     check(nome, estado == esperado, desc)
 ```
 
+### 2.3 Testes com classe Reader real (adicional)
+```python
+# Testes 23-30: Usam a classe Reader real do resolvedor
+def test_reader_real():
+    # Cria dump binário real
+    data = build_dump([(0, MEM1_MIN, MEM1_MIN + 0x1000, MEM1_MIN + 0x2000, 0xC8,
+                       (10.0, 20.0, 30.0), 0x8007C164)])
+    # Usa classe Reader real (não DumpReader)
+    r = Reader(data=data, base=MEM1_MIN)
+    # Testa métodos diretamente
+    off = r._off(MEM1_MIN)           # offset = 0
+    val = r.u32(MEM1_MIN + 0x100)   # leitura com base
+    fval = r.f32(MEM1_MIN + 0x200)  # leitura float
+```
+
 ### 2.3 Validação de resultados
 - **Candidatos:** slot, entidade, X/Y/Z, callback
 - **Inválidos:** slot, ponteiro, motivo
@@ -58,7 +73,7 @@ def run_test(nome, entries, child_index=72, esperado=None, desc=""):
 
 ---
 
-## 3. Casos testados (22/22 PASS)
+## 3. Casos testados (30/30 PASS)
 
 | # | Caso | Descrição | Estado esperado | Resultado |
 |---|---|---|---|---|
@@ -84,6 +99,14 @@ def run_test(nome, entries, child_index=72, esperado=None, desc=""):
 | 20 | Um candidato | Slot 0 válido | FOUND | PASS |
 | 21 | Múltiplos candidatos | 2 slots válidos | MULTIPLE_CANDIDATES | PASS |
 | 22 | Região ausente | Dump vazio | UNKNOWN_SOURCE | PASS |
+| 23 | Reader._off() igual à base | offset = 0 | PASS |
+| 24 | Reader._off() acima da base | offset = 0x100 | PASS |
+| 25 | Reader._off() abaixo da base | None | PASS |
+| 26 | Reader._off() fora do dump | None | PASS |
+| 27 | Reader.u32() com base correta | valor correto | PASS |
+| 28 | Reader.f32() com base correta | valor correto | PASS |
+| 29 | Reader.u32() abaixo da base | None | PASS |
+| 30 | Reader.f32() fora do dump | None | PASS |
 
 ---
 
@@ -164,9 +187,9 @@ múltiplos candidatos: MULTIPLE_CANDIDATES (2 slots válidos)
   slot=1 ent=0x80007840 X=10.00 Y=20.00 Z=30.00 cb=0x8007C164
 múltiplos candidatos                                 PASS 2 slots validos
 
-RESULTADO: 0 falhas de 22 testes
+RESULTADO: 0 falhas de 30 testes
 Resolvedor usado: resolver_entidade_v9.py
-Leitor offline: DumpReader com base=0x80000000
+Leitor offline: Reader (classe real) com base=0x80000000
 ```
 
 ---
@@ -208,7 +231,7 @@ Leitor offline: DumpReader com base=0x80000000
 | Endereço-base correto | CONFIRMADO |
 | Stride inválido não substituído | CONFIRMADO |
 | Índice 72 configurável | CONFIRMADO |
-| 22 testes PASS | CONFIRMADO |
+| 30 testes PASS | CONFIRMADO |
 | Resolvedor real testado | CONFIRMADO |
 | Execução no Dolphin | NÃO EXECUTADO |
 
