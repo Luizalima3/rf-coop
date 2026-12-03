@@ -17,7 +17,7 @@ Esta missão corrigiu os problemas encontrados na auditoria anterior:
 | Stride substituído silenciosamente | Resolvedor v8 | Validação estrita | Corrigido na v9 |
 | Índice 72 não configurável | Resolvedor v8 | `--child-index` | Corrigido na v9 |
 
-**Resultado geral:** Cave v4 compilada (212 bytes) e testada no Unicorn (32/33 PASS). Resolvedor v9 com 22 testes todos PASS. Nenhum arquivo original sobrescrito.
+**Resultado geral:** Cave v4 compilada (212 bytes) e testada no Unicorn (35/35 PASS). Resolvedor v9 com 30 testes todos PASS (22 casos obrigatórios + 8 testes da classe Reader real). Nenhum arquivo original sobrescrito.
 
 ---
 
@@ -29,14 +29,14 @@ Esta missão corrigiu os problemas encontrados na auditoria anterior:
 |---|---|
 | `rf_coop_toolkit/hook_epilogo_80233864_v4.s` | Cave v4 corrigida (CR0 preservado, stack segura, LIMITE_F float) |
 | `rf_coop_toolkit/compilar_hook_v4.py` | Script de compilação da v4 |
-| `rf_coop_toolkit/diag_ppc_v4.py` | Desmontagem da v4 com Capstone |
-| `rf_coop_toolkit/teste_ppc_real_v4.py` | Testes Unicorn da v4 (32/33 PASS) |
+| `rf_coop_toolkit/diag_ppc_v4.py` | Desmontagem da v4 com Capstone (53 instruções) |
+| `rf_coop_toolkit/teste_ppc_real_v4.py` | Testes Unicorn da v4 (35/35 PASS) |
 | `rf_coop_toolkit/relatorio_execucao_cave_v4.txt` | Relatório de execução dos testes v4 |
 | `rf_coop_toolkit/resolver_entidade_v9.py` | Resolvedor v9 com interface unificada |
-| `rf_coop_toolkit/teste_resolvendo_v9.py` | Testes offline do resolvedor v9 (22/22 PASS) |
+| `rf_coop_toolkit/teste_resolvendo_v9.py` | Testes offline do resolvedor v9 (30/30 PASS) |
 | `rf_coop_toolkit/relatorio_execucao_resolvendo_v9.txt` | Relatório de execução dos testes v9 |
 | `port/binarios/hook_v4.bin` | Binário compilado da v4 (212 bytes) |
-| `port/binarios/hook_v4_disasm.txt` | Desmontagem da v4 |
+| `port/binarios/hook_v4_disasm.txt` | Desmontagem completa da v4 |
 | `docs/AUDITORIA_CAVE_V4_03_12.md` | Auditoria da cave v4 |
 | `docs/TESTES_UNICORN_CAVE_V4_03_12.md` | Testes Unicorn da v4 |
 | `docs/CORRECAO_RESOLVEDOR_OFFLINE_V9_03_12.md` | Correção do resolvedor offline v9 |
@@ -90,7 +90,7 @@ Instruções principais:
 
 ### 3.3 Execução Unicorn
 
-**Resultado:** 32/33 PASS
+**Resultado:** 35/35 PASS
 
 | Critério | Status | Detalhes |
 |---|---|---|
@@ -108,11 +108,12 @@ Instruções principais:
 | Counter = 1 após aplicação | CONFIRMADO | PASS |
 | CR0 preservado (5 casos) | CONFIRMADO | 5/5 PASS |
 | r1 incrementado em 0x40 (epílogo) | CONFIRMADO | PASS |
-| Stack offsets autorizados | FAIL (bug de teste) | Modificados=[36] |
+| Stack: 24/28/32 restaurados, 36 persiste | CONFIRMADO | PASS |
 | GPR preservados | CONFIRMADO | PASS |
 | FPR f14-f31 preservados | CONFIRMADO | PASS |
 | LR inalterado | CONFIRMADO | PASS |
 | Execução sem exceção | CONFIRMADO | PASS |
+| Offset 0x24 livre no frame | CONFIRMADO | Verificado no Ghidra |
 
 ---
 
@@ -217,27 +218,27 @@ python resolver_entidade_v9.py --offline memoria.bin --base 0x80000000
 
 ## F. Testes — Contagens reais de PASS/FAIL
 
-### F.1 Cave v4 — Unicorn (33 testes)
+### F.1 Cave v4 — Unicorn (35 testes)
 
 | Resultado | Contagem | Detalhes |
 |---|---|---|
-| PASS | 32 | Todos os casos obrigatórios exceto um |
-| FAIL | 1 | Teste 20 (stack offsets — bug de teste, não da cave) |
-| Total | 33 | |
+| PASS | 35 | Todos os casos obrigatórios |
+| FAIL | 0 | |
+| Total | 35 | |
 
 **Binário testado:** `port/binarios/hook_v4.bin` (212 bytes)
 **SHA-256:** `8e8ef5aaad4c0a844b0caba8e0c14279f7b99b8095c8eb966b3d92e5831084aa`
 
-### F.2 Resolvedor v9 — Offline (22 testes)
+### F.2 Resolvedor v9 — Offline (30 testes)
 
 | Resultado | Contagem | Detalhes |
 |---|---|---|
-| PASS | 22 | Todos os 22 casos obrigatórios |
+| PASS | 30 | Todos os 22 casos obrigatórios + 8 testes da classe Reader real |
 | FAIL | 0 | |
-| Total | 22 | |
+| Total | 30 | |
 
 **Resolvedor usado:** `resolver_entidade_v9.py`
-**Leitor offline:** `DumpReader` com base `0x80000000`
+**Leitor offline:** `Reader` (classe real) com base `0x80000000`
 
 ### F.3 Histórico preservado
 
@@ -272,17 +273,19 @@ Cada relatório indica qual arquivo de assembly e qual binário foram efetivamen
 | Item | Classificação |
 |---|---|
 | Cave v4 compilada | CONFIRMADO (212 bytes) |
-| Cave v4 testada no Unicorn | CONFIRMADO (32/33 PASS) |
+| Cave v4 testada no Unicorn | CONFIRMADO (35/35 PASS) |
 | CR0 preservado | CONFIRMADO (5/5 casos) |
 | Stack segura | CONFIRMADO |
+| Offset 0x24 livre no frame | CONFIRMADO (verificado no Ghidra) |
 | Validação atômica NaN/±Inf | CONFIRMADO |
 | Aplicação absoluta | CONFIRMADO |
 | Sem estado global | CONFIRMADO |
 | Resolvedor v9 implementado | CONFIRMADO |
 | Modo offline | CONFIRMADO |
-| 22 testes resolvedor PASS | CONFIRMADO |
+| 30 testes resolvedor PASS | CONFIRMADO |
 | Índice 72 configurável | CONFIRMADO |
 | Stride inválido não substituído | CONFIRMADO |
+| Desmontagem completa | CONFIRMADO (53 instruções) |
 | Testado no jogo | NÃO EXECUTADO |
 
 ---

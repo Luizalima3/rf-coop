@@ -1,4 +1,6 @@
 --- desmontagem hook_v4.bin ---
+Tamanho: 212 bytes
+
 80408D00: mfcr     r0
 80408D04: stw      r0, 0x20(r1)
 80408D08: stw      r11, 0x18(r1)
@@ -28,3 +30,27 @@
 80408D68: stw      r12, 0x24(r1)
 80408D6C: lfs      f12, 0x24(r1)
 80408D70: fabs     f0, f0
+80408D74: (capstone nao decodificou) FC006040
+80408D78: bge      0x80408dbc
+80408D7C: fabs     f0, f13
+80408D80: (capstone nao decodificou) FC006040
+80408D84: bge      0x80408dbc
+80408D88: lfs      f0, 4(r11)
+80408D8C: fabs     f0, f0
+80408D90: (capstone nao decodificou) FC006040
+80408D94: bge      0x80408dbc
+80408D98: lfs      f0, 0(r11)
+80408D9C: stfs     f0, 0xc(r5)
+80408DA0: lfs      f0, 4(r11)
+80408DA4: stfs     f0, 0x1c(r5)
+80408DA8: lfs      f0, 8(r11)
+80408DAC: stfs     f0, 0x2c(r5)
+80408DB0: lwz      r12, 0x10(r11)
+80408DB4: addi     r12, r12, 1
+80408DB8: stw      r12, 0x10(r11)
+80408DBC: lwz      r0, 0x20(r1)
+80408DC0: mtcrf    0x80, r0
+80408DC4: lwz      r11, 0x18(r1)
+80408DC8: lwz      r12, 0x1c(r1)
+80408DCC: addi     r1, r1, 0x40
+80408DD0: blr      

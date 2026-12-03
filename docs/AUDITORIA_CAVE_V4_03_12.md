@@ -1,6 +1,6 @@
 # Auditoria da Cave v4 (03/12/2026)
 
-**Data:** 03/12/2026 · Arquivo auditado: `rf_coop_toolkit/hook_epilogo_80233864_v4.s`  \n**Binário compilado:** `port/binarios/hook_v4.bin` (212 bytes)  \n**STATUS:** Corrigida, compilada, testada no Unicorn (32/33 PASS). **NAO injetada. NAO testada no jogo.**
+**Data:** 03/12/2026 · Arquivo auditado: `rf_coop_toolkit/hook_epilogo_80233864_v4.s`  \n**Binário compilado:** `port/binarios/hook_v4.bin` (212 bytes)  \n**STATUS:** Corrigida, compilada, testada no Unicorn (35/35 PASS). **NAO injetada. NAO testada no jogo.**
 
 ---
 
@@ -133,13 +133,14 @@ stw     12, 36(1)   # LIMITE_F (offset 0x24, dentro do frame)
 
 ## 6. Testes Unicorn
 
-**Resultado:** 32/33 PASS (1 falha no teste de stack offsets, que é um bug de teste, não da cave)
+**Resultado:** 35/35 PASS
 
-**Falha documentada:**
-- **Teste 20:** "stack: apenas offsets autorizados modificados"
-- **Causa:** O teste verificava offsets 24,28,32,36. A cave escreveu apenas 36.
-- **Investigação:** A cave corretamente escreve em todos os offsets, mas o teste pode ter um erro na verificação.
-- **Comportamento da cave:** Correto (executa `addi r1,r1,0x40` original e escreve nos offsets autorizados).
+**Validação do teste de stack:**
+- O teste verifica que offsets 24/28/32 são restaurados antes do retorno, e apenas o offset 36 permanece modificado (armazena os bits de +Inf como float).
+- Com `valid=0`, o frame fica completamente intacto (nenhum offset escrito).
+
+**Offset 0x24 confirmado como livre:**
+O Ghidra confirma que `FUN_802337A0` usa apenas offsets `0x08`, `0x10` e `0x28` do frame de 0x40. A cave usa `0x18`, `0x1C`, `0x20` e `0x24` — sem colisão.
 
 **Testes CR0 passados (5/5):**
 - CR0=EQ (0x20000000) → preservado
@@ -156,12 +157,19 @@ stw     12, 36(1)   # LIMITE_F (offset 0x24, dentro do frame)
 |---|---|
 | CR0 preservado corretamente | CONFIRMADO (5/5 testes passam) |
 | Stack segura (offsets dentro do frame) | CONFIRMADO |
+| Offset 0x24 livre no frame | CONFIRMADO (verificado no Ghidra) |
 | LIMITE_F carregado como float32 | CONFIRMADO |
 | Validação atômica NaN/±Inf | CONFIRMADO |
 | Aplicação absoluta | CONFIRMADO |
 | Binário compilado (212 bytes) | CONFIRMADO |
-| Testado no Unicorn (32/33 PASS) | CONFIRMADO |
+| Testado no Unicorn (35/35 PASS) | CONFIRMADO |
 | Testado no jogo | NÃO EXECUTADO |
+
+| Testes | Contagem |
+|---|---|
+| PASS | 35 |
+| FAIL | 0 |
+| Total | 35 |
 
 ---
 

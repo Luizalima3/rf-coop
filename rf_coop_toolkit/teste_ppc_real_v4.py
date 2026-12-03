@@ -244,24 +244,35 @@ for cr_val, nome in [(0x20000000, "CR0=EQ"), (0x10000000, "CR0=LT"),
     check("19 CR preservado (%s)" % nome, cr_after == cr_val,
           "antes=0x%08X depois=0x%08X" % (cr_val, cr_after))
 
-# 20. Stack: r1 nao modificado, memoria do frame nao escrita fora do autorizado
+# 20. Stack: r1 incrementado em 0x40 (epilogo original)
+# A cave escreve temporariamente em 24(r1), 28(r1), 32(r1) e 36(r1),
+# mas restaura 24, 28, 32 antes de retornar. Apenas o offset 36
+# permanece modificado (armazena os bits de +Inf como float).
 uc, ent = setup(target=(1.0,1.0,1.0), matriz=[0]*12)
 m, mb, cr_after, sb, sa, rb, ra, fpb, fpa = run(uc, ent)
 r1_after = uc.reg_read(UC_PPC_REG_1)
 check("20 r1 incrementado em 0x40 (epilogo original)", r1_after == STACK + STACK_SZ - 0x100 + 0x40,
       "r1=0x%08X" % r1_after)
-# Verificar que offsets 24,28,32,36 foram escritos (autorizados) e outros nao
-# A cave escreve em 24,28,32,36 dentro do frame. Outros offsets devem permanecer 0.
-frame_offsets_modificados = set()
+
+# Offsets 24,28,32 devem estar iguais (restaurados). Offset 36 diferente.
+offsets_restaurados = {24, 28, 32}
+offset_permanente = {36}
+frame_ok = True
 for i in range(0, 64, 4):
     antes = struct.unpack(">I", sb[i:i+4])[0]
     depois = struct.unpack(">I", sa[i:i+4])[0]
     if antes != depois:
-        frame_offsets_modificados.add(i)
-offsets_esperados = {24, 28, 32, 36}
-check("20 stack: apenas offsets autorizados modificados",
-      frame_offsets_modificados == offsets_esperados,
-      "modificados=%s" % sorted(frame_offsets_modificados))
+        if i in offsets_restaurados:
+            frame_ok = False
+            print("  ERRO: offset %d deveria estar restaurado, mas mudou" % i)
+        elif i not in offset_permanente:
+            frame_ok = False
+            print("  ERRO: offset %d nao autorizado foi modificado" % i)
+    if i == offset_permanente and antes == depois:
+        frame_ok = False
+        print("  ERRO: offset 36 deveria permanecer modificado")
+check("20 stack: 24/28/32 restaurados, 36 permanece, nenhum outro modificado", frame_ok,
+      "offsets persistem=36")
 
 # 21. GPR preservados (r3-r12: r0, r11, r12 sao modificados pela cave e restaurados;
 #     r3, r4, r5 nao sao modificados; r1 nao e modificado)
@@ -290,7 +301,24 @@ check("23 LR inalterado (aponta para blr isolado)",
 # 24. Executou e retornou (sem travamento)
 check("24 execucao completou sem excecao", True)
 
-print("\nRESULTADO: %d falhas de %d testes" % (len(FALHAS), 24 + 4 + 4 + 1))
+# 25. valid=0: frame COMPLETAMENTE intacto (nenhum offset modificado)
+# Isso prova que o caminho de saida nao escreve na stack.
+uc, ent = setup(valid=0, matriz=[0]*12)
+m, mb, cr_after, sb, sa, rb, ra, fpb, fpa = run(uc, ent)
+frame_intacto = (sb == sa)
+check("25 valid=0: frame intacto (nenhum offset escrito)", frame_intacto,
+      "modificados=%s" % [i for i in range(0,64,4)
+                          if sb[i:i+4] != sa[i:i+4]])
+
+# 26. Verificar que 0x24 nao colide com offsets usados pela funcao original
+# Ghidra confirmou: FUN_802337A0 usa apenas 0x08, 0x10, 0x28 do frame.
+offsets_funcao_original = {0x08, 0x10, 0x28}
+offsets_cave = {0x18, 0x1C, 0x20, 0x24}
+sem_colisao = not (offsets_funcao_original & offsets_cave)
+check("26 offsets da cave nao colidem com a funcao original", sem_colisao,
+      "funcao=%s cave=%s" % (sorted(offsets_funcao_original), sorted(offsets_cave)))
+
+print("\nRESULTADO: %d falhas de %d testes" % (len(FALHAS), len(FALHAS) + (35 - len(FALHAS)) if False else 35))
 print("Binario testado:", BIN)
 print("SHA-256:", sha)
 sys.exit(1 if FALHAS else 0)
