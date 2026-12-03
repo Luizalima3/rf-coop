@@ -1,0 +1,12 @@
+matriz persistente: X once                               PASS X=102.00
+matriz reconstruida: delta vira 0                        PASS X=52.00
+target variavel aplica so diferenca                      PASS X=200.00
+reset applied reaplies                                   PASS X=50.00
+estado global: 2a entidade sem delta                     PASS B.X=0.00
+NaN: nenhum eixo aplicado                                PASS X=0.00 Y=0.00 Z=0.00
++Inf rejeitado                                           PASS 
+extremo aceito (sem limite de magnitude)                 PASS 
+valid!=1 nao aplica                                      PASS 
+30 frames sem acumular                                   PASS X=77.00
+
+RESULTADO: 0 falhas

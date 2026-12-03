@@ -1,0 +1,42 @@
+BE float pack/unpack                                       PASS 437c0000
+BE 252.0 = 437c0000                                        PASS 437c0000
+BE trio                                                    PASS 
+X em +0x0C                                                 PASS 
+Y em +0x1C                                                 PASS 
+Z em +0x2C                                                 PASS 
++0x08 nao e translacao                                     PASS 
+branch b dentro do alcance (26 bits)                       PASS 0x1d549c
+branch decodificado volta ao alvo                          PASS 0x80408d00
+branch em bytes = 481d549c                                 PASS 
+cave 184 bytes                                             PASS 184
+lis r11,0x8040                                             PASS 
+ori r11,r11,0x8280                                         PASS 
+lwz r12,0x0C(r11) = 818B000C                               PASS 
+cmpwi r12,1 = 2C0C0001                                     PASS 
+bne epilogo (branch condicional)                           PASS 
+subf r12,r5,r4                                             PASS 
+addi r1,r1,0x40                                            PASS 
+blr                                                        PASS 
+sem mtctr/bctr no binario                                  PASS 
+sem bl (LR intacto)                                        PASS 
+sem psq_* (GQR0 intacto)                                   PASS 
+ent derivada = 0x92A05990                                  PASS 0x92a05990
+container esperado                                         PASS 
+r4 - r5 == 0x68                                            PASS 0x68
+r3 == container (valores capturados)                       PASS 
+container == *(r5+0x30) equivalente                        PASS 
+primeira aplicacao dx=100 -> delta 100                     PASS 
+segunda chamada mesmo alvo -> delta 0 (sem acumular)       PASS 
+mudanca alvo p/ 200 -> delta +100                          PASS 
+valid=0 -> nao aplica                                      PASS 
+NaN -> rejeitado                                           PASS 
+valid=7 (invalido) -> nao aplica                           PASS 
+reativar com alvo novo -> delta do estado anterior         PASS 
+cave nao clobberiza registradores proibidos                PASS 
+cave em RAM permitida (0x80408D00)                         PASS 
+hook site invalido rejeitado                               PASS 
+mailbox 0x80408280 na area reservada                       PASS 
+desligado nao altera estado                                PASS 
+ligado altera                                              PASS 
+
+TODOS PASS
