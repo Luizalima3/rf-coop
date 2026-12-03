@@ -155,3 +155,8 @@ dist/
 *~
 .DS_Store
 Thumbs.db
+
+# Arquivos extraidos do jogo
+rom_extraida/
+# Arquivos extraidos do jogo
+rom_extraida/
