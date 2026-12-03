@@ -1,0 +1,105 @@
+==============================================================================
+EXPERIMENTO E1 — Tabela de dispatch dos 33 objetos (PTR_LAB_803502d0)
+Somente leitura de data5.bin e text1.bin. Nenhuma escrita.
+==============================================================================
+ 0: bloco=0x8007173C size=0x164c   alloc=80040db8   ctor=80040db8  
+ 1: bloco=0x800717C8 size=0xb34    alloc=80040db8   ctor=80040db8  
+ 2: bloco=0x80071854 size=0xb34    alloc=80040db8   ctor=80040db8  
+ 3: bloco=0x800718E0 size=0xb34    alloc=80040db8   ctor=80040db8  
+ 4: bloco=0x8007196C size=0xb34    alloc=80040db8   ctor=80040db8  
+ 5: bloco=0x800719F8 size=0xb34    alloc=80040db8   ctor=80040db8  
+ 6: bloco=0x80071A84 size=0xb34    alloc=80040db8   ctor=80040db8  
+ 7: bloco=0x80071B10 size=0xb34    alloc=80040db8   ctor=80040db8  
+ 8: bloco=0x80071B9C size=0xb34    alloc=80040db8   ctor=80040db8  
+ 9: bloco=0x80071C28 size=0xb34    alloc=80040db8   ctor=80040db8  
+10: bloco=0x80071CB4 size=0xb34    alloc=80040db8   ctor=80040db8  
+11: bloco=0x80071D40 size=0xb34    alloc=80040db8   ctor=80040db8  
+12: bloco=0x80071DCC size=0xb34    alloc=80040db8   ctor=80040db8  
+13: bloco=0x80071E58 size=0xb34    alloc=80040db8   ctor=80040db8  
+14: bloco=0x80071EE4 size=0xb20    alloc=80040db8   ctor=80040db8  
+15: bloco=0x80071F70 size=0xb20    alloc=80040db8   ctor=80040db8  
+16: bloco=0x80071FFC size=0xb20    alloc=80040db8   ctor=80040db8  
+17: bloco=0x80072088 size=0xb20    alloc=80040db8   ctor=80040db8  
+18: bloco=0x80072114 size=0xb20    alloc=80040db8   ctor=80040db8  
+19: bloco=0x800721A0 size=0xb20    alloc=80040db8   ctor=80040db8  
+20: bloco=0x8007222C size=0xb20    alloc=80040db8   ctor=80040db8  
+21: bloco=0x800722B8 size=0xb20    alloc=80040db8   ctor=80040db8  
+22: bloco=0x80072344 size=0xb20    alloc=80040db8   ctor=80040db8  
+23: bloco=0x800723D0 size=0xb20    alloc=80040db8   ctor=80040db8  
+24: bloco=0x8007245C size=0xb20    alloc=80040db8   ctor=80040db8  
+25: bloco=0x800724E8 size=0xb20    alloc=80040db8   ctor=80040db8  
+26: bloco=0x80072574 size=0xb20    alloc=80040db8   ctor=80040db8  
+27: bloco=0x80072600 size=0xb20    alloc=80040db8   ctor=80040db8  
+28: bloco=0x8007268C size=0xb20    alloc=80040db8   ctor=80040db8  
+29: bloco=0x80072718 size=0xb20    alloc=80040db8   ctor=80040db8  
+30: bloco=0x800727A4 size=0xb24    alloc=80040db8   ctor=80040db8  
+31: bloco=0x80072830 size=0xb24    alloc=80040db8   ctor=80040db8  
+32: bloco=0x800728BC size=0xb20    alloc=80040db8   ctor=80040db8  
+
+--- Blocos únicos ---
+0x8007173C: size=0x164c alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x800717C8: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071854: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x800718E0: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x8007196C: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x800719F8: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071A84: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071B10: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071B9C: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071C28: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071CB4: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071D40: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071DCC: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071E58: size=0xb34 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071EE4: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071F70: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80071FFC: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80072088: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80072114: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x800721A0: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x8007222C: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x800722B8: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80072344: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x800723D0: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x8007245C: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x800724E8: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80072574: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80072600: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x8007268C: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80072718: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x800727A4: size=0xb24 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x80072830: size=0xb24 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)
+0x800728BC: size=0xb20 alloc=80040db8 ctor=80040db8
+    addi r12, r31, 0x45e4 | mtctr r12 | bctrl  | lwz r0, 0x10(r3)

@@ -1,0 +1,41 @@
+============================================================================
+E2 — 33 OBJETOS: construtor, tamanho, alocador
+============================================================================
+slot  0: bloco=0x8007173C tam=0x164c  alloc=0x80040db8   ctor=0x80066204  
+slot  1: bloco=0x800717C8 tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot  2: bloco=0x80071854 tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot  3: bloco=0x800718E0 tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot  4: bloco=0x8007196C tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot  5: bloco=0x800719F8 tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot  6: bloco=0x80071A84 tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot  7: bloco=0x80071B10 tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot  8: bloco=0x80071B9C tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot  9: bloco=0x80071C28 tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot 10: bloco=0x80071CB4 tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot 11: bloco=0x80071D40 tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot 12: bloco=0x80071DCC tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot 13: bloco=0x80071E58 tam=0xb34   alloc=0x80040db8   ctor=0x8013db70  
+slot 14: bloco=0x80071EE4 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 15: bloco=0x80071F70 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 16: bloco=0x80071FFC tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 17: bloco=0x80072088 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 18: bloco=0x80072114 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 19: bloco=0x800721A0 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 20: bloco=0x8007222C tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 21: bloco=0x800722B8 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 22: bloco=0x80072344 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 23: bloco=0x800723D0 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 24: bloco=0x8007245C tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 25: bloco=0x800724E8 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 26: bloco=0x80072574 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 27: bloco=0x80072600 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 28: bloco=0x8007268C tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 29: bloco=0x80072718 tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+slot 30: bloco=0x800727A4 tam=0xb24   alloc=0x80040db8   ctor=0x802228b0  
+slot 31: bloco=0x80072830 tam=0xb24   alloc=0x80040db8   ctor=0x802228b0  
+slot 32: bloco=0x800728BC tam=0xb20   alloc=0x80040db8   ctor=0x800934f4  
+
+============================================================================
+E3 — XREFS de 0x805711CC no disassembly
+============================================================================
+total linhas: 0
