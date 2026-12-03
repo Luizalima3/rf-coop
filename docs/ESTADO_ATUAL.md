@@ -115,3 +115,88 @@ a 30 FPS. O co-op foi implementado por **automação de arquivos do runner**
   arquivo enquanto ele é renomeado.
 - O `os.replace` direto em pastas vigiadas pelo runner é a causa do
   `PermissionError`.
+
+---
+
+## Correções 02/12 (anexadas; nada foi apagado acima)
+
+As entradas abaixo **revisam** afirmações das seções anteriores. Em caso de
+conflito, prevalecem os dados desta seção e as evidências de `docs/LOG.md`
+(02/12). Este arquivo não é mais tratado como "documento autoritativo": é um
+registro datado de sessão, com a lista de conflitos ao final.
+
+### a) Translação da matriz da entidade — offsets corretos
+
+A translação da matriz da entidade de desenho está em:
+
+| Eixo | Offset relativo à entidade | Endereço medido (entidade `0x92A05990`) |
+|---|---|---|
+| X | `+0x0C` | `0x92A0599C` |
+| Y | `+0x1C` | `0x92A059AC` |
+| Z | `+0x2C` | `0x92A059BC` |
+
+**Não** são `+0`/`+4`/`+8`. Escrever três floats consecutivos a partir de
+`0x92A0599C` sobrescreve `+0x10`/`+0x14` da matriz e **deforma o modelo** —
+por isso o teste corrigido escreve **apenas um float** em `+0x0C`.
+
+### b) `0x92A0599C` não é game ID
+
+Removida a afirmação da linha antiga "game ID `RUFEMV` confirmado no
+`sys/boot.bin`". `0x92A0599C` é um endereço de **heap MEM2** (translação X da
+matriz da entidade). O game ID `RUFEMV` vem de `sys/boot.bin`, não de heap.
+
+### c) Endereços de heap devem ser derivados, não fixados
+
+A entidade de desenho **não** deve ser fixada em `0x92A05990`. O caminho
+correto de resolução é:
+
+```
+pool[7] = ler u32 em 0x804863D8 + 7*4
+raiz    = ler u32 em pool[7] + 0x70
+entidade= ler u32 em raiz + 0x38 + 72*0xC8
+X da entidade = entidade + 0x0C
+```
+
+### d) `write_memory` no port só é efetivo com o core pausado
+
+Reconciliação da marca "✅ Escrita de posição via automação" da tabela antiga:
+
+- **Core rodando:** `write_memory` responde `processed`, mas o dado **não
+  altera** ou é reescrito no ciclo seguinte (`LOG.md` 02/12, FATO 1).
+- **Core pausado:** a mesma escrita muda o hex imediatamente (FATO 2).
+- Protocolo validado: `pause` → `write_memory` → `read_memory` → `screenshot`
+  → `resume` → confirmar frame counter em `0x80570FF4`.
+
+Portanto a marca ✅ vale apenas para a **efetivação da escrita com core
+pausado**, não para persistência com o core rodando.
+
+### e) Troca de "documento autoritativo"
+
+O parágrafo antigo que dizia "Este é o documento **autoritativo** ... este
+prevalece" é substituído por: este é um **registro datado por sessão**
+(02/12/2026). Abaixo, a lista de conflitos conhecidos:
+
+| Conflito | Versão antiga | Correção 02/12 |
+|---|---|---|
+| Offsets de translação | `+0/+4/+8` | `+0x0C/+0x1C/+0x2C` |
+| `0x92A0599C` | "game ID" | heap MEM2, translação X |
+| Entidade de desenho | endereço fixo | via `pool[7]+0x70 → +0x38 + 72*0xC8` |
+| Escrita via automação | ✅ irrestrito | ✅ somente com core pausado |
+| Trilhas A/B | ausentes | restauradas abaixo |
+
+### f) Trilhas restauradas
+
+**Trilha A — NPC da vassoura + mailbox.** Registrada em sessões anteriores:
+varredura da struct de item em `0x804A8940` com strings de armas; mailbox
+`0x80408240` usado pela ponte UDP (`coop_bridge.py`), `0x80408200` e
+`0x80408220` em conflito. O "puppet" da trilha A era um marcador de item,
+não um NPC — não deve ser apresentado como segundo personagem.
+
+**Trilha B — árvore secundária.** Registrada em `docs/LOG.md`: construção de
+uma árvore visual própria (`BuildSceneTree`), com listas em `+0x78/+0x80/+0x88`
+e despacho via `FUN_800318A8`/`FUN_800317E0`. O callback **`FUN_8007C164`
+chegou a ser executado** para a segunda entidade (breakpoint em
+`0x80031878`, `r4 = 0x8040F8D0`, `CTR = 0x8007C164`), mas nenhum corpo
+apareceu: a matriz mundo da entidade secundária permaneceu identidade por
+falta de objeto de pool com matriz válida em `+0x40`. Trilha **aberta**, não
+concluída.

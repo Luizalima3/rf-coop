@@ -1,0 +1,3 @@
+runner: running
+estado atual: running
+FALHA: nao resolveu entidade

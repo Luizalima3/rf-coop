@@ -1,0 +1,6 @@
+state: running frame: 2955
+pool[0] = None
+pool[1] = None
+pool[7] = None
+pool[8] = None
+pos 9F14: (0.0, 0.0, 0.0)

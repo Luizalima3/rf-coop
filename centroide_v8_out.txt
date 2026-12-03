@@ -1,0 +1,8 @@
+state running frame 26973
+shot CENT-A processed
+pause processed
+write X0 processed
+le X: 0.03099999949336052
+shot CENT-B processed
+resume processed
+PIL/analise falhou: [Errno 13] Permission denied: 'C:\\Users\\JAN\\AppData\\Local\\RFCoopMg\\perfil-ab\\automation\\screenshots\\CENT-B.png'

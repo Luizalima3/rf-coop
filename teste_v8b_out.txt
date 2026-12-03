@@ -1,0 +1,26 @@
+state: running frame: 25889
+slots com container: [(0, '0x929fc940', 0), (1, '0x92a01f80', 0)]
+escolhido slot 0 ator=0x929E48E0 container=0x929FC940 base=0x929fc9d0 stride=0xc8
+ENTIDADE 0x92A00210 (slot 0, +0x38+72*0xC8)
+BASE: X=0.031 Y=0.000 Z=12.204 | bf 34 d9 a6 bf 34 d9 a4 3c fa 5f 10 3c fa 5c 6d 3f 84 f4 20 3f 84 f4 1f 3f 84 f4 20 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 41 43 43 5f
+
+=== FASE 1: CORE RODANDO ===
+  WRITE w1 @ 0x92A0021C = 50.031 -> processed
+  +00 frames: X=50.031 Y=0.000 Z=12.204 (frame=26203)
+  +01 frames: X=50.031 Y=0.000 Z=12.204 (frame=26215)
+  +05 frames: X=50.031 Y=0.000 Z=12.204 (frame=26235)
+  +30 frames: X=50.031 Y=0.000 Z=12.204 (frame=26307)
+  SHOT OFFS2-RUN: processed
+
+=== FASE 2: CORE PAUSADO ===
+  pause: processed
+  WRITE w2 @ 0x92A0021C = 50.031 -> processed
+  PAUSADO antes: X=50.031 Y=0.000 Z=12.204
+  PAUSADO depois: X=50.031 Y=0.000 Z=12.204
+  SHOT OFFS2-PAUSE: processed
+  resume: processed
+  frame final: 26341
+
+=== RESUMO ===
+  entidade=0x92A00210  escrito APENAS +0x0C (1 float)
+  indices mudados no estado pausado: []
