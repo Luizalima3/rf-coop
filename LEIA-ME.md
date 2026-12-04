@@ -27,6 +27,11 @@ Ferramenta associada: `rf_coop_toolkit/inspecionar_hxhb_auxiliar.py`.
 - [docs/LOG.md](docs/LOG.md) — histórico de tentativas.
 - [docs/automacao.md](docs/automacao.md) — protocolo de automação.
 
+## 4.1. Novas investigações (04/12/2026)
+- [docs/INVESTIGACAO_FUN_800A4500.md](docs/INVESTIGACAO_FUN_800A4500.md) — FUN_800A4500: obtenção de entidade por slot
+- [docs/INVESTIGACAO_FUN_80074E90.md](docs/INVESTIGACAO_FUN_80074E90.md) — FUN_80074E90: consulta de tabela de ponteiros de entidades (31 chamadas)
+- [docs/INVESTIGACAO_SLOT_11.md](docs/INVESTIGACAO_SLOT_11.md) — Slot 11 (0xB): tratamento especial, não confirmado como segundo jogador
+
 ## 5. Documentos históricos
 `RESUMO_FINAL.md`, `ESTADO_DO_PROJETO.md`, `REQUISITOS_PARA_FINALIZAR.md`, `PLAYBOOK_APLICADO.md` e `DOCUMENTACAO_TECNICA_COOP.md` são mantidos por histórico. Em caso de conflito sobre o estado atual, prevalece `docs/ESTADO_ATUAL.md`.
 

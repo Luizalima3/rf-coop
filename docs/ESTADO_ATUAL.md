@@ -237,3 +237,116 @@ chegou a ser executado** para a segunda entidade (breakpoint em
 apareceu: a matriz mundo da entidade secundária permaneceu identidade por
 falta de objeto de pool com matriz válida em `+0x40`. Trilha **aberta**, não
 concluída.
+
+---
+
+## Novas descobertas (04/12/2026)
+
+### FUN_800A4500 — Obtenção de entidade por slot
+
+**Endereço:** `0x800A4500`  
+**Classificação:** CONFIRMADO ESTATICAMENTE
+
+Rotina de obtenção de entidade por slot, condicionada a verificações de estado.
+Recebe índice em `r3` e retorna ponteiro da entidade ou zero.
+
+**Fluxo confirmado:**
+1. Chama `FUN_80097DA4` (`0x800A4514`) — retorna objeto global
+2. Acessa campo `+0x4C` do objeto global (`0x800A4518`)
+3. Acessa campo `+0x10` do objeto apontado (`0x800A451C`)
+4. Para slot zero: consulta diretamente `0x804863D8` (`0x800A4538/3C`)
+5. Para slot != zero: chama `FUN_80074E90(slot)` (`0x800A4548`)
+6. Se `FUN_80074E90` retorna zero: retorna zero
+7. Caso contrário: lê `tabela[0x804863D8 + slot*4]` (`0x800A4558-60`)
+
+**Documento:** `docs/INVESTIGACAO_FUN_800A4500.md`
+
+---
+
+### FUN_80074E90 — Consulta de tabela de ponteiros de entidades
+
+**Endereço:** `0x80074E90`  
+**Classificação:** CONFIRMADO ESTATICAMENTE (disassembly)  
+**Campo +0x260:** HIPÓTESE / A INVESTIGAR
+
+Consulta `tabela[slot]` em `0x804863D8`. Se não-nulo, retorna `entidade+0x260`.
+
+**Pseudocódigo:**
+```c
+int FUN_80074E90(int slot) {
+    void **tabela = (void**)0x804863D8;
+    void *entidade = tabela[slot];
+    if (entidade == NULL) return 0;
+    return *(int*)(entidade + 0x260);
+}
+```
+
+**31 chamadas diretas encontradas** no executável, incluindo:
+`0x800732FC`, `0x800937CC`, `0x800A43B4`, `0x800A4548`, `0x800A45A4`,
+`0x800A4658`, `0x800A7B2C`, e outras em `0x8021xxxx`.
+
+**Documento:** `docs/INVESTIGACAO_FUN_80074E90.md`
+
+---
+
+### Slot 11 (0xB) — Tratamento especial
+
+**Classificação:** HIPÓTESE / A INVESTIGAR
+
+Consultado explicitamente em duas regiões:
+- `0x800732FC`: `li r3, 0xb` → `bl 0x80074e90`
+- `0x800937CC`: `li r3, 0xb` → `bl 0x80074e90`
+
+Também tratado em `FUN_800A4260` (spawn do 24 quando slot=0xB).
+
+**Não está confirmado que o slot 11 represente o segundo jogador.**
+
+**Documento:** `docs/INVESTIGACAO_SLOT_11.md`
+
+---
+
+### Classificação das evidências (04/12/2026)
+
+| Evidência | Classificação |
+|-----------|---------------|
+| `FUN_800A4500` chama `FUN_80097DA4` | CONFIRMADO ESTATICAMENTE |
+| `FUN_800A4500` chama `FUN_80074E90` | CONFIRMADO ESTATICAMENTE |
+| Tabela de ponteiros `0x804863D8` | CONFIRMADO ESTATICAMENTE |
+| Campo `+0x260` acessado por `FUN_80074E90` | CONFIRMADO ESTATICAMENTE (acesso), HIPÓTESE (significado) |
+| Slot 11 consultado em `0x800732FC` e `0x800937CC` | CONFIRMADO ESTATICAMENTE |
+| Slot 11 = segundo jogador | **NÃO COMPROVADO** |
+| Segundo Raguna criado com sucesso | **NÃO COMPROVADO DINAMICAMENTE** |
+| Coop local verdadeiro | **NÃO COMPROVADO** |
+
+---
+
+### Problema de hook já identificado
+
+**`0x8003CE20` contém `blr` no epílogo de uma função.** O hook antigo neste
+endereço é inválido e não deve ser utilizado.
+
+Não implementar novo hook automaticamente em `0x800F35E8`. Esse endereço
+contém uma chamada normal para `FUN_8006454C`; qualquer modificação exige
+análise do contexto, preservação da instrução original, ABI, registradores e LR.
+
+---
+
+### Próximas tarefas técnicas (04/12/2026)
+
+1. Extrair e analisar rotinas que chamam `FUN_80074E90`, especialmente
+   `0x800732FC`, `0x800937CC`, `0x800A43B4`, `0x800A45A4` e `0x800A4658`.
+2. Investigar quem escreve no campo `entidade + 0x260`.
+3. Investigar a estrutura global acessada por `FUN_80097DA4`.
+4. Investigar o tratamento especial do slot `0xB` em `FUN_800A4260` e `FUN_80072D2C`.
+5. Verificar em runtime, com leitura controlada e savestate, o estado dos slots e os ponteiros retornados.
+6. Somente depois planejar a criação de um segundo Raguna e a integração de seus controles.
+7. Desenvolver estratégia segura de hook, preservando instruções originais, registradores, LR, stack e possibilidade de restauração.
+
+---
+
+### Confirmações de regras do projeto
+
+- **Nenhum código foi injetado no Dolphin** nesta atualização documental.
+- **Nenhuma ROM ou save foi modificado.**
+- **Não houve commit ou push no repositório.**
+- **Nenhuma hipótese foi apresentada como fato.**

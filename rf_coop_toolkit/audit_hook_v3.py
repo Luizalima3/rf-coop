@@ -96,4 +96,10 @@ disasm_range(0x8006454C, 30, "FUN_8006454C (atualização de entidade)")
 search_bytes_in_text("80 4a 04 82", "lis para 0x804A82xx (possível mailbox)")
 search_bytes_in_text("80 40 82 00", "lis 0x8040 (cave)")
 
+# 8. Endereço pretendido para o hook e seu contexto
+disasm_range(0x8003CE00, 40, "ALVO DO HOOK 0x8003CE20")
+
+# 9. Início da função que termina em 0x8003CE20
+disasm_range(0x8003CDE0, 24, "FUNCAO ANTERIOR AO HOOK")
+
 print("\nFIM DA AUDITORIA")
