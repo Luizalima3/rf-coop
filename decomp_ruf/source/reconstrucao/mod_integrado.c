@@ -17,11 +17,22 @@ void movement_set_posicao(PlayerActor *ator, f32 x, f32 y, f32 z);
 void render_desenhar_entidade(void *ctx, RenderEntity *e);
 RenderEntity *entity_from_slot(int slot);
 
+/* FUN_800A4500: obter ator/entidade por slot (estudo, secao 4.1).
+ * Assinatura hipotese: (slot) -> ponteiro. Confirmar dinamicamente. */
+typedef void *(*fn_ent_por_slot)(int);
+#define ENTIDADE_POR_SLOT ((fn_ent_por_slot)0x800A4500)
+
 union BitsFloat { u32 u; f32 f; };
 
 /* Estado do mod (persiste entre frames) */
 static int   slot_segundo = -1;
 static u32   ultimo_seq   = 0;
+
+/* Ator do segundo personagem (obtido por FUN_800A4500(slot)).
+ * CORRECAO do problema apontado em docs/estudo_engenharia_reversa
+ * NSMBW_RuneFactory.md secao 4.2: o integrador usava PLAYER_ACTOR
+ * (o ator original) em vez do ator do slot secundario. */
+static PlayerActor *ator_segundo = 0;
 
 /* Funcao chamada 1x por frame pelo hook B_HOOK(0x8003CE20). */
 void ModMain(void)
@@ -47,15 +58,18 @@ void ModMain(void)
         MB_SPAWN[0] = 0u;   /* consome o comando */
     }
 
-    /* Se o spawn completou, podemos operar sobre a entidade */
+    /* Se o spawn completou, operar sobre o ator do SEGUNDO slot —
+     * nunca sobre PLAYER_ACTOR (secao 4.2 do estudo NSMBW/RFF). */
     if (slot_segundo >= 0 && actor_spawn_pronto(slot_segundo)) {
-        RenderEntity *e = entity_from_slot(slot_segundo);
-        if (e) {
-            /* movimento: atualiza vetores do ator do jogador */
-            movement_atualizar_vetores(PLAYER_ACTOR);
-            /* controle: canal 1 -> struct do segundo ator (quando disponivel) */
-            /* render: desenho e feito pelo jogo via callback natural */
-            (void)e;
+        if (!ator_segundo) {
+            ator_segundo = (PlayerActor *)ENTIDADE_POR_SLOT(slot_segundo);
+        }
+        if (ator_segundo) {
+            /* ciclo independente: entrada -> movimento -> desenho,
+             * cada um operando sobre ator_segundo */
+            movement_atualizar_vetores(ator_segundo);
+            input_copiar_analogico(1, GetPlayerInputStruct(1));
+            /* render: o jogo desenha via callback natural (+0x5C) */
         }
     }
 
