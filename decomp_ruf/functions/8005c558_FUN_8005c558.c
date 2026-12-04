@@ -1,0 +1,21 @@
+// ===== 8005c558 FUN_8005c558 =====
+
+void FUN_8005c558(undefined4 *param_1)
+
+{
+  param_1[2] = 0;
+  param_1[1] = 0;
+  *param_1 = &DAT_8034fe48;
+  param_1[3] = 0x12;
+  param_1[5] = 0;
+  param_1[6] = 0;
+  param_1[7] = 0;
+  param_1[8] = 0;
+  param_1[9] = 0;
+  param_1[4] = 0x12;
+  param_1[0xb] = 0;
+  param_1[0xc] = 0;
+  param_1[0xd] = 0xffffffff;
+  param_1[0xe] = 1;
+  return;
+}

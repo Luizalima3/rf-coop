@@ -1,0 +1,17 @@
+// ===== 8029e9d4 FUN_8029e9d4 =====
+
+void FUN_8029e9d4(void)
+
+{
+  DAT_805401a4 = FUN_8029ea44;
+  DAT_805401a8 = FUN_8029ebd0;
+  DAT_805401ac = 0;
+  DAT_805401b0 = FUN_8029edac;
+  DAT_805401b4 = FUN_8029eee8;
+  DAT_805401b8 = FUN_8029f0d4;
+  DAT_805401bc = 0;
+  DAT_805401c0 = 0;
+  DAT_805401c4 = FUN_8029f2cc;
+  DAT_805401c8 = FUN_8029f3dc;
+  return;
+}

@@ -1,0 +1,80 @@
+// ===== 80070a70 FUN_80070a70 =====
+
+void FUN_80070a70(undefined4 *param_1)
+
+{
+  undefined4 uVar1;
+  undefined4 uVar2;
+  undefined4 uVar3;
+  undefined4 uVar4;
+  undefined4 uVar5;
+  undefined4 uVar6;
+  float fVar7;
+  float fVar8;
+  
+  fVar8 = FLOAT_80572714;
+  fVar7 = FLOAT_80572710;
+  *param_1 = &DAT_80350288;
+  param_1[3] = fVar7;
+  param_1[2] = fVar7;
+  param_1[1] = fVar7;
+  param_1[6] = fVar7;
+  param_1[5] = fVar7;
+  param_1[4] = fVar7;
+  param_1[9] = fVar7;
+  param_1[8] = fVar7;
+  param_1[7] = fVar7;
+  param_1[0xc] = fVar7;
+  param_1[0xb] = fVar7;
+  param_1[10] = fVar7;
+  param_1[0xf] = fVar7;
+  param_1[0xe] = fVar7;
+  param_1[0xd] = fVar7;
+  param_1[0x10] = fVar8;
+  param_1[0x14] = fVar7;
+  param_1[0x18] = fVar7;
+  param_1[0x11] = fVar7;
+  param_1[0x15] = fVar8;
+  param_1[0x19] = fVar7;
+  param_1[0x12] = fVar7;
+  param_1[0x16] = fVar7;
+  param_1[0x1a] = fVar8;
+  param_1[0x13] = fVar7;
+  param_1[0x17] = fVar7;
+  param_1[0x1b] = fVar7;
+  param_1[0x1c] = 0;
+  uVar1 = DAT_804890c8;
+  param_1[1] = DAT_804890c8;
+  uVar3 = DAT_804890cc;
+  param_1[2] = DAT_804890cc;
+  uVar5 = DAT_804890d0;
+  param_1[3] = DAT_804890d0;
+  uVar2 = DAT_804890c8;
+  param_1[4] = DAT_804890c8;
+  uVar4 = DAT_804890cc;
+  param_1[5] = DAT_804890cc;
+  uVar6 = DAT_804890d0;
+  param_1[6] = DAT_804890d0;
+  param_1[7] = DAT_804890e0;
+  param_1[8] = DAT_804890e4;
+  param_1[9] = DAT_804890e8;
+  param_1[10] = uVar1;
+  param_1[0xb] = uVar3;
+  param_1[0xc] = uVar5;
+  param_1[0xd] = uVar2;
+  param_1[0xe] = uVar4;
+  param_1[0xf] = uVar6;
+  param_1[0x10] = fVar8;
+  param_1[0x14] = fVar7;
+  param_1[0x18] = fVar7;
+  param_1[0x11] = fVar7;
+  param_1[0x15] = fVar8;
+  param_1[0x19] = fVar7;
+  param_1[0x12] = fVar7;
+  param_1[0x16] = fVar7;
+  param_1[0x1a] = fVar8;
+  param_1[0x13] = fVar7;
+  param_1[0x17] = fVar7;
+  param_1[0x1b] = fVar7;
+  return;
+}

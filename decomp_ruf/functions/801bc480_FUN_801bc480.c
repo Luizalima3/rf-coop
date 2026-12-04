@@ -1,0 +1,8 @@
+// ===== 801bc480 FUN_801bc480 =====
+
+void FUN_801bc480(int param_1)
+
+{
+  FUN_800f8544((int *)(*(int *)(param_1 + 0x1c) + 4),10);
+  return;
+}

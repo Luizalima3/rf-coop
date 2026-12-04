@@ -1,8 +1,8 @@
-? fn_800731EC();                                    /* extern */
-extern ? lbl_804866E4;
+M2C_UNK fn_800731EC();                              /* extern */
+extern M2C_UNK lbl_804866E4;
 
 void fn_80072F78(void) {
-    ? *var_r3;
+    M2C_UNK *var_r3;
     s32 var_ctr;
     s32 var_r4;
 
@@ -11,11 +11,11 @@ loop_1:
     var_r4 = 0;
     var_ctr = 0xB;
 loop_2:
-    if ((s32) var_r3->unk18 == 1) {
+    if ((s32) M2C_FIELD(var_r3, s32 *, 0x18) == 1) {
         var_r4 = 1;
-    } else if ((s32) var_r3->unk4C == 1) {
+    } else if ((s32) M2C_FIELD(var_r3, s32 *, 0x4C) == 1) {
         var_r4 = 1;
-    } else if ((s32) var_r3->unk80 == 1) {
+    } else if ((s32) M2C_FIELD(var_r3, s32 *, 0x80) == 1) {
         var_r4 = 1;
     } else {
         var_r3 += 0x9C;

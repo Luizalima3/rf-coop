@@ -1,9 +1,9 @@
-? fn_80072D2C(s32, f32 *, ? *);                     /* extern */
+M2C_UNK fn_80072D2C(s32, f32 *, M2C_UNK *);         /* extern */
 s32 fn_80073184(s32);                               /* extern */
 s32 fn_800731A8(s32);                               /* extern */
 s32 fn_800731C8(s32);                               /* extern */
 s32 fn_800A4500(s32);                               /* extern */
-extern ? lbl_804890C8;
+extern M2C_UNK lbl_804890C8;
 extern f32 lbl_80572AD8;
 
 s32 fn_800A4260(s32 arg0, void *arg1) {
@@ -15,9 +15,9 @@ s32 fn_800A4260(s32 arg0, void *arg1) {
     spC = lbl_80572AD8;
     sp10 = lbl_80572AD8;
     if (arg1 != NULL) {
-        sp8 = arg1->unk0;
-        spC = arg1->unk4;
-        sp10 = arg1->unk8;
+        sp8 = M2C_FIELD(arg1, f32 *, 0);
+        spC = M2C_FIELD(arg1, f32 *, 4);
+        sp10 = M2C_FIELD(arg1, f32 *, 8);
     }
     if (arg0 == 0) {
         return 0;

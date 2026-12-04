@@ -1,0 +1,17 @@
+// ===== 80175ee0 FUN_80175ee0 =====
+
+void FUN_80175ee0(int param_1)
+
+{
+  int iVar1;
+  undefined4 uVar2;
+  
+  FUN_80175a0c();
+  iVar1 = FUN_800355ac(*(int *)(param_1 + 0x78),0);
+  if (iVar1 != 0) {
+    uVar2 = *(undefined4 *)(param_1 + 0x78);
+    iVar1 = FUN_8013ec7c(-0x7fb951c0,*(int *)(param_1 + 0xf8),0);
+    FUN_80035740(uVar2,iVar1,0);
+  }
+  return;
+}

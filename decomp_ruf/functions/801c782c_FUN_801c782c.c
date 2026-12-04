@@ -1,0 +1,23 @@
+// ===== 801c782c FUN_801c782c =====
+
+void FUN_801c782c(int *param_1)
+
+{
+  int iVar1;
+  
+  FUN_800d9ffc(param_1);
+  if (param_1[0x1d] < 0) {
+    iVar1 = param_1[0x49];
+    if (iVar1 == 0) {
+      (**(code **)(*param_1 + 0xa4))(param_1);
+      param_1[0x49] = 1;
+    }
+    else if (iVar1 == 1) {
+      (**(code **)(*param_1 + 0xa8))(param_1);
+    }
+    else if (iVar1 == 2) {
+      FUN_800da354((int)param_1);
+    }
+  }
+  return;
+}

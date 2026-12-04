@@ -1,0 +1,87 @@
+// ===== 8014dba4 FUN_8014dba4 =====
+
+undefined4 * FUN_8014dba4(undefined4 *param_1)
+
+{
+  float fVar1;
+  float fVar2;
+  
+  FUN_800d9ce0(param_1);
+  fVar2 = FLOAT_80574764;
+  fVar1 = FLOAT_80574760;
+  *param_1 = &DAT_80365700;
+  param_1[0x4e] = fVar1;
+  param_1[0x50] = fVar1;
+  param_1[0x51] = fVar1;
+  param_1[0x52] = fVar1;
+  param_1[0x53] = fVar1;
+  param_1[0x59] = fVar1;
+  param_1[0x58] = fVar1;
+  param_1[0x57] = fVar1;
+  param_1[0x5a] = fVar2;
+  param_1[0x5e] = fVar1;
+  param_1[0x62] = fVar1;
+  param_1[0x5b] = fVar1;
+  param_1[0x5f] = fVar2;
+  param_1[99] = fVar1;
+  param_1[0x5c] = fVar1;
+  param_1[0x60] = fVar1;
+  param_1[100] = fVar2;
+  param_1[0x5d] = fVar1;
+  param_1[0x61] = fVar1;
+  param_1[0x65] = fVar1;
+  param_1[0x54] = fVar1;
+  param_1[0x55] = fVar1;
+  param_1[0x56] = fVar1;
+  param_1[0x68] = fVar1;
+  param_1[0x67] = fVar1;
+  param_1[0x66] = fVar1;
+  param_1[0x6b] = fVar1;
+  param_1[0x6a] = fVar1;
+  param_1[0x69] = fVar1;
+  param_1[0x72] = fVar2;
+  param_1[0x76] = fVar1;
+  param_1[0x7a] = fVar1;
+  param_1[0x73] = fVar1;
+  param_1[0x77] = fVar2;
+  param_1[0x7b] = fVar1;
+  param_1[0x74] = fVar1;
+  param_1[0x78] = fVar1;
+  param_1[0x7c] = fVar2;
+  param_1[0x75] = fVar1;
+  param_1[0x79] = fVar1;
+  param_1[0x7d] = fVar1;
+  param_1[0x80] = fVar1;
+  param_1[0x7f] = fVar1;
+  param_1[0x7e] = fVar1;
+  param_1[0x81] = 0;
+  param_1[0x6c] = 0;
+  param_1[0x6f] = 0;
+  param_1[0x6d] = 0x40;
+  param_1[0x6e] = 2;
+  *(undefined2 *)(param_1 + 0x82) = 0xffff;
+  param_1[0x70] = fVar1;
+  param_1[0x8a] = fVar1;
+  param_1[0x89] = fVar1;
+  param_1[0x88] = fVar1;
+  param_1[0x8d] = fVar1;
+  param_1[0x8c] = fVar1;
+  param_1[0x8b] = fVar1;
+  param_1[0x98] = fVar1;
+  param_1[0x97] = fVar1;
+  param_1[0x96] = fVar1;
+  param_1[0x48] = 0x2000;
+  param_1[0x49] = 0xb;
+  param_1[0x4a] = 0;
+  param_1[0x90] = 0;
+  param_1[0x91] = 0;
+  param_1[0x83] = 0;
+  param_1[0x4b] = 0;
+  param_1[0x4c] = fVar1;
+  param_1[0x4d] = 0;
+  param_1[0x92] = 1;
+  param_1[0x93] = 0;
+  param_1[0x94] = 0x107d;
+  param_1[0x95] = 0x107e;
+  return param_1;
+}

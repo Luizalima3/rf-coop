@@ -1,6 +1,13 @@
 # Relatório Final — Infraestrutura de Decomp RUFEMV
 
-**Data:** 03/12/2026 · **Jogo:** Rune Factory Frontier NTSC-U (RUFEMV Rev 0)
+**Data:** 03/12/2026 · **Atualizado:** 04/12/2026 · **Jogo:** Rune Factory Frontier NTSC-U (RUFEMV Rev 0)
+
+> **Atualização 04/12:** projeto `decomp/` unido a este; 3 funções bloqueadas
+> por jump table convertidas (`scripts/corrigir_jumptables.py`); pipeline
+> único `scripts/converter_m2c.ps1` converte e valida **28/28 funções
+> críticas** com o devkitPPC. Detalhes: `docs/DECOP_UNIFICADO_04_12.md`.
+> O matching byte-a-byte continua indisponível (mwcceppc), mas não é
+> requisito para o mod.
 
 ## 1. Ferramentas instaladas
 

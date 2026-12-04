@@ -1,0 +1,8 @@
+// ===== 80255e84 FUN_80255e84 =====
+
+undefined8 FUN_80255e84(int param_1,uint param_2,int param_3)
+
+{
+  return CONCAT44(param_1 << param_3 | param_2 >> 0x20 - param_3 | param_2 << param_3 + -0x20,
+                  param_2 << param_3);
+}

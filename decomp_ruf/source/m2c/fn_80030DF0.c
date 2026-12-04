@@ -1,5 +1,5 @@
-? fn_80030C18(void *);                              /* extern */
-? fn_80030D1C(s32, void *, s32);                    /* extern */
+M2C_UNK fn_80030C18(void *);                        /* extern */
+M2C_UNK fn_80030D1C(s32, void *, s32);              /* extern */
 
 void fn_80030DF0(s32 arg0, void *arg1) {
     s32 var_r30;
@@ -24,10 +24,10 @@ void fn_80030DF0(s32 arg0, void *arg1) {
     var_r3 = 0;
     var_r6 = 0;
 loop_8:
-    if (var_r6 < (u32) arg1->unk34) {
-        temp_r5 = arg1->unk38 + (arg1->unk3C * var_r6);
-        if ((s16) temp_r5->unk3C->unk66 != -1) {
-            *(arg1->unk68 + var_r3) = temp_r5;
+    if (var_r6 < (u32) M2C_FIELD(arg1, u32 *, 0x34)) {
+        temp_r5 = M2C_FIELD(arg1, s32 *, 0x38) + (M2C_FIELD(arg1, s32 *, 0x3C) * var_r6);
+        if ((s16) M2C_FIELD(M2C_FIELD(temp_r5, void **, 0x3C), s16 *, 0x66) != -1) {
+            *((void **) M2C_FIELD(arg1, s32 *, 0x68) + (var_r3 / 4)) = temp_r5;
             var_r3 += 4;
         }
         var_r6 += 1;

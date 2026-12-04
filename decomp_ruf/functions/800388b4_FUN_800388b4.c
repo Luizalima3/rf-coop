@@ -1,0 +1,12 @@
+// ===== 800388b4 FUN_800388b4 =====
+
+void FUN_800388b4(void)
+
+{
+  DAT_803af118 = 0;
+  DAT_803af11c = 0x80000000;
+  FUN_8000443c(-0x7fc50ee0,0,0x1f);
+  FUN_8022f550(&DAT_803ace00,FUN_800387d0,&DAT_803af118,0x803af118,0x2000,0xf,1);
+  FUN_8022fbb8(-0x7fc53200);
+  return;
+}

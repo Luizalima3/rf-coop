@@ -8,7 +8,10 @@ com dois personagens Raguna independentes na mesma instância.
 
 **Importante:** este projeto é de análise. Não modifica a ROM original nem os saves.
 
-## Estado atual (03/12/2026)
+## Estado atual (04/12/2026 — decomp unificado e concluído)
+
+> O projeto antigo `decomp/` foi **unido a este** (04/12/2026); veja
+> [docs/DECOP_UNIFICADO_04_12.md](docs/DECOP_UNIFICADO_04_12.md).
 
 | Item | Status |
 |---|---|
@@ -19,8 +22,10 @@ com dois personagens Raguna independentes na mesma instância.
 | Análise automática | ✅ 15.416 funções, 9.110 objetos |
 | Símbolos exportados | ✅ 40.022 linhas |
 | Assembly gerado | ✅ 9.110 arquivos `.s` |
-| Ghidra headless | ⏳ exportando funções críticas |
-| C reconstruído (5 áreas) | ✅ 6 arquivos compilando (no projeto `decomp/`) |
+| Dump Ghidra completo | ✅ 13.232 pseudocódigos (`reports/ghidra_dump/`) |
+| Funções críticas em C (m2c) | ✅ **28/28 compilando** (`source/m2c/`) |
+| Reconstruções tipadas (5 áreas) | ✅ 13 arquivos compilando (`source/reconstrucao/`) |
+| Matching byte-a-byte | ❌ mwcceppc indisponível (irrelevante para o mod) |
 | Co-op segundo Raguna | ❌ pendente (depende de ponteiro interno não identificado) |
 
 ## Ferramentas
@@ -47,31 +52,44 @@ tools\dtk.exe dol split config/config.yml build
 REM 4. Inventário
 python scripts/analisar_dol.py
 
-REM 5. Exportar pseudocódigo das funções críticas
+REM 5. Exportar pseudocódigo das funções críticas (dump completo em reports/ghidra_dump)
 scripts\ghidra_exportar.bat
+
+REM 6. Converter as funções críticas assembly -> C e validar (28/28 OK)
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\converter_m2c.ps1
+
+REM 6b. (opcional) Refazer .s com jump tables corrigidas
+python scripts\corrigir_jumptables.py
 ```
 
 ## Estrutura
 
 ```
-original/    main.dol extraído (cópia de trabalho)
-extracted/   arquivos extraídos do disco
-dol/         dados do DOL
-rel/         módulos REL (vazio — não existem)
-config/      config.yml, symbols.txt, splits.txt
-source/      código C reconstruído
-asm/         assembly das funções
-symbols/     símbolos
-maps/        mapas de endereços
-tools/       dtk.exe, dtk-template, m2c
-scripts/     automação Python/bat
-reports/     relatórios Markdown
-tests/       testes de validação
-build/       objetos e projeto Ghidra temporário
+original/            main.dol extraído (cópia de trabalho)
+extracted/           arquivos extraídos do disco
+dol/                 dados do DOL
+rel/                 módulos REL (vazio — não existem)
+config/              config.yml, symbols.txt, splits.txt
+build/asm/           9.110 assembly de funções (dtk)
+build/asm_combinado/ .s com jump tables reescritas para o m2c
+build/obj/           9.110 objetos
+source/m2c/          28 funções críticas em C (m2c, validadas com GCC)
+source/reconstrucao/ 13 reconstruções tipadas das 5 áreas
+source/include/      rff_types*.h, rff_symbols.h
+functions/           13.232 pseudocódigos individuais (Ghidra)
+reports/ghidra_dump/ dump completo + index.tsv
+symbols/             40.022 símbolos
+maps/                mapas de endereços
+tools/               dtk.exe, dtk-template, m2c
+tools_ghidra/        scripts Ghidra do projeto antigo
+scripts/             automação Python/PowerShell/bat
+reports/             relatórios Markdown
+tests/               testes de validação
 ```
 
 ## Documentação
 
+- [DECOMP UNIFICADO 04/12](docs/DECOP_UNIFICADO_04_12.md) — estado final
 - [ARQUITETURA](docs/ARQUITETURA.md)
 - [FUNCOES](docs/FUNCOES.md)
 - [PERSONAGENS](docs/PERSONAGENS.md)

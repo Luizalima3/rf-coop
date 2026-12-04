@@ -1,0 +1,12 @@
+// ===== 800d9c50 FUN_800d9c50 =====
+
+void FUN_800d9c50(void)
+
+{
+  DAT_804b15c0 = FLOAT_805739e0;
+  DAT_804b15c8 = FLOAT_805739e0;
+  DAT_804b15c4 = FLOAT_805739e0;
+  FUN_80255624(-0x7fb4e208,FUN_80157d94,FUN_80157e18,0x54,0x140);
+  FUN_802551b8(0,&LAB_800d9cc4,(undefined4 *)&DAT_804b1de8);
+  return;
+}
