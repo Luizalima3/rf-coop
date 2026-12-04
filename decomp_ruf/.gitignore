@@ -1,0 +1,17 @@
+# Protege arquivos grandes e conteudo do jogo
+original/*.dol
+original/*.rvz
+original/*.iso
+build/asm/
+build/obj/
+build/ghidra_proj/
+extracted/
+tools/dtk.exe
+tools/dtk-template/
+tools/m2c/
+*.o
+*.s
+*.bin
+*.dat
+*.rel
+*.rso

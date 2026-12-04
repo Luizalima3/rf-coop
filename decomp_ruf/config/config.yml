@@ -1,0 +1,13 @@
+﻿# Rune Factory Frontier (RUFEMV) - decomp-toolkit config
+name: main
+object: original/main.dol
+hash: a6b300b1534efffa687ab2d47302b7df424b435b
+symbols: config/symbols.txt
+splits: config/splits.txt
+mw_comment_version: 11
+quick_analysis: false
+detect_objects: true
+detect_strings: true
+write_asm: true
+export_all: true
+globalize_symbols: true
