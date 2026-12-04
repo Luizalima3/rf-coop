@@ -2,6 +2,8 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-04 | Correção documental crítica: hook 0x8003CE20 é blr (inválido), offsets matriz +0x0C/+0x1C/+0x2C (não consecutivos), inject_segundo_raguna.py desabilitado, STATUS_FINAL.md reescrito, ENDERECOS.md corrigido, mod.c corrigido, READMEs atualizados | FEITO | Nenhuma injeção realizada; apenas atualização de documentação para refletir estado real | Auditoria estática v3b (auditoria_v3b_saida.txt) mostra 0x8003CE20 = blr; matriz confirmada em AUDITORIA_CAVE_V4_03_12.md; m2c confirma convenção FUN_800A4260
+
 - 2026-11-29 | verificador de patch com capstone (TAREFA A) | FEITO | script
   `rf_coop_toolkit/verificar_patch.py` desassembla PPC big-endian da RAM e
   checa branches, frame, LR, r27-r31, r3-r10 e limite do anel | evidencia:

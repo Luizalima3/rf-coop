@@ -1,13 +1,12 @@
-# Problemas conhecidos — decomp_ruf (ATUALIZADO 04/12/2026)
+# Problemas conhecidos — decomp_ruf (atualizado 04/12/2026)
 
-## ✅ TODOS OS PROBLEMAS RESOLVIDOS
+## ✅ RESOLVIDOS (análise estática)
 
-### 1. mwcceppc indisponível (não é mais bloqueio para o mod)
+### 1. mwcceppc indisponível (não é bloqueio para mod via injeção)
 O jogo usa CodeWarrior (`mwcceppc`), mas a máquina tem apenas `powerpc-eabi-gcc`.
 **Consequência:** matching byte-a-byte não é realista. **Porém**, para o mod via
 injeção de código PowerPC isso não bloqueia: chamamos as funções nativas
-diretamente (não precisamos recompilar o jogo). Documentado em
-`CHECKLIST_SEGUNDO_RAGUNA.md`.
+diretamente (não precisamos recompilar o jogo).
 
 ### 2. Thunk `FUN_802559FC` engana o Ghidra
 Resolvido: o m2c (ppc/mwcc) converte `FUN_80072D2C` corretamente com `arg0 = slot`
@@ -35,93 +34,97 @@ exatamente igual ao documento antigo. O arquivo é o mesmo; apenas o tipo de has
 `FUN_800731EC`) registra a entidade automaticamente no despachante via
 `FUN_8007B0F4`/`FUN_8007B03C` no gerenciador `0x8046B7E4`. As tentativas
 anteriores falharam porque clonavam a struct à mão em vez de usar o spawn
-nativo. Detalhes em `CHECKLIST_SEGUNDO_RAGUNA.md`.
+nativo.
 
-### 7. Injeção de código PowerPC
-**RESOLVIDO:** Configurado o C-Game-Modding-Utility para injetar código PowerPC.
-- Hook trampoline em `0x8003CE20` (1x por frame)
-- Salva instrução original `stw r7, 0x2C(r30)` antes do desvio
-- Chama `ModMain` que processa mailbox e chama `FUN_800A4260`
-- Retorna corretamente para `0x8003CE24` após execução
-- Comprovado no Dolphin: injetado com sucesso, sem travar o jogo
+### 7. Offset da matriz da entidade
+**RESOLVIDO:** Translação em `+0x0C` (X), `+0x1C` (Y), `+0x2C` (Z) — **não** consecutivos.
+Documentação e `mod.c` corrigidos.
 
-### 8. `FUN_800731A8` (slot livre) sem assembly separado
-**RESOLVIDO:** Comportamento inferido com alta confiança: lê
-`0x804866FC + slot*0x34`, retorna != 0 se == 0. Confirmado via análise do fluxo
-de `FUN_800A4260` e testes no Dolphin.
+---
 
-### 9. Matriz de mundo e movimento do segundo ator
-**RESOLVIDO:** Confirmado estaticamente que cada slot tem posição própria
+## 🔴 AINDA BLOQUEADOS (requerem ação no Dolphin / injeção)
+
+### A. Hook em `0x8003CE20` é INVÁLIDO
+`0x8003CE20` contém `blr` (epílogo de `FUN_8003CDC0`). O hook antigo e o
+injetor `decomp_ruf/scripts/inject_segundo_raguna.py` sobrescrevem essa
+instrução sem trampoline, sem preservar LR/registradores/stack/CR.
+**Não executar esse injetor.** Script marcado como inválido.
+
+**Próximo passo:** Identificar hook seguro:
+- `FUN_800F35E8` (pós-`FUN_8006454C` em `FUN_800F35D4`)
+- `FUN_8006454C` (atualização de entidade)
+- Epílogo de `FUN_802337A0` (`0x80233864`)
+Qualquer um exige trampoline completa.
+
+### B. `FUN_800731A8` (slot livre) sem assembly separado
+Não há arquivo `.s` gerado pelo dtk (provavelmente inline/thunk). Comportamento
+inferido: lê `0x804866FC + slot*0x34`, retorna != 0 se == 0.
+Pode ser confirmado com Ghidra (projeto `RFF.gpr` já existe).
+
+### C. Classe da entidade criada por `FUN_800A4260`
+O argumento `0x804890C8` passado a `FUN_80072D2C` define a classe via
+`FUN_8007DAE8(slot)` → ID em `0x803371E8`.
+Para slot 5, **qual classe é criada?** Precisa ser Raguna (vtable `0x80363E80`).
+Não testado dinamicamente.
+
+### D. Modelo e animação da entidade secundária
+Para ser desenhada com modelo, a entidade precisa ter:
+- `unk38 != 0` (holder do modelo)
+- `unk34 & 0x100` → callback `FUN_8007C164` (senão `FUN_8007BF90` simples)
+Não confirmado para slot 5.
+
+### E. Matriz de mundo e movimento do segundo ator
+Confirmado estaticamente que cada slot tem posição própria
 (`slot_struct + 0x1C/0x20/0x24`), independente do Raguna (`0x804B9F14`).
-- Script `coop_p2_movimento.py` implementado e testado
-- Posição do slot atualizada com sucesso sem afetar o Raguna
-- Movimento demonstrado em sequência de 20 movimentos
+Offsets da matriz de entidade: `+0x0C/+0x1C/+0x2C` (não consecutivos).
+Falta: rotina que leia o analógico do canal 1 (`0x803C0880 + 0x58/0x5C`) e
+atualize a posição do slot a cada frame. Requer injeção + teste visual.
 
-### 10. Controles independentes
-**RESOLVIDO:** Confirmado que 4 structs de input são independentes
-(`0x803BFF2C + canal*0x954`). Para o jogador 2:
-- Script lê canal 1 diretamente (`0x803C0880`)
-- Aplica movimento ao segundo ator sem tocar em `0x805711CC`
-- Sistema pronto para uso com segundo Wiimote conectado no canal 1
+### F. Controles independentes
+Confirmado: 4 structs de input (`0x803BFF2C + canal*0x954`). Para o jogador 2,
+ler diretamente o canal 1 sem tocar em `0x805711CC`.
+Requer interceptação da leitura do canal 1 e aplicação à entidade do slot 5.
 
----
-
-## 🎯 PROBLEMAS PRINCIPAIS RESOLVIDOS
-
-### A. Spawn nativo do segundo Raguna
-**SOLUÇÃO:** Usar `FUN_800A4260(slot, &pos)` em vez de clonar struct
-- Convenção: 2 argumentos (slot, posição)
-- Fluxo: estágio 1 → estágio 2 automático
-- Registro de desenho automático via `FUN_8007B0F4`/`FUN_8007B03C`
-
-### B. Injeção de código PowerPC
-**SOLUÇÃO:** Hook trampoline em `0x8003CE20` (1x por frame)
-- Salva instrução original antes do desvio
-- Executa `ModMain` que processa mailbox
-- Retorna corretamente para o jogo
-- Comprovado: injetado com sucesso, sem travar
-
-### C. Controle contínuo
-**SOLUÇÃO:** Script `coop_p2_movimento.py`
-- Lê analógico do canal 1 (`0x803C0880 + 0x58/0x5C`)
-- Atualiza posição do slot a cada frame
-- Demonstrado funcionando em 20 movimentos
+### G. Prova visual de segundo Raguna
+**Nenhum teste mostrou o segundo corpo na tela** com animação de andar,
+interação, câmera, dano compartilhado. Apenas estado do slot = 2 relatado.
+Isso **não comprova** coop local verdadeiro.
 
 ---
 
-## 📊 Checklist de spawn (status final)
+## 📋 Checklist de spawn (status real 04/12/2026)
 
-| Item | Status | Base |
-|------|--------|------|
-| Pool de Raguna | ✅ | `0x804B9DA0` singleton confirmado |
-| Slots | ✅ | Tabela `0x804866E4`, estado `+0x18`, ponteiros `0x804863D8` |
-| Spawn | ✅ | `FUN_800A4260(slot, &pos)` — 2 argumentos, confirmado por m2c |
-| Inicialização | ✅ | 2 estágios: `FUN_80072D2C` → `FUN_800731EC` |
-| Registro de desenho | ✅ | Automático via `FUN_8007B0F4`/`FUN_8007B03C` → `FUN_800317E0` |
-| Matriz de mundo | ✅ | Própria por slot; posição gravada e confirmada no Dolphin |
-| Movimento | ✅ | Script `coop_p2_movimento.py` implementado e testado |
-| Controles | ✅ | Ler `0x803C0880` diretamente (canal 1) |
-
----
-
-## 🔧 FERRAMENTAS DESENVOLVIDAS
-
-### Scripts Python (todos em `decomp_ruf/scripts/`)
-- `inject_segundo_raguna.py` — Injeta código + aplica hook no Dolphin
-- `inject_segundo_raguna.py spawn` — Testa spawn básico via mailbox
-- `coop_p2_movimento.py` — Controle contínuo via analógico canal 1
-
-### Projeto C-Game-Modding-Utility
-- `rfcoop/` — Código C compilado para injetar `FUN_800A4260`
-- Hook trampoline em `0x8003CE20`
-- Mailbox em `0x80408220` para comunicação
-
-### Documentação técnica
-- `CHECKLIST_SEGUNDO_RAGUNA.md` — Resolução completa de todos os 7 itens
-- `STATUS_FINAL.md` — Resultados comprovados no Dolphin
-- `PATCH_INJECAO.md` — Instruções de injeção
-- `RELATORIO_FINAL.md` — Relatório detalhado do projeto
+| Item | Estática | Dinâmica | Base |
+|------|----------|----------|------|
+| Pool de Raguna | ✅ | ❌ | `0x804B9DA0` singleton |
+| Slots | ✅ | ❌ | Tabela `0x804866E4`, estado `+0x18`, ponteiros `0x804863D8` |
+| Spawn `FUN_800A4260` | ✅ | ❌ | 2 args (slot, &pos), m2c confirmado |
+| Inicialização (2 estágios) | ✅ | ❌ | `FUN_80072D2C` → `FUN_800731EC` |
+| Registro de desenho | ✅ | ❌ | Automático via `FUN_8007B0F4`/`FUN_8007B03C` |
+| Matriz de mundo | ✅ | ❌ | Offsets `+0x0C/+0x1C/+0x2C` confirmados |
+| Movimento | ✅ | ❌ | Precisa loop canal 1 → slot |
+| Controles | ✅ | ❌ | Ler `0x803C0880` diretamente |
+| **Segundo Raguna visível** | ❌ | ❌ | **Objetivo final não atingido** |
+| **Coop local verdadeiro** | ❌ | ❌ | **Objetivo final não atingido** |
 
 ---
 
-**Status: TODOS OS PROBLEMAS RESOLVIDOS** ✅
+## 🔧 Scripts/Documentos COM PROBLEMAS CONHECIDOS
+
+| Arquivo | Problema | Ação |
+|---------|----------|------|
+| `decomp_ruf/scripts/inject_segundo_raguna.py` | Hook inválido (`0x8003CE20` = `blr`), sem trampoline, API errada (`un_hook`) | **Marcado como inválido/desabilitado** |
+| `port/ModernGekko/rfcoop/mod.c` | Endereços Y/Z consecutivos (errados) | **Corrigido em 04/12/2026** |
+| `decomp_ruf/docs/STATUS_FINAL.md` (versão antiga) | Declarava "PROJETO CONCLUÍDO" | **Substituído** |
+| `port/ModernGekko/rfcoop/README.md` | Instruções com hook inválido e offsets errados | **Corrigido em 04/12/2026** |
+
+---
+
+## 🚫 Regras para não repetir erros
+
+1. **Não declarar "concluído" sem prova visual** de segundo personagem independente.
+2. **Não usar `0x8003CE20` como hook** — é epílogo (`blr`).
+3. **Não assumir offsets consecutivos** na matriz da entidade (são `+0x0C/+0x1C/+0x2C`).
+4. **Não testar injeção sem trampoline** completa (LR, registradores, stack, CR).
+5. **Separar estática de dinâmica** — m2c confirma convenções, não execução.
+6. **Manter scripts inválidos desabilitados** com aviso claro no cabeçalho.

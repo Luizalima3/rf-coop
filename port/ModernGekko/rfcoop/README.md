@@ -1,27 +1,31 @@
 # RF Co-op — ModernGekko (RUFEMV)
 
-Estado em 2026-12-01. **Co-op via automação VALIDADO** (`teste_coop.py`:
+Estado em 2026-12-04. **Co-op via automação VALIDADO** (`teste_coop.py`:
 posição foi de (0,0,0) para (152,1,323) com o script sintético).
-O mod C compilou, mas não pode ser usado até o recomp ser gerado com LLVM.
+O mod C compilou, mas **hook em 0x8003CE20 é INVÁLIDO** (contém `blr` — epílogo).
+Não pode ser usado até o recomp ser gerado com LLVM **e** hook corrigido.
 Leia esta seção antes de usar qualquer coisa daqui.
+
+> ⚠️ **Correção 04/12/2026:** Endereços de posição em `mod.c` e documentação
+> antiga usavam offsets consecutivos (+0x0C/+0x10/+0x14). Offsets reais da
+> matriz da entidade: **X=+0x0C, Y=+0x1C, Z=+0x2C**. `mod.c` já corrigido.
 
 ## O que foi feito
 
 ### 1. Mod nativo C (`rfcoop.mgm.dll`)
 - Pasta: `port/ModernGekko/rfcoop/` (`mod.c`, `CMakeLists.txt`).
 - Compilado com CMake 4.5.1 + zig c++ em `build/Mods/rfcoop.mgm.dll`.
-- Hook de retorno em `0x8003CE20` (1x/frame), UDP host/guest,
-  leitura/escrita via `state->external_pointer` (RAM big-endian).
-- **Bloqueio:** o `gRUFEMV_recomp.dll` atual foi gerado com
-  `--backend c --runtime recompcore`, sem `HostCall` (confirmado: a string
-  `HostCall` NÃO aparece no binário). O runner só dispara hooks/patches quando
-  o módulo recomp tem host calls, o que exige:
+- **Hook de retorno em `0x8003CE20` É INVÁLIDO** — contém `blr` (epílogo de `FUN_8003CDC0`).
+- Hook correto requer: novo ponto de injeção (ex.: `FUN_800F35E8`, `FUN_8006454C` ou epílogo de `FUN_8002337A0`), trampoline preservando LR/registradores/stack/CR, e validação no Dolphin.
+- **Bloqueio adicional:** o `gRUFEMV_recomp.dll` atual foi gerado com
+  `--backend c --runtime recompcore`, sem `HostCall` (a string `HostCall`
+  NÃO aparece no binário). O runner só dispara hooks/patches quando o módulo
+  recomp tem host calls, o que exige LLVM:
   ```
   dolrecomp.exe --backend llvm --runtime moderngekko --game-id RUFEMV ...
   ```
-  e o `dolrecomp` disponível foi compilado com `DOLRECOMP_ENABLE_LLVM=OFF`
-  (confirmado em todos os `CMakeCache.txt`). Sem LLVM instalado, o mod C
-  compila mas **nunca é chamado**.
+  `dolrecomp` disponível foi compilado com `DOLRECOMP_ENABLE_LLVM=OFF`.
+  Sem LLVM instalado, o mod C compila mas **nunca é chamado**.
 
 ### 2. Fallback via protocolo de automação (`coop_auto.py`)
 O runner ModernGekko expõe automação por arquivos:
@@ -30,8 +34,10 @@ O runner ModernGekko expõe automação por arquivos:
 <automation-dir>/processed/   <- runner move os comandos executados
 <automation-dir>/failed/      <- comandos que falharam
 ```
-`coop_auto.py` usa `read_memory` em `0x92A0599C` (X/Y/Z do Raguna, 12 bytes
-big-endian), troca as posições por UDP e `write_memory` no guest.
+`coop_auto.py` usa `read_memory` em `0x92A0599C` (X, offset +0x0C),
+`0x92A059AC` (Y, offset +0x1C), `0x92A059BC` (Z, offset +0x2C) —
+**não consecutivos** (matriz 4x3 com paired-singles, GQR3).
+Troca as posições por UDP e `write_memory` no guest.
 Funciona com o recomp atual, **sem LLVM e sem hooks**.
 
 Uso:
@@ -71,9 +77,9 @@ O segredo é reproducir exatamente o procedimento da outra IA:
 
 Com isso o status mostra: `state=running`, `booted=1`, `fps=~30`.
 
-## VALIDAÇÃO (2026-12-01)
+## VALIDAÇÃO (2026-12-01, offsets corrigidos 04/12/2026)
 - `teste_coop.py`: `(0,0,0)` -> `(152,1,323)` com o sintético → **PASSOU**
-  (write_memory via automação move o Raguna).
+  (write_memory via automação move o Raguna — endereços: X=0x92A0599C, Y=0x92A059AC, Z=0x92A059BC).
 - `teste_final.py`: duas janelas bootaram (ambas 30 FPS), UDP estável
   (~1 pacote enviado por recebido, sem erros), `PermissionError` corrigido.
   Falta o movimento real: o jogo boota na tela de aviso da Wii Remote
@@ -92,18 +98,18 @@ Com isso o status mostra: `state=running`, `booted=1`, `fps=~30`.
 ## Próximo passo (preciso da sua ajuda)
 1. Você inicia o jogo como de costume e me avisa quando a tela do jogo aparecer.
 2. Com o jogo rodando, eu rodo `coop_auto.py` no guest com `--sintetico` e
-   verifico em `status.txt`/`processed/` se a posição em `0x92A0599C` muda.
+   verifico em `status.txt`/`processed/` se a posição em `0x92A0599C`/`0x92A059AC`/`0x92A059BC` muda.
 3. Se mudar e o Raguna se mover na tela, o co-op por automação está validado.
-4. Para o mod C nativo, será preciso instalar LLVM e regerar o módulo com
-   `--runtime moderngekko` (dependência externa, não feita).
+4. Para o mod C nativo: (a) instalar LLVM, (b) regerar módulo com `--backend llvm --runtime moderngekko`, (c) **corrigir hook** (novo endereço + trampoline), (d) validar no Dolphin.
 
 ## Como testar
 
-### Prova causal (já executada, PASSOU)
+### Prova causal (já executada, PASSOU — offsets corrigidos)
 ```
 py teste_coop.py
 ```
-Inicia o jogo, espera o boot, lê a posição, roda o sintético 18 s, lê de novo.
+Inicia o jogo, espera o boot, lê a posição (X=0x92A0599C, Y=0x92A059AC, Z=0x92A059BC),
+roda o sintético 18 s, lê de novo.
 Resultado medido: `(0,0,0)` -> `(152,1,323)`.
 
 ### 1 janela (modo sintético)

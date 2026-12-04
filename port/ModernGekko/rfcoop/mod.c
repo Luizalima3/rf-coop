@@ -44,10 +44,11 @@
 #endif
 
 /* --- Enderecos confirmados ------------------------------------------------ */
-#define POS_X 0x92A0599Cu
-#define POS_Y 0x92A059A0u
-#define POS_Z 0x92A059A4u
-#define FRAME_HOOK_RETURN 0x8003CE20u
+/* Matriz da entidade de desenho: translação em +0x0C (X), +0x1C (Y), +0x2C (Z) */
+#define POS_X 0x92A0599Cu  /* +0x0C */
+#define POS_Y 0x92A059ACu  /* +0x1C */
+#define POS_Z 0x92A059BCu  /* +0x2C */
+#define FRAME_HOOK_RETURN 0x8003CE20u  /* ⚠️ INVÁLIDO: contém blr (epílogo) */
 
 /* --- Utils de ambiente --------------------------------------------------- */
 static const char* env_or(const char* name, const char* fallback)

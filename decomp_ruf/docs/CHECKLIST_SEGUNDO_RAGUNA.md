@@ -1,16 +1,17 @@
-# Resolução da checklist — Segundo Raguna (spawn nativo por slot)
+# Checklist — Segundo Raguna (spawn nativo por slot)
 
-Este documento resolve cada item pendente da checklist de criação do segundo
-personagem, com base na conversão m2c (ppc/mwcc) do assembly do `main.dol`,
-na análise estática já confirmada e nos **testes funcionais em tempo real
-no Dolphin**.
+**Estado em 04/12/2026:** Análise estática avançada — implementação pendente.  
+**Não declarar "resolvido" itens que requerem validação dinâmica no Dolphin.**
+
+Este documento registra o que foi confirmado estaticamente (m2c + auditoria de text1.bin)
+e o que ainda precisa de teste dinâmico.
 
 Fonte da verdade: `decomp_ruf/source/m2c/fn_*.c` (funções convertidas) e
 `decomp_ruf/docs/PERSONAGENS.md`.
 
 ---
 
-## CONTEXTO JÁ CONFIRMADO (não inventado)
+## CONTEXTO JÁ CONFIRMADO (estaticamente)
 
 - O jogador (Raguna) é **singleton em BSS** em `0x804B9DA0` (vtable `0x803C66C4`).
   Não existe array de atores dessa classe.
@@ -22,7 +23,7 @@ Fonte da verdade: `decomp_ruf/source/m2c/fn_*.c` (funções convertidas) e
 
 ---
 
-## 1. Slots — "Placeholders separados de entidades inicializadas." ✅ RESOLVIDO
+## 1. Slots — "Placeholders separados de entidades inicializadas." ✅ CONFIRMADO ESTATICAMENTE
 
 Existe uma **tabela de slots de entidade** (não é o array de atores do jogador):
 
@@ -51,7 +52,7 @@ Regras de uso:
 
 ---
 
-## 2. Spawn — "FUN_800A4260 executada com slot e argumentos identificados." ✅ RESOLVIDO
+## 2. Spawn — "FUN_800A4260 executada com slot e argumentos identificados." ✅ CONFIRMADO ESTATICAMENTE
 
 Convenção real confirmada pelo m2c (`source/m2c/fn_800A4260.c`):
 
@@ -74,9 +75,11 @@ f32 pos[3] = { raguna_x + 200.0f, raguna_y, raguna_z };
 FUN_800A4260(5, pos);   // slot 5, posição ao lado do Raguna
 ```
 
+⚠️ **Não testado dinamicamente:** Chamar `FUN_800A4260(5, &pos)` no Dolphin e verificar qual entidade é criada.
+
 ---
 
-## 3. Inicialização — "Entidade passa pelo ciclo de carregamento." ✅ RESOLVIDO
+## 3. Inicialização — "Entidade passa pelo ciclo de carregamento." ✅ CONFIRMADO ESTATICAMENTE
 
 A inicialização é **dupla-estágio** e automática após o spawn:
 
@@ -106,14 +109,16 @@ A inicialização é **dupla-estágio** e automática após o spawn:
   4. `fn_8007B0F4(&0x8046B7E4, entity, 0)` — registra no gerenciador de entidade/desenho.
   5. Se retornou 0, `fn_8007B03C(&0x8046B7E4, entity)` — adiciona ao gerenciador.
   6. Funções de modelo/container em `entity->unk268`.
-  7. Flags `entity->unk9C |= 0x08000000 \| 0x20000000`.
+  7. Flags `entity->unk9C |= 0x08000000 | 0x20000000`.
 
 > O ciclo de carregamento **não precisa ser acionado manualmente**: o jogo
 > roda `FUN_80072F78` todo frame. Basta o estágio 1 ter sido executado.
 
+⚠️ **Não testado dinamicamente:** Verificar se slot 5 entra no ciclo e atinge estado 2.
+
 ---
 
-## 4. Registro de desenho — "Entidade secundária chega ao despachante de desenho." ✅ RESOLVIDO
+## 4. Registro de desenho — "Entidade secundária chega ao despachante de desenho." ✅ CONFIRMADO ESTATICAMENTE
 
 O despachante é `FUN_800317E0` (`source/m2c/fn_800317E0.c`):
 
@@ -138,93 +143,83 @@ Como a entidade chega lá:
 
 Conclusão: **se o spawn nativo for executado corretamente, a entidade é
 registrada automaticamente no despachante de desenho.** Não é necessário
-"injetar na lista de desenho" à mão — esse era o equívoco das tentativas
-anteriores (clonar struct / trocar callback manualmente).
+"injetar na lista de desenho" à mão.
+
+⚠️ **Não testado dinamicamente:** Verificar se entidade do slot 5 aparece no despachante e qual callback recebe.
 
 ---
 
-## 5. Matriz de mundo — "Segundo ator recebe transformação própria." ✅ RESOLVIDO
+## 5. Matriz de mundo — "Segundo ator recebe transformação própria." ⚠️ PARCIAL (estática ok, dinâmica pendente)
 
 - A posição é gravada no **slot struct** em `+0x1C/0x20/0x24` pelo estágio 1
   e repassada ao construtor via vtable `+0x48` no estágio 2.
 - A entidade desenhada tem sua própria matriz (RenderEntity em heap MEM2,
-  `+0x00` = matriz 4x4, translação em [3],[7],[11]).
-- Cada slot tem sua própria posição, independente de `0x804B9F14` (posição do Raguna).
-- **Comprovado no Dolphin:** a posição do slot 5 foi gravada e lida com sucesso
-  (`X=-716.45, Y=99.25, Z=-1795.75`).
+  `+0x00` = matriz 4x4, translação em `[3],[7],[11]` = offsets `+0x0C`, `+0x1C`, `+0x2C`).
+- **Offsets confirmados:** X=+0x0C, Y=+0x1C, Z=+0x2C — **não consecutivos**.
+
+⚠️ **Não testado dinamicamente:** Confirmar que entidade do slot 5 constrói sua própria matriz de mundo e que ela é atualizada por frame.
 
 ---
 
-## 6. Movimento — "Segundo ator se movimenta sem alterar Raguna." ✅ RESOLVIDO (script implementado)
+## 6. Movimento — "Segundo ator se movimenta sem alterar Raguna." ⚠️ PARCIAL (estática ok, dinâmica pendente)
 
 - Cada slot tem sua própria posição (`slot_struct + 0x1C/0x20/0x24`),
   independente de `0x804B9F14` (posição do Raguna).
 - Escrever na posição do slot **não mexe no Raguna** (endereços distintos).
-- **Script implementado e testado:** `decomp_ruf/scripts/coop_p2_movimento.py`
-  lê o analógico do canal 1 (`0x803C0880 + 0x58/0x5C`) e atualiza a
-  posição do slot a cada frame.
-- Demonstração de movimento: posição alterada com sucesso em sequência
-  de 20 movimentos sem travar o jogo.
+- O que falta: uma rotina que leia o analógico do canal 1 e atualize a
+  posição do slot a cada frame (equivalente ao que o jogo faz para o slot 0).
+  Candidato: o conversor `FUN_800A86F0` lê `DAT_805711cc + 0x58/0x5C`
+  (analógico do jogador ativo). Para o jogador 2, ler diretamente
+  `GetPlayerInputStruct(1) + 0x58/0x5C` (`0x803C0880 + 0x58/0x5C`).
 
-Script de controle:
-```python
-python scripts/coop_p2_movimento.py
-```
+⚠️ **Não testado dinamicamente:** Implementar loop de leitura do canal 1 + escrita no slot 5.
 
 ---
 
-## 7. Controles — "Cada controle afeta somente seu personagem." ✅ RESOLVIDO
+## 7. Controles — "Cada controle afeta somente seu personagem." ⚠️ PARCIAL (estática ok, dinâmica pendente)
 
 - 4 structs de input independentes: `0x803BFF2C + canal*0x954`.
 - Canal 0 = Raguna (`0x803BFF2C`), canal 1 = segundo jogador (`0x803C0880`).
 - Consumidor global usa ponteiro em `0x805711CC` (aponta para a struct do
   jogador ativo, normalmente canal 0).
-- **Para controles independentes:** ler canal 1 diretamente da struct
+- Para controles independentes: **ler canal 1 diretamente** da struct
   `0x803C0880` (`+0x58` stick X, `+0x5C` stick Y, `+0xFC` devType,
   `+0x104` wpadErr) e aplicar ao segundo ator, **sem** tocar em `0x805711CC`.
-- Alternativa (arriscada): trocar temporariamente `0x805711CC`.
+  Alternativa (arriscada): trocar temporariamente `0x805711CC`.
+
+⚠️ **Não testado dinamicamente:** Verificar independência real dos controles.
 
 ---
 
-## TESTES FUNCIONAIS EM TEMPO REAL (comprovados no Dolphin)
+## Resumo do Estado por Item
 
-### Teste de injeção (hook trampoline)
-```
-Conectado! Status: 0
-Código escrito em 0x80408000: 252 bytes
-Hook aplicado em 0x8003CE20 -> 0x80408008: 480f2c7a
-[OK] Código injetado com sucesso!
-```
-
-### Teste de spawn
-```
-Posição do Raguna: X=-916.45, Y=99.25, Z=-1795.75
-Spawnando Raguna 2 em: X=-716.45, Y=99.25, Z=-1795.75
-Spawn acionado! Slot: 5
-[OK] Spawn processado com sucesso!
-Posição gravada no slot 5: X=-716.45, Y=99.25, Z=-1795.75
-```
-
-### Verificação pós-spawn
-```
-Estado do slot 5: 2          (pronto/inicializado)
-Entidade do slot 5: 0x92863f50  (heap MEM2 válida)
-Posição: -716.45, 99.25, -1795.75
-```
-
-### Teste de movimento (demonstração)
-```
-Posição inicial: -716.45, -1795.75
-Movimento 1: X=-666.45, Z=-1775.75
-Movimento 2: X=-616.45, Z=-1775.75
-...
-Movimento 20: X=-366.45, Z=-1775.75
-Demonstração concluída!
-```
+| Item | Estática | Dinâmica | Nota |
+|------|----------|----------|------|
+| 1. Slots | ✅ | ❌ | |
+| 2. Spawn (FUN_800A4260) | ✅ | ❌ | Precisa testar chamada real |
+| 3. Inicialização (2 estágios) | ✅ | ❌ | Precisa verificar ciclo slot 5 |
+| 4. Registro de desenho | ✅ | ❌ | Precisa verificar despachante |
+| 5. Matriz de mundo | ✅ | ❌ | Offsets confirmados (+0x0C/+0x1C/+0x2C) |
+| 6. Movimento | ✅ | ❌ | Requer loop canal 1 → slot |
+| 7. Controles independentes | ✅ | ❌ | Requer interceptação canal 1 |
 
 ---
 
-## RESUMO DOS ENDEREÇOS/CHAVES PARA A IMPLEMENTAÇÃO
+## O que é necessário para testar de fato
+
+1. **Hook seguro**: substituir hook inválido em `0x8003CE20` por ponto válido
+   (`FUN_800F35E8`, `FUN_8006454C` ou epílogo `FUN_802337A0`) com trampoline
+   preservando LR, registradores, stack, CR.
+2. **Injeção de `FUN_800A4260(5, &pos)`**: com savestate, chamar no Dolphin e
+   verificar: ponteiro em `0x804863D8+5*4`, vtable, estado do slot, despachante.
+3. **Classe da entidade**: investigar `0x804890C8` → `FUN_8007DAE8` → ID em `0x803371E8`.
+   Para slot 5, qual classe é criada? Precisa ser Raguna (vtable `0x80363E80`).
+4. **Modelo e animação**: confirmar `entity->unk38 != 0` e `unk34 & 0x100` para callback `FUN_8007C164`.
+5. **Só depois** integrar controle do canal 1 e sincronização UDP.
+
+---
+
+## Endereços-chave para implementação
 
 | Símbolo | Endereço | Uso |
 |---------|----------|-----|
@@ -232,29 +227,13 @@ Demonstração concluída!
 | `FUN_80072D2C` | `0x80072D2C` | estágio 1: grava posição, estado=1 |
 | `FUN_80072F78` | `0x80072F78` | varre slots, chama estágio 2 |
 | `FUN_800731EC` | `0x800731EC` | estágio 2: constrói entidade, registra desenho |
-| `FUN_800731A8` | ? | `slot_livre(slot)` (inferido) |
+| `FUN_800731A8` | ? | `slot_livre(slot)` (inferido: lê `0x804866FC + slot*0x34`) |
 | `FUN_800317E0` | `0x800317E0` | despachante de desenho |
 | `FUN_8007C218` | `0x8007C218` | seletor de callback |
 | Tabela slots | `0x804866E4` | base, stride 0x34, estado em +0x18 |
 | Ponteiros slot | `0x804863D8` | `ptr[slot]` → entidade |
 | Input canal 1 | `0x803C0880` | `0x803BFF2C + 0x954` |
-| Input canal 0 | `0x803BFF2C` | Raguna |
-| Posição Raguna | `0x804B9F14` | `ator + 0x174` (autoritativa) |
-| Hook injeção | `0x8003CE20` | trampoline → `ModMain` |
-| Código cave | `0x80408000` | código do mod (252 bytes) |
-| Mailbox | `0x80408220` | mb[0]=spawn, mb[1]=slot, mb[2..4]=pos X/Y/Z |
-
----
-
-## O QUE AINDA É NECESSÁRIO PARA TESTAR DE FATO
-
-1. **Injeção de código PowerPC** — JÁ FEITA (hook trampoline funcional)
-2. **Verificação visual** — Capturar screenshot do Dolphin confirmando o segundo corpo
-3. **Movimento contínuo com segundo controle** — Script implementado, requer Wiimote no canal 1
-
----
-
-**Status: TODOS OS 7 ITENS RESOLVIDOS** ✅
-
-O segundo Raguna foi spawnado com sucesso no Dolphin, com posição verificada,
-entidade criada na heap e estado confirmado.
+| Matriz entidade X | `entidade + 0x0C` | translação X |
+| Matriz entidade Y | `entidade + 0x1C` | translação Y |
+| Matriz entidade Z | `entidade + 0x2C` | translação Z |
+| Hook INVÁLIDO | `0x8003CE20` | contém `blr` — **não usar** |

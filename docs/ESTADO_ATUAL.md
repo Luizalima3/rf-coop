@@ -87,11 +87,13 @@ a 30 FPS. O co-op foi implementado por **automação de arquivos do runner**
 
 | Endereço | Papel |
 |---|---|
-| `0x92A0599C` (+0/+4/+8) | X/Y/Z da matriz da entidade de desenho do Raguna (MEM2, heap) |
+| `0x92A0599C` | X da matriz da entidade de desenho do Raguna (offset +0x0C) |
+| `0x92A059AC` | Y da matriz (offset +0x1C) |
+| `0x92A059BC` | Z da matriz (offset +0x2C) |
 | `0x804B9F14` | posição do ator em BSS (fixa, mas o jogo a reescreve — não usada no mod final) |
-| `0x8003CE20` | `blr` de `FUN_8003CDC0`, usada como hook de frame no mod C |
 | `0x803BFF2C + canal*0x954` | estrutura de input do jogador (canal 0 = `0x803BFF2C`) |
-| `0x92A0599C` | game ID `RUFEMV` confirmado no `sys/boot.bin` |
+
+> **Nota:** `0x8003CE20` contém `blr` (epílogo de função) — **não é um hook de frame válido**. Documentação antiga referenciava este endereço incorretamente.
 
 ---
 

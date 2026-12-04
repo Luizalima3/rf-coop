@@ -6,9 +6,9 @@ Fonte: `AGENTS.md`, `docs/LOG.md` e medições em memória. Memória em PowerPC 
 
 | Endereço | Tipo | Papel | Confiança |
 |---|---|---|---|
-| `0x92A0599C` | float32 | X da matriz da entidade de desenho do Raguna | ✅ confirmado (escrita move o personagem) |
-| `0x92A059A0` | float32 | Y da mesma matriz | ✅ |
-| `0x92A059A4` | float32 | Z da mesma matriz | ✅ |
+| `0x92A0599C` | float32 | X da matriz da entidade de desenho do Raguna (offset +0x0C) | ✅ confirmado (escrita move o personagem) |
+| `0x92A059AC` | float32 | Y da matriz (offset +0x1C) | ✅ |
+| `0x92A059BC` | float32 | Z da matriz (offset +0x2C) | ✅ |
 | `0x92A05990` | struct | início da entidade de desenho (filho 72 da árvore de 73) | ✅ |
 | `0x804B9F14` | float32×3 | posição do ator em BSS (`0x804B9DA0 + 0x174`) | ✅ mas o jogo reescreve — não usar no mod |
 

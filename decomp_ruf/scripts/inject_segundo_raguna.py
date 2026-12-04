@@ -3,18 +3,42 @@
 """
 inject_segundo_raguna.py
 
-Injeta o código do segundo Raguna no Dolphin usando dolphin-memory-engine.
-Requer que o Dolphin esteja rodando com Rune Factory Frontier (NTSC-U).
+⚠️  SCRIPT EXPERIMENTAL / INVÁLIDO — NÃO USAR EM PRODUÇÃO
 
-API do DME (funções diretas):
-    dme.hook()           - Conecta ao Dolphin
-    dme.unhook()         - Desconecta
-    dme.write_bytes(addr, data)  - Escreve bytes
-    dme.read_bytes(addr, size)   - Lê bytes
-    dme.write_float(addr, value) - Escreve float
-    dme.read_float(addr)         - Lê float
-    dme.write_word(addr, value)  - Escreve uint32
-    dme.read_word(addr)          - Lê uint32
+Problemas conhecidos:
+- Hook em 0x8003CE20 é INVÁLIDO: esse endereço contém 'blr' (epílogo de FUN_8003CDC0)
+- Não salva a instrução original antes de sobrescrever
+- Não implementa trampoline para preservar fluxo original
+- Usa dme.un_hook() (método inexistente; correto é unhook())
+- Não preserva registradores, LR, stack, CR
+- Apenas para referência histórica da abordagem tentada
+
+Análise estática correta: ver docs/INVESTIGACAO_FUN_800A4500.md,
+docs/INVESTIGACAO_FUN_80074E90.md, docs/INVESTIGACAO_SLOT_11.md
+"""
+
+# SCRIPT DESABILITADO PARA EVITAR USO ACIDENTAL
+import sys
+print("ERRO: Este script está desabilitado. Hook em 0x8003CE20 é inválido (contém blr).")
+print("Consulte docs/ESTADO_ATUAL.md e docs/INVESTIGACAO_*.md para abordagem correta.")
+sys.exit(1)
+
+# Código original mantido abaixo apenas para referência histórica
+"""
+import struct
+import time
+from pathlib import Path
+import dolphin_memory_engine as dme
+
+# Endereços
+HOOK_ADDR = 0x8003CE20      # 1x por frame - injetar aqui (INVÁLIDO: é blr)
+CODE_CAVE = 0x80408000      # base do código cave (dados + código)
+MODMAIN_ADDR = 0x80408008   # início real do código ModMain (após seção .hooks)
+SPAWN_MB  = 0x80408220      # mailbox para controle
+
+# Binário compilado (gerado pelo devkitPPC no projeto CGMU)
+BIN_PATH = Path("E:/GAMES/mod/C-Game-Modding-Utility-master/C-Game-Modding-Utility-master/projects/rfcoop/build/mod.bin")
+...
 """
 
 import struct
