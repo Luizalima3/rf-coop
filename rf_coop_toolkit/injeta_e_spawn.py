@@ -67,9 +67,15 @@ def main():
         return 1
     print("DME conectado. Injetando ANTES do primeiro frame...", flush=True)
 
-    # Zera mailboxes e injeta
+    # Zera mailboxes e injeta (cave de spawn PRIMEIRO — licao do erro 0x80409000)
     for mb in (0x80408200, MB_SPAWN, 0x80408240):
         dme.write_bytes(mb, b"\x00" * 0x40)
+    cave_spawn = open(r"C:\Users\JAN\rf coop\rf_coop_toolkit\cave_spawn_v2.bin", "rb").read()
+    dme.write_bytes(0x80409000, cave_spawn)
+    if dme.read_bytes(0x80409000, len(cave_spawn)) != cave_spawn:
+        print("FALHA: cave de spawn nao persistiu", flush=True)
+        return 2
+    print("cave de spawn v2 OK (%d bytes)" % len(cave_spawn), flush=True)
     dme.write_bytes(CAVE1, open(os.path.join(PROJ, "rf_hook.bin"), "rb").read())
     dme.write_bytes(CAVE2, open(os.path.join(PROJ, "rf_frame_hook.bin"), "rb").read())
     dme.write_bytes(HOOK1, bl(HOOK1, CAVE1))
@@ -94,13 +100,32 @@ def main():
     except Exception:
         pass
 
-    # Dispara spawn
+    # Aguarda o jogo estar em campo (Raguna com posicao) antes de disparar
+    ATOR = 0x804B9DA0
+    deadline = time.time() + 180
+    pos = None
+    while time.time() < deadline:
+        try:
+            x, y, z = struct.unpack(">fff", dme.read_bytes(ATOR + 0x174, 12))
+            if abs(x) > 1 or abs(z) > 1:
+                pos = (x, y, z)
+                break
+        except Exception:
+            pass
+        time.sleep(0.5)
+    if pos is None:
+        pos = POS
+        print("Raguna sem posicao (intro?) — usando pos padrao", flush=True)
+    else:
+        print("Raguna em (%.1f,%.1f,%.1f)" % pos, flush=True)
+
+    # Dispara spawn perto do Raguna
     def to_b(v): return struct.pack(">f", v)
     dme.write_bytes(MB_SPAWN + 0, struct.pack(">I", 1))
     dme.write_bytes(MB_SPAWN + 4, struct.pack(">I", SLOT))
-    for i, v in enumerate(POS):
+    for i, v in enumerate((pos[0] + 20, pos[1], pos[2] + 20)):
         dme.write_bytes(MB_SPAWN + 8 + i*4, to_b(v))
-    print("Spawn disparado slot=%d pos=%s" % (SLOT, POS), flush=True)
+    print("Spawn disparado slot=%d pos=%s" % (SLOT, (pos[0]+20, pos[1], pos[2]+20)), flush=True)
 
     # Aguarda consumo
     for _ in range(60):
