@@ -3,6 +3,8 @@
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
 - 2026-12-04 | Correção documental crítica: hook 0x8003CE20 é blr (inválido), offsets matriz +0x0C/+0x1C/+0x2C (não consecutivos), inject_segundo_raguna.py desabilitado, STATUS_FINAL.md reescrito, ENDERECOS.md corrigido, mod.c corrigido, READMEs atualizados | FEITO | Nenhuma injeção realizada; apenas atualização de documentação para refletir estado real | Auditoria estática v3b (auditoria_v3b_saida.txt) mostra 0x8003CE20 = blr; matriz confirmada em AUDITORIA_CAVE_V4_03_12.md; m2c confirma convenção FUN_800A4260
+- 2026-12-04 | Investigação da classe da entidade: FUN_8007DAE8 mapeia slot→class_id via jump table; 0x804890C8 são 3 floats copiados para slot+0x28/2C/30; construtor em vtable+0x48 recebe class_id e posições; seleção de callback em FUN_8007C218 exige unk38!=0 e unk34&0x100; matriz de mundo em +0x0C/+0x1C/+0x2C | FEITO | Documento docs/INVESTIGACAO_CLASSE_ENTIDADE.md criado | m2c (fn_80072D2C.c, fn_800731EC.c) + auditoria_v3b_saida.txt (linhas 226-446)
+- 2026-12-04 | Infraestrutura de hook e teste preparada: trampoline seguro em FUN_800F35E8 (preserva LR/CR/r14-r31), mailbox em 0x80408220, hook_main.c (spawn nativo + atualização slot 5), build_hook.bat/link_hook.ld, inject_hook.py (cálculo patch + injeção), teste_spawn_slot5.py (leituras de tabelas, spawn, verificação, monitoramento) | PREPARADO | Aguarda Dolphin para validação | hook_trampoline.s, hook_main.c, build_hook.bat, inject_hook.py, teste_spawn_slot5.py, docs/INFRAESTRUTURA_HOOK_TESTE.md
 
 - 2026-11-29 | verificador de patch com capstone (TAREFA A) | FEITO | script
   `rf_coop_toolkit/verificar_patch.py` desassembla PPC big-endian da RAM e
