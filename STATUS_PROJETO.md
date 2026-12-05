@@ -33,6 +33,6 @@ caminhos alterados pela reorganização (ver `PLANO_DE_TRABALHO.md`).
 
 ## Estado do Git
 
-Organização aplicada no working tree; **nenhum commit ou push foi executado**.
+1 commit executado localmente em `main` (à frente de `origin/main` por 1 commit). Nenhum push realizado.
 Derivados proprietários retirados do índice, mas cópias locais preservadas.
 `git status` e testes finais estão registrados em `RELATORIO_ORGANIZACAO_RF_COOP.md`.
