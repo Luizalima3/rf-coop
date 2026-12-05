@@ -164,6 +164,13 @@ def predict_class_id(slot: int, a: int, b: int) -> int:
         if a < 3:
             return 0x24 if b == 3 else 0x23
         return a
+    # CORREÇÃO 2026-12-05: quando class_byte0 (a) é não-zero, o switch usa
+    # 'a' diretamente (o mesmo ramo do slot 7: a<3 → 0x24 se b==3 senão 0x23).
+    # Somente com a == 0 a tabela de offsets/fixed por slot é consultada.
+    if a != 0:
+        if a < 3:
+            return 0x24 if b == 3 else 0x23
+        return a
     offsets = {1: 0xB, 2: 0xF, 3: 0x13, 4: 0x17, 5: 0x1B, 6: 0x1F,
                8: 0x2A, 9: 0x2E, 10: 0x32, 0xB: 0x36, 0xC: 0x3A,
                0xD: 0x3E, 0x1E: 5, 0x1F: 8}

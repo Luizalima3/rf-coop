@@ -1,0 +1,14 @@
+import struct
+import dolphin_memory_engine as d
+
+d.hook()
+u = lambda a: struct.unpack(">I", d.read_bytes(a, 4))[0]
+f = lambda a: struct.unpack(">f", d.read_bytes(a, 4))[0]
+o = 0x929EA3A0
+for off in (0x260, 0x1B8, 0x148, 0x9C, 0x40, 0x10, 0x14, 0x18, 0x70, 0x74):
+    print(hex(off), hex(u(o + off)))
+print("pos +0x10/14/18:", f(o + 0x10), f(o + 0x14), f(o + 0x18))
+print("matriz +0x40:", f(o + 0x40), f(o + 0x44), f(o + 0x48))
+print("matriz +0x4C:", f(o + 0x4C), f(o + 0x50), f(o + 0x54))
+print("matriz +0x58:", f(o + 0x58), f(o + 0x5C), f(o + 0x60))
+print("matriz +0x64:", f(o + 0x64), f(o + 0x68), f(o + 0x6C))
