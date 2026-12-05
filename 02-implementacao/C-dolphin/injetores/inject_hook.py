@@ -22,7 +22,7 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import struct
-import sys
+import 01-engenharia-reversa/executavel/sys
 import time
 from pathlib import Path
 
@@ -30,7 +30,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine não instalado neste interpretador.")
-    sys.exit(2)
+    01-engenharia-reversa/executavel/sys.exit(2)
 
 
 # ------------------------------------------------------------------

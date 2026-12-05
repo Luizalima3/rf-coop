@@ -15,7 +15,7 @@ print("Frame:", u(0x80570FF4))
 print("Cave antes:", hex(u(CAVE)))
 
 # Escreve a cave
-cave=open(r"C:\Users\JAN\rf coop\rf_coop_toolkit\cave_spawn.bin","rb").read()
+cave=open(r"C:\Users\JAN\rf coop\02-implementacao\A-gecko-powerpc\caves\cave_spawn.bin","rb").read()
 dme.write_bytes(CAVE,cave)
 print("Cave escrita:", hex(u(CAVE)), "(%d bytes)"%len(cave))
 

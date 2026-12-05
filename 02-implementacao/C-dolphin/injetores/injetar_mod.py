@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import subprocess
-import sys
+import 01-engenharia-reversa/executavel/sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -51,4 +51,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    01-engenharia-reversa/executavel/sys.exit(main())

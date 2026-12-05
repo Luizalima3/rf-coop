@@ -6,7 +6,7 @@ Executa após G1/G2 confirmarem o caminho ator+0x84/+0x90 → ent+0x50.
 Injeta a cave v4 em 0x80233864 (hook no epílogo de FUN_802337A0).
 """
 
-import sys
+import 01-engenharia-reversa/executavel/sys
 import struct
 from pathlib import Path
 
@@ -27,7 +27,7 @@ TARGET_ADDR = 0x804B9DA0 + 0x84  # Ator+0x84 (primeiro campo)
 
 def ler_cave_binario():
     """Lê o binário da cave v4."""
-    cave_path = Path("port/binarios/hook_v4.bin")
+    cave_path = Path("02-implementacao/B-modernegekko/binarios/hook_v4.bin")
     if not cave_path.exists():
         raise FileNotFoundError(f"Cave não encontrada: {cave_path}")
     
@@ -147,4 +147,4 @@ def main():
         return 1
 
 if __name__ == "__main__":
-    sys.exit(main())
+    01-engenharia-reversa/executavel/sys.exit(main())

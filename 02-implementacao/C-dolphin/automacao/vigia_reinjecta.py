@@ -8,7 +8,7 @@ branch novo e compilado no primeiro frame.
 Regra: re-injetar DEPOIS da recarga (a recarga apaga a RAM antiga).
 """
 import struct
-import sys
+import 01-engenharia-reversa/executavel/sys
 import time
 
 import dolphin_memory_engine as dme
@@ -19,7 +19,7 @@ RF_HOOK = (r"E:\GAMES\mod\C-Game-Modding-Utility-master"
 RF_FRAME = (r"E:\GAMES\mod\C-Game-Modding-Utility-master"
             r"\C-Game-Modding-Utility-master\projects\rfcoop"
             r"\.config\output\bin_files\rf_frame_hook.bin")
-CAVE_SPAWN = r"C:\Users\JAN\rf coop\rf_coop_toolkit\cave_spawn_v2.bin"
+CAVE_SPAWN = r"C:\Users\JAN\rf coop\02-implementacao\A-gecko-powerpc\caves\cave_spawn_v2.bin"
 
 CAVE1, HOOK1 = 0x80408000, 0x8003CE20
 CAVE2, HOOK2 = 0x80408A00, 0x8006454C
@@ -146,10 +146,10 @@ def main():
     time.sleep(1.5)
     print("\n--- Provas ---", flush=True)
     import subprocess
-    subprocess.call([sys.executable,
-                     r"C:\Users\JAN\rf coop\rf_coop_toolkit\prova_5_teoremas.py"])
+    subprocess.call([01-engenharia-reversa/executavel/sys.executable,
+                     r"C:\Users\JAN\rf coop\02-implementacao\C-dolphin\testes\prova_5_teoremas.py"])
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    01-engenharia-reversa/executavel/sys.exit(main())

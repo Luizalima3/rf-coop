@@ -5,7 +5,7 @@ Somente escrita de codigo/estado do mod; nao toca no save.
 """
 import os
 import struct
-import sys
+import 01-engenharia-reversa/executavel/sys
 
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "DolphinMapa2.exe")
 import dolphin_memory_engine as dme
@@ -31,4 +31,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    01-engenharia-reversa/executavel/sys.exit(main())

@@ -6,6 +6,6 @@ addr0 = 0x8049B035 + 5 * 0x38
 orig = d.read_bytes(addr0, 2)
 print("antes :", orig.hex())
 # backup
-open("rf_coop_toolkit/backup_class_slot5.bin", "wb").write(orig)
+open("02-implementacao/A-gecko-powerpc/caves/backup_class_slot5.bin", "wb").write(orig)
 d.write_bytes(addr0, bytes([0x02, 0x00]))
 print("depois:", d.read_bytes(addr0, 2).hex())
