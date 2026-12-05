@@ -14,7 +14,7 @@ Passos:
 import os
 import struct
 import subprocess
-import sys
+import 01-engenharia-reversa/executavel/sys
 import time
 
 import dolphin_memory_engine as dme
@@ -22,7 +22,7 @@ import dolphin_memory_engine as dme
 EXE = r"E:\GAMES\dolphin-master-2609-324-x64\Dolphin-x64\Dolphin.exe"
 USER = r"C:\Users\JAN\rf coop\dolphin1"
 ROM = r"E:\GAMES\Dolphin-x64\roms\Rune Factory - Frontier (USA).rvz"
-CAVE_SPAWN = r"C:\Users\JAN\rf coop\rf_coop_toolkit\cave_spawn.bin"
+CAVE_SPAWN = r"C:\Users\JAN\rf coop\02-implementacao\A-gecko-powerpc\caves\cave_spawn.bin"
 RF_HOOK = (r"E:\GAMES\mod\C-Game-Modding-Utility-master"
            r"\C-Game-Modding-Utility-master\projects\rfcoop"
            r"\.config\output\bin_files\rf_hook.bin")
@@ -145,10 +145,10 @@ def main():
     # 5. provas
     time.sleep(1.0)
     print("\n--- Provas ---", flush=True)
-    subprocess.call([sys.executable,
-                     r"C:\Users\JAN\rf coop\rf_coop_toolkit\prova_5_teoremas.py"])
+    subprocess.call([01-engenharia-reversa/executavel/sys.executable,
+                     r"C:\Users\JAN\rf coop\02-implementacao\C-dolphin\testes\prova_5_teoremas.py"])
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    01-engenharia-reversa/executavel/sys.exit(main())

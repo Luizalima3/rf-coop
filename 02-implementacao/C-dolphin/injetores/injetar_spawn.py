@@ -1,7 +1,7 @@
 """Injeta o hook de frame (0x8003CE20) apontando para a cave do spawn + dispara.
 
 Passos:
-1. le o binario compilado (rf_hook.bin) e grava na cave 0x80408000
+1. le o binario compilado (02-implementacao/A-gecko-powerpc/caves/rf_hook.bin) e grava na cave 0x80408000
 2. escreve branch em 0x8003CE20 -> 0x80408000
 3. grava a instrucao original de volta no FIM da cave (trampolim)
    (o binario compilado ja termina com o trampolim p/ 0x8003CE24)
@@ -9,7 +9,7 @@ Passos:
 """
 import os
 import struct
-import sys
+import 01-engenharia-reversa/executavel/sys
 import time
 
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin.exe")
@@ -33,8 +33,8 @@ def f32(a):
 
 
 def main():
-    slot = int(sys.argv[1]) if len(sys.argv) > 1 else 1
-    dur = float(sys.argv[2]) if len(sys.argv) > 2 else 15.0
+    slot = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 1
+    dur = float(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 15.0
     dme.hook()
     if not dme.is_hooked():
         print("nao conectado")
@@ -80,4 +80,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    01-engenharia-reversa/executavel/sys.exit(main())

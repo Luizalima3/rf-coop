@@ -9,7 +9,7 @@ Nao toca em ROM/save.
 """
 import os
 import subprocess
-import sys
+import 01-engenharia-reversa/executavel/sys
 import time
 import struct
 
@@ -70,14 +70,14 @@ def main():
     # Zera mailboxes e injeta (cave de spawn PRIMEIRO — licao do erro 0x80409000)
     for mb in (0x80408200, MB_SPAWN, 0x80408240):
         dme.write_bytes(mb, b"\x00" * 0x40)
-    cave_spawn = open(r"C:\Users\JAN\rf coop\rf_coop_toolkit\cave_spawn_v2.bin", "rb").read()
+    cave_spawn = open(r"C:\Users\JAN\rf coop\02-implementacao\A-gecko-powerpc\caves\cave_spawn_v2.bin", "rb").read()
     dme.write_bytes(0x80409000, cave_spawn)
     if dme.read_bytes(0x80409000, len(cave_spawn)) != cave_spawn:
         print("FALHA: cave de spawn nao persistiu", flush=True)
         return 2
     print("cave de spawn v2 OK (%d bytes)" % len(cave_spawn), flush=True)
-    dme.write_bytes(CAVE1, open(os.path.join(PROJ, "rf_hook.bin"), "rb").read())
-    dme.write_bytes(CAVE2, open(os.path.join(PROJ, "rf_frame_hook.bin"), "rb").read())
+    dme.write_bytes(CAVE1, open(os.path.join(PROJ, "02-implementacao/A-gecko-powerpc/caves/rf_hook.bin"), "rb").read())
+    dme.write_bytes(CAVE2, open(os.path.join(PROJ, "02-implementacao/A-gecko-powerpc/caves/rf_frame_hook.bin"), "rb").read())
     dme.write_bytes(HOOK1, bl(HOOK1, CAVE1))
     dme.write_bytes(HOOK2, bl(HOOK2, CAVE2))
     print("Injetado. hook1=%s hook2=%s" % (
@@ -142,4 +142,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    01-engenharia-reversa/executavel/sys.exit(main())

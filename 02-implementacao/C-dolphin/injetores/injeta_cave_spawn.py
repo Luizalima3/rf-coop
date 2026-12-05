@@ -18,19 +18,19 @@ if not dme.is_hooked(): dme.hook()
 print("Raguna: (%.1f,%.1f,%.1f)"%(f(ATOR+0x174),f(ATOR+0x178),f(ATOR+0x17C)))
 
 # Injeta cave de spawn
-cave=open(r"C:\Users\JAN\rf coop\rf_coop_toolkit\cave_spawn.bin","rb").read()
+cave=open(r"C:\Users\JAN\rf coop\02-implementacao\A-gecko-powerpc\caves\cave_spawn.bin","rb").read()
 dme.write_bytes(CAVE_SPAWN,cave)
 print("Cave spawn escrita (%d bytes)"%len(cave))
 
 # Injeta ModMain modificado e hook (se ainda nao estiver)
 hook_atual=u(HOOK1)
 if hook_atual != 0x483cb1e0:
-    dme.write_bytes(CAVE1,open(os.path.join(PROJ,"rf_hook.bin"),"rb").read())
+    dme.write_bytes(CAVE1,open(os.path.join(PROJ,"02-implementacao/A-gecko-powerpc/caves/rf_hook.bin"),"rb").read())
     dme.write_bytes(HOOK1,bl(HOOK1,CAVE1))
     print("ModMain + hook injetados")
 else:
     # So atualiza a cave (o hook ja aponta para ela)
-    dme.write_bytes(CAVE1,open(os.path.join(PROJ,"rf_hook.bin"),"rb").read())
+    dme.write_bytes(CAVE1,open(os.path.join(PROJ,"02-implementacao/A-gecko-powerpc/caves/rf_hook.bin"),"rb").read())
     print("ModMain atualizado no hook existente")
 
 # Verifica alvo do ModMain
