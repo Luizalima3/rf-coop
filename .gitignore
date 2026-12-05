@@ -1,11 +1,25 @@
-# ============================================================
+﻿# ============================================================
 # DADOS PESSOAIS E CONFIGURACAO LOCAL (nao versionar)
 # ============================================================
 # Referencia clonada do repositorio do playbook (nao e parte do mod)
-coop-anything-reference/
+99-referencias/coop-anything-reference/
+
+# Derivados proprietarios do jogo — manter LOCAL, fora do Git (12/2026)
+01-engenharia-reversa/assets/dat_extraido/
+01-engenharia-reversa/decomp/decomp_ruf/functions/
+01-engenharia-reversa/decomp/decomp_ruf/reports/*.c
+01-engenharia-reversa/decomp/decomp_ruf/source/m2c/*.c
+01-engenharia-reversa/decomp/decomp_ruf/source/reconstrucao/*.c
+01-engenharia-reversa/decomp/decomp_ruf/src_original/*.c
+01-engenharia-reversa/executavel/main_dol_extraido/
+01-engenharia-reversa/executavel/sys/
+01-engenharia-reversa/executavel/disc/
+01-engenharia-reversa/assets/rom_extraida/
+02-implementacao/B-modernegekko/automacao/runefactory/
+02-implementacao/B-modernegekko/automacao/generated-rff/generated/main.dol
 
 # Decompilacao automatica (codigo do jogo; manter LOCAL, nao publicar)
-decomp/
+# (padrao antigo 'decomp/' removido: tambem ignorava a nova area de documentacao)
 
 # Pastas de usuario do Dolphin (contêm saves, configuracao e caminhos locais)
 dolphin1/
@@ -41,44 +55,44 @@ credentials.json
 # Saves e dados de teste locais
 *.sav
 *.csv
-docs/backup_mapas/
-docs/backup_*.txt
-docs/*disasm*.txt
-docs/hook_novo_disasm.txt
-docs/captura_*.txt
-rf_coop_toolkit/captura_*.txt
-rf_coop_toolkit/teste_alvo.ps1
+00-comum/evidencias/backup_mapas/
+00-comum/evidencias/backup_*.txt
+00-comum/logs/*disasm*.txt
+00-comum/logs/hook_novo_disasm.txt
+00-comum/logs/captura_*.txt
+**/captura_*.txt
+**/teste_alvo.ps1
 relatorio_dumps.txt
 
 # Sondas locais ainda nao portaveis (paths absolutos desta maquina)
-rf_coop_toolkit/anexar_evidencia_snow.py
-rf_coop_toolkit/anexar_ponte_snow.py
-rf_coop_toolkit/capturar_ab_raguna.py
-rf_coop_toolkit/capturar_janela.ps1
-rf_coop_toolkit/capturar_ponte_visual.py
-rf_coop_toolkit/checar_chars.py
-rf_coop_toolkit/converter_regs.py
-rf_coop_toolkit/corrigir_e_adicionar_log.py
-rf_coop_toolkit/corrigir_modproj.py
-rf_coop_toolkit/diagnosticar_relaunch.py
-rf_coop_toolkit/estado_execucao.py
-rf_coop_toolkit/hexdump_linha.py
-rf_coop_toolkit/iniciar_host_snow.py
-rf_coop_toolkit/injetar_e_retomar_atual.py
-rf_coop_toolkit/injetar_raguna.py
-rf_coop_toolkit/injetar_snow.py
-rf_coop_toolkit/montar_hook.ps1
-rf_coop_toolkit/preparar_guest_snow.py
-rf_coop_toolkit/probe_hook_gdb.py
-rf_coop_toolkit/prova_visual_snow.py
-rf_coop_toolkit/recuperar_log.py
-rf_coop_toolkit/reinjeta_probe.py
-rf_coop_toolkit/relancar_d_gdb.py
-rf_coop_toolkit/relancar_host_gdb.py
-rf_coop_toolkit/relancar_injetar.py
-rf_coop_toolkit/retomar_snow.py
-rf_coop_toolkit/teste_as.py
-rf_coop_toolkit/teste_ponte_raguna.py
+**/anexar_evidencia_snow.py
+**/anexar_ponte_snow.py
+**/capturar_ab_raguna.py
+**/capturar_janela.ps1
+**/capturar_ponte_visual.py
+**/checar_chars.py
+**/converter_regs.py
+**/corrigir_e_adicionar_log.py
+**/corrigir_modproj.py
+**/diagnosticar_relaunch.py
+**/estado_execucao.py
+**/hexdump_linha.py
+**/iniciar_host_snow.py
+**/injetar_e_retomar_atual.py
+**/injetar_raguna.py
+**/injetar_snow.py
+**/montar_hook.ps1
+**/preparar_guest_snow.py
+**/probe_hook_gdb.py
+**/prova_visual_snow.py
+**/recuperar_log.py
+**/reinjeta_probe.py
+**/relancar_d_gdb.py
+**/relancar_host_gdb.py
+**/relancar_injetar.py
+**/retomar_snow.py
+**/teste_as.py
+**/teste_ponte_raguna.py
 
 # ============================================================
 # DUMPS DE MEMORIA / IMAGENS (podem conter dados de save pessoais)
@@ -96,24 +110,24 @@ rf_coop_toolkit/teste_ponte_raguna.py
 # PORT NATIVO (rf-recomp-poc copiado do estado de sessao)
 # ============================================================
 # toolchains baixados: pesados e regeneraveis (zips + pastas extraidas)
-port/tools/
+02-implementacao/B-modernegekko/automacao/tools/
 # main.dol e o dump do disco do jogo (proprietario) — manter local
-port/generated-rff/generated/main.dol
+02-implementacao/B-modernegekko/automacao/generated-rff/generated/main.dol
 # artefatos binarios do port — regeneraveis
-port/generated-rff/module-build/*.dll
-port/generated-rff/module-build/*.a
-port/generated-rff/module-build/.ninja_*
-port/generated-rff/module-build/CMakeCache.txt
-port/generated-rff/module-build/cmake_install.cmake
+02-implementacao/B-modernegekko/automacao/generated-rff/module-build/*.dll
+02-implementacao/B-modernegekko/automacao/generated-rff/module-build/*.a
+02-implementacao/B-modernegekko/automacao/generated-rff/module-build/.ninja_*
+02-implementacao/B-modernegekko/automacao/generated-rff/module-build/CMakeCache.txt
+02-implementacao/B-modernegekko/automacao/generated-rff/module-build/cmake_install.cmake
 # perfis de teste: capturas/pixels nao entram (imagens em geral ja ignoradas)
-port/perfis-teste/**/*.bin
+02-implementacao/B-modernegekko/automacao/perfis-teste/**/*.bin
 
 # ============================================================
 # ARQUIVOS DO JOGO / DADOS PROPRIETARIOS (nao distribuir)
 # ============================================================
-main_dol_extraido/
-disc/
-sys/
+01-engenharia-reversa/executavel/main_dol_extraido/
+01-engenharia-reversa/executavel/disc/
+01-engenharia-reversa/executavel/sys/
 *.iso
 *.rvz
 *.wbfs
@@ -157,7 +171,7 @@ dist/
 Thumbs.db
 
 # Arquivos extraidos do jogo
-rom_extraida/
+01-engenharia-reversa/assets/rom_extraida/
 # Arquivos extraidos do jogo
-rom_extraida/
-rom_extraida/
+01-engenharia-reversa/assets/rom_extraida/
+01-engenharia-reversa/assets/rom_extraida/

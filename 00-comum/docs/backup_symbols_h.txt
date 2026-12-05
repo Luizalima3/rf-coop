@@ -1,0 +1,8 @@
+#ifndef SYMBOLS_H
+#define SYMBOLS_H
+#define B_HOOK(x)
+#define BL_HOOK(x)
+#define J_HOOK(x)
+#define JAL_HOOK(x)
+extern void UpdateActorState(void *actor);
+#endif

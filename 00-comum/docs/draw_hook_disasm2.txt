@@ -1,0 +1,39 @@
+8040c12c  bgt  0x8040c15c
+8040c130  lis  r30, 0x3eb3
+8040c134  ori  r30, r30, 0x3333
+8040c138  stw  r30, 0x44(r1)
+8040c13c  lfs  f8, 0x44(r1)
+8040c140  fmuls  f4, f4, f8
+8040c144  fmuls  f5, f5, f8
+8040c148  fmuls  f6, f6, f8
+8040c14c  fadds  f1, f1, f4
+8040c150  fadds  f2, f2, f5
+8040c154  fadds  f3, f3, f6
+8040c158  b  0x8040c168
+8040c15c  lfs  f1, 4(r29)
+8040c160  lfs  f2, 8(r29)
+8040c164  lfs  f3, 0xc(r29)
+8040c168  stfs  f1, 0x84(r27)
+8040c16c  stfs  f2, 0x88(r27)
+8040c170  stfs  f3, 0x8c(r27)
+8040c174  stfs  f1, 4(r27)
+8040c178  stfs  f2, 8(r27)
+8040c17c  stfs  f3, 0xc(r27)
+8040c180  b  0x8040c1a8
+8040c184  li  r30, 0
+8040c188  stw  r30, 0x10(r29)
+8040c18c  lfs  f1, 0x84(r27)
+8040c190  stfs  f1, 0x24(r29)
+8040c194  lfs  f1, 0x88(r27)
+8040c198  stfs  f1, 0x28(r29)
+8040c19c  lfs  f1, 0x8c(r27)
+8040c1a0  stfs  f1, 0x2c(r29)
+8040c1a4  b  0x8040c1a8
+8040c1a8  lmw  r27, 0xc(r1)
+8040c1ac  lwz  r0, 0x4c(r1)
+8040c1b0  mtlr  r0
+8040c1b4  addi  r1, r1, 0x50
+8040c1b8  lis  r12, -0x7ffa
+8040c1bc  ori  r12, r12, 0x4550
+8040c1c0  mtctr  r12
+8040c1c4  bctr  

@@ -1,0 +1,4 @@
+# Hook sem efeito (estado padrao entre experimentos)
+.globl ModMain
+ModMain:
+    blr

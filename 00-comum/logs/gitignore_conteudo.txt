@@ -1,0 +1,163 @@
+# ============================================================
+# DADOS PESSOAIS E CONFIGURACAO LOCAL (nao versionar)
+# ============================================================
+# Referencia clonada do repositorio do playbook (nao e parte do mod)
+99-referencias/coop-anything-reference/
+
+# Decompilacao automatica (codigo do jogo; manter LOCAL, nao publicar)
+decomp/
+
+# Pastas de usuario do Dolphin (contêm saves, configuracao e caminhos locais)
+dolphin1/
+dolphin2/
+Dolphin.ini
+GameSettings/
+Wii/
+StateSaves/
+
+# Config do OpenCode (contém caminhos absolutos com nome de usuario)
+02-implementacao/C-dolphin/configuracoes/opencode.jsonc
+
+# Lancadores locais (contêm caminhos absolutos desta maquina)
+*.bat
+
+# Estado local de scanners e cadernos de enderecos
+enderecos.json
+sessao.json
+local/
+*.log
+.modtool/
+
+# Segredos e configuracao privada
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+
+# Saves e dados de teste locais
+*.sav
+*.csv
+00-comum/docs/backup_mapas/
+00-comum/docs/backup_*.txt
+00-comum/docs/*disasm*.txt
+00-comum/docs/hook_novo_disasm.txt
+00-comum/docs/captura_*.txt
+00-comum/ferramentas/captura_*.txt
+02-implementacao/C-dolphin/automacao/teste_alvo.ps1
+00-comum/logs/relatorio_dumps.txt
+
+# Sondas locais ainda nao portaveis (paths absolutos desta maquina)
+00-comum/ferramentas/anexar_evidencia_snow.py
+00-comum/ferramentas/anexar_ponte_snow.py
+00-comum/ferramentas/capturar_ab_raguna.py
+02-implementacao/C-dolphin/automacao/capturar_janela.ps1
+00-comum/ferramentas/capturar_ponte_visual.py
+00-comum/ferramentas/checar_chars.py
+00-comum/ferramentas/converter_regs.py
+00-comum/ferramentas/corrigir_e_adicionar_log.py
+00-comum/ferramentas/corrigir_modproj.py
+00-comum/ferramentas/diagnosticar_relaunch.py
+02-implementacao/C-dolphin/automacao/estado_execucao.py
+00-comum/ferramentas/hexdump_linha.py
+00-comum/ferramentas/iniciar_host_snow.py
+02-implementacao/C-dolphin/injetores/injetar_e_retomar_atual.py
+02-implementacao/C-dolphin/injetores/injetar_raguna.py
+02-implementacao/C-dolphin/injetores/injetar_snow.py
+02-implementacao/C-dolphin/automacao/montar_hook.ps1
+00-comum/ferramentas/preparar_guest_snow.py
+00-comum/ferramentas/probe_hook_gdb.py
+02-implementacao/C-dolphin/testes/prova_visual_snow.py
+00-comum/ferramentas/recuperar_log.py
+02-implementacao/C-dolphin/injetores/reinjeta_probe.py
+00-comum/ferramentas/relancar_d_gdb.py
+00-comum/ferramentas/relancar_host_gdb.py
+00-comum/ferramentas/relancar_injetar.py
+02-implementacao/C-dolphin/automacao/retomar_snow.py
+02-implementacao/C-dolphin/testes/teste_as.py
+02-implementacao/C-dolphin/testes/teste_ponte_raguna.py
+
+# ============================================================
+# DUMPS DE MEMORIA / IMAGENS (podem conter dados de save pessoais)
+# ============================================================
+*.raw
+*.dmp
+*.mem
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+
+# ============================================================
+# PORT NATIVO (rf-recomp-poc copiado do estado de sessao)
+# ============================================================
+# toolchains baixados: pesados e regeneraveis (zips + pastas extraidas)
+02-implementacao/B-modernegekko/automacao/tools/
+# main.dol e o dump do disco do jogo (proprietario) — manter local
+02-implementacao/B-modernegekko/automacao/generated-rff/generated/main.dol
+# artefatos binarios do port — regeneraveis
+02-implementacao/B-modernegekko/automacao/generated-rff/module-build/*.dll
+02-implementacao/B-modernegekko/automacao/generated-rff/module-build/*.a
+02-implementacao/B-modernegekko/automacao/generated-rff/module-build/.ninja_*
+02-implementacao/B-modernegekko/automacao/generated-rff/module-build/CMakeCache.txt
+02-implementacao/B-modernegekko/automacao/generated-rff/module-build/cmake_install.cmake
+# perfis de teste: capturas/pixels nao entram (imagens em geral ja ignoradas)
+02-implementacao/B-modernegekko/automacao/perfis-teste/**/*.bin
+
+# ============================================================
+# ARQUIVOS DO JOGO / DADOS PROPRIETARIOS (nao distribuir)
+# ============================================================
+01-engenharia-reversa/executavel/main_dol_extraido/
+01-engenharia-reversa/executavel/disc/
+01-engenharia-reversa/executavel/sys/
+*.iso
+*.rvz
+*.wbfs
+*.wad
+*.gcm
+*.img
+*.dol
+*.elf
+*.npy
+*.tmd
+*.cert
+*.ticket
+*.bin
+*.arc
+*.brres
+*.szs
+*.szx
+
+# ============================================================
+# PYTHON / CACHES / VIRTUALENV
+# ============================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+build/
+dist/
+
+# ============================================================
+# ARQUIVOS TEMPORARIOS DO SISTEMA
+# ============================================================
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Arquivos extraidos do jogo
+01-engenharia-reversa/assets/rom_extraida/
+# Arquivos extraidos do jogo
+01-engenharia-reversa/assets/rom_extraida/
+01-engenharia-reversa/assets/rom_extraida/

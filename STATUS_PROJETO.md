@@ -44,17 +44,17 @@
 Habilitar leitura de MEM2 (GDB stub/Dolphin com config correta ou DME compatível) e executar:
 
 ```
-python rf_coop_toolkit/comparar_entidade_raguna.py --json
+python 00-comum/ferramentas/comparar_entidade_raguna.py --json
 ```
 
 com o jogo em campo, comparando slot 7 e slot 5 antes de qualquer escrita.
 
 ## Arquivos criados/alterados nesta etapa
 
-- Criado: `rf_coop_toolkit/comparar_entidade_raguna.py`
-- Criado: `rf_coop_toolkit/rsp_read.py`
+- Criado: `00-comum/ferramentas/comparar_entidade_raguna.py`
+- Criado: `00-comum/ferramentas/rsp_read.py`
 - Criado: `STATUS_PROJETO.md`
-- Atualizado: `docs/RELATORIO_DESCOBERTAS_RF_COOP.md` (seção 10)
+- Atualizado: `00-comum/docs/RELATORIO_DESCOBERTAS_RF_COOP.md` (seção 10)
 
 ## Estado de conclusão
 

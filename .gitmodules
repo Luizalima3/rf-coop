@@ -1,3 +1,7 @@
-[submodule "port/DolRecomp"]
-	path = port/DolRecomp
+[submodule "DolRecomp"]
+	path = 02-implementacao/B-modernegekko/DolRecomp
 	url = https://github.com/ExpansionPak/DolRecomp.git
+
+[submodule "Rune-Factory-Frontier-Tools"]
+	path = 99-referencias/ferramentas/Rune-Factory-Frontier-Tools
+	url = https://github.com/master801/Rune-Factory-Frontier-Tools.git

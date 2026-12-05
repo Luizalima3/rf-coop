@@ -1,0 +1,75 @@
+80408a00  stwu  r1, -0x50(r1)
+80408a04  mflr  r0
+80408a08  stw  r0, 0x4c(r1)
+80408a0c  stmw  r27, 0xc(r1)
+80408a10  mr  r27, r3
+80408a14  lis  r28, -0x7fb8
+80408a18  ori  r28, r28, 0x63d8
+80408a1c  lwz  r28, 0x1c(r28)
+80408a20  cmpwi  r28, 0
+80408a24  beq  0x80408b08
+80408a28  cmpw  r27, r28
+80408a2c  bne  0x80408b08
+80408a30  lis  r29, -0x7fc0
+80408a34  ori  r29, r29, 0x8240
+80408a38  lwz  r30, 0x10(r29)
+80408a3c  cmpwi  r30, 0
+80408a40  beq  0x80408ad4
+80408a44  lwz  r30, 0(r29)
+80408a48  lwz  r31, 0x1c(r29)
+80408a4c  cmpw  r30, r31
+80408a50  beq  0x80408a6c
+80408a54  stw  r30, 0x1c(r29)
+80408a58  lis  r30, -0x7fa9
+80408a5c  ori  r30, r30, 0xff4
+80408a60  lwz  r30, 0(r30)
+80408a64  stw  r30, 0x20(r29)
+80408a68  b  0x80408a8c
+80408a6c  lis  r30, -0x7fa9
+80408a70  ori  r30, r30, 0xff4
+80408a74  lwz  r30, 0(r30)
+80408a78  lwz  r31, 0x20(r29)
+80408a7c  subf  r30, r31, r30
+80408a80  cmpwi  r30, 0x3c
+80408a84  blt  0x80408a8c
+80408a88  b  0x80408ad4
+80408a8c  lwz  r30, 0x30(r29)
+80408a90  cmpwi  r30, 0
+80408a94  bne  0x80408ab8
+80408a98  lfs  f4, 0x84(r27)
+80408a9c  lfs  f5, 0x88(r27)
+80408aa0  lfs  f6, 0x8c(r27)
+80408aa4  stfs  f4, 0x24(r29)
+80408aa8  stfs  f5, 0x28(r29)
+80408aac  stfs  f6, 0x2c(r29)
+80408ab0  li  r30, 1
+80408ab4  stw  r30, 0x30(r29)
+80408ab8  lfs  f1, 4(r29)
+80408abc  lfs  f2, 8(r29)
+80408ac0  lfs  f3, 0xc(r29)
+80408ac4  stfs  f1, 0x84(r27)
+80408ac8  stfs  f2, 0x88(r27)
+80408acc  stfs  f3, 0x8c(r27)
+80408ad0  b  0x80408b08
+80408ad4  lwz  r30, 0x30(r29)
+80408ad8  cmpwi  r30, 0
+80408adc  beq  0x80408b08
+80408ae0  li  r30, 0
+80408ae4  stw  r30, 0x10(r29)
+80408ae8  stw  r30, 0x30(r29)
+80408aec  lfs  f1, 0x24(r29)
+80408af0  stfs  f1, 0x84(r27)
+80408af4  lfs  f1, 0x28(r29)
+80408af8  stfs  f1, 0x88(r27)
+80408afc  lfs  f1, 0x2c(r29)
+80408b00  stfs  f1, 0x8c(r27)
+80408b04  b  0x80408b08
+80408b08  lmw  r27, 0xc(r1)
+80408b0c  lwz  r0, 0x4c(r1)
+80408b10  mtlr  r0
+80408b14  addi  r1, r1, 0x50
+80408b18  stwu  r1, -0x260(r1)
+80408b1c  lis  r12, -0x7ffa
+80408b20  ori  r12, r12, 0x4550
+80408b24  mtctr  r12
+80408b28  bctr  
