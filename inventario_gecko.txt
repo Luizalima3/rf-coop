@@ -1,0 +1,6 @@
+Listagem de caminhos de pasta para o volume NVME
+O n£mero de s‚rie do volume ‚ 000000FC 7E66:C6B0
+C:\USERS\JAN\RF COOP\GECKO
+Caminho inv lido - \USERS\JAN\RF COOP\GECKO
+NÆo existem subpastas 
+
