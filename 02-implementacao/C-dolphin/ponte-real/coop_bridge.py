@@ -10,8 +10,8 @@ map_id(+0x14), last_seq(+0x1C), last_frame(+0x20), flag(+0x30).
 A regiao +0x1C em diante e INTERNA do hook: clientes escrevem so 0x00..0x13.
 
 Uso (um processo por Dolphin):
-  py coop_bridge.py --port 9001 --peer 127.0.0.1 --peer-port 9002
-  py coop_bridge.py --port 9002 --peer 127.0.0.1 --peer-port 9001
+  py 02-implementacao/C-dolphin/prototipos/coop_bridge.py --port 9001 --peer 127.0.0.1 --peer-port 9002
+  py 02-implementacao/C-dolphin/prototipos/coop_bridge.py --port 9002 --peer 127.0.0.1 --peer-port 9001
 
 Ctrl+C desliga o override (valid=0) e encerra. Nao salva o jogo.
 """

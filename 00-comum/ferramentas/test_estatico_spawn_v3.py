@@ -12,7 +12,7 @@ Uso:
 """
 
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 # ---------------------------------------------------------------------------
 # Constantes (mesmas dos arquivos de implementação v3)
@@ -330,4 +330,4 @@ def main():
     return 0
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

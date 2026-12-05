@@ -4,7 +4,7 @@
 PrintWindow em PNG (top-down corrigido) para ver o estado do jogo."""
 import ctypes
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 import win32gui
 import win32ui
@@ -42,5 +42,5 @@ def capturar(h, caminho):
 
 
 if __name__ == "__main__":
-    h = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x581054
+    h = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x581054
     capturar(h, r"C:\Users\JAN\rf coop\00-comum\ferramentas\jogo.png")

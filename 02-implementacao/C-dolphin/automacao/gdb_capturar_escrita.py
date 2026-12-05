@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 import socket
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 from capstone import CS_ARCH_PPC, CS_MODE_32, CS_MODE_BIG_ENDIAN, Cs
@@ -81,8 +81,8 @@ def backtrace(rsp, sp, niveis=8):
 
 
 def main():
-    end = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else None
-    segundos = int(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 8
+    end = int(sys.argv[1], 16) if len(sys.argv) > 1 else None
+    segundos = int(sys.argv[2]) if len(sys.argv) > 2 else 8
 
     r = RSP()
     print("status:", r.cmd("?")[:100], flush=True)

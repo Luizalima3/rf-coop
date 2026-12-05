@@ -16,7 +16,7 @@ ERRADO.
 Uso: py gdb_rsp_watch.py [endereco] [tipo]
 """
 import socket
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 
 def checksum(dados):
@@ -44,8 +44,8 @@ def enviar(sock, cmd):
 
 
 def main():
-    end = 01-engenharia-reversa/executavel/sys.argv[1] if len(01-engenharia-reversa/executavel/sys.argv) > 1 else "92a0599c"
-    tipo = 01-engenharia-reversa/executavel/sys.argv[2] if len(01-engenharia-reversa/executavel/sys.argv) > 2 else "2"
+    end = sys.argv[1] if len(sys.argv) > 1 else "92a0599c"
+    tipo = sys.argv[2] if len(sys.argv) > 2 else "2"
     s = socket.create_connection(("localhost", 9090), timeout=10)
     print("status:", enviar(s, "?")[:80])
     print("insert:", enviar(s, f"Z{tipo},{end},4"))

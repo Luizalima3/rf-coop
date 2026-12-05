@@ -14,7 +14,7 @@ nao ha mais escrita). Nao toca mailbox, hooks nem saves.
 """
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin.exe")
@@ -86,4 +86,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

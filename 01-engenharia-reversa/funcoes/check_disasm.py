@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-import 01-engenharia-reversa/executavel/sys
-01-engenharia-reversa/executavel/sys.path.insert(0, '00-comum/ferramentas')
+import sys
+sys.path.insert(0, '00-comum/ferramentas')
 from disasm import *
 
 addresses = [

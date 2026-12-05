@@ -1,14 +1,14 @@
 """Experimento C: watchpoint de escrita em obj+0x70 dos slots do pool."""
 import re
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 from gdb_comum import conectar, cmd, ler_regs
 
 POOL = 0x804863D8
 FRAME = 0x80570FF4
 SLOTS = [0, 7]
-N = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 40
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 40
 
 
 def md(a, n):

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Resumir o Dolphin pelo menu Emulation > Play (com contorno de ALT)."""
 import ctypes
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import win32api
@@ -37,7 +37,7 @@ def menu_click(x, y):
 
 
 def main():
-    h = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x280d68
+    h = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x280d68
     l, t, r, b = win32gui.GetWindowRect(h)
     w = r - l
     ok = focar(h)
@@ -60,4 +60,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

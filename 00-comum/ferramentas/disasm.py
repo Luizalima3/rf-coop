@@ -179,11 +179,11 @@ ENDERECOS_REFERENCIA = {
 }
 
 if __name__ == "__main__":
-    import 01-engenharia-reversa/executavel/sys
+    import sys
     print("=== Módulo disasm.py — validação rápida ===")
     for nome, addr in ENDERECOS_REFERENCIA.items():
         m = mnemonic(addr)
         op = opcode_hex(addr)
         print(f"{nome:20s} 0x{addr:08X} {op:12s} {m} {operand_str(addr) or ''}")
     print("\nOK: módulo carregado com sucesso")
-    01-engenharia-reversa/executavel/sys.exit(0)
+    sys.exit(0)

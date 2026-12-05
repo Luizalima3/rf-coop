@@ -29,8 +29,8 @@ Teoremas (criterios de aprovacao):
                     NAO se move. Restaura o estado original.
 
 Uso:
-    python rf_coop_toolkit/prova_5_teoremas.py                 # full
-    python rf_coop_toolkit/prova_5_teoremas.py --skip-t4-t5    # so T1..T3
+    python 02-implementacao/C-dolphin/testes/prova_5_teoremas.py                 # full
+    python 02-implementacao/C-dolphin/testes/prova_5_teoremas.py --skip-t4-t5    # so T1..T3
 """
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ except ImportError:
     print("ERRO: dolphin_memory_engine nao instalado")
     sys.exit(1)
 
-# ---------- Enderecos (todos confirmados em docs/ENDERECOS.md) ----------
+# ---------- Enderecos (todos confirmados em 00-comum/docs/ENDERECOS.md) ----------
 POOL = 0x804863D8            # pool de 33 ponteiros de ator
 POOL_N = 33
 CHILD_STRIDE_MAX = 0x1000

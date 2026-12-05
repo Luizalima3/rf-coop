@@ -3,7 +3,7 @@
 Nao sobrescreve binarios anteriores (v1, v2, v3).
 """
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import hashlib
 from pathlib import Path
 
@@ -20,7 +20,7 @@ OBJCOPY = BIN_DIR / "powerpc-eabi-objcopy.exe"
 for p in (AS, OBJCOPY):
     if not p.is_file():
         print("ferramenta ausente:", p)
-        01-engenharia-reversa/executavel/sys.exit(1)
+        sys.exit(1)
 
 OBJ = OUT / "hook_v4.o"
 r = subprocess.run([str(AS), "-mbig", str(S), "-o", str(OBJ)],
@@ -29,7 +29,7 @@ print("as rc:", r.returncode)
 if r.stderr.strip():
     print("as stderr:", r.stderr.strip())
 if r.returncode != 0:
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 BIN = OUT / "hook_v4.bin"
 r = subprocess.run([str(OBJCOPY), "-O", "binary", "--only-section=.text",

@@ -10,7 +10,7 @@
 Tudo em uma conexão. Ao final: remove bp e 'c' (jogo segue rodando)."""
 import socket
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 HOOK_ADDR = 0x800F35E8
 HOOK_ORIG = 0x4BF70F65
@@ -19,8 +19,8 @@ PATCH = 0x48314A19
 MB = 0x80408220
 BP = 0x80031878
 
-HOOK_ORIG_ENT = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x92A0B318
-ALVO_CB = int(01-engenharia-reversa/executavel/sys.argv[2], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 0x8007C164
+HOOK_ORIG_ENT = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x92A0B318
+ALVO_CB = int(sys.argv[2], 16) if len(sys.argv) > 2 else 0x8007C164
 
 bin_data = open("02-implementacao/A-gecko-powerpc/caves/hook.bin", "rb").read()
 

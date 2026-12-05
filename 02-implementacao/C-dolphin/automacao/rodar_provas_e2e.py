@@ -12,7 +12,7 @@
 """
 import struct
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import dolphin_memory_engine as dme
@@ -168,11 +168,11 @@ def main():
 
     passo("6. Provas")
     time.sleep(1.5)
-    rc = subprocess.call([01-engenharia-reversa/executavel/sys.executable,
+    rc = subprocess.call([sys.executable,
                           r"C:\Users\JAN\rf coop\02-implementacao\C-dolphin\testes\prova_5_teoremas.py"])
     print("\nrc provas=%d" % rc)
     return 0
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

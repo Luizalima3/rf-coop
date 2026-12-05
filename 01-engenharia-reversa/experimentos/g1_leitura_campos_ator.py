@@ -5,7 +5,7 @@ Script G1: Leitura dos campos ator+0x84 a +0x98 via DME
 Executa enquanto o Dolphin está rodando com RFF.
 Lê SOMENTE (não escreve nada na RAM).
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 from pathlib import Path
@@ -83,4 +83,4 @@ def main():
     return 0
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

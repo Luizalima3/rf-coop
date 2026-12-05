@@ -5,11 +5,11 @@ Verifica por leitura de posicao (0x804B9F14 != 0 e muda com input).
 """
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 from pathlib import Path
 
-01-engenharia-reversa/executavel/sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mg_automacao as mg  # noqa: E402
 
 PROFILE = (Path(os.environ.get("LOCALAPPDATA", str(Path.home())))
@@ -83,4 +83,4 @@ def main():
 
 if __name__ == "__main__":
     import subprocess  # noqa: E402
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

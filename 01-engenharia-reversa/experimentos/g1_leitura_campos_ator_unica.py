@@ -4,7 +4,7 @@ Script G1: Leitura Única dos campos ator+0x84 a +0x98 via DME
 
 Faz apenas uma leitura (não loop infinito) para testar conexão com Dolphin.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 from pathlib import Path
@@ -84,4 +84,4 @@ def main():
         return 1
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

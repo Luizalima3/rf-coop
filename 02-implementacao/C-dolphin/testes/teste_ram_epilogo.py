@@ -15,7 +15,7 @@ Protecoes (sempre ativas):
 - nunca injeta se a cave nao estiver livre (bytes != 0 no trecho
   necessario, exceto resquicio inerte reconhecido);
 - nunca escreve fora da faixa validada;
-- log de todas as operacoes em port/perfis-teste/ram_epilogo_log.txt;
+- log de todas as operacoes em 02-implementacao/B-modernegekko/automacao/perfis-teste/ram_epilogo_log.txt;
 - modo somente leitura por padrao: nada de escrita sem comando explicito.
 """
 import argparse

@@ -15,7 +15,7 @@ Resultado: PASS/FAIL por teste. Nao comprova funcionamento no jogo.
 """
 import math
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 CAVE_BIN = Path(__file__).resolve().parents[1] / "port" / "binarios" / "hook_epilogo.bin"
@@ -229,5 +229,5 @@ if __name__ == "__main__":
         print("FALHAS: %d" % len(FALHAS))
         for f in FALHAS:
             print(" -", f)
-        01-engenharia-reversa/executavel/sys.exit(1)
+        sys.exit(1)
     print("TODOS PASS")

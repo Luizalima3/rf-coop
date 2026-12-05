@@ -5,7 +5,7 @@ Enderecos uteis: 804863F4 (pool[7]), 804863D8 (pool[0]), 929EA410 (ator7+70)
 """
 import re
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 from capstone import CS_ARCH_PPC, CS_MODE_32, CS_MODE_BIG_ENDIAN, Cs
 
@@ -17,8 +17,8 @@ def cs(d):
     return sum(d.encode()) & 0xFF
 
 
-end = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x804863F4
-maxpar = int(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 25
+end = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x804863F4
+maxpar = int(sys.argv[2]) if len(sys.argv) > 2 else 25
 s = __import__("socket").create_connection(("localhost", 9090), timeout=10)
 s.settimeout(12)
 

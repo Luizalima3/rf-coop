@@ -8,7 +8,7 @@ NÃO abre o Dolphin, NÃO escreve na memória do jogo, NÃO injeta código.
 Saída: relatório de disassembly das funções relevantes + verificações.
 """
 
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 from capstone import Cs, CS_ARCH_PPC, CS_MODE_32, CS_MODE_BIG_ENDIAN
 

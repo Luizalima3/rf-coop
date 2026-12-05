@@ -4,10 +4,10 @@ O truque: em vez de `c` com timeout longo, mandamos `c` (o stub GDB não
 devolve resposta enquanto roda), depois soltamos o emulador com a tecla de
 pause. Quando o breakpoint bate, o stub responde ao `c` — recv desbloqueia.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
-01-engenharia-reversa/executavel/sys.path.insert(0, r"C:\Users\JAN\rf coop\00-comum\ferramentas")
+sys.path.insert(0, r"C:\Users\JAN\rf coop\00-comum\ferramentas")
 import gdb_comum
 from dolphin_memory_engine import hook, un_hook, is_hooked, read_bytes
 

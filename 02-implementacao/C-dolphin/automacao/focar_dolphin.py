@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Traz a janela do Dolphin para o primeiro plano via pywin32 (robusto)."""
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import win32con
@@ -33,4 +33,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

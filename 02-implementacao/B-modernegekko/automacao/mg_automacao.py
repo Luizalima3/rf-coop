@@ -16,7 +16,7 @@ status.txt deve ser consultado para estado do runner.
 import os
 import shutil
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 from pathlib import Path
 

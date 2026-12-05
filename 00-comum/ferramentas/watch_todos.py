@@ -1,6 +1,6 @@
 """Watchpoints de escrita nos 6 campos de posicao do slot 0, UMA conexao GDB."""
 import re
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 from gdb_comum import conectar, cmd
 
@@ -14,7 +14,7 @@ CAMPOS = [
     ("+0x20", SLOT0 + 0x20),
     ("+0x24", SLOT0 + 0x24),
 ]
-N = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 12
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 12
 
 
 def w(a):

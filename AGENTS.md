@@ -1,20 +1,22 @@
-## UDP Position Sync Configuration
-- **Host**: 127.0.0.1:9001
-- **Guest**: 127.0.0.1:9002
-- **Interval**: 50ms
-- **Retries**: 3
-- **Delta Compensation**: Enabled
+# Regras técnicas do RF-Coop (05/12/2026)
 
-## Memory Addresses
-- **Position**: 0x804B9F14 (delta applied)
-- **Variables**: 0x80499094, 0x804991AC
+1. Nunca inventar endereços, funções ou resultados. Distinguir fato, hipótese e teste pendente.
+2. Antes de afirmar que algo funciona, apresentar evidência: leitura de RAM com
+   controle positivo, diff de imagem A/B ou teste automatizado executado.
+3. `docs/ESTADO_ATUAL.md` (em `00-comum/docs/`) prevalece sobre documentos antigos.
+4. Não usar `0x8003CE20` como hook — é `blr`. Hook auditado é `0x800F35E8`.
+5. `0x804B9F14` não é fonte autoritativa de posição (o jogo a reescreve).
+6. Não tratar ponteiro não-nulo de slot como slot ocupado; usar o word de estado em
+   `0x804866FC + slot*0x34`.
+7. Não considerar `class_id = 0x23` como prova de Raguna renderizável.
+8. Não misturar ModernGekko com códigos Gecko; são frentes diferentes.
+9. Não escrever em ROM, save, memória do jogo ou cave sem backup, plano de reversão e
+   autorização explícita.
+10. Não fazer commit/push sem relatório e autorização.
+11. Materiais proprietários (`sys/`, `disc/`, `rom_extraida/`, `dat_extraido/`,
+    `decomp_ruf/functions/`) permanecem locais e fora do Git.
+12. Ao mover arquivos, atualizar imports, caminhos, documentação e testes antes de
+    declarar organização concluída.
 
-## Sync Status
-- ✅ Variables: Synced
-- 🔄 Position: Delta compensation active
-- ⚠️ NPCs: Marker only (no collision)
-
-## Notes
-- No Decompilation available
-- All changes via memory manipulation
-- UDP reliability tested with retries
+Índice: `README.md`, `LEIA-ME.md`, `STATUS_PROJETO.md`, `PLANO_DE_TRABALHO.md`,
+`00-comum/REFERENCIAS.md`.

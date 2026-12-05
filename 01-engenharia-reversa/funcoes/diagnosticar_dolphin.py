@@ -2,7 +2,7 @@
 """
 Script de Diagnostico do Dolphin - Tenta encontrar e conectar de varias formas
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import os
 import subprocess
 import time
@@ -13,7 +13,7 @@ try:
 except ImportError:
     print("Dolphin Memory Engine: NAO INSTALADO")
     print("Execute: pip install dolphin-memory-engine")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 def procurar_dolphin():
     """Tenta encontrar o Dolphin em varios locais"""
@@ -111,4 +111,4 @@ def main():
         return 1
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

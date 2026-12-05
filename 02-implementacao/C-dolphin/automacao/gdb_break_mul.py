@@ -1,6 +1,6 @@
 """Breakpoint na entrada de FUN_802337A0 — argumentos r3/r4/r5."""
 import re
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 
 def cs(d):
@@ -31,7 +31,7 @@ def cmd(c):
 
 print("status:", cmd("?")[:100], flush=True)
 print("Z0 802337a0:", cmd("Z0,802337a0,0"), flush=True)
-alvo = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x92A05990
+alvo = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x92A05990
 seen = 0
 for i in range(400):
     try:

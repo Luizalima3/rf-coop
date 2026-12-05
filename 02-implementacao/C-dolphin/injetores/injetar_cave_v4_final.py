@@ -6,7 +6,7 @@ Executa após G1/G2 confirmarem o caminho ator+0x84/+0x90 → ent+0x50.
 Injeta a cave v4 em 0x80233864 (hook no epílogo de FUN_802337A0).
 """
 
-import 01-engenharia-reversa/executavel/sys
+import sys
 import struct
 from pathlib import Path
 
@@ -147,4 +147,4 @@ def main():
         return 1
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

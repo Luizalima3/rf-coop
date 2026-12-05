@@ -1,13 +1,13 @@
 """Mantem a flag de movimento ligada por N segundos (por processo DME)."""
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin.exe")
 import dolphin_memory_engine as dme
 
-dur = float(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 60.0
+dur = float(sys.argv[1]) if len(sys.argv) > 1 else 60.0
 dme.hook()
 fim = time.time() + dur
 n = 0

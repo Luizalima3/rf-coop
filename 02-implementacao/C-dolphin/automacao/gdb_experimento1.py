@@ -4,7 +4,7 @@ CTR = 0x8007C164. Também registra todas as combinações (r3=raiz, r4=ent).
 Cada parada custa 1 frame; 40 paradas ≈ 40 frames.
 NÃO remover o breakpoint ao final (o script fecha a conexão e o core segue)."""
 import socket
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 
 def checksum(dados: str) -> int:
@@ -42,8 +42,8 @@ def reg_value(sock, n: int) -> int:
     return int(r, 16)
 
 
-ALVO_ENT = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x92A0B318
-ALVO_CB = int(01-engenharia-reversa/executavel/sys.argv[2], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 0x8007C164
+ALVO_ENT = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x92A0B318
+ALVO_CB = int(sys.argv[2], 16) if len(sys.argv) > 2 else 0x8007C164
 
 s = socket.create_connection(("localhost", 9090), timeout=10)
 print("status:", enviar(s, "?", 5)[:100])

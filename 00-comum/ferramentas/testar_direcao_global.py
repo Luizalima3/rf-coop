@@ -12,7 +12,7 @@ ESCRITA REVERSIVEL: restaura os 4 globais no final.
 Uso:
   python testar_direcao_global.py
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -20,7 +20,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 ATOR = 0x804B9DA0
 GLOBAIS = [0x803541C0, 0x803541C4, 0x803541C8, 0x803541CC]
@@ -103,4 +103,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

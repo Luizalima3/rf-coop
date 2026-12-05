@@ -3,10 +3,10 @@
 Para cada candidato: le valor, escreve X+50, espera 2s, le de novo.
 Se o valor escrito persistir, e um bom alvo para o co-op. Tudo restaurado.
 """
-import os, struct, 01-engenharia-reversa/executavel/sys, time
+import os, struct, sys, time
 from pathlib import Path
 BASE = Path(__file__).resolve().parent.parent
-01-engenharia-reversa/executavel/sys.path.insert(0, str(BASE))
+sys.path.insert(0, str(BASE))
 from iniciar_duas_janelas import preparar, iniciar_jogo, esperar
 
 CANDIDATOS = {
@@ -66,4 +66,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

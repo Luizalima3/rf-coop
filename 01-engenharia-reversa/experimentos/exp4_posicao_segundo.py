@@ -1,7 +1,7 @@
 """Ajusta temporariamente a matriz do filho 72 da segunda arvore."""
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin.exe")
 import dolphin_memory_engine as dme
@@ -30,4 +30,4 @@ def restaurar():
 
 
 if __name__ == "__main__":
-    restaurar() if len(01-engenharia-reversa/executavel/sys.argv) > 1 and 01-engenharia-reversa/executavel/sys.argv[1] == "restore" else aplicar()
+    restaurar() if len(sys.argv) > 1 and sys.argv[1] == "restore" else aplicar()

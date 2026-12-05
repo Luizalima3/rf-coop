@@ -16,7 +16,7 @@ Uso:
   python marcador_segue_raguna.py            # 60 segundos
   python marcador_segue_raguna.py --infinito # ate Ctrl+C
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -46,7 +46,7 @@ def w(end, valor):
 
 
 def main():
-    infinito = "--infinito" in 01-engenharia-reversa/executavel/sys.argv
+    infinito = "--infinito" in sys.argv
     duracao = DURACAO if not infinito else float("inf")
 
     if not dme.is_hooked():
@@ -90,4 +90,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

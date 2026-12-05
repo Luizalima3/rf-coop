@@ -17,7 +17,7 @@ Como usar:
   cd /d "C:\\Users\\JAN\\rf coop\\rf_coop_toolkit"
   python comparar_33_entidades.py
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -26,7 +26,7 @@ try:
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado.")
     print("Instale com: pip install dolphin-memory-engine")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 # --- Configuracao ---
 TABELA = 0x804863D8      # endereco da tabela de ponteiros
@@ -124,8 +124,8 @@ def main():
     print("  Mova para frente, tras, esquerda e direita.")
     print("=" * 70)
     for restante in range(ESPERA, 0, -1):
-        01-engenharia-reversa/executavel/sys.stdout.write("\r  Segundos restantes: %2d " % restante)
-        01-engenharia-reversa/executavel/sys.stdout.flush()
+        sys.stdout.write("\r  Segundos restantes: %2d " % restante)
+        sys.stdout.flush()
         time.sleep(1)
     print()
     print()
@@ -178,4 +178,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

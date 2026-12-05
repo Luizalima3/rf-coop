@@ -8,14 +8,14 @@ MEM1 e, para cada ocorrencia, mostra os campos +0x174 (posicao) e
 
 SOMENTE LEITURA.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import struct
 
 try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 MEM1_INI = 0x80000000
 MEM1_FIM = 0x81800000          # 24 MB
@@ -59,8 +59,8 @@ def main():
                     achados.append((addr, struct.unpack(">I", alvo)[0]))
                 pos = bloco.find(alvo, pos + 1)
         end += PASSO
-        01-engenharia-reversa/executavel/sys.stdout.write(".")
-        01-engenharia-reversa/executavel/sys.stdout.flush()
+        sys.stdout.write(".")
+        sys.stdout.flush()
 
     print("\n")
     print("Ocorrencias encontradas: %d" % len(achados))
@@ -93,4 +93,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

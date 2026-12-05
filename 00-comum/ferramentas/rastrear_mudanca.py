@@ -7,20 +7,20 @@ Ctrl+C para sair.
 from __future__ import annotations
 
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
-01-engenharia-reversa/executavel/sys.path.insert(0, __import__("os").path.dirname(__file__))
+sys.path.insert(0, __import__("os").path.dirname(__file__))
 
 from core.conexao import ConexaoDolphin
 
 
 def main() -> None:
-    if len(01-engenharia-reversa/executavel/sys.argv) < 2:
+    if len(sys.argv) < 2:
         print("Uso: py rastrear_mudanca.py <endereco_X em hex> [endereco_Z]")
         return
-    end_x = int(01-engenharia-reversa/executavel/sys.argv[1], 0)
-    end_z = int(01-engenharia-reversa/executavel/sys.argv[2], 0) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else end_x + 8
+    end_x = int(sys.argv[1], 0)
+    end_z = int(sys.argv[2], 0) if len(sys.argv) > 2 else end_x + 8
     con = ConexaoDolphin()
     con.conectar()
     print(f"Rastreando X=0x{end_x:08X} Z=0x{end_z:08X}. Ctrl+C encerra.")

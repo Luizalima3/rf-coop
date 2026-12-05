@@ -9,7 +9,7 @@ Descobre qual entidade acompanha a posicao dele.
 O usuario deve andar com o controle durante a leitura.
 SOMENTE LEITURA.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -17,7 +17,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 TABELA = 0x804863D8
 QUANTIDADE = 33
@@ -67,8 +67,8 @@ def main():
     t0 = time.time()
     while time.time() - t0 < DURACAO:
         restante = DURACAO - int(time.time() - t0)
-        01-engenharia-reversa/executavel/sys.stdout.write("\r  Tempo: %2d s  " % restante)
-        01-engenharia-reversa/executavel/sys.stdout.flush()
+        sys.stdout.write("\r  Tempo: %2d s  " % restante)
+        sys.stdout.flush()
         for i, (p, vt) in enumerate(ent):
             if not p:
                 continue
@@ -124,4 +124,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

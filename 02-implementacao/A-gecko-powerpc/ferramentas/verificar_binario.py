@@ -3,7 +3,7 @@
 Uso: py verificar_binario.py <bin> <cave> <hook_origem>
 Salva disasm em 00-comum/docs/hook_novo_disasm.txt
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 from capstone import CS_ARCH_PPC, CS_MODE_32, CS_MODE_BIG_ENDIAN, Cs
 
 MD = Cs(CS_ARCH_PPC, CS_MODE_32 | CS_MODE_BIG_ENDIAN)
@@ -12,7 +12,7 @@ STWU_ORIG = 0x9421FDA0  # stwu 1,-0x260(1) — a instrucao que o branch substitu
 
 
 def main():
-    bin_path, cave_s, hook_s = 01-engenharia-reversa/executavel/sys.argv[1], int(01-engenharia-reversa/executavel/sys.argv[2], 16), int(01-engenharia-reversa/executavel/sys.argv[3], 16)
+    bin_path, cave_s, hook_s = sys.argv[1], int(sys.argv[2], 16), int(sys.argv[3], 16)
     dados = open(bin_path, "rb").read()
     print("binario:", len(dados), "bytes; cave", hex(cave_s), "hook", hex(hook_s))
 
@@ -60,4 +60,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

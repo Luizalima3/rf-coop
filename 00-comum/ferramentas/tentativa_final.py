@@ -4,7 +4,7 @@
 TENTATIVA FINAL: reinicia, injeta TUDO junto e da Play uma vez.
 Sem tocar na UI de debug (evita pausa persistente).
 """
-import os, subprocess, 01-engenharia-reversa/executavel/sys, time, struct
+import os, subprocess, sys, time, struct
 import dolphin_memory_engine as dme
 
 EXE = r"E:\GAMES\dolphin-master-2609-324-x64\Dolphin-x64\Dolphin.exe"
@@ -94,4 +94,4 @@ def main():
     return 0
 
 if __name__=="__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

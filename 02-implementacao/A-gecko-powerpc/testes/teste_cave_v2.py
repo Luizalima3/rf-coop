@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Teste da cave de spawn CORRIGIDA (convencao r3=slot, r4=&pos)."""
-import os, subprocess, 01-engenharia-reversa/executavel/sys, time, struct
+import os, subprocess, sys, time, struct
 import dolphin_memory_engine as dme
 
 CFG=r"C:\Users\JAN\rf coop\dolphin1\Config\Dolphin.ini"
@@ -86,4 +86,4 @@ def main():
         if ativos: break
     print("Frame:",u(FRAME),flush=True)
     return 0
-if __name__=="__main__": 01-engenharia-reversa/executavel/sys.exit(main())
+if __name__=="__main__": sys.exit(main())

@@ -7,14 +7,14 @@ Faz dump da struct WPAD do canal 0 (0x8050C980) em hexadecimal,
 para localizar onde ficam os dados brutos do analógico.
 SOMENTE LEITURA.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import struct
 
 try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 WPAD0 = 0x8050C980
 TAM = 0x8E4
@@ -40,4 +40,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

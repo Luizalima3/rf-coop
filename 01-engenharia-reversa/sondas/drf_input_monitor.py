@@ -10,7 +10,7 @@ SOMENTE LEITURA.
 Uso:
     python 01-engenharia-reversa/sondas/drf_input_monitor.py [segundos]
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -18,7 +18,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 INPUT = 0x803BFF2C
 TAM = 0x110
@@ -41,7 +41,7 @@ def u32(b, o):
 
 
 def main():
-    segundos = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 25
+    segundos = int(sys.argv[1]) if len(sys.argv) > 1 else 25
 
     if not dme.is_hooked():
         dme.hook()
@@ -116,4 +116,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

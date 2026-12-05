@@ -1,5 +1,5 @@
 """Centroide do vestido rosa do NPC e do Raguna (baseado em cor)."""
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 from PIL import Image
 
@@ -27,7 +27,7 @@ def cinza_azul(r, g, b):
     return 60 < r < 150 and 60 < g < 150 and 70 < b < 170 and abs(r - g) < 35 and b >= r - 10
 
 
-for path in 01-engenharia-reversa/executavel/sys.argv[1:]:
+for path in sys.argv[1:]:
     im = Image.open(path).convert("RGB")
     c_npc, n_npc = centroid(im, rosa, (90, 180, 340, 380))
     c_rag, n_rag = centroid(im, cinza_azul, (350, 180, 440, 330))

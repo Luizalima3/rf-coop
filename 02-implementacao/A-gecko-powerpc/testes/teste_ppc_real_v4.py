@@ -34,7 +34,7 @@ Nao injeta nada no jogo. Nao escreve RAM do Dolphin.
 """
 import math
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import hashlib
 from pathlib import Path
 from unicorn import Uc, UC_ARCH_PPC, UC_MODE_PPC32, UC_MODE_BIG_ENDIAN, \
@@ -321,4 +321,4 @@ check("26 offsets da cave nao colidem com a funcao original", sem_colisao,
 print("\nRESULTADO: %d falhas de %d testes" % (len(FALHAS), len(FALHAS) + (35 - len(FALHAS)) if False else 35))
 print("Binario testado:", BIN)
 print("SHA-256:", sha)
-01-engenharia-reversa/executavel/sys.exit(1 if FALHAS else 0)
+sys.exit(1 if FALHAS else 0)

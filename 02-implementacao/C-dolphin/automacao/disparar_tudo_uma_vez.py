@@ -11,7 +11,7 @@ Nao pausa o core. Nao usa menus. Se o jogo rodar, o ModMain (1x/frame)
 consome o pedido e chama FUN_800A4260(slot,&pos).
 """
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import dolphin_memory_engine as dme
@@ -112,4 +112,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

@@ -8,7 +8,7 @@ Simplificado: varre faixa do ator (slot 7) e da entidade de desenho.
 """
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ["DME_DOLPHIN_PROCESS_NAME"] = "Dolphin.exe"

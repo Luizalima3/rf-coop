@@ -3,7 +3,7 @@
 Script final: Injeção da cave v4 no Dolphin via DME
 Executa após G1/G2 confirmarem o caminho ator+0x84/+0x90 → ent+0x50
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 try:
@@ -102,4 +102,4 @@ def main():
         return 1
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

@@ -7,10 +7,10 @@ Pontua cada candidato pela diferença entre variância andando e parado.
 from __future__ import annotations
 
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
-01-engenharia-reversa/executavel/sys.path.insert(0, __import__("os").path.dirname(__file__))
+sys.path.insert(0, __import__("os").path.dirname(__file__))
 
 import numpy as np
 

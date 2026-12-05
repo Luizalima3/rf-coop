@@ -1,13 +1,13 @@
 """Ordem no quadro: breakpoint em FUN_8006454C + watchpoint em slot0+4 (uma conexao)."""
 import re
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 from gdb_comum import conectar, cmd
 
 FUN = 0x8006454C
 ALVO = 0x929E48E4
 FRAME = 0x80570FF4
-N = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 30
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 30
 
 
 def w(a):

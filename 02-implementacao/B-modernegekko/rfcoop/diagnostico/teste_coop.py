@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 import struct
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 from pathlib import Path
 
@@ -98,7 +98,7 @@ def main() -> int:
     antes = ler_posicao("antes")
     print(f"[teste] ANTES: {antes}", flush=True)
 
-    py = 01-engenharia-reversa/executavel/sys.executable
+    py = sys.executable
     coop = [py, str(BASE / "coop_auto.py"), "--role", "guest", "--sintetico",
             "--pos", hex(POS), "--automation-dir", str(AUTO)]
     print("[teste] rodando coop sintetico por 18 s...", flush=True)
@@ -121,4 +121,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

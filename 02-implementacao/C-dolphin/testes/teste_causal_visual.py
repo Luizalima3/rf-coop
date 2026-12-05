@@ -14,7 +14,7 @@ print(f"pool5={pool5:#x} raiz={raiz:#x}")
 
 def shot():
     subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
-                    "-File", r"rf_coop_toolkit\tirar_screenshot_janela.ps1",
+                    "-File", r"02-implementacao\C-dolphin\automacao\tirar_screenshot_janela.ps1",
                     "-Processo", "Dolphin.exe",
                     "-Pasta", r"C:\Users\JAN\rf coop\dolphin1\ScreenShots"],
                    cwd=".", capture_output=True)

@@ -5,7 +5,7 @@ numa lista de candidatos conhecidos + varredura leve em torno de 0x80570F00.
 """
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin.exe")
@@ -40,4 +40,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

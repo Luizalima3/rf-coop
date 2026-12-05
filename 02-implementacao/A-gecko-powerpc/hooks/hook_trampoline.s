@@ -1,7 +1,9 @@
 /*
  * hook_trampoline.s — Trampoline para FUN_800F35D4 (Rune Factory Frontier NTSC-U)
  *
- * STATUS: AUDITADO ESTATICAMENTE — NÃO EXECUTADO / NÃO INJETADO.
+ * STATUS: versão auditada e compilada; injeção com 252 bytes e patch
+ * 0x48314A19 documentada em 00-comum/docs/investigacao/SESSAO_05_12_SPAWN_SLOT5.md.
+ * Reexecutar apenas com savestate e plano de reversão.
  *
  * Compilação:
  *   powerpc-eabi-as -mregnames -o hook_trampoline.o hook_trampoline.s

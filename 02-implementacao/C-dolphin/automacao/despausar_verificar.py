@@ -8,7 +8,7 @@ Somente leitura. Se congelado, tenta despausar via F10 na janela do Dolphin
 """
 import struct
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import dolphin_memory_engine as dme
@@ -60,4 +60,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

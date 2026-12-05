@@ -15,16 +15,16 @@ Uso: python g1_online.py [segundos_por_fase] [--mover]
 """
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ["DME_DOLPHIN_PROCESS_NAME"] = "Dolphin.exe"
-01-engenharia-reversa/executavel/sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dolphin_memory_engine as dme
 from resolver_entidade_v9 import derivar, POOL, POOL_N
 
-MON_S = float(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 10.0
-MOVER = len(01-engenharia-reversa/executavel/sys.argv) > 2 and 01-engenharia-reversa/executavel/sys.argv[2] == "--mover"
+MON_S = float(sys.argv[1]) if len(sys.argv) > 1 else 10.0
+MOVER = len(sys.argv) > 2 and sys.argv[2] == "--mover"
 
 print("Esperando DME hook...", flush=True)
 t0 = time.time()
@@ -38,7 +38,7 @@ while time.time() - t0 < 180:
     time.sleep(2)
 else:
     print("FALHA: DME nao conectou em 180 s")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 print("DME conectado.", flush=True)
 
 def f32(a):

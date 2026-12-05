@@ -8,10 +8,10 @@ Observe a tela e diga qual candidato mexeu o personagem.
 from __future__ import annotations
 
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
-01-engenharia-reversa/executavel/sys.path.insert(0, __import__("os").path.dirname(__file__))
+sys.path.insert(0, __import__("os").path.dirname(__file__))
 
 from core.conexao import ConexaoDolphin
 

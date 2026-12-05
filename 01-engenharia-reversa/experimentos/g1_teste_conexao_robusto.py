@@ -3,7 +3,7 @@
 Script G1: Teste de Conexao Robusto com Dolphin
 Tenta conectar ao Dolphin e mostra informacoes de debug detalhadas.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 try:
     import dolphin_memory_engine as dme
@@ -11,7 +11,7 @@ try:
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
     print("Execute: pip install dolphin-memory-engine")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 ATOR_BASE = 0x804B9DA0
 
@@ -73,4 +73,4 @@ def main():
         return 1
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

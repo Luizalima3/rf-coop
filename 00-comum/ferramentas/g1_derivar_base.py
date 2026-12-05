@@ -13,11 +13,11 @@ Depois: testa a hipótese do offset estável relativo ao pool
 """
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ["DME_DOLPHIN_PROCESS_NAME"] = "Dolphin.exe"
-01-engenharia-reversa/executavel/sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dolphin_memory_engine as dme
 from resolver_entidade_v9 import POOL
 

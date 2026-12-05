@@ -13,13 +13,13 @@ import argparse
 import os
 import signal
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 VENV_PY = RAIZ / ".venv" / "Scripts" / "python.exe"
-PY = str(VENV_PY) if VENV_PY.exists() else 01-engenharia-reversa/executavel/sys.executable
+PY = str(VENV_PY) if VENV_PY.exists() else sys.executable
 
 PONTE = RAIZ / "02-implementacao/C-dolphin/prototipos/coop_bridge.py"
 SYNC = RAIZ / "sync_variaveis.py"

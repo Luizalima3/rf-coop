@@ -14,7 +14,7 @@ ESCRITA REVERSIVEL:
 Como usar:
   python mover_e_comparar.py
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -22,7 +22,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado.")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 # --- Enderecos ---
 TABELA = 0x804863D8
@@ -191,4 +191,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

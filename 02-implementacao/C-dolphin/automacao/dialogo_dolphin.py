@@ -5,7 +5,7 @@ session" (e opcionalmente despausa com F10 depois).
 
 Encontra a janela de dialogo "Aviso" e envia clique no botao. Usa pywin32.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import win32con
@@ -74,4 +74,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

@@ -9,12 +9,12 @@ from __future__ import annotations
 import os
 import struct
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
-01-engenharia-reversa/executavel/sys.path.insert(0, str(BASE))
+sys.path.insert(0, str(BASE))
 from iniciar_duas_janelas import preparar, iniciar_jogo, esperar
 
 POS = 0x92A02020
@@ -62,7 +62,7 @@ def main():
         fim = time.time() + 20
         while time.time() < fim and list((a / "commands").glob("*")):
             time.sleep(0.5)
-    py = 01-engenharia-reversa/executavel/sys.executable
+    py = sys.executable
     ph = subprocess.Popen([py, str(BASE / "coop_auto.py"), "--role", "host", "--automation-dir", str(ah)])
     pg = subprocess.Popen([py, str(BASE / "coop_auto.py"), "--role", "guest", "--automation-dir", str(ag)])
     time.sleep(8)
@@ -93,4 +93,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

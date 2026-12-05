@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import shutil
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -109,19 +109,19 @@ def desinstalar(destino: Path) -> int:
 
 
 def main() -> int:
-    if len(01-engenharia-reversa/executavel/sys.argv) < 3:
+    if len(sys.argv) < 3:
         print(__doc__)
         return 1
-    cmd = 01-engenharia-reversa/executavel/sys.argv[1]
+    cmd = sys.argv[1]
     if cmd == "instalar":
-        return instalar(Path(01-engenharia-reversa/executavel/sys.argv[2]), Path(01-engenharia-reversa/executavel/sys.argv[3]) if len(01-engenharia-reversa/executavel/sys.argv) > 3 else RAIZ / "instalacao_mod")
+        return instalar(Path(sys.argv[2]), Path(sys.argv[3]) if len(sys.argv) > 3 else RAIZ / "instalacao_mod")
     if cmd == "verificar":
-        return verificar(Path(01-engenharia-reversa/executavel/sys.argv[2]))
+        return verificar(Path(sys.argv[2]))
     if cmd == "desinstalar":
-        return desinstalar(Path(01-engenharia-reversa/executavel/sys.argv[2]))
+        return desinstalar(Path(sys.argv[2]))
     print("Comando desconhecido:", cmd)
     return 1
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

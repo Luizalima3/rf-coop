@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Verifica o estado da cena/jogador: se Raguna esta no campo."""
-import 01-engenharia-reversa/executavel/sys
+import sys
 import struct
 
 try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: DME nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 def u32(a): return struct.unpack(">I", dme.read_bytes(a, 4))[0]
 def f32(a): return struct.unpack(">f", dme.read_bytes(a, 4))[0]
@@ -62,4 +62,4 @@ def main():
     return 0
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

@@ -5,7 +5,7 @@ Uso: py gdb_estado.py [c]
 Se receber 'c', envia o comando continue (faz o jogo rodar de novo).
 """
 import socket
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 
 def cs(d):
@@ -36,9 +36,9 @@ def cmd(c):
 
 
 print("status:", repr(cmd("?")[:200]), flush=True)
-if len(01-engenharia-reversa/executavel/sys.argv) > 1 and 01-engenharia-reversa/executavel/sys.argv[1] == "c":
+if len(sys.argv) > 1 and sys.argv[1] == "c":
     print("continue:", repr(cmd("c")[:300]), flush=True)
     print("status_depois:", repr(cmd("?")[:200]), flush=True)
-if len(01-engenharia-reversa/executavel/sys.argv) > 1 and 01-engenharia-reversa/executavel/sys.argv[1] == "d":
+if len(sys.argv) > 1 and sys.argv[1] == "d":
     print("detach:", repr(cmd("D")[:200]), flush=True)
 s.close()

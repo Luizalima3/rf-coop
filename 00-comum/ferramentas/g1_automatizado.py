@@ -17,11 +17,11 @@ Campos: +0x84, +0x88 (Y), +0x8C, +0x90, +0x94, +0x98 e matriz ent+0x0C/1C/2C.
 import os
 import struct
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ["DME_DOLPHIN_PROCESS_NAME"] = "Dolphin.exe"
-01-engenharia-reversa/executavel/sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dolphin_memory_engine as dme
 from resolver_entidade_v9 import derivar, POOL, POOL_N
 

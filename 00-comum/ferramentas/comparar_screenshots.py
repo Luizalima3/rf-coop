@@ -7,14 +7,14 @@ Reporta:
   - pixel com maior diferenca
   - bounding box dos pixels acima do limiar
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 from PIL import Image, ImageChops
 
 
 def main():
-    a, b = 01-engenharia-reversa/executavel/sys.argv[1], 01-engenharia-reversa/executavel/sys.argv[2]
-    limiar = int(01-engenharia-reversa/executavel/sys.argv[3]) if len(01-engenharia-reversa/executavel/sys.argv) > 3 else 24
+    a, b = sys.argv[1], sys.argv[2]
+    limiar = int(sys.argv[3]) if len(sys.argv) > 3 else 24
 
     ia = Image.open(a).convert("RGB")
     ib = Image.open(b).convert("RGB")

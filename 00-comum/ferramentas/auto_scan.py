@@ -6,10 +6,10 @@ repete 2x. Depois pontua trincas X/Y/Z e mostra as melhores.
 
 from __future__ import annotations
 
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
-01-engenharia-reversa/executavel/sys.path.insert(0, __import__("os").path.dirname(__file__))
+sys.path.insert(0, __import__("os").path.dirname(__file__))
 
 import numpy as np
 

@@ -5,7 +5,7 @@ Uso:
   python rsp_read.py 929ea3a0 128
 """
 import socket
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 
 def checksum(s: str) -> int:
@@ -32,8 +32,8 @@ def send(sock, cmd: str) -> str:
 
 
 def main() -> None:
-    addr = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x929EA3A0
-    size = int(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 64
+    addr = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x929EA3A0
+    size = int(sys.argv[2]) if len(sys.argv) > 2 else 64
     s = socket.create_connection(("localhost", 9090), timeout=5)
     print("status:", send(s, "?")[:120])
     resp = send(s, f"m{addr:x},{size:x}")

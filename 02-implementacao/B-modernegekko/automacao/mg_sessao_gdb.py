@@ -14,11 +14,11 @@ import os
 import re
 import struct
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 from pathlib import Path
 
-01-engenharia-reversa/executavel/sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin.exe")
 import dolphin_memory_engine as dme  # noqa: E402
 import gdb_watch_compare as gwc  # noqa: E402
@@ -45,8 +45,8 @@ def u32(a):
 
 
 def main():
-    end = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x804B9F14
-    frames = int(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 60
+    end = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x804B9F14
+    frames = int(sys.argv[2]) if len(sys.argv) > 2 else 60
 
     out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Dolphin.exe",
                           "/NH"], capture_output=True, text=True).stdout
@@ -140,4 +140,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

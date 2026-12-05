@@ -1,7 +1,7 @@
 """Watchpoints de escrita nos 6 campos de posicao do slot 0, um por vez."""
 import os
 import re
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin.exe")
 import dolphin_memory_engine as dme
@@ -14,7 +14,7 @@ CAMPOS = [SLOT0 + 4, SLOT0 + 8, SLOT0 + 0xC,
 
 
 def main():
-    alvo = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else CAMPOS[0]
+    alvo = int(sys.argv[1], 16) if len(sys.argv) > 1 else CAMPOS[0]
     conectar()
     print("watch %08X:" % alvo, cmd("Z2,%X,4" % alvo), flush=True)
     pcs = {}

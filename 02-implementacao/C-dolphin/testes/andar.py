@@ -1,8 +1,8 @@
 """Injeção de teclado por SendInput (KEYEVENTF_SCANCODE).
 
 Uso:
-  python andar.py right 3      # segura seta direita por 3 s
-  python andar.py circle 60    # alterna direções a cada 0,5 s
+  python 02-implementacao/C-dolphin/testes/andar.py right 3      # segura seta direita por 3 s
+  python 02-implementacao/C-dolphin/testes/andar.py circle 60    # alterna direções a cada 0,5 s
 
 Teclas conforme dolphin1/Config/WiimoteNew.ini (Wiimote2 / Nunchuk Stick):
   UP=0x48, DOWN=0x50, LEFT=0x4B, RIGHT=0x4D.
@@ -118,7 +118,7 @@ def foreground_title() -> str:
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("uso: python andar.py <direcao|circle> <segundos>")
+        print("uso: python 02-implementacao/C-dolphin/testes/andar.py <direcao|circle> <segundos>")
         raise SystemExit(2)
     modo, secs = sys.argv[1], float(sys.argv[2])
     print("foreground:", foreground_title(), "extended:", _EXTENDED)

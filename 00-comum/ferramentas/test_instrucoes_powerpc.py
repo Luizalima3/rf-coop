@@ -10,11 +10,11 @@ Uso:
     python 00-comum/ferramentas/test_instrucoes_powerpc.py
 """
 
-import 01-engenharia-reversa/executavel/sys
+import sys
 import os
 
 # Adicionar o módulo disasm ao path
-01-engenharia-reversa/executavel/sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.dirname(__file__))
 
 try:
     from disasm import *
@@ -22,7 +22,7 @@ try:
 except ImportError as e:
     print(f"[FAIL] Falha ao importar disasm: {e}")
     print("Certifique-se de que capstone está instalado no venv")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 # ---------------------------------------------------------------------------
 # Endereços de referência (mesmos dos arquivos de implementação)
@@ -381,4 +381,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

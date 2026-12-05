@@ -1,5 +1,5 @@
 """Breakpoint em site de chamada — descobrir chamador de FUN_802337A0."""
-import 01-engenharia-reversa/executavel/sys
+import sys
 import re
 
 
@@ -7,7 +7,7 @@ def cs(d):
     return sum(d.encode()) & 0xFF
 
 
-endereco = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x8003115C
+endereco = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x8003115C
 s = __import__("socket").create_connection(("localhost", 9090), timeout=10)
 s.settimeout(12)
 

@@ -1,6 +1,6 @@
 """Breakpoint em FUN_800318A8 para capturar param_1 (raiz da arvore)."""
 import socket
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 
 def cs(d):
@@ -32,7 +32,7 @@ def cmd(c, espera=True):
 print("status:", cmd("?")[:100], flush=True)
 print("Z0 800318a8:", cmd("Z0,800318a8,0"), flush=True)
 
-alvo = 0x92A020C0 if len(01-engenharia-reversa/executavel/sys.argv) < 2 else int(01-engenharia-reversa/executavel/sys.argv[1], 16)
+alvo = 0x92A020C0 if len(sys.argv) < 2 else int(sys.argv[1], 16)
 print("procurando param_1 =", hex(alvo), flush=True)
 
 for i in range(80):

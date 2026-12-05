@@ -1,6 +1,6 @@
 """Espera o contador de frames do jogo avancar N unidades."""
 import os
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import dolphin_memory_engine as dme
@@ -9,7 +9,7 @@ dme.hook()
 if not dme.is_hooked():
     raise SystemExit("Dolphin nao conectado")
 
-alvo = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 120
+alvo = int(sys.argv[1]) if len(sys.argv) > 1 else 120
 ini = int.from_bytes(dme.read_bytes(0x80570FF4, 4), "big")
 print("frame inicial:", ini, flush=True)
 while True:

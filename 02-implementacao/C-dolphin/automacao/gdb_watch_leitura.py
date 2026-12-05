@@ -4,17 +4,17 @@ Uso: python gdb_watch_leitura.py <endereco_hex_sem_0x> [frames=60]
 Ex.: python gdb_watch_leitura.py 804b9f14 60
 """
 import re
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
-01-engenharia-reversa/executavel/sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gdb_watch_compare import RSP, pc_do_stop, sp_do_stop, backtrace, FRAME_ADDR
 
 
 def main():
-    end = int(01-engenharia-reversa/executavel/sys.argv[1], 16)
-    frames = int(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 60
-    tipo = 01-engenharia-reversa/executavel/sys.argv[3] if len(01-engenharia-reversa/executavel/sys.argv) > 3 else "3"
+    end = int(sys.argv[1], 16)
+    frames = int(sys.argv[2]) if len(sys.argv) > 2 else 60
+    tipo = sys.argv[3] if len(sys.argv) > 3 else "3"
 
     rsp = RSP()
     print("status:", rsp.enviar("?")[:120], flush=True)

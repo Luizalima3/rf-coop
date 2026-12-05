@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import argparse
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 from pathlib import Path
 
@@ -92,7 +92,7 @@ def main() -> int:
         return 1
 
     print("[init] BOOT OK! Ligando o co-op...", flush=True)
-    py = 01-engenharia-reversa/executavel/sys.executable
+    py = sys.executable
     coop = [py, str(BASE / "coop_auto.py"), "--role", role,
             "--automation-dir", str(auto_dir)]
     if args.role == "teste":
@@ -107,4 +107,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

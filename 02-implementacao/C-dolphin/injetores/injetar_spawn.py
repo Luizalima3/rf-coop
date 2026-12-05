@@ -9,7 +9,7 @@ Passos:
 """
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin.exe")
@@ -33,8 +33,8 @@ def f32(a):
 
 
 def main():
-    slot = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 1
-    dur = float(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 15.0
+    slot = int(sys.argv[1]) if len(sys.argv) > 1 else 1
+    dur = float(sys.argv[2]) if len(sys.argv) > 2 else 15.0
     dme.hook()
     if not dme.is_hooked():
         print("nao conectado")
@@ -80,4 +80,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

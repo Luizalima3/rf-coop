@@ -1,8 +1,8 @@
 """Inicia o jogo, espera boot e tira uma screenshot via automacao."""
-import os, 01-engenharia-reversa/executavel/sys, time
+import os, sys, time
 from pathlib import Path
 BASE = Path(__file__).resolve().parent.parent
-01-engenharia-reversa/executavel/sys.path.insert(0, str(BASE))
+sys.path.insert(0, str(BASE))
 from iniciar_duas_janelas import preparar, iniciar_jogo, esperar, BASE as B
 
 os.environ["MODERNGEKKO_STATICRECOMP"] = "0"
@@ -10,7 +10,7 @@ u, a = preparar("foto")
 r = iniciar_jogo(u, a)
 print("[foto] esperando boot...", flush=True)
 if not esperar(a):
-    print("[foto] TIMEOUT", flush=True); r.terminate(); 01-engenharia-reversa/executavel/sys.exit(1)
+    print("[foto] TIMEOUT", flush=True); r.terminate(); sys.exit(1)
 import time as _t
 for i in range(5):
     tmp = a / "staging" / f"a{i}.tmp"

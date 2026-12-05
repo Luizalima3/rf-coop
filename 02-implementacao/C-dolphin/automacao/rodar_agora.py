@@ -4,7 +4,7 @@
 e roda as provas. Nao reinicia nada. Assume jogo em Play (frame avancando).
 """
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import dolphin_memory_engine as dme
@@ -94,9 +94,9 @@ def main():
     time.sleep(1.0)
     print("\n--- Provas ---")
     import subprocess
-    return subprocess.call([01-engenharia-reversa/executavel/sys.executable,
+    return subprocess.call([sys.executable,
                             r"C:\Users\JAN\rf coop\02-implementacao\C-dolphin\testes\prova_5_teoremas.py"])
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

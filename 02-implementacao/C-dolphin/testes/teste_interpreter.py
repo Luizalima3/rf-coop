@@ -45,8 +45,8 @@ def main():
         time.sleep(0.3)
     print("Carregado (%.1f,%.1f,%.1f)"%(x,y,z),flush=True)
     # injeta
-    dme.write_bytes(CAVE_SPAWN,open(r"C:\Users\JAN\rf coop\rf_coop_toolkit\cave_spawn.bin","rb").read())
-    dme.write_bytes(CAVE1,open(os.path.join(PROJ,"rf_hook.bin"),"rb").read())
+    dme.write_bytes(CAVE_SPAWN,open(r"C:\Users\JAN\rf coop\02-implementacao\A-gecko-powerpc\caves\cave_spawn.bin","rb").read())
+    dme.write_bytes(CAVE1,open(os.path.join(PROJ,"02-implementacao/A-gecko-powerpc/caves/rf_hook.bin"),"rb").read())
     dme.write_bytes(HOOK1,bl(HOOK1,CAVE1))
     for mb in (0x80408200,MB,0x80408240,0x80408400):
         dme.write_bytes(mb,b"\x00"*0x40)

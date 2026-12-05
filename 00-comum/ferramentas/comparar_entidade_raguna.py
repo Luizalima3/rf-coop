@@ -18,14 +18,14 @@ from __future__ import annotations
 import argparse
 import json
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine não instalado")
-    01-engenharia-reversa/executavel/sys.exit(2)
+    sys.exit(2)
 
 POOL = 0x804863D8
 STATE = 0x804866FC

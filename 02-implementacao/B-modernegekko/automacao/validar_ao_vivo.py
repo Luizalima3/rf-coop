@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import struct
 import time
-import 01-engenharia-reversa/executavel/sys
+import sys
 
-01-engenharia-reversa/executavel/sys.path.insert(0, __import__("os").path.dirname(__file__))
+sys.path.insert(0, __import__("os").path.dirname(__file__))
 
 from core.conexao import ConexaoDolphin
 

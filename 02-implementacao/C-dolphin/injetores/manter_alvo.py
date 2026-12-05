@@ -2,7 +2,7 @@
 N segundos e depois desliga o override. Uso: py manter_alvo.py X SEGUNDOS"""
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ["DME_DOLPHIN_PROCESS_NAME"] = "Dolphin2.exe"
@@ -12,8 +12,8 @@ MB = 0x80408240
 
 
 def main():
-    x = float(01-engenharia-reversa/executavel/sys.argv[1])
-    seg = float(01-engenharia-reversa/executavel/sys.argv[2])
+    x = float(sys.argv[1])
+    seg = float(sys.argv[2])
     dme.hook()
     if not dme.is_hooked():
         print("Dolphin2 nao conectado")
@@ -31,4 +31,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

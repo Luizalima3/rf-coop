@@ -1,7 +1,7 @@
 """Prepara A (override) ou B (no-op) com o MESMO mailbox. Uso: preparar_ab.py override|noop"""
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin.exe")
 import dolphin_memory_engine as dme
@@ -14,7 +14,7 @@ BRANCH = (0x48000000 | ((CAVE - HOOK) & 0x03FFFFFF)).to_bytes(4, "big")
 SLOT0 = 0x929E48E0
 MB = 0x80408200
 
-modo = 01-engenharia-reversa/executavel/sys.argv[1] if len(01-engenharia-reversa/executavel/sys.argv) > 1 else "noop"
+modo = sys.argv[1] if len(sys.argv) > 1 else "noop"
 if modo == "override" and not BIN:
     raise SystemExit("Defina DOLPHIN_MOD_BINARY para o binario do hook.")
 dme.hook()

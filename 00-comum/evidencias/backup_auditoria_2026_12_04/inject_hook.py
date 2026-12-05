@@ -20,14 +20,14 @@ Uso:
 
 import struct
 import time
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine não instalado.")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 # ============================================================
 # CONFIGURAÇÃO — DEVE COINCIDIR COM hook_trampoline.s

@@ -10,7 +10,7 @@ Passos automaticos:
 
 SOMENTE LEITURA.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import os
 import time
 import struct
@@ -20,7 +20,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 MEM1_INI, MEM1_FIM, PASSO = 0x80000000, 0x81800000, 0x100000
 ESPELHO = 0x807B7FDC
@@ -101,8 +101,8 @@ def main():
                 continue
             achados.append((end + off, bloco[off:off + 12]))
         end += PASSO
-        01-engenharia-reversa/executavel/sys.stdout.write(".")
-        01-engenharia-reversa/executavel/sys.stdout.flush()
+        sys.stdout.write(".")
+        sys.stdout.flush()
     print()
     print("  Trios encontrados: %d" % len(achados))
     for addr, bruto in achados[:50]:
@@ -120,4 +120,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

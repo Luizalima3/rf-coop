@@ -17,7 +17,7 @@ Stride invalido (zero ou > 0x1000) rejeita o slot: nunca substitui silenciosamen
 """
 import math
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 POOL = 0x804863D8
@@ -296,4 +296,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

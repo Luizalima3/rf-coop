@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Integrado: reinicia com Interpreter, injeta hook+cave, instala sonda, dispara."""
-import os, subprocess, 01-engenharia-reversa/executavel/sys, time, struct
+import os, subprocess, sys, time, struct
 from keystone import Ks, KS_ARCH_PPC, KS_MODE_32, KS_MODE_BIG_ENDIAN
 import dolphin_memory_engine as dme
 
@@ -110,4 +110,4 @@ bctr
     dme.write_bytes(MB,b"\x00"*0x40)
     print("Sonda removida.",flush=True)
     return 0
-if __name__=="__main__": 01-engenharia-reversa/executavel/sys.exit(main())
+if __name__=="__main__": sys.exit(main())

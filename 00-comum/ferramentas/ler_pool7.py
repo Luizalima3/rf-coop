@@ -1,10 +1,10 @@
-import struct, 01-engenharia-reversa/executavel/sys
+import struct, sys
 import dolphin_memory_engine as dme
 dme.hook()
 
 def u32(a): return struct.unpack(">I", dme.read_bytes(a, 4))[0]
 
-slot = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 7
+slot = int(sys.argv[1]) if len(sys.argv) > 1 else 7
 pool7 = u32(0x804863D8 + slot * 4)
 print(f"pool[{slot}] =", hex(pool7))
 if pool7:

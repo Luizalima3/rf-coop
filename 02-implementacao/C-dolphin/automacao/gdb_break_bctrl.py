@@ -1,6 +1,6 @@
 """Breakpoint no bctrl 0x80031878: captura r3/r4/r12/CTR e callback."""
 import socket
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 
 def cs(d):

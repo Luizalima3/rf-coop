@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Diagnostico: verifica se os enderecos do ator estao corretos nesta sessao."""
-import 01-engenharia-reversa/executavel/sys
+import sys
 import struct
 
 try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: DME nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 ATOR = 0x804B9DA0
 VTABLE_ESPERADA = 0x803C66C4
@@ -62,4 +62,4 @@ def main():
     return 0
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

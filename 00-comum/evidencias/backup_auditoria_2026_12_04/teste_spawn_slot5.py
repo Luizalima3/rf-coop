@@ -21,7 +21,7 @@ Uso:
 
 import struct
 import time
-import 01-engenharia-reversa/executavel/sys
+import sys
 import argparse
 from pathlib import Path
 
@@ -30,7 +30,7 @@ try:
 except ImportError:
     print("ERRO: dolphin-memory-engine não instalado.")
     print("Instale com: pip install dolphin-memory-engine")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 # ============================================================
 # ENDEREÇOS CONFIRMADOS

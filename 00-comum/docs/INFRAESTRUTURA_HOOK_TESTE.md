@@ -88,8 +88,11 @@ python teste_spawn_slot5.py --read-tables
 # 2. Verificar estado atual do slot 5
 python teste_spawn_slot5.py --check
 
-# 3. Tentar spawn (requer hook ativo)
-python teste_spawn_slot5.py --spawn --offset-x 200
+# 3. Preparar dados (somente mostra o plano; NAO escreve)
+python teste_spawn_slot5.py --prepare --pos 60 1 323
+
+# 3b. Escrever APENAS a mailbox (exige confirmacao explicita)
+python teste_spawn_slot5.py --write-mailbox --pos 60 1 323 --confirm WRITE_MAILBOX
 
 # 4. Monitorar até estado=2
 python teste_spawn_slot5.py --monitor
@@ -108,7 +111,7 @@ python teste_spawn_slot5.py --monitor
 ## 🏗️ Build do Hook
 
 ```cmd
-cd 00-comum/ferramentas
+cd 02-implementacao/A-gecko-powerpc/hooks
 build_hook.bat
 ```
 
@@ -123,8 +126,9 @@ build_hook.bat
 ## 💉 Injeção no Dolphin
 
 ```cmd
-cd 00-comum/ferramentas
-python inject_hook.py
+cd 02-implementacao/C-dolphin/injetores
+python inject_hook.py --verify      # padrao: somente leitura
+# python inject_hook.py --apply     # requer autorizacao explicita
 ```
 
 **O que faz:**
@@ -136,7 +140,7 @@ python inject_hook.py
 
 **Patch calculado:**
 ```
-displacement = (0x80408000 - 0x800F35E8) >> 2 = 0x314A1E
+displacement relativo = (0x80408000 - (0x800F35E8 + 4)) / 4 = 0x0C5285
 patch = 0x48000001 | ((0x80408000 - 0x800F35E8) & 0x03FFFFFC) = 0x48314A19
 (valido pela toolchain devkitPPC; o valor antigo 0x48314A1E estava errado)
 ```

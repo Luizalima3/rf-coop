@@ -34,7 +34,7 @@
 #define CLOSESOCKET closesocket
 #define SOCK_OPT_VAL char
 #else
-#include <01-engenharia-reversa/executavel/sys/socket.h>
+#include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include <fcntl.h>

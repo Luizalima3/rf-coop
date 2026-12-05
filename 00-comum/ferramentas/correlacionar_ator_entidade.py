@@ -9,7 +9,7 @@ entidade 0 (0x929E48E0) para descobrir a relacao exata.
 O usuario anda com o controle durante a leitura.
 SOMENTE LEITURA.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -17,7 +17,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 ATOR = 0x804B9DA0
 APX, APY, APZ = ATOR + 0x174, ATOR + 0x178, ATOR + 0x17C
@@ -67,4 +67,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

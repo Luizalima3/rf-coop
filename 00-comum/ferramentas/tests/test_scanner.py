@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import json
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-01-engenharia-reversa/executavel/sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from core import scanner as modulo_scanner
 from core.coop import PrototipoMovimento, validar_endereco_float

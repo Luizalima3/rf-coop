@@ -5,7 +5,7 @@ Roda em segundo plano por DURACAO segundos, registrando paradas em arquivo.
 import os
 import re
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 from gdb_comum import conectar, cmd, ler_regs
@@ -15,7 +15,7 @@ PONTOS = {0x800623B4: "escrita +0x70", 0x800622F8: "FUN_800622F8",
 POOL = 0x804863D8
 FRAME = 0x80570FF4
 LISTA = 0x8046B7E4
-DUR = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 180
+DUR = int(sys.argv[1]) if len(sys.argv) > 1 else 180
 SAIDA = os.path.join(os.path.dirname(__file__), "..", "00-comum/docs", "captura_init.txt")
 
 

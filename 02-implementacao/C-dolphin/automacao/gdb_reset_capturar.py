@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 import socket
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 from capstone import CS_ARCH_PPC, CS_MODE_32, CS_MODE_BIG_ENDIAN, Cs

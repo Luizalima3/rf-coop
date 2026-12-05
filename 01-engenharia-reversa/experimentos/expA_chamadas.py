@@ -1,14 +1,14 @@
 """Chamadas de FUN_800C134C: objeto, param_2 e retorno (somente leitura)."""
 import re
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 from gdb_comum import conectar, cmd, ler_regs
 
 PONTOS = {0x800C0924: "li r4,0 (chamada)", 0x800C092C: "retorno r4=0",
           0x8006C3BC: "li r4,1", 0x8006C3C0: "chamada r4=1",
           0x8006C3C4: "retorno r4=1"}
-N = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 24
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 24
 
 
 def md(a, n):

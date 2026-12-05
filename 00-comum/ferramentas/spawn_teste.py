@@ -11,7 +11,7 @@ Uso: py spawn_teste.py [duracao=12]
 """
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin.exe")
@@ -69,7 +69,7 @@ def call_a4260(slot, x, y, z):
 
 
 def main():
-    dur = float(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 12.0
+    dur = float(sys.argv[1]) if len(sys.argv) > 1 else 12.0
     dme.hook()
     if not dme.is_hooked():
         print("nao conectado")
@@ -92,4 +92,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

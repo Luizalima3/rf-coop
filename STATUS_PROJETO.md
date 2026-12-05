@@ -1,61 +1,38 @@
-# Status do projeto RF-Coop — 05/12/2026
+# Status do projeto RF-Coop — 05/12/2026 (após reorganização)
 
-## O que já funciona
+## O que já funciona / está comprovado
 
-- Leitura automatizada do `.dol` e do Ghidra via MCP (instância `RFF` conectada).
-- Extração automática de pseudocódigo, assembly, XREFs e chamadores/callees.
-- Compreensão das quatro estruturas de input (`0x803BFF2C + n*0x954`).
-- Compreensão do ciclo de slots (33 slots, estados `0/1/2` em `0x804866FC + slot*0x34`).
-- Cadeia nativa de criação mapeada: `FUN_800A4260` → `FUN_80072D2C` → `FUN_80072F78` → `FUN_800731EC`.
-- Cadeia de desenho mapeada estaticamente até a execução de callbacks:
-  `FUN_80031268` → `FUN_80030F50`/`FUN_80030DF0` → listas de grupos →
-  `FUN_800318A8` → `FUN_800317E0` → callback em `entidade+0x5C`.
-- Infraestrutura de hook corrigida e compilada (`hook.bin` 252 bytes, símbolos verificados).
+- Leitura e análise automatizada via Ghidra MCP (quando disponível) e extração de pseudocódigo.
+- Input de 4 canais, slots de entidade e caminho de desenho mapeados.
+- Spawn do slot 5 confirmado em RAM: `pool[5] = 0x929E8CE0`, vtable `0x80363E80`,
+  estados `2/2/2`, transform próprio `0x92A07FC0`, callback `0x8007C164`,
+  registro na lista de atores (`docs/investigacao/SESSAO_05_12_SPAWN_SLOT5.md`).
+- Hook PowerPC auditado, compilado (252 bytes) e documentado como injetado em 05/12
+  com patch `0x48314A19`.
+- Automação ModernGekko e UDP host/guest com validação parcial documentada.
+- Estrutura física reorganizada em quatro áreas + área comum + referências.
 
 ## O que ainda não funciona
 
-- Segundo Raguna visível e controlável na mesma instância.
-- Controle independente: o jogo usa globais `DAT_805711C0` (herói) e `DAT_805711CC` (input ativo).
-- Leitura dos campos de entidade em MEM2 com a build atual do DME.
-- Conexão com o stub GDB do Dolphin (porta 9090 recusou conexão).
-- Classificação de um slot livre como Raguna: nenhum slot livre gera `class_id` `0x23` sem ajuste.
-
-## O que falta implementar / comprovar
-
-1. Acesso de leitura a MEM2 para comparar slot 7 (Raguna) e slot 5 (candidato):
-   - flags `+0x34`, ponteiro `+0x38`, subestrutura `+0x3C`,
-   - byte `+0x61` (ordenação), short `+0x66` (lista final), callback `+0x5C`.
-2. Confirmar se a entidade candidata entra na coleção percorrida por `FUN_80030D1C`
-   e em qual dos três grupos (`+0x78`, `+0x80`, `+0x88`).
-3. Confirmar se `FUN_800318A8` usa o mesmo contexto criado por `FUN_80030F50`.
-4. Definir a forma segura de associar `class_id = 0x23` a um slot livre (sem alterar globalmente a tabela).
-5. Projetar contexto de input por entidade para botões (`FUN_800A3220` já aceita entidade por parâmetro)
-   e analógico (ainda depende de globais).
-6. Somente após isso, planejar injeção com savestate, backup e reversão (já documentada).
+- Segundo Raguna renderizado na cena (bloqueio em disputa: H1 despacho/H2 esqueleto).
+- Controle independente: entrada ainda depende de `DAT_805711C0`/`DAT_805711CC`.
+- `mod.c` nativo compila, mas não ativa (recomp sem LLVM/HostCall).
+- Divergência de endereços `0x92A02020` vs `0x92A0599C` não resolvida por leitura dinâmica.
 
 ## Bloqueios reais
 
-- `dolphin_memory_engine.read_bytes(0x929EA3A0, n)` falha: MEM2 não acessível nesta build.
-- GDB RSP em `localhost:9090` recusa conexão; o Dolphin ativo não é o que tem `GDBStubEnabled = True`.
-- Sem essas leituras, não há evidência para afirmar por que o slot 5 não renderiza.
+- MEM2 não acessível pela build atual de `dolphin_memory_engine`; stub GDB não ativo.
+- Cave e mailbox não confirmadas como reservadas em memória viva nesta etapa.
+- Ghidra MCP não esteve disponível na fase final de organização.
 
 ## Próxima ação técnica
 
-Habilitar leitura de MEM2 (GDB stub/Dolphin com config correta ou DME compatível) e executar:
+Executar o experimento decisivo de renderização: breakpoint em `0x80031878` verificando
+`r4` e `CTR` para a entidade de desenho do slot 5. Antes disso, validar imports e
+caminhos alterados pela reorganização (ver `PLANO_DE_TRABALHO.md`).
 
-```
-python 00-comum/ferramentas/comparar_entidade_raguna.py --json
-```
+## Estado do Git
 
-com o jogo em campo, comparando slot 7 e slot 5 antes de qualquer escrita.
-
-## Arquivos criados/alterados nesta etapa
-
-- Criado: `00-comum/ferramentas/comparar_entidade_raguna.py`
-- Criado: `00-comum/ferramentas/rsp_read.py`
-- Criado: `STATUS_PROJETO.md`
-- Atualizado: `00-comum/docs/RELATORIO_DESCOBERTAS_RF_COOP.md` (seção 10)
-
-## Estado de conclusão
-
-**Não concluído.** Nenhum segundo Raguna funcional foi demonstrado. Nenhuma injeção foi executada.
+Organização aplicada no working tree; **nenhum commit ou push foi executado**.
+Derivados proprietários retirados do índice, mas cópias locais preservadas.
+`git status` e testes finais estão registrados em `RELATORIO_ORGANIZACAO_RF_COOP.md`.

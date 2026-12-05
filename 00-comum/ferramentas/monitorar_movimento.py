@@ -15,7 +15,7 @@ Uso:
 import re
 import socket
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 
 def cs(dados):
@@ -66,8 +66,8 @@ def pc_do_stop(reply):
 
 
 def main():
-    end = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x80068A8C
-    n = int(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 10
+    end = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x80068A8C
+    n = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 
     r = RSP()
     print("status:", r.cmd("?")[:80], flush=True)

@@ -8,12 +8,12 @@ from __future__ import annotations
 import os
 import struct
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent.parent
-01-engenharia-reversa/executavel/sys.path.insert(0, str(BASE))
+sys.path.insert(0, str(BASE))
 from iniciar_duas_janelas import preparar, iniciar_jogo, esperar
 
 POOL7 = 0x804863F4
@@ -62,4 +62,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

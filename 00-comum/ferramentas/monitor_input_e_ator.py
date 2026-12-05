@@ -12,7 +12,7 @@ ESCRITA REVERSIVEL: apenas os floats do analogico, restaurados no final.
 Uso:
   python monitor_input_e_ator.py
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -20,7 +20,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 ATOR = 0x804B9DA0
 TAM = 0x8C0
@@ -121,4 +121,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

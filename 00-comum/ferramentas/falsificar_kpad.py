@@ -14,7 +14,7 @@ Enderecos (confirmados no projeto):
 
 ESCRITA REVERSIVEL: salva e restaura as 16 amostras no final.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -22,7 +22,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 KPAD_BASE = 0x803BF6E8
 PASSO = 132
@@ -87,4 +87,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

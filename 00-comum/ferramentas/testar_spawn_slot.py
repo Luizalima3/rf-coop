@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Dispara spawn via mailbox com um slot especifico e verifica. Ja conecta ao Dolphin atual."""
-import 01-engenharia-reversa/executavel/sys, time, struct
+import sys, time, struct
 import dolphin_memory_engine as dme
 
 MB = 0x80408220
@@ -33,7 +33,7 @@ def estado():
 
 if not dme.is_hooked(): dme.hook()
 
-slot = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 7
+slot = int(sys.argv[1]) if len(sys.argv) > 1 else 7
 pos = (-396.92, 70.28, -1925.10)  # perto do Raguna atual
 
 print("Antes:", [(i, s, hex(p)) for i, s, p in estado()[:10]])

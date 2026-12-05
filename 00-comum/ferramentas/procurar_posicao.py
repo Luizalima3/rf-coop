@@ -6,9 +6,9 @@ Imprime os grupos X/Y/Z mais plausíveis ao final.
 
 from __future__ import annotations
 
-import 01-engenharia-reversa/executavel/sys
+import sys
 
-01-engenharia-reversa/executavel/sys.path.insert(0, __import__("os").path.dirname(__file__))
+sys.path.insert(0, __import__("os").path.dirname(__file__))
 
 import numpy as np
 

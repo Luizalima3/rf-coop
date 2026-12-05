@@ -7,7 +7,7 @@ a faixa de botoes fica em y ~= rect_top + 0.915*altura; os 3 botoes
 (Yes / Ignore / No) estao em x ~= 0.63/0.74/0.86 da largura.
 O botao central ('Ignore for this session') esta em ~0.74 da largura.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import win32api
@@ -67,4 +67,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

@@ -4,11 +4,11 @@ Duas leituras separadas por 2 s; se o frame nao avancar, a leitura nao
 serve como evidencia."""
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
-if len(01-engenharia-reversa/executavel/sys.argv) > 1:
-    os.environ["DME_DOLPHIN_PROCESS_NAME"] = 01-engenharia-reversa/executavel/sys.argv[1]
+if len(sys.argv) > 1:
+    os.environ["DME_DOLPHIN_PROCESS_NAME"] = sys.argv[1]
 else:
     os.environ.setdefault("DME_DOLPHIN_PROCESS_NAME", "Dolphin2.exe")
 import dolphin_memory_engine as dme  # noqa: E402
@@ -53,4 +53,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

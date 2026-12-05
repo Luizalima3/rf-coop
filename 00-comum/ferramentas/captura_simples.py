@@ -1,7 +1,7 @@
 """Captura minima: UM breakpoint so, poucas paradas, detach no final."""
 import socket
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 
@@ -51,10 +51,10 @@ def floats(end, n=3):
         return None
 
 
-alvo = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x80068A8C
-espera = float(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 8.0
-n_max = int(01-engenharia-reversa/executavel/sys.argv[3]) if len(01-engenharia-reversa/executavel/sys.argv) > 3 else 5
-saida = 01-engenharia-reversa/executavel/sys.argv[4] if len(01-engenharia-reversa/executavel/sys.argv) > 4 else "captura_simples.txt"
+alvo = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x80068A8C
+espera = float(sys.argv[2]) if len(sys.argv) > 2 else 8.0
+n_max = int(sys.argv[3]) if len(sys.argv) > 3 else 5
+saida = sys.argv[4] if len(sys.argv) > 4 else "captura_simples.txt"
 
 print("status:", cmd("?")[:120], flush=True)
 s.sendall(("$c#%02x" % cs("c")).encode())

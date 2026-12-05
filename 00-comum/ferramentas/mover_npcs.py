@@ -2,7 +2,7 @@
 Uso: python mover_npcs.py [X]           -> move ambos os NPCs para X
      python mover_npcs.py --restore    -> restaura os valores antigos
 """
-import struct, 01-engenharia-reversa/executavel/sys
+import struct, sys
 import dolphin_memory_engine as d
 
 d.hook()
@@ -16,7 +16,7 @@ def entidade(slot):
     raiz = u(pool + 0x70)
     return u(raiz + 0x38 + 72 * 0xC8)
 
-if "--restore" in 01-engenharia-reversa/executavel/sys.argv:
+if "--restore" in sys.argv:
     for slot in SLOTS:
         try:
             antigo = struct.unpack(">f",
@@ -26,9 +26,9 @@ if "--restore" in 01-engenharia-reversa/executavel/sys.argv:
             continue
         d.write_bytes(entidade(slot) + 0x0C, struct.pack(">f", antigo))
         print(f"slot {slot} restaurado: X = {f(entidade(slot) + 0x0C)}")
-    01-engenharia-reversa/executavel/sys.exit(0)
+    sys.exit(0)
 
-novo = float(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 200.0
+novo = float(sys.argv[1]) if len(sys.argv) > 1 else 200.0
 for slot in SLOTS:
     addr_x = entidade(slot) + 0x0C
     open(f"00-comum/ferramentas/backup_x_npc{slot}.bin", "wb").write(d.read_bytes(addr_x, 4))

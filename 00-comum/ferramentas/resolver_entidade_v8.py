@@ -10,7 +10,7 @@ Uso:
 """
 import math
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 POOL = 0x804863D8
@@ -119,12 +119,12 @@ def derivar(r):
 
 
 def main():
-    import 01-engenharia-reversa/executavel/sys
-    if len(01-engenharia-reversa/executavel/sys.argv) > 1 and 01-engenharia-reversa/executavel/sys.argv[1] == "--offline":
-        if len(01-engenharia-reversa/executavel/sys.argv) < 3:
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "--offline":
+        if len(sys.argv) < 3:
             print("Uso: python resolver_entidade_v8.py --offline PATH")
             return 1
-        dump_path = 01-engenharia-reversa/executavel/sys.argv[2]
+        dump_path = sys.argv[2]
         r = Reader()
         r.dme = None  # modo offline
         # Carregar dump binario
@@ -164,4 +164,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

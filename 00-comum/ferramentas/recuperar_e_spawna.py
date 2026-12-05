@@ -13,7 +13,7 @@ Passos:
 """
 import struct
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import dolphin_memory_engine as dme
@@ -153,11 +153,11 @@ def main():
     # 7. provas
     passo("7. Provas (T1..T3 leitura, T4..T5 escrita reversivel)")
     time.sleep(1.0)
-    rc = subprocess.call([01-engenharia-reversa/executavel/sys.executable,
+    rc = subprocess.call([sys.executable,
                           r"C:\Users\JAN\rf coop\02-implementacao\C-dolphin\testes\prova_5_teoremas.py"])
     print("\nprovas rc=%d" % rc)
     return 0
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

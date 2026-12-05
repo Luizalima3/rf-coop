@@ -47,5 +47,5 @@ if __name__ == "__main__":
     win32gui.EnumWindows(cb, None)
     if not hs:
         print("sem dialogo Aviso")
-        01-engenharia-reversa/executavel/sys.exit(1)
+        sys.exit(1)
     capturar(hs[0], r"C:\Users\JAN\rf coop\00-comum\ferramentas\aviso.png")

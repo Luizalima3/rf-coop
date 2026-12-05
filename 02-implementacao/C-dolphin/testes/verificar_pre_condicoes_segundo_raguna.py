@@ -17,7 +17,7 @@ Uso:
     python verificar_pre_condicoes_segundo_raguna.py --json
 
 Endereços confirmados por Ghidra MCP em 2026-12-04; ver
-docs/investigacao/PLANO_TECNICO_SEGUNDO_RAGUNA_VALIDADO.md.
+00-comum/docs/investigacao/PLANO_TECNICO_SEGUNDO_RAGUNA_VALIDADO.md.
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine não instalado neste interpretador.")
-    print("Use o venv do projeto: rf_coop_toolkit/.venv")
+    print("Use o venv do projeto: 00-comum/ferramentas/.venv")
     sys.exit(2)
 
 
@@ -80,7 +80,7 @@ CLASSIFY_BYTE1 = 0x8049B036     # (&DAT_8049b036)[slot * 0x38]
 CLASSIFY_STRIDE = 0x38
 RAGUNA_CLASS_IDS = {0x23, 0x24, 0x25}  # slot 7 / slot 0 (FUN_8007DAE8)
 
-DOL_PATH = Path(__file__).resolve().parents[1] / "sys" / "main.dol"
+DOL_PATH = Path(__file__).resolve().parents[3] / "01-engenharia-reversa" / "executavel" / "sys" / "main.dol"
 
 
 # ------------------------------------------------------------------
@@ -141,7 +141,7 @@ def check_hook(offline: bool = False) -> dict:
         "palavra_atual": hex(word),
         "bytes_esperados_ghidra": HOOK_EXPECTED_HEX,
         "instrucao_ghidra": "bl 0x8006454c",
-        "fonte": "arquivo sys/main.dol" if offline else "RAM do Dolphin",
+        "fonte": "arquivo 01-engenharia-reversa/executavel/sys/main.dol" if offline else "RAM do Dolphin",
         "instrucao_intacta": word == HOOK_EXPECTED_WORD,
     }
 
@@ -340,7 +340,7 @@ def main() -> int:
     ap.add_argument("--slot", type=int, default=None, help="Mostrar apenas este slot")
     ap.add_argument("--json", action="store_true", help="Saída em JSON")
     ap.add_argument("--offline", action="store_true",
-                    help="Ler apenas sys/main.dol (sem Dolphin)")
+                    help="Ler apenas 01-engenharia-reversa/executavel/sys/main.dol (sem Dolphin)")
     args = ap.parse_args()
 
     if not args.offline:

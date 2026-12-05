@@ -25,7 +25,7 @@ import math
 import os
 import socket
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 from pathlib import Path
 
@@ -223,4 +223,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

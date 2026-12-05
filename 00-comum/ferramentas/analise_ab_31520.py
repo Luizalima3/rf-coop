@@ -1,5 +1,5 @@
 """Analisa os screenshots A/B do hook de FUN_80031520 ja capturados."""
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -37,4 +37,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

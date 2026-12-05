@@ -11,7 +11,7 @@ Conta stops enquanto o contador de frames do jogo avanca 'frames'.
 """
 import re
 import socket
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 FRAME_ADDR = 0x80570FF4
@@ -90,9 +90,9 @@ def backtrace(rsp, sp, niveis=8):
 
 
 def main():
-    end = int(01-engenharia-reversa/executavel/sys.argv[1], 16)
-    rotulo = 01-engenharia-reversa/executavel/sys.argv[2] if len(01-engenharia-reversa/executavel/sys.argv) > 2 else "teste"
-    frames = int(01-engenharia-reversa/executavel/sys.argv[3]) if len(01-engenharia-reversa/executavel/sys.argv) > 3 else 30
+    end = int(sys.argv[1], 16)
+    rotulo = sys.argv[2] if len(sys.argv) > 2 else "teste"
+    frames = int(sys.argv[3]) if len(sys.argv) > 3 else 30
 
     rsp = RSP()
     print("status:", rsp.enviar("?")[:120], flush=True)

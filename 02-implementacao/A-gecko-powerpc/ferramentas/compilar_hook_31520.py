@@ -2,7 +2,7 @@
 verifica o binario. Saida: 02-implementacao/B-modernegekko/binarios/hook_31520.bin.
 """
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -32,7 +32,7 @@ if not AS:
 
 if not AS:
     print("assembler powerpc-eabi-as nao encontrado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 print("AS =", AS)
 OBJ = OUT / "hook_31520.o"
@@ -42,7 +42,7 @@ print("rc:", r.returncode)
 print(r.stdout)
 print(r.stderr)
 if r.returncode != 0:
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 # extrair .text com objcopy
 OBJCOPY = AS.with_name(AS.name.replace("-as.exe", "-objcopy.exe"))

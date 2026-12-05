@@ -2,7 +2,7 @@
 
 Uso: py gdb_watch_matriz.py [endereco] [paradas]
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 from collections import Counter
 
 from capstone import CS_ARCH_PPC, CS_MODE_32, CS_MODE_BIG_ENDIAN, Cs
@@ -37,8 +37,8 @@ def cmd(c):
         d += ch
 
 
-end = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x92A0599C
-maxpar = int(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 30
+end = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x92A0599C
+maxpar = int(sys.argv[2]) if len(sys.argv) > 2 else 30
 print("status:", cmd("?")[:100], flush=True)
 print("Z2 %08X:" % end, cmd("Z2,%X,4" % end), flush=True)
 

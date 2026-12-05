@@ -1,9 +1,9 @@
 """A/B de screenshot: X=50 vs X original; mede centroide da diferenca.
 Somente escreve UM float em entidade+0x0C, com core pausado.
 """
-import os, struct, 01-engenharia-reversa/executavel/sys, time
+import os, struct, sys, time
 from pathlib import Path
-01-engenharia-reversa/executavel/sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mg_automacao as mg
 
 P=(Path(os.environ.get("LOCALAPPDATA",str(Path.home())))
@@ -52,4 +52,4 @@ def main():
         print("PIL/analise falhou:",e,flush=True)
     return 0
 
-if __name__=="__main__": 01-engenharia-reversa/executavel/sys.exit(main())
+if __name__=="__main__": sys.exit(main())

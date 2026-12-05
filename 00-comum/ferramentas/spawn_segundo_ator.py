@@ -10,7 +10,7 @@ ESCRITA: codigo do mod (caves + branches) e mailboxes. Nao toca em saves/ISO.
 """
 import os
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -130,4 +130,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

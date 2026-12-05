@@ -6,7 +6,7 @@ com os deltas de 0x804B9F14, se pool[7] esta carregado e muda.
 import csv
 import math
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 CSV = (Path(__file__).resolve().parents[1] / "port" / "perfis-teste"
@@ -104,4 +104,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

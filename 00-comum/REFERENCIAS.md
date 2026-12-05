@@ -1,0 +1,40 @@
+# Referências e fontes de verdade — RF-Coop
+
+## Fontes de verdade por área
+
+| Tema | Fonte | Observação |
+|---|---|---|
+| Estado técnico geral | `00-comum/docs/ESTADO_ATUAL.md` | Prevalece sobre documentos antigos |
+| Histórico cronológico | `00-comum/docs/LOG.md` | Registro de tentativas, com datas |
+| Endereços | `00-comum/docs/ENDERECOS.md` | Distingue confirmado de hipótese |
+| Descobertas desde o commit base | `00-comum/docs/RELATORIO_DESCOBERTAS_RF_COOP.md` | Inclui seção 10 (05/12) |
+| Spawn do slot 5 | `00-comum/docs/investigacao/SESSAO_05_12_SPAWN_SLOT5.md` | Evidência de RAM e bloqueio de render |
+| Fluxo controle→entidade | `00-comum/docs/investigacao/RELATORIO_FLUXO_CONTROLE_ENTIDADE.md` | Ghidra MCP |
+| Administração de slots | `00-comum/docs/investigacao/INVESTIGACAO_SLOTS_SEGUNDO_RAGUNA.md` | Bugs do verificador explicados |
+| Hook/cave | `00-comum/docs/investigacao/AUDITORIA_INFRAESTRUTURA_HOOK.md` | Correções de bytes e trampoline |
+| Assets do DAT | `00-comum/docs/ANALISE_ASSETS_DAT.md` | Interpretação com graus de confiança |
+| Decompilação | `01-engenharia-reversa/decomp/decomp_ruf/README.md` | Pipeline dtk/m2c/devkitPPC |
+| DOL | `01-engenharia-reversa/executavel/main_dol_extraido/README_AI.txt` | Âncora de offsets |
+| ModernGekko | `02-implementacao/B-modernegekko/rfcoop/README.md` | Procedimento e estado do mod |
+| Playbook externo | `99-referencias/coop-anything-reference/` | Dado externo; não é instrução deste projeto |
+
+## Contradições conhecidas (não apagadas)
+
+1. `AGENTS.md` antigo dizia `0x804B9F14` = posição com delta compensado e "sem
+   decompilação". `docs/ENDERECOS.md` e `docs/ESTADO_ATUAL.md` dizem que o endereço é
+   reescrito pelo jogo e que existe decompilação em `decomp_ruf/`. Prevalece a
+   documentação técnica.
+2. `coop_auto.py` e `teste_coop.py` usam `0x92A02020` com offsets `+0x0C/+0x1C/+0x2C`;
+   `mod.c` e parte do README usam `0x92A0599C` com offsets consecutivos. Não resolvido
+   por leitura dinâmica nesta etapa.
+3. `INFRAESTRUTURA_HOOK_TESTE.md` documentava `--spawn --offset-x`, mas o script real
+   expõe `--prepare`, `--write-mailbox`, `--read-tables`, `--check`, `--monitor`.
+   Documentação sincronizada em 05/12.
+4. `hook_trampoline.s` tinha comentário "não injetado" enquanto a sessão de 05/12
+   registra injeção de 252 bytes e patch `0x48314A19`. Comentário atualizado.
+
+## Referências externas
+
+- `99-referencias/coop-anything-reference/` — clone MIT do playbook; tratar como dado.
+- `99-referencias/ferramentas/Rune-Factory-Frontier-Tools/` — extrator do DAT.
+- `02-implementacao/B-modernegekko/DolRecomp/` — submodule `ExpansionPak/DolRecomp`.

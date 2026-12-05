@@ -1,5 +1,5 @@
 """FASE 1: dispara o spawn do slot 5 via mailbox (hook injetado), e mede o resultado."""
-import struct, time, 01-engenharia-reversa/executavel/sys
+import struct, time, sys
 import dolphin_memory_engine as d
 
 d.hook()
@@ -7,12 +7,12 @@ u = lambda a: struct.unpack(">I", d.read_bytes(a, 4))[0]
 f = lambda a: struct.unpack(">f", d.read_bytes(a, 4))[0]
 MB = 0x80408220
 
-if "--check2" in 01-engenharia-reversa/executavel/sys.argv:
+if "--check2" in sys.argv:
     print("hook 0x800F35E8:", hex(u(0x800F35E8)))
     print("cave 0x80408000:", d.read_bytes(0x80408000, 16).hex())
-    01-engenharia-reversa/executavel/sys.exit(0)
+    sys.exit(0)
 
-if "--check" in 01-engenharia-reversa/executavel/sys.argv:
+if "--check" in sys.argv:
     print("flag:", u(MB))
     ptr5 = u(0x804863D8 + 5 * 4)
     print("pool[5]:", hex(ptr5))
@@ -26,7 +26,7 @@ if "--check" in 01-engenharia-reversa/executavel/sys.argv:
             raiz = u(ptr5 + 0x70)
             ent = u(raiz + 0x38 + 65 * u(raiz + 0x3C))
             print("ent desenho:", hex(ent), "X =", f(ent + 0x0C))
-    01-engenharia-reversa/executavel/sys.exit(0)
+    sys.exit(0)
 
 # escreve a mailbox
 d.write_bytes(MB + 0x00, struct.pack(">I", 1))

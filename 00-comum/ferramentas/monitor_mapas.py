@@ -2,7 +2,7 @@
 import csv
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 import dolphin_memory_engine as dme
@@ -10,7 +10,7 @@ import dolphin_memory_engine as dme
 POOL = 0x804863D8
 FRAME = 0x80570FF4
 SAIDA = os.path.join(os.path.dirname(__file__), "..", "00-comum/docs", "monitor.csv")
-DUR = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 300
+DUR = int(sys.argv[1]) if len(sys.argv) > 1 else 300
 
 dme.hook()
 

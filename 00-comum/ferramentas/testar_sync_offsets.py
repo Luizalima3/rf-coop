@@ -3,7 +3,7 @@ validados (+84/88/8C) acompanham juntos quando o hook move o Raguna.
 Dolphin2: mailbox 0x80408240. Nao toca a regiao interna do hook (0x1C+)."""
 import os
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 os.environ["DME_DOLPHIN_PROCESS_NAME"] = "Dolphin2.exe"
@@ -72,4 +72,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

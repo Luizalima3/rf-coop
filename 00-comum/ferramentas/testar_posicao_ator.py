@@ -13,7 +13,7 @@ Nao toca na ROM nem no save.
 Uso:
   python testar_posicao_ator.py
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -21,7 +21,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 ATOR = 0x804B9DA0
 POS_X = ATOR + 0x174        # 0x804B9F14
@@ -93,4 +93,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

@@ -6,7 +6,7 @@ spawn_v2.py
 Reinicia com -d + savestate, espera o jogo CARREGAR (Raguna com posicao),
 injeta hooks DEPOIS do savestate, dispara spawn. Tudo com jogo rodando.
 """
-import os, subprocess, 01-engenharia-reversa/executavel/sys, time, struct
+import os, subprocess, sys, time, struct
 import dolphin_memory_engine as dme
 
 EXE = r"E:\GAMES\dolphin-master-2609-324-x64\Dolphin-x64\Dolphin.exe"
@@ -105,4 +105,4 @@ def main():
     return 0
 
 if __name__=="__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

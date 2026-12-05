@@ -11,7 +11,7 @@ removidos ao final. Nao aplica codigo Gecko.
 import re
 import socket
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 
@@ -74,9 +74,9 @@ NOMES = {0x80068A8C: "HEROI_soma_delta",
 
 
 def main():
-    saida = 01-engenharia-reversa/executavel/sys.argv[1] if len(01-engenharia-reversa/executavel/sys.argv) > 1 else "captura_movimento.txt"
-    max_paradas = int(01-engenharia-reversa/executavel/sys.argv[2]) if len(01-engenharia-reversa/executavel/sys.argv) > 2 else 90
-    limite = float(01-engenharia-reversa/executavel/sys.argv[3]) if len(01-engenharia-reversa/executavel/sys.argv) > 3 else 90.0
+    saida = sys.argv[1] if len(sys.argv) > 1 else "captura_movimento.txt"
+    max_paradas = int(sys.argv[2]) if len(sys.argv) > 2 else 90
+    limite = float(sys.argv[3]) if len(sys.argv) > 3 else 90.0
 
     r = RSP()
     ini = r.cmd("?")

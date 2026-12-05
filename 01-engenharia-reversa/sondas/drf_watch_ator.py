@@ -11,7 +11,7 @@ SOMENTE LEITURA. Nao escreve nada na RAM.
 Uso:
     python 01-engenharia-reversa/sondas/drf_watch_ator.py [segundos]
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 
@@ -19,7 +19,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 ATOR = 0x804B9DA0
 REGIAO = 0x8C0          # tamanho da struct do ator
@@ -41,9 +41,9 @@ def u32(buf, off):
 
 def main():
     segundos = DURACAO_PADRAO
-    if len(01-engenharia-reversa/executavel/sys.argv) > 1:
+    if len(sys.argv) > 1:
         try:
-            segundos = int(01-engenharia-reversa/executavel/sys.argv[1])
+            segundos = int(sys.argv[1])
         except ValueError:
             pass
 
@@ -139,4 +139,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

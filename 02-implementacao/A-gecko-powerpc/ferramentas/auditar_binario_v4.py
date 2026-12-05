@@ -5,7 +5,7 @@ Somente leitura. Nao gera binario novo.
 """
 import hashlib
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent

@@ -1,5 +1,5 @@
 """Fracao de pixels nao pretos na regiao 3D (HUD excluido)."""
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 from PIL import Image
 
@@ -8,7 +8,7 @@ LIMIAR = 25
 
 
 def main():
-    for path in 01-engenharia-reversa/executavel/sys.argv[1:]:
+    for path in sys.argv[1:]:
         im = Image.open(path).convert("RGB")
         px = im.load()
         total = 0

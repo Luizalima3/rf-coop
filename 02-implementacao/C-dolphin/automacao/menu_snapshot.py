@@ -37,6 +37,6 @@ def capturar(h, caminho_png):
 
 
 if __name__ == "__main__":
-    import 01-engenharia-reversa/executavel/sys
-    h = int(01-engenharia-reversa/executavel/sys.argv[1], 16) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 0x2d403b8
+    import sys
+    h = int(sys.argv[1], 16) if len(sys.argv) > 1 else 0x2d403b8
     capturar(h, r"C:\Users\JAN\rf coop\00-comum\ferramentas\menu_dolphin.png")

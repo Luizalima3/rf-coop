@@ -1,6 +1,6 @@
 """Teste: conecta, da continue assincrono, interrompe e mostra o PC."""
 import socket
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 
 

@@ -8,7 +8,7 @@ BREAK = 0x80067A60
 FRAME = 0x80570FF4
 DAT = 0x8049908A
 FLOAT10 = 0x805725F4
-N = int(__import__("01-engenharia-reversa/executavel/sys").argv[1]) if len(__import__("01-engenharia-reversa/executavel/sys").argv) > 1 else 12
+N = int(__import__("sys").argv[1]) if len(__import__("sys").argv) > 1 else 12
 
 
 def md(a, n):

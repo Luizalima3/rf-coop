@@ -1,7 +1,7 @@
 """Experimento A: origem de obj[0x44] (+0x110) em FUN_800C134C (leitura)."""
 import re
 import struct
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 from gdb_comum import conectar, cmd, ler_regs
 
@@ -13,7 +13,7 @@ PONTOS = {
 }
 OBJ = 0x929E48E0          # pool[0] medido nesta execucao
 WATCH = OBJ + 0x110
-N = int(01-engenharia-reversa/executavel/sys.argv[1]) if len(01-engenharia-reversa/executavel/sys.argv) > 1 else 40
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 40
 
 
 def md(a, n):

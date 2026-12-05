@@ -15,7 +15,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 from pathlib import Path
 
@@ -113,7 +113,7 @@ def main():
         rh.terminate(); rg.terminate()
         return 1
 
-    py = 01-engenharia-reversa/executavel/sys.executable
+    py = sys.executable
     ph = subprocess.Popen([py, str(BASE / "coop_auto.py"), "--role", "host",
                            "--automation-dir", str(ahost)])
     pg = subprocess.Popen([py, str(BASE / "coop_auto.py"), "--role", "guest",
@@ -133,4 +133,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

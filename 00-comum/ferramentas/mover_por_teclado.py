@@ -18,7 +18,7 @@ do Dolphin (como se voce estivesse pressionando o D-Pad).
 Uso:
   python mover_por_teclado.py
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import time
 import struct
 import ctypes
@@ -27,7 +27,7 @@ try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 # --- Win32 API para enviar teclas ---
 user32 = ctypes.windll.user32
@@ -116,4 +116,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

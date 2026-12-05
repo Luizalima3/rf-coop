@@ -15,7 +15,7 @@ Regras:
   - Não injetar código PowerPC.
   - Não executar funções do jogo.
 
-Evidências de layout: docs/EVIDENCIAS_CRIACAO_ATOR.md
+Evidências de layout: 00-comum/docs/EVIDENCIAS_CRIACAO_ATOR.md
 """
 
 import argparse
@@ -24,7 +24,7 @@ import struct
 import sys
 
 # ---------------------------------------------------------------------------
-# Endereços confirmados (docs/ENDERECOS.md, EVIDENCIAS_CRIACAO_ATOR.md)
+# Endereços confirmados (00-comum/docs/ENDERECOS.md, EVIDENCIAS_CRIACAO_ATOR.md)
 # ---------------------------------------------------------------------------
 POOL = 0x804863D8           # array de ponteiros para atores (33 × 4 bytes)
 STATE_BASE = 0x804866FC     # estados dos slots (33 × 52 bytes)
@@ -35,7 +35,7 @@ CLASS_BYTE2_BASE = 0x8049B036  # byte HIGH da classificação (&DAT_8049b036 + s
 NUM_SLOTS = 33
 SLOT_STATE_STRIDE = 52       # 52 bytes entre estados (conf: mulli 28,3,52 no assembly)
 
-# Offsets de posição na matriz do ator (conforme coop_bridge.py)
+# Offsets de posição na matriz do ator (conforme 02-implementacao/C-dolphin/prototipos/coop_bridge.py)
 # Não assumir consecutividade: ler X, Y, Z separadamente.
 RAGUNA_OFFSETS = (0x4C, 0x5C, 0x6C)  # X/Y/Z na matriz do ator (floats)
 

@@ -2,7 +2,7 @@
 """
 Script G1: Teste de Conexão e Leitura dos campos ator+0x84 a +0x98 via DME
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 
 try:
     import dolphin_memory_engine as dme
@@ -10,7 +10,7 @@ try:
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
     print("Execute: pip install dolphin-memory-engine")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 # Endereços do ator (BSS fixo)
 ATOR_BASE = 0x804B9DA0
@@ -53,4 +53,4 @@ def main():
         return 1
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

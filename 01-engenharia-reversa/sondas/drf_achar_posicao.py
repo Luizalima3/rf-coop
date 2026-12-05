@@ -5,14 +5,14 @@ do espelho (0x807B7FDC) como trios de float consecutivos.
 
 SOMENTE LEITURA. Nao escreve nada.
 """
-import 01-engenharia-reversa/executavel/sys
+import sys
 import struct
 
 try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("ERRO: dolphin-memory-engine nao instalado")
-    01-engenharia-reversa/executavel/sys.exit(1)
+    sys.exit(1)
 
 MEM1_INI = 0x80000000
 MEM1_FIM = 0x81800000
@@ -61,8 +61,8 @@ def main():
                 continue
             achados.append((end + off, vx, vy, vz, off))
         end += PASSO
-        01-engenharia-reversa/executavel/sys.stdout.write(".")
-        01-engenharia-reversa/executavel/sys.stdout.flush()
+        sys.stdout.write(".")
+        sys.stdout.flush()
 
     print("\n")
     print("Trios encontrados: %d" % len(achados))
@@ -77,4 +77,4 @@ def main():
 
 
 if __name__ == "__main__":
-    01-engenharia-reversa/executavel/sys.exit(main())
+    sys.exit(main())

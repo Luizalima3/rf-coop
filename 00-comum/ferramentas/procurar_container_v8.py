@@ -1,7 +1,7 @@
 """Varredura somente leitura: qual slot do pool tem +0x70 valido?"""
-import os,struct,01-engenharia-reversa/executavel/sys,time
+import os,struct,sys,time
 from pathlib import Path
-01-engenharia-reversa/executavel/sys.path.insert(0,str(Path(__file__).resolve().parent))
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 import mg_automacao as mg
 P=(Path(os.environ.get("LOCALAPPDATA",str(Path.home())))/"RFCoopMg"/"perfil-ab")
 mg.AUTO=P/"automation"; mg._next[0]=50000
