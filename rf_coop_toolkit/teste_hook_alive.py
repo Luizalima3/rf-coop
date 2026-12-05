@@ -1,20 +1,14 @@
-"""O hook não roda: flag=1 persiste, estados zerados. O savestate .s04 carrega
-a cena da taverna (pool[7] ok) mas o FRAME COUNTER está congelado em 18195 —
-pode ser que 0x80570FF4 não seja mais o counter (o savestate antigo?). Medir
-o counter GERAL do Dolphin: 0x80570FF0? ou verificar com o savestate .s05
-(original que funcionou antes)? O teste anterior que FUNCIONOU (spawn do
-slot5 com hook ativo) foi no savestate .s05 (snowstyletavern).
-Agora estamos no .s04 (taverna? também?). pool[7] +0x70:
-"""
-import struct
+"""Prova de vida do hook: escrever um contador na cave via mailbox flag e ver
+se é consumido. Alternativa direta: monitorar a flag em 15 s (se o jogo roda,
+o hook_frame_entry roda por frame e zera a flag)."""
+import struct, time
 import dolphin_memory_engine as d
 
 d.hook()
 u = lambda a: struct.unpack(">I", d.read_bytes(a, 4))[0]
-ptr7 = u(0x804863D8 + 7 * 4)
-print("pool[7]:", hex(ptr7))
-if ptr7:
-    print("pool[7]+0x70:", hex(u(ptr7 + 0x70)))
-    print("pool[7]+0x254:", hex(u(ptr7 + 0x254)))
-print("frame counter 0x80570FF4:", u(0x80570FF4))
-print("patch:", hex(u(0x800F35E8)))
+MB = 0x80408220
+
+# flag = 1 já escrita; monitorar 15 s
+for i in range(6):
+    time.sleep(2.5)
+    print(f"t={2.5*(i+1):.0f}s flag={u(MB)} frames={u(0x80570FF4)}")
