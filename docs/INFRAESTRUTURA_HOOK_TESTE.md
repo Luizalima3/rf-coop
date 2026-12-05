@@ -23,7 +23,7 @@
 | Critério | Avaliação |
 |----------|-----------|
 | **Endereço** | `0x800F35E8` |
-| **Instrução original** | `bl 0x8006454C` (`0x4BF6B965`) |
+| **Instrução original** | `bl 0x8006454C` (`0x4BF70F65` — ver `docs/investigacao/CORRECAO_BYTES_HOOK_800F35E8.md`) |
 | **Contexto** | Dentro de `FUN_800F35D4`, após chamada a `FUN_8006454C` (atualização de entidade) |
 | **Vantagens** | - Pós-atualização de todas as entidades<br>- Registradores estáveis<br>- `r3` = entidade processada<br>- 1x por frame garantido |
 | **Retorno** | `0x800F35EC` (próxima instrução) |
@@ -97,7 +97,7 @@ python teste_spawn_slot5.py --monitor
 
 ### O que verifica:
 
-1. **Tabelas FUN_8007DAE8** — Jump table (0x80350DD0) + Def table (0x8049AFD0)
+1. **Tabelas FUN_8007DAE8** — Jump table (0x80350DD0) + Def table (0x8049AFE0, offsets 0x55/0x56)
 2. **Class_id do slot 5** — Deve ser igual ao slot 7 (Raguna = vtable 0x80363E80)
 3. **Slot 5 estado** — 0=livre → 1=carregando → 2=inicializado
 4. **Entidade criada** — Ponteiro em 0x804863EC, vtable, unk38, unk5C, unk268
@@ -137,7 +137,8 @@ python inject_hook.py
 **Patch calculado:**
 ```
 displacement = (0x80408000 - 0x800F35E8) >> 2 = 0x314A1E
-patch = 0x48000000 | 0x314A1E = 0x48314A1E
+patch = 0x48000001 | ((0x80408000 - 0x800F35E8) & 0x03FFFFFC) = 0x48314A19
+(valido pela toolchain devkitPPC; o valor antigo 0x48314A1E estava errado)
 ```
 
 ---

@@ -146,7 +146,7 @@ intactos fora dessa janela.
 
 | Risco | Mitigação |
 |---|---|
-| Patch errado no hook | Verificar `0x4BF6B965` antes de escrever; restaurar esses 4 bytes ao desativar |
+| Patch errado no hook | Verificar `0x4BF70F65` antes de escrever; restaurar esses 4 bytes ao desativar |
 | Trampoline corrompe registradores | Já salva LR/CR/r14-r31 (ver `hook_trampoline.s`) |
 | Troca de globais afeta UI/menus | Troca **apenas** dentro da janela da entidade 2; restaurar em `finally` lógico |
 | Slot escolhido ocupado | `FUN_800731A8(slot) == 1` antes de criar; verificar com ferramenta somente leitura |

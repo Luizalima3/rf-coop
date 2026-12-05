@@ -21,20 +21,25 @@ tools.ghidra.disassemble_function(800f35d4) confirma a mesma instrução.
 | Item | Documento antigo | Valor real (Ghidra) |
 |---|---|---|
 | Palavra original em `0x800F35E8` | `0x4BF6B965` | **`0x4BF70F65`** (`4b f7 0f 65`) |
-| Patch para cave `0x80408000` | `0x48314A1E` | **`0x48314A15`** (`bl`) / `0x48314A14` (`b`) — não aplicado |
+| Patch para cave `0x80408000` | `0x48314A1E` | **`0x48314A19`** (`bl`) — validado por `powerpc-eabi-as`/`objdump`; não aplicado |
 
 O valor antigo `0x4BF6B965` não corresponde aos bytes do binário e não deve ser
 usado como verificação de integridade. O verificador
 `rf_coop_toolkit/verificar_pre_condicoes_segundo_raguna.py` foi corrigido para
 comparar com `0x4BF70F65`.
 
-Cálculo do patch relativo (PC + 4 = `0x800F35EC`):
+Cálculo do patch relativo — **validado com a toolchain devkitPPC**:
 
 ```
-LI = (0x80408000 - 0x800F35EC) / 4 = 0xC5285
-word = 0x48000000 | (LI << 2) | 1 = 0x48314A15   (bl)
-word = 0x48000000 | (LI << 2)     = 0x48314A14   (b)
+powerpc-eabi-as + powerpc-eabi-ld --defsym tgt=0x80408000 -Ttext=0x800F35E8
+→ 800f35e8: 48 31 4a 19   bl 80408000 <tgt>
+
+Fórmula: word = 0x48000001 | ((target - from) & 0x03FFFFFC)
+         from=0x800F35E8, target=0x80408000 → 0x48314A19
 ```
+
+A fórmula anterior (`PC + 4`, `LI = delta/4`) estava errada e produzia
+`0x48314A15` — um deslocamento de uma instrução. O injetor foi corrigido.
 
 **Aviso:** nada foi escrito. Antes de qualquer injeção, o verificador deve
 confirmar `0x4BF70F65` na RAM e um savestate deve ser criado. A restauração

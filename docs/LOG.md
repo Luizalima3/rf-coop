@@ -2,6 +2,9 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-04 | Auditoria da infraestrutura de hook | CORRIGIDA/COMPILADA | `docs/investigacao/AUDITORIA_INFRAESTRUTURA_HOOK.md`: bytes 0x4BF70F65 em todos os arquivos; trampoline com frame 0x70/back chain/LR/CR/r14-r31; C sem duplicações e sem chamada nativa; injetor com validação obrigatória, patch 0x48314A19 validado pela toolchain, backup e reversão; teste de spawn somente leitura por padrão | `hook.bin` 252 bytes; `nm` mostra trampoline_main/hook_frame_entry; `py_compile` OK; nada injetado |
+- 2026-12-04 | Reconciliação das tabelas FUN_8007DAE8 | CORRIGIDA | base real 0x8049AFE0 + offsets 0x55/0x56 = 0x8049B035/036; 0x8049AFD0 + 0x65/0x66 chega aos mesmos bytes mas não é referenciado; class 0x23/24/25 determinada pela lógica do slot 7 | Ghidra `disassemble_function(8007dae8)` + XREFs |
+
 - 2026-12-04 | Correção crítica do verificador Fase 0 | CORRIGIDO | `(&DAT_804866fc)[slot*0xd]` é `undefined4*` → stride 0x34 bytes, não 0xD; ponteiro não-nulo é pré-alocação, não ocupação. Ver `docs/investigacao/INVESTIGACAO_SLOTS_SEGUNDO_RAGUNA.md` e `ANALISE_ADMINISTRACAO_SLOTS.md` | Diagnóstico "NÃO prosseguir" era bug do script, não do jogo |
 - 2026-12-04 | Administração de slots esclarecida | COMPROVADO | assembly de `FUN_80072D2C`: r3=slot, estado em `0x804866FC+slot*0x34` (0/1/2), lista ligada `0x8046B7E4` com contador em `+8`, `pool[slot]+0x260` indica entidade viva. 28 slots livres, mas nenhum com class_id Raguna | Sem escrita; próxima: validar em campo e escolher slot |
 

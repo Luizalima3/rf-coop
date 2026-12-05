@@ -47,11 +47,11 @@ FUN_800A4260(slot=5, &pos)
 8007DAF0: cmplwi r3, 0x20       ; slot <= 0x20?
 8007DAF4: mulli r0, r3, 0x38    ; r0 = slot * 56 (0x38)
 8007DAF8: lis r4, 0x804A        ; r4 = 0x804A0000
-8007DAFC: addi r4, r4, -0x5020  ; r4 = 0x804AAFD0? Wait...
+8007DAFC: subi r4, r4, 0x5020  ; r4 = 0x804A0000 - 0x5020 = 0x8049AFE0
 8007DB00: add r4, r4, r0        ; r4 = table_base + slot*0x38
 ```
 
-**Correção:** O disassembly mostra `lis r4, 0x804A` + `addi r4, r4, -0x5020` = `0x804A0000 - 0x5020 = 0x8049AFD0`. Mas a auditoria também menciona `0x803371E8` como tabela de definições de personagem (linha 238 da RESUMO_FINAL.md: "0x56 é ID de definição de personagem (tabela FUN_8007DAD4, entrada em 0x803371E8)").
+**Correção:** O disassembly mostra `lis r4, 0x804A` + `subi r4, 0x5020` = `0x804A0000 - 0x5020 = 0x8049AFE0` (confirmado por `disassemble_function(8007dae8)`, com `lbz r29,0x55(r4)` e `lbz r31,0x56(r4)` em `8007db14/18`). O valor antigo `0x8049AFD0` com offsets `0x65/0x66` chega aos mesmos bytes finais (`0x8049B035/036`), mas a base não é referenciada pelo código. A auditoria também menciona `0x803371E8` como tabela de definições de personagem (linha 238 da RESUMO_FINAL.md: "0x56 é ID de definição de personagem — tabela FUN_8007DAD4, entrada em 0x803371E8").
 
 Há duas tabelas:
 1. **`0x803371E8`** — Tabela de definições de personagem (FUN_8007DAD4), entrada `0x38` bytes
