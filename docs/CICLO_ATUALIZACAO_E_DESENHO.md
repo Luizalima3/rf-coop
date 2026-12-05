@@ -1,6 +1,19 @@
 # Ciclo de Atualização e Desenho
 
-**Data:** 02/12/2026 · Somente leitura.
+**Data:** 02/12/2026 (atualizado 05/12/2026) · Somente leitura.
+
+> **CORREÇÃO 05/12:** a sessão de 05/12 refutou a conclusão de "caminho
+> global": o despachante `FUN_800318A8` **recebe a raiz do Raguna original
+> (`0x92A020C0`) diretamente** (LOG 2026-11-30, FATO 5) — o desenho do Raguna
+> NÃO passa pela raiz global `0x91DB3CE0`. A captura de 05/12 com r3 sempre
+> `0x91db3ce0` foi feita **sem o Raguna 2 na cena e com o despachante
+> capturando só um caminho (o de câmera/céu)** — o breakpoint em
+> `0x8005a8e4` captura o caminho de UPDATE de NPC (pool[0]), não o de
+> desenho do herói. Os dois caminhos coexistem: o despachante de desenho
+> do herói é chamado com a raiz `+0x70` do ator (15 chamadores) e o
+> despachante da cena global é outro caminho.
+> **Hipótese a re-testar:** o Raguna 2 (`0x92A07FC0`) é despachado ou não
+> — em particular quem chama `FUN_800318A8` com r3 = `0x92A07FC0`.
 
 ---
 
@@ -116,6 +129,7 @@ Evidência dinâmica prévia (`LOG.md` TESTE 3):
 | Atualização lógica usa `+0x70` | CONFIRMADO |
 | Atualização visual depende do pool | CONFIRMADO |
 | Despacho de desenho percorre listas | CONFIRMADO |
+| Desenho do herói passa pela raiz global `0x91DB3CE0` | **REFUTADO 05/12** — o despachante recebe a raiz `+0x70` do ator diretamente (LOG 29/11 FATO 5) |
 | Dois callbacks no mesmo frame | PROVÁVEL (dinâmico prévio) |
 | Segundo corpo visível | REFUTADO no experimento anterior |
 | Animação independente | DESCONHECIDO |

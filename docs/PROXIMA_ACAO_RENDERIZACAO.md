@@ -1,10 +1,37 @@
 # Próxima Ação — Renderização
 
-## Experimento mínimo recomendado (SOMENTE LEITURA)
+> **ATUALIZAÇÃO 05/12:** os dados 1-4 e 6 do experimento abaixo **já foram
+> obtidos** na Fase 1 (criação do Raguna 2 no slot 5):
+>
+> | # | dado | resultado 05/12 |
+> |---|---|---|
+> | 1 | container do slot 5 | `0x92A07FC0` (66 filhos) |
+> | 2 | count camada 0 | 6 entradas |
+> | 3 | array camada 0 | ponteiros válidos |
+> | 4 | camadas 1 e 2 | ler de novo |
+> | 5 | entrada de pool passo `0x8C` | **PENDENTE** — não varrido |
+> | 6 | callback `+0x5C` | `0x8007C164` CONFIRMADO |
+>
+> Resultado visual: **NÃO renderiza** (screenshots 23-11-04 a 23-17-03).
+>
+> **Próximo experimento (prioridade 1):** confirmar dinamicamente, via
+> GDB, se `FUN_800318A8` é chamada com r3 = `0x92A07FC0` (raiz do Raguna 2)
+> e se o `bctrl 0x80031878` recebe r4 = `0x92A0B318` com CTR = `0x8007C164`.
+>
+> **Contradição a resolver:** a captura de 05/12 mostrou r3 sempre
+> `0x91db3ce0` no breakpoint `0x800318a8` — MAS a captura de 29/11 (LOG
+> FATO 5) mostrou r3 = `0x92A020C0` (raiz do Raguna) na parada 27. O
+> breakpoint em `0x8005a8e4` captura o caminho de UPDATE (pool[0]), não o
+> de desenho do herói. Os dois caminhos coexistem.
+>
+> **Experimento mínimo recomendado (SOMENTE LEITURA)**
 
-**Objetivo:** determinar se o container criado pelo mecanismo nativo (`ator+0x70`) já possui listas de desenho próprias e se existe uma entrada de pool apontando para ele.
+**Objetivo original (histórico):** determinar se o container criado pelo
+mecanismo nativo (`ator+0x70`) já possui listas de desenho próprias e se
+existe uma entrada de pool apontando para ele.
 
-Esse é o único dado que falta para decidir se basta usar `FUN_800A4260` ou se é necessário registrar manualmente a entrada de esqueleto.
+Esse é o único dado que falta para decidir se basta usar `FUN_800A4260` ou
+se é necessário registrar manualmente a entrada de esqueleto.
 
 ---
 

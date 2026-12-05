@@ -34,7 +34,20 @@ documentadas em `docs/mapas.md`). A figura loira do fundo **não** é o spawn
 
 ---
 
-## 2. Causa raiz do bloqueio (DESCOBERTA nesta sessão)
+## 2. Causa raiz do bloqueio (CORRIGIDO — ver também fim da seção)
+
+> **CORREÇÃO (05/12, tardia):** a conclusão original desta sessão — "o
+> despachante de desenho usa só a raiz global `0x91db3ce0` e nunca
+> `pool[x]+0x70`" — estava **ERRADA**. A captura GDB de 29/11 (LOG FATO 5)
+> provou que `FUN_800318A8` recebe a raiz do Raguna original (`0x92A020C0`)
+> com `r4=1` e LR `0x80083F6C`/`0x800F2288`. O breakpoint em `0x8005a8e4`
+> captura o caminho de UPDATE de NPC (pool[0]), não o de desenho do herói.
+> Duas hipóteses agora competem:
+> **H1 (despacho):** `FUN_800318A8` nunca é chamada com r3 = `0x92A07FC0`.
+> **H2 (esqueleto):** o despachante visita a raiz, mas falta a entrada de
+> pool com passo `0x8C` (atualização de esqueleto via `FUN_80089454`).
+> Experimento decisivo: breakpoint em `0x80031878` — r4 = `0x92A0B318` e
+> CTR = `0x8007C164` chegam ao bctrl?
 
 ### 2.1 Testes causais que FALHARAM (e o que provam)
 
@@ -73,13 +86,30 @@ caminho, não o despachante de desenho de cena. São caminhos distintos:
 
 ## 3. Caminho para resolver (próxima sessão)
 
-1. Mapear a estrutura de `0x91db3ce0` (raiz global de cena): campos
-   `+0x30 (tipo), +0x34/38/3C (filhos), +0x78/80/88 (listas de camada)`.
-2. Procurar o Raguna original (`0x92A020C0` / filho 72 = `0x92A05990`) nas
-   listas dessa raiz e identificar onde o jogo insere entidades.
-3. Inserir o Raguna 2 (`0x92A07FC0` / `0x92A0B318`) na mesma lista —
-   escrita reversível (backup dos 4 bytes da lista).
-4. Verificar por screenshot se os dois corpos aparecem.
+**Experimento 1 (decisivo, prioridade 1):** com o Raguna 2 ativo na cena
+(recriar o spawn do slot 5), colocar breakpoint GDB em `0x80031878`
+(bctrl do despachante) e verificar:
+- r4 = `0x92A0B318` (entidade de desenho do Raguna 2)?
+- CTR = `0x8007C164` (callback do Raguna)?
+- r3 = `0x92A07FC0` (raiz do Raguna 2)?
+
+- Se SIM → o despacho funciona; o bloqueio é **H2** (atualização de
+  esqueleto): investigar `FUN_8007B194`, `FUN_80089454`, `FUN_8008BF14` e
+  a entrada de pool com passo `0x8C` para o slot 5.
+- Se NÃO → o bloqueio é **H1** (despacho): descobrir quem deveria chamar
+  `FUN_800318A8` com r3 = `0x92A07FC0` e por que não chama.
+
+**Experimento 2 (se H2):** rastrear o pool de cena (passo `0x8C`,
+contagem `+0x2288`) e verificar se o Raguna 2 tem entrada; se não tiver,
+descobrir qual função cria a entrada do original (LOG 29/11 já identificou
+o mecanismo genérico — falta a instância).
+
+**Experimento 3 (se H1):** verificar os 15 chamadores de `FUN_800318A8`
+(LOG 29/11 FATO 4) — qual deles recebe `pool[7]+0x70` e por que não recebe
+`pool[5]+0x70`.
+
+~~Hipótese antiga (refutada): inserir o Raguna 2 na raiz global
+`0x91db3ce0`.~~ — o desenho do herói usa `pool[x]+0x70` diretamente.
 
 ---
 
@@ -148,8 +178,7 @@ caminho, não o despachante de desenho de cena. São caminhos distintos:
 - **Criado:** Raguna 2 completo no slot 5, com vtable de Raguna, árvore própria
   de 66 filhos, callback de desenho idêntico ao original, registrado na lista
   de atores e **movível pela posição do pool**.
-- **Não renderiza:** o despachante de cena nunca visita `pool5+0x70`; o
-  desenho vem da raiz global `0x91db3ce0`.
-- **Próximo passo único:** inserir a entidade de desenho do Raguna 2
-  (`0x92A0B318`) nas listas de camada da raiz global `0x91db3ce0` e testar
-  visualmente.
+- **Não renderiza:** causa em disputa entre H1 (despacho) e H2 (atualização
+  de esqueleto). A hipótese da raiz global `0x91db3ce0` foi refutada.
+- **Próximo passo único:** Experimento 1 da seção 3 (breakpoint em
+  `0x80031878` para decidir H1 vs H2).

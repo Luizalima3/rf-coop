@@ -6,12 +6,18 @@
 > `0x92A07FC0` (66 filhos), entidade de desenho `0x92A0B318` com callback
 > `0x8007C164`, e registrado na lista de atores `0x8046B7E4` (limite=2).
 > A posição do pool move a matriz da entidade (causalidade provada).
-> **NÃO renderiza**: GDB provou que o despachante de cena usa a raiz
-> global `0x91db3ce0` e o bctrl `0x8005a8e4` só visita pool[0]; trocar
-> `pool5+0x70 ↔ pool7+0x70` NÃO muda o corpo renderizado. O caminho
-> correto é inserir a entidade nas listas de camada da raiz global.
+> **NÃO renderiza**. CAUSA NÃO COMPROVADA — duas hipóteses em disputa:
+> (H1) o despachante de desenho não visita a raiz do Raguna 2 (a captura
+> GDB de 05/12 só mostrou a raiz global `0x91db3ce0` e o bctrl de UPDATE
+> só pool[0] — mas esse bctrl é o caminho de update de NPC, não o de
+> desenho do herói); (H2) o despachante visita a raiz, mas a ATUALIZAÇÃO
+> DO ESQUELETO (entrada de pool passo `0x8C` em `FUN_80089454`) não existe
+> para o slot 5 — o desenho com matriz identidade ficaria invisível.
+> A captura de 29/11 (LOG FATO 5) provou que o despachante recebe a raiz
+> do Raguna original (`0x92A020C0`) com LR do caminho do herói.
+> **Experimento decisivo:** breakpoint GDB em `0x80031878` verificando se
+> r4 = `0x92A0B318` com CTR = `0x8007C164` chegam ao bctrl.
 > Detalhes: `docs/investigacao/SESSAO_05_12_SPAWN_SLOT5.md`.
->
 > **Atualização 03/12 (auditoria v4/v9):** a cave do epílogo evoluiu para
 > **v4** (`port/binarios/hook_v4.bin`, 212 bytes, SHA-256
 > `8e8ef5aaad4c0a844b0caba8e0c14279f7b99b8095c8eb966b3d92e5831084aa`),

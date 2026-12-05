@@ -1,6 +1,15 @@
 # Relatório de Renderização — Segundo Raguna
 
-**Data:** 02/12/2026 · **Modo:** somente leitura · branch `main`, HEAD `cd0bec8`.
+**Data:** 02/12/2026 (atualizado 05/12/2026) · **Modo:** somente leitura · branch `main`.
+
+> **RESULTADO 05/12 (Fase 1 executada):** o container nativo do slot 5
+> **TEM** listas próprias (camada 0 com 6 entradas) e callback `0x8007C164`
+> — dados 1-4 e 6 do experimento mínimo CONFIRMADOS. O Raguna 2 foi criado
+> por `FUN_800A4260` via hook, está registrado na lista de atores e a
+> posição do pool move suas matrizes. MAS **não renderiza**.
+> Ver `SESSAO_05_12_SPAWN_SLOT5.md` e `PROXIMA_ACAO_RENDERIZACAO.md`.
+> O dado 5 (entrada do pool com passo `0x8C`) segue pendente — e agora é
+> a hipótese principal do bloqueio (atualização de esqueleto).
 
 ---
 
