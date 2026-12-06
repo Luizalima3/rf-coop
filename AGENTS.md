@@ -1,4 +1,4 @@
-> **Resumo executivo atualizado:** veja `RESUMO_FINAL.md` na raiz do projeto —
+> **Resumo executivo atualizado:** veja `00-comum/historico/RESUMO_FINAL.md` na raiz do projeto —
 > lista o que funciona (input, ator, puppet de 12 s, sync de variáveis),
 > o que falta e como rodar cada parte.
 
@@ -29,11 +29,11 @@
 
 ## Como foi investigado (sem mexer no jogo)
 
-- O **MCP do Ghidra NÃO está disponível no momento**: está configurado em `opencode.jsonc`,
+- O **MCP do Ghidra NÃO está disponível no momento**: está configurado em `02-implementacao/C-dolphin/configuracoes/opencode.jsonc`,
   mas o comando `bridge-mcp-ghidra` não existe no PATH e o servidor `ghidra` não conecta.
   Não foi possível renomear funções nem usar xrefs dentro do Ghidra.
 - A análise foi feita com o que já existe no projeto:
-  `main_dol_extraido/disassembly_powerpc.txt` (desassemblagem LLVM PowerPC big-endian),
+  `01-engenharia-reversa/executavel/main_dol_extraido/disassembly_powerpc.txt` (desassemblagem LLVM PowerPC big-endian),
   `strings.txt`, e a documentação oficial do RVL_SDK (manual `kpad.html`/`KPADRead.html`/
   `WPADProbe.html` e o cabeçalho `kpad.h` do pacote Wii Development Package no Archive.org).
 - **Nenhuma ISO foi modificada e nenhuma escrita na RAM foi feita.** Nenhum teste manual foi pedido.
@@ -153,7 +153,7 @@
   `<USUARIO>\AppData\Roaming\ghidra\ghidra_12.2_PUBLIC\Extensions\GhidraMCP`.
 - Reiniciei o Ghidra com o projeto `<USUARIO>\RFF.gpr` e o programa `main.dol`.
   O servidor do plugin subiu sozinho em `127.0.0.1:8089`.
-- Ajustei `opencode.jsonc` para usar o caminho absoluto do bridge.
+- Ajustei `02-implementacao/C-dolphin/configuracoes/opencode.jsonc` para usar o caminho absoluto do bridge.
   **MCP do Ghidra conectado e funcional** (grupos carregados: function, listing,
   program, xref, comment; 81 ferramentas).
 
@@ -206,7 +206,7 @@
 
 ## Arquivos modificados nesta etapa
 
-- `opencode.jsonc`, `AGENTS.md`, projeto Ghidra `<USUARIO>\RFF.gpr`
+- `02-implementacao/C-dolphin/configuracoes/opencode.jsonc`, `AGENTS.md`, projeto Ghidra `<USUARIO>\RFF.gpr`
   (renomes e comentários salvos) e extensão GhidraMCP instalada.
   Nenhuma ISO foi tocada.
 
@@ -334,7 +334,7 @@ Nenhuma escrita na RAM foi feita até aqui.
   As três coordenadas mudaram juntas — é o melhor indicador de posição
   encontrado, e estava fora da faixa que eu vinha escaneando.
 - Esse endereço já estava na lista de candidatos do toolkit
-  (`rf_coop_toolkit/correlacao_movimento.py`), mas não tinha sido confirmado.
+  (`00-comum/ferramentas/correlacao_movimento.py`), mas não tinha sido confirmado.
 - **Não é a estrutura autoritativa:** dois testes de escrita reversível
   (`+50` e `+3000`) mostraram que o jogo reescreve o valor a cada frame
   (ex.: original `886.360`, logo após restaurar `886.677`) e o personagem
@@ -472,7 +472,7 @@ o controle. Falta torná-lo persistente e ligar os dois Dolphins pela rede.
 
 ## SINCRONIZAÇÃO DE VARIÁVEIS — funcional (2026-11-29)
 
-`rf_coop_toolkit/sync_variaveis.py` sincroniza HP/RP/ouro/madeira/nível/
+`00-comum/ferramentas/sync_variaveis.py` sincroniza HP/RP/ouro/madeira/nível/
 atributos entre os dois Dolphins (host autoritativo, UDP, 4 Hz), usando
 `DME_DOLPHIN_PROCESS_NAME` para separar os processos.
 Teste causal: ouro do host 100000 -> 12345 -> guest 12345 -> restaurei ->
@@ -484,7 +484,7 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
 - `0x804B9DA0` é a **base da struct do ator do jogador**, em BSS (endereço
   fixo, estável entre sessões). Contém vtable `0x803C66C4` em `+0`.
 - A **posição** fica em `+0x174` = **`0x804B9F14`** — exatamente o endereço
-  que o script antigo `coop_funcionando.py` já usava com sucesso.
+  que o script antigo `02-implementacao/C-dolphin/prototipos/coop_funcionando.py` já usava com sucesso.
 - Evidência: Ghidra mostra `FUN_80067984` (máquina de estados do ator) e
   centenas de funções recebendo `0x804B9DA0` como parâmetro; as funções
   `FUN_8006D6D8` / `FUN_800C234C` acessam `param_9 + 0x1610` etc.
@@ -496,7 +496,7 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   em toda MEM1: só `0x804B9DA0` tinha posição plausível — os demais eram
   as próprias tabelas de vtable ou sub-objetos zerados. Ou seja, não há um
   segundo ator dessa classe pronto para virar puppet.
-- `coop_bridge.py` foi atualizado para usar `ATOR + 0x174` (`0x804B9F14`)
+- `02-implementacao/C-dolphin/prototipos/coop_bridge.py` foi atualizado para usar `ATOR + 0x174` (`0x804B9F14`)
   como posição local, em vez do vértice espelho `0x807B7FDC`.
 
 ## ETAPA B BLOQUEADA: o "puppet" nao e um personagem (2026-11-29)
@@ -512,7 +512,7 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   - nomes de NPC ("Selphy", "Raguna", "Ganesha", "Eunice") existem em
     `0x80Dxxxxx`, mas nao ha ponteiros para eles em MEM1 ou MEM2;
   - gerenciador de entidades do Ghidra nao e global (montado por frame).
-- `coop_bridge.py` agora imprime aviso indicando que o alvo e um item.
+- `02-implementacao/C-dolphin/prototipos/coop_bridge.py` agora imprime aviso indicando que o alvo e um item.
 - **Conclusao:** Etapa B (segundo corpo real com animacao/interacao) continua
   em aberto. Sem decomp ou toolchain de REL, nao ha forma segura de spawnar
   um ator clone. Nao inventar enderecos para preencher essa lacuna.
@@ -525,7 +525,7 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
 - Copiei a RVZ para `E:\GAMES\mod\testgame` (original intacto) e extraí com
   `ISOService.extract_iso` para `projects/rfcoop/.config/game_files/NTSC-U`.
 - Projeto `rfcoop` criado via API da própria ferramenta: plataforma Wii,
-  main.exe `sys/main.dol`, code cave em `0x80408000` (0x2000 bytes), hook
+  main.exe `01-engenharia-reversa/executavel/sys/main.dol`, code cave em `0x80408000` (0x2000 bytes), hook
   permanente no `blr` de `FUN_8003CDC0` (`0x8003CE20`, 1x por frame).
 - **Prova real:** `ModMain()` escrevendo `424242` em `0x80499090` (ouro) foi
   compilado, injetado no Dolphin e, após JIT → Refresh Cache manual, o ouro
@@ -554,7 +554,7 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   (`0x80499094`) e os 5 valores em `0x804991AC` (confirmados em `FUN_800A4858`).
 - **Passo 9 (instalador) implementado:** `instalar_mod.py` copia só os
   scripts para uma pasta separada, grava `jogo.sha256` (SHA-256 do
-  `sys/main.dol`) e `caminho_jogo.txt`, e tem `verificar`/`desinstalar`.
+  `01-engenharia-reversa/executavel/sys/main.dol`) e `caminho_jogo.txt`, e tem `verificar`/`desinstalar`.
   Teste real: 39 arquivos copiados, hashes conferem, desinstalação limpa.
 
 ## NOVOS FATOS (30/11/2026)
@@ -628,7 +628,7 @@ Ainda falta o segundo corpo controlável e a câmera/interação.
   com um clone **interfere no estado de desenho da entidade original**
   (recursos compartilhados / GX), entao "desenhar o clone" nao e seguro.
 - Captura de tela sem depender de foco: botao `ScrShot` do Dolphin via UI
-  Automation (`rf_coop_toolkit/tirar_screenshot.ps1`), arquivos em
+  Automation (`02-implementacao/C-dolphin/automacao/tirar_screenshot.ps1`), arquivos em
   `dolphin1/ScreenShots/RUFEMV/`.
 - Projeto restaurado para hook no-op em `0x8003CE20` com `main.c`; jogo
   rodando e imagem normal.
@@ -648,13 +648,13 @@ byte-a-byte, nao para mod) e sugeriu duas pistas:
    Tambem nao ha ponteiro para as entidades de desenho (`0x92A05990` etc.)
    dentro do ator real.
 Tambem foi confirmado que o disco **nao tem arquivos `.rel`** (tudo no
-`main.dol`) e que `git ls-files` nao contem `sys/`, `disc/`, `.bin`, `.raw`.
-`RESUMO_FINAL.md`, `REQUISITOS_PARA_FINALIZAR.md` e `coop_funcionando.py`
+`main.dol`) e que `git ls-files` nao contem `01-engenharia-reversa/executavel/sys/`, `01-engenharia-reversa/executavel/disc/`, `.bin`, `.raw`.
+`00-comum/historico/RESUMO_FINAL.md`, `00-comum/historico/REQUISITOS_PARA_FINALIZAR.md` e `02-implementacao/C-dolphin/prototipos/coop_funcionando.py`
 foram corrigidos (mwcceppc nao e bloqueio; endereco do Raguna e BSS fixo).
 
 ## RESPOSTA DO REPO SOBRE O "MOD COMPLETO" (lido 29/11/2026)
 
-Clonamos `cranebeaker/coop-anything` em `coop-anything-reference/`.
+Clonamos `cranebeaker/coop-anything` em `99-referencias/coop-anything-reference/`.
 O write-up de `games/skyward-sword` mostra que o segundo Link do ss-coop
 so foi possivel porque existe a decomp byte-a-byte `zeldaret/ss`: com ela
 acharam o slot de ator livre `J_TEST` (profile 0x14E), compilaram uma REL
@@ -669,7 +669,7 @@ Conclusao: mod completo com segundo personagem = dependente de decomp;
 mod com marcador + sync = funcional e alinhado ao playbook.
 - **Passo 7 (transições) implementado:** não há ID de sala simples;
   `0x8057073C` é índice do histórico de posições em `0x8049E610`.
-  `coop_bridge.py --seguir-ator` escreve a pose remota direto em
+  `02-implementacao/C-dolphin/prototipos/coop_bridge.py --seguir-ator` escreve a pose remota direto em
   `0x804B9F14` do guest, que move o personagem entre fases. O `iniciar_coop.py`
   já usa essa opção para o guest. Teste: host X 4217→4517, guest seguiu e
   voltou ao restaurar.
@@ -703,7 +703,7 @@ segundo corpo:
 
 - **Endereço do canal 1 estava errado:** `GetPlayerInputStruct(1)` é
   `0x803BFF2C + 0x954` = **`0x803C0880`**, não `0x803C0280`. Corrigido em
-  `puppet_p2.py`, `coop_bridge.py` e `coop_p2_por_analogico.py`.
+  `puppet_p2.py`, `02-implementacao/C-dolphin/prototipos/coop_bridge.py` e `coop_p2_por_analogico.py`.
 - O patch em `0x800432C8` está **desligado** (`0x3b600000` = `li r27,0`).
 - **Posição real confirmada por varredura diferencial:** ao andar em linha reta,
   `0x804B9F14` variou Z `43.48 -> -5.55` e Y `151.0 -> 150.4`. Portanto é a
@@ -716,8 +716,8 @@ segundo corpo:
 - **Falso positivo em varredura de NPC:** `0x805724A4` parece posição
   `(4255, 3.14, 6.28)`, mas é uma tabela de constantes (`pi`, `2*pi`).
   `0x804A8940` é estável e foi usado como puppet padrão.
-- **Ponte bidirecional validada:** `coop_bridge.py` com `--alvo 0x804A8940`
+- **Ponte bidirecional validada:** `02-implementacao/C-dolphin/prototipos/coop_bridge.py` com `--alvo 0x804A8940`
   trocou ~2000 pacotes por lado; o puppet da janela 1 assumiu a posição final
-  do jogador da janela 2 (`Z = -5.55`). Arquivos: `ponte_jogador1.bat` /
-  `ponte_jogador2.bat` (portas 9001/9002).
+  do jogador da janela 2 (`Z = -5.55`). Arquivos: `02-implementacao/C-dolphin/automacao/ponte_jogador1.bat` /
+  `02-implementacao/C-dolphin/automacao/ponte_jogador2.bat` (portas 9001/9002).
 

@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 
 TAMANHO_MINIMO_STRING = 5
-ARQUIVO_SAIDA = "relatorio_dumps.txt"
+ARQUIVO_SAIDA = "00-comum/logs/relatorio_dumps.txt"
 
 
 def extrair_strings(dados: bytes, min_len: int = 5) -> list[tuple[int, str]]:

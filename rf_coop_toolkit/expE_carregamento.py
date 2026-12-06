@@ -11,7 +11,7 @@ EST = 0x804866E4
 FRAME = 0x80570FF4
 BPS = {0x800A4260: "FUN_800A4260", 0x80072D2C: "FUN_80072D2C"}
 DUR = 180
-SAIDA = os.path.join(os.path.dirname(__file__), "..", "docs", "captura_carga.txt")
+SAIDA = os.path.join(os.path.dirname(__file__), "..", "00-comum/docs", "captura_carga.txt")
 
 
 def log(s):

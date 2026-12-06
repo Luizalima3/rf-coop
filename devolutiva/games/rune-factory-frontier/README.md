@@ -47,7 +47,7 @@ usado como "puppet" é uma struct de item, não um ator. O mod é externo (via
 ## QA
 
 ```
-py rf_coop_toolkit/teste_qa_coop.py --fase 5 --tolerancia 40
+py 02-implementacao/C-dolphin/testes/teste_qa_coop.py --fase 5 --tolerancia 40
 ```
 
 Sobe duas pontes UDP, injeta duas poses sintéticas distintas e verifica que o
@@ -57,7 +57,7 @@ fase 2 erro 0.0, separação 169.7 → **PASSOU**. Não há playtest humano como
 ## How to play
 
 Abrir dois Dolphins com pastas `-u` separadas, dar Play nos dois, rodar
-`iniciar_coop.bat`. Ctrl+C encerra e restaura valores. Pacote sem ISO gerado
+`02-implementacao/C-dolphin/automacao/iniciar_coop.bat`. Ctrl+C encerra e restaura valores. Pacote sem ISO gerado
 por `preparar_pacote.py`.
 
 ## Known issues

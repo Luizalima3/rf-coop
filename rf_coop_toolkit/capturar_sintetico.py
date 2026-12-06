@@ -10,7 +10,7 @@ import dolphin_memory_engine as dme
 ESPERADOS = (82.0, 112.0, 152.0, 112.0, 82.0)
 TOL = 1.0
 TICKS = 3
-SHOT = sys.argv[1] if len(sys.argv) > 1 else "rf_coop_toolkit/tirar_screenshot_mapa2.ps1"
+SHOT = sys.argv[1] if len(sys.argv) > 1 else "02-implementacao/C-dolphin/automacao/tirar_screenshot_mapa2.ps1"
 dme.hook()
 
 

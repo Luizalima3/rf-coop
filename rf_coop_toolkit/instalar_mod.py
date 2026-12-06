@@ -20,14 +20,14 @@ RAIZ = Path(__file__).resolve().parent.parent
 ARQUIVOS = [
     ".gitignore",
     "AGENTS.md",
-    "RESUMO_FINAL.md",
-    "iniciar_coop.bat",
-    "abrir_jogo1.bat",
-    "abrir_jogo2.bat",
-    "ponte_jogador1.bat",
-    "ponte_jogador2.bat",
+    "00-comum/historico/RESUMO_FINAL.md",
+    "02-implementacao/C-dolphin/automacao/iniciar_coop.bat",
+    "02-implementacao/C-dolphin/automacao/abrir_jogo1.bat",
+    "02-implementacao/C-dolphin/automacao/abrir_jogo2.bat",
+    "02-implementacao/C-dolphin/automacao/ponte_jogador1.bat",
+    "02-implementacao/C-dolphin/automacao/ponte_jogador2.bat",
 ]
-PASTA_TOOLKIT = "rf_coop_toolkit"
+PASTA_TOOLKIT = "00-comum/ferramentas"
 IGNORAR_TOOLKIT = {".venv", "__pycache__", "tests", ".pytest_cache"}
 
 
@@ -40,7 +40,7 @@ def sha256(caminho: Path) -> str:
 
 
 def instalar(pasta_jogo: Path, destino: Path) -> int:
-    main_dol = pasta_jogo / "sys" / "main.dol"
+    main_dol = pasta_jogo / "01-engenharia-reversa/executavel/sys" / "main.dol"
     if not main_dol.is_file():
         print(f"ERRO: main.dol nao encontrado em {main_dol}")
         return 1
@@ -67,8 +67,8 @@ def instalar(pasta_jogo: Path, destino: Path) -> int:
             copiados += sum(1 for p in item.rglob("*.py"))
 
     (destino / "jogo.sha256").write_text(
-        f"# SHA-256 do sys/main.dol da copia indicada\n"
-        f"{sha256(main_dol)}  sys/main.dol\n",
+        f"# SHA-256 do 01-engenharia-reversa/executavel/sys/main.dol da copia indicada\n"
+        f"{sha256(main_dol)}  01-engenharia-reversa/executavel/sys/main.dol\n",
         encoding="utf-8",
     )
     (destino / "caminho_jogo.txt").write_text(str(pasta_jogo.resolve()), encoding="utf-8")
@@ -76,13 +76,13 @@ def instalar(pasta_jogo: Path, destino: Path) -> int:
     print(f"Instalado em: {destino}")
     print(f"Arquivos copiados: {copiados}")
     print(f"SHA-256 registrado: {sha256(main_dol)[:16]}...")
-    print(" proximo: criar .venv e instalar requirements.txt (veja RESUMO_FINAL.md)")
+    print(" proximo: criar .venv e instalar requirements.txt (veja 00-comum/historico/RESUMO_FINAL.md)")
     return 0
 
 
 def verificar(destino: Path) -> int:
     caminho = (destino / "caminho_jogo.txt").read_text(encoding="utf-8").strip()
-    main_dol = Path(caminho) / "sys" / "main.dol"
+    main_dol = Path(caminho) / "01-engenharia-reversa/executavel/sys" / "main.dol"
     if not main_dol.is_file():
         print("ERRO: copia do jogo nao encontrada:", main_dol)
         return 1

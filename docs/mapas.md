@@ -3,16 +3,16 @@
 ## 0. Caminhos (CONFIRMADO POR RAM/ARQUIVO)
 
 Savestates originais:
-- casa: `C:\Users\JAN\rf coop\save casa.sav` (24.516.518 bytes)
-- snowstyletavern: `C:\Users\JAN\rf coop\save snowstyletavern.sav` (29.345.039 bytes)
-- igreja: `C:\Users\JAN\rf coop\save igreja.sav` (31.310.059 bytes)
+- casa: `C:\Users\JAN\rf coop\02-implementacao\C-dolphin\saves\save casa.sav` (24.516.518 bytes)
+- snowstyletavern: `C:\Users\JAN\rf coop\02-implementacao\C-dolphin\saves\save snowstyletavern.sav` (29.345.039 bytes)
+- igreja: `C:\Users\JAN\rf coop\02-implementacao\C-dolphin\saves\save igreja.sav` (31.310.059 bytes)
 
 Backups feitos ANTES de qualquer leitura:
-- `docs/backup_mapas/save casa.sav`
-- `docs/backup_mapas/save snowstyletavern.sav`
-- `docs/backup_mapas/save igreja.sav`
+- `00-comum/docs/backup_mapas/save casa.sav`
+- `00-comum/docs/backup_mapas/save snowstyletavern.sav`
+- `00-comum/docs/backup_mapas/save igreja.sav`
 
-Hash SHA-256 de `save casa.sav` confere com o backup. Nenhum arquivo foi salvo por cima.
+Hash SHA-256 de `02-implementacao/C-dolphin/saves/save casa.sav` confere com o backup. Nenhum arquivo foi salvo por cima.
 
 Leitura com DME (processo `DolphinMapa.exe`, cópia isolada do executável —
 não é modificação da ISO nem do executável original). 120 frames absolutos
@@ -21,9 +21,9 @@ nenhum save do jogo.
 
 ## Estado: casa
 
-Fonte: `docs/../captura` temporária `mapa_casa.txt`. Frame 3387.
+Fonte: `00-comum/docs/../captura` temporária `mapa_casa.txt`. Frame 3387.
 Screenshot: `dolphin1/ScreenShots/RUFEMV/RUFEMV_2026-11-30_03-46-15.png`.
-Recorte: `docs/casa_corte.png`.
+Recorte: `00-comum/docs/casa_corte.png`.
 
 | Slot carregado (`+0x70 != 0`) | Ponteiro | +0x70 | +0x254 | +0x18 | vtable | X/Y/Z (+0x84/88/8C) | dist XZ ao slot 7 |
 |---|---|---|---|---|---|---|---|
@@ -39,7 +39,7 @@ personagem. Hipótese (não confirmada): o slot 0 pode estar fora da sala.
 
 Fonte: `mapa_tavern.txt`. Frame 14905.
 Screenshot: `dolphin1/ScreenShots/RUFEMV/RUFEMV_2026-11-30_03-47-55.png`.
-Recorte: `docs/tavern_corte.png`.
+Recorte: `00-comum/docs/tavern_corte.png`.
 
 | Slot carregado | Ponteiro | +0x70 | +0x254 | +0x18 | vtable | X/Y/Z | dist XZ ao slot 7 |
 |---|---|---|---|---|---|---|---|
@@ -54,7 +54,7 @@ claro e vestido rosa/branco segurando vassoura ao fundo. Recorte mostra essa NPC
 
 Fonte: `mapa_igreja.txt`. Frame 286572.
 Screenshot: `dolphin1/ScreenShots/RUFEMV/RUFEMV_2026-11-30_03-49-31.png`.
-Recorte: `docs/igreja_corte.png`.
+Recorte: `00-comum/docs/igreja_corte.png`.
 
 | Slot carregado | Ponteiro | +0x70 | +0x254 | +0x18 | vtable | X/Y/Z | dist XZ ao slot 7 |
 |---|---|---|---|---|---|---|---|
@@ -92,7 +92,7 @@ O ID de mapa é o mesmo nos três estados; não distingue os lugares.
 
 ## 3. Tentativa de prova sintética no estado "casa" (FALHOU)
 
-Fonte sintética implementada em `coop_bridge.py --fonte-sintetica`
+Fonte sintética implementada em `02-implementacao/C-dolphin/prototipos/coop_bridge.py --fonte-sintetica`
 (X=52+Delta, Y=1, Z=323; Delta 30/60/100/60/30, 2 s por degrau).
 Ponte real, hook e travas ativos, SEM hook que mova o Raguna.
 Capturas do guest: `03-56-29/33/36/40/43.png`. Centroides NPC−Raguna:
@@ -113,7 +113,7 @@ TAREFA 1 — anotações aplicadas acima: distâncias e "Perto do Raguna?" de ca
 e igreja marcadas como inválido (slot 7 não carregado); números originais
 mantidos.
 
-TAREFA 2 — guarda no receptor (CONFIRMADO POR RAM). `coop_bridge.py` agora
+TAREFA 2 — guarda no receptor (CONFIRMADO POR RAM). `02-implementacao/C-dolphin/prototipos/coop_bridge.py` agora
 envia `slot7_ok` e o receptor grava `valid=0` sem clamp/escrita se o slot 7
 local ou o remoto estiver descarregado. Teste nos três savestates com
 `slot7_ok=True`:
@@ -132,7 +132,7 @@ Sem clamp indevido e sem hook que mova o Raguna.
 
 ## MONITOR SOMENTE LEITURA (Tarefa 4)
 
-`docs/monitor.csv`: 300 amostras, 1/s, sem hooks e sem watchpoints, enquanto
+`00-comum/docs/monitor.csv`: 300 amostras, 1/s, sem hooks e sem watchpoints, enquanto
 o usuário jogou por várias áreas. Colunas ID 0x10/0x12 marcadas
 NAO_INFORMADO_JANELA_B (Janela B não forneceu as variáveis).
 
@@ -156,5 +156,5 @@ permanecem NÃO IDENTIFICADOS.
 Processos de ponte encerrados; `DolphinMapa.exe`/`DolphinMapa2.exe` fechados;
 dois Dolphins reiniciados pelo save state padrão; nenhum hook DME ativo
 (o projeto da ferramenta permanece com hook no-op); nenhum save do jogo.
-Os três arquivos de backup em `docs/backup_mapas/` existem e estão
+Os três arquivos de backup em `00-comum/docs/backup_mapas/` existem e estão
 intactos (tamanhos conferidos).

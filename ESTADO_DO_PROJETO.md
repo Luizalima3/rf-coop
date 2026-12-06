@@ -7,10 +7,10 @@ personagem nem sincronização de rede. Nenhuma ISO foi alterada.
 
 - Ghidra 12.2 com projeto `<USUARIO>\RFF.gpr`, programa `main.dol` carregado.
 - MCP do Ghidra funcionando via `bridge-mcp-ghidra.exe` (plugin GhidraMCP 7.1.0
-  instalado, servidor em `127.0.0.1:8089`). `opencode.jsonc` usa caminho absoluto.
+  instalado, servidor em `127.0.0.1:8089`). `02-implementacao/C-dolphin/configuracoes/opencode.jsonc` usa caminho absoluto.
 - Dolphin com debugger/habilitação de debug: `DebugModeEnabled = True` no
   `Dolphin.ini`. O debugger abre pelo menu **View**.
-- `dolphin-memory-engine` disponível no venv `rf_coop_toolkit/.venv`.
+- `dolphin-memory-engine` disponível no venv `00-comum/ferramentas/.venv`.
   **Não faz breakpoints** — para isso use o debugger do Dolphin.
 
 ## Descobertas confirmadas (com evidência)
@@ -86,7 +86,7 @@ removidos; o Dolphin ficou saudável.
   (posição espelho `0x807B7FDC`), lê o analógico das structs de input dos
   canais 0 e 1, usa o canal ativo e move o NPC por 12 s, restaurando X/Y/Z
   ao final com `atexit`.
-- Mesmo princípio do `coop_funcionando.py` original, mas dirigido pelo
+- Mesmo princípio do `02-implementacao/C-dolphin/prototipos/coop_funcionando.py` original, mas dirigido pelo
   analógico — um "puppet" no sentido do playbook.
 - Testes rodados com autorização: valores sempre restaurados. Nas execuções
   em que o analógico estava em zero, o NPC não se moveu (esperado); falta
@@ -130,7 +130,7 @@ e a restauração funcionou. É a primeira prova funcional do projeto.
 
 ## SINCRONIZAÇÃO DE VARIÁVEIS VALIDADA (2026-11-29)
 
-- Criado `rf_coop_toolkit/sync_variaveis.py`: host lê 11 variáveis
+- Criado `00-comum/ferramentas/sync_variaveis.py`: host lê 11 variáveis
   (HP/RP/ouro/madeira/nível/atributos) em `0x804990xx`, envia por UDP a 4 Hz;
   guest aplica no segundo Dolphin. Cada processo usa
   `DME_DOLPHIN_PROCESS_NAME` para escolher `Dolphin.exe` ou `Dolphin2.exe`.
@@ -144,7 +144,7 @@ e a restauração funcionou. É a primeira prova funcional do projeto.
 ## Arquivos adicionados nesta sessão
 
 - `AGENTS.md` — registro detalhado de todas as etapas.
-- `opencode.jsonc` — caminho absoluto do bridge.
+- `02-implementacao/C-dolphin/configuracoes/opencode.jsonc` — caminho absoluto do bridge.
 - `é/achar/achar_donos_input.py`, `inspecionar_tabela_jogador.py`,
   `rastrear_ator_por_input.py`, `achar_trio_protagonista.py`, `achar_por_y.py`,
   `achar_ator_correlacao.py`, `achar_ator_fase.py`, `ver_regiao.py`,

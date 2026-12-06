@@ -16,7 +16,7 @@ POOL = 0x804863D8
 FRAME = 0x80570FF4
 LISTA = 0x8046B7E4
 DUR = int(sys.argv[1]) if len(sys.argv) > 1 else 180
-SAIDA = os.path.join(os.path.dirname(__file__), "..", "docs", "captura_init.txt")
+SAIDA = os.path.join(os.path.dirname(__file__), "..", "00-comum/docs", "captura_init.txt")
 
 
 def md(a, n):

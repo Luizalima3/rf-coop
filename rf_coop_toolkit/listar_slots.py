@@ -1,6 +1,6 @@
 """Leitura somente: tabela dos 33 slots do pool de render.
 
-Saida:docs/slots.md (gerado pelo chamador) / stdout.
+Saida:00-comum/docs/slots.md (gerado pelo chamador) / stdout.
 """
 import os
 import struct
@@ -50,5 +50,5 @@ for i in range(33):
 
 texto = "".join(linhas)
 print(texto)
-with open(os.path.join(os.path.dirname(__file__), "..", "docs", "slots.md"), "w", encoding="utf-8") as arq:
+with open(os.path.join(os.path.dirname(__file__), "..", "00-comum/docs", "slots.md"), "w", encoding="utf-8") as arq:
     arq.write(texto)

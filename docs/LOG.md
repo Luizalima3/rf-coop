@@ -3,7 +3,7 @@
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
 - 2026-11-29 | verificador de patch com capstone (TAREFA A) | FEITO | script
-  `rf_coop_toolkit/verificar_patch.py` desassembla PPC big-endian da RAM e
+  `02-implementacao/C-dolphin/injetores/verificar_patch.py` desassembla PPC big-endian da RAM e
   checa branches, frame, LR, r27-r31, r3-r10 e limite do anel | evidencia:
   com hook no-op em 0x8003CE20 imprimiu "OK" (branch -> 0x80408000, sem frame
   para checar). Com hook de clone sera rodado antes do teste B.
@@ -12,9 +12,9 @@ Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
   zeros; entidade original 0x92A05990 = dados validos. | CORRIGIDO | adicionado
   memcpy de 512 bytes antes da relocacao e deslocamento mudado de +200 para
   +40 (dentro do enquadramento) | evidencia: leitura de RAM supra.
-  Hipoteses que a correcao testa: (H1) o clone era lixo e corrompia o GX →
+  Hipoteses que a correcao testa: (H1) o clone era lixo e corrompia o GX â†’
   teste A/B com screenshot decide; (H2) o callback le posicao de outro lugar
-  → variante C3 decide.
+  â†’ variante C3 decide.
 - 2026-11-30 | verificador aceita `bl` para dentro da cave (0x80408000..0x8040B000)
   | FEITO | branch agora permitido ate o anel | evidencia: verificar_patch.py
   linha do branch.
@@ -86,9 +86,9 @@ Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
   PROXIMO PASSO UNICO: rastrear de onde FUN_800938dc obtem esse objeto
   (param_1) -- e ali, nao no despachante, que o clone precisa entrar.
 
-## 2026-11-30 — Investigacao da origem de param_1 (objetivo desta etapa)
+## 2026-11-30 â€” Investigacao da origem de param_1 (objetivo desta etapa)
 
-FATO 1 — Quem chama FUN_800938dc.
+FATO 1 â€” Quem chama FUN_800938dc.
 - Chamador estatico: `FUN_80222a1c`, site `0x80222aac` (`or r3,r31,r31;
   bl 0x800938dc`), onde r31 = r3 de entrada do proprio FUN_80222a1c.
 - Chamador REAL observado: chamada VIRTUAL via `bctrl` em `0x8005A8E4`, dentro
@@ -97,7 +97,7 @@ FATO 1 — Quem chama FUN_800938dc.
 - `FUN_800938dc` tambem e entrada de vtable: enderecos `0x80351618` e
   `0x80363e90` guardam `0x800938dc` (vtable +0x10).
 
-FATO 2 — Como param_1 e recebido.
+FATO 2 â€” Como param_1 e recebido.
 - `FUN_800938dc`: `stw r3` -> `or r30,r3,r3` em `0x800938f0`; param_1 vem
   de r3, sem transformacao.
 - Na cadeia observada, `FUN_8005a814` em `0x8005a8d0/a8d4` faz
@@ -105,16 +105,16 @@ FATO 2 — Como param_1 e recebido.
   depois `lwz r12,0(r3); lwz r12,0x10(r12); mtctr; bctrl`.
 - GDB capturou `r3 = 0x929EA3A0` na entrada de FUN_800938dc.
 
-FATO 3 — Estrutura do objeto apontado por param_1 (0x929EA3A0).
+FATO 3 â€” Estrutura do objeto apontado por param_1 (0x929EA3A0).
 - `+0x000 = 0x80363E80` (vtable; `0x80363E90` = FUN_800938dc).
 - `+0x070 = 0x92A020C0` (objeto de transformacao/matriz).
 - `+0x0E0 = 0`, `+0x0E4 = 0`, `+0x254 = 0` (estado ativo; 4 = inativo).
 - `+0x26C = 0x803501E8`, com 12 sub-objetos de passo `0xAC`.
 - `+0x163C = 0xFAFAFAFA` (sentinela de fim; tamanho ~0x1640 bytes).
 - `FUN_8006454c` usa `+0x40`, `+0x70`, `+0x84/88/8C`, `+0xE0/E4`,
-  `+0x10..0x24`, `+0x163C` — objeto grande, nao a entidade de desenho.
+  `+0x10..0x24`, `+0x163C` â€” objeto grande, nao a entidade de desenho.
 
-FATO 4 — O que e o objeto (nao e o ator de BSS).
+FATO 4 â€” O que e o objeto (nao e o ator de BSS).
 - `DAT_804863D8` e um ARRAY de 33 ponteiros (`0x804863D8..0x80486458`),
   lido em tempo real. Todos preenchidos; stride entre objetos varia por
   classe (ex.: `0x1680` nos primeiros). O Raguna e o INDICE 7:
@@ -129,7 +129,7 @@ FATO 4 — O que e o objeto (nao e o ator de BSS).
 - Conclusao confirmada: e um objeto de um POOL de 33 entidades da cena,
   nao a struct global `0x804B9DA0`.
 
-FATO 5 — Quem cria e registra o objeto no array.
+FATO 5 â€” Quem cria e registra o objeto no array.
 - Construtor: `FUN_8013db70` (`0x8013DB70`, 92 bytes). Em `0x8013DBA4` faz
   `stw r5,0(r31)` com `r5 = 0x80363E80`: grava a vtable. Chama
   `FUN_800934f4` (construtor base). NADA nesse construtor escreve +0x70.
@@ -137,20 +137,20 @@ FATO 5 — Quem cria e registra o objeto no array.
   `FUN_80071230`. Em `0x80071718` monta `r26 = 0x804863D8` e percorre
   33 iteracoes (`cmplwi r29,0x20` em `0x80071724`), dispatch por tabela
   `PTR_LAB_803502d0` (`bctr` em `0x80071738`). Cada bloco aloca o objeto
-  (tamanhos `0x164C` ou `0xB34`), chama um construtor — o bloco do Raguna
-  chama `FUN_8013db70` em `0x80071848` — e grava o ponteiro com
+  (tamanhos `0x164C` ou `0xB34`), chama um construtor â€” o bloco do Raguna
+  chama `FUN_8013db70` em `0x80071848` â€” e grava o ponteiro com
   `stwx r25,r26,r27` em `0x8007184C` (outros: `0x800717C0`, `0x8007184C`...).
 - Escritas diretas em `DAT_804863D8` encontradas pelo Ghidra:
-  `0x80073690` (FUN_80073584) e `0x8007127c` (FUN_80071230) — ambas
+  `0x80073690` (FUN_80073584) e `0x8007127c` (FUN_80071230) â€” ambas
   ZERAM as 33 entradas; a atribuicao real e indireta (`stwx`).
 
-FATO 6 — Origem do ponteiro +0x70 (parcial).
+FATO 6 â€” Origem do ponteiro +0x70 (parcial).
 - O transform do Raguna e `0x92A020C0`: em `+0` tem `0x3F800000` (1.0f,
   matriz) e em `+0x70` tem `0x91934780` (objeto com tag "BMXH" em +0).
 - `FUN_8006454c` passa `*(float**)(param_1+0x70)` para `FUN_800315c0`, que
   so opera se o short em `param_1+0x32` for 1 (ou 2 -> FUN_8003149c).
 - GDB no watchpoint da matriz: `r3 = 0x92A020C0`, `r4 = 0x92A059F8`
-  (identico ao param_1+0x70 do objeto Raguna) — liga o objeto ao desenho.
+  (identico ao param_1+0x70 do objeto Raguna) â€” liga o objeto ao desenho.
 
 HIPOTESE NAO CONFIRMADA (precisa de teste dinamico):
 - Quem escreve `0x929EA3A0+0x70 = 0x92A020C0`. Nao ha xref estatico
@@ -168,20 +168,20 @@ MELHOR PONTO CANDIDATO PARA SEGUNDO CORPO (hipotese, nao implementado):
 - Bloqueio atual: nao sabemos reproduzir a inicializacao de +0x70 (acima).
   Nao foi escrito codigo, nao foi instalado hook, hook segue no-op.
 
-## Etapa seguinte — quem escreve +0x70 (objetivo desta etapa)
+## Etapa seguinte â€” quem escreve +0x70 (objetivo desta etapa)
 
-FATO 1 — Tipo de watchpoint no RSP (CORRECAO IMPORTANTE).
+FATO 1 â€” Tipo de watchpoint no RSP (CORRECAO IMPORTANTE).
 - O docstring antigo de `gdb_rsp_watch.py` dizia "tipo 2 = leitura, tipo 3 =
   escrita". ESTAVA ERRADO. Tipos corretos (padrao GDB RSP, confirmado no
   Dolphin 2609b): `Z0` breakpoint software; `Z1` hardware; `Z2` WATCHPOINT
   DE ESCRITA; `Z3` leitura; `Z4` leitura ou escrita.
 - Evidencia: `Z2` em `0x92A0599C` parou no PC `0x80233834`, cuja instrucao
-  e `psq_st f13,0x8(r5),0,GQR0` — um STORE. Logo Z2 = escrita.
-- Docstring corrigido em `rf_coop_toolkit/gdb_rsp_watch.py`.
-- `gdb_rsp_watch.py` passthrough: `Z{tipo},{end},4` — correto; so a
+  e `psq_st f13,0x8(r5),0,GQR0` â€” um STORE. Logo Z2 = escrita.
+- Docstring corrigido em `02-implementacao/C-dolphin/automacao/gdb_rsp_watch.py`.
+- `gdb_rsp_watch.py` passthrough: `Z{tipo},{end},4` â€” correto; so a
   documentacao estava invertida.
 
-FATO 2 — Escrita de ZERAGEM em +0x70 (confirmada, estatica).
+FATO 2 â€” Escrita de ZERAGEM em +0x70 (confirmada, estatica).
 - `FUN_80061ff8` (construtor base), instrucao `0x800620B0`:
   `stw r29,0x70(r28)`, com `r29 = 0` (zerado em `0x80062024`).
 - Cadeia de construtores: `FUN_8013db70` (vtable 0x80363E80) ->
@@ -199,9 +199,9 @@ TENTATIVAS DINAMICAS (nenhuma disparou; todas com `Z2` confirmado `OK`):
   mas o jogo nao reexecutou a fabrica no estado observado (ficou em
   `PC 0x8000403c`, frame 0); 0 paradas.
 - `forcar_transicao.py` (escrita reversivel `0x804B9F14`, X+12000 por 4 s,
-  restaurado): 0 paradas — nao houve transicao de cena.
+  restaurado): 0 paradas â€” nao houve transicao de cena.
 - `zerar_campo70.py` (escrita reversivel: 0 em `0x929EA410` por 6 s,
-  restaurado): 0 paradas — o jogo NAO reinicializa o campo espontaneamente.
+  restaurado): 0 paradas â€” o jogo NAO reinicializa o campo espontaneamente.
 - Comando RSP `R` (reset do alvo): resposta vazia, nao suportado.
 
 CONCLUSAO (honesta): a instrucao que grava o ponteiro NAO-NULO
@@ -211,14 +211,14 @@ a atribuicao acontece UMA vez, fora do alcance dos gatilhos testados
 jogo, e nao do savestate do Dolphin). Nao afirmar funcao sem evidencia.
 
 SLOT LIVRE: a rotina de construtores acima (especialmente `FUN_80061ff8`)
-e a mesma para TODOS os slots do pool — todos tem `+0x70` zerado na
+e a mesma para TODOS os slots do pool â€” todos tem `+0x70` zerado na
 construcao. Logo, em principio, a MESMA rotina poderia inicializar um slot
 livre ate o ponto de zerar o campo; falta descobrir a etapa que atribui o
 transform nao-nulo (a parte especifica do Raguna). NAO foi implementado.
 
-## Etapa seguinte — origem do transform 0x92A020C0 (investigacao estatica)
+## Etapa seguinte â€” origem do transform 0x92A020C0 (investigacao estatica)
 
-FATO 1 — Estrutura de `0x92A020C0` (leitura direta da RAM, pool[7] conferido).
+FATO 1 â€” Estrutura de `0x92A020C0` (leitura direta da RAM, pool[7] conferido).
 - `+0x00..+0x2C`: matriz 4x3 com X=52, Y=1, Z=323 (a mesma da entidade
   `0x92A05990`).
 - `+0x30 = 2` (TIPO 2); `+0x34 = 0x49` (73 FILHOS);
@@ -228,7 +228,7 @@ FATO 1 — Estrutura de `0x92A020C0` (leitura direta da RAM, pool[7] conferido).
   `+0x7C = 0x92A05A58`; `+0x90..+0xBC`: segunda matriz (X=51.73, Z=319.5).
 - Conclusao: NAO e uma matriz solta; e um NO DE CENA com arvore de 73 filhos.
 
-FATO 2 — Quem aloca/inicializa o no (Ghidra, assembly confere campo a campo).
+FATO 2 â€” Quem aloca/inicializa o no (Ghidra, assembly confere campo a campo).
 - `FUN_80030f50` (`0x80030F50`, 412 bytes) e o ALOCADOR:
   - `0x80030FDC: sth r27,0x32(r31)` -> TIPO = param_4;
   - `0x80030FE0: stw r28,0x34(r31)` -> contagem de filhos;
@@ -246,20 +246,20 @@ FATO 2 — Quem aloca/inicializa o no (Ghidra, assembly confere campo a campo).
     filho aponta para o pai) e `FUN_802337a0(pai,filho,filho)`;
   - `FUN_80030df0`: monta listas de desenho percorrendo os filhos;
   - `FUN_800311a4`: para filhos com flag em `+0x3C`, chama
-    `FUN_8007c600` / `FUN_8007c76c` — liga a arvore ao sistema de desenho.
+    `FUN_8007c600` / `FUN_8007c76c` â€” liga a arvore ao sistema de desenho.
 - `FUN_80031268` tem 10 chamadores (FUN_8005854c, FUN_800776b4,
   FUN_8008722c, FUN_80087a64, FUN_80090ac4, FUN_800916ac, FUN_800bede4,
   FUN_8013eae8, FUN_8018a21c, FUN_8020e228), todos passando `-1` como tipo
   (o tipo e herdado do pai em `+0x30`). Qual deles gerou este no NAO foi
   determinado.
 
-FATO 3 — Quem escreve o ponteiro HXMB no no (descoberta principal).
+FATO 3 â€” Quem escreve o ponteiro HXMB no no (descoberta principal).
 - `FUN_80040040` (`0x80040040`, 12 bytes) e EXATAMENTE:
   - `0x80040040: stw r4,0x70(r3)`
   - `0x80040044: stw r5,0x74(r3)`
   - `0x80040048: blr`
 - Ou seja: `*(no+0x70) = param_2` e `*(no+0x74) = param_3`.
-- Nosso no tem `+0x70 = 0x91934780` e `+0x74 = 0x446` — casa com essa
+- Nosso no tem `+0x70 = 0x91934780` e `+0x74 = 0x446` â€” casa com essa
   funcao. E GENERICA (12 chamadores), nao especifica do Raguna.
 - 12 chamadores: FUN_8005854c, FUN_800776b4, FUN_8008722c, FUN_80090ac4,
   FUN_800916ac, FUN_800bede4, FUN_8013eae8, FUN_8014f368, FUN_80175e44,
@@ -270,18 +270,18 @@ FATO 3 — Quem escreve o ponteiro HXMB no no (descoberta principal).
   `FUN_8013ece4` (entry `+0x6C`), ambos com `entry = tabela + indice*0x20`
   e guarda `if (entry+0x70 == 0) return 0`.
 
-FATO 4 — O que e `0x91934780`.
+FATO 4 â€” O que e `0x91934780`.
 - uma de CENTENAS de estruturas com tag `HXMB` (bytes `48 58 4D 42`) em
   MEM2 (varredura: de `0x917213A0` a `0x91E5DA40`, mais de 600).
 - `+0x28 = 0x3A0` (tamanho); `+0x30` contem o nome. Exemplos lidos:
   `ITM_SD_KABU`, `ITM_SD_KYURI`, `ITM_SD_KYABE`, ... O nosso tem
   nome `02 - DEFAULT`. E um RECURSO de modelo/material carregado em MEM2.
 
-FATO 5 — Arvore de desenho (73 filhos, passo 0xC8, base 0x92A02150).
+FATO 5 â€” Arvore de desenho (73 filhos, passo 0xC8, base 0x92A02150).
 - Filho 72 = `0x92A05990`, com `model = 0x91938254` e
   `flags = 0x31360200`: e a ENTIDADE DE DESENHO do Raguna (a encontrada
   antes pelo backtrace em FUN_8007C164).
-- Filhos 13-18 e 49 tem modelos (`0x91938158` ... `0x91938230`) — provaveis
+- Filhos 13-18 e 49 tem modelos (`0x91938158` ... `0x91938230`) â€” provaveis
   pecas de equipamento; os demais tem `model = 0` (ossos da hierarquia),
   todos com `+0x30` = ponteiro para o pai (confirmando FUN_800310ec).
 - References ao transform em MEM2: `0x929EA410` (Raguna+0x70),
@@ -296,8 +296,8 @@ HIPOTESE (razoavel, NAO confirmada dinamicamente):
 QUESTOES AINDA ABERTAS:
 - qual dos 10 chamadores de FUN_80031268 construiu este no;
 - qual entrada da tabela `FUN_8013ecb4` devolveu `0x91934780` (a busca
-  em `0x8046AE40 + idx*0x20` nao encontrou — a base pode ser outra);
-- quem escreveu `0x929EA410` (o campo do Raguna) — nao capturado.
+  em `0x8046AE40 + idx*0x20` nao encontrou â€” a base pode ser outra);
+- quem escreveu `0x929EA410` (o campo do Raguna) â€” nao capturado.
 
 IMPLICACAO PARA O SEGUNDO CORPO (nao implementado):
 - Um "segundo corpo" exige um NO DE CENA proprio (ou um filho extra no
@@ -305,24 +305,24 @@ IMPLICACAO PARA O SEGUNDO CORPO (nao implementado):
   `+0x34/+0x38/+0x3C`, recurso HXMB em `+0x70` via `FUN_80040040`,
   back-pointers dos filhos via `FUN_800310ec`, listas via `FUN_80030df0`
   e callbacks via `FUN_800311a4`. Copiar apenas o objeto do pool NAO
-  reproduz isso — explica por que o clone anterior nao apareceu.
+  reproduz isso â€” explica por que o clone anterior nao apareceu.
 
-## Etapa seguinte — reconstrucao da inicializacao do Raguna (analise estatica)
+## Etapa seguinte â€” reconstrucao da inicializacao do Raguna (analise estatica)
 
-FATO 1 — Exclusao de chamadores de FUN_80031268 com base em evidencia.
+FATO 1 â€” Exclusao de chamadores de FUN_80031268 com base em evidencia.
 - `FUN_800776b4` (chamada por FUN_80071230) grava
-  `FUN_80040040(DAT_804865dc, DAT_804865e8, 0xffffffff)` — ID fixo
+  `FUN_80040040(DAT_804865dc, DAT_804865e8, 0xffffffff)` â€” ID fixo
   0xFFFFFFFF, diferente do 0x446 observado. Alem disso, em tempo real
   `DAT_804865DC..EC` = 0x929E4760, 0x929E4440, 0x929E4220, 0x929E4560,
-  0x929E4620 — nenhum e o transform 0x92A020C0 nem o HXMB 0x91934780.
+  0x929E4620 â€” nenhum e o transform 0x92A020C0 nem o HXMB 0x91934780.
   EXCLUIDO como construtor deste transform.
 - `FUN_80090ac4` tambem passa ID 0xFFFFFFFF. EXCLUIDO.
 - Os 8 restantes (FUN_8005854c, FUN_8008722c, FUN_80087a64, FUN_800916ac,
   FUN_800bede4, FUN_8013eae8, FUN_8018a21c, FUN_8020e228) passam um ID
   derivado de tabela/parametro. Nao foi possivel determinar qual deles
-  construiu esta arvore — NAO escolhido por semelhanca. Questao ABERTA.
+  construiu esta arvore â€” NAO escolhido por semelhanca. Questao ABERTA.
 
-FATO 2 — Tags de recurso no arquivo carregado (de FUN_800776b4/FUN_80090ac4).
+FATO 2 â€” Tags de recurso no arquivo carregado (de FUN_800776b4/FUN_80090ac4).
 - `0x48584842` = "HXHB" -> `FUN_8003b444` (no raiz/pai);
   `0x48584742` = "HXGB" -> `FUN_80038ce4` (flag);
   `0x48584142` = "HXAB" -> `FUN_80031edc`;
@@ -330,7 +330,7 @@ FATO 2 — Tags de recurso no arquivo carregado (de FUN_800776b4/FUN_80090ac4).
 - Arquivo carregado por `FUN_80050dd4(..., id=0x381)` para FUN_800776b4 e
   `id=0x367` para FUN_80090ac4; enumeracao via FUN_80037914/FUN_80037988.
 
-FATO 3 — Estrutura HXMB de `0x91934780`.
+FATO 3 â€” Estrutura HXMB de `0x91934780`.
 - Container em `0x91934750`: `+0x00` = 0x91934780 (ponteiro para a secao),
   `+0x04` = 0x3A0 (tamanho), `+0x08` = 0x91934B20, `+0x0C` = 0x3600,
   `+0x10` = 0x91938120, `+0x14` = 0x148E0; tag "HXMB" em `+0x30`.
@@ -339,7 +339,7 @@ FATO 3 — Estrutura HXMB de `0x91934780`.
   Ghidra nao encontrou xref estatico (acesso indireto).
 - Nao ha xref estatico para `0x804896D0`.
 
-FATO 4 — Referencias globais (varredura MEM1 e MEM2):
+FATO 4 â€” Referencias globais (varredura MEM1 e MEM2):
 - objeto Raguna: MEM1 `0x804863F4` (pool[7]) e `0x804896D0`; MEM2
   `0x92A03DD0` e `0x92A07F40`.
 - transform: MEM1 `0x803C1E40` (base do arena de heap) e `0x8058779C`
@@ -348,12 +348,12 @@ FATO 4 — Referencias globais (varredura MEM1 e MEM2):
 - HXMB: MEM1 `0x803BE670`; MEM2 `0x91934750`, `0x9194CA2C`, `0x92A02130`.
 - entidade desenho 0x92A05990: MEM2 `0x92A059E0` e `0x92A05A70`.
 
-FATO 5 — Sequencia cronologica (estado das evidencias):
+FATO 5 â€” Sequencia cronologica (estado das evidencias):
 1. Objeto do pool alocado em FUN_800716f4 e registrado via `stwx` em
    0x804863D8 (CONFIRMADO).
 2. Construtores FUN_8013db70 -> FUN_800934f4 -> FUN_800f2a1c ->
    FUN_80061ff8; `+0x70` zerado em 0x800620B0 (CONFIRMADO).
-3. Transform alocado por FUN_80030f50 via FUN_80255a08/80255a54 — assembly
+3. Transform alocado por FUN_80030f50 via FUN_80255a08/80255a54 â€” assembly
    confere tipo 2, 73 filhos, passo 0xC8 (CONFIRMADO).
 4. Recurso HXMB obtido de arquivo carregado (tags HXHB/HXGB/HXAB/HXMB)
    (CONFIRMADO como mecanismo generico; instancia exata nao identificada).
@@ -371,7 +371,7 @@ FATO 5 — Sequencia cronologica (estado das evidencias):
 HIPOTESES / BLOQUEIOS:
 - A tabela de `FUN_8013ecb4`/`FUN_8013ece4` tem entradas de 0x20 bytes e
   le `+0x60` (ponteiro) e `+0x6C` (ID); a base `0x8046AE40` testada nao
-  continha 0x91934780 — base real NAO encontrada.
+  continha 0x91934780 â€” base real NAO encontrada.
 - O ID 0x446 pode ter sido gravado por FUN_80040040 ou sobrescrito depois.
 - Nao ha evidencia de que o recurso 02-DEFAULT seja exclusivo do Raguna;
   e um recurso lido do arquivo, aparentemente compartilhav-el.
@@ -385,9 +385,9 @@ arvores por parametro), mas NAO esta provado que basta duplicar: falta
 identificar quem grava `0x929EA410` e se algum callback usa indice de
 jogador fixo. NAO foi implementado segundo personagem.
 
-## FASE EXPERIMENTAL — primeiro teste de criacao de segundo corpo
+## FASE EXPERIMENTAL â€” primeiro teste de criacao de segundo corpo
 
-FASE 1 (seguranca) — FEITO.
+FASE 1 (seguranca) â€” FEITO.
 - Hook confirmado no-op (`main.c` vazio, byte em 0x8003CE20 original).
 - Backup em `C:\Users\JAN\AppData\Local\Temp\opencode\backup_exp2\`:
   `main.c.bak`, `symbols.h.bak`, `lastState.sav.bak` (35.256.023 bytes).
@@ -401,7 +401,7 @@ FASE 1 (seguranca) — FEITO.
   e `symbols.h` do backup + recompilar (apagando `object_files/*.o`) +
   reinjetar. Executado ao final.
 
-FASE 2 — EXPERIMENTO 1 (arvore com HXHB como pai E como nomes).
+FASE 2 â€” EXPERIMENTO 1 (arvore com HXHB como pai E como nomes).
 - C injetado no hook de frame (0x8003CE20), chamada UNICA com mailbox:
   FLAG 0x80408200, RESULT 0x80408204, CONTADOR 0x80408208.
   `BuildSceneTree = FUN_80031268`, buffer em 0x8040C000 (area validada
@@ -416,58 +416,58 @@ FASE 2 — EXPERIMENTO 1 (arvore com HXHB como pai E como nomes).
   modelo +0x38=0, callback +0x5C=0 (original: 0x31360200 / 0x91938254 /
   0x8007C164). Causa: param_2 errado (HXHB, nao HXGB).
 
-FASE 2 — EXPERIMENTO 1b (copia de campos de render, reversivel).
-- `rf_coop_toolkit/exp2_campos_render.py apply`: copiou matriz X+200,
+FASE 2 â€” EXPERIMENTO 1b (copia de campos de render, reversivel).
+- `01-engenharia-reversa/experimentos/exp2_campos_render.py apply`: copiou matriz X+200,
   flags, modelo e callback do filho 72 original para o novo; backup em
   `.exp2_filho72_original.bin` (96 bytes).
 - Screenshot A `19-26-28.png` (antes) vs B `19-27-02.png` (depois):
-  soma 709501, 5064 pixels, bbox (251,189)-(421,458) — APENAS a regiao
+  soma 709501, 5064 pixels, bbox (251,189)-(421,458) â€” APENAS a regiao
   do Raguna original. Referencia: diff normal entre 2 capturas seguidas
   (sem mudanca) = 306231, 1662 pixels, mesmo bbox. Nenhum segundo corpo.
 - `restore` executado.
 
-FASE 2 — EXPERIMENTO 2 (param_2 = HXGB) — SUCESSO parcial.
+FASE 2 â€” EXPERIMENTO 2 (param_2 = HXGB) â€” SUCESSO parcial.
 - Mesma chamada, mas `BuildSceneTree(0x91934B20, 0x91938120, -1, 0x8040C000)`.
 - Nova raiz 0x8040C000, 73 filhos, back-pointers corretos.
 - Filho 72 novo: flags 0x31360200, modelo 0x91938254, callback 0x8007C164
-  — IDENTITY aos valores do original (confirmado por leitura de RAM).
+  â€” IDENTITY aos valores do original (confirmado por leitura de RAM).
 - Recurso HXMB 0x91934780 e modelo 0x91938254 COMPARTILHADOS (nao copiados);
   nenhum crash, jogo permaneceu rodando (frame avancando).
 - Screenshot `19-30-40.png`: NENHUM segundo corpo visivel; Raguna original
   normal. Nenhuma corrupcao observada.
 
-FASE 2 — DIAGNOSTICO (por que nao aparece).
+FASE 2 â€” DIAGNOSTICO (por que nao aparece).
 - Matrizes da nova arvore sao LOCAIS (raiz identidade): filho 0 X=0,Z=0,Y=83.8;
   filho 72 X=0,Y=0,Z=0; originais sao WORLD (filho 72 X=52,Y=1,Z=323).
-- Matrices da nova arvore estao ESTATICAS (6 s de leitura, X inalterado) —
+- Matrices da nova arvore estao ESTATICAS (6 s de leitura, X inalterado) â€”
   a arvore NAO esta no loop de atualizacao do jogo.
 - EXPERIMENTO 3 (`exp3_matriz.py`, reversivel): copiou matriz X+200 do
-  filho 72 original para o novo. Screenshot `19-32-22.png`:仍然 nenhum
+  filho 72 original para o novo. Screenshot `19-32-22.png`:ä»�ç„¶ nenhum
   segundo corpo. `restore` executado.
 - Conclusao: a arvore e construida corretamente, mas NAO esta registrada
   no despachante de desenho nem ligada a um ator que a atualize. O callback
   em +0x5C existe, mas o despachante nao alcanca a nova entidade.
 
-FASE 3 — nao repetidas as tentativas de watchpoint anteriores. Nenhuma
+FASE 3 â€” nao repetidas as tentativas de watchpoint anteriores. Nenhuma
 evidencia nova dinamica sobre quem grava `0x929EA410`; segue em aberto.
 
-RESTAURACAO FINAL — FEITO: campos restaurados, `main.c`/`symbols.h` e
+RESTAURACAO FINAL â€” FEITO: campos restaurados, `main.c`/`symbols.h` e
 tabela de simbolos restaurados do backup, object files apagados,
 recompilado e reinjetado com hook no-op. Nenhuma ISO alterada.
 
 RESPOSTAS FINAIS:
-1. Segunda arvore criada? SIM — 73 filhos em 0x8040C000, comprovado por RAM.
-2. Associada a slot livre? NAO — foi criada em area livre de MEM1, sem
+1. Segunda arvore criada? SIM â€” 73 filhos em 0x8040C000, comprovado por RAM.
+2. Associada a slot livre? NAO â€” foi criada em area livre de MEM1, sem
    associacao ao pool; quem grava pool+0x70 continua desconhecido.
-3. HXMB compartilhado? SIM — mesmo recurso 0x91934780 e modelo 0x91938254,
+3. HXMB compartilhado? SIM â€” mesmo recurso 0x91934780 e modelo 0x91938254,
    sem copia e sem crash.
-4. Segundo corpo apareceu? NAO — nenhum pixel fora da regiao do original.
+4. Segundo corpo apareceu? NAO â€” nenhum pixel fora da regiao do original.
 5. Bloqueio para movimento: arvore fora do loop de desenho/atualizacao;
    sem ator que dirija suas matrizes; associacao ao pool nao identificada.
 
-## FASE SEGUINTE — despachante de desenho (analise + testes dinamicos)
+## FASE SEGUINTE â€” despachante de desenho (analise + testes dinamicos)
 
-FATO 1 — FUN_80030df0 (`0x80030DF0`, 196 bytes) — NAO e o despachante.
+FATO 1 â€” FUN_80030df0 (`0x80030DF0`, 196 bytes) â€” NAO e o despachante.
 - Assinatura: `void FUN_80030df0(int *param_1, int param_2)`.
 - Chamador UNICO: FUN_80031268 em `0x800313E4` (ou seja, roda UMA vez na
   construcao da arvore, nao a cada frame).
@@ -479,7 +479,7 @@ FATO 1 — FUN_80030df0 (`0x80030DF0`, 196 bytes) — NAO e o despachante.
   `0x80030E74: cmpwi r0,-1`, `0x80030E80: stwx r5,r4,r3`.
 - Conclusao: construtor de listas, nao despachante.
 
-FATO 2 — FUN_80030d1c (`0x80030D1C`, 212 bytes) — monta listas por camada.
+FATO 2 â€” FUN_80030d1c (`0x80030D1C`, 212 bytes) â€” monta listas por camada.
 - Assinatura: `void FUN_80030d1c(int *param_1,int param_2,uint param_3)`.
 - `r31 = param_2 + (param_3<<3)` (`rlwinm r6,r5,3,0,28` em 0x80030D24):
   a estrutura da camada fica em `no + 0x78 + camada*8`.
@@ -493,7 +493,7 @@ FATO 2 — FUN_80030d1c (`0x80030D1C`, 212 bytes) — monta listas por camada.
 - Atualiza `*param_1` para o fim do array.
 - Conclusao: monta as 3 listas de camada dentro do proprio no.
 
-FATO 3 — Listas das duas arvores (leitura direta, mesmo state):
+FATO 3 â€” Listas das duas arvores (leitura direta, mesmo state):
 - Original 0x92A020C0: camada 0 em +0x78: contagem 8, array 0x92A05A58;
   camadas 1 e 2 vazias. Entradas incluem 0x92A05990 (filho 72).
 - Nova 0x8040C000: camada 0 em +0x78: contagem 8, array 0x8040F998;
@@ -502,28 +502,28 @@ FATO 3 — Listas das duas arvores (leitura direta, mesmo state):
   (ponteiros para entidades). Mesmo formato esperado por FUN_800317E0.
 - Conclusao: a segunda arvore TEM listas de desenho validas e proprias.
 
-FATO 4 — Caminho real de desenho (estatico).
-- `FUN_800317e0(param_1, param_2)` — despachante: `if (*(int *)(*(int *)(param_1+0x50)+0x18)==0)`
+FATO 4 â€” Caminho real de desenho (estatico).
+- `FUN_800317e0(param_1, param_2)` â€” despachante: `if (*(int *)(*(int *)(param_1+0x50)+0x18)==0)`
   entao para `uVar4 < *param_2`: `iVar3 = *(int *)(param_2[1] + iVar5)`,
   filtro `(*(ushort *)(iVar3+0x34) & 0x3010)==0x3010`, e
   `(**(code **)(iVar3+0x5c))(param_1,iVar3)` via `bctrl` em 0x80031878.
-- `FUN_800318a8(param_1, param_2)` — chamador imediato: para bit 1 de
+- `FUN_800318a8(param_1, param_2)` â€” chamador imediato: para bit 1 de
   param_2 usa `param_1+0x78`, bit 2 usa `param_1+0x80`, bit 4 usa
   `param_1+0x88`; se count != 0 chama FUN_800317e0(param_1, &count).
   Assembly: `0x800318D0: lwz r0,0x78(r30)`, `0x800318D4: addi r4,r30,0x78`,
   `0x800318F4: bl 0x800317e0`.
-- 15 chamadores de FUN_800318A8; varios passam `*(obj+0x70)` — o MESMO
+- 15 chamadores de FUN_800318A8; varios passam `*(obj+0x70)` â€” o MESMO
   campo onde o transform e guardado (ex.: FUN_80064B98 linha 25,
   FUN_80083EB8 linha 25, FUN_800B62F8 linha 46, FUN_8019886C linha 16).
 
-FATO 5 — Confirmacao dinamica (breakpoint GDB `Z0,800318a8,0`).
+FATO 5 â€” Confirmacao dinamica (breakpoint GDB `Z0,800318a8,0`).
 - 27 paradas capturadas; na parada 27: `r3 = 0x92A020C0` (raiz do Raguna),
   `r4 = 1` (mascara da camada 0). Outras paradas tinham raizes de outros
   objetos (0x91DB3CE0 ... 0x91DC0AC0) com `LR = 0x80083F6C` ou `0x800F2288`.
 - Conclusao: `param_1` do despachante e exatamente o transform do Raguna;
   a arvore original e alcancada por FUN_800318A8 com mascara 1.
 
-EXPERIMENTO 4 (integracao reversivel) — executado, SEM SUCESSO visual.
+EXPERIMENTO 4 (integracao reversivel) â€” executado, SEM SUCESSO visual.
 - C injetado no hook de frame (0x8003CE20): uma vez constroi a arvore com
   `BuildSceneTree(0x91934B20, 0x91938120, -1, 0x8040C000)` e, a cada frame,
   chama `DrawTree(arvore, 1)` = FUN_800318A8.
@@ -545,28 +545,28 @@ HIPOTESES (nao confirmadas) para o insucesso:
   as arvores (o desenho real talvez passe por outro caminho);
 - recursos de GX compartilhados com a entidade original.
 
-RESTAURACAO FINAL — FEITO: matriz restaurada, `main.c`/`symbols.h`/tabela de
+RESTAURACAO FINAL â€” FEITO: matriz restaurada, `main.c`/`symbols.h`/tabela de
 simbolos restaurados do backup, object files apagados, recompilado e
 reinjetado. Hook volta a no-op (`b 0x80408000`, cave com `blr`).
 
 PROXIMO BLOQUEIO REAL: identificar por que o callback de desenho nao gera
-um corpo novo mesmo com a arvore e as listas corretas — em especial se o
+um corpo novo mesmo com a arvore e as listas corretas â€” em especial se o
 filtro 0x3010 em FUN_800317E0 e o callback 0x8007C164 sao realmente os
 caminhos usados para o Raguna, ou se ha um segundo caminho de desenho.
 Teste que distinguiria: breakpoint em 0x80031878 com a segunda arvore
 ativa, verificando se `bctrl` chega a ser executado com r4 = 0x8040F8D0.
 
-## ETAPA EXPERIMENTAL — rastreamento do callback (resultados REAIS)
+## ETAPA EXPERIMENTAL â€” rastreamento do callback (resultados REAIS)
 
-PREPARACAO — FEITO.
+PREPARACAO â€” FEITO.
 - Hook confirmado no-op; backup em
   `C:\Users\JAN\AppData\Local\Temp\opencode\backup_exp5\` de `main.c`,
   `symbols.h` e `NTSC-U.txt`. Save original intacto; apenas savestate de teste.
 - Para habilitar o rastreamento foi reinjetado o C de diagnostico
-  (BuildSceneTree + DrawTree a cada frame) — NAO como solucao, apenas para
+  (BuildSceneTree + DrawTree a cada frame) â€” NAO como solucao, apenas para
   colocar a segunda arvore no caminho do despachante.
 
-TESTE 1 — filtro 0x3010 (Ghidra + leitura de RAM, sem escrita).
+TESTE 1 â€” filtro 0x3010 (Ghidra + leitura de RAM, sem escrita).
 - `0x8003181C: lhz r0,0x34(r29)`; `0x80031820: andi. r0,r0,0x3010`;
   `0x80031824: cmpwi r0,0x3010`; `0x80031828: beq 0x80031834`.
 - Leitura em tempo real:
@@ -576,7 +576,7 @@ TESTE 1 — filtro 0x3010 (Ghidra + leitura de RAM, sem escrita).
     `& 0x3010 = 0x3010`, callback +0x5C = 0x8007C164.
 - Resultado: AMBOS passam no filtro. O filtro NAO e o bloqueio.
 
-TESTE 2 — breakpoint no bctrl (`Z0,80031878,0`).
+TESTE 2 â€” breakpoint no bctrl (`Z0,80031878,0`).
 - Parada 7: `r3 = 0x8040C000` (nova raiz), `r4 = 0x8040F8D0` (SEGUNDO),
   `r12 = 0x8007C164`, `CTR = 0x8007C164`, `r3` = raiz, `r4` = entidade.
 - Outras paradas com entidades da propria arvore nova (0x8040CAB8 etc.)
@@ -584,7 +584,7 @@ TESTE 2 — breakpoint no bctrl (`Z0,80031878,0`).
 - Anteriores a esta sessao: nenhuma parada com r4 = 0x8040F8D0.
 - Resultado: o SEGUNDO ALCANCA o bctrl com o callback correto.
 
-TESTE 3 — breakpoint na entrada de FUN_8007C164 (`Z0,8007c164,0`).
+TESTE 3 â€” breakpoint na entrada de FUN_8007C164 (`Z0,8007c164,0`).
 - Alternancia regular: stop 1 SEGUNDO (r3=0x8040C000, r4=0x8040F8D0,
   LR=0x8003187C); stop 4 ORIGINAL (r3=0x92A020C0, r4=0x92A05990,
   LR=0x8003187C); stop 5 SEGUNDO; etc.
@@ -594,31 +594,31 @@ TESTE 3 — breakpoint na entrada de FUN_8007C164 (`Z0,8007c164,0`).
   callback+0x5C=0x8007C164, modelo+0=0x50433037, modelo+0x1C=0x919386A0.
 - Resultado: o callback e EXECUTADO COMPLETAMENTE para a segunda entidade.
 
-TESTE 4 — condicao interna e fase GX.
+TESTE 4 â€” condicao interna e fase GX.
 - `DAT_805706F8 = 0x1010100` (NAO zero) em 0x805706F8.
 - Assembly do callback: `0x8007C17C: lbz r0,-0x7f48(r13)`;
   `0x8007C18C: beq 0x8007C1A0`; `0x8007C194: bl 0x8007B7CC`;
   `0x8007C19C: beq 0x8007C204` (pula desenho se retorno 0).
 - Breakpoint em `0x8007C198` (retorno de FUN_8007B7CC):
   TODAS as paradas (alternando SEGUNDO/ORIGINAL) retornaram
-  `r3 = 0x00000001` — ou seja, DESENHA. Nao ha salto para 0x8007C204.
+  `r3 = 0x00000001` â€” ou seja, DESENHA. Nao ha salto para 0x8007C204.
 - Assim, o fluxo chega a `0x8007C1E4: bl 0x8003A22C` (desenho real do modelo)
   para AMBAS as entidades, dentro da mesma fase de renderizacao.
 
-TESTE 5 — diferenca concreta encontrada (matriz mundo).
+TESTE 5 â€” diferenca concreta encontrada (matriz mundo).
 - Leitura das matrizes do esqueleto (`+0x50`) apos o C ativo:
   - ORIGINAL 0x92A05990: `+0x50 = 0x92A05990`, matriz
     `[1,0,0,52, 0,1,0,1, 0,0,1,323]` (WORLD).
   - SEGUNDO 0x8040F8D0: `+0x50 = 0x8040F8D0`, matriz
     `[1,0,0,0, 0,1,0,0, 0,0,1,0]` (IDENTIDADE).
   - Ambos compartilham `+0x3C = 0x91936D28` e a matriz `+0x70` dele
-    (identidade) — recurso de modelo compartilhado.
+    (identidade) â€” recurso de modelo compartilhado.
 - `modelo+0x28 = 0x9193F8E0` (nao zero) => FUN_80031620 toma o ramo ELSE,
   que chama `FUN_8004CC20(0, NULL)`; a matriz da entidade NAO define a
-  posicao final diretamente — as matrizes do esqueleto fazem isso.
+  posicao final diretamente â€” as matrizes do esqueleto fazem isso.
 - Escrita anterior de X+200 no +0x0C do segundo foi SOBRESCRITA para 0
   pelo atualizador de animacao (FUN_8007B194, chamada no inicio de
-  FUN_800318A8) — confirmado por leitura apos alguns segundos.
+  FUN_800318A8) â€” confirmado por leitura apos alguns segundos.
 - Screenshot `20-08-11.png` (segundo com matriz copiada X=252,Y=1,Z=323,
   C ativo): NENHUM segundo corpo visivel. Causa provavel: matriz ja
   sobrescrita antes do desenho, ou o corpo e desenhado em (0,0,0),
@@ -630,30 +630,30 @@ CLASSIFICACAO DOS CRITERIOS:
 - [x] bctrl executado com r4 = 0x8040F8D0 e CTR = 0x8007C164.
 - [x] Callback correto identificado e executado (entrada + retorno).
 - [x] Rotina efetiva de desenho identificada: FUN_8003A22C em 0x8007C1E4.
-- [ ] Segundo corpo visivel em captura — NAO.
-- [ ] Movimento independente — NAO.
+- [ ] Segundo corpo visivel em captura â€” NAO.
+- [ ] Movimento independente â€” NAO.
 
 ONDE A SEGUNDA ENTIDADE DEIXA DE AVANCAR: apos o desenho ser disparado,
-na matriz mundo — ela permanece identidade porque nenhum ator do pool
+na matriz mundo â€” ela permanece identidade porque nenhum ator do pool
 atualiza a arvore nova. O desenho e iniciado, mas o corpo e colocado
 fora do enquadramento (ou com matrizes degeneradas).
 
-RESTAURACAO FINAL — FEITO: `main.c`, `symbols.h` e tabela de simbolos
+RESTAURACAO FINAL â€” FEITO: `main.c`, `symbols.h` e tabela de simbolos
 restaurados do backup, object files apagados, recompilado e reinjetado
 com hook no-op (`b 0x80408000`, cave com `blr`). Matriz restaurada.
 Nenhuma ISO ou save original alterado.
 
 PROXIMO EXPERIMENTO (baseado no resultado): nao mexer mais no despachante.
-Investigar FUN_8007B194 — quem escreve as matrizes do esqueleto a cada
-frame — e descobrir como ligar a arvore nova a essa atualizacao (ou entao
+Investigar FUN_8007B194 â€” quem escreve as matrizes do esqueleto a cada
+frame â€” e descobrir como ligar a arvore nova a essa atualizacao (ou entao
 como associar a arvore a um objeto do pool, que e o que o jogo usa
 naturalmente). Teste que distinguiria: breakpoint de escrita na matriz
 +0x50 do filho 72 original durante um frame, para identificar a funcao
 que a atualiza.
 
-## 2026-11-29 — INVESTIGACAO COMPLEMENTAR: rotinas de movimento (NTSC-U)
+## 2026-11-29 â€” INVESTIGACAO COMPLEMENTAR: rotinas de movimento (NTSC-U)
 
-Origem: tres pontos citados em codigos Gecko publicos — `0x80068A8C`
+Origem: tres pontos citados em codigos Gecko publicos â€” `0x80068A8C`
 ("HERO MOVEMENT SPEED"), `0x800DB6E4` ("NPC MOVEMENT SPEED") e
 `0x80035518` ("velocidade da animacao"). Nao foram aplicados codigos Gecko,
 nao houve escrita na RAM e nenhuma ISO foi alterada. Os tres enderecos foram
@@ -665,14 +665,14 @@ tratados como **pontos de patch**, nao como funcoes.
   `FUN_800db3d0` (0x800DB3D0..0x800DB7AC); `0x80035518` = `fmuls f1,f2,f1`
   dentro de `FUN_80035500` (0x80035500..0x800355AC). Nenhum dos tres e
   entrada de funcao | hipotese decidia: "destino do branch e funcao original"
-  — REJEITADA.
+  â€” REJEITADA.
 - 2026-11-29 | semantica dos pontos | CONFIRMADO | em ambos os movimentos o
   `bl 0x80234380` e a **soma de vetores 3 floats**: em `FUN_80068044` ele
   soma `posicao_atual (r1+0x38, vinda da vtable +0x28)` com o
   `delta escalado (r1+0x44, escalado em 0x80068A50)` e grava em `param_3`;
   em `FUN_800db3d0` ele soma o deslocamento AI ao vetor em `r1+0x14` e grava
   em `param_4`. `FUN_80234380` = soma, `FUN_802343A4` = subtracao,
-  `FUN_802343C8` = escala (confirmado nas decompilacoes) | interpretação do
+  `FUN_802343C8` = escala (confirmado nas decompilacoes) | interpretaÃ§Ã£o do
   patch Gecko: HIPOTESE (bytes do codigo publico nao estao no projeto).
 - 2026-11-29 | comparacao heroi x NPC | CONFIRMADO | as duas rotinas usam a
   **mesma biblioteca de vetores** (`80234380/3A4/3C8/3E4/4440`,
@@ -711,26 +711,26 @@ tratados como **pontos de patch**, nao como funcoes.
   Ghidra os mostra como "retornando" r3/r4 por nao conhecer o ABI. Nao sao
   acessadores do pool | qualquer hipotese baseada neles foi descartada.
 - 2026-11-29 | ferramenta de rastreamento | FEITO | criado
-  `rf_coop_toolkit/monitorar_movimento.py`: conecta no GDB RSP 9090, poe
+  `00-comum/ferramentas/monitorar_movimento.py`: conecta no GDB RSP 9090, poe
   breakpoint Z0 temporario, le registradores e os vetores apontados por
   r3/r4/r5 e **remove o breakpoint ao final**. Nao aplica Gecko. Nao rodou
   ainda: a porta 9090 recusou conexao porque o Jogo 1 foi aberto sem
-  `DebugModeEnabled`. Criado `abrir_jogo1_debug.bat` (`-d`) para reiniciar.
+  `DebugModeEnabled`. Criado `02-implementacao/C-dolphin/automacao/abrir_jogo1_debug.bat` (`-d`) para reiniciar.
 
 ### Classificacao
 
 CONFIRMADOS: (1) os tres enderecos estao no meio de funcoes, nao sao
 entradas; (2) heroi e NPC usam a mesma soma de vetores e a mesma interface
-de ator, com motores diferentes (analógico vs. comando de IA); (3)
+de ator, com motores diferentes (analÃ³gico vs. comando de IA); (3)
 `FUN_8007B194` atualiza estado de renderizacao do no, nao a posicao; (4) o
 no updateado vem de uma entrada de pool com passo 0x8C; (5) o timer de
 animacao e generico; (6) os helpers `80255a0c/58` nao sao pool.
 
-HIPOTESES: (H1) os códigos Gecko de velocidade injetam multiplicador no
-delta antes da soma — nao ha bytes do codigo no projeto para provar; (H2)
+HIPOTESES: (H1) os cÃ³digos Gecko de velocidade injetam multiplicador no
+delta antes da soma â€” nao ha bytes do codigo no projeto para provar; (H2)
 `FUN_802343E4` normaliza e `FUN_80234440` calcula modulo (inferido do uso,
 sem decomp dedicated); (H3) as rotinas de movimento poderiam ser chamadas
-num segundo ator sem mexer no Raguna, **se** existisse um ator valido —
+num segundo ator sem mexer no Raguna, **se** existisse um ator valido â€”
 bloqueado pelo mesmo problema de registro na arvore de desenho ja
 documentado; (H4) o patch de `0x80035518` escala a constante `+0x1C`.
 
@@ -739,7 +739,7 @@ documentado; (H4) o patch de `0x80035518` escala a constante `+0x1C`.
 - 2026-11-29 | sessao GDB unica com `-d -s RUFEMV.s04` (save carregado na
   inicializacao) | PARCIAL | o stub so fica ouvindo por ~12 s apos o boot e
   fecha se o cliente desconecta; a conexao precisa ser continua. Criados
-  `abrir_jogo1_debug_save.bat`, `sessao_gdb_completa.py`,
+  `02-implementacao/C-dolphin/automacao/abrir_jogo1_debug_save.bat`, `sessao_gdb_completa.py`,
   `captura_simples.py`, `gdb_estado.py`, `gdb_teste_interrupcao.py`,
   `ler_input.py`, `monitorar_movimento.py`. Continue assincrono + interrupcao
   via `0x03` funcionou (PC `0x8024852c` / `0x8022f45c`) | limitacao da
@@ -773,12 +773,12 @@ entrada de pool com passo 0x8C; o timer de animacao e generico; os helpers
 CONFIRMADO (dinamica): `FUN_8007B194` e chamada em sequencia com nos
 diferentes; `0x80068A8C` nao e executado sem input de movimento.
 
-HIPOTESES: (H1) os códigos Gecko de velocidade injetam multiplicador no
-delta antes da soma — bytes do codigo publico nao estao no projeto; (H2)
+HIPOTESES: (H1) os cÃ³digos Gecko de velocidade injetam multiplicador no
+delta antes da soma â€” bytes do codigo publico nao estao no projeto; (H2)
 `FUN_802343E4`/`FUN_80234440` seriam normaliza/modulo (inferido do uso);
 (H3) `0x80035518` escala a constante `+0x1C` do recurso de animacao; (H4) as
 rotinas de movimento poderiam servir um segundo ator **se** houvesse ator
-valido registrado na arvore — o construtor `FUN_8010A964` ja foi testado em
+valido registrado na arvore â€” o construtor `FUN_8010A964` ja foi testado em
 sessoes anteriores e nao registrou corpo visivel; (H5) o timeout em
 `0x80068A8C` pode ser Wiimote nao associado, nao apenas ausencia de input.
 
@@ -786,26 +786,26 @@ NAO EXECUTADO: comparacao registrador a registrador entre parado/caminhando
 e o ponto do NPC. Nenhum codigo Gecko foi aplicado; nenhuma ISO ou save
 original foi alterado; nenhuma escrita de dados ficou ativa na RAM.
 
-## ETAPA EXPERIMENTAL — atualizador da matriz (resultados REAIS)
+## ETAPA EXPERIMENTAL â€” atualizador da matriz (resultados REAIS)
 
-PREPARACAO — FEITO. Hook no-op confirmado; backup em
+PREPARACAO â€” FEITO. Hook no-op confirmado; backup em
 `C:\Users\JAN\AppData\Local\Temp\opencode\backup_exp6\`. Apenas savestate de
 teste; ISO e save original intactos.
 
-FATO 1 (CONFIRMADA POR ASSEMBLY) — FUN_8007b194 NAO escreve matrizes.
+FATO 1 (CONFIRMADA POR ASSEMBLY) â€” FUN_8007b194 NAO escreve matrizes.
 - `0x8007B194: or r4,r3,r3`; `lwz r3,0x70(r3)`; `lwz r4,0x74(r4)`;
-  `b 0x80040144` — apenas passa `HXMB` e ID para FUN_80040144.
+  `b 0x80040144` â€” apenas passa `HXMB` e ID para FUN_80040144.
 - FUN_80040144 grava globais: `0x803BE670 = param_1` (recurso),
   `0x803BE674 = param_2` (ID), `0x803BE67C = -1`, `0x803BE690 = 2`,
   `0x803BE691 = 1`, e chama FUN_8004004C. Nao e escritor de matriz.
 - Correcao: a hipotese anterior de que FUN_8007B194 zerava as matrizes
   estava ERRADA.
 
-FATO 2 (CONFIRMADA DINAMICAMENTE) — quem escreve a matriz do original.
+FATO 2 (CONFIRMADA DINAMICAMENTE) â€” quem escreve a matriz do original.
 - Watchpoint Z2 em `0x92A0599C` (X da matriz do filho 72 original),
   25 paradas: TODAS no PC `0x80233834`, 25/25.
 - `0x80233834` fica dentro de FUN_802337A0 (multiplicacao de matrizes):
-  `psq_st f13,0x8(r5),0,GQR0` (bytes `f1a50008`) — store de 8 bytes.
+  `psq_st f13,0x8(r5),0,GQR0` (bytes `f1a50008`) â€” store de 8 bytes.
 - Registradores constantes em todas as paradas:
   `r3 = 0x92A020C0` (raiz), `r4 = 0x92A059F8`,
   `r5 = 0x92A05990` (destino = entidade), `r6 = 0x80570AB8`.
@@ -814,32 +814,32 @@ FATO 2 (CONFIRMADA DINAMICAMENTE) — quem escreve a matriz do original.
 - Conclusao: a posicao mundo do Raguna e produzida por FUN_802337A0
   escrevendo na matriz da entidade.
 
-FATO 3 (CONFIRMADA POR ASSEMBLY) — chamadores de FUN_802337A0.
+FATO 3 (CONFIRMADA POR ASSEMBLY) â€” chamadores de FUN_802337A0.
 - 100 chamadores. O padrao que casa com os registradores observados
   (r3 = raiz, r5 = filho) e `FUN_800310ec` em `0x8003115c`:
-  `FUN_802337a0(pfVar2,pfVar3,pfVar3)` — `pfVar3[0xc] = pfVar2` (back-pointer).
+  `FUN_802337a0(pfVar2,pfVar3,pfVar3)` â€” `pfVar3[0xc] = pfVar2` (back-pointer).
 - OUTRO breakpoint em `0x8003115c` durante jogo normal: NENHUMA parada.
   Logo, embora o assembly case, nao foi confirmado dinamicamente que esse
   seja o chamador das 25 escritas. Pode haver outro chamador com o mesmo
   padrao (questao EM ABERTO).
 - Breakpoint na entrada de FUN_802337A0 capturou 28 chamadas com
   `r3 = 0x91DB3CE0` (raiz de outro personagem/NPC), nunca 0x92A020C0
-  nas primeiras 400 paradas — limitacao de ordem/quantidade, nao prova
+  nas primeiras 400 paradas â€” limitacao de ordem/quantidade, nao prova
   de ausencia.
 
-FATO 4 (CONFIRMADA DINAMICAMENTE) — a segunda arvore TAMBEM e atualizada.
+FATO 4 (CONFIRMADA DINAMICAMENTE) â€” a segunda arvore TAMBEM e atualizada.
 - Com C de diagnostico ativo, watchpoint Z2 em `0x8040F8DC` (X da matriz
   do filho 72 novo): 3 escritas:
   - `0x80233C8C: stfs f1,0xc(r3)` com `r3 = 0x8040F8D0`,
-    LR `0x80030AA4` — escrita direta de float na translacao X.
+    LR `0x80030AA4` â€” escrita direta de float na translacao X.
   - `0x80233834` (FUN_802337A0) 2x, com `r3 = 0x8040C000` (nova raiz)
     e `r5 = 0x8040F8D0` (destino).
 - Leitura final apos as escritas: ORIG (52, 1, 323) / NOVA (0, 0, 0).
-- Conclusao: a arvore nova NAO esta "congelada" — o jogo escreve nas
+- Conclusao: a arvore nova NAO esta "congelada" â€” o jogo escreve nas
   matrizes dela. O problema e o VALOR escrito (identidade), nao a
   ausencia de escrita. Correcao da conclusao anterior do LOG.
 
-FATO 5 (CONFIRMADA POR ASSEMBLY + RAM) — modelo e Global.
+FATO 5 (CONFIRMADA POR ASSEMBLY + RAM) â€” modelo e Global.
 - `DAT_805706F8 = 0x1010100` (nao zero) => callback depende de
   FUN_8007B7CC (que retornou 1 para ambas).
 - `modelo+0x28 = 0x9193F8E0` (nao zero) => FUN_80031620 toma o ramo ELSE
@@ -848,36 +848,36 @@ FATO 5 (CONFIRMADA POR ASSEMBLY + RAM) — modelo e Global.
 
 CLASSIFICACAO DAS PERGUNTAS:
 1. Instrucao que atualiza a matriz: `0x80233834` (`psq_st`) em
-   FUN_802337A0 — CONFIRMADA DINAMICAMENTE (25/25 escritas).
-2. Funcao: FUN_802337A0 — CONFIRMADA POR ASSEMBLY.
+   FUN_802337A0 â€” CONFIRMADA DINAMICAMENTE (25/25 escritas).
+2. Funcao: FUN_802337A0 â€” CONFIRMADA POR ASSEMBLY.
 3. Cadeia de chamadas: FUN_802337A0 <- FUN_800310EC (candidato por
    assembly, NAO confirmado dinamicamente) <- FUN_80031268 (arvore);
    tambem FUN_80031620 <- FUN_8007C164 <- FUN_800317E0 <- FUN_800318A8
-   (desenho) — CONFIRMADO POR ASSEMBLY.
+   (desenho) â€” CONFIRMADO POR ASSEMBLY.
 4. Objeto do pool associado: `0x929EA3A0` (slot 7), campo `+0x70` =
-   `0x92A020C0` — CONFIRMADO POR RAM.
+   `0x92A020C0` â€” CONFIRMADO POR RAM.
 5. Como encontra o filho 72: via `no+0x38` (base, 0x92A02150),
-   `no+0x3C` (passo 0xC8), indice 72 => 0x92A05990 — CONFIRMADO POR RAM.
+   `no+0x3C` (passo 0xC8), indice 72 => 0x92A05990 â€” CONFIRMADO POR RAM.
 6. Por que a segunda nao recebe atualizacao util: RECEBE escritas,
-   mas os VALORES sao identidade — HIPOTESE: falta o ator/animacao que
+   mas os VALORES sao identidade â€” HIPOTESE: falta o ator/animacao que
    fornece a posicao mundo (52,1,323). NAO provado qual objeto fornece.
 7. Rotina reutilizavel para inicializar segundo ator: NAO identificada.
-8. Menor alteracao para testar: nao foi feita — falta identificar quem
+8. Menor alteracao para testar: nao foi feita â€” falta identificar quem
    fornece os valores das matrizes (ator/animacao).
 
-RESTAURACAO FINAL — FEITO: `main.c`, `symbols.h` e tabela de simbolos
+RESTAURACAO FINAL â€” FEITO: `main.c`, `symbols.h` e tabela de simbolos
 restaurados do backup, object files apagados, recompilado e reinjetado
 com hook no-op. Nenhum breakpoint/watchpoint ativo. Save original intacto.
 Nao foi declarado coop funcional.
 
-## ETAPA EXPERIMENTAL — origem da posicao mundo (52,1,323)
+## ETAPA EXPERIMENTAL â€” origem da posicao mundo (52,1,323)
 
-PREPARACAO — FEITO. Commit `ad2f999` confirmado, `main.c` no-op, backup em
+PREPARACAO â€” FEITO. Commit `ad2f999` confirmado, `main.c` no-op, backup em
 `backup_exp6`. Arquivos nao rastreados `gdb_estado.py`,
 `monitorar_movimento.py` e `sessao_movimento.py` NAO foram modificados.
 Nenhuma ISO/save original alterado.
 
-FATO 1 (CONFIRMADO DINAMICAMENTE) — quem escreve a matriz da RAIZ.
+FATO 1 (CONFIRMADO DINAMICAMENTE) â€” quem escreve a matriz da RAIZ.
 - Watchpoint Z2 em `0x92A020CC` (translacao X da raiz do Raguna),
   25 paradas: TODAS no PC `0x80031544`, dentro de `FUN_80031520`
   (copia de 12 floats).
@@ -885,24 +885,24 @@ FATO 1 (CONFIRMADO DINAMICAMENTE) — quem escreve a matriz da RAIZ.
   `r4 = 0x929EA3E0` (ORIGEM), `r5 = 0x929EA418`.
 - `0x929EA3E0 = objeto do pool (0x929EA3A0) + 0x40`.
 
-FATO 2 (CONFIRMADO POR RAM) — a origem dos valores.
+FATO 2 (CONFIRMADO POR RAM) â€” a origem dos valores.
 - `Raguna+0x40` contem UMA MATRIZ INLINE de 12 floats:
   `[1,0,0,52, 0,1,0,1, 0,0,1,323]`.
 - A raiz `0x92A020C0` contem exatamente a mesma matriz.
-- Logo: a posicao mundo (52,1,323) NAO e calculada na arvore — ela ja
+- Logo: a posicao mundo (52,1,323) NAO e calculada na arvore â€” ela ja
   existe no objeto do pool, no campo `+0x40`, e e COPIADA para a raiz.
 
-FATO 3 (CONFIRMADO DINAMICAMENTE) — quem atualiza `Raguna+0x40`.
+FATO 3 (CONFIRMADO DINAMICAMENTE) â€” quem atualiza `Raguna+0x40`.
 - Watchpoint Z2 em `0x929EA3EC` (+0x40+0xC), 25 paradas agrupadas:
-  - `0x80233834` (FUN_802337A0) — 20 escritas; `r4 = r5 = 0x929EA3E0`,
+  - `0x80233834` (FUN_802337A0) â€” 20 escritas; `r4 = r5 = 0x929EA3E0`,
     `r3` = enderecos de pilha (matrizes temporarias).
-  - `0x80064810: stfs f0,0x4c(r30)` — 5 escritas; `r30 = 0x929EA3E0`.
+  - `0x80064810: stfs f0,0x4c(r30)` â€” 5 escritas; `r30 = 0x929EA3E0`.
     Este store faz parte da REINICIALIZACAO da matriz para identidade em
     FUN_8006454C (`0x800647E8..0x80064818` escreve 1.0/0.0 nos 12 floats).
 - Assim, a matriz do ator e recomposta a cada frame por multiplicacoes
   (FUN_802337A0) e resetada/parcialmente escrita por FUN_8006454C.
 
-FATO 4 (CONFIRMADO POR ASSEMBLY) — cadeia completa da posicao:
+FATO 4 (CONFIRMADO POR ASSEMBLY) â€” cadeia completa da posicao:
 ```
 objeto do pool (0x929EA3A0) +0x40  [matriz mundo 52,1,323]
    | FUN_80031520 (0x80031544) copia 12 floats
@@ -917,7 +917,7 @@ filho 72 original 0x92A05990 (+0x50 = propria entidade)
 - A arvore secundaria nao tem um objeto de pool correspondente com
   matriz em `+0x40`; sua raiz 0x8040C000 fica identidade.
 
-FATO 5 (CONFIRMADO POR RAM) — comparacao no mesmo instante:
+FATO 5 (CONFIRMADO POR RAM) â€” comparacao no mesmo instante:
 - Objeto original 0x929EA3A0: `+0x40` = matriz (52,1,323);
   `+0x70` = 0x92A020C0 (raiz); `+0x58` contem floats
   `[0,1,0,0, 1,323,-0,0]` (posicao/rotacao em outro formato).
@@ -925,39 +925,39 @@ FATO 5 (CONFIRMADO POR RAM) — comparacao no mesmo instante:
   pool com `+0x70` apontando para ela.
 
 CLASSIFICACAO FINAL DAS PERGUNTAS:
-1. Funcao que calcula a posicao mundo: nao ha "calculo" unico — a matriz
-   ja esta no ator (`+0x40`) e e copiada por FUN_80031520 — CONFIRMADO
+1. Funcao que calcula a posicao mundo: nao ha "calculo" unico â€” a matriz
+   ja esta no ator (`+0x40`) e e copiada por FUN_80031520 â€” CONFIRMADO
    DINAMICAMENTE + RAM.
 2. Instrucao que fornece os valores: `0x80031544` (store de 12 floats a
-   partir de `r4 = ator+0x40`) — CONFIRMADO DINAMICAMENTE.
-3. Estrutura de origem: matriz inline de 12 floats em `ator+0x40` —
+   partir de `r4 = ator+0x40`) â€” CONFIRMADO DINAMICAMENTE.
+3. Estrutura de origem: matriz inline de 12 floats em `ator+0x40` â€”
    CONFIRMADO POR RAM.
 4. Cadeia: ator+0x40 -> FUN_80031520 -> raiz -> FUN_800310EC/
-   FUN_802337A0 -> filho 72 -> FUN_8007C164 -> FUN_8003A22C —
+   FUN_802337A0 -> filho 72 -> FUN_8007C164 -> FUN_8003A22C â€”
    CONFIRMADO POR ASSEMBLY + DINAMICO (parcial).
 5. Diferenca original/secundario: o original tem objeto de pool com
-   matriz em +0x40 e +0x70 apontando para a raiz; o secundario nao —
+   matriz em +0x40 e +0x70 apontando para a raiz; o secundario nao â€”
    CONFIRMADO POR RAM.
 6. Reutilizacao: FUN_80031520 e generica (recebe origem/destino), mas
    depende de existir um objeto de pool com matriz valida em +0x40 e
-   +0x70 apontando para a raiz — HIPOTESE (nao testado com segundo ator).
+   +0x70 apontando para a raiz â€” HIPOTESE (nao testado com segundo ator).
 7. Menor alteracao experimental necessaria: criar/usar um slot livre do
    pool, escrever a matriz mundo em `slot+0x40` e `slot+0x70` = nova
    raiz, e garantir que a entrada do pool seja percorrida por
-   FUN_80089454 (passo 0x8C, fields +0x7A4/+0x7A8) — NAO EXECUTADO.
+   FUN_80089454 (passo 0x8C, fields +0x7A4/+0x7A8) â€” NAO EXECUTADO.
 
-RESTAURACAO — hook no-op no source; nenhum breakpoint/watchpoint ativo
+RESTAURACAO â€” hook no-op no source; nenhum breakpoint/watchpoint ativo
 (Dolphin encerrou apos as sessoes, sem alteracoes persistentes). Save
 original intacto. Nao foi declarado coop funcional.
 
-## ETAPA EXPERIMENTAL — associacao de segundo ator ao pool (analise)
+## ETAPA EXPERIMENTAL â€” associacao de segundo ator ao pool (analise)
 
-ESTADO INICIAL — CONFIRMADO: commit `b294a54`, `main.c` no-op, Dolphin
+ESTADO INICIAL â€” CONFIRMADO: commit `b294a54`, `main.c` no-op, Dolphin
 fechado. Scripts nao rastreados (`gdb_estado.py`, `monitorar_movimento.py`,
 `sessao_movimento.py`, `captura_simples.py`, `gdb_teste_interrupcao.py`,
 `ler_input.py`, `sessao_gdb_completa.py`, `captura_*.txt`) NAO modificados.
 
-FATO 1 — formato do pool de cena (CONFIRMADO DINAMICAMENTE + RAM).
+FATO 1 â€” formato do pool de cena (CONFIRMADO DINAMICAMENTE + RAM).
 - Breakpoint em `FUN_80089454` (`0x80089454`): `r3 = 0x8046D8C8` (base),
   `r4 = 0x00000001` (mascara). Assembly: `or r26,r3,r3`, `or r27,r4,r4`;
   laco com `r25 += 0x8C`; contagem `lwz r0,0x2288(r26)` = **14**.
@@ -971,7 +971,7 @@ FATO 1 — formato do pool de cena (CONFIRMADO DINAMICAMENTE + RAM).
 - Conclusao: este pool (0x8C) e da CENA, nao o pool de atores (0x1640).
   Sao estruturas DIFERENTES, como suspeitado.
 
-FATO 2 — pool de atores (CONFIRMADO POR RAM).
+FATO 2 â€” pool de atores (CONFIRMADO POR RAM).
 - `DAT_804863D8`, 33 entradas, passo 0x1640. Raguna = indice 7
   (0x929EA3A0). Campos:
   - `+0x000` vtable `0x80363E80`;
@@ -980,7 +980,7 @@ FATO 2 — pool de atores (CONFIRMADO POR RAM).
   - `+0x074` id `0x13A7D`;
   - `+0x254` estado (0 = ativo, 4 = inativo).
 
-FATO 3 — comparacao com slots nao ativos (CONFIRMADO POR RAM, sem escrita).
+FATO 3 â€” comparacao com slots nao ativos (CONFIRMADO POR RAM, sem escrita).
 | slot | objeto | +0x254 | +0x70 | matriz +0x40 (X,Y,Z) |
 |---|---|---|---|---|
 | 7 (Raguna) | 0x929EA3A0 | 0 | 0x92A020C0 | (52, 1, 323) |
@@ -988,10 +988,10 @@ FATO 3 — comparacao com slots nao ativos (CONFIRMADO POR RAM, sem escrita).
 | 8 | 0x929EAF00 | 4 | 0 | (0, 0, 0) |
 - Slot 1 tem `+0x254 = 0` e matriz nao identidade, mas `+0x70 = 0`:
   **NAO se pode concluir que esta livre apenas porque +0x70 e zero.**
-- Slot 8 tem estado 4 e matriz identidade — candidato mais limpo, mas
+- Slot 8 tem estado 4 e matriz identidade â€” candidato mais limpo, mas
   ainda sem prova de propriedade/ciclo de vida.
 
-FATO 4 — diagrama de associacao comprovado:
+FATO 4 â€” diagrama de associacao comprovado:
 ```
 DAT_804863D8[7] = 0x929EA3A0  (objeto do ator, passo 0x1640)
    +0x40 -> matriz mundo [1,0,0,52, 0,1,0,1, 0,0,1,323]
@@ -1005,10 +1005,10 @@ DAT_804863D8[7] = 0x929EA3A0  (objeto do ator, passo 0x1640)
    +0x70 -> 0x92A020C0   (elo ator -> arvore)
 ```
 - Pool de CENA separado: 0x8046D8C8, 14 entradas, passo 0x8C, usado por
-  FUN_80089454 (via FUN_8008BF14) para nos de renderizacao — NAO liga
+  FUN_80089454 (via FUN_8008BF14) para nos de renderizacao â€” NAO liga
   diretamente ao Raguna.
 
-FATO 5 — rotina de registro (NAO IDENTIFICADA).
+FATO 5 â€” rotina de registro (NAO IDENTIFICADA).
 - Nao foi encontrada uma funcao que associe, num so chamador, objeto do
   pool + matriz `+0x40` + raiz `+0x70` + entrada do pool de cena.
 - `FUN_40040` (0x80040040) grava `*(no+0x70)` e `*(no+0x74)`, mas seus
@@ -1016,16 +1016,16 @@ FATO 5 — rotina de registro (NAO IDENTIFICADA).
 - Quem preenche `ator+0x70` continua SEM xref dinamico confirmado.
 
 CLASSIFICACAO DAS PERGUNTAS:
-1. Formato do pool de cena — CONFIRMADO DINAMICAMENTE + RAM.
-2. Ciclo de vida do objeto original — PARCIAL: alocacao em FUN_800716F4
+1. Formato do pool de cena â€” CONFIRMADO DINAMICAMENTE + RAM.
+2. Ciclo de vida do objeto original â€” PARCIAL: alocacao em FUN_800716F4
    e construtores FUN_8013DB70/800934F4/800F2A1C/80061FF8 (CONFIRMADO POR
    ASSEMBLY em etapas anteriores); gravacao de +0x70 NAO IDENTIFICADA.
-3. Relacao entre pools — CONFIRMADO POR RAM: sao independentes; a entrada
+3. Relacao entre pools â€” CONFIRMADO POR RAM: sao independentes; a entrada
    do pool de cena nao referencia o ator, e o ator referencia a arvore
    diretamente em +0x70.
-4. Comparacao com slot livre — CONFIRMADO POR RAM (tabela acima).
-5. Rotina de registro completo — NAO IDENTIFICADA.
-6. Experimento dinamico de associacao — NAO EXECUTADO: sem seguranca
+4. Comparacao com slot livre â€” CONFIRMADO POR RAM (tabela acima).
+5. Rotina de registro completo â€” NAO IDENTIFICADA.
+6. Experimento dinamico de associacao â€” NAO EXECUTADO: sem seguranca
    suficiente sobre propriedade/ciclo de vida dos recursos e sem rotina
    de registro confirmada. Escrever ponteiros manualmente seria cego.
 
@@ -1033,49 +1033,49 @@ BLOQUEIO REAL: falta identificar quem grava `ator+0x70` e validar que um
 slot livre pode ser inicializado sem afetar o Raguna. Sem isso, qualquer
 associacao de segundo ator seria especulativa.
 
-RESTAURACAO — nenhum arquivo do projeto foi alterado nesta etapa (exceto
+RESTAURACAO â€” nenhum arquivo do projeto foi alterado nesta etapa (exceto
 este LOG). Nenhum hook, breakpoint ou watchpoint ativo. Dolphin fechado ao
 final. ISO e save original intactos. Nao foi declarado coop funcional.
 
-## ETAPA SEGUINTE — formato do pool e quem grava ator+0x70
+## ETAPA SEGUINTE â€” formato do pool e quem grava ator+0x70
 
-ESTADO — commit `127373f`, `main.c` no-op. Scripts nao rastreados nao
+ESTADO â€” commit `127373f`, `main.c` no-op. Scripts nao rastreados nao
 modificados.
 
-TAREFA 0 — formato do pool (CONFIRMADO POR RAM).
+TAREFA 0 â€” formato do pool (CONFIRMADO POR RAM).
 - `0x804863D8 + 7*0x1640 = 0x8048FF98` contem **0**, NAO o ator.
 - O pool e um ARRAY DE 33 PONTEIROS com **passo 4**:
   `0x804863D8 + 7*4 = 0x804863F4` = `0x929EA3A0` (Raguna).
-- Portanto o ator `0x929EA3A0` **NAO vive dentro do pool** — e uma
+- Portanto o ator `0x929EA3A0` **NAO vive dentro do pool** â€” e uma
   alocacao separada em MEM2; o pool so guarda ponteiros para ele.
 - `0x1640` NAO e o passo do pool: a busca de instrucoes com `0x1640`
   encontrou apenas 8 ocorrencias (`stw r29,0x1640(r31)` em
-  FUN_80066204/8006DD5C/800AF074, e loads/stores float em FUN_800B9C40) —
+  FUN_80066204/8006DD5C/800AF074, e loads/stores float em FUN_800B9C40) â€”
   nenhuma delas e um laco de alocacao de slots. Correcao registrada.
 
-TAREFA 1a — estatica (PARCIAL / NAO IDENTIFICADO).
+TAREFA 1a â€” estatica (PARCIAL / NAO IDENTIFICADO).
 - Nao foi encontrado `mulli ...,0x1640` usado como passo de alocador.
 - Quem grava `ator+0x70` continua sem xref dinamico confirmado.
 - `FUN_80040040` grava `*(no+0x70)` mas seus chamadores conhecidos sao nos
   da arvore, nao o ator do pool.
 
-TAREFA 1b — dinamica (TENTADA, SEM SUCESSO).
+TAREFA 1b â€” dinamica (TENTADA, SEM SUCESSO).
 - Boot fresco SEM savestate (`-d` sem `-s`), PC inicial `0x8000403C`.
   Watchpoint Z2 em `0x804863F4` (pool[7]) instalado com OK; nenhuma
-  escrita em 25 tentativas — o jogo fica no titulo.
+  escrita em 25 tentativas â€” o jogo fica no titulo.
 - Input injetado reversivelmente em `0x80546192` (byte A = 0x08),
   2 s, restaurado. Frame avancou (1458 -> 2568), mas **todas as 33
-  entradas do pool continuam zero** — o jogo entrou no loop, nao na partida.
+  entradas do pool continuam zero** â€” o jogo entrou no loop, nao na partida.
 - Sem spawn real, nao ha transicao de mapa para observar associacao.
 - Bloqueio da ferramenta: navegar o menu do titulo exigiria sequencia
   confiavel de entradas de controle; nao ha evidencia de que o byte unico
   em 0x80546192 seja suficiente. Nao foi possivel confirmar o que a
   injecao de A fez (nao ha diff de tela because nao ha savestate de partida).
 
-TAREFA 2/3/4/5 — NAO EXECUTADAS.
+TAREFA 2/3/4/5 â€” NAO EXECUTADAS.
 - Sem rotina de registro identificada e sem prova de propriedade/ciclo de
   vida de um slot livre, escrever ponteiros seria "no escuro" (regra 5).
-- Nenhuma injeção C de associacao foi feita; nenhum screenshot A/B.
+- Nenhuma injeÃ§Ã£o C de associacao foi feita; nenhum screenshot A/B.
 
 CLASSIFICACAO FINAL:
 - Formato do pool: CONFIRMADO POR RAM (array de ponteiros, passo 4).
@@ -1091,23 +1091,23 @@ escrita em `0x929EA410` (ator7+0x70) ALEM de `0x804863F4`, capturando a
 primeira escrita com valor 0x92xxxxxx e sua cadeia SP/LR. Sem isso, nao
 ha base para chamar qualquer rotina de spawn.
 
-RESTAURACAO — input em 0x80546190 restaurado ao valor original; nenhum
+RESTAURACAO â€” input em 0x80546190 restaurado ao valor original; nenhum
 breakpoint/watchpoint ativo; nenhum arquivo do projeto alterado alem deste
 LOG; ISO e save original intactos. Nao foi declarado coop funcional.
 
-## ETAPA ATUAL — xrefs do pool e registrador (ESTATICO)
+## ETAPA ATUAL â€” xrefs do pool e registrador (ESTATICO)
 
 CORRECOES DO USUARIO ACEITAS: pool = array de 33 PONTEIROS (passo 4);
 ator logico em BSS 0x804B9DA0 (FUN_8010A964) != ator de render em MEM2
 (slot 7 = 0x929EA3A0). So o de render importa para o segundo corpo pela
 ponte UDP.
 
-TAREFA 1a — TODAS as xrefs de 0x804863D8..0x8048645B (CONFIRMADO POR ASSEMBLY).
+TAREFA 1a â€” TODAS as xrefs de 0x804863D8..0x8048645B (CONFIRMADO POR ASSEMBLY).
 - Escritas classificadas como WRITE:
   - 0x8007127C/84/8C em FUN_80071230 (3 palavras por iteracao, 11 iteracoes
-    = 33 entradas) — ZERA o pool.
-  - 0x80073690 em FUN_80073584 (laco 0x21, `*piVar6 = 0`) — ZERA o pool.
-  - 0x80071284/8C tambem em FUN_80071230 — zeram as 3 palavras.
+    = 33 entradas) â€” ZERA o pool.
+  - 0x80073690 em FUN_80073584 (laco 0x21, `*piVar6 = 0`) â€” ZERA o pool.
+  - 0x80071284/8C tambem em FUN_80071230 â€” zeram as 3 palavras.
   => NENHUMA escrita WRITE com valor nao-nulo. O registro real e INDIRETO.
 - Leituras READ: mais de 200, em dezenas de funcoes (FUN_8005FB58,
   FUN_800A7C60, FUN_800716F4, FUN_80073FE4, FUN_8005D53C, ...).
@@ -1125,7 +1125,7 @@ REGISTRADOR ENCONTRADO (CONFIRMADO POR ASSEMBLY):
     (FUN_80040CD8 / FUN_80040DB8 / FUN_80094E80, tamanho FUN_8003140C),
     chama construtor (ex.: FUN_8013DB70 para slot 7) e grava o ponteiro
     com `stwx r25,r26,r27` em `0x8007184C` (e 0x800717C0 etc).
-  - O `stwx` com endereco calculado NAO aparece como xref do Ghidra — por
+  - O `stwx` com endereco calculado NAO aparece como xref do Ghidra â€” por
     isso as xrefs WRITE so mostravam as zeragens.
 
 CADEIA DE CHAMADAS (3 niveis, CONFIRMADO POR ASSEMBLY):
@@ -1138,11 +1138,11 @@ FUN_8005C648 (raiz, sem chamadores)
 - FUN_80071230: 1 chamador (FUN_8005C648).
 - FUN_8005C648: 0 chamadores (provavelmente chamado por tabela/vtable).
 
-TAREFA 2 — descricao parcial do registrador (CONFIRMADO POR ASSEMBLY):
+TAREFA 2 â€” descricao parcial do registrador (CONFIRMADO POR ASSEMBLY):
 - FUN_800716F4 cria os 33 objetos de render de uma vez, usando tabela de
   dispatch PTR_LAB_803502D0 (um bloco por classe), alocadores genericos de
   heap (FUN_80040CD8/40DB8/94E80) e construtores de classe (FUN_8013DB70
-  para vtable 0x80363E80). Nao e um spawn unitario por evento — e a
+  para vtable 0x80363E80). Nao e um spawn unitario por evento â€” e a
   inicializacao completa do pool.
 - Rotinas de (des)carregamento por slot existem: FUN_80072AC4 (parametro
   slot, chama vtable +0x48 e marca estado 2) e FUN_80072D2C (marca estado
@@ -1154,7 +1154,7 @@ TAREFA 2 — descricao parcial do registrador (CONFIRMADO POR ASSEMBLY):
   (identificadores de recurso); sem mapear esses identificadores a um
   slot livre, nao ha seguranca para chamar o spawn.
 
-TAREFA 2b/3/4/5 — NAO EXECUTADAS (conforme regra 5: sem prova de
+TAREFA 2b/3/4/5 â€” NAO EXECUTADAS (conforme regra 5: sem prova de
 propriedade/ciclo de vida, nao escrever ponteiros). Nenhuma injecao C,
 nenhum screenshot A/B, nenhuma ponte UDP ligada.
 
@@ -1167,19 +1167,19 @@ CLASSIFICACAO:
 
 PROXIMO PASSO UNICO: descrever os parametros de FUN_800580A0/583C8/58DEC
 (identificadores de modelo/animacao) e confirmar qual slot livre pode ser
-passado a FUN_80072D2C sem sobrescrever o Raguna — antes de qualquer
-injeção. Se isso exigir arquivos do jogo nao mapeados, PARAR e reportar.
+passado a FUN_80072D2C sem sobrescrever o Raguna â€” antes de qualquer
+injeÃ§Ã£o. Se isso exigir arquivos do jogo nao mapeados, PARAR e reportar.
 
-RESTAURACAO — nenhum arquivo modificado alem deste LOG; nenhum hook,
+RESTAURACAO â€” nenhum arquivo modificado alem deste LOG; nenhum hook,
 breakpoint ou watchpoint ativo; ISO e save original intactos. Nao declarar
 coop funcional.
 
-## ETAPA ATUAL — sonda e override do NPC (resultados reais)
+## ETAPA ATUAL â€” sonda e override do NPC (resultados reais)
 
-ESTADO INICIAL — commit `451777a`, hook no-op, Dolphin fechado, scripts nao
+ESTADO INICIAL â€” commit `451777a`, hook no-op, Dolphin fechado, scripts nao
 rastreados intactos.
 
-TAREFA 0 — tabela dos 33 slots (CONFIRMADO POR RAM, `docs/slots.md`).
+TAREFA 0 â€” tabela dos 33 slots (CONFIRMADO POR RAM, `00-comum/docs/slots.md`).
 - Slot 7 = Raguna: ponteiro 0x929EA3A0, +0x254=0, +0x70=0x92A020C0,
   matriz (52.00, 1.00, 323.00), dist 0.
 - Slot 0 = NPC mais proximo e visivel: ponteiro 0x929E48E0, +0x254=2,
@@ -1187,33 +1187,33 @@ TAREFA 0 — tabela dos 33 slots (CONFIRMADO POR RAM, `docs/slots.md`).
 - Slots 3-6, 8, 10-18, 20-22, 24-25, 27-32: matriz zero, +0x254=4.
 - X/Y/Z confirmados em `matriz+0x0C/+0x1C/+0x2C` (slot 7 = 52,1,323).
 
-TAREFA 1 — sonda na entrada de FUN_80031520 (CONFIRMADO DINAMICAMENTE).
+TAREFA 1 â€” sonda na entrada de FUN_80031520 (CONFIRMADO DINAMICAMENTE).
 - Controle positivo: 10 paradas em ReadAllControllerChannels (0x80043290).
 - 700 paradas em 0x80031520: apenas `r4 = slot+0x40` dos slots 0 e 7,
   20 chamadas cada. r3 = +0x70 correspondente (0x929FC940 / 0x92A020C0).
 - Outros pares r3/r4 (0x91DBxxxx/0x91DCxxxx) nao pertencem ao pool.
 - Ordem X/Y/Z confirmada.
 
-TAREFA 2 — hook de override (FALHOU).
+TAREFA 2 â€” hook de override (FALHOU).
 - Hook assembly em 0x80031520: executa `stwu r1,-0x10(r1)` original, se
   r4 == 0x929E4920 (slot0+0x40) soma +40.0 em r4+0x0C, restaura e faz
   `bctr` para 0x80031524. Verificador de patch: branch correto, registradores
   preservados; as checagens de frame/LR nao se aplicam (hook nao usa bl).
-- O injetor da ferramenta NAO gravou o hook na RAM neste endereço (reportou
+- O injetor da ferramenta NAO gravou o hook na RAM neste endereÃ§o (reportou
   sucesso, mas bytes inalterados); usei escrita manual via DME do binario
   compilado (`injetar_manual.py`) + JIT clear. Confirmado hook ativo e jogo
   rodando.
 - A/B no frame absoluto 380000:
   A `21-37-35.png` (hook ativo), B `21-39-06.png` (sem hook).
-  Diff: soma 845697, 6744 pixels, bbox (357,185)-(456,319) — REGIAO DO
+  Diff: soma 845697, 6744 pixels, bbox (357,185)-(456,319) â€” REGIAO DO
   RAGUNA, nao do NPC. Raguna em A aparece desgastado/translucido; em B
   normal. NPC Selphy na mesma posicao nos dois. Calibracao: duas capturas
   consecutivas sem mudanca deram diff maior (1204173, bbox 251,159-431,458).
 - Conclusao: o hook NAO moveu o NPC; afetou o desenho do Raguna. Criterio
   de sucesso NAO atendido.
 
-TAREFA 3 — watchpoint e flags (CONFIRMADO DINAMICAMENTE + RAM).
-- Watchpoint Z2 em 0x929E492C (X do slot 0): 25 paradas —
+TAREFA 3 â€” watchpoint e flags (CONFIRMADO DINAMICAMENTE + RAM).
+- Watchpoint Z2 em 0x929E492C (X do slot 0): 25 paradas â€”
   20 em 0x80233834 (FUN_802337A0) e 5 em 0x80064810
   (`stfs f0,0x4c(r30)` em FUN_8006454C). A matriz do NPC e reescrita
   a cada frame, tornando o +40 do hook temporario/ineficaz.
@@ -1228,26 +1228,26 @@ CLASSIFICACAO:
 - Watchpoint e flags: CONFIRMADO DINAMICAMENTE + RAM.
 - Mailbox/UDP: NAO EXECUTADO (requeria sucesso na Tarefa 2).
 
-RESTAURACAO FINAL — projeto recompilado e reinjetado com hook no-op em
-0x8003CE20; `main.c`, `symbols.h` e `rf_frame_hook.s` restaurados; arquivo
+RESTAURACAO FINAL â€” projeto recompilado e reinjetado com hook no-op em
+0x8003CE20; `main.c`, `symbols.h` e `02-implementacao/A-gecko-powerpc/hooks/rf_frame_hook.s` restaurados; arquivo
 `draw_hook.s` removido; slot 0 de volta a X=132.732. Nenhum breakpoint ou
 watchpoint ativo. ISO e save original intactos. Nao declarar coop funcional.
 
 PROXIMO PASSO UNICO: encontrar o ponto APOS a ultima escrita da matriz do
 NPC (FUN_802337A0/FUN_8006454C) e antes do desenho, para aplicar o +40 onde
-nao seja sobrescrito — ou abandonar a via NPC e associar o transform
+nao seja sobrescrito â€” ou abandonar a via NPC e associar o transform
 secundario 0x8040C000 a um objeto do pool com +0x70 valido.
 
-## ETAPA SEGUINTE — override na FONTE do NPC (SUCESSO PARCIAL, 29/11/2026)
+## ETAPA SEGUINTE â€” override na FONTE do NPC (SUCESSO PARCIAL, 29/11/2026)
 
 CORRECAO MEDIDA (contradiz a hipotese da janela B): em AMBOS os slots,
-`+0x1C/+0x20/+0x24 = (1,1,1)` e ESCALA — nunca recebe escrita (watchpoint
+`+0x1C/+0x20/+0x24 = (1,1,1)` e ESCALA â€” nunca recebe escrita (watchpoint
 Z2: 0 paradas). A posicao autoritativa e `+0x84/+0x88/+0x8C`; `+4/+8/+0xC`
 e apenas cache copiado da matriz. O hook anterior somou +40 em `+0x1C`,
-transformando a escala em 41 — causa provavel do travamento anterior.
+transformando a escala em 41 â€” causa provavel do travamento anterior.
 Nao escrever em `+0x1C/+0x20/+0x24`.
 
-TAREFA 1 — sondas de entrada (CONFIRMADO DINAMICAMENTE, controle positivo 10).
+TAREFA 1 â€” sondas de entrada (CONFIRMADO DINAMICAMENTE, controle positivo 10).
 - `FUN_80070BE4`: so nos 25 atores de cena `0x91DBxxxx/0x91DCxxxx` (~43 cada);
   nenhum slot do pool. `+0x40` desses nos e zero (nao sao atores com posicao).
 - `FUN_8006454C`: r3 = slot 0 (`0x929E48E0`) e slot 7 (`0x929EA3A0`), 42 cada.
@@ -1255,38 +1255,38 @@ TAREFA 1 — sondas de entrada (CONFIRMADO DINAMICAMENTE, controle positivo 10).
 - r3 e confirmado ator pelos offsets: slot0 matriz (132.73,1,134.27),
   slot7 (52,1,323), em `+0x40..+0x5C`; `+0x70` = raiz da arvore.
 
-TAREFA 2 — watchpoints (CONFIRMADO DINAMICAMENTE, uma conexao GDB).
+TAREFA 2 â€” watchpoints (CONFIRMADO DINAMICAMENTE, uma conexao GDB).
 - Fonte `+0x84/+0x88/+0x8C` escrita por `0x80062890/98/a0` (FUN_800625b8),
   a cada 2 contagens de frame.
 - Cache `+4/+8/+0xC` escrito por `0x800628d0/d8/e0` (mesma funcao).
 - `+0x1C/+0x20/+0x24`: ZERO escritas (escala estatica).
 - Ordem no quadro (Z0 duplo): escritor, escritor, matriz, matriz.
-  FUN_800625b8 roda ANTES de FUN_8006454C — logo hookar a entrada da
+  FUN_800625b8 roda ANTES de FUN_8006454C â€” logo hookar a entrada da
   matriz permite gravar a fonte no mesmo quadro.
 
-TAREFA 3 — override (SUCESSO, evidencia RAM + screenshot).
+TAREFA 3 â€” override (SUCESSO, evidencia RAM + screenshot).
 - Hook em `0x8006454C`, chave `r3 == pool[0]` relido a cada chamada.
-- Mailbox `0x80408200/04/08` com xyz FIXO (nao acumulativo) — evitar
+- Mailbox `0x80408200/04/08` com xyz FIXO (nao acumulativo) â€” evitar
   somar +40 a cada chamada (2x por quadro). Contador em `0x8040820C`.
 - Grava `+0x84/+0x88/+0x8C` (fonte) e `+4/+8/+0xC` (cache). NAO toca
   `+0x1C/+0x20/+0x24` nem `+0x40`.
 - Bug corrigido: branch para cave calculado dinamicamente
   (`483a3ab4`), nao o hardcoded `483d6ae0` do endereco antigo.
 - Verificador: branch correto, LR salvo, r27-r31 preservados; unico
-  aviso e "frame desbalanceado" — falso positivo (hook e tail-branch,
+  aviso e "frame desbalanceado" â€” falso positivo (hook e tail-branch,
   a funcao original faz o epilogo).
 - RAM no frame 380500: A (override) slot0 fonte/cache/matriz X=172.73;
   B (no-op, mesmo mailbox) X=132.73; escala (1,1,1) nos dois; slot7 X=52.0
   inalterado em ambos. Jogo rodou (1940 chamadas) sem travar.
 - A/B no MESMO frame absoluto 380500, imagens `22-41-24.png` (A) e
-  `22-42-52.png` (B). Diff pixel total 19.145.810 com bbox da tela toda —
+  `22-42-52.png` (B). Diff pixel total 19.145.810 com bbox da tela toda â€”
   a camera girou entre as capturas, entao bbox nao localiza o NPC.
 - Medida objetiva alternativa (centroide por cor, `centroide_npc.py`):
   NPC relativo ao Raguna: X=132.73 -> dx=-95.9 px; X=172.73 -> dx=-143.3;
   X=212.73 -> dx=-187.9. Raguna em x=387.9/387.8/388.0 (inalterado).
   Movimento monotonico de ~-46 px por +40 unidades de X.
 
-TAREFA 5 — serie de screenshots (FEITO em parte): terceira captura
+TAREFA 5 â€” serie de screenshots (FEITO em parte): terceira captura
 `22-45-24.png` com mailbox X=212.73 confirmou slot0=212.73, slot7=52.0
 e dx=-187.9. Ponte UDP NAO foi implementada nesta etapa.
 
@@ -1296,7 +1296,7 @@ CLASSIFICACAO: Tarefa 1 FEITO; Tarefa 2 FEITO; Tarefa 3 FEITO
 ponte UDP pendente). Nao declarar coop funcional: ainda ha um unico
 corpo controlavel e a ponte nao liga o puppet.
 
-RESTAURACAO FINAL — `rf_frame_hook.s` recompilado/reinjetado com no-op em
+RESTAURACAO FINAL â€” `02-implementacao/A-gecko-powerpc/hooks/rf_frame_hook.s` recompilado/reinjetado com no-op em
 0x8003CE20; `draw_hook.s` removido; slot0 X=132.73, slot7 X=52.0; sem
 breakpoints/watchpoints ativos. Save original intacto, nenhum save feito.
 
@@ -1304,28 +1304,28 @@ PROXIMO PASSO UNICO: ligar a ponte UDP existente ao mailbox 0x80408200
 (guest com o hook de override ativo) e validar que o NPC segue o host
 em tempo real, com o Raguna permanecendo no lugar.
 
-## ETAPA FINAL — mailbox com seq, ponte UDP e teste nos dois Dolphins (29/11/2026)
+## ETAPA FINAL â€” mailbox com seq, ponte UDP e teste nos dois Dolphins (29/11/2026)
 
-TAREFA 1 — identificacao (FEITO). Recorte 200x200 em volta do centroide medido
-(245,342) da captura A salvo em `docs/slot0.png`. Mostra uma personagem
+TAREFA 1 â€” identificacao (FEITO). Recorte 200x200 em volta do centroide medido
+(245,342) da captura A salvo em `00-comum/docs/slot0.png`. Mostra uma personagem
 feminina pequena, cabelo claro esverdeado, vestido rosa/branco com faixa
 marrom, segurando um bastao/arma, sobre piso de lajotas com mesa de madeira
 ao fundo. Identidade NAO afirmada (so descricao do que aparece).
 
-TAREFA 2 — mailbox e suavizacao (FEITO). Layout 0x80408200: seq(u32),
+TAREFA 2 â€” mailbox e suavizacao (FEITO). Layout 0x80408200: seq(u32),
 x/y/z(f32), valid(u32), last_seq, last_frame, restore x/y/z. Hook em
 0x8006454C rele a cada chamada; `pos += (alvo-pos)*0.35` por chamada;
-teleporte se dist² > 90000 (300²); pool[0]==0 (carga) sem escrever; se seq
+teleporte se distÂ² > 90000 (300Â²); pool[0]==0 (carga) sem escrever; se seq
 nao avancar em 60 frames, valid=0 e posicao atual salva para restaurar.
 - Teste local: X 132.732 -> 171.457 -> 172.382 -> ... -> 172.732
   (~8 amostras de 0,1 s). Apos parar o seq: valid=0 e
   restore=(172.732,1.000,134.269). CONFIRMADO POR RAM.
 
-TAREFA 3 — ponte (FEITO). `coop_bridge.py` reescrito: destino = mailbox
+TAREFA 3 â€” ponte (FEITO). `02-implementacao/C-dolphin/prototipos/coop_bridge.py` reescrito: destino = mailbox
 0x80408200 (seq crescente, x/y/z, valid=1), origem = posicao real do
 jogador 0x804B9F14. ctrl+C escreve valid=0. Protocolo UDP inalterado.
 
-TAREFA 4 — teste automatico (PARCIAL). Injeção de input: hook em 0x8003CE20
+TAREFA 4 â€” teste automatico (PARCIAL). InjeÃ§Ã£o de input: hook em 0x8003CE20
 escreve analogico X=0.7 cada quadro, mas o jogador nao andou; os bits de
 direcao (0x803541C0/C8) ligaram, porem a maquina de estados bloqueou.
 Watchpoint em 0x804B9F14: unico escritor PC 0x80120974 (`stfs f0,0x54(r31)`,
@@ -1339,19 +1339,19 @@ escrita do jogo: X 231.77 -> 246.48 em 2 s (flag ligada). CONFIRMADO POR RAM.
   evidencia visual de que o corpo acompanhou. Criterio de sucesso NAO
   plenamente atendido.
 
-TAREFA 5 — duas direcoes (PARCIAL). Erro 0.000 medido nos dois sentidos
+TAREFA 5 â€” duas direcoes (PARCIAL). Erro 0.000 medido nos dois sentidos
 (host->guest e guest->host) por RAM. Sem validacao visual (mesma falha).
 
 OBSERVACOES DE SEGURANCA: hooks manuais (input 0x8040D000, draw
 0x8040C000, move 0x8040E000) foram injetados via DME; o injetor da ferramenta
-escreve o codigo INLINE e sobrescreve instrucoes seguintes — por isso os
+escreve o codigo INLINE e sobrescreve instrucoes seguintes â€” por isso os
 hooks de teste foram injetados manualmente. Nenhum save foi feito.
 
 CLASSIFICACAO: Tarefa 1 FEITO; Tarefa 2 FEITO; Tarefa 3 FEITO; Tarefa 4
 PARCIAL (RAM ok, visual falhou); Tarefa 5 PARCIAL (RAM ok, visual falhou).
 Nao declarar coop funcional: falta evidencia visual do segundo corpo.
 
-RESTAURACAO FINAL — pontes encerradas; dois Dolphins reiniciados pelo save
+RESTAURACAO FINAL â€” pontes encerradas; dois Dolphins reiniciados pelo save
 state; hooks originais (`9421fda0` em 0x8006454C, `d01f0054` em 0x80120974);
 slot0 X=132.73 nos dois. Projeto da ferramenta compilado com hook no-op.
 
@@ -1361,11 +1361,11 @@ save state do dolphin2) e repetir o A/B visual com o alvo dentro da sala.
 
 ## CONTROLE DE CAPTURA E REFERENCIAL (29/11/2026, janela 1)
 
-O recorte `docs/slot0.png` mostra uma VASSOURA (cerdas na ponta), nao arma:
+O recorte `00-comum/docs/slot0.png` mostra uma VASSOURA (cerdas na ponta), nao arma:
 o slot 0 e um NPC em loop de varrer. MVP = deslizar varrendo, sem animacao
 de andar. Nao e "outro Raguna".
 
-TAREFA 1 — controle de captura (FEITO). Mesmo save state, frame absoluto
+TAREFA 1 â€” controle de captura (FEITO). Mesmo save state, frame absoluto
 380000, regiao 3D x=120..660,y=120..440 (HUD fora):
 - no-op (hook original): frac=1.0000 (`23-38-59.png`), cena normal;
 - hook ativo, mailbox=posicao original (132.73,1,134.27): frac=1.0000
@@ -1373,18 +1373,18 @@ TAREFA 1 — controle de captura (FEITO). Mesmo save state, frame absoluto
 - hook ativo, mailbox=original+40 em X, seq crescente: frac=0.99999
   (`23-42-15.png`), slot0 X=172.73, cena normal.
 CONCLUSAO: a captura do guest esta boa. A tela preta anterior NAO foi
-captura — veio de posicoes extremas do alvo (o usuario confirmou que o
+captura â€” veio de posicoes extremas do alvo (o usuario confirmou que o
 corpo teleporta para area nao renderizada). Nao usar posicoes extremas.
 
-TAREFA 2 — referencial (PARCIAL). Medicoes rotuladas no guest com Raguna
+TAREFA 2 â€” referencial (PARCIAL). Medicoes rotuladas no guest com Raguna
 parado, pool[7]=0x929EA3A0:
-- (a) 0x804B9F14 = (151.0, 151.0, 43.48) — OUTRO referencial;
-- (b) pool[7]+0x4C/+0x5C/+0x6C = (52.0, 1.0, 323.0) — IGUAL slots.md;
-- (c) pool[7]+0x84/+0x88/+0x8C = (52.0, 1.0, 323.0) — IGUAL slots.md;
+- (a) 0x804B9F14 = (151.0, 151.0, 43.48) â€” OUTRO referencial;
+- (b) pool[7]+0x4C/+0x5C/+0x6C = (52.0, 1.0, 323.0) â€” IGUAL slots.md;
+- (c) pool[7]+0x84/+0x88/+0x8C = (52.0, 1.0, 323.0) â€” IGUAL slots.md;
 - (d) 0x804B9DEC/DFC/E0C = (0.0, -0.0, 15.0);
 - (e) pool[0] = (172.73, 1.0, 134.27) (puppet, nao jogador).
 Logo a fonte correta e pool[7]+0x4C/5C/6C (ou +84/88/8C), relida a cada
-tick. `coop_bridge.py` foi alterado para essa fonte. CONFIRMADO POR RAM.
+tick. `02-implementacao/C-dolphin/prototipos/coop_bridge.py` foi alterado para essa fonte. CONFIRMADO POR RAM.
 - TESTE DE MOVIMENTO FALHOU: o hook que soma 0.2 apos o escritor
   0x80120974 move 0x804B9F14 (802.02 no host) mas NAO move pool[7], que
   ficou em (52,1,323) nos dois Dolphins. Esse campo nao alimenta a matriz.
@@ -1392,15 +1392,15 @@ tick. `coop_bridge.py` foi alterado para essa fonte. CONFIRMADO POR RAM.
   Watchpoint em pool[7]+0x84 (0x929EA424): PC 0x80062890 (FUN_800625b8),
   o mesmo escritor do slot 0.
 - Adaptei o hook de desenho para acumular em pool[7]+0x84 e moveu a fonte
-  de 52.0 para 54.4 no guest — mas a flag @0x80408230 voltou a 0 nos dois
+  de 52.0 para 54.4 no guest â€” mas a flag @0x80408230 voltou a 0 nos dois
   lados durante o teste, entao nao houve serie controlada nos dois sentidos.
 
-TAREFA 3 — modos antigos (CONFIRMADO). Quatro processos de ponte ativos,
-todos com o `coop_bridge.py` novo, NENHUM com `--seguir-ator`. Raguna do
+TAREFA 3 â€” modos antigos (CONFIRMADO). Quatro processos de ponte ativos,
+todos com o `02-implementacao/C-dolphin/prototipos/coop_bridge.py` novo, NENHUM com `--seguir-ator`. Raguna do
 guest esteve estavel em (151.0,151.0,43.48) durante a medicao. Nenhum modo
 antigo escreveu em 0x804B9F14 do guest.
 
-TAREFA 4 — nao concluida: nao foi possivel obter 5 capturas por sentido
+TAREFA 4 â€” nao concluida: nao foi possivel obter 5 capturas por sentido
 com o Raguna local fixo e o outro Raguna efetivamente em movimento, porque
 a flag de movimento nao se manteve ligada. Mapa logado: u8 em 0x8049912A
 = 0 nos dois lados.
@@ -1408,17 +1408,17 @@ a flag de movimento nao se manteve ligada. Mapa logado: u8 em 0x8049912A
 CLASSIFICACAO: Tarefa 1 FEITO; Tarefa 2 PARCIAL (referencial identificado
 e ponte corrigida, teste de movimento falhou); Tarefa 3 FEITO; Tarefa 4
 FALHOU. Erro 0.000 anterior media apenas o hook, nao a correcao do
-referencial — nao usar como prova de sincronismo.
+referencial â€” nao usar como prova de sincronismo.
 
-RESTAURACAO FINAL — pontes encerradas, dois Dolphins reiniciados pelo save
+RESTAURACAO FINAL â€” pontes encerradas, dois Dolphins reiniciados pelo save
 state, hooks originais (9421fda0), slot0 X=132.73 nos dois. Nenhum save
 feito. Nao declarar coop funcional.
 
-PROXIMO PASSO UNICO: usar registrador/endereço de flag que o jogo nao
+PROXIMO PASSO UNICO: usar registrador/endereÃ§o de flag que o jogo nao
 escreva (ou reescrever a flag a cada tick da ponte) e entao medir 5
 centroides por sentido com pool[7] como fonte e o Raguna local parado.
 
-## ETAPA EXPERIMENTAL — seletor de animacao e limite 10.0 (30/11/2026)
+## ETAPA EXPERIMENTAL â€” seletor de animacao e limite 10.0 (30/11/2026)
 
 Commit `aae5876` preservado (nao e ancestral do HEAD, mas existe intacto).
 Ghidra somente leitura. ISO, save original e arquivos de terceiros intactos.
@@ -1431,7 +1431,7 @@ rotacoes +0x10/+0x14/+0x18=(0,0,0), coord +0x84=(132.73,1.00,134.27).
 Raguna: +0x110=0, +0x290=0x3F800000, coord +0x84=(52.00,1.00,323.00).
 FLOAT_805725F4 = 10.0 (lido da RAM). DAT_8049908A = 39.
 
-EXPERIMENTO A — origem de obj[0x44] (+0x110).
+EXPERIMENTO A â€” origem de obj[0x44] (+0x110).
 - CONFIRMADO POR ASSEMBLY: FUN_800C134C comeca
   `uVar3=0x11; if ((param_1[0x44]!=0)||(param_2!=0)) {...0x12...}`.
   Ou seja: 0x11 somente se byte==0 E param_2==0; caso contrario 0x12.
@@ -1439,7 +1439,7 @@ EXPERIMENTO A — origem de obj[0x44] (+0x110).
   0x800C0928); chamada em FUN_8006C388 (`li r4,1` em 0x8006C3BC, `bl` em
   0x8006C3C0), resultado gravado em +0x290.
 - CONFIRMADO DINAMICAMENTE: breakpoints nos dois pontos (e nos retornos)
-  ficaram 30+ paradas sem disparar nesta cena — o seletor NAO e exercitado
+  ficaram 30+ paradas sem disparar nesta cena â€” o seletor NAO e exercitado
   pelo NPC enquanto ele varre. Objeto passado nesses pontos: NAO IDENTIFICADO.
 - CONFIRMADO DINAMICAMENTE + POR ASSEMBLY: watchpoint Z2 em 0x929E49F0
   (obj+0x110), 160 paradas: 79 em 0x800625E8 (`stw r4,0x110(r3)`, r4=0,
@@ -1456,7 +1456,7 @@ EXPERIMENTO A — origem de obj[0x44] (+0x110).
   HIPOTESE (bem apoiada, nao provada dinamicamente): +0x110 sinaliza
   "animacao em ponto de wrap/fim", nao velocidade, input ou cutscene.
 
-EXPERIMENTO B — comparacao com 10.0 em 0x80067A60.
+EXPERIMENTO B â€” comparacao com 10.0 em 0x80067A60.
 - CONFIRMADO POR ASSEMBLY: 0x80067A5C `lfs f0,-0x7850(r2)`;
   0x80067A60 `fcmpo cr0,f1,f0`; 0x80067A64 `ble 0x80067A7C`.
   f1 vem de FUN_802343A4 (subtracao de 3 floats) seguida de FUN_80234428
@@ -1487,17 +1487,17 @@ O QUE AINDA FALTA PROVAR: (1) escrita 0->1 em +0x110 e o estado que a
 dispara; (2) execucao real de 0x80067A60 com os dois vetores e o ramo;
 (3) se FUN_80035500 e o mesmo timer da animacao de varrer.
 
-RESTAURACAO FINAL — dois Dolphins reiniciados pelo save state, hooks
+RESTAURACAO FINAL â€” dois Dolphins reiniciados pelo save state, hooks
 originais (9421fda0 / d01f0054), nenhum breakpoint/watchpoint ativo,
 commit aae5876 intacto, nenhum save feito. Nao implementar coop nesta etapa.
 
-## CICLO DE VIDA DO ATOR — escritor de +0x70 e listas (30/11/2026)
+## CICLO DE VIDA DO ATOR â€” escritor de +0x70 e listas (30/11/2026)
 
 Regras respeitadas: sem saves, ISO/saves originais intactos, savestate
 restaurado no fim, nenhum hook/breakpoint/watchpoint ativo, nao alterar
 +0x110/+0x290/IA/animacao/escala, nenhum teste de criacao de atores.
 
-TAREFA 1 — watchpoint em +0x70 (CONFIRMADO POR RAM + NEGATIVO DINAMICO).
+TAREFA 1 â€” watchpoint em +0x70 (CONFIRMADO POR RAM + NEGATIVO DINAMICO).
 Ponheiros relidos no inicio: pool[0]=0x929E48E0 (+0x70=0x929FC940),
 pool[7]=0x929EA3A0 (+0x70=0x92A020C0).
 Z2 de 4 bytes em 0x929E4950 e 0x929EA410: 50 paradas possiveis, ZERO
@@ -1514,7 +1514,7 @@ o ponto de carregar atores (frame 76, pool ainda nulo) antes da tela inicial.
 - NAO OBSERVADO DINAMICAMENTE: nenhuma execucao de 0x800623B4, 0x800622F8,
   0x8007DF64 ou 0x80072AC4 em 10+ continue/12 s no estado carregado.
 
-TAREFA 2 — listas (MISTO).
+TAREFA 2 â€” listas (MISTO).
 - CONFIRMADO DINAMICAMENTE: FUN_8007B03C roda quase todo frame, mas com
   r3=0x803CB90C ou 0x803CB90C-like e objetos que NAO sao pool (ex.:
   0x80486DC0, +0x70=0x437F0000 = 256.0f). FUN_8007AEDC cria os nos em
@@ -1527,13 +1527,13 @@ TAREFA 2 — listas (MISTO).
   FUN_8007B03C(&DAT_8046B7E4,pool[i]).
 - No: FUN_800622F8 roda ANTES da insercao e ja preenche +0x70 (ordem estatica).
 
-TAREFA 3 — FUN_80072AC4 (PARCIAL). CONFIRMADO POR ASSEMBLY: pega indice
+TAREFA 3 â€” FUN_80072AC4 (PARCIAL). CONFIRMADO POR ASSEMBLY: pega indice
 de FUN_80255A04, chama vtable+0x48 com (pool[i], uVar2, &pos, &rot),
 FUN_8007B0F4/FUN_8007B03C na lista, marca bits em +0x9C, chama +0x4C
 10 vezes e grava estado 2 em 0x804866FC+i*0xD. Chamador unico:
 FUN_800A4340. NAO OBSERVADO DINAMICAMENTE (nenhuma chamada em 2 janelas).
 
-TAREFA 4 — slots 1..32 (CONFIRMADO POR RAM, estado atual). Todos os 33
+TAREFA 4 â€” slots 1..32 (CONFIRMADO POR RAM, estado atual). Todos os 33
 slots tem objeto alocado. +0x70 valido SOMENTE em 0 e 7. Vtable 0x80363E80
 (mesma de Raguna) em 1..13 e 30..31; 0x80351608 em 14..29 e 32; 0x803500D0
 no slot 0. Slots 1,2,9,19,23,26 tem coordenadas em +0x84 mas +0x70=0.
@@ -1541,13 +1541,13 @@ Estado em 0x804866E4+i*0x34+0x18: slot 7 = 2, todos os outros = 0.
 NAO FOI possivel observar inicializacaonormal/troca de mapa (tela inicial
 sem input; nenhuma funcao de carga disparou).
 
-TAREFA 5 — respostas:
-1. PC que instala +0x70: CONFIRMADO POR ASSEMBLY — 0x800623B4
+TAREFA 5 â€” respostas:
+1. PC que instala +0x70: CONFIRMADO POR ASSEMBLY â€” 0x800623B4
    (`stw r3,0x70(r31)`), NAO OBSERVADO DINAMICAMENTE.
-2. Funcao que cria/obtem o objeto: CONFIRMADO POR ASSEMBLY —
+2. Funcao que cria/obtem o objeto: CONFIRMADO POR ASSEMBLY â€”
    FUN_8005854C, chamada por FUN_800622F8; cadeia via FUN_800F2B5C e o
    metodo virtual +0x48. Identidade do objeto interno: NAO IDENTIFICADO.
-3. Funcao que registra nas listas: CONFIRMADO POR ASSEMBLY + RAM —
+3. Funcao que registra nas listas: CONFIRMADO POR ASSEMBLY + RAM â€”
    FUN_8007B03C / FUN_8007B0F4, lista DAT_8046B7E4, no 0x804896C8 -> pool[7].
 4. Sequencia de inicializacao: HIPOTESE (ordem estatica apenas, nao medida).
 5. Slot livre para outro ator: NAO IDENTIFICADO. Ha slots com a mesma
@@ -1555,11 +1555,11 @@ TAREFA 5 — respostas:
 6. Caminho de segundo personagem: NAO IDENTIFICADO. Nada aqui mostra
    criacao de segundo ator; apenas o ciclo de um ja existente.
 
-RESTAURACAO — dois Dolphins reiniciados pelo save state; nenhum breakpoint,
+RESTAURACAO â€” dois Dolphins reiniciados pelo save state; nenhum breakpoint,
 watchpoint ou hook ativo; commit aae5876 intacto; nenhum save feito.
 Nao implementar segundo jogador nesta etapa.
 
-## JANELA A — tentativa de capturar a inicializacao real (30/11/2026)
+## JANELA A â€” tentativa de capturar a inicializacao real (30/11/2026)
 
 Boot limpo SEM savestate: avancou da tela de seguranca do Wii (tecla A via
 UI Automation) para FMVs e para o menu NEW GAME / CONTINUE / MEMORIES,
@@ -1568,19 +1568,19 @@ confirmar entrada no gameplay. Pool continuou nulo (frame ~39000).
 Por isso a coleta final foi feita no savestate, QUE CHEGA AO GAMEPLAY:
 frame 378488, pool[0]=0x929E48E0, pool[7]=0x929EA3A0.
 
-TAREFA 1 — watchpoint em pool[7]+0x70 = 0x929EA410 (CONFIRMADO POR RAM +
+TAREFA 1 â€” watchpoint em pool[7]+0x70 = 0x929EA410 (CONFIRMADO POR RAM +
 NEGATIVO DINAMICO). Z2 de 4 bytes, 8 continues de 12 s: ZERO paradas.
 O escritor estatico permanece 0x800623B4 `stw r3,0x70(r31)` em
 FUN_800622F8 (r3 = retorno de FUN_8005854C em 0x800623AC). NAO
 OBSERVADO DINAMICAMENTE nesta execucao. Nao havia escrita de no em +0x70.
 
-TAREFA 2 — FUN_8007B03C (CONFIRMADO POR RAM + POR ASSEMBLY).
+TAREFA 2 â€” FUN_8007B03C (CONFIRMADO POR RAM + POR ASSEMBLY).
 Lista DAT_8046B7E4: head=tail=0x804896C8; no+0=0, no+4=0,
 no+8=0x929EA3A0 = pool[7]. Funcao: `*(no+8)=param_2` e encadeamento.
 Filtro r3==&DAT_8046B7E4: nenhuma chamada vista no estado carregado;
 as chamadas observadas usam r3=0x803CB90C com objetos fora do pool.
 
-TAREFA 3 — correlacao (MISTO).
+TAREFA 3 â€” correlacao (MISTO).
 - 0x804B9F10: raw=0x00000006 (inteiro 6), NAO e ponteiro e NAO e o mesmo
   campo de 0x929EA410 (=0x92A020C0). CONFIRMADO POR RAM.
 - Ordem estatica: FUN_800622F8 preenche +0x70 ANTES da insercao em
@@ -1590,7 +1590,7 @@ TAREFA 3 — correlacao (MISTO).
   Os dados sao distintos: no+8 guarda o ator; +0x70 guarda o objeto
   interno retornado por FUN_8005854C.
 
-TAREFA 4 — slot 8 / FUN_800A4340 (NAO IDENTIFICADO). Nenhuma chamada
+TAREFA 4 â€” slot 8 / FUN_800A4340 (NAO IDENTIFICADO). Nenhuma chamada
 natural de FUN_800A4340 ou FUN_80072AC4 no savestate (8 continues sem
 parada nos breakpoints). Nao houve criacao, nao forcada.
 
@@ -1611,12 +1611,12 @@ carregamento de atores; o boot limpo nao alcancou gameplay de forma
 confiavel. Nenhum breakpoint/watchpoint ficou ativo. Dois Dolphins
 reiniciados pelo savestate. Nenhum save feito. Nao declarar coop funcional.
 
-## JANELA A — entrada no gameplay por boot limpo (30/11/2026)
+## JANELA A â€” entrada no gameplay por boot limpo (30/11/2026)
 
 DIAGNOSTICO DE CONTROLE (CONFIRMADO POR OBSERVACAO VISUAL).
 O Wiimote 1 usa `DInput/0/Keyboard Mouse`; no backup original
 `Buttons/A = Button W`, D-pad I/K/J/L. `SendKeys` ("a", "i", "k") funciona
-no menu; `keybd_event` (pressionar_tecla2.ps1) NAO funcionou — nao usar.
+no menu; `keybd_event` (pressionar_tecla2.ps1) NAO funcionou â€” nao usar.
 O combo A + "-" sugerido pelo usuario, enviado por keybd_event, tambem
 nao funcionou; com SendKeys nao foi possivel testar simultaneidade.
 
@@ -1628,32 +1628,32 @@ Raguna) mostrava aviso de sobrescrever; escolhido "No" (NAO sobrescreveu)
 -> A (Yes) -> gameplay. No frame 69259: pool[0]=0x929E48E0,
 pool[7]=0x929EA3A0. CONFIRMADO: e possivel entrar no gameplay sem
 savestate e sem sobrescrever o save original. Foi criado um journal NOVO
-em slot vazio — nao houve overwrite do save original.
+em slot vazio â€” nao houve overwrite do save original.
 
 TENTATIVA DE CAPTURA COM BREAKPOINTS (FALHOU).
 Com Z0 em 0x800623B4/FUN_800622F8/FUN_80072AC4 ativos desde o boot, o
 jogo ficou lento (~25 fps) e os eventos de teclado foram perdidos: apos
 varias centenas de teclas A o jogo ainda estava entre logos/FMVs
 (frame ~6600, pool nulo). Com Z0 adicional em FUN_8007B03C piorou
-(centenas de paradas por segundo). `docs/captura_init.txt` registrou
+(centenas de paradas por segundo). `00-comum/docs/captura_init.txt` registrou
 apenas timeouts e nenhuma parada nos tres pontos de inicializacao. Nao
 foi possivel observar a escrita em +0x70 nem FUN_80072AC4.
 
-RESULTADO FINAL: (1) como entrar no gameplay — CONFIRMADO (sequencia
-acima); (2) FUN_800622F8 durante inicializacao — NAO OBSERVADO;
-(3) retorno de FUN_8005854C — NAO IDENTIFICADO; (4) objeto que recebe
-+0x70 — NAO IDENTIFICADO dinamicamente (estaticamente o ator em r31);
-(5) insercao em DAT_8046B7E4 — NAO OBSERVADA; (6) ordem — NAO
+RESULTADO FINAL: (1) como entrar no gameplay â€” CONFIRMADO (sequencia
+acima); (2) FUN_800622F8 durante inicializacao â€” NAO OBSERVADO;
+(3) retorno de FUN_8005854C â€” NAO IDENTIFICADO; (4) objeto que recebe
++0x70 â€” NAO IDENTIFICADO dinamicamente (estaticamente o ator em r31);
+(5) insercao em DAT_8046B7E4 â€” NAO OBSERVADA; (6) ordem â€” NAO
 IDENTIFICADA (sequencia estatica permanece como hipotese).
 
-RESTAURACAO — config WiimoteNew.ini restaurada do backup; dois Dolphins
+RESTAURACAO â€” config WiimoteNew.ini restaurada do backup; dois Dolphins
 reiniciados pelo savestate; nenhum breakpoint/watchpoint ativo; nenhuma
 ISO ou executavel alterado; save original intacto (resposta "No" no
 aviso de overwrite). Nao declarar coop funcional.
 
 ## REPETICAO DAS TAREFAS 1-4 (30/11/2026, execucao nova)
 
-TAREFA 1 — controle de captura no guest (FEITO). Mesmo save state e frame
+TAREFA 1 â€” controle de captura no guest (FEITO). Mesmo save state e frame
 absoluto 380000, regiao 3D (HUD fora):
 (a) hook no-op: frac=1.0000 (`02-13-17.png`);
 (b) hook ativo, mailbox=posicao original 132.732: frac=1.0000
@@ -1662,12 +1662,12 @@ absoluto 380000, regiao 3D (HUD fora):
 `02-16-53.png`), slot0 X=172.73. CONCLUSAO: captura do guest esta boa;
 a tela preta anterior veio de posicoes extremas, nao da captura.
 
-TAREFA 2 — referencial e ponte (FEITO). Rotulado no guest com Raguna
+TAREFA 2 â€” referencial e ponte (FEITO). Rotulado no guest com Raguna
 parado: (a) 0x804B9F14=(151,151,43.48); (b) pool[7]+4C/5C/6C=(52,1,323);
 (c) pool[7]+84/88/8C=(52,1,323); (d) 804B9DEC/DFC/E0C=(0,-0,15);
 (e) pool[0]=(172.73,1,134.27). O referencial do hook e (b)/(c), igual a
-docs/slots.md. `coop_bridge.py` JA lia pool[7]+4C/5C/6C (OFFS_XYZ),
-relido a cada tick — NAO foi preciso mudar.
+00-comum/docs/slots.md. `02-implementacao/C-dolphin/prototipos/coop_bridge.py` JA lia pool[7]+4C/5C/6C (OFFS_XYZ),
+relido a cada tick â€” NAO foi preciso mudar.
 Teste com o hook que soma 0.2 apos 0x80120974 (flag mantida ativa por
 Python, pois a flag era resetada):
 - direcao guest -> host: guest fonteX 55281.66 -> 65373.96 (+10092.30);
@@ -1679,12 +1679,12 @@ Python, pois a flag era resetada):
 Obs.: as posicoes ficaram EXTREMAS (fora do mapa), por isso essas
 medicoes sao somente de RAM.
 
-TAREFA 3 — modos antigos (FEITO). Quatro processos de ponte ativos, todos
-com coop_bridge.py novo, NENHUM com --seguir-ator. Raguna do guest em
+TAREFA 3 â€” modos antigos (FEITO). Quatro processos de ponte ativos, todos
+com 02-implementacao/C-dolphin/prototipos/coop_bridge.py novo, NENHUM com --seguir-ator. Raguna do guest em
 0x804B9F14 esteve estavel em (153.305,153.305,43.484) por 3 s. Nenhum
 modo antigo teletransportou o Raguna do guest.
 
-TAREFA 4 — criterio visual (PARCIAL). Com posicoes controladas por mailbox
+TAREFA 4 â€” criterio visual (PARCIAL). Com posicoes controladas por mailbox
 (X=172.732, sem movimento extremo), 5 capturas do guest deram centroide
 do NPC relativo ao Raguna: -139.5, -140.1, -138.8, -139.1, -139.4 px;
 Raguna em x~388.3 (fixo); ID de mapa u8 em 0x8049912A = 33 em todas.
@@ -1696,32 +1696,32 @@ CLASSIFICACAO: 1 FEITO; 2 FEITO (RAM, dois sentidos); 3 FEITO; 4 PARCIAL
 vassoura deslizando, nao um segundo Raguna, e a ponte nao foi validada
 visualmente nos dois sentidos.
 
-RESTAURACAO — pontes e mailbox encerradas, dois Dolphins reiniciados pelo
+RESTAURACAO â€” pontes e mailbox encerradas, dois Dolphins reiniciados pelo
 save state, hook original 9421fda0, slot0 X=132.73 no guest. Nenhum save
 feito, nenhum breakpoint/watchpoint ativo. Tarefa 5 (porta) NAO executada.
 
 ## TESTE DE SPAWN PELO CARREGADOR DO JOGO (30/11/2026)
 
-TAREFA 0 — leitura (FEITO, CONFIRMADO POR RAM). Pool relido:
+TAREFA 0 â€” leitura (FEITO, CONFIRMADO POR RAM). Pool relido:
 slot6=0x929E9840 (+0x18=0, +0x254=4, +0x70=0),
 slot7=0x929EA3A0 (+0x18=2, +0x254=0, +0x70=0x92A020C0),
 slots 1,2,9 = +0x18=0, +0x254=0, +0x70=0 (DIFERENTE do snapshot informado,
-que dizia 1,2,9 carregados — este save state está em outro ponto).
-Tabela 0x8049AFE0 despejada 13 entradas × 0x38 em `dump_tabela.py`.
-Campos que diferem entre tab[7] e tab[6]: tab[0] primeiro word é
+que dizia 1,2,9 carregados â€” este save state estÃ¡ em outro ponto).
+Tabela 0x8049AFE0 despejada 13 entradas Ã— 0x38 em `dump_tabela.py`.
+Campos que diferem entre tab[7] e tab[6]: tab[0] primeiro word Ã©
 0x803555E0 em tab[0] e 0x2E8 nos demais; word7 = 0xFF000000 em quase
 todos (0xFF020000 em tab[8]); word8 = 0x00010000 em tab[2], 0 nos
 demais. NENHUMA CONCLUSAO tirada aqui, conforme pedido.
 
-TAREFA 1 — captura natural (FALHOU). Armados com sucesso (ver
-`docs/captura_carga.txt`): Z0 em 0x800A4260 e 0x80072D2C, Z2 em +0x18
+TAREFA 1 â€” captura natural (FALHOU). Armados com sucesso (ver
+`00-comum/docs/captura_carga.txt`): Z0 em 0x800A4260 e 0x80072D2C, Z2 em +0x18
 dos slots 1..13 e em +0x70 dos slots 6 e 7. Feito o UNICO pedido ao
-usuario para atravessar uma porta; resposta: "Não consigo agora".
+usuario para atravessar uma porta; resposta: "NÃ£o consigo agora".
 Sem a travessia nao houve chamadas: o log registrou somente timeouts.
 O emulador ficou nao responsivo com 17 watchpoints ativos; o logger foi
 encerrado e os dois Dolphins reiniciados pelo save state.
 
-TAREFAS 2 e 3 — NAO EXECUTADAS. Dependem da Tarefa 1 e da confirmacao
+TAREFAS 2 e 3 â€” NAO EXECUTADAS. Dependem da Tarefa 1 e da confirmacao
 da Janela B sobre o campo da tabela que escolhe o personagem. Nao foi
 feita nenhuma chamada artificial a FUN_800A4260, nenhuma escrita em
 +0x18/+0x70 e nenhuma copia de campo entre slots.
@@ -1729,7 +1729,7 @@ feita nenhuma chamada artificial a FUN_800A4260, nenhuma escrita em
 CLASSIFICACAO: 0 FEITO; 1 FALHOU (sem atravessia); 2 e 3 BLOQUEADAS.
 Nao declarar spawn funcional.
 
-RESTAURACAO — dois Dolphins reiniciados pelo save state, nenhum
+RESTAURACAO â€” dois Dolphins reiniciados pelo save state, nenhum
 breakpoint/watchpoint ativo, nenhum save feito, nenhuma ISO/executavel
 alterado.
 
@@ -1740,33 +1740,33 @@ chamada a FUN_800A4260.
 
 ## TRAVA NO RECEPTOR, LIMITE 250 E TENTATIVA VISUAL (30/11/2026)
 
-TAREFA 1 — trava de mapa no Python (FEITO). `coop_bridge.py` le o u8 de
+TAREFA 1 â€” trava de mapa no Python (FEITO). `02-implementacao/C-dolphin/prototipos/coop_bridge.py` le o u8 de
 0x8049912A a cada tick; se `map_id` recebido != local, escreve valid=0
 e NAO escreve xyz. Teste com UDP simulado na porta 9003:
 - map_id 34 (local 33): valid=0, slot0 parado em 132.73;
 - map_id 33: valid=1, slot0 foi a 142.31;
 CONFIRMADO POR RAM. Nenhuma checagem de mapa no hook.
 
-TAREFA 2 — limitar a 250 (FEITO). No receptor, se a distancia XZ entre o
+TAREFA 2 â€” limitar a 250 (FEITO). No receptor, se a distancia XZ entre o
 alvo e pool[7] local (relido) passa de 250, o alvo vira pool7 + direcao*250
 (Y inalterado). Teste com alvo remoto a 1000: mailboxX=302.00
 (pool7 local X=52 + 250), slot0X=301.41, fracao de nao-pretos=1.0000.
 CONFIRMADO POR RAM + PIXEL.
 
-TAREFA 3 — prova visual ao vivo (FALHOU). O acumulador do hook em
+TAREFA 3 â€” prova visual ao vivo (FALHOU). O acumulador do hook em
 pool[7]+0x84 realimenta a base do jogo: com flag=1 e passo=0, pool7X
 subiu para 135492 (nao fica em 52+Delta). O ponte limitou o alvo a 302 e
 as 5 capturas do guest deram centroides quase constantes (-215.6, -212.8,
 -214.0, -212.1, -211.4 px), nao monotonicos em Delta 30/60/100/60/30.
 A serie do host nao foi feita. Nao ha evidencia visual bidirecional.
 
-TAREFA 4 — diagnostico do escurecimento (NAO EXECUTADA). Dependia de 1-3
+TAREFA 4 â€” diagnostico do escurecimento (NAO EXECUTADA). Dependia de 1-3
 concluidas com sucesso.
 
 CLASSIFICACAO: 1 FEITO; 2 FEITO; 3 FALHOU; 4 NAO EXECUTADA.
 Nao declarar coop funcional.
 
-RESTAURACAO — dois Dolphins reiniciados pelo save state, hook original
+RESTAURACAO â€” dois Dolphins reiniciados pelo save state, hook original
 9421fda0, nenhuma ponte/processo ativo, nenhum save feito.
 
 PROXIMO PASSO UNICO: substituir o mecanismo de acumulador por escrita
@@ -1776,7 +1776,7 @@ repetir as capturas.
 
 ## LIMIAR DO PRETO E TRAVA DO HOOK (30/11/2026)
 
-TAREFA 1 — limiar (FEITO). Guest, mailbox constante, mesmo frame 379500.
+TAREFA 1 â€” limiar (FEITO). Guest, mailbox constante, mesmo frame 379500.
 X (alvo = pool[7] local + dx): dx=60/150/300/600 -> frac 1.0000;
 dx=1500 -> 0.0948; dx=3000 e 10000 -> 0.0310. Primeiro X com frac<0.99:
 dx=1500. Z: dz=60/150/300 -> 1.0000; dz=600 -> 0.6969;
@@ -1786,33 +1786,33 @@ medido = 600/2 = 300. Depois de valid=0 com alvo extremo a cena NAO
 voltou ao normal (frac 0.0307): o NPC fica na ultima posicao; so restore
 pelo save state recupera. CONFIRMADO POR MEDICAO.
 
-TAREFA 2 — trava (PARCIAL). Hook reescrito com D_max=300^2 e leitura de
+TAREFA 2 â€” trava (PARCIAL). Hook reescrito com D_max=300^2 e leitura de
 map_id. Testes no guest com seq crescente (20 Hz):
 - (a) valid=0:override desligado, sem escrita. CONFIRMADO POR RAM.
 - (b) alvo +400 (>300): valid foi a 0. CONFIRMADO POR RAM.
-- (c) mapa recebido 99 != 33 local: NAO IDENTIFICADO — toda vez que a
+- (c) mapa recebido 99 != 33 local: NAO IDENTIFICADO â€” toda vez que a
   checagem de mapa foi ativada o hook desligava mesmo com 33==33
   (testado com cmpw e com xor, r30/r31 e r5/r6; last_seq ficou 0).
   A checagem foi REMOVIDA do hook final para nao travar o override.
 - Com a checagem de mapa removida: normal -> valid=1, last_seq avancou,
   slot0 X 132.73 -> 129.61; alvo +400 -> valid=0. CONFIRMADO POR RAM.
 
-TAREFA 3 — mailbox (PARCIAL). Layout alterado: seq+0, x+4, y+8, z+C,
-valid+0x10, map_id(u32)+0x14, yaw(f32)+0x18. `coop_bridge.py` e
+TAREFA 3 â€” mailbox (PARCIAL). Layout alterado: seq+0, x+4, y+8, z+C,
+valid+0x10, map_id(u32)+0x14, yaw(f32)+0x18. `02-implementacao/C-dolphin/prototipos/coop_bridge.py` e
 `manter_mailbox.py` passaram a enviar o u8 de 0x8049912A em +0x14.
 A condicao (c) NAO age no hook (ver acima). CONFIRMADO POR CODIGO;
 NAO VALIDADO DINAMICAMENTE.
 
-TAREFA 4 — prova visual ao vivo (NAO EXECUTADA). Dependia da condicao (c)
+TAREFA 4 â€” prova visual ao vivo (NAO EXECUTADA). Dependia da condicao (c)
 e de manter o alvo em faixa normal com a ponte real; nao houve tempo
 apos a depuracao da trava. Nenhuma captura nova.
 
-TAREFA 5 — yaw (NAO EXECUTADA).
+TAREFA 5 â€” yaw (NAO EXECUTADA).
 
 CLASSIFICACAO: 1 FEITO; 2 PARCIAL ((a)(b) feitos, (c) falhou);
 3 PARCIAL; 4 FALHOU; 5 NAO EXECUTADA. Nao declarar coop funcional.
 
-RESTAURACAO — dois Dolphins reiniciados pelo save state, hook original
+RESTAURACAO â€” dois Dolphins reiniciados pelo save state, hook original
 9421fda0, nenhum breakpoint/watchpoint/processo de ponte ativo, nenhum
 save feito. Verificador de patch executado antes da injecao (alertas de
 frame/LR sao falsos positivos para tail-branch, como nas etapas anteriores).
@@ -1823,37 +1823,294 @@ fechar a evidencia visual bidirecional.
 
 ## VERIFICACAO DO HOOK E CORRECAO DA ESCRITA (30/11/2026)
 
-PASSO 1 — fluxo de execucao (CONFIRMADO DINAMICAMENTE). Breakpoint em
+PASSO 1 â€” fluxo de execucao (CONFIRMADO DINAMICAMENTE). Breakpoint em
 0x8006454C: 12 paradas. Watchpoint em pool[7]+0x84 (0x929EA424):
 30 paradas, todas no PC 0x80062890 (FUN_800625B8), que roda ANTES de
 FUN_8006454C. O hook na entrada de 0x8006454C esta no lugar certo.
 
-PASSO 2 — escrita aplicada de verdade (CONFIRMADO POR RAM). Com hook ativo
+PASSO 2 â€” escrita aplicada de verdade (CONFIRMADO POR RAM). Com hook ativo
 e mailbox fixo: host alvo X=152 -> slot0X=152.0 (erro 0.000); ao desligar
-o override (valid=0), o slot 0 PERMANECE em 152.0 — o jogo nao restaura a
+o override (valid=0), o slot 0 PERMANECE em 152.0 â€” o jogo nao restaura a
 posicao antiga.
 
-PASSO 3 — validacao nos dois Dolphins (CONFIRMADO POR RAM). Teste cruzado:
+PASSO 3 â€” validacao nos dois Dolphins (CONFIRMADO POR RAM). Teste cruzado:
 - host 152 / guest 112 -> host 152.0 (erro 0.0), guest 131.76 (erro 19.76);
 - host 112 / guest 152 -> host 131.76 (erro 19.76), guest 152.0 (erro 0.0).
 O erro de 19.76 ACOMPANHA O ALVO (112), nao o Dolphin. Caves byte a byte
 iguais. Nao ha defeito especifico do guest.
 
-PASSO 4 — ponte bidirecional e prova visual (CONFIRMADO POR CENTROIDE).
+PASSO 4 â€” ponte bidirecional e prova visual (CONFIRMADO POR CENTROIDE).
 Ponte real com --fonte-sintetica de um lado e capturas do outro; centroide
-NPC−Raguna no host: −63.3/−68.6/−85.8/−68.6/−61.2 px para
-82/112/152/112/82. Serie do guest em docs/mapas.md
-(−59.8/−68.4/−88.0/−70.4/−61.8). Ambas monotônicas e simétricas.
+NPCâˆ’Raguna no host: âˆ’63.3/âˆ’68.6/âˆ’85.8/âˆ’68.6/âˆ’61.2 px para
+82/112/152/112/82. Serie do guest em 00-comum/docs/mapas.md
+(âˆ’59.8/âˆ’68.4/âˆ’88.0/âˆ’70.4/âˆ’61.8). Ambas monotÃ´nicas e simÃ©tricas.
 
-OBSERVACAO: nao foi necessario alterar o hook — a "falha" anterior era
+OBSERVACAO: nao foi necessario alterar o hook â€” a "falha" anterior era
 o clamp com pool[7] descarregado (corrigido no receptor) e a expiracao
 do mailbox fixo (60 s), que desligava o override. O hook de teste que
 movia o Raguna foi REMOVIDO; injetar_hooks.py injeta apenas draw_hook.bin.
 
-RESTAURACAO — pontes encerradas, dois Dolphins reiniciados pelo save state,
-hook original 9421fda0, nenhum save feito. RESUMO_FINAL.md reescrito.
+RESTAURACAO â€” pontes encerradas, dois Dolphins reiniciados pelo save state,
+hook original 9421fda0, nenhum save feito. 00-comum/historico/RESUMO_FINAL.md reescrito.
 
 
 
 
 
+
+## PASSO 1 — powerpc-eabi-as -mbig 02-implementacao/A-gecko-powerpc/hooks/rf_frame_hook.s -o NUL
+- saida: (vazia) | rc=0 | sem erro de unsupported relocation | 2026-11-30
+
+- 2026-11-30 | PASSO 1 (regra nova): as -mbig 02-implementacao/A-gecko-powerpc/hooks/rf_frame_hook.s -o NUL | rc=0, sem erro de relocation (registradores ja numericos) | mailbox do hook do Raguna movido de 0x80408200 para 0x80408240 (regra 4: separado do hook do receptor) | recompilado rc=0
+
+## VERIFICACAO ANTES DE RETOMAR (30/11/2026, emulacao PAUSADA — somente leitura)
+
+TAREFA 1 — stwu original na cave (FEITO, CONFIRMADO POR DISASM). A cave
+0x80408A00 NAO tinha a instrucao original 9421fda0 (stwu 1,-0x260(1)) que o
+branch em 0x8006454C substitui. Corrigido no 02-implementacao/A-gecko-powerpc/hooks/rf_frame_hook.s (stwu antes do
+lis 12,0x8006), recompilado. verificar_binario.py: stwu presente, trampolim
+0x80064550 presente, branches dentro da cave: OK. Disasm em
+00-comum/docs/hook_novo_disasm.txt (75 instrucoes, 300 bytes).
+
+TAREFA 2 — sobreposicao no linker (FEITO). linker_script.ld tinha LENGTH
+"0x0x200" (sintaxe invalida) e MEMORY duplicada (cave+hook com o mesmo nome).
+Causa: campo size "0x200" no modproj (a ferramenta prefixa 0x) e hooks
+registrados como code_caves. Corrigido: size "200", modproj reescrito
+(corrigir_modproj.py) com 2 caves (0x80408000 C, 0x80408A00 Raguna) e 2 hooks
+(0x8003CE20, 0x8006454C), linker regenerado sem sobreposicao. Renomeado
+ModMain -> ModMainRaguna no .s (duplicava o simbolo do C).
+
+TAREFA 3 — patch de bytes a mao (NAO USADO). Todo o fluxo foi edit .s ->
+recompile -> verificar_binario -> (injecao pendente, jogo pausado).
+
+TAREFA 4 — hook C so age por flag (CONFIRMADO POR DISASM). Cave 0x80408000:
+r31 = 0x80408220, lwz r9,0(r31), cmplwi 1, bne sai. Mailboxes separados:
+spawn 0x80408220 | receptor slot0 0x80408200 | Raguna 0x80408240.
+
+TAREFA 5 — AVISO DE PROVA: os testes de last_seq=0 / flag30=0 desta sessao
+foram lidos COM A EMULACAO PAUSADA. Nao sao evidencia de falha do hook —
+sao estado morto. Invalidar como prova.
+
+RESTAURACAO — nenhum save, nenhum byte patcheado a mao (o fix do mailbox foi
+refeito via .s + recompile). Branch 0x8006454C esta NO PROJETO (habilitado),
+mas o jogo esta pausado e a injecao definitiva depende de reinicio limpo.
+
+PROXIMO PASSO UNICO: retomar a emulacao (usuario), reinjetar os 2 hooks no
+savestate snowstyletavern e repetir o teste do mailbox 0x80408240 (origem
+52,1,323 -> alvo 82,1,323), medindo slot7+0x84/88/8C e last_seq.
+
+## RETOMADA SEM GUI E VALIDACAO DINAMICA DO HOOK DO RAGUNA (30/11/2026)
+
+PROCEDIMENTO SEM GUI (FEITO). O passo pendente ("retomar a emulacao,
+usuario") foi resolvido sem tocar a GUI, pelo script
+`00-comum/ferramentas/relancar_d_gdb.py`:
+- Kill do Dolphin2 + relance `-u dolphin2 -d -s lastState.sav ROM`. A versao
+  de desenvolvimento carrega estado `-s` PAUSADO e a carga SOBRESCREVE o
+  codigo em RAM — por isso os hooks so injectam DEPOIS da carga (esperar
+  frame 378488).
+- Retomada da CPU sem GUI: GDB stub na porta 9091
+  (`Config\Dolphin.ini` GDBPort=9091), `gdb_comum.py cmd('c')` — o timeout
+  no envio e esperado; a retomada se confirma SEMPRE pelo frame counter
+  (0x80570FF4), nunca pelo retorno do comando. Resposta inicial da parada:
+  `T0f40:8022f45c;01:80587ce8;`.
+- NAO foi necessario limpar o JIT: com a CPU parada no load, a pagina do
+  patch e compilada na primeira execucao. O hook disparou ao vivo sem
+  "Refresh Cache".
+- Dois hooks injetados por binario de `bin_files` (sem recompilar) e
+  verificados por bytes: `0x8003CE20 = 483cb1e0` (frame, cave
+  `0x80408000`, 02-implementacao/A-gecko-powerpc/caves/rf_hook.bin 184 B) e `0x8006454C = 483a44b4` (Raguna, cave
+  `0x80408A00`, 02-implementacao/A-gecko-powerpc/caves/rf_frame_hook.bin 300 B). Vida confirmada: frame
+  378726->378804 e 379170->381512 (~38-39 fps).
+
+VALIDACAO DO HOOK DO RAGUNA (CONFIRMADO DINAMICAMENTE, emulacao no ar).
+`02-implementacao/C-dolphin/testes/teste_raguna.py`, mailbox `0x80408240`, chave
+`r3 == pool[7]`, origem (52,1,323):
+- Primeira rodada (com bug, ver abaixo): seq 0->1, last_frame=379172,
+  posicao 52->82 ao vivo; o timeout de 60 frames disparou e restaurou.
+- Rodada corrigida (T2-T7): (T2) nova seq + valid=1 -> hook salvou origem
+  UMA vez e escreveu a posicao (52->82, erro <0.5, last_seq/last_frame
+  acompanharam); (T3) valid=0 -> origem restaurada; (T4) nova seq reativou;
+  (T5) segundo alvo 112 aplicado; (T6) estabilidade 5 leituras/1 s +
+  auto-shutdown por timeout (valid/flag 1->0, posicao de volta a origem);
+  (T7) valid=0 final -> no-op (hook ja inerte).
+- Independencia: slot 0 (NPC da vassoura) intacto o tempo todo
+  (132.73, 1.00, 134.27) — o hook so age quando `r3 == pool[7]`.
+- Todos os pontos medidos com frames avancando (leituras pausadas nunca
+  usadas como prova, conforme regra da sessao anterior).
+
+BUG DE TESTE CORRIGIDO — `set_mail()` zerava o mailbox INTEIRO
+(0x40 B) e destruia o estado interno do hook (`last_seq`/`last_frame`/
+origem salva/flag em `0x1C..0x33`); o restore do hook passava a usar a
+origem errada (ficou 82 apos a rodada com bug). Corrigido em
+`teste_raguna.py`: UMA so escrita de 20 B cobrindo apenas `0x00..0x13`
+(seq,x,y,z,valid). REGRA NOVA: a regiao `0x1C+` do mailbox NUNCA e escrita
+por cliente/teste — ela pertence ao hook.
+
+FATO NOVO (CONFIRMADO POR RAM) — o jogo NAO reescreve
+`pool[7]+0x84..8C` com o ator parado: o valor escrito persistiu por 15+ s
+de frames vivos. Essa e a premissa do override da base (sem acumulador):
+escrever na base e suficiente enquanto o Raguna estiver parado no save.
+
+BASTIDOR — erro transitório do DME (`Could not read memory at
+0x804863F4`) apareceu num one-liner que tinha typo na var de ambiente
+(`DME_DOLPHIN_DOLPHIN_PROCESS_NAME`); o Dolphin estava tudo normal e a
+releitura sozinha funcionou. Descartado como problema real.
+
+RESTAURACAO — Raguna em casa (52.000, 1.000, 323.000) estavel por 15+ s;
+verificado de novo no fim da sessao com o jogo rodando (frames
+382914->382992): hooks intactos, mailbox inerte (seq=3, valid=0, flag=0),
+slot 0 intacto. Estado final confirmado por
+`02-implementacao/C-dolphin/testes/verificar_estado_final.py` (leitor, somente leitura).
+Dolphin2 (PID 25552) rodando ~39 fps com GDB stub 9091 disponivel e hooks
+na RAM em modo inerte. Nenhum save, nenhuma ISO alterada.
+
+CLASSIFICACAO — procedimento de retomada sem GUI: FEITO; hook do Raguna
+(aplicar, salvar origem, restaurar, reativar, timeout, inerte,
+independencia do slot 0): FEITO, CONFIRMADO DINAMICAMENTE;
+prova visual do override em movimento: PENDENTE.
+
+PROXIMO PASSO UNICO: UMA captura de tela manual do usuario na taverna
+(guest parado, Raguna em casa) — ou autorizacao explicita para rodar
+`02-implementacao/C-dolphin/automacao/tirar_screenshot.ps1` — para fechar a evidencia visual.
+
+
+## VALIDACAO DINAMICA DOS DOIS HOOKS NO GUEST (snowstyletavern) (30/11/2026)
+
+Regras respeitadas: so Dolphin2 (guest), host NAO iniciado; sem automacao de
+GUI (sem mouse/teclado/UI Automation); ISO e saves intactos; nenhum arquivo
+apagado; nenhum commit. CPU retomada via GDB stub 9091 (sem GUI).
+
+PROCEDIMENTO (scripts novos, somente guest):
+- preparar_guest_snow.py: mata Dolphin2 stale, relanca
+  Dolphin2.exe -u dolphin2 -d -s "02-implementacao/C-dolphin/saves/save snowstyletavern.sav" <ROM> (PAUSADO),
+  espera DME, espera a carga estabilizar, imprime ANTES, sai (fica PAUSADO).
+- injetar_snow.py: RE-CONFERE destinos (caves zeradas, hooks originais) e
+  ABORTA se divergir; so entao escreve caves+hooks+mailboxes.
+- retomar_snow.py: GDB c na 9091, confirma avanco pelo frame counter.
+- teste_raguna.py (existente): teste do mailbox 0x80408240.
+- verificar_estado_final.py (existente): snapshot final somente leitura.
+
+ANTES (frame 14671, PAUSADO):
+- hook1 0x8003CE20 = 4e800020 (blr original) | hook2 0x8006454C = 9421fda0
+- cave1 0x80408000 = 00.. (livre) | cave2 0x80408A00 = 00.. (livre)
+- pool[7]=0x929EA3A0 pos=(52.000, 1.000, 323.000)
+- slot0=0x929E48E0 pos=(-150.507, 1.000, 800.420)
+- mailbox 0x80408240 = 00.. (vazio)
+
+DEPOIS (escrita, ainda PAUSADO):
+- hook1 = 483cb1e0 (bl 0x80408000) | hook2 = 483a44b4 (bl 0x80408A00)
+- cave1 head = 9421ffd893e10024 | cave2 head = 9421ffb07c0802a6
+- mailboxes 0x80408200/220/240 zerados
+
+RETOMADA (GDB 9091, sem GUI): ? -> T0f40:8022f45c;01:803af070; | c enviado
+(timeout esperado) | frame 14671 -> 14915 -> 14993 (delta 322). NAO foi preciso
+limpar JIT/Refresh Cache: a pagina do patch foi compilada na 1a execucao apos a
+carga do state (mesmo comportamento do audit anterior).
+
+TESTE DO MAILBOX 0x80408240 (frames avancando 15461..15647, leitura viva):
+- T2 seq=1 valid=1 alvo 82 -> flag 0->1, pos 52->82, last_seq 0->1,
+  last_frame=15461 (hook EXECUTOU; salvou origem UMA vez).
+- T3 valid=0 -> origem restaurada 82->52, flag 1->0.
+- T4 seq=2 -> reativou 52->82, last_seq 1->2, last_frame=15481.
+- T5 seq=3 alvo 112 -> 82->112, last_seq 2->3, last_frame=15491.
+- T6 estabilidade + timeout 60 frames -> auto-shutdown valid 1->0, pos 52;
+  slot0 INALTERADO (-150.51,1,800.42) -> independencia confirmada.
+- T7 valid=0 -> inerte (no-op).
+
+ESTADO FINAL (verificar_estado_final.py, frame 16127->16205):
+- hook1 483cb1e0 hook2 483a44b4 | mb seq=3 valid=0 flag=0 last_seq=3
+  last_frame=15491 | pool[7]=(52,1,323) | slot0=(-150.507,1,800.420).
+
+CLASSIFICACAO: os DOIS hooks estao injetados e o do Raguna (cave 0x80408A00,
+hook 0x8006454C) foi COMPROVADO EM EXECUCAO REAL (flag/seq/last_seq/last_frame
++ pool[7]+0x84/88/8C movendo 52->82->112 e restaurando), com slot0 independente
+e timeout funcionando. O hook de frame (cave 0x80408000, 0x8003CE20) executa a
+cada frame (frame avanca) e fica inerte com mailbox 0x80408220=0. JIT: sem
+Refresh Cache necessario. Nao declarar coop funcional (segue sem 2o Raguna).
+
+PROXIMA PENDENCIA TECNICA: prova VISUAL do override (1 captura do guest com
+Raguna em casa, ou autorizacao para tirar_screenshot.ps1) e, depois, ligar a
+ponte UDP ao mailbox 0x80408240 para o puppet seguir o host em tempo real.
+
+## PONTE HOST -> GUEST (mailbox 0x80408240) (30/11/2026)
+
+Objetivo: Raguna do guest acompanha o jogador do host via UDP.
+Regras: guest (Dolphin2) reutilizado (nao reiniciado); sem automacao de
+mouse/teclado/GUI; ISO/saves intactos; sem commit.
+
+ARQUIVOS:
+- Alterado: 02-implementacao/C-dolphin/ponte-real/coop_bridge.py (MAILBOX 0x80408200 -> 0x80408240;
+  doc do slot0 -> Raguna slot7). Nada mais.
+- Novos (so guest/host): iniciar_host_snow.py, medir_ponte_snow.py,
+  probe_hook_gdb.py.
+- Preservados: 02-implementacao/A-gecko-powerpc/caves/rf_hook.bin (184 B), 02-implementacao/A-gecko-powerpc/caves/rf_frame_hook.bin (300 B), caves e hooks.
+
+COMO A PONTE FUNCIONA (02-implementacao/C-dolphin/prototipos/coop_bridge.py, 20 Hz, UDP, JSON):
+- Cada lado le a posicao local em pool[7]+0x4C/5C/6C (translacao da matriz do
+  Raguna), envia {seq,x,y,z,map,slot7_ok} ao peer.
+- Recebe o pacote do peer, valida (slot7 carregado local+remoto, map igual) e
+  grava 24 B no mailbox 0x80408240: seq(u32),x/y/z(f32),valid(u32),map_id(u32).
+- O hook do Raguna (0x8006454C) le o mailbox e move pool[7]+0x84/88/8C.
+- Ctrl+C/fim: escreve valid=0 (desliga override).
+
+TESTE EXECUTADO (dois Dolphins, mesmo savestate snowstyletavern, map 33):
+- Host: Dolphin.exe (dolphin1) com snowstyletavern, pool[7]=0x929EA3A0.
+- Guest: Dolphin2.exe (dolphin2) reutilizado, hooks 483cb1e0/483a44b4 intactos.
+- Bridges: host 9001->9002 --fonte-sintetica; guest 9002->9001.
+- Logs: host enviados=2158 recebidos=2047; guest enviados=2059 recebidos=2059;
+  mailbox_valid=1 nos dois. UDP BIDIRECIONAL OK.
+- Guest mailbox 0x80408240: seq subiu 361..2168, valid=1 (pacote recebido e
+  mailbox atualizada). CONFIRMADO POR RAM.
+
+FALHA (NAO comprovado): o hook do Raguna NAO executou neste estado.
+- last_seq congelado em 3, last_frame=15491 (frame do teste anterior), pool[7]
+  pos=(52,1,323) parado, apesar de valid=1, seq novo e alvo 82.
+- Sonda direta (mailbox seq=1 valid=1 alvo 82, 3 s) tambem NAO moveu: frame
+  39157->39229, last_seq=3, pos=52. Logo FUN_8006454C nao esta sendo chamada.
+- slot0 tambem congelado (-150.51,1,800.42) -> todo o caminho de update de ator
+  (FUN_8006454C) esta ocioso (cena estatica apos ~24000 frames).
+- No turno anterior (frame ~15461, carga fresca) o hook executou (52->82->112).
+  O mecanismo do hook e valido; o estado atual do jogo nao o chama.
+
+FERRAMENTAS/INFO FALTANDO:
+- GDB stub 9091 recusou conexao (ConnectionRefused) -> nao da para sondar
+  FUN_8006454C sem reiniciar o guest (proibido nesta etapa).
+- Sem automacao de input (proibida) o jogador fica parado e a cena nao sai do
+  estado estatico.
+
+CLASSIFICACAO: ponte UDP host->guest e mailbox 0x80408240: FEITO/CONFIRMADO
+(pacote enviado, recebido, mailbox atualizada, seq++, valid=1). Movimento de
+Raguna (hook executado + posicao + visual): NAO COMPROVADO neste estado.
+Nao declarar coop funcional.
+
+PROXIMA ETAPA: obter o guest em estado de gameplay ATIVO (recarga autorizada do
+savestate snowstyletavern, que fez o hook disparar no turno anterior, OU mover o
+jogador do guest manualmente) e entao repetir a ponte, medindo last_seq/pool[7]
+e capturando 1 screenshot para a prova visual.
+
+## PROVA VISUAL DO OVERRIDE DO RAGUNA (30/11/2026) — CONCLUIDA
+
+Resultado: hook FUN_8006454C EXECUTOU e Raguna MOVEU (RAM + visual).
+
+Monitor 60 s (somente leitura), com o jogador do guest ativo:
+- t=14.0, frame 73453: pool[7] pos 52 -> 82 (mv=30.00), mb last_seq=1,
+  last_frame=15491 -> 73453 (hook executou).
+- valid virou 0 em t=16.0 (timeout ~60 frames sem seq novo) e Raguna
+  restaurou para 52.
+
+Prova visual (prova_visual_snow.py): re-arma mailbox (seq novo, alvo 82,1,323,
+valid=1, map=33); no mesmo instante pool[7] 52 -> 82, last_frame=76635.
+- 02-implementacao/C-dolphin/capturas/captura_guest_1.png: tirada com pos=82 (override ativo).
+- 02-implementacao/C-dolphin/capturas/captura_guest_3.png: tirada com pos=52 (restore).
+- Diff entre as duas: 50.8% dos pixels (bbox cobre quase toda a tela).
+- Usuario confirmou VISUALMENTE: Raguna aparece em posicoes diferentes.
+
+Classificacao: hook executado + movimento RAM + movimento VISUAL = COMPROVADO.
+Ressalva: foi 1 passo (52 -> 82) com alvo fixo no mailbox; a ponte UDP em si
+(pacote enviado/recebido, mailbox seq++, valid=1) ja estava confirmada antes.
+Para follow CONTINUO, manter a bridge ativa enviando seq crescente (o hook
+desliga sozinho apos ~60 frames sem pacote novo e restaura a posicao).
+
+Arquivos de evidencia: 02-implementacao/C-dolphin/capturas/captura_guest_1.png, 02-implementacao/C-dolphin/capturas/captura_guest_3.png (raiz do projeto).
+Nenhuma ISO/save alterada; hooks 483cb1e0/483a44b4 intactos; guest Dolphin2
+(PID 47008) e host Dolphin (PID 8676) continuam abertos.

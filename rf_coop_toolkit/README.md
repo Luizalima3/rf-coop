@@ -12,7 +12,7 @@ não implementa o co-op nem distribui arquivos do jogo.
 
 ## Instalação e execução
 
-1. Abra o PowerShell na pasta `rf_coop_toolkit`.
+1. Abra o PowerShell na pasta `00-comum/ferramentas`.
 2. Crie e ative um ambiente virtual:
 
    ```powershell

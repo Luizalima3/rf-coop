@@ -20,27 +20,27 @@ DESTINO = RAIZ / "dist" / "rf-coop-mod.zip"
 INCLUIR_ARQUIVOS = [
     ".gitignore",
     "AGENTS.md",
-    "ESTADO_DO_PROJETO.md",
-    "PLAYBOOK_APLICADO.md",
-    "RESUMO_FINAL.md",
-    "rf_coop_toolkit/requirements.txt",
+    "00-comum/historico/ESTADO_DO_PROJETO.md",
+    "00-comum/historico/PLAYBOOK_APLICADO.md",
+    "00-comum/historico/RESUMO_FINAL.md",
+    "00-comum/ferramentas/requirements.txt",
 ]
 INCLUIR_PADROES = [
-    "rf_coop_toolkit/*.py",
+    "00-comum/ferramentas/*.py",
 ]
 
 LANCADORES = {
-    "abrir_jogo1.bat": (
+    "02-implementacao/C-dolphin/automacao/abrir_jogo1.bat": (
         '@echo off\n'
         'title Jogo 1 - Dolphin (co-op)\n'
         '"%~dp0Dolphin\\Dolphin.exe" -u "%~dp0dolphin1" "%~dp0jogo\\Rune Factory - Frontier (USA).rvz"\n'
     ),
-    "abrir_jogo2.bat": (
+    "02-implementacao/C-dolphin/automacao/abrir_jogo2.bat": (
         '@echo off\n'
         'title Jogo 2 - Dolphin (co-op)\n'
         '"%~dp0Dolphin\\Dolphin2.exe" -u "%~dp0dolphin2" "%~dp0jogo\\Rune Factory - Frontier (USA).rvz"\n'
     ),
-    "iniciar_coop.bat": (
+    "02-implementacao/C-dolphin/automacao/iniciar_coop.bat": (
         '@echo off\n'
         'title Mod co-op - Rune Factory Frontier\n'
         'cd /d "%~dp0"\n'
@@ -61,23 +61,23 @@ Como preparar (1 vez):
   3. Coloque SUA cópia do jogo em:  jogo\\Rune Factory - Frontier (USA).rvz
      (você precisa ter o jogo; este pacote NÃO contém ISO/RVZ).
   4. Crie o ambiente Python:
-       py -m venv rf_coop_toolkit\\.venv
-       rf_coop_toolkit\\.venv\\Scripts\\pip install -r rf_coop_toolkit\\requirements.txt
-       rf_coop_toolkit\\.venv\\Scripts\\pip install dolphin-memory-engine
+       py -m venv 00-comum/ferramentas\\.venv
+       00-comum/ferramentas\\.venv\\Scripts\\pip install -r 00-comum/ferramentas\\requirements.txt
+       00-comum/ferramentas\\.venv\\Scripts\\pip install dolphin-memory-engine
 
 Como jogar:
-  1. Rode abrir_jogo1.bat e abrir_jogo2.bat e dê Play nos dois.
-  2. Rode iniciar_coop.bat (inicia as 4 pontes).
+  1. Rode 02-implementacao/C-dolphin/automacao/abrir_jogo1.bat e 02-implementacao/C-dolphin/automacao/abrir_jogo2.bat e dê Play nos dois.
+  2. Rode 02-implementacao/C-dolphin/automacao/iniciar_coop.bat (inicia as 4 pontes).
   3. Ctrl+C na janela do iniciador encerra tudo e restaura os NPCs.
 
 Checar se está funcionando (sem jogar):
-  py rf_coop_toolkit\\teste_qa_coop.py
+  py 00-comum/ferramentas\\teste_qa_coop.py
   Deve imprimir PASSOU com erro perto de 0.
 
 Regras importantes:
   - Nunca distribua a ISO ou a RVZ do jogo.
   - Não mexa em saves de outras pessoas.
-  - Detalhes técnicos em AGENTS.md, ESTADO_DO_PROJETO.md e RESUMO_FINAL.md.
+  - Detalhes técnicos em AGENTS.md, 00-comum/historico/ESTADO_DO_PROJETO.md e 00-comum/historico/RESUMO_FINAL.md.
 """
 
 PADROES_SENSIVEIS = [

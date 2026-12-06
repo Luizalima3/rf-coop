@@ -6,5 +6,5 @@
   Injete depois do carregamento e limpe o JIT.
 - Uma mudança por tentativa. Registre feito / falhou / por quê.
 - Sem UI automation do debugger do Dolphin (travou antes).
-- Nunca rode git push nem crie repositório. Nunca faça git add de sys/, disc/,
-  main_dol_extraido/, decomp/, *.raw, *.bin.
+- Nunca rode git push nem crie repositório. Nunca faça git add de 01-engenharia-reversa/executavel/sys/, 01-engenharia-reversa/executavel/disc/,
+  01-engenharia-reversa/executavel/main_dol_extraido/, decomp/, *.raw, *.bin.

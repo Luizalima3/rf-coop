@@ -30,7 +30,7 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - Posição autoritativa do NPC: `+0x84/+0x88/+0x8C`.
 - `+4/+8/+0xC` é cache de matriz. `+0x1C/+0x20/+0x24` é **escala (1,1,1)** —
   nunca escrever ali como posição.
-- Recorte: `docs/slot0.png`. É uma NPC segurando uma **vassoura**, em loop
+- Recorte: `00-comum/docs/slot0.png`. É uma NPC segurando uma **vassoura**, em loop
   de varrer.
 
 ### 4. Hook de override (validado)
@@ -49,7 +49,7 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
   19,76 acompanha o **alvo**, não o Dolphin — comportamento idêntico.
 
 ### 5. Ponte e prova visual (validada)
-- `coop_bridge.py`: UDP 20 Hz, origem `pool[7]+0x4C/5C/6C`, destino mailbox.
+- `02-implementacao/C-dolphin/prototipos/coop_bridge.py`: UDP 20 Hz, origem `pool[7]+0x4C/5C/6C`, destino mailbox.
 - Fonte sintética (`--fonte-sintetica`): X=52+Delta, Delta 30/60/100/60/30.
 - Prova na taverna: `mbX = 82/112/152/112/82`; centroide NPC−Raguna no guest
   `−59.8/−68.4/−88.0/−70.4/−61.8 px` e no host
@@ -63,11 +63,11 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - `teste_qa_coop.py` e `iniciar_coop.py` automatizam pontes e verificação.
 
 ### 7. Mapas e monitor
-- `docs/mapas.md`: tabelas de casa / taverna / igreja e comparativo.
+- `00-comum/docs/mapas.md`: tabelas de casa / taverna / igreja e comparativo.
   `pool[0]` mantém ponteiro `0x929E48E0` e vtable `0x803500D0` nos três.
   ID `u8 0x8049912A = 33` nos três — não distingue os lugares.
-- Backups intactos em `docs/backup_mapas/`.
-- `docs/monitor.csv`: 300 amostras; bitmask dos slots carregados variou
+- Backups intactos em `00-comum/docs/backup_mapas/`.
+- `00-comum/docs/monitor.csv`: 300 amostras; bitmask dos slots carregados variou
   8 vezes; `pool[0]` estável.
 
 ## O que NÃO foi feito
@@ -80,10 +80,10 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 ## Comandos rápidos
 
 ```
-py rf_coop_toolkit/injetar_mod.py          # compila, injeta e limpa JIT
-py rf_coop_toolkit/iniciar_coop.py         # 4 processos (2 pontes + 2 sync)
-py rf_coop_toolkit/iniciar_coop.py --verificar
-py rf_coop_toolkit/teste_qa_coop.py        # QA automatizado
+py 02-implementacao/C-dolphin/injetores/injetar_mod.py          # compila, injeta e limpa JIT
+py 02-implementacao/B-modernegekko/automacao/iniciar_coop.py         # 4 processos (2 pontes + 2 sync)
+py 02-implementacao/B-modernegekko/automacao/iniciar_coop.py --verificar
+py 02-implementacao/C-dolphin/testes/teste_qa_coop.py        # QA automatizado
 ```
 
 `DME_DOLPHIN_PROCESS_NAME` separa os processos (`Dolphin.exe` e `Dolphin2.exe`).
@@ -108,7 +108,7 @@ py rf_coop_toolkit/teste_qa_coop.py        # QA automatizado
 ## Documentação detalhada
 
 - `AGENTS.md` — histórico completo de descobertas com evidências.
-- `docs/LOG.md` — log cronológico de experimentos (feito / falhou / evidência).
-- `docs/mapas.md` — comparação de mapas e monitor.
-- `docs/slot0.png` — recorte do NPC da vassoura.
-- `PLAYBOOK_APLICADO.md` — método do repositório `cranebeaker/coop-anything`.
+- `00-comum/docs/LOG.md` — log cronológico de experimentos (feito / falhou / evidência).
+- `00-comum/docs/mapas.md` — comparação de mapas e monitor.
+- `00-comum/docs/slot0.png` — recorte do NPC da vassoura.
+- `00-comum/historico/PLAYBOOK_APLICADO.md` — método do repositório `cranebeaker/coop-anything`.

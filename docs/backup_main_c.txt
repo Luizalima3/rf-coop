@@ -1,0 +1,6 @@
+#include <symbols.h>
+
+/* Sem efeito - experimentos de engenharia reversa concluidos. */
+void ModMain(void)
+{
+}

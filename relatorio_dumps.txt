@@ -2,7 +2,7 @@
 RELATÓRIO DE ANÁLISE E COMPARAÇÃO DE DUMPS
 ============================================================
 
---- DUMP 1: mem1parado.raw ---
+--- DUMP 1: 02-implementacao/C-dolphin/dumps/mem1parado.raw ---
 Tamanho: 25,165,824 bytes (24576.00 KB)
 SHA-256: 81c6200a31e023780389dd42813b6e7ccccb01043b4052c03c5bbf5d25367501
 Primeiros 32 bytes (Hex): 52 55 46 45 4D 56 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5D 1C 9E A3 00 00 00 00
@@ -41,7 +41,7 @@ Total de strings legíveis: 30600 (19911 únicas)
   0x00379B61: Program exception : Possible illegal instruction/operation at or around 0x%x (read from SRR0)
   0x003869B4: Error: The firmware doesn't support shutdown feature.
 
---- DUMP 2: mem1 movendo.raw ---
+--- DUMP 2: 02-implementacao/C-dolphin/dumps/mem1 movendo.raw ---
 Tamanho: 25,165,824 bytes (24576.00 KB)
 SHA-256: c9c7e7b2e0656801ae558971a1005901b97c79fa37fbf37ef6a2d6f32e4f6b6b
 Primeiros 32 bytes (Hex): 52 55 46 45 4D 56 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 5D 1C 9E A3 00 00 00 00

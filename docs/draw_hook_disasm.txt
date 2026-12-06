@@ -1,0 +1,40 @@
+8040c000  stwu  r1, -0x260(r1)
+8040c004  stwu  r1, -0x50(r1)
+8040c008  mflr  r0
+8040c00c  stw  r0, 0x4c(r1)
+8040c010  stmw  r27, 0xc(r1)
+8040c014  mr  r27, r3
+8040c018  lis  r28, -0x7fb8
+8040c01c  ori  r28, r28, 0x63d8
+8040c020  lwz  r28, 0(r28)
+8040c024  cmpwi  r28, 0
+8040c028  beq  0x8040c1a8
+8040c02c  cmpw  r27, r28
+8040c030  bne  0x8040c1a8
+8040c034  lis  r29, -0x7fc0
+8040c038  ori  r29, r29, 0x8200
+8040c03c  lwz  r30, 0x10(r29)
+8040c040  cmpwi  r30, 0
+8040c044  beq  0x8040c1a8
+8040c048  lis  r30, -0x7fb8
+8040c04c  ori  r30, r30, 0x63d8
+8040c050  lwz  r30, 0x1c(r30)
+8040c054  cmpwi  r30, 0
+8040c058  beq  0x8040c184
+8040c05c  lfs  f1, 0x84(r30)
+8040c060  lfs  f2, 0x88(r30)
+8040c064  lfs  f3, 0x8c(r30)
+8040c068  lfs  f4, 4(r29)
+8040c06c  lfs  f5, 8(r29)
+8040c070  lfs  f6, 0xc(r29)
+8040c074  fsubs  f4, f4, f1
+8040c078  fsubs  f5, f5, f2
+8040c07c  fsubs  f6, f6, f3
+8040c080  fmuls  f7, f4, f4
+8040c084  fmadds  f7, f5, f5, f7
+8040c088  fmadds  f7, f6, f6, f7
+8040c08c  lis  r30, 0x47af
+8040c090  ori  r30, r30, 0xc800
+8040c094  stw  r30, 0x40(r1)
+8040c098  lfs  f8, 0x40(r1)
+8040c098  lfs  f8, 0x40(r1)

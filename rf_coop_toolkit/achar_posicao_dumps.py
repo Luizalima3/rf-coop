@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import numpy as np
 
-CAMINHO_PARADO = (__import__("os").path.join(__import__("os").path.dirname(__file__), "..", "mem1parado.raw"))
-CAMINHO_MOVENDO = (__import__("os").path.join(__import__("os").path.dirname(__file__), "..", "mem1 movendo.raw"))
+CAMINHO_PARADO = (__import__("os").path.join(__import__("os").path.dirname(__file__), "..", "02-implementacao/C-dolphin/dumps/mem1parado.raw"))
+CAMINHO_MOVENDO = (__import__("os").path.join(__import__("os").path.dirname(__file__), "..", "02-implementacao/C-dolphin/dumps/mem1 movendo.raw"))
 BASE = 0x80000000
 MINIMO, MAXIMO = 0.5, 200.0
 

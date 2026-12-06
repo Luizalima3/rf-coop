@@ -1,15 +1,15 @@
 """Bridge de co-op por memoria para Rune Factory Frontier (Dolphin).
 
-Le a posicao real do jogador local (0x804B9F14), envia por UDP e grava
-a posicao remota no MAILBOX do hook de override do slot 0. O hook faz a
-suavizacao (0.35 por chamada) e desliga sozinho se o seq parar por 60 frames.
+Le a posicao real do jogador local (pool[7]+0x4C/5C/6C), envia por UDP e grava
+a posicao remota no MAILBOX do hook de override do Raguna (slot 7). O hook faz
+a suavizacao (0.35 por chamada) e desliga sozinho se o seq parar por 60 frames.
 
-Layout do mailbox (0x80408200): seq(u32), x/y/z(f32), valid(u32),
+Layout do mailbox (0x80408240): seq(u32), x/y/z(f32), valid(u32),
 last_seq(u32), last_frame(u32), restore x/y/z(f32).
 
 Uso (um processo por Dolphin):
-  py coop_bridge.py --port 9001 --peer 127.0.0.1 --peer-port 9002
-  py coop_bridge.py --port 9002 --peer 127.0.0.1 --peer-port 9001
+  py 02-implementacao/C-dolphin/prototipos/coop_bridge.py --port 9001 --peer 127.0.0.1 --peer-port 9002
+  py 02-implementacao/C-dolphin/prototipos/coop_bridge.py --port 9002 --peer 127.0.0.1 --peer-port 9001
 
 Ctrl+C desliga o override (valid=0) e encerra. Nao salva o jogo.
 """
@@ -25,7 +25,7 @@ import time
 import dolphin_memory_engine as dme
 
 POOL = 0x804863D8
-MAILBOX = 0x80408200
+MAILBOX = 0x80408240
 HZ = 20
 
 # A origem correta e a translação da matriz do slot 7 (Raguna), relida a cada

@@ -25,7 +25,7 @@ try:
         time.sleep(1.0 / 60)
     saida = subprocess.run(
         ["powershell", "-ExecutionPolicy", "Bypass", "-File",
-         r"C:\Users\JAN\rf coop\rf_coop_toolkit\tirar_screenshot.ps1"],
+         r"C:\Users\JAN\rf coop\02-implementacao\C-dolphin\automacao\tirar_screenshot.ps1"],
         capture_output=True, text=True)
     print("screenshot:", saida.stdout.strip(), flush=True)
 finally:

@@ -1,0 +1,15 @@
+SESSAO GDB - rotinas de movimento RFF NTSC-U
+inicio=20:45:09 status_boot=T0f40:802de9f0;01:80586b18;
+interrupcao=T0540:8024852c;01:80585690;
+Z0 80068A8C: OK
+Z0 800DB6E4: OK
+Z0 8007B194: OK
+--- paradas ---
+  0.008s PC=8007B194 NO_skeleton    LR=40000017 | r3=929FC940 None | r4=00000007 None | r5=00000000 None
+  0.016s PC=8007B194 NO_skeleton    LR=EF4002AE | r3=91C70940 None | r4=00000001 None | r5=00000001 None
+  0.019s PC=8007B194 NO_skeleton    LR=EF4002AE | r3=91C716E0 None | r4=00000001 None | r5=00000061 None
+  0.021s PC=8007B194 NO_skeleton    LR=EF4002AE | r3=91C71480 None | r4=00000001 None | r5=00000002 None
+  0.024s PC=8007B194 NO_skeleton    LR=EF4002AE | r3=91C72200 None | r4=00000001 None | r5=00000002 None
+  0.031s PC=8007B194 NO_skeleton    LR=EF4002AE | r3=91E29AC0 None | r4=00000001 None | r5=C0000000 None
+  0.036s PC=8007B194 NO_skeleton    LR=00000000 | r3=91E3BBC0 None | r4=00000001 None | r5=E0000000 None
+fim: ConnectionResetError: [WinError 10054] Foi forçado o cancelamento de uma conexão existente pelo host remoto

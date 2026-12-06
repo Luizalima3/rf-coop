@@ -1,4 +1,4 @@
-"""Monitor SOMENTE LEITURA, 1 amostra/s, em docs/monitor.csv."""
+"""Monitor SOMENTE LEITURA, 1 amostra/s, em 00-comum/docs/monitor.csv."""
 import csv
 import os
 import struct
@@ -9,7 +9,7 @@ import dolphin_memory_engine as dme
 
 POOL = 0x804863D8
 FRAME = 0x80570FF4
-SAIDA = os.path.join(os.path.dirname(__file__), "..", "docs", "monitor.csv")
+SAIDA = os.path.join(os.path.dirname(__file__), "..", "00-comum/docs", "monitor.csv")
 DUR = int(sys.argv[1]) if len(sys.argv) > 1 else 300
 
 dme.hook()

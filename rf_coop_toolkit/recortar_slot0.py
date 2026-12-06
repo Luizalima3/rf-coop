@@ -6,7 +6,7 @@ from PIL import Image
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else r"dolphin1\ScreenShots\RUFEMV\RUFEMV_2026-11-29_22-41-24.png"
 CX, CY = 245, 342  # centroide medido do vestido rosa no screenshot A
-OUT = os.path.join("docs", "slot0.png")
+OUT = os.path.join("00-comum/docs", "slot0.png")
 
 im = Image.open(SRC).convert("RGB")
 w, h = im.size

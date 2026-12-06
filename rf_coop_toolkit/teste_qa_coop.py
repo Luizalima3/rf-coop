@@ -25,7 +25,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent
 VENV_PY = RAIZ / ".venv" / "Scripts" / "python.exe"
 PY = str(VENV_PY) if VENV_PY.exists() else sys.executable
-PONTE = RAIZ / "coop_bridge.py"
+PONTE = RAIZ / "02-implementacao/C-dolphin/prototipos/coop_bridge.py"
 MONITOR = RAIZ / "monitor_puppet.py"
 PORTA_ALVO = 9002  # ponte do Dolphin 2
 
