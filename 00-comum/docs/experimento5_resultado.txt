@@ -1,0 +1,14 @@
+status: T0f40:8022f45c;01:803af070;
+frame: 00003955
+bp FUN_80064B98: OK
+up[03] r3=929EA3A0  <<< POOL7 (Raguna 1)
+up[07] r3=929EA3A0  <<< POOL7 (Raguna 1)
+up[11] r3=929EA3A0  <<< POOL7 (Raguna 1)
+up[28] r3=929EA3A0  <<< POOL7 (Raguna 1)
+up[32] r3=929EA3A0  <<< POOL7 (Raguna 1)
+up[36] r3=929EA3A0  <<< POOL7 (Raguna 1)
+up[53] r3=929EA3A0  <<< POOL7 (Raguna 1)
+up[57] r3=929EA3A0  <<< POOL7 (Raguna 1)
+pool5: False  pool7: True
+outros r3 mais frequentes: [('0x0', 43), ('0x929e48e0', 9)]
+removendo bp: T0540:80064b98;01:80587b38;

@@ -1,0 +1,15 @@
+status: T0f40:8022f45c;01:803af070;
+frame antes: 0000394f
+mailbox escrita (Raguna 2 slot 5)
+bp: OK
+hit 0: r3(raiz?)=8046d8c8 r31=00000001 r4=00000001
+   contador *(raiz+0x2288): 14
+   refs às entidades/raízes: []
+hit 1: r3(raiz?)=8046d8c8 r31=00000002 r4=00000002
+   contador *(raiz+0x2288): 14
+   refs às entidades/raízes: []
+hit 2: r3(raiz?)=8046d8c8 r31=00000004 r4=00000004
+   contador *(raiz+0x2288): 14
+   refs às entidades/raízes: []
+removendo bp: OK
+ERRO: TimeoutError('timed out')

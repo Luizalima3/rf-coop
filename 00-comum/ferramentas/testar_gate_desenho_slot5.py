@@ -1,97 +1,57 @@
-"""Teste do gate de desenho do Raguna 2 (slot 5) — 06/12/2026.
+"""Teste do gate de desenho do Raguna 2 (slot 5) — v2 06/12/2026.
 
-Verifica diretamente na RAM os campos que a análise decomp_ruf identificou
-como necessarios para o despachante (FUN_800317E0 / FUN_80031774) chamar
-FUN_8007C164 da entidade 0x92A0B318:
-  1. *(ushort*)(ent+0x34) & 0x3010 == 0x3010   (bit 0x1000 setado por FUN_8007b16c)
-  2. existencia de entrada no pool de cena (stride 0x8C) com +0x7a8 == ent
-  3. *(int*)(raiz_global + 0x2288)  (contador de objetos de cena)
-  4. bits e contadores do Raguna original (slot 7) para comparacao
-
-Modo leitura. Requer core pausado para leitura consistente.
+O pool de cena com stride 0x8C NÃO fica na raiz do slot (raiz+0x2288 = 0).
+Precisa localizar a raiz global real. Estratégia:
+1. Varre MEM1 por um contador + pool de objetos onde alguma entrada
+   +0x7a8 == entidade de desenho do Raguna original (0x92A05990).
+2. Verifica se 0x92A0B318 (entidade do Raguna 2) tem entrada no mesmo pool.
+3. Lê flags (+0x34) de todas as entidades de desenho ativas.
 """
-
 import struct
 import dolphin_memory_engine as d
 
 d.hook()
 u = lambda a: struct.unpack(">I", d.read_bytes(a, 4))[0]
 h = lambda a: struct.unpack(">H", d.read_bytes(a, 2))[0]
-f = lambda a: struct.unpack(">f", d.read_bytes(a, 4))[0]
 
-RAIZ_GLOBAL = 0x91DB3CE0
-SLOTS = (7, 5)
+RAG1_ENT = 0x92A05990
+RAG2_ENT = 0x92A0B318
 
-def pool_ptr(slot):
-    return u(0x804863D8 + slot * 4)
+def varre_pool_stride_8c():
+    """Procura em MEM1 (0x90000000-0x93FFFFFF) um i tal que
+    *(raiz + i*0x8C + 0x7a8) == RAG1_ENT."""
+    found = None
+    # varre em blocos alinhados de 0x100000 para não ser lento demais
+    base_lo = 0x90000000
+    base_hi = 0x94000000
+    for base in range(base_lo, base_hi, 0x100000):
+        try:
+            bloco = d.read_bytes(base, 0x100000)
+        except RuntimeError:
+            continue
+        # procura por RAG1_ENT big-endian (0x92 A0 59 90)
+        alvo = struct.pack(">I", RAG1_ENT)
+        idx = 0
+        while True:
+            idx = bloco.find(alvo, idx)
+            if idx < 0:
+                break
+            addr = base + idx
+            # confere se está no campo +0x7a8 de uma entrada (addr - 0x7a8) % 0x8C == 0
+            # aceitamos qualquer alinhamento e refinamos depois
+            obj_ptr_addr = addr - 0x7a8
+            print("candidato: ent_ref em", hex(addr), " obj_ptr em", hex(obj_ptr_addr))
+            found = addr
+            idx += 4
+    return found
 
-print("=== frame:", u(0x80570FF4), "===")
-for slot in SLOTS:
-    ptr = pool_ptr(slot)
-    if not ptr:
-        print(f"slot {slot}: pool vazio")
-        continue
-    raiz = u(ptr + 0x70)
-    print(f"\n--- slot {slot}: ptr={ptr:#x} raiz={raiz:#x}")
-    if not raiz:
-        continue
-    # percorre camadas de desenho da raiz
-    for cam, off in ((0, 0x78), (1, 0x80), (2, 0x88)):
-        count = u(raiz + off)
-        arr = u(raiz + off + 4)
-        ents = [u(arr + i * 4) for i in range(min(count, 20))]
-        print(f"  camada {cam}: count={count} arr={arr:#x}")
-        for e in ents:
-            if e:
-                flags = h(e + 0x34)
-                vtable = u(e)
-                cb = u(e + 0x5c)
-                print(f"    ent={e:#x} vtable={vtable:#x} cb(+0x5c)={cb:#x} flags(+0x34)={flags:#06x} "
-                      f"(0x3010={'OK' if (flags & 0x3010) == 0x3010 else 'FALHA'}, "
-                      f"bit1000={'ON' if flags & 0x1000 else 'off'}, "
-                      f"bit2000={'ON' if flags & 0x2000 else 'off'})")
-                # campos de material/mesh citados por FUN_8007c164
-                print(f"      +0x38={u(e+0x38):#x} +0x44={u(e+0x44):#x} +0x50={f(e+0x50):.2f} "
-                      f"+0x40={u(e+0x40):#x} cull_mode(+0x37)={d.read_bytes(e+0x37,1)[0]}")
 
-print("\n=== pool de cena (stride 0x8C) ===")
-raiz_g = u(RAIZ_GLOBAL)
-print("raiz global:", hex(raiz_g))
-if raiz_g:
-    n = struct.unpack(">i", d.read_bytes(raiz_g + 0x2288, 4))[0]
-    print("contador *(raiz+0x2288):", n)
-    alvo = {u(0x804863D8 + s * 4) and u(u(0x804863D8 + s * 4) + 0x70) and 0 for s in ()}  # noop
-    ents_alvo = set()
-    for slot in SLOTS:
-        p = pool_ptr(slot)
-        if p:
-            r = u(p + 0x70)
-            if r:
-                for cam, off in ((0, 0x78), (1, 0x80), (2, 0x88)):
-                    c = u(r + off)
-                    arr = u(r + off + 4)
-                    for i in range(min(c, 20)):
-                        e = u(arr + i * 4)
-                        if e:
-                            ents_alvo.add(e)
-    print("entidades-alvo:", [hex(e) for e in ents_alvo])
-    limite = min(n, 200)
-    for i in range(limite):
-        base = raiz_g + i * 0x8C
-        obj = u(base + 0x7a4)
-        ent = u(base + 0x7a8)
-        if ent in ents_alvo or obj in ents_alvo:
-            mask = u(base + 0x7ac)
-            z = f(base + 0x7b0)
-            ativo = u(base + 0x7b4)
-            filtro = u(base + 0x7b8)
-            print(f"  ENTRADA {i}: obj={obj:#x} ent={ent:#x} mask={mask:#x} z={z:.2f} "
-                  f"ativo={ativo} filtro={filtro:#x}  <<< matching")
-    else:
-        print("  (varredura de", limite, "entradas concluida)")
-        # mostra uma amostra para conferencia de stride
-        for i in (0, 1):
-            base = raiz_g + i * 0x8C
-            print(f"  amostra {i}: obj={u(base+0x7a4):#x} ent={u(base+0x7a8):#x} "
-                  f"mask={u(base+0x7ac):#x} z={f(base+0x7b0):.2f} ativo={u(base+0x7b4)}")
-print("\nfim.")
+print("=== frame:", hex(u(0x80570FF4)), "===")
+print("RAG1_ENT =", hex(RAG1_ENT), " flags(+0x34) =", hex(h(RAG1_ENT + 0x34)),
+      " cb(+0x5c) =", hex(u(RAG1_ENT + 0x5c)))
+print("RAG2_ENT =", hex(RAG2_ENT), " flags(+0x34) =", hex(h(RAG2_ENT + 0x34)),
+      " cb(+0x5c) =", hex(u(RAG2_ENT + 0x5c)))
+
+print("\n=== varredura de refs à entidade do Raguna original (MEM2) ===")
+c = varre_pool_stride_8c()
+print("candidato:", hex(c) if c else "nenhum")

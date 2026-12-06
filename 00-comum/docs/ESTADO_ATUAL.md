@@ -1,5 +1,18 @@
 # Estado atual do mod co-op
 
+> **Atualização 06/12 (2) — procedimento de abertura FIXADO e spawn
+> reproduzido:** o documento `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md`
+> contém a linha de comando validada (boot `-b -s savestate s05`), a
+> retomada do core via GDB stub (único método que funciona — F10/menu
+> não retomam) e a sequência completa de injeção do hook + spawn.
+> O spawn do slot 5 foi reproduzido com sucesso nesta sessão:
+> `pool[5]=0x929E8CE0`, vtable Raguna, estados `1→2`, mailbox consumida.
+> **Bloqueio de render continua:** o bit `0x1000` de `ent+0x34` é
+> setado/limpado POR FRAME, então a leitura estática mostra 0; o pool de
+> cena (stride 0x8C) ainda não foi localizado por varredura de refs — o
+> Experimento 1 via GDB (breakpoint `0x80031878`) continua sendo o passo
+> decisivo, agora fácil de executar com o stub habilitado no procedimento.
+>
 > **Atualização 06/12 (análise decomp_ruf do caminho de desenho — reforça H1,
 > explica o mecanismo do H2 e do desenho):** revisão estática do decomp
 > (`01-engenharia-reversa/decomp/decomp_ruf/functions/`) confirmou a cadeia
@@ -22,17 +35,19 @@
 > **entidade de desenho** (não a raiz), e a seleção do callback vem da
 > **vtable da entidade `+0x5c`** — ou seja, o despachante é dirigido pela
 > raiz mas o desenho em si é da entidade.
-> **Implicação para H1/H2:** a captura GDB de 05/12 que viu só
-> `0x91db3ce0` na entrada `0x800318a8` ainda vale, MAS agora sabemos que
-> a raiz do Raguna 2 precisa estar ligada à árvore global para ser visitada
-> — e o Experimento 1 (breakpoint em `0x80031878` com amostragem de r3/r4/
-> CTR) já está instrumentado em
-> `02-implementacao/C-dolphin/automacao/gdb_experimento1_h1h2.py`.
-> **Adicionar ao Experimento 1:** verificar também os bits
-> `*(ushort*)(0x92A0B318+0x34) & 0x3010` na RAM com o core pausado — se
-> != 0x3010, o bloqueio está ANTES do despacho (a entidade não está
-> pronta para desenho) e H2 passa a ser a hipótese primária.
-> Detalhes: `00-comum/docs/investigacao/SESSAO_05_12_SPAWN_SLOT5.md`.
+> **Implicação para H1/H2 (RESOLVIDO e SUPERADO em 06/12):**
+> Experimento 1 executado: nem o Raguna 1 nem o Raguna 2 passam pelo
+> despachante global `FUN_800318A8` (40 hits: r3 sempre `0x91DB3CE0`).
+> O pool de cena `0x8046D8C8` também foi refutado (varredura completa).
+> **Modelo real:** o desenho do personagem é feito pela chamada
+> `FUN_800318A8(pool_obj+0x70, param2)` dentro de `FUN_80064B98` — a
+> raiz visual do próprio ator. O bloqueio real do Raguna 2 é que o
+> **update do herói não roda para o slot 5** (laço de update visita só
+> `pool[0]`). Detalhes:
+> `00-comum/docs/investigacao/CAMINHO_DESENHO_REAL_06_12.md`.
+> **Procedimento de abertura fixado** (boot `-b -s s05`, modo debug,
+> jogo em janela separada, retomada via GDB):
+> `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md`.
 >
 > **Atualização 05/12 (Fase 1 completa, Fase 2 bloqueada):** o spawn do
 > **slot 5** via hook funciona: `pool[5] = 0x929E8CE0` com vtable

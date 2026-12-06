@@ -3008,3 +3008,134 @@ animacao/controle proprios (depende de decomp, fora de alcance).
   (leitura de `ent+0x34 & 0x3010`, contador `raiz+0x2288`, varredura do pool
   de cena stride 0x8C) — decide H1/H2 sem GDB.
 - `SESSAO_05_12_SPAWN_SLOT5.md` atualizado com os novos caminhos.
+
+## 2026-12-06 (3) — Procedimento validado de abertura + spawn reproduzível
+
+- **Documento novo:** `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md` —
+  fixa o ÚNICO procedimento que funciona para abrir o jogo com o savestate
+  s05, core rodando e hooks prontos (boot `-b -s`, retomada via GDB stub,
+  injeção do hook `0x800F35E8`, spawn via mailbox `0x80408220`).
+- **Spawn do slot 5 reproduzido com sucesso nesta sessão** (evidência):
+  flag `1→0` (consumida), `pool[5]=0x929E8CE0`, vtable `0x80363E80`
+  (Raguna), estados `1→2`. O procedimento anterior (sessão 05/12) foi
+  repetido sem alterações.
+- **Bloqueio de render:** entidades de desenho do Raguna original
+  (`0x92A05990`) e do Raguna 2 (`0x92A0B318`) têm flags `+0x34` = 0 (nenhuma
+  das duas tem o bit `0x1000` setado no momento da leitura) — o bit é
+  setado/limpado **por frame** (`FUN_8007b16c` dentro de `FUN_80089454`),
+  então a leitura fora do frame de desenho mostra 0. O pool de cena com
+  stride `0x8C` não foi localizado em MEM1/MEM2 com refs diretas à
+  entidade — a próxima varredura precisa procurar pelo **objeto de cena**
+  (`+0x7a4`) em vez da entidade, ou usar GDB para capturar `iVar3` em
+  `FUN_80089454`.
+- **Tentativas de retomada do core que FALHARAM** (registradas para não
+  repetir): F10/Ctrl+P/espaço/P/F12, menu Emulação, toolbar "Começar",
+  duplo-clique na lista, `RenderToMain=True`, `DebugModeEnabled=True`.
+  A retomada que FUNCIONOU foi o GDB stub (`c`), com `GDBStubEnabled=True`
+  e `CPUCore=0`.
+
+## 2026-12-06 (4) — Pool de cena excludo: 0x8046D8C8 NÃO contém os Ragunas
+
+- **EVIDÊNCIA** (`experimento_pool_resultado.txt`): bp em `0x80089470`
+  (laço de `FUN_80089454`) capturou `r3 = 0x8046D8C8` (raiz do pool) em
+  3 hits, com contador `*(raiz+0x2288) = 14`. A varredura de **todas as
+  offsets** das 14 entradas (stride 0x8C) **não encontrou NENHUMA ref** a
+  `0x92A05990` (Raguna1-ent), `0x92A0B318` (Raguna2-ent), `0x92A020C0`
+  (Raguna1-raiz) ou `0x92A07FC0` (Raguna2-raiz).
+- **CONCLUSÃO:** o pool de cena `0x8046D8C8` (14 entradas, stride 0x8C)
+  não contém os nós de renderização do Raguna. Os nós que ele contém
+  (`0x91DBxxxx/0x91DCxxxx`, dump do nó `0x91DBB480` com `91cfbd18`,
+  `8007b158/8007bf90`, flags `30360200`) são **outros objetos de cena**
+  (NPCs/props), não os personagens.
+- **FATO refutado:** a hipótese de que `FUN_80089454` processa os
+  personagens através desse pool está **ERRADA** — os Ragunas não
+  passam por lá.
+- **Nova direção:** o desenho dos personagens é disparado pela **lista de
+  camadas da raiz visual** (`raiz+0x78/0x80/0x88` — camada 0 do Raguna 1
+  contém a entidade `0x92A05990` como 7º item de 8, confirmado via leitura
+  de `arr = *(raiz+0x78+4)`). A pergunta agora é **quem percorre as
+  camadas da raiz visual** e por que a raiz do Raguna 2 (`0x92A07FC0`)
+  não tem camadas populadas.
+- **Estado do Raguna 2 nesta sessão:** spawn reproduzido com raiz
+  `pool5+0x70 = 0x92A07FC0` (confirmado), mas a entidade de desenho
+  `0x92A0B318` **não renderiza**.
+
+## 2026-12-06 (5) — Despachante: NEGA nenhuma raiz de Raguna; caminho real é outro
+
+- **EVIDÊNCIA** (`experimento_h1h2_resultado.txt`, 40 hits com 2 bps —
+  entrada `0x800318A8` e bctrl `0x80031878`): em **nenhum** hit o `r3`
+  foi `0x92A020C0` (raiz Raguna 1) ou `0x92A07FC0` (raiz Raguna 2).
+  Sempre `0x91DB3CE0` com `r4` variando em stride `0xC8`.
+- **CORREÇÃO do modelo anterior:** nem o Raguna 1 passa pelo despachante
+  `FUN_800318A8`! O desenho dos personagens usa **outro caminho** — a
+  lista de camadas da raiz visual (`raiz+0x78/0x80/0x88`), que contém a
+  entidade `0x92A05990` (leitura direta de RAM: 7º item de 8 na camada 0
+  de `0x92A020C0`). O `FUN_800318A8` desenha a cena global
+  (props/NPCs/nós `0x91DBxxxx`), não os personagens.
+- **Implicação:** H1 e H2 (definidos para `FUN_800318A8`) foram
+  **superados**. A pergunta real é: **quem percorre as camadas da raiz
+  visual e por que a raiz do Raguna 2 não é percorrida**. Candidato
+  estático: `FUN_80064B98(pool_obj, param2)` chama
+  `FUN_800318A8(pool_obj+0x70, param2)` quando `*(int*)(pool_obj+0xcc)==0`
+  — i.e., o UPDATE do ator desenha sua própria árvore visual. Se o
+  update do Raguna 2 (slot 5) não roda (o laço de update visita só
+  `pool[0]` — LOG 05/12), o desenho dele nunca é chamado.
+- **NOVO BLOQUEIO REAL:** o laço de update do herói (bp `0x8005a8e4`)
+  só visitou `pool[0]` na captura de 05/12. Se isso persiste, o Raguna 2
+  nunca é atualizado nem desenhado. **Próximo Experimento 4:** bp em
+  `0x8005a8e4` com o Raguna 2 ativo, amostrar `r3` por N hits e
+  verificar se algum `r3 == 0x929E8CE0` (pool5). Se não, descobrir
+  quem itera o pool de atores e por que o slot 5 é pulado.
+
+## 2026-12-06 (6) — Experimento 4: bp 0x8005a8e4 NÃO pega os pools de ator
+
+- **EVIDÊNCIA** (`experimento4_resultado.txt`): bp `0x8005a8e4` (bctrl do
+  laço de update) com o Raguna 2 ativo: 50 hits, `r3 = 0` (e `r4` com
+  valores de stack `0x9032`). Nenhum hit com `r3 = 0x929E8CE0` (pool5) ou
+  `0x929EA3A0` (pool7).
+- **CONCLUSÃO:** o bctrl em `0x8005a8e4` **não é** o laço de update de
+  atores do pool `0x804863D8` — era uma interpretação errada da captura
+  de 05/12. `r3=0` indica chamada com objeto nulo (função de sistema),
+  não iteração de atores.
+- **Estado atual do conhecimento real:**
+  1. O despachante de desenho `FUN_800318A8` é genérico (recebe raiz
+     visual de quem chama) — confirmado (Experimento 1, 40 hits).
+  2. O desenho do Raguna 1 vem das camadas de sua raiz visual
+     `0x92A020C0` (entidade `0x92A05990` na camada 0).
+  3. Quem chama `FUN_800318A8` com a raiz do ator: candidato estático
+     `FUN_80064B98(pool_obj, param2)` — chama
+     `FUN_800318A8(pool_obj+0x70, param2)` quando `*(int*)(pool_obj+0xCC)==0`
+     (decomp `decomp_002.c` ~linha 2077).
+  4. **Próximo Experimento 5:** bp GDB em `FUN_80064B98` (`0x80064b98`)
+     amostrando r3 (pool_obj): verificar se aparece `0x929EA3A0` (pool7)
+     e se `0x929E8CE0` (pool5) aparece com o Raguna 2 ativo. Se pool5
+     não aparecer, descobrir quem chama `FUN_80064B98` e por que só
+     o slot 0/atual roda.
+- **Documentação atualizada:** `CAMINHO_DESENHO_REAL_06_12.md` (modelo
+  real de desenho), `PROCEDIMENTO_ABERTURA_DOLPHIN.md` (procedimento
+  fixado de boot + GDB), `LOG.md` (esta entrada).
+
+## 2026-12-06 (7) — Experimento 5: BLOQUEIO REAL CONFIRMADO (update não visita pool5)
+
+- **EVIDÊNCIA** (`experimento5_resultado.txt`): bp em `FUN_80064B98`
+  (`0x80064b98`) com o Raguna 2 ativo (spawn consumido, `pool[5]` vivo):
+  60 hits — `r3 = 0x929EA3A0` (pool7/Raguna 1) em **8 hits**, `r3 =
+  0x929E48E0` (pool0/NPC) em 9 hits, `r3 = 0` em 43 hits.
+  **`0x929E8CE0` (pool5/Raguna 2): NUNCA apareceu.**
+- **CONCLUSÃO (bloqueio real do render):** a cadeia
+  `FUN_80064B98(pool_obj) → FUN_800318A8(pool_obj+0x70) → camadas →
+  ent+0x5c → FUN_8007C164 → GX` roda **por ator**, e o loop de update
+  chama `FUN_80064B98` para `pool[0]` (NPC) e `pool[7]` (Raguna 1) —
+  **mas nunca para `pool[5]`** (Raguna 2), mesmo com o slot 5 ativo
+  (estados 1→2, `+0x260=1`, raiz própria `0x92A07FC0`).
+- **Implicação:** o Raguna 2 tem estruturas completas mas está fora do
+  loop de update/desenho de atores. Para aparecer, é preciso descobrir
+  **quem itera os slots** e chama `FUN_80064B98` por slot — e qual
+  condição exclui o slot 5. Candidatos estáticos (a analisar):
+  `FUN_8006454C` (o laço que o hook `0x800F35E8` intercepta),
+  `FUN_800F35D4`, e a lista ligada de atores `0x8046B7E4` (o Raguna 2
+  FOI registrado lá — limite 2 — na sessão 05/12, mas talvez a
+  iteração real use outra lista).
+- **Próximo Experimento 6:** bp em `FUN_8006454C` (0x8006454C) amostrando
+  r3 — verificar se pool7 aparece e pool5 não; se sim, ler o código do
+  laço (decomp `decomp_002.c`) para achar a condição de exclusão.
