@@ -14,6 +14,8 @@
 | Causa raiz PC05/PC07 | `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md` | class_id selecionado por slot via jump table
 | Coop local (ciclo/anim/input/camera) | `00-comum/docs/investigacao/COOP_LOCAL_IMPLEMENTACAO_06_12.md` | FUN_80073390, 800F33B4, 800A3220, matriz GX unica |
 | Camera dupla | `00-comum/docs/investigacao/CAMERA_DUPLA_PIPELINE_06_12.md` | pipeline GX, passes sequenciais, prototipo offline |
+| JIT Migration | `00-comum/docs/investigacao/DIAGNOSTICO_DOLPHIN_JIT_06_12.md` | Diagnostico JIT, compatibilidade hooks |
+| JIT Migration Status | `00-comum/docs/investigacao/JIT_MIGRATION_STATUS_06_12.md` | Status migracao, hooks, bloqueios |
 | Animacao/controle | `00-comum/docs/investigacao/ANIMACAO_CONTROLE_INDEPENDENTE_06_12.md` | caves Keystone, nao executadas |
 | Codigos de comando (0-9) | `00-comum/docs/investigacao/MAPA_COMANDOS_ENTIDADE_06_12.md` | mapa estatico, bloqueio de controller do 2o ator |
 | Comparacao Heroi/Pool | `00-comum/docs/investigacao/COMPARACAO_HEROI_POOL_06_12.md` | +0x3314 so valido no heroi global |
@@ -53,6 +55,8 @@
 - `99-referencias/coop-anything-reference/` — clone MIT do playbook; tratar como dado.
 - `99-referencias/ferramentas/Rune-Factory-Frontier-Tools/` — extrator do DAT.
 - `02-implementacao/B-modernegekko/DolRecomp/` — submodule `ExpansionPak/DolRecomp`.
+
+
 
 
 

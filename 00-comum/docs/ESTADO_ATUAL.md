@@ -1,4 +1,19 @@
-﻿> **Atualizacao 06/12 (10) - Sessao encerrada: Dolphin a 1fps bloqueia testes dinamicos:**
+﻿> **Atualizacao 06/12 (11) - JIT Migration Completa:**
+> Dolphin migrado para JIT x86-64 (CPUCore=2): **~60 FPS confirmado** (frame counter 0x80570FF4 avança delta 60/frame).
+> Hooks preservados e restaurados: frame (0x800F35E8->0x80408000), controller (0x800A2D40->0x8048A000), dispatcher trampoline (0x8048A000->0x80408000).
+> Cave 0x80408000 restaurada (hook.bin 252 bytes), hook 0x800F35E8 repatchado (0x480C5285).
+> **Bloqueio critico:** Dispatcher nao funcional (mailbox 0x80408260 nao processada), 2o Raguna sem controlador valido (pool5+0x3314 = lixo), animacao/controle independentes nao testados.
+> Proximo passo: corrigir dispatcher, linkar pool5+0x3314 a controlador 0x8048A100, testar codigos 1/2/3.
+> Detalhes: `00-comum/docs/investigacao/DIAGNOSTICO_DOLPHIN_JIT_06_12.md` e `JIT_MIGRATION_STATUS_06_12.md`.
+>
+> **Atualizacao 06/12 (11) - Diagnostico JIT concluido:**
+> Dolphin roda em Interpreter64 (CPUCore=0) a ~1 FPS. JIT disponivel (CPUCore=2) mas nao habilitado.
+> Hooks instalados: frame (0x800F35E8->0x80408000), controller (0x800A2D40->0x8048A000), dispatcher (0x8048A000).
+> Riscos JIT: sobrescrita de hooks, cache ICache stale, GDB+JIT instavel.
+> Plano: CPUCore=2, GDBStubEnabled=False, reaplicar hooks se necessario.
+>
+
+> **Atualizacao 06/12 (10) - Sessao encerrada: Dolphin a 1fps bloqueia testes dinamicos:**
 > Dolphin em modo Interpreter64 roda a ~1fps (frame counter avanca ~1fps).
 > Hooks instalados e validados estaticamente, mas testes dinamicos impossiveis a 1fps.
 > Bloqueio identificado: atores de pool nao tem estrutura de controle (+0x3314 = lixo).
@@ -473,6 +488,8 @@ análise do contexto, preservação da instrução original, ABI, registradores 
 - **Nenhuma ROM ou save foi modificado.**
 - **Não houve commit ou push no repositório.**
 - **Nenhuma hipótese foi apresentada como fato.**
+
+
 
 
 

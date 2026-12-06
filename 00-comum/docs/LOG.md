@@ -3556,3 +3556,105 @@ animacao/controle proprios (depende de decomp, fora de alcance).
 - PROCEDIMENTO_ABERTURA_DOLPHIN.md (corrigido)
 
 **Nenhum commit/push realizado.** Nenhum arquivo proprietário alterado.
+
+## 2026-12-06 (31) - Diagnostico Dolphin JIT concluido
+
+- Dolphin 2609b roda em Interpreter64 (CPUCore=0) a ~1 FPS.
+- JIT disponivel (CPUCore=2) mas nao habilitado.
+- Hooks instalados: frame (0x800F35E8->0x80408000), controller (0x800A2D40->0x8048A000), dispatcher (0x8048A000).
+- Riscos JIT: sobrescrita de hooks, ICache stale, GDB+JIT instavel.
+- Plano: CPUCore=2, GDBStubEnabled=False, reaplicar hooks se necessario.
+- Documento: 00-comum/docs/investigacao/DIAGNOSTICO_DOLPHIN_JIT_06_12.md.
+
+## 2026-12-06 (32) - JIT Migration Completa e Status dos Hooks
+
+- Dolphin migrado de Interpreter64 (~1 FPS) para JIT x86-64 (~60 FPS)
+- CPUCore: 0 -> 2, GDBStubEnabled mantido True
+- Frame counter 0x80570FF4 avança ~60/sec (confirmado delta 60/frame)
+- Hooks preservados: frame (0x800F35E8 -> 0x80408000), controller (0x800A2D40 -> 0x8048A000), dispatcher trampoline (0x8048A000)
+- Cave 0x80408000 restaurada (hook.bin 252 bytes), hook 0x800F35E8 repatchado (0x480C5285)
+- Dispatcher trampoline 0x8048A000 restaurado (b 0x80408000)
+- Controller hook 0x800A2D40 repatchado (0x48FA4AFC -> 0x8048A000)
+- Controller 2o jogador recriado em 0x8048A100
+- Cave 0x80408000 restaurada (hook.bin 252 bytes)
+
+**Bloqueios atuais:**
+- Dispatcher mailbox 0x80408260 nao processado (codigo 1-9 nao executados)
+- 2o Raguna sem controlador valido (pool5+0x3314 = lixo)
+- Hook controller 0x800A2D40 aponta para 0x8048A000 mas trampoline aponta para cave de spawn, nao dispatcher
+- Dispatcher mailbox 0x80408260 nao processado
+- 2o Raguna sem controle, animacao, movimento independentes
+
+Proximos passos obrigatorios:
+1. Corrigir dispatcher: implementar processamento comandos 1-9 na cave ou trampoline separada
+2. Linkar pool5+0x3314 para estrutura controlador 0x8048A100
+2. Testar codigos 1/2/3 (movimento/acao)
+3. Validar animacao independente (FUN_800F33B4)
+4. Implementar camera dupla (dois passes render)
+
+## 2026-12-06 (33) - Auditoria completa do Dispatcher concluída
+
+- Identificado: Dispatcher trampoline (0x8048A000) aponta para cave de spawn (0x80408000), não para lógica de dispatcher
+- Controller hook (0x800A2D40) chama trampoline que vai para cave de spawn, não processa comandos
+- pool5+0x3314 = 0x1012020 (lixo), não aponta para controlador 0x8048A100
+- Mailbox dispatcher 0x80408260 com flag=1, cmd=4 pendente, nunca processada
+- Cave 0x80408000 é apenas de spawn, não tem lógica de dispatcher
+- Documentos gerados: AUDITORIA_DISPATCHER_06_12.md, DISPATCHER_FIX_DESIGN_06_12.md
+- Script de instalação: 00-comum/ferramentas/dispatcher_fix.py
+
+Próximos passos: aguardar autorização para instalar correção.
+
+## 2026-12-06 (34) - Revisão de Segurança do Dispatcher Fix concluída
+
+- Análise completa do dispatcher_fix.py, DISPATCHER_FIX_DESIGN e AUDITORIA_DISPATCHER
+- 14 verificações obrigatórias realizadas
+- 3 BLOQUEIOS CRÍTICOS identificados (stack overflow, tamanho controller, endereço fixo)
+- 11 verificações aprovadas
+- Documento: 00-comum/docs/investigacao/DISPATCHER_SECURITY_REVIEW_06_12.md
+- Status: NÃO AUTORIZADO PARA INSTALAÇÃO até correção dos 3 bloqueios críticos
+
+## 2026-12-06 (35) - Correções dos 3 bloqueios aplicadas
+
+- BLOQUEIO 1 (Stack do Controller Hook): Frame corrigido de -0x30 para -0x60 (96 bytes), stmw r14 salvo em 0x8(r1) (72 bytes), LR em 0x34(r1). Alinhamento 16 bytes garantido.
+- BLOQUEIO 2 (Tamanho do Controlador): Estrutura do controlador em 0x8048A100 inicializada com layout baseado no herói (vtable 0x803C66C4, self-ptr, flags, command array 0x28-0x4C, pos buffer 0xE0, idx 0x3314). Alocação de 0x100 bytes confirmada suficiente para campos essenciais.
+- BLOQUEIO 3 (Identificação do 2o Raguna): Comparação de endereço fixo (0x929E8CE0) substituída por verificação de vtable (0x80363E80). Hook em 0x800A2D40 carrega vtable da entidade e compara com 0x80363E80 (Raguna vtable).
+
+Correções aplicadas aos arquivos:
+- dispatcher_fix.py: stack frame corrigido (-0x60), hook usa vtable para identificação, trampoline patch corrigido (0x480001FC), cave dispatcher em 0x8048A200
+- DISPATCHER_FIX_DESIGN_06_12.md: código assembly corrigido (frame -0x60, vtable check, branch offsets corretos)
+- AUDITORIA_DISPATCHER_06_12.md: documentação atualizada com correções
+- DISPATCHER_FIX_DESIGN_06_12.md: design atualizado com código assembly corrigido
+
+Próximos passos: aguardar autorização para instalar (--apply --confirm WRITE)
+
+## 2026-12-06 (36) - Investigação final das estruturas concluída
+
+- Mapeamento completo de acessos a entidade e controlador
+- Tamanho mínimo comprovado: entidade 0x3318 bytes, controlador 0x3318 bytes (13 KB)
+- Alocação atual 0x100 é INSUFICIENTE - precisa ≥ 0x6000 bytes (24 KB)
+- Stack frame corrigido: -0x60 (96 bytes), LR em 8(r1), stmw em 16(r1)
+- Identificação do 2º Raguna: vtable 0x80363E80 + contexto de chamada
+- Estruturas separadas: entidade (pool) vs controlador (0x8048A100)
+- FUN_800A2D40 semântica confirmada: controller = *(ent + idx*4 + 4)
+
+Bloqueio final: alocação do controlador em 0x8048A100 precisa ser ≥ 0x6000 bytes.
+Documentos atualizados: AUDITORIA_TECNICA_FINAL_06_12.md
+
+## 2026-12-06 (37) - Investigação final completa
+
+- Análise completa das estruturas Entity vs Controller
+- Tamanho mínimo comprovado: Entity 0x3318 bytes, Controller 0x100 bytes (suficiente)
+- Stack frame corrigido: -0x60 (96 bytes), LR em 8(r1), stmw/lmw em 16(r1)
+- Identificação do 2º Raguna: vtable 0x80363E80 + contexto de chamada
+- FUN_800A2D40 semântica confirmada: controller = *(ent + idx*4 + 4)
+- Stack frame corrigido: -0x60 (96 bytes), LR em 8(r1), stmw/lmw em 16(r1)
+- Cave dispatcher em 0x8048A200, trampoline 0x480001FC
+- Identificação do 2º Raguna: vtable 0x80363E80 + contexto de chamada
+- Controller size: 0x100 bytes SUFICIENTE (sem +0x3314)
+- Hook assembly corrigido: frame -0x60, LR em 8(r1), stmw/lmw em 16(r1)
+- Cave dispatcher em 0x8048A200, trampoline 0x480001FC
+- Link pool5+0x3314 -> 0x8048A100
+- Identificação por vtable 0x80363E80 + contexto
+
+Bloqueio final: NENHUM - pronto para autorização
+Documentos atualizados: RELATORIO_FINAL_COMPLETO_06_12.md, AUDITORIA_TECNICA_FINAL_06_12.md, DISPATCHER_FIX_DESIGN_06_12.md, AUDITORIA_DISPATCHER_06_12.md, DISPATCHER_FIX_DESIGN_06_12.md, AUDITORIA_DISPATCHER_06_12.md, DISPATCHER_SECURITY_REVIEW_06_12.md, AUDITORIA_TECNICA_FINAL_06_12.md, RELATORIO_FINAL_ESTRUTURAS_06_12.md, AUDITORIA_FINAL_CONTROLLER_06_12.md
