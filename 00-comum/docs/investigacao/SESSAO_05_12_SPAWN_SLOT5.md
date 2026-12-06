@@ -118,11 +118,11 @@ o mecanismo genérico — falta a instância).
 | Item | Valor |
 |---|---|
 | Runner | `E:\GAMES\Dolphin-x64\Dolphin.exe` |
-| User dir | `c:\Users\JAN\rf coop\dolphin1` |
+| User dir | `c:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1` (movido em 06/12; o caminho antigo `rf coop\dolphin1` não existe mais) |
 | CPUCore | 0 (Interpreter64 SC) |
 | GDBStubEnabled | False (removido do ini) |
 | DebugModeEnabled | False |
-| Savestate de teste | `dolphin1\StateSaves\RUFEMV.s05` (snowstyletavern) e `.s04` |
+| Savestate de teste | `02-implementacao\C-dolphin\perfis\dolphin1\StateSaves\RUFEMV.s05` (snowstyletavern), `.s04`, `.s01`-`.s03` |
 | Hook | injetado (cave 0x80408000 + patch 0x800F35E8) |
 | Backup de reversão | `rf_coop_toolkit/backup_injeção/backup_20261204_221924.bin` |
 | Processo | título 'Dolphin 2609b \| Interpreter64 SC \| Direct3D 11 \| HLE \| RUFEMV' |

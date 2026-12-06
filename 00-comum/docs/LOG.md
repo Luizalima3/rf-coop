@@ -2966,3 +2966,45 @@ recebida — visualmente, cada janela ve "dois Ragunas" (o local e o
 remoto transladado). Isso aproxima o MVP do playbook (marcador/puppet),
 mas ainda nao e um segundo personagem independente com
 animacao/controle proprios (depende de decomp, fora de alcance).
+
+## 2026-12-06 — Análise decomp_ruf do caminho de desenho (novo documento)
+
+- Criado `00-comum/docs/investigacao/CAMINHO_DESENHO_DECOMP_06_12.md`: cadeia
+  completa `FUN_800318A8` → `FUN_800317E0` → `ent+0x5c` → `FUN_8007C164` →
+  `FUN_80031620` (bones) + `FUN_8003a22c` (GX FIFO), com todos os offsets
+  de entidade (+0x34 flags, +0x38/0x44/0x50/0x5c/0x40/0x37/0x54) e campos do
+  pool de cena (stride 0x8C: +0x7a4/+0x7a8/+0x7ac/+0x7b0/+0x7b4/+0x7b8).
+- Descoberta-chave: o bit `0x1000` de `ent+0x34` é setado pelo pool de cena
+  em `FUN_80089454` (`FUN_8007b16c(ent, 1)`) e é **condição necessária** para
+  o despachante chamar o callback. H2 (entrada de pool ausente) vira
+  hipótese primária.
+- Novo script de teste direto do gate: `00-comum/ferramentas/testar_gate_desenho_slot5.py`
+  (leitura: `ent+0x34` de slots 7/5, contador `raiz+0x2288`, varredura do pool
+  de cena stride 0x8C por entradas matching).
+- Novo script de breakpoint: `02-implementacao/C-dolphin/automacao/gdb_experimento1_h1h2.py`
+  (Experimento 1 da sessão 05/12 instrumentado — decide H1 vs H2 por
+  amostragem de r3/r4/CTR no bctrl `0x80031878`).
+- `00-comum/docs/ESTADO_ATUAL.md` atualizado com seção de 06/12 apontando
+  para o novo documento.
+
+## 2026-12-06 (2) — Reorganização de perfis e correção de caminhos
+
+- **FATO:** a pasta `C:\Users\JAN\rf coop\dolphin1` (perfil antigo) **não
+  existe mais**. O perfil foi movido para
+  `02-implementacao\C-dolphin\perfis\dolphin1` (com `dolphin2` ao lado).
+- **FATO:** savestates de teste agora em
+  `02-implementacao\C-dolphin\perfis\dolphin1\StateSaves\` (RUFEMV.s01–s05,
+  `.s05` = snowstyletavern com Raguna 2 spawnado).
+- **FATO:** ROM continua em `E:\GAMES\Dolphin-x64\roms\RFF_USA.rvz`;
+  Dolphin.exe em `E:\GAMES\Dolphin-x64\Dolphin.exe`.
+- **ERRO CORRIGIDO:** ao usar o caminho 8.3 `C:\USERS\JAN\RFCOOP~1\DOLPHIN1`
+  no script de boot, o Windows criou um perfil NOVO e vazio
+  (`rf coop\DOLPHIN1`), que confundiu os testes desta sessão. A pasta vazia
+  foi apagada e o script refeito com caminhos completos:
+  `02-implementacao/C-dolphin/automacao/iniciar_sessao_slot5.ps1`
+  (substitui `reiniciar_dolphin_gdb.ps1` e `iniciar_sessao_gdb_slot5.ps1`,
+  apagado).
+- **Ferramenta nova de gate:** `00-comum/ferramentas/testar_gate_desenho_slot5.py`
+  (leitura de `ent+0x34 & 0x3010`, contador `raiz+0x2288`, varredura do pool
+  de cena stride 0x8C) — decide H1/H2 sem GDB.
+- `SESSAO_05_12_SPAWN_SLOT5.md` atualizado com os novos caminhos.

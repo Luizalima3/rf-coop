@@ -1,5 +1,39 @@
 # Estado atual do mod co-op
 
+> **Atualização 06/12 (análise decomp_ruf do caminho de desenho — reforça H1,
+> explica o mecanismo do H2 e do desenho):** revisão estática do decomp
+> (`01-engenharia-reversa/decomp/decomp_ruf/functions/`) confirmou a cadeia
+> completa do desenho do personagem:
+> `FUN_800318A8` → loop de camadas → `FUN_800317E0` → callback `+0x5c` da
+> **ENTIDADE** (não da raiz) → `FUN_8007C164` (Raguna; `FUN_8007C218` escolhe
+> `0x8007bf90`/`0x8007c164` pela flag `+0x34 & 0x100`). `FUN_8007C164` usa
+> `ent+0x38 → +0x1c` (struct de desenho) e chama `FUN_80031620` (matrizes de
+> ossos, via `DAT_8039de80`, stride 0x0C) e `FUN_8003a22c` (streaming de
+> vértices via GX FIFO `0xCC008000`, `FUN_802544a0`).
+> `FUN_800317E0`/`FUN_80031774` exigem `*(ushort*)(ent+0x34) & 0x3010 == 0x3010`
+> (bits 0x3000 = visível/matriz pronta, bit 0x0010 setado por `FUN_8007b16c`
+> durante o frame) — **se a entidade do slot 5 não tiver esses bits, nada
+> é desenhado mesmo que o despachante a visite**.
+> `FUN_8007c164` também recebe `r3` = matriz-câmera e é guardado por
+> frustum cull (`FUN_8007b7cc` → `FUN_8007b204`/`FUN_8007b504`, 8 cantos ×
+> 3 planos): se a matriz de escala/posição do Raguna 2 estiver fora do
+> frustum no momento do teste, o callback retorna cedo.
+> **Fato novo importante:** `FUN_8007c218` e `FUN_8007c164` recebem a
+> **entidade de desenho** (não a raiz), e a seleção do callback vem da
+> **vtable da entidade `+0x5c`** — ou seja, o despachante é dirigido pela
+> raiz mas o desenho em si é da entidade.
+> **Implicação para H1/H2:** a captura GDB de 05/12 que viu só
+> `0x91db3ce0` na entrada `0x800318a8` ainda vale, MAS agora sabemos que
+> a raiz do Raguna 2 precisa estar ligada à árvore global para ser visitada
+> — e o Experimento 1 (breakpoint em `0x80031878` com amostragem de r3/r4/
+> CTR) já está instrumentado em
+> `02-implementacao/C-dolphin/automacao/gdb_experimento1_h1h2.py`.
+> **Adicionar ao Experimento 1:** verificar também os bits
+> `*(ushort*)(0x92A0B318+0x34) & 0x3010` na RAM com o core pausado — se
+> != 0x3010, o bloqueio está ANTES do despacho (a entidade não está
+> pronta para desenho) e H2 passa a ser a hipótese primária.
+> Detalhes: `00-comum/docs/investigacao/SESSAO_05_12_SPAWN_SLOT5.md`.
+>
 > **Atualização 05/12 (Fase 1 completa, Fase 2 bloqueada):** o spawn do
 > **slot 5** via hook funciona: `pool[5] = 0x929E8CE0` com vtable
 > `0x80363E80` (Raguna), estados 2/2/2, `+0x260=1`, transform próprio
