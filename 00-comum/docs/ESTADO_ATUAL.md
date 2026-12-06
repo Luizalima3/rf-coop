@@ -1,4 +1,11 @@
-﻿> **Atualização 06/12 (4) — CAUSA RAÍZ DA CLASSE PC05/PC07 IDENTIFICADA (análise estática, somente leitura):**
+﻿> **Atualização 06/12 (5) - VALIDAÇÃO AO VIVO E TESTE DE ALTERAÇÃO DE b:**
+> leitura via dolphin_memory_engine com hook ativo confirmou: slot 5 `a=00, b=00`, slot 7 `a=02, b=00`; jump tables `0x8007DBEC`/`0x8007DBFC`; `pool5+0xA4/+0xA8/+0xAC = 0x19/0x19/0x1B` e `pool7 = 0x21/0x21/0x23`; mesh `PC05N` vs `PC07N_L`.
+> Isso resolve a discrepância anterior: `+0xA4/+0xA8` do slot 5 sao `0x19`, nao `0x1B`.
+> Teste executado com backup/reversao (`00-comum/ferramentas/teste_classe_pc07_slot5.py`): `b=0x08` + limite 9 consumiu a mailbox, mas nao recriou o ator porque o slot 5 esta com estado `2` e `FUN_800731A8` exige estado `0`. Classe e mesh permaneceram `0x1B`/`PC05N`. Reversao verificada (`b=0000`, limite=2).
+> Detalhes e pre-condicao para nova tentativa: `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md` (secoes 8-9).
+>
+
+> **Atualização 06/12 (4) — CAUSA RAÍZ DA CLASSE PC05/PC07 IDENTIFICADA (análise estática, somente leitura):**
 > o `class_id` é selecionado por `FUN_8007DAE8` a partir do **slot**, via jump table `0x80350DD0`:
 > entrada 5 → `0x8007DBEC` (`addi r29, r31, 0x1B`) → `0x1B` (PC05/Bianca);
 > entrada 7 → `0x8007DBFC` → `0x8007DC40` (`li r29, 0x23`) → `0x23` (PC07_N_L/Raguna).
@@ -438,5 +445,6 @@ análise do contexto, preservação da instrução original, ABI, registradores 
 - **Nenhuma ROM ou save foi modificado.**
 - **Não houve commit ou push no repositório.**
 - **Nenhuma hipótese foi apresentada como fato.**
+
 
 

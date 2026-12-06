@@ -25,8 +25,8 @@ O corpo renderiza, mas com a mesh **"PC05"** (Bianca) em vez da
 | --- | --- | --- |
 | `ent+0x38` (mesh ptr) | `0x9194FECC` → **"PC05"** | `0x91938254` → **"PC07_N_L"** |
 | `ent+0x3C` (esqueleto) | `0x9194EBA0` | `0x91936D28` |
-| `pool+0xA4` | `0x1B` (27) | `0x21` (33) |
-| `pool+0xA8` | `0x1B` (27) | `0x21` (33) |
+| `pool+0xA4` | `0x19` (25) [corrigido 06/12] | `0x21` (33) |
+| `pool+0xA8` | `0x19` (25) [corrigido 06/12] | `0x21` (33) |
 | `pool+0xAC` | `0x1B` (27) | `0x23` (35) |
 | tabela `0x8049B035+slot*0x38` | `02 00` | `02 00` (**igual!**) |
 
@@ -78,9 +78,13 @@ diferença é o ramo do switch, não a tabela.
 
 `class_id` → `FUN_8007DAD4` (`0x803369D8 + id*0x18`) → `+0xAC`
 (escrita em `0x8006240C`) e `+0xA4/+0xA8` via tabela `0x803509A0`. A previsão
-estática para o slot 5 é `+0xA4/+0xA8 = 0x19/0x19` (não `0x1B/0x1B` como
-registrado na tabela acima); essa discrepância está pendente de releitura.
+estática para o slot 5 é `+0xA4/+0xA8 = 0x19/0x19`, confirmada por leitura
+ao vivo em 06/12; o valor `0x1B/0x1B` antes registrado estava incorreto.
+O teste com `b=0x08` não recriou o ator (slot 5 com estado 2); ver
+`CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md` seções 8-9.
 
 Nenhuma escrita em RAM/ROM/save, injeção ou commit nesta correção. Detalhes:
 `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md`.
+
+
 

@@ -131,3 +131,55 @@ Fonte: `DESENHO_RESOLVIDO_06_12.md` e `SESSAO_05_12_SPAWN_SLOT5.md`.
 - `01-engenharia-reversa/executavel/main_dol_extraido/{data4,data5}.bin`
 - `01-engenharia-reversa/decomp/decomp_ruf/functions/{8007dae8,8007dad4,8007d13c,80072d2c,800a4260,800f2b5c,800622f8,800580a0}_*.c`
 
+## 8. Validação ao vivo 06/12 (Dolphin + dolphin_memory_engine)
+
+Dolphin em execução com `-b -s RUFEMV.s05`, hook ativo (`0x800F35E8 =
+0x48314A19`), frame counter avançando. Leituras via `dme.read_bytes`:
+
+| Alvo | Slot 5 | Slot 7 |
+|---|---|---|
+| bytes `0x8049B035/036 + slot*0x38` | `00 00` | `02 00` |
+| jump table `0x80350DD0 + slot*4` | `0x8007DBEC` | `0x8007DBFC` |
+| `pool+0xA4 / +0xA8 / +0xAC` | `0x19 / 0x19 / 0x1B` | `0x21 / 0x21 / 0x23` |
+| estado (`0x804866FC + slot*0x34`) | `2` | `2` |
+| mesh / esqueleto | `PC05N` / `0x9194EBA0` | `PC07N_L` / `0x91936D28` |
+| callback de desenho | `0x8007C164` | `0x8007C164` |
+
+**Discrepância resolvida:** o valor correto de `pool5+0xA4/+0xA8` é
+`0x19/0x19` (como previsto estaticamente). A tabela da seção 4 deste
+documento e de `DESENHO_RESOLVIDO_06_12.md` (`0x1B/0x1B`) estava incorreta.
+Além disso, o byte `a` do slot 5 está `00` no estado atual, não `02` como
+registrado em 05/12 (o script `spawn_com_registro.py` grava `02 00`
+temporariamente e restaura o backup).
+
+**Confirmação da seleção da classe:** não foi possível capturar `r29/r31`
+com breakpoint (stub GDB fechado na porta 9090 e nenhum binário GDB
+disponível). A confirmação é indireta, mas com controle positivo: os bytes
+de entrada lidos ao vivo (`a/b`) e os valores de `+0xAC` lidos ao vivo
+coincidem com o resultado previsto pelas instruções estáticas, e o slot 7
+reproduz exatamente o esperado (`0x23`).
+
+**Callbacks:** estaticamente, `0x80073014`, `0x80073090` e `0x8007310C`
+chamam `FUN_8007DAE8(slot)` (`inv_v4_out.txt` 34-119). Ao vivo, a árvore do
+slot 5 tem callback de desenho `0x8007C164`, idêntico ao do slot 7, e as
+malhas de ambas as árvores acompanham a classe calculada.
+
+## 9. Teste de alteração de `b` (preparado e executado)
+
+Ferramenta: `00-comum/ferramentas/teste_classe_pc07_slot5.py`.
+Backup: `00-comum/evidencias/backup_classe_slot5_teste.json`
+(`b5=0000`, `limite=00000002`, mailbox original).
+
+Resultado: com `b=0x08` e limite `9`, a mailbox foi consumida, mas
+`pool5+0xAC` permaneceu `0x1B` e a mesh permaneceu `PC05N`. Causa: o slot 5
+já está com estado `2`; `FUN_800731A8` retorna
+`countLeadingZeros(estado) >> 5 = 0` e `FUN_800A4260` **não chama** o spawn
+sem estado `0`. Portanto alterar apenas `b` não recria o ator.
+
+Reversão executada com sucesso: `b5` voltou a `0000` e o limite a `2`,
+verificado por releitura. Nenhum arquivo ROM/save foi modificado.
+
+**Pré-condição para nova tentativa:** liberar o estado do slot 5 (com
+backup) ou reiniciar de um savestate com o slot livre; somente então
+`b=0x08` poderá afetar a criação. Isso ainda não foi executado.
+

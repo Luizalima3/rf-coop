@@ -3419,3 +3419,13 @@ animacao/controle proprios (depende de decomp, fora de alcance).
 - **PENDENTE:** previsão estática `+0xA4/+0xA8 = 0x19/0x19` para o slot 5 contra `0x1B/0x1B` documentado; releitura necessária. Não usar esses campos como prova da causa raiz.
 - **NÃO EXECUTADO:** Ghidra, Dolphin, watchpoints, injeção, escrita em RAM/ROM/save e commit. `git status --short` limpo.
 - **DOCUMENTO:** `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md`.
+
+## 2026-12-06 (20) - Validacao ao vivo e teste de b=0x08 no slot 5
+
+- **LEITURA AO VIVO (dme, hook ativo):** slot 5 `a=00,b=00`, slot 7 `a=02,b=00`; jump 5=`0x8007DBEC`, jump 7=`0x8007DBFC`; `pool5 +A4/A8/AC = 0x19/0x19/0x1B`, `pool7 = 0x21/0x21/0x23`; estados `2/2`; mesh `PC05N` (0x9194FECC) e `PC07N_L` (0x91938254); esqueletos `0x9194EBA0`/`0x91936D28`.
+- **DISCREPÂNCIA RESOLVIDA:** `+0xA4/+0xA8` do slot 5 sao `0x19/0x19` (confirmado), nao `0x1B/0x1B`. Byte `a` do slot 5 e `00` no savestate atual.
+- **REGISTROS:** nao capturados por breakpoint (stub GDB 9090 fechado, sem GDB instalado). Selecao confirmada por correlacao: bytes de entrada lidos ao vivo + `+0xAC` lido ao vivo + instrucoes estaticas; slot 7 serve como controle positivo.
+- **CALLBACKS:** `0x80073014/0x80073090/0x8007310C` chamam `FUN_8007DAE8(slot)` (estatico); ao vivo, callback de desenho `0x8007C164` em ambas as arvores.
+- **TESTE b=0x08:** ferramenta `00-comum/ferramentas/teste_classe_pc07_slot5.py`, backup `00-comum/evidencias/backup_classe_slot5_teste.json`. Resultado NEGATIVO: mailbox consumida, mas classe e mesh inalteradas (`0x1B`/`PC05N`), porque `FUN_800731A8(5)=0` com estado `2` impede o spawn. Reversao verificada (`b=0000`, limite=2).
+- **NAO EXECUTADO:** liberar estado do slot 5, recriar com `b=0x08`, controles independentes dos dois personagens.
+- **DOCUMENTO:** `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md` secoes 8-9.
