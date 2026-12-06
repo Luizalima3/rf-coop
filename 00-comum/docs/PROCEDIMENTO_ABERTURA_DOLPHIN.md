@@ -190,3 +190,24 @@ d.write_bytes(B, bak)"
 - **Spawn do slot 5 reproduzido 2×** nesta sessão (flag `1→0`,
   `pool[5]=0x929E8CE0`, estados `1→2`) — o procedimento da seção 5 é
   confiável.
+## Correcao 06/12 (validada nesta sessao)
+
+O savestate `RUFEMV.s05` **nao** contem hook nem slot 5 spawnado: ao carregar,
+`0x800F35E8 = 0x4BF70F65` (original), cave zerada e `slot5.state = 0`.
+A ordem completa confirmada foi:
+
+1. `powershell -NoProfile -ExecutionPolicy Bypass -File "...\iniciar_sessao_slot5.ps1"`
+   (argumentos com aspas embutidas) - `hooked: True`.
+2. `python "...\automacao\gdb_resume.py"` - obrigatorio enquanto
+   `GDBStubEnabled = True`; frame passou de `0x394f` para `0x3953...`.
+3. `python "...\injetores\inject_hook.py --apply"` - backup gerado e patch
+   `0x48314A19` verificado.
+4. `python "...\ferramentas\spawn_com_registro.py --perto"` - com a correcao
+   de limite (2 na carga, 9 apos) e `b=0x09` (classe `0x24`); raiz
+   `0x92A07FC0` criada e pool5 registrado na lista.
+
+**Correcao importante:** o byte `b` deve permanecer alterado durante a
+ativacao; se for restaurado cedo, `FUN_800731EC` recalcula classe `0x1B`
+para o slot 5 e os campos `+0xA4/A8/AC` ficam inconsistentes com a mesh
+`PC07W_*`. O script agora aguarda 8 s antes de restaurar.
+

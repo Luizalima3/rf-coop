@@ -1,4 +1,4 @@
-"""SPAWN COM REGISTRO AUTOMÁTICO NA LISTA DE ATORES.
+﻿"""SPAWN COM REGISTRO AUTOMÁTICO NA LISTA DE ATORES.
 
 Descoberta (decomp FUN_80072d2c + Experimentos 6-9): o jogo recusa
 registrar o slot na lista ligada 0x8046B7E4 quando:
@@ -43,13 +43,13 @@ else:
 print("frame:", hex(u(0x80570FF4)))
 print("hook 0x800F35E8:", hex(u(0x800F35E8)), "(48314a19 = injetado)")
 
-# 1) limite = 9
-d.write_bytes(LIMITE, struct.pack(">I", 9))
-print("limite setado para:", u(LIMITE))
+# 1) limite permanece 2 durante a carga (FUN_80072D2C falha se limite >= 8)
+print("limite inicial:", u(LIMITE))
 
 # 2) classificação do slot 5 -> Raguna
 bak = d.read_bytes(B, 2)
-d.write_bytes(B, b"\x02\x00")
+# slot 5: class_id = b + 0x1B; b=0x09 -> 0x24 (Raguna/PC07 com recurso proprio)
+d.write_bytes(B, b"\x00\x09")
 
 # 3) spawn
 d.write_bytes(MB, struct.pack(">IIfff", 1, 5, X, Y, Z))
@@ -61,7 +61,10 @@ for i in range(10):
         print("spawn consumido (t=%d)" % i)
         break
     print("  t=%d flag=%d" % (i, u(MB)))
-d.write_bytes(B, bak)
+# restauracao movida para depois da ativacao
+if consumido:
+    d.write_bytes(LIMITE, struct.pack(">I", 9))
+    print("limite elevado para 9 apos a carga:", u(LIMITE))
 if not consumido:
     print("FALHA: mailbox não consumida (hook ativo? core rodando?)")
     sys.exit(1)
@@ -103,4 +106,11 @@ if r5:
     arr = u(r5 + 0x78 + 4)
     ents = [u(arr + k * 4) for k in range(min(u(r5 + 0x78), 10))]
     print("camada 0:", [hex(e) for e in ents])
+if consumido:
+    time.sleep(8)  # manter classe estavel durante a ativacao
+    d.write_bytes(B, bak)
+    print("classification byte restaurado:", d.read_bytes(B,2).hex())
 print("\nfim.")
+
+
+

@@ -132,3 +132,20 @@ funcionou.
 **Reversao:** cave e mailbox restauradas dos dumps. Estado do jogo exige
 recarga do savestate pelo usuario.
 
+## 8. Correcoes apos relanca (06/12)
+
+- `FUN_80255A0C` e um **thunk de compilador** que salva r27-r31 no frame do
+  chamador. Portanto `FUN_800F31D8` obtem a entidade dos registradores do
+  proprio chamador, nao de uma variavel global. A ressalva anterior sobre
+  "entidade global" e retirada; ainda assim o teste nao mostrou mudanca
+  observavel de animacao.
+- `FUN_80097DA4` retorna `DAT_805711C0` = heroi global `0x804B9DA0`.
+  O campo `+0x3314` e valido nesse objeto, nao nos atores de pool
+  (`pool7+0x3314 = 0x1010c0c`, `pool1+0x3314 = 0x101b9c1`). Nao existe
+  objeto controlador para o segundo Raguna.
+- Comandos 0..9: apenas mapa parcial por chamadores de `FUN_800A796C`;
+  nenhum comando real enviado. Codes 7/8/9 aparecem com valores de UI;
+  code 0 com analogico; code 2 com `param_9[0x6f]`.
+- Ambiente: apos relancar com `RUFEMV.s05`, a janela fica em "Aviso" e a
+  ponte dme nao conecta. Frame counter nao foi confirmado.
+

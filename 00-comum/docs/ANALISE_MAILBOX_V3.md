@@ -163,3 +163,20 @@ Mas:
 - ❌ Região não validada como livre no binário.
 
 **Não aprovado para injeção.**
+## Correcao 06/12 - mapa de mailboxes usado nos testes
+
+| Endereco | Uso | Estado |
+|---|---|---|
+| `0x80408000` | cave do hook de spawn (252 bytes) | restaurada do backup apos o teste |
+| `0x80408200` | ponte UDP (host -> guest) | nao alterada |
+| `0x80408220` | mailbox de spawn (flag, slot, x/y/z) | restaurada do backup |
+| `0x80408240` | ponte UDP (segundo par) | nao alterada |
+| `0x80408260` | mailbox de comandos do dispatcher (flag, cmd, A, B, C) | region `0x80408240..0x804082A0` foi lida e estava zerada antes do uso; restaurada |
+| `0x80408274` | palavra de resultado do dispatcher | restaurada |
+| `0x80408280` | estado `applied` de outra cave (conflito historico) | nao alterada |
+
+O dispatcher provisorio em `0x80408000` nao alterou o patch em
+`0x800F35E8`; ele chamava `FUN_8006454C` e processava os comandos:
+1 = `FUN_800A3580`, 2 = `FUN_800F33B4`, 3 = `FUN_800A3220`,
+4 = `FUN_80073390`, 5 = leitura de u32, 6 = escrita de u32.
+A cave foi restaurada do backup `backup_coop_20261206_051514/cave.bin`.

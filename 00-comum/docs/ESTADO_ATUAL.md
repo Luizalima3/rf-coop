@@ -1,4 +1,14 @@
-﻿> **Atualizacao 06/12 (6) - SEGUNDO RAGUNA CRIADO:**
+﻿> **Atualizacao 06/12 (8) - ambiente recuperado pelo procedimento:**
+> `iniciar_sessao_slot5.ps1` + `gdb_resume.py` restabeleceram a ponte e o frame counter (`0x394f -> 0x3969+`). Savestate confirmado SEM hook e SEM slot 5: hook injetado com `inject_hook.py --apply` (backup `backup_20261206_053855.bin`) e spawn repetido com `spawn_com_registro.py --perto` corrigido. Segundo Raguna ativo: `pool5=0x929E8CE0`, raiz `0x92A07FC0`, registrado na lista, mesh `PC07W_*`; original `pool7=0x929EA3A0`, mesh `PC07N_L`. Byte `b` do slot 5 mantido em `0x09`. Ver `PROCEDIMENTO_ABERTURA_DOLPHIN.md` (correcao 06/12).
+>
+
+> **Atualizacao 06/12 (7) - recuperacao e correcoes:**
+> Dolphin relancado com `-b -s ...RUFEMV.s05`; porem a janela permanece em "Aviso" e `dolphin_memory_engine.hook()` nao conecta, entao **nao foi possivel confirmar o frame counter**. A ponte precisa ser restaurada manualmente pelo usuario.
+> Corrigido `00-comum/ferramentas/spawn_com_registro.py`: limite deve permanecer 2 durante a carga e subir para 9 so apos o spawn; byte `b` do slot 5 passa a `0x09` (classe `0x24`, Raguna/PC07 com recurso proprio). Mapa de mailboxes atualizado em `00-comum/docs/ANALISE_MAILBOX_V3.md` (novo par `0x80408260`/`0x80408274`).
+> Objeto controlador: `FUN_80097DA4` retorna `DAT_805711C0` (heroi global `0x804B9DA0`); atores de pool nao possuem campo `+0x3314` valido. Animacao: `FUN_80255A0C` e um thunk de spill de registradores, nao uma fonte global de entidade.
+>
+
+> **Atualizacao 06/12 (6) - SEGUNDO RAGUNA CRIADO:**
 > slot 1 com classe `0x24` (Raguna/PC07W), arvore e esqueleto proprios, callback `0x8007C164`; malhas `PC07W_*`. Sequencia: limite 2 na carga, 9 apos. Classe `0x23` nao duplica recursos. Keystone substitui o gcc. Detalhes: `00-comum/docs/investigacao/COOP_LOCAL_IMPLEMENTACAO_06_12.md` secao 10.
 >
 
@@ -449,6 +459,8 @@ análise do contexto, preservação da instrução original, ABI, registradores 
 - **Nenhuma ROM ou save foi modificado.**
 - **Não houve commit ou push no repositório.**
 - **Nenhuma hipótese foi apresentada como fato.**
+
+
 
 
 

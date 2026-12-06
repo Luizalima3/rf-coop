@@ -3465,3 +3465,20 @@ animacao/controle proprios (depende de decomp, fora de alcance).
 - Animacao despachada em ent7/ent5/pool7 sem alteracao observavel; nao validada.
 - Codes 0..9 apenas mapeados parcialmente por chamadores; nenhum comando real enviado.
 - FUN_80073390(5) congelou o core (frame 0x5337). Cave e mailbox restauradas; necessario recarregar savestate RUFEMV.s05 manualmente.
+
+## 2026-12-06 (25) - Recuperacao, correcoes e investigacao do controlador
+
+- Dolphin relancado com -b -s RUFEMV.s05; janela em "Aviso" e dme.hook() falha. Frame counter NAO confirmado; usuario precisa restaurar a ponte manualmente.
+- Corrigido spawn_com_registro.py: limite 2 na carga, 9 apos; byte b do slot 5 = 0x09 (classe 0x24). Mapa de mailboxes atualizado (0x80408260/0x80408274).
+- FUN_80097DA4 retorna DAT_805711C0 (heroi 0x804B9DA0). Campo +0x3314 so e valido no heroi; atores de pool nao tem objeto controlador.
+- FUN_80255A0C e thunk de spill de registradores (r27-r31), nao fonte global de entidade.
+- Codes 0..9 mapeados parcialmente; nenhum comando real enviado.
+- Camera dupla nao implementada: depende de atualizacao/controle independentes resolvidos.
+
+## 2026-12-06 (26) - Ambiente recuperado e segundo Raguna reativado
+
+- Procedimento validado: iniciar_sessao_slot5.ps1 (hooked True) + gdb_resume.py (frame 0x394f -> avancando).
+- Savestate nao continha hook nem spawn; inject_hook.py --apply com backup e patch 0x48314A19.
+- spawn_com_registro.py corrigido (limite 2->9 apos carga, b=0x09, espera 8s antes de restaurar).
+- Resultado: pool5=0x929E8CE0, raiz 0x92A07FC0, na lista; mesh PC07W_*; pool7 PC07N_L intacto.
+- b do slot 5 mantido 0x09 em RAM; campos +A4/A8/AC podem refletir classe antiga ate novo ciclo.
