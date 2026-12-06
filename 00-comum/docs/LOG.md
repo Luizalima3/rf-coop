@@ -3429,3 +3429,39 @@ animacao/controle proprios (depende de decomp, fora de alcance).
 - **TESTE b=0x08:** ferramenta `00-comum/ferramentas/teste_classe_pc07_slot5.py`, backup `00-comum/evidencias/backup_classe_slot5_teste.json`. Resultado NEGATIVO: mailbox consumida, mas classe e mesh inalteradas (`0x1B`/`PC05N`), porque `FUN_800731A8(5)=0` com estado `2` impede o spawn. Reversao verificada (`b=0000`, limite=2).
 - **NAO EXECUTADO:** liberar estado do slot 5, recriar com `b=0x08`, controles independentes dos dois personagens.
 - **DOCUMENTO:** `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md` secoes 8-9.
+
+## 2026-12-06 (21) - Segundo Raguna criado com sucesso (classe 0x24 / PC07)
+
+- **AMBIENTE:** Keystone disponivel substitui o gcc PowerPC; sintaxe com registradores numericos validada.
+- **CORRECAO DE SEQUENCIA:** limite 0x8046B7EC deve permanecer 2 durante a carga e so subir para 9 apos o spawn; limite 9 antes da carga faz FUN_80072D2C falhar.
+- **CORRECAO DE CLASSE:** classe 0x23 nao duplica recursos (FUN_800580A0 retorna 0); classe 0x24 (Raguna, PC07W) cria recurso proprio.
+- **TESTE APROVADO:** slot 1, b=0x19, classe 0x24, pool1+A4/A8/AC=0x22/0x22/0x24, malhas PC07W_*, callback 0x8007C164, arvore propria. Backup/reversao executados. Controle positivo: Raguna original intacto.
+- **PENDENTE:** remover ator PC05 do slot 5; animacao, controle e camera.
+- **FERRAMENTA:** 00-comum/ferramentas/teste_spawn_raguna_livre.py.
+
+## 2026-12-06 (22) - Investigacao de camera dupla (estatica/offline)
+
+- Referencias externas lidas via HTTP: 2P-Reloaded (README + GUPR8P.ini) e 2P-ShdTH (ASM de split screen). Tecnicas: variavel de split ativo no render, visibilidade de chunks por jogador (0/1/2/3), holders de camera por jogador trocados antes do desenho, projecao ajustada para meia tela, UI escondida/ajustada.
+- Nao ha codigo-fonte C nos mods; apenas patches. Enderecos nao foram copiados.
+- Pipeline RF: projecao FUN_802342E8 -> 0x803C6308; FUN_8004CA7C -> FUN_802543B0 (GXSetProjection); viewport/scissor FUN_802539E0; matriz global 0x803C6378 via FUN_8004CC20; loading GX FUN_802544A0/F0; desenho FUN_800318A8 -> FUN_8007C164 -> FUN_80031620.
+- FUN_80031620 recarrega a matriz por entidade: matriz global NAO impede passes sequenciais.
+- Prototipo offline: 00-comum/ferramentas/prototipo_split_screen.py calcula projecoes e gera stub Keystone sem escrever na RAM.
+- Documento: 00-comum/docs/investigacao/CAMERA_DUPLA_PIPELINE_06_12.md.
+- Nenhuma escrita na RAM, cave executada ou commit nesta entrada.
+
+## 2026-12-06 (23) - Animacao/controle independentes preparados (sem execucao)
+
+- Mapeado: FUN_800F33B4/FUN_800F31D8 (animacao por entidade, com ressalva de thunk), FUN_800A3220/FUN_800A2D40/FUN_8009BF04 (10 comandos em ent+0x28), FUN_800A3580/FUN_800A7AA8 (indice de controller 0/1 em ent+0x3314), FUN_800A86F0 (analogico global).
+- IDs nativos confirmados: 0x287 e 0x288 em FUN_800A41B4; faixa 0x1F8..0x286 citada em varias funcoes; outros IDs exigem validacao.
+- Cave montada com Keystone e validada por Capstone: 00-comum/ferramentas/preparar_coop_anim_controle.py (anim_ent1, anim_ent2, cmd_ent2, destroy_slot5). Nenhuma injecao.
+- Documento: 00-comum/docs/investigacao/ANIMACAO_CONTROLE_INDEPENDENTE_06_12.md.
+- Status: animacao preparada/nao validada; controle em investigacao; PC05 nao removido.
+
+## 2026-12-06 (24) - Testes de animacao/controle e congelamento na limpeza
+
+- Backup completo criado (25 regioes + mailbox2), sem savestate novo.
+- Dispatcher Keystone injetado em 0x80408000 (0xe0 bytes); leitura e escrita de controller no heroi confirmadas (0->1->0).
+- Campo de controller existe no heroi (0x804B9DA0), nao nos atores de pool: associacao por Raguna permanece bloqueada.
+- Animacao despachada em ent7/ent5/pool7 sem alteracao observavel; nao validada.
+- Codes 0..9 apenas mapeados parcialmente por chamadores; nenhum comando real enviado.
+- FUN_80073390(5) congelou o core (frame 0x5337). Cave e mailbox restauradas; necessario recarregar savestate RUFEMV.s05 manualmente.

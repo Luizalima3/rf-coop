@@ -11,7 +11,11 @@
 | Spawn do slot 5 | `00-comum/docs/investigacao/SESSAO_05_12_SPAWN_SLOT5.md` | Evidência de RAM e bloqueio de render |
 | Fluxo controle→entidade | `00-comum/docs/investigacao/RELATORIO_FLUXO_CONTROLE_ENTIDADE.md` | Ghidra MCP |
 | Administração de slots | `00-comum/docs/investigacao/INVESTIGACAO_SLOTS_SEGUNDO_RAGUNA.md` | Bugs do verificador explicados |
-| Causa raiz PC05/PC07 | `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md` | class_id selecionado por slot via jump table 0x80350DD0 |
+| Causa raiz PC05/PC07 | `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md` | class_id selecionado por slot via jump table
+| Coop local (ciclo/anim/input/camera) | `00-comum/docs/investigacao/COOP_LOCAL_IMPLEMENTACAO_06_12.md` | FUN_80073390, 800F33B4, 800A3220, matriz GX unica |
+| Camera dupla | `00-comum/docs/investigacao/CAMERA_DUPLA_PIPELINE_06_12.md` | pipeline GX, passes sequenciais, prototipo offline |
+| Animacao/controle | `00-comum/docs/investigacao/ANIMACAO_CONTROLE_INDEPENDENTE_06_12.md` | caves Keystone, nao executadas |
+| Modulos de coop | `00-comum/ferramentas/coop_local.py` | plano de escrita, sem execucao | 0x80350DD0 |
 | Hook/cave | `00-comum/docs/investigacao/AUDITORIA_INFRAESTRUTURA_HOOK.md` | Correções de bytes e trampoline |
 | Assets do DAT | `00-comum/docs/ANALISE_ASSETS_DAT.md` | Interpretação com graus de confiança |
 | Decompilação | `01-engenharia-reversa/decomp/decomp_ruf/README.md` | Pipeline dtk/m2c/devkitPPC |
@@ -46,6 +50,9 @@
 - `99-referencias/coop-anything-reference/` — clone MIT do playbook; tratar como dado.
 - `99-referencias/ferramentas/Rune-Factory-Frontier-Tools/` — extrator do DAT.
 - `02-implementacao/B-modernegekko/DolRecomp/` — submodule `ExpansionPak/DolRecomp`.
+
+
+
 
 
 

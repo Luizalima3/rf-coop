@@ -1,4 +1,8 @@
-﻿> **Atualização 06/12 (5) - VALIDAÇÃO AO VIVO E TESTE DE ALTERAÇÃO DE b:**
+﻿> **Atualizacao 06/12 (6) - SEGUNDO RAGUNA CRIADO:**
+> slot 1 com classe `0x24` (Raguna/PC07W), arvore e esqueleto proprios, callback `0x8007C164`; malhas `PC07W_*`. Sequencia: limite 2 na carga, 9 apos. Classe `0x23` nao duplica recursos. Keystone substitui o gcc. Detalhes: `00-comum/docs/investigacao/COOP_LOCAL_IMPLEMENTACAO_06_12.md` secao 10.
+>
+
+> **Atualização 06/12 (5) - VALIDAÇÃO AO VIVO E TESTE DE ALTERAÇÃO DE b:**
 > leitura via dolphin_memory_engine com hook ativo confirmou: slot 5 `a=00, b=00`, slot 7 `a=02, b=00`; jump tables `0x8007DBEC`/`0x8007DBFC`; `pool5+0xA4/+0xA8/+0xAC = 0x19/0x19/0x1B` e `pool7 = 0x21/0x21/0x23`; mesh `PC05N` vs `PC07N_L`.
 > Isso resolve a discrepância anterior: `+0xA4/+0xA8` do slot 5 sao `0x19`, nao `0x1B`.
 > Teste executado com backup/reversao (`00-comum/ferramentas/teste_classe_pc07_slot5.py`): `b=0x08` + limite 9 consumiu a mailbox, mas nao recriou o ator porque o slot 5 esta com estado `2` e `FUN_800731A8` exige estado `0`. Classe e mesh permaneceram `0x1B`/`PC05N`. Reversao verificada (`b=0000`, limite=2).
@@ -445,6 +449,8 @@ análise do contexto, preservação da instrução original, ABI, registradores 
 - **Nenhuma ROM ou save foi modificado.**
 - **Não houve commit ou push no repositório.**
 - **Nenhuma hipótese foi apresentada como fato.**
+
+
 
 
 

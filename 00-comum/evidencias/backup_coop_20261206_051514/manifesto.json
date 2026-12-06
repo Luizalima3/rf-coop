@@ -1,0 +1,136 @@
+{
+  "timestamp": "20261206_051514",
+  "savestate": "RUFEMV.s05 (preservado, nao sobrescrito)",
+  "regions": {
+    "pool1": {
+      "addr": "0x929e5f60",
+      "size": 1024,
+      "sha256": "108a61bb57e1ac2c79788a603f08a0904c3586eef4c4054469499d86ab679699"
+    },
+    "pool5": {
+      "addr": "0x929e8ce0",
+      "size": 1024,
+      "sha256": "659de8e8db8e2207844d51102d63ef2436391dde84457bfe2cb7bbd1d4982648"
+    },
+    "pool7": {
+      "addr": "0x929ea3a0",
+      "size": 1024,
+      "sha256": "dfdb1a8d81c48979ee76f7bfc088630581ccf2b936796111561c6da5d6bbe2e6"
+    },
+    "ent7": {
+      "addr": "0x92a05990",
+      "size": 512,
+      "sha256": "5774e0b87e61fdc42c07be3780ac06f533518cd166613c4960927bca8f39e673"
+    },
+    "ent5": {
+      "addr": "0x92a0b318",
+      "size": 512,
+      "sha256": "42f57446a824c0d0ad254919ed1374308a84bb68b31bb8b8b57c595b6831460e"
+    },
+    "ent1_head": {
+      "addr": "0x92a11a88",
+      "size": 512,
+      "sha256": "437e519770be1fd19a0e2c2d5db6946197ea442d4eabbdfbe69e79ed30af3918"
+    },
+    "ent1_l": {
+      "addr": "0x92a119c0",
+      "size": 512,
+      "sha256": "3b57e95703c4f0a67798c07e635ded7ae1ea94a31c8bfa4ab479ee09c5bd9260"
+    },
+    "estados": {
+      "addr": "0x804866e4",
+      "size": 1792,
+      "sha256": "f37b9ccce639345544032f19d81cdaa39e35b199b9b6f9ce57cf832412f54202"
+    },
+    "pool_array": {
+      "addr": "0x804863d8",
+      "size": 132,
+      "sha256": "cfd92a3fcbcfd68161b645cf430f6f93361d563fcf47d38e2b3336b1defe7772"
+    },
+    "class_bytes": {
+      "addr": "0x8049b035",
+      "size": 1848,
+      "sha256": "603a6a5fe5012cf6f6a78f745e785e603558cc3463c911518d4ba029f009b706"
+    },
+    "gfx_ctx": {
+      "addr": "0x803c62f0",
+      "size": 288,
+      "sha256": "3b89cf7dbaa58a8fa4a93e674e5f2d4c5afa9310d507e185f5b046e9605a7af6"
+    },
+    "gfx_matrizes": {
+      "addr": "0x803c6300",
+      "size": 272,
+      "sha256": "82df2bb93c9d279d7ba1e68f3846cae7ac73b2b30468deb9fcb2cf9284765dbc"
+    },
+    "globals_input": {
+      "addr": "0x805711b8",
+      "size": 32,
+      "sha256": "c9eac2e7fe872a29cc9ba54277a7fbc5239517101d22001386959d6ec5bf0eec"
+    },
+    "dir_globals": {
+      "addr": "0x803541c0",
+      "size": 32,
+      "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+    },
+    "input0": {
+      "addr": "0x803bff2c",
+      "size": 268,
+      "sha256": "62f05c7214154f5aa9510c607cd7bd2a47ebe9a4e17f254d003dfe161e7991c8"
+    },
+    "input1": {
+      "addr": "0x803c0880",
+      "size": 268,
+      "sha256": "101be688e4258de054bfc5c8689ab6d5fe03977bc18df23e269601c567bfe455"
+    },
+    "input2": {
+      "addr": "0x803c11d4",
+      "size": 268,
+      "sha256": "ca73a9ec6d231144c802cb41d5cf6d9c7e72530015e588ae7dc5e82388a6b781"
+    },
+    "input3": {
+      "addr": "0x803c1b28",
+      "size": 268,
+      "sha256": "ca73a9ec6d231144c802cb41d5cf6d9c7e72530015e588ae7dc5e82388a6b781"
+    },
+    "cave": {
+      "addr": "0x80408000",
+      "size": 256,
+      "sha256": "54cc839893d969572aeb097d55e4e4996cdc8e8b961382ec50a385aa84ca6427"
+    },
+    "hook_patch": {
+      "addr": "0x800f35e8",
+      "size": 4,
+      "sha256": "93e2a49fb420b8599091a2c51fc15bb24535f506a4d3f5d4dd984d5fa973ee91"
+    },
+    "mailbox": {
+      "addr": "0x80408220",
+      "size": 64,
+      "sha256": "90dbaf18bb26c0d40fcfc6cc29f08ae27d20df7c35a293b98f9febefedc9569a"
+    },
+    "const_pos": {
+      "addr": "0x804890c8",
+      "size": 32,
+      "sha256": "6985a791067272e137d003af8845a88c6986237705ae086612823427202628d7"
+    },
+    "no_lista_0": {
+      "addr": "0x80489664",
+      "size": 16,
+      "sha256": "5228897fc4747f432c1894b1f7ce0b9e1e56065367bc517939726c79bf46f3de"
+    },
+    "no_lista_1": {
+      "addr": "0x80489670",
+      "size": 16,
+      "sha256": "336c78cf952b2b43accdc5c280b34508f42297272f7c2562b90250c79e785301"
+    },
+    "no_lista_2": {
+      "addr": "0x8048967c",
+      "size": 16,
+      "sha256": "c69809293a753a45b58fea3efc1d35ba1d4f502e48f9450fc62832158a5e01df"
+    }
+  },
+  "lista_nos": [
+    "0x80489664",
+    "0x80489670",
+    "0x8048967c"
+  ]
+}
