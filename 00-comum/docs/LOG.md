@@ -3482,3 +3482,77 @@ animacao/controle proprios (depende de decomp, fora de alcance).
 - spawn_com_registro.py corrigido (limite 2->9 apos carga, b=0x09, espera 8s antes de restaurar).
 - Resultado: pool5=0x929E8CE0, raiz 0x92A07FC0, na lista; mesh PC07W_*; pool7 PC07N_L intacto.
 - b do slot 5 mantido 0x09 em RAM; campos +A4/A8/AC podem refletir classe antiga ate novo ciclo.
+
+## 2026-12-06 (27) - Mapeamento estatico codigos 0-9 concluido
+
+- FUN_8009BF04 mapeia 10 codigos (0-9) em ent+0x28+code*4
+- Tabela completa em 00-comum/docs/investigacao/MAPA_COMANDOS_ENTIDADE_06_12.md
+- Bloqueio identificado: 2o ator nao tem estrutura de controle valida (ent+0x3314 = lixo)
+- FUN_800A2D40 so funciona com heroi global (0x804B9DA0); atores de pool nao tem campo +0x3314 valido
+- Proximo passo: criar estrutura de controle para 2o ator ou estender struct do ator
+
+## 2026-12-06 (28) - Comparação Herói vs Pool concluída
+
+- Herói global (0x804B9DA0): +0x3314 válido, pipeline de controle funcional
+- Atores de pool (slots 5,7): +0x3314 = lixo, pipeline quebrado
+- Conclusão: 2o Raguna precisa de objeto controlador próprio
+- Documento: 00-comum/docs/investigacao/COMPARACAO_HEROI_POOL_06_12.md
+
+## 2026-12-06 (29) - Arquitetura do controle do 2o jogador definida
+
+- Escolhida: Alternativa A (objeto controlador independente)
+- Documento: 00-comum/docs/investigacao/ARQUITETURA_CONTROLE_2O_JOGADOR_06_12.md
+- Proximos passos: Alocar BSS, montar cave hook FUN_800A2D40, testar comandos
+- Pendente: Encontrar regiao BSS livre para alocacao
+
+## 2026-12-06 (30) - Sessão encerrada: Dolphin a 1fps impede testes dinâmicos
+
+### Resumo do estado final
+
+**Ambiente recuperado:**
+- Dolphin + savestate RUFEMV.s05 funcional
+- Hooks instalados: frame hook (0x800F35E8 → cave 0x80408000), controller hook (0x800A2D40 → 0x8048A000)
+- Dispatcher em 0x8048A000 (trampoline para cave)
+- Estrutura de controle do 2o jogador em 0x8048A100
+
+**Descobertas estáticas confirmadas:**
+1. **Estrutura de controle do herói** (0x804B9DA0):
+   - +0x3314 = índice do controlador (0/1) - **válido**
+   - Pipeline: Input → Global (0x805711CC) → Herói → Comandos → Animação
+
+2. **Atores de pool (slots 5,7)**:
+   - **Não possuem campo +0x3314 válido** (lixo)
+   - Pipeline de controle quebrado: FUN_800A2D40 falha
+   - Precisam de objeto controlador próprio
+
+3. **Códigos de comando 0-9** (FUN_8009BF04):
+   | Code | Função | Confiança |
+   |------|--------|-----------|
+   | 0 | Reset/Cancel | Média |
+   | 1 | Move Y | Alta |
+   | 2 | Move X | Alta |
+   | 3 | Action | Alta |
+   | 4 | Modifier | Média |
+   | 5 | Jump/Secondary | Média |
+   | 6 | Attack/Use | Média |
+   | 7 | Menu/Inventory | Baixa |
+   | 8 | Camera | Média |
+   | 9 | System | Alta |
+
+5. **Bloqueio crítico**: Dolphin rodando a ~1fps (Interpreter64) - frame counter avança ~1fps em vez de 60fps. Torna testes dinâmicos impraticáveis.
+
+**Próximos passos necessários:**
+1. Usar Dolphin JIT (não Interpreter) para 60fps
+2. Criar objeto controlador para 2o ator (espelhar 0x804B9DA0)
+3. Hook FUN_800A2D40 para reconhecer 2o ator
+3. Testar códigos 1/2/3 com dispatcher
+4. Implementar câmera dupla (dois passes de render)
+
+**Documentos criados/atualizados:**
+- MAPA_COMANDOS_ENTIDADE_06_12.md
+- COMPARACAO_HEROI_POOL_06_12.md
+- ESTRUTURA_CONTROLE_HEROI_06_12.md
+- ARQUITETURA_CONTROLE_2O_JOGADOR_06_12.md
+- PROCEDIMENTO_ABERTURA_DOLPHIN.md (corrigido)
+
+**Nenhum commit/push realizado.** Nenhum arquivo proprietário alterado.

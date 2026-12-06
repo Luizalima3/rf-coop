@@ -1,4 +1,18 @@
-﻿> **Atualizacao 06/12 (8) - ambiente recuperado pelo procedimento:**
+﻿> **Atualizacao 06/12 (10) - Sessao encerrada: Dolphin a 1fps bloqueia testes dinamicos:**
+> Dolphin em modo Interpreter64 roda a ~1fps (frame counter avanca ~1fps).
+> Hooks instalados e validados estaticamente, mas testes dinamicos impossiveis a 1fps.
+> Bloqueio identificado: atores de pool nao tem estrutura de controle (+0x3314 = lixo).
+> Proximo passo obrigatorio: usar Dolphin JIT (nao Interpreter) para 60fps.
+>
+
+> **Atualizacao 06/12 (9) - Mapeamento codigos 0-9 e bloqueio de controle:**
+> Tabela estatica completa em `00-comum/docs/investigacao/MAPA_COMANDOS_ENTIDADE_06_12.md`.
+> **Bloqueio identificado:** 2o ator nao possui estrutura de controle valida (`ent+0x3314 = lixo`).
+> `FUN_800A2D40` so funciona no heroi global (`0x804B9DA0`); atores de pool nao tem campo `+0x3314` valido.
+> Proximo passo obrigatorio: criar estrutura de controle para 2o ator ou estender struct do ator.
+>
+
+> **Atualizacao 06/12 (8) - ambiente recuperado pelo procedimento:**
 > `iniciar_sessao_slot5.ps1` + `gdb_resume.py` restabeleceram a ponte e o frame counter (`0x394f -> 0x3969+`). Savestate confirmado SEM hook e SEM slot 5: hook injetado com `inject_hook.py --apply` (backup `backup_20261206_053855.bin`) e spawn repetido com `spawn_com_registro.py --perto` corrigido. Segundo Raguna ativo: `pool5=0x929E8CE0`, raiz `0x92A07FC0`, registrado na lista, mesh `PC07W_*`; original `pool7=0x929EA3A0`, mesh `PC07N_L`. Byte `b` do slot 5 mantido em `0x09`. Ver `PROCEDIMENTO_ABERTURA_DOLPHIN.md` (correcao 06/12).
 >
 
@@ -459,6 +473,8 @@ análise do contexto, preservação da instrução original, ABI, registradores 
 - **Nenhuma ROM ou save foi modificado.**
 - **Não houve commit ou push no repositório.**
 - **Nenhuma hipótese foi apresentada como fato.**
+
+
 
 
 

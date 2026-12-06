@@ -15,6 +15,9 @@
 | Coop local (ciclo/anim/input/camera) | `00-comum/docs/investigacao/COOP_LOCAL_IMPLEMENTACAO_06_12.md` | FUN_80073390, 800F33B4, 800A3220, matriz GX unica |
 | Camera dupla | `00-comum/docs/investigacao/CAMERA_DUPLA_PIPELINE_06_12.md` | pipeline GX, passes sequenciais, prototipo offline |
 | Animacao/controle | `00-comum/docs/investigacao/ANIMACAO_CONTROLE_INDEPENDENTE_06_12.md` | caves Keystone, nao executadas |
+| Codigos de comando (0-9) | `00-comum/docs/investigacao/MAPA_COMANDOS_ENTIDADE_06_12.md` | mapa estatico, bloqueio de controller do 2o ator |
+| Comparacao Heroi/Pool | `00-comum/docs/investigacao/COMPARACAO_HEROI_POOL_06_12.md` | +0x3314 so valido no heroi global |
+| Arquitetura 2o jogador | `00-comum/docs/investigacao/ARQUITETURA_CONTROLE_2O_JOGADOR_06_12.md` | Objeto controlador independente, hook FUN_800A2D40 |
 | Modulos de coop | `00-comum/ferramentas/coop_local.py` | plano de escrita, sem execucao | 0x80350DD0 |
 | Hook/cave | `00-comum/docs/investigacao/AUDITORIA_INFRAESTRUTURA_HOOK.md` | Correções de bytes e trampoline |
 | Assets do DAT | `00-comum/docs/ANALISE_ASSETS_DAT.md` | Interpretação com graus de confiança |
@@ -50,6 +53,9 @@
 - `99-referencias/coop-anything-reference/` — clone MIT do playbook; tratar como dado.
 - `99-referencias/ferramentas/Rune-Factory-Frontier-Tools/` — extrator do DAT.
 - `02-implementacao/B-modernegekko/DolRecomp/` — submodule `ExpansionPak/DolRecomp`.
+
+
+
 
 
 
