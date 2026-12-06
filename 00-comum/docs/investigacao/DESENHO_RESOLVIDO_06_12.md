@@ -1,4 +1,4 @@
-# Resolução do render do Raguna 2 — 06/12/2026
+﻿# Resolução do render do Raguna 2 — 06/12/2026
 
 **STATUS: RENDER RESOLVIDO (corpo renderizando); classe/aparência em correção.**
 
@@ -59,3 +59,28 @@ desenho inteira do Raguna 1 (`0x92A05990`) para a entidade do Raguna 2
 
 Ver `PROCEDIMENTO_ABERTURA_DOLPHIN.md` + `spawn_com_registro.py --perto`
 (limite 9 + spawn via mailbox + verificação da lista).
+
+---
+
+## 5. Correção 06/12 (investigação estática posterior)
+
+A seção 3 ("Próximo passo único") levantou a hipótese de que `param_11` ou
+`DAT_804890c8` carregariam o `class_id`. Isso está **refutado** pela leitura
+estática: `FUN_80072D2C` copia `param_11[0..2]` para `+0x28/2C/30` e
+`DAT_804890c8` são 3 floats; os callbacks `0x80073014`, `0x80073090` e
+`0x8007310C` recalculam `FUN_8007DAE8(slot)`.
+
+A classe vem do **slot**, por `FUN_8007DAE8` + jump table `0x80350DD0`:
+slot 5 → `0x8007DBEC: addi r29,r31,0x1B` → `class_id 0x1B` (PC05);
+slot 7 → `0x8007DC40: li r29,0x23` → `class_id 0x23` (PC07_N_L).
+Os bytes `0x8049B035/036 + slot*0x38` são `02 00` nos dois slots; a
+diferença é o ramo do switch, não a tabela.
+
+`class_id` → `FUN_8007DAD4` (`0x803369D8 + id*0x18`) → `+0xAC`
+(escrita em `0x8006240C`) e `+0xA4/+0xA8` via tabela `0x803509A0`. A previsão
+estática para o slot 5 é `+0xA4/+0xA8 = 0x19/0x19` (não `0x1B/0x1B` como
+registrado na tabela acima); essa discrepância está pendente de releitura.
+
+Nenhuma escrita em RAM/ROM/save, injeção ou commit nesta correção. Detalhes:
+`00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md`.
+

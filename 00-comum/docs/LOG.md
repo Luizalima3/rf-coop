@@ -3406,3 +3406,16 @@ animacao/controle proprios (depende de decomp, fora de alcance).
 - **EVIDÊNCIAS atualizadas:** `render_agora.png` (post-troca), LOG
   desta entrada. Documento novo com o mapa completo: ver
   `00-comum/docs/investigacao/DESENHO_RESOLVIDO_06_12.md`.
+
+## 2026-12-06 (19) — Investigação estática: causa raiz da seleção PC05/PC07 identificada
+
+- **FATOS NOVOS (somente leitura):**
+  - jump table `0x80350DD0` lida de `data5.bin` @ `0x49D0`: entrada 5 = `0x8007DBEC` (`addi r29,r31,0x1B`); entrada 7 = `0x8007DBFC`.
+  - `FUN_8007DAE8` com `a=2,b=0`: slot 5 → `0x1B`; slot 7 → `0x23` (`0x8007DC40: li r29,0x23`).
+  - definições em `data4.bin` @ `0x803369D8+id*0x18`: `0x1B` → +4=5, +8=0x19, +C=0x0C; `0x23` → +4=7, +8=0x21, +C=0x10.
+  - tabela `0x803509A0`: idx `0x19` → `0x00190019`; idx `0x21` → `0x00210021`.
+  - escritores: `0x8006235C` (+0xA4), `0x80062368` (+0xA8), `0x8006240C` (+0xAC = class_id).
+- **CONTRADIÇÕES RESOLVIDAS:** entradas (16)/(17) atribuíam a causa ao byte `0x02` e prescreviam `0x23 0x00`; os bytes são idênticos nos dois slots, o que difere é o ramo do switch indexado pelo slot. O verificador "corrigido" em 05/12 previu `0x23` para o slot 5 por engano. Hipótese `param_11`/`DAT_804890C8` refutada: os callbacks recalculam `FUN_8007DAE8(slot)`.
+- **PENDENTE:** previsão estática `+0xA4/+0xA8 = 0x19/0x19` para o slot 5 contra `0x1B/0x1B` documentado; releitura necessária. Não usar esses campos como prova da causa raiz.
+- **NÃO EXECUTADO:** Ghidra, Dolphin, watchpoints, injeção, escrita em RAM/ROM/save e commit. `git status --short` limpo.
+- **DOCUMENTO:** `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md`.

@@ -1,3 +1,12 @@
+﻿> **Atualização 06/12 (4) — CAUSA RAÍZ DA CLASSE PC05/PC07 IDENTIFICADA (análise estática, somente leitura):**
+> o `class_id` é selecionado por `FUN_8007DAE8` a partir do **slot**, via jump table `0x80350DD0`:
+> entrada 5 → `0x8007DBEC` (`addi r29, r31, 0x1B`) → `0x1B` (PC05/Bianca);
+> entrada 7 → `0x8007DBFC` → `0x8007DC40` (`li r29, 0x23`) → `0x23` (PC07_N_L/Raguna).
+> Os bytes de classificação são idênticos nos dois slots (`a=2, b=0`); o que difere é o ramo do switch indexado pelo slot. Isso refuta a hipótese de que `param_11`/`DAT_804890C8` carregassem a classe e a prescrição antiga de "escrever 0x23 na tabela".
+> `class_id` → `FUN_8007DAD4` (`0x803369D8 + id*0x18`) → `FUN_800622F8` (`+0xAC` = id; `+0xA4/+0xA8` via `0x803509A0`).
+> Nenhuma injeção, escrita em RAM/ROM/save nem commit nesta investigação; `git status` limpo. Detalhes, contradições resolvidas e pendências: `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md`.
+>
+
 # Estado atual do mod co-op
 
 > **Atualização 06/12 (3) — RENDER RESOLVIDO (corpo renderizando!):**
@@ -429,3 +438,5 @@ análise do contexto, preservação da instrução original, ABI, registradores 
 - **Nenhuma ROM ou save foi modificado.**
 - **Não houve commit ou push no repositório.**
 - **Nenhuma hipótese foi apresentada como fato.**
+
+

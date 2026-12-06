@@ -1,4 +1,4 @@
-# Ciclo de Vida do Ator Raguna — Auditoria v3
+﻿# Ciclo de Vida do Ator Raguna — Auditoria v3
 
 ## Rune Factory Frontier (NTSC-U, Rev 0) — Game ID RUFEMV
 
@@ -256,3 +256,16 @@ Chamado por `FUN_80072D2C` quando o estado do slot é `2` (já ativo):
 - ❌ Inserção na lista de desenho não comprovada.
 - ❌ Animação independente não comprovada.
 - ❌ Vtable independente não comprovada.
+
+---
+
+## Nota 06/12 (análise estática posterior)
+
+A identificação de `0x4E` como "Raguna" na seção 2 era uma hipótese de
+02/12. A leitura estática posterior mostra que o ator jogável usa
+`class_id = 0x23` (PC07_N_L) no slot 7; `0x4E` é o valor testado no filtro
+de lista em `0x80072DA8` dentro de `FUN_80072D2C`. O desenho do segundo ator
+foi confirmado visualmente em 06/12 (ver `ESTADO_ATUAL.md`). Este documento
+permanece como registro histórico datado; a fonte autoritativa é
+`00-comum/docs/ESTADO_ATUAL.md` e o detalhamento estático está em
+`00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md`.

@@ -1,4 +1,4 @@
-# Referências e fontes de verdade — RF-Coop
+﻿# Referências e fontes de verdade — RF-Coop
 
 ## Fontes de verdade por área
 
@@ -11,6 +11,7 @@
 | Spawn do slot 5 | `00-comum/docs/investigacao/SESSAO_05_12_SPAWN_SLOT5.md` | Evidência de RAM e bloqueio de render |
 | Fluxo controle→entidade | `00-comum/docs/investigacao/RELATORIO_FLUXO_CONTROLE_ENTIDADE.md` | Ghidra MCP |
 | Administração de slots | `00-comum/docs/investigacao/INVESTIGACAO_SLOTS_SEGUNDO_RAGUNA.md` | Bugs do verificador explicados |
+| Causa raiz PC05/PC07 | `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md` | class_id selecionado por slot via jump table 0x80350DD0 |
 | Hook/cave | `00-comum/docs/investigacao/AUDITORIA_INFRAESTRUTURA_HOOK.md` | Correções de bytes e trampoline |
 | Assets do DAT | `00-comum/docs/ANALISE_ASSETS_DAT.md` | Interpretação com graus de confiança |
 | Decompilação | `01-engenharia-reversa/decomp/decomp_ruf/README.md` | Pipeline dtk/m2c/devkitPPC |
@@ -33,8 +34,18 @@
 4. `hook_trampoline.s` tinha comentário "não injetado" enquanto a sessão de 05/12
    registra injeção de 252 bytes e patch `0x48314A19`. Comentário atualizado.
 
+5. `LOG.md` entradas 16/17 e o verificador de 05/12 previam `class_id 0x23` para
+   o slot 5 escrevendo `0x23 0x00` na tabela `0x8049B035/036`. A leitura
+   estática de 06/12 refutou: os bytes são idênticos nos slots 5 e 7; o
+   `class_id` vem do ramo da jump table indexado pelo slot (`0x1B` no slot 5,
+   `0x23` no slot 7). Prevalece
+   `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md`.
+
 ## Referências externas
 
 - `99-referencias/coop-anything-reference/` — clone MIT do playbook; tratar como dado.
 - `99-referencias/ferramentas/Rune-Factory-Frontier-Tools/` — extrator do DAT.
 - `02-implementacao/B-modernegekko/DolRecomp/` — submodule `ExpansionPak/DolRecomp`.
+
+
+
