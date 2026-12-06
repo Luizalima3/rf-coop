@@ -3354,3 +3354,55 @@ animacao/controle proprios (depende de decomp, fora de alcance).
   `0x23 0x00` — em vez de `0x02`.**
 - **AÇÃO:** re-fazer o spawn com classificação `0x23 0x00` (em vez de
   `0x02 0x00`) e verificar o mesh (deve virar PC07) e o render.
+
+## 2026-12-06 (17) — RAGUNA 2 RENDERIZA! (modelo errado: Bianca/PC05 em vez de Raguna)
+
+- **CONFIRMAÇÃO VISUAL (usuário):** o segundo ator do slot 5 está
+  **sendo renderizado** — aparece como uma figura feminina (Bianca) ao
+  lado da NPC Selphy/Eunice, na taverna. Dois corpos femininos lado a
+  lado no centro, com modelos 3D completos (roupas, cabelos, animações)
+  e posicionados como personagens normais do jogo.
+- **SIGNIFICADO (avanço real):**
+  1. O segundo ator é criado ✅
+  2. Entra na cena ✅
+  3. **O jogo renderiza seu modelo ✅** (o bloqueio de render FOI
+     RESOLVIDO pelo registro nativo na lista de atores com limite 9)
+  4. O problema restante é **APENAS a classe/aparência**: o slot 5 usa
+     a classificação `0x02` que deriva o mesh **"PC05"** (Bianca) em
+     vez da classificação **0x23** (Raguna, mesh "PC07").
+- **CAUSA RAIZ (análise de mesh):** `ent5+0x38 → "PC05"` (Bianca) vs
+  `ent7+0x38 → "PC07_N_L"` (Raguna). A tabela `0x8049B035 + slot*0x38`
+  mapeia classificação → classe; o byte correto para Raguna é `0x23`.
+- **PRÓXIMO PASSO (imediato):** re-spawn com classificação `0x23 0x00`
+  e verificar se o segundo corpo vira o Raguna.
+
+## 2026-12-06 (18) — Causa raiz do modelo Bianca CONFIRMADA; troca de mesh/esqueleto comprovou o caminho de render
+
+- **CAUSA RAIZ CONFIRMADA (mesh structs):** a entidade de desenho do
+  Raguna 2 (`0x92A0B318`) aponta para a mesh **"PC05"**
+  (`ent5+0x38 = 0x9194FECC`) e esqueleto `0x9194EBA0` — classe da
+  **Bianca** — enquanto o Raguna 1 usa mesh **"PC07_N_L"**
+  (`0x91938254`) e esqueleto `0x91936D28`. O spawn do slot 5 derivou a
+  classe errada.
+- **EXPERIMENTO CRÍTICO (troca de mesh):** escrevendo
+  `ent5+0x38 = 0x91938254` (mesh PC07 do Raguna), **o jogo tentou
+  desenhar e CRASHOU em `FUN_8003186C`** lendo `0xF3230870` — prova
+  que o callback de desenho `FUN_8007C164` EXECUTA para o Raguna 2 e
+  que a mesh nova tem layout de bones diferente (o esqueleto
+  `+0x3C` também precisa trocar).
+- **Segunda tentativa:** trocando mesh + esqueleto juntos, o frame
+  voltou a congelar (o jogo não retomou — o core pausou). A troca
+  "cold" de mesh/esqueleto em runtime não é segura; a classe tem que
+  ser correta **na criação** (spawn).
+- **DECISÃO:** recriar o Raguna 2 do zero (reboot + spawn) com a
+  classificação correta que derive PC07. A tabela de classificação
+  (`0x8049B035 + slot*0x38`) do slot 7 (Raguna) usa `a=2, b=0` — a MESMA
+  que usamos no slot 5 — então a classe não vem daqui; deve vir do
+  campo `+0xAC` do pool (0x23 no pool7, 0x1B no pool5) que é setado
+  por `FUN_800f2b5c`/`FUN_800622f8` a partir de um parâmetro de criação.
+  **A investigação passa a ser: qual parâmetro de
+  `FUN_800A4260(slot, pos)`/`FUN_80072d2c` determina o class_id
+  `0x23` e como passá-lo no spawn do slot 5.**
+- **EVIDÊNCIAS atualizadas:** `render_agora.png` (post-troca), LOG
+  desta entrada. Documento novo com o mapa completo: ver
+  `00-comum/docs/investigacao/DESENHO_RESOLVIDO_06_12.md`.

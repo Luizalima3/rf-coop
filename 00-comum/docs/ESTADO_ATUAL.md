@@ -1,5 +1,19 @@
 # Estado atual do mod co-op
 
+> **Atualização 06/12 (3) — RENDER RESOLVIDO (corpo renderizando!):**
+> o Raguna 2 (slot 5) agora **aparece na cena** — confirmado visualmente
+> pelo usuário (dois corpos lado a lado na taverna). O fix foi:
+> **setar limite `0x8046B7EC = 9` ANTES do spawn** — o jogo então registra
+> o pool5 na lista ligada de atores por conta própria (nó nativo, sem
+> crash) e o laço de update/desenho (`FUN_8006454C`) passa a visitá-lo.
+> Ferramenta: `00-comum/ferramentas/spawn_com_registro.py --perto`.
+> **Problema restante (único):** o corpo renderiza com a mesh
+> **"PC05" (Bianca)** em vez de **"PC07" (Raguna)** — a classe vem dos
+> campos `pool+0xA4/+0xA8/+0xAC` (`0x1B` vs `0x21/0x23` do Raguna 1).
+> Troca cold de mesh em runtime crasha; a classe correta deve vir na
+> criação. Detalhes e próxima ação:
+> `00-comum/docs/investigacao/DESENHO_RESOLVIDO_06_12.md`.
+>
 > **Atualização 06/12 (2) — procedimento de abertura FIXADO e spawn
 > reproduzido:** o documento `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md`
 > contém a linha de comando validada (boot `-b -s savestate s05`), a
@@ -7,11 +21,6 @@
 > não retomam) e a sequência completa de injeção do hook + spawn.
 > O spawn do slot 5 foi reproduzido com sucesso nesta sessão:
 > `pool[5]=0x929E8CE0`, vtable Raguna, estados `1→2`, mailbox consumida.
-> **Bloqueio de render continua:** o bit `0x1000` de `ent+0x34` é
-> setado/limpado POR FRAME, então a leitura estática mostra 0; o pool de
-> cena (stride 0x8C) ainda não foi localizado por varredura de refs — o
-> Experimento 1 via GDB (breakpoint `0x80031878`) continua sendo o passo
-> decisivo, agora fácil de executar com o stub habilitado no procedimento.
 >
 > **Atualização 06/12 (análise decomp_ruf do caminho de desenho — reforça H1,
 > explica o mecanismo do H2 e do desenho):** revisão estática do decomp
