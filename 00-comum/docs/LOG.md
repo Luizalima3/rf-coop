@@ -3139,3 +3139,218 @@ animacao/controle proprios (depende de decomp, fora de alcance).
 - **Próximo Experimento 6:** bp em `FUN_8006454C` (0x8006454C) amostrando
   r3 — verificar se pool7 aparece e pool5 não; se sim, ler o código do
   laço (decomp `decomp_002.c`) para achar a condição de exclusão.
+
+## 2026-12-06 (8) — Experimento 6 + registro na lista: bloqueio real mapeado, lista causou crash
+
+- **EVIDÊNCIA** (`experimento6_resultado.txt`): bp em `FUN_8006454C`
+  (`0x8006454C`) — **o laço real de update/desenho de atores** — com o
+  Raguna 2 ativo: `r3 = 0x929EA3A0` (pool7) 4×, `r3 = 0x929E48E0`
+  (pool0) 4×, **`0x929E8CE0` (pool5) 0×**. CONFIRMA: o loop visita os
+  atores da lista ligada `0x8046B7E4` (limite `0x8046B7EC = 1`,
+  head `0x80489664` → pool7) e o pool5 **não está na lista**.
+- **FATO:** na sessão 05/12 o limite estava em 2 e o pool5 foi
+  registrado (nó `0x80489670`); após o reboot do savestate, o limite
+  voltou a 1 e o pool5 saiu — **o registro não persiste no savestate**
+  (a lista é reconstruída do save).
+- **Experimento 7 (registro manual):** criado nó em `0x80409400`
+  (`[0]=head, [8]=pool5`), head → nó novo, limite → 2, estados 2/2/2,
+  `+0x260=1`. **Resultado: o jogo CONGELA (frame 0x3967 para de
+  avançar) — crash do laço de update ao processar o pool5.** A
+  reversão (head `0x80489664`, limite 1) NÃO destravou o frame.
+- **Hipótese do crash:** o pool5 não sobrevive ao processamento do
+  laço porque algum campo interno necessário ao update não está
+  inicializado (provável: vtable de update correta, ou o `+0xCC` que
+  `FUN_80064B98` testa, ou contexto de input/controle do slot).
+- **PRÓXIMO passo (Experimento 8):** em vez de registrar na lista,
+  **clonar o processamento**: chamar manualmente
+  `FUN_8006454C(0x929E8CE0)` (ou `FUN_80064B98`) uma vez por frame a
+  partir da cave do hook `0x800F35E8` (que já roda por frame) — sem
+  tocar na lista ligada. Assim o Raguna 2 é atualizado/desenhado sem
+  o laço nativo.
+- **Estado:** Dolphin com jogo congelado — precisa de reboot para os
+  próximos testes (`iniciar_sessao_slot5.ps1`).
+
+## 2026-12-06 (9) — Experimento 8: update do Raguna 2 RODANDO (sem crash), render ainda não confirmado
+
+- **IMPLEMENTAÇÃO** (`00-comum/ferramentas/injetar_update_slot5.py`):
+  bloco PowerPC novo em `0x80408100` chamado no lugar do trampolim da
+  cave rf_hook (patch em `0x804080d0` = `bl 0x80408100`). O bloco:
+  salva CR/LR/r12 em frame próprio → `bl FUN_8006454C` (trampolim do
+  herói, r3 intacto) → lê `pool5 = *(0x804863D8+0x14)` → se não-nulo e
+  `*(pool5+0x254) != 3`, chama `FUN_800938DC(pool5)` via bctrl → restaura
+  e `blr`.
+- **RESULTADO (evidência):** o jogo NÃO crasha — frame avança
+  (`0x3968 → 0x3969+`) e `pool5 +0x260 = 1` mantido. Screenshot
+  `render_agora.png`: taverna com Raguna 1 e a NPC Selphy — **o Raguna 2
+  ainda não aparece na tela**.
+- **Análise:** o update de `FUN_800938DC(pool5)` roda sem crash (o
+  campo `+0x254` do pool5 provavelmente vale 0, permitindo a chamada).
+  O desenho depende de `FUN_80064B98` ser chamada com pool5 — que
+  acontece dentro de `FUN_8006454C`? Verificar: se
+  `FUN_8006454C(pool_obj)` chama `FUN_80064B98(pool_obj)` internamente,
+  o desenho deveria acontecer. Próxima verificação: bp em
+  `FUN_80064B98` com o Experimento 8 ativo — se `r3 = pool5` agora
+  aparece (não aparecia antes), o desenho foi alcançado e o bloqueio
+  restante é H2 (flags de esqueleto/camada).
+- **Estado do Experimento 8:** BLOCO INSTALADO e estável. Reversão:
+  restaurar `0x804080d0 = 0x4BF70F65` (bl original 0x8006454C) e zerar
+  `0x80408100..0x80408180`.
+
+## 2026-12-06 (10) — Screenshot pós-Experimento 8: Raguna 2 ainda invisível; spawn refeito com sucesso
+
+- **EVIDÊNCIA visual** (`02-implementacao/C-dolphin/automacao/render_agora.png`,
+  sessão re-bootada com Experimento 8 instalado): taverna AM 7:36 SPR 5 [THU],
+  Raguna 1 (de costas) + NPC Selphy de rosa — **apenas 2 corpos, o Raguna 2
+  NÃO aparece**.
+- **Estado confirmado antes da foto:** spawn do slot 5 refeito com sucesso
+  (`flag 1→0`, estados 1→2, `pool5` criado), hook `0x800F35E8` injetado,
+  bloco do Experimento 8 em `0x80408100` instalado, frame avançando
+  (`0x39bf → 0x39c3`).
+- **Interpretação (fato + hipótese):** o update `FUN_800938DC(pool5)` roda
+  (sem crash, `+0x260=1` mantido), mas **o Raguna 2 não renderiza**. A
+  hipótese agora concentrada: `FUN_800938DC` chama `FUN_800f35d4` →
+  `FUN_8006454C`, mas a **sub-cadeia de desenho** (`FUN_80064B98` →
+  `FUN_800318A8(pool+0x70)`) pode estar condicionada a
+  `*(int*)(pool5+0xCC) == 0` — se o campo `+0xCC` do pool5 não for 0
+  (ou outro campo de estado de câmera/mapa), o desenho é pulado.
+  **Próxima verificação (barata, sem GDB):** ler `*(int*)(pool5+0xCC)`
+  e `*(int*)(pool7+0xCC)` e comparar; se diferirem, forçar pool5+0xCC = 0.
+- **Nota de ambiente:** o GDB stub tem sessão única por boot — o
+  `experimento8_verifica_draw.py` falhou com `ConnectionRefusedError`
+  porque o `gdb_resume.py` já consumiu a sessão. Para testes GDB, o boot
+  deve ser feito SEM chamar `gdb_resume.py` antes.
+
+## 2026-12-06 (11) — Árvore visual do Raguna 2 COMPLETA e idêntica à do Raguna 1
+
+- **EVIDÊNCIA (leitura RAM, spawn ativo):**
+  - Raguna 2 (`raiz 0x92A07FC0`): camada 0 com **6 entidades**, incluindo
+    `0x92A0B318` com callback `0x8007C164` e flags `0x3136` (idêntico à
+    entidade de desenho do Raguna 1).
+  - Raguna 1 (`raiz 0x92A020C0`): camada 0 com **8 entidades**, incluindo
+    `0x92A05990` callback `0x8007C164` flags `0x3136`.
+  - Campos comparáveis: `pool5+0xCC = 0` (== pool7), `+0x254 = 0` (== pool7).
+- **CONCLUSÃO:** a árvore visual do Raguna 2 está **completa e válida** —
+  mesmos callbacks, mesmas flags, camadas populadas. O desenho não acontece
+  porque `FUN_800318A8(0x92A07FC0)` **nunca é chamada** (Experimento 5
+  provou que `FUN_80064B98` não recebe pool5).
+- **Único bloqueio restante (hipótese forte):** dentro de
+  `FUN_800938DC`/`FUN_800f35d4`/`FUN_8006454C`, a chamada de
+  `FUN_80064B98` para o pool5 não roda — a condição de exclusão está em
+  algum lugar do laço de update (o Experimento 6 mostrou que
+  `FUN_8006454C` é chamada com pool7 e pool0, mas não pool5). Com o
+  Experimento 8 (bloco chamando `FUN_800938DC(pool5)` por frame), o
+  update roda — mas o screenshot mostra que o desenho ainda não
+  acontece. **Próximo passo:** verificar se com o Experimento 8 ativo a
+  `FUN_80064B98` recebe pool5 (Experimento 8b, requer GDB — boot sem
+  `gdb_resume.py` antes).
+
+## 2026-12-06 (12) — Experimento 8b: mesmo com update manual, FUN_80064B98 NÃO recebe pool5
+
+- **EVIDÊNCIA** (`experimento8_draw_resultado.txt`): boot novo, spawn do
+  slot 5 ativo, bloco do Experimento 8 instalado (update manual de
+  `FUN_800938DC(pool5)` por frame), bp em `FUN_80064B98`:
+  `r3 = 0x929EA3A0` (pool7) em 6 hits, **pool5 NUNCA**.
+- **CONCLUSÃO DEFINITIVA do caminho de desenho:** a chamada de
+  `FUN_80064B98` não vem de `FUN_800938DC`/`FUN_8006454C` — vem de outro
+  laço (o mesmo que chama `FUN_8006454C` por ator, Experimento 6). Esse
+  laço **itera a lista ligada de atores `0x8046B7E4`** — e o pool5 não
+  está lá (limite 1, apenas pool7). O update manual (`FUN_800938DC`)
+  atualiza lógica (posição/estado) mas **não dispara o desenho**, porque
+  o desenho é disparado por outro caminho que só visita a lista.
+- **DIREÇÃO FINAL (proposta):** em vez de chamar `FUN_800938DC`, o bloco
+  do Experimento 8 deve chamar **`FUN_80064B98(pool5, param)`**
+  diretamente por frame (o que dispara `FUN_800318A8(pool5+0x70)` →
+  camadas → desenho). A assinatura exata de `FUN_80064B98` (r3=pool_obj,
+  r4=? ) precisa ser confirmada pelo decomp antes — o Experimento 6
+  mostrou `FUN_8006454C(pool_obj)` com r3=pool, e `FUN_80064B98` é
+  chamada com r3=pool também (Experimento 5/8b: r3 = pool7).
+- **Próximo passo (Experimento 9):** modificar o bloco para chamar
+  `FUN_80064B98(pool5, r4=valor observado nos hits do pool7)` por frame.
+  Capturar r4 nos hits do pool7 antes (bp `0x80064b98`, amostrar r4
+  quando r3=pool7).
+
+## 2026-12-06 (13) — SPAWN COM REGISTRO NATIVO FUNCIONA (pool5 na lista de atores, sem crash)
+
+- **MECANISMO DESCOBERTO** (decomp `FUN_80072d2c` + Experimentos 6-9):
+  o jogo recusa registrar o slot na lista ligada `0x8046B7E4` quando a
+  lista contém um ator com `*(ator+0xAC) == 0x4E` (vassoura da Selphy) e
+  o limite `0x8046B7EC <= 8`. **FIX: setar limite = 9 ANTES do spawn.**
+- **EVIDÊNCIA** (`spawn_com_registro.py`, saída completa):
+  - limite setado para 9;
+  - spawn consumido em t=0;
+  - `pool5 = 0x929E8CE0`, raiz `0x92A07FC0`, estados 2 (imediatamente);
+  - **LISTA DE ATORES:** `no[0] 0x80489664 → pool7 (Raguna 1)`,
+    **`no[1] 0x80489670 → pool5 (Raguna 2) — REGISTRADO PELO PRÓPRIO
+    JOGO`** (nó alocado pelo allocator nativo, diferente do nó manual do
+    Experimento 7 que causou crash);
+  - raiz do Raguna 2: camada 0 com 6 entidades, incluindo `0x92A0B318`
+    (callback `0x8007C164`).
+- **Screenshot** (`render_agora.png`): taverna com Raguna 1 (centro) e
+  Selphy/Garota — **o Raguna 2 ainda não está visível na imagem**; o
+  corpo do Raguna 2 deve estar em (120, 1, 323) — atrás da câmera ou
+  fora do frustum da sala. A posição precisa ser movida para perto do
+  Raguna 1 (posição do pool7 + offset) e NO CAMPO DE VISÃO.
+- **PRÓXIMO PASSO (imediato):** mover o pool5 para a posição do pool7 +
+  30 em X (com `spawn_com_registro.py` usando X = pool7+30), tirar
+  screenshot e verificar o segundo corpo. Depois disso: entrada do
+  Wiimote 2 e movimento independente.
+- **Estado:** Experimento 8/9b (bloco de desenho manual) pode ser
+  DESATIVADO — o laço nativo agora visita o pool5. Reversão: restaurar
+  `0x804080d0 = 0x4BF70F65`.
+
+## 2026-12-06 (14) — Matriz do Raguna 2 atualizada (X=120) e árvore completa — render pendente de posição/câmera
+
+- **EVIDÊNCIA (leitura RAM):** com o pool5 registrado na lista
+  (`no[1] 0x80489670 → pool5`) e a posição do pool5 em (120, 1, 323):
+  - entidade de desenho do Raguna 2 `0x92A0B318`: **matriz X = 120.0**
+    (a matriz segue a posição do pool — causalidade confirmada);
+  - entidade de desenho do Raguna 1 `0x92A02E98`: matriz X = 38.3
+    (posição do pool7 = 52, com offset de câmera);
+  - camada 0 do Raguna 2: 6 entidades (a árvore de desenho completa);
+  - camada 0 do Raguna 1: 8 entidades.
+- **Screenshots** (`render_agora.png`): a cena (taverna, AM 7:37 SPR 5)
+  continua mostrando **2 corpos** (Raguna 1 e Selphy). O Raguna 2 em
+  X=120 Z=323 pode estar **fora do frustum** da câmera da taverna (a
+  câmera segue o Raguna 1 em X=52; 120 é ~68 unidades à frente).
+- **PRÓXIMO PASSO (imediato):** mover o pool5 **junto** ao Raguna 1
+  (pool7+10 em X, mesmo Y/Z) e tirar screenshot — se o segundo corpo
+  aparecer, o render está RESOLVIDO e falta só entrada/movimento.
+
+## 2026-12-06 (15) — Raguna 2 no campo de visão (pool7-25,+12) — ainda invisível; bloco manual desativado
+
+- **ESTADO:** pool5 movido para (27, 1, 335) — à esquerda/fundo do Raguna 1
+  (52, 1, 323). A entidade de desenho `0x92A0B318` (camada 0, idx 4)
+  tem **matriz (27.0, 1.0, 335.0)** — a matriz segue a posição do pool.
+- **Bloco manual do Experimento 8/9b DESATIVADO** (trampolim original
+  `0x804080d0 = 0x4BF70F65` restaurado) para eliminar interferência.
+- **Screenshot** (`render_agora.png`): continua mostrando só Raguna 1 e
+  Selphy — **o Raguna 2 em campo de visão não aparece**.
+- **DIFERENÇA REMANESCENTE (próxima investigação):** comparar campo a
+  campo a entidade `0x92A0B318` (rag2) com `0x92A05990` (rag1): o
+  callback é o mesmo, a matriz segue a posição, mas falta algo que o
+  `FUN_8007C164` usa: `ent+0x38 → +0x1c` (struct de desenho/mesh) — se o
+  pool5 foi clonado de um template, o `ent+0x38` pode apontar para o
+  mesh DO RAGUNA 1 (correto) ou para 0. Verificar `ent+0x38`,
+  `ent+0x44`, `ent+0x40`, `ent+0x37`, `ent+0x54` dos dois.
+
+## 2026-12-06 (16) — Mesh do Raguna 2 aponta para "PC05/N" (classe errada!) vs "PC07/L" do Raguna 1
+
+- **EVIDÊNCIA (mesh structs):**
+  - `ent5+0x38 → 0x9194FECC`: string **"PC05"** + `4E 00` ("N") — mesh da
+    **classe PC05** (não é Raguna!);
+  - `ent7+0x38 → 0x91938254`: string **"PC07"** + `4E 5F 4C 00` ("N_L") —
+    mesh da **classe PC07 (Raguna)**.
+  - `+0x10` dos meshes: rag2=`9A1A4976` (sem float válido), rag1=`4192902B`
+    (18.28 — float válido, raio/dimensão do modelo).
+- **CAUSA RAIZ DO INVISÍVEL:** o spawn do slot 5 usou classificação
+  `w05 = 0x02` (o valor que deriva **PC05**, não **PC07/Raguna**). O
+  Raguna 2 foi criado com a **classe errada** — o modelo PC05 pode ser
+  um modelo vazio/invisível (string "PC05 4E 00" = mesh de outra classe,
+  provavelmente sem geometria própria neste contexto).
+- **VERIFICAÇÃO RÁPIDA:** a classificação de slot (decomp `FUN_80072d2c`
+  usa `(&DAT_8049B035)[class_id*0x38]` — a tabela `0x8049B035 + slot*0x38`
+  com byte baixo/alto). Na sessão 05/12 os bytes eram `a=2, b=0` e
+  `class_id previsto 0x23`. **CORREÇÃO: usar `0x23` (Raguna) — bytes
+  `0x23 0x00` — em vez de `0x02`.**
+- **AÇÃO:** re-fazer o spawn com classificação `0x23 0x00` (em vez de
+  `0x02 0x00`) e verificar o mesh (deve virar PC07) e o render.

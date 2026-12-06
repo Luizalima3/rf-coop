@@ -52,20 +52,61 @@ recebe a raiz visual de quem chamar.
 herói (bp `0x8005a8e4` na captura de 05/12) visitou só `pool[0]`. Sem
 update, `FUN_800318A8(pool5+0x70)` nunca é chamado → nada é desenhado.
 
-## 3. Experimento 4 (decisivo, próximo)
+## 3. Experimento 4 — bp 0x8005a8e4 NÃO é o laço de atores
 
-bp em `0x8005a8e4` (bctrl do laço de update de cena/ator) com o Raguna 2
-ativo; amostrar `r3` por N hits:
+bp em `0x8005a8e4` com o Raguna 2 ativo: 50 hits, `r3 = 0` (chamada com
+objeto nulo) e `r4` com valores de stack. Nenhum hit com pool5/pool7.
+**Correção de interpretação:** o bctrl `0x8005a8e4` não é o laço de
+update de atores do pool `0x804863D8` (leitura errada da captura de
+05/12).
 
-- `r3 == 0x929E8CE0` (pool5) alguma vez → o update roda e o bloqueio é
-  outro (H2 de novo, mas no caminho do update).
-- Nunca → descobrir quem itera o pool de atores e por que o slot 5 é
-  pulado (candidato: `FUN_800F35D4`/`FUN_8006454C` chamadas por slot,
-  com condição de estado `0x804866FC + slot*0x34`).
+---
 
-## 4. Como reproduzir
+## 4. Experimento 5 (EXECUTADO — bloqueio real confirmado)
+
+bp em `FUN_80064B98` (`0x80064b98`) com o Raguna 2 ativo (spawn
+consumido, pool5 vivo): 60 hits —
+
+| r3 observado | Hits | Significado |
+|---|---|---|
+| `0x929EA3A0` (pool7) | 8 | **Raguna 1 — desenhado** |
+| `0x929E48E0` (pool0) | 9 | NPC — desenhado |
+| `0x0` | 43 | chamadas de sistema |
+| `0x929E8CE0` (pool5) | **0** | **Raguna 2 — NUNCA** |
+
+**BLOQUEIO REAL:** o loop de update chama `FUN_80064B98` por ator, mas
+**nunca para o slot 5** — mesmo com estados 1→2, `+0x260=1` e raiz
+própria. O Raguna 2 está registrado na lista de atores `0x8046B7E4`
+(limite 2) mas **fora do loop de update/desenho**.
+
+---
+
+## 4a. Experimento 6 (EXECUTADO) e Experimento 7 (registro manual — CRASH)
+
+**Experimentos 6-8b (EXECUTADOS):**
+
+| Exp | bp/ferramenta | Resultado |
+|---|---|---|
+| 6 | bp `0x8006454c` | `FUN_8006454C` é o laço de update/desenho de atores: pool7 4×, pool0 4×, **pool5 0×** |
+| 7 | registro manual do pool5 na lista `0x8046B7E4` | **jogo congela** (crash do laço) — reversão não destravou |
+| 8 | bloco em `0x80408100` chamando `FUN_800938DC(pool5)` por frame | estável, sem crash, `+0x260=1` — **mas o Raguna 2 não renderiza** |
+| 8b | bp `0x80064b98` com o bloco ativo | `FUN_80064B98` recebe pool7 (6×), **pool5 NUNCA** |
+
+**CONCLUSÃO FINAL do caminho:** o desenho do ator é disparado pelo laço
+que itera a **lista ligada `0x8046B7E4`** (não por `FUN_800938DC`).
+O registro manual do pool5 na lista congela o jogo (falta campo de
+contexto). A direção proposta é chamar **`FUN_80064B98(pool5, r4)`**
+direto no bloco por frame (Experimento 9), capturando r4 dos hits do
+pool7 antes.
+
+**Arquivos:** `experimento6_resultado.txt`, `experimento5_resultado.txt`,
+`experimento8_draw_resultado.txt` (em `00-comum/docs/`),
+`00-comum/ferramentas/injetar_update_slot5.py` (bloco do Exp 8).
+
+---
+
+## 5. Como reproduzir
 
 `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md` (boot debug `-b -s s05`,
 `gdb_resume.py`, `inject_hook.py --apply`, spawn via mailbox) +
-`00-comum/ferramentas/experimento_h1h2_completo.py` (editar BP para
-`0x8005a8e4`).
+`00-comum/ferramentas/experimento5_80064b98.py` (Experimento 5).

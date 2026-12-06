@@ -35,16 +35,17 @@
 > **entidade de desenho** (não a raiz), e a seleção do callback vem da
 > **vtable da entidade `+0x5c`** — ou seja, o despachante é dirigido pela
 > raiz mas o desenho em si é da entidade.
-> **Implicação para H1/H2 (RESOLVIDO e SUPERADO em 06/12):**
-> Experimento 1 executado: nem o Raguna 1 nem o Raguna 2 passam pelo
-> despachante global `FUN_800318A8` (40 hits: r3 sempre `0x91DB3CE0`).
-> O pool de cena `0x8046D8C8` também foi refutado (varredura completa).
-> **Modelo real:** o desenho do personagem é feito pela chamada
-> `FUN_800318A8(pool_obj+0x70, param2)` dentro de `FUN_80064B98` — a
-> raiz visual do próprio ator. O bloqueio real do Raguna 2 é que o
-> **update do herói não roda para o slot 5** (laço de update visita só
-> `pool[0]`). Detalhes:
-> `00-comum/docs/investigacao/CAMINHO_DESENHO_REAL_06_12.md`.
+> **Bloqueio de render MAPEADO (Experimentos 1-8b, 06/12):** a árvore
+> visual do Raguna 2 está COMPLETA (raiz própria, camadas populadas,
+> entidade `0x92A0B318` com callback `0x8007C164` e flags idênticas ao
+> Raguna 1), mas o **laço de update/desenho que itera a lista ligada
+> `0x8046B7E4` nunca visita o pool5**. Registro manual do pool5 na
+> lista congela o jogo (Exp 7). Update manual via `FUN_800938DC(pool5)`
+> é estável (Exp 8) mas não dispara o desenho (Exp 8b). **Próximo
+> passo:** Experimento 9 — bloco chamando `FUN_80064B98(pool5, r4)` por
+> frame (capturar r4 dos hits do pool7 primeiro). Evidências e detalhes:
+> `00-comum/docs/investigacao/CAMINHO_DESENHO_REAL_06_12.md` e
+> `experimento*_resultado.txt` (em `00-comum/docs/`).
 > **Procedimento de abertura fixado** (boot `-b -s s05`, modo debug,
 > jogo em janela separada, retomada via GDB):
 > `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md`.
