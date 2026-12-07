@@ -3994,3 +3994,47 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - **Estado do projeto:** o spawn PC07 está BLOQUEADO na etapa de
   carregamento do modelo PC07 do disco (a raiz visual não é criada).
   As alternativas estão em `CAUSA_RAIZ_FINAL_PC07_06_12.md`.
+
+## 2026-12-06 (28) — RECONCILIAÇÃO COMPLETA DO REPOSITÓRIO (missão documentada)
+
+- **Git:** HEAD local == HEAD remoto (`a0d9dde`), branch `main`,
+  `git status --porcelain` vazio (nada não commitado). 2.454 arquivos
+  rastreados.
+- **Documentos de reconciliação criados (7):**
+  `RECONCILIACAO_ESTADO_REPOSITORIO.md`,
+  `AUDITORIA_ARQUITETURA_DOLPHIN_VS_MODERNGEKKO.md`,
+  `ESTADO_FUNCIONAL_SEGUNDO_RAGUNA.md`,
+  `AUDITORIA_INPUT_INDEPENDENTE.md`,
+  `AUDITORIA_ANIMACAO_RENDERIZACAO.md`,
+  `RESULTADOS_TESTES_ATUAIS.md`,
+  `PLANO_CONTINUACAO_RF_COOP.md`.
+- **Respostas objetivas (§14 da missão):**
+  1. Versão: `a0d9dde` (local == remoto).
+  2. Arquitetura: **Dolphin + PowerPC** (Linha A). ModernGekko não suporta
+     hooks (sem LLVM, `--no-mods`, `0x8003CE20 = blr`).
+  3. Funcionando: boot reproduzível, spawn PC05 + registro + renderização
+     (2 corpos visíveis), 116 testes estáticos PASS.
+  4. Implementado mas não testado: controller hook v5/v20, dispatcher v5,
+     frame_cave v5, CTRL2.
+  5. Quebrado: ModernGekko hooks; spawn PC07 não executado (ABI corrigida
+     mas não validada em execução).
+  6. Documentos desatualizados: `STATUS_PROJETO.md` (arquivado),
+     `AUDITORIA_CONTROLLER_DISPATCHER.md` (v2/v3/v4/v5 históricos).
+  7. Arquivos inexistentes: `dispatcher_fix_v2.py` no GitHub (renomeado
+     localmente para `caves_hooks/dispatcher_fix_v2.py`).
+  8. Testes que passaram: 116 estáticos.
+  9. Testes não executados: D1-D10 (aguardam autorização).
+  10. Principal bloqueador: savestate s05 com pool5 residual.
+  11. Próxima implementação: T2.2 (savestate com slot livre) → T2.3
+      (spawn PC07 com ABI corrigida).
+  12. Procedimento pós-autorização: `verificar_slot_livre.py` →
+      `spawn_pc07_seguro.py --apply --confirm WRITE` → confirmar mesh
+      PC07N_L → `instalar_controller_v3.py --apply` → `instalar_v20.py`
+      → D4-D8.
+- **Endereços divergentes 0x92A02020/0x92A0599C RESOLVIDOS:**
+  - 0x92A02020 = raiz visual do slot 19 (não o herói).
+  - 0x92A0599C = translação X da entidade de desenho do herói (pool7).
+  - Endereços de heap MEM2 mudam entre sessões — usar o resolvedor.
+- **Hook ModernGekko (`mod.c`) CONFIRMADO INVÁLIDO:** `0x8003CE20` contém
+  `blr` (epílogo), `--no-mods` impede carregamento, recomp sem LLVM.
+- **Nenhuma escrita na RAM nesta missão.** Nenhum commit. Nenhum push.
