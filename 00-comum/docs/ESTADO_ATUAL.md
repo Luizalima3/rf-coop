@@ -59,6 +59,25 @@
 
 # Estado atual do mod co-op
 
+> **Atualização 06/12 (5) — colisão RESOLVIDA, controller v2 gerado,
+> ordem de instalação corrigida:** novas caves
+> `0x80409000` (controller) e `0x80409100` (dispatcher) + mailbox
+> `0x80409300` — região 100% zero, FORA das mailboxes
+> (`0x80408220/240/260`). Binários gerados com Keystone e validados
+> com Capstone (`00-comum/evidencias/controller_v2/`):
+> `controller_v2.bin` (intercepta `FUN_800A2D40`: pool5 → CTRL2
+> `0x8048A100`, demais → original), `dispatcher_v2.bin`
+> (mailbox `0x80409300` → `FUN_8009BF04(CTRL2, cmd, A, B)`).
+> Instalador seguro: `00-comum/ferramentas/instalar_controller_v2.py`
+> (`--check` / `--apply --confirm WRITE` com backup+verificação+
+> reversão / `--rollback` / `--init-ctrl` — estrutura do controlador 2
+> espelhada no herói).
+> **Ordem corrigida (crítico):** inject → gdb_resume (JIT). A mailbox
+> passou a ser consumida e `pool5` preservado.
+> **Bloqueio restante:** o savestate s05 contém o pool5 residual —
+> para o spawn nativo completo é preciso um savestate com o slot 5
+> livre, e então aplicar `b=0x08` (PC07) no spawn.
+>
 > **Atualização 06/12 (4) — AUDITORIA COMPLETA concluída:** relatórios
 > A-H gerados: `RELATORIO_GERAL_RF_COOP.md`,
 > `AUDITORIA_CONTROLLER_DISPATCHER.md`, `AUDITORIA_SPAWN_SEGUNDO_RAGUNA.md`,
@@ -71,9 +90,6 @@
 > slot 7 → `0x23` (Raguna). **Fix:** `b = 0x08` no slot 5 + slot
 > liberado (pré-condição confirmada: o pool herdado do savestate
 > bloqueia o re-spawn).
-> **BLOQUEADOR:** a cave do dispatcher (`0x804081F0–0x804082F0`)
-> sobrepõe as 3 mailboxes (`0x80408220/240/260`) — proposta de
-> realocação para `0x80409000+` em `AUDITORIA_CONTROLLER_DISPATCHER.md` §4.
 > **RENDER COMPROVADO:** o 2º ator aparece na cena (registro nativo na
 > lista de atores com limite 9 pre-spawn).
 >

@@ -1,0 +1,8 @@
+CONTROLLER_CAVE = 0x80409000
+DISPATCHER_CAVE = 0x80409100
+MAILBOX_DISPATCH = 0x80409300
+CTRL2 = 0x8048A100
+patch_controller_hook = 483662bd (instalar em 0x800A2D40)
+patch_frame_hook = 48314a15 (instalar em 0x800F35E8)
+tamanho_cave = 96
+original_path_offset = 0x4C

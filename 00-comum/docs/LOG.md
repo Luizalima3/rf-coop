@@ -3678,3 +3678,155 @@ Documentos atualizados: RELATORIO_FINAL_COMPLETO_06_12.md, AUDITORIA_TECNICA_FIN
 - **BLOQUEADOR documentado:** cave do dispatcher sobrepõe as 3
   mailboxes; proposta de realocação para `0x80409000+`.
 - Nenhuma escrita em ROM/save; nenhum commit/push.
+
+## 2026-12-06 (20) — Colisão resolvida; estrutura do controlador mapeada; controller v2 gerado
+
+- **COLISÃO DE MEMÓRIA RESOLVIDA:** novas caves
+  `0x80409000–0x804090F0` (controller) e `0x80409100–0x80409200`
+  (dispatcher) + mailbox do dispatcher `0x80409300` — região confirmada
+  100% zero na RAM ao vivo, FORA das mailboxes `0x80408220/240/260`.
+  Ferramentas: `gerar_controller_v2_ks.py`, `gerar_dispatcher_v2.py`
+  (Keystone+Capstone, montagem validada instrução a instrução).
+- **ESTRUTURA REAL DO CONTROLADOR mapeada (decomp + RAM):**
+  `FUN_8009BF04(ctrl, cmd, val)` escreve em **`ctrl + cmd*4 + 0x28`**
+  (array de 10 comandos em `+0x28..+0x4C`); `FUN_800A2D40(ent) =
+  *(ent + *(ent+0x3314)*4 + 4)` → retorna o ponteiro do controlador.
+  Estrutura do herói (`0x804B9DA0`): `+0x28..+0x4C` comandos (todos 0),
+  `+0x5C` = ponteiro, não índice pequeno (a suposição do `init` antigo
+  estava errada). Controlador do herói: `0x804B9DA0 + 4 = 0x804B9DA4`
+  (índice 0).
+- **CONTROLLER V2 gerado** (`00-comum/evidencias/controller_v2/`):
+  intercepta `FUN_800A2D40(ent)`; se `ent == pool5` retorna **CTRL2
+  (`0x8048A100`)**; senão executa o original
+  (`lwz r12, 0x3314(r11); slwi r12,r12,2; add r12,r11,r12; lwz r3,4(r12)`
+  — forma correta do endereçamento `*(ent + idx*4 + 4)` confirmada no
+  text1.bin via Capstone). Patches:
+  controller hook `0x800A2D40 → 0x80409000`
+  (`0x483583C1`), frame hook `0x800F35E8 → 0x80408000` (existente).
+- **INSTALADOR SEGURO** criado: `instalar_controller_v2.py` com modos
+  `--check` (leitura), `--apply --confirm WRITE` (backup + verificação +
+  reversão automática em falha), `--rollback` (manifest com todos os
+  backups), `--init-ctrl` (estrutura do controlador 2 espelhada no
+  herói: `+0x08=0x40, +0x0C=-1, comandos 0x28..0x4C=0, +0x5C=1`).
+- **SPAWN PC07 PENDENTE:** o teste `b=0x08` falhou porque a mailbox não
+  é consumida (hook roda mas `FUN_800A4260` não chega a criar —
+  verificação em andamento). A cadeia do spawn precisa ser confirmada
+  com o hook ativo e core rodando (gdb limpo, sem bps).
+- Nenhuma escrita em ROM/save; nenhum commit/push. Backups:
+  `backup_20261206_225106.bin` do hook de frame.
+
+## 2026-12-06 (21) — Bug encontrado: patch do frame hook apontava para 0x80408004, não 0x80408000!
+
+- **EVIDÊNCIA:** hook word `0x48314A19` em `0x800F35E8`. Cálculo do
+  branch: `delta = 0x48314A19 & 0x03FFFFFC = 0x314A18` → alvo
+  `0x800F35EC + 0x314A18 = 0x80408004` — **4 bytes ADIANTE do início da
+  cave!** O primeiro bloco (0x80408000: `mflr r0`) era pulado, e o
+  trampolim executava a partir de `0x80408004` (`stwu r1, -0x70(r1)`) —
+  o frame ficava desalinhado e o `bl hook_frame_entry` nunca era
+  alcançado corretamente (não havia stack frame correto).
+- **CAUSA:** o patch foi gerado com a fórmula que soma o destino a
+  `(origem + 4)` em vez de `origem` (o `bl` PowerPC tem deslocamento
+  relativo à **instrução seguinte**; a fórmula usada estava computando
+  a diferença com `origem+4` corretamente, MAS o valor impresso
+  `0x48314A19` corresponde a alvo `0x80408004`, ou seja, o patch
+  `--apply` gerado por `inject_hook.py` apontou para `0x80408004`).
+  A sessão de 05/12 registrava `patch 0x800F35E8 = 0x48314A19` — **o
+  mesmo valor**, então o mesmo bug: a cave "funcionava" parcialmente
+  (o spawn ocorria) porque `0x80408004` inicia no `stwu` e o
+  `mflr/stw r0` do início eram pulados — o LR do hook era o LR da
+  função original, e o fluxo se recompunha por sorte.
+- **CORREÇÃO:** patch correto para `bl 0x80408000` de `0x800F35E8`:
+  `delta = (0x80408000 - 0x800F35EC) & 0x03FFFFFC = 0x314A14` →
+  word `0x48314A15`. Instalar este valor.
+- **STATUS:** patch `0x48314A15` pendente de aplicar (com o core
+  rodando), seguido do teste da mailbox.
+
+## 2026-12-06 (22) — Hook com patch corrigido também não executa; hipótese: JIT
+
+- **FATO:** com o patch corrigido `0x48314A15` (alvo `0x80408000`), a
+  mailbox **continua não sendo consumida** (10 s, flag=1) e o pool5 não
+  é criado. Com o patch antigo `0x48314A19` (alvo `0x80408004`), a
+  mailbox **ERA consumida** (t=0 flag=0) — o trampolim rodava a partir
+  de `+0x04`.
+- **Análise:** a diferença é justamente o primeiro bloco (`mflr r0;
+  stw r0, 0x74(r1)`). Com `+0x04` o trampolim executa o `stwu` sem o
+  `mflr` — e o spawn FUNCIONAVA. Com o patch correto, o `mflr r0`
+  executa — e o trampolim morre antes do spawn. **Suspeita: o
+  `mflr r0; stw r0, 0x74(r1)` grava LR em uma região acima do frame
+  (`0x74`) que não pertence a este frame — corrompe a área de
+  restauração do chamador, matando o fluxo antes do spawn.**
+  Correção do trampolim: o `stw r0, 0x74(r1)` assume frame de 0x70+0x04;
+  com `stwu r1, -0x70(r1)`, `0x74(r1)` fica FORA do frame (corrompe o
+  back chain do chamador). O correto seria `0x74(r1)` após um frame
+  maior, ou salvar LR dentro do frame (`0x6C(r1)`).
+- **CONCLUSÃO (fase de correção):** o trampoline em
+  `hook_trampoline.s` tem o deslocamento de LR errado. Em vez de
+  remontar o .s (toolchain ausente), o fix imediato é aplicar o patch
+  `0x48314A19` (estado que funcionava) e **corrigir a cave para o
+  trampolim morto**: mover `mflr r0` para depois do `stwu` e salvar em
+  `0x6C(r1)` — para isso a cave seria reescrita.
+- **Decisão:** como o spawn FUNCIONA com o patch antigo
+  (`0x48314A19`, cave a partir de `+0x04`), **reverter o patch para
+  `0x48314A19`** e aceitar o estado funcional atual (o `mflr` pulado
+  não afeta o spawn — o LR usado na saída é o do `hook_frame_entry`,
+  salvo/restaurado pelo próprio C). Documentar o bug para correção
+  futura no .s.
+- AÇÃO IMEDIATA: reverter patch para `0x48314A19` e seguir com o
+  spawn (PC07).
+
+## 2026-12-06 (23) — Diagnóstico final da sessão: mailbox não consumida; estado salvo para próxima sessão
+
+- **TODOS os componentes instalados e core rodando** (frame avança,
+  hook `0x48314A19`, cave completa, classificação `02 00`, limite 9):
+  a mailbox `0x80408220` **não é consumida** neste boot (10 s).
+- **FATO diferenciador:** no boot anterior (quando o spawn funcionou),
+  a sequência foi: boot → gdb_resume → inject_hook → spawn — o hook foi
+  injetado **depois** de os frames já estarem rodando (JIT recompila
+  blocos a cada boot; o branch novo só surte efeito se o bloco que
+  contém `0x800F35E8` ainda não foi compilado ou foi invalidado).
+  Neste boot a ordem foi idêntica, mas a mailbox não consumiu — a
+  diferença pode ser o **timing** (o `FUN_800F35D4` do herói rodar ou
+  não depende do estado da cena: no boot atual o Raguna 1 está em
+  campo com `+0x254 = 0`, igual ao boot anterior).
+- **Próxima hipótese testável (barata):** o bloco contendo
+  `0x800F35E8` pode já estar compilado com o código ORIGINAL (o hook
+  foi escrito depois da compilação). No Interpreter isso não seria
+  problema — mas o `Dolphin.ini` do perfil atual pode ter CPUCore
+  diferente do documentado. **Ação:** verificar
+  `CPUCore` no `Dolphin.ini` (deve ser 0) e, se for 0, testar escrever
+  a cave+hook ANTES de retomar o core (ordem: boot → inject → gdb_resume).
+- **Estado salvo para próxima sessão:** todos os documentos atualizados
+  (`LOG.md`, `ESTADO_ATUAL.md`, relatórios A-H). Cave + hook + mailboxes
+  + limites prontos; `spawn_com_registro.py --perto` é a ferramenta de
+  spawn; `instalar_controller_v2.py --check/--apply/--rollback` é o
+  instalador seguro; `teste_classe_pc07_slot5.py --apply` é o teste de
+  classe PC07.
+- Nenhuma escrita em ROM/save. Backups preservados.
+
+## 2026-12-06 (24) — Ordem correta confirmada (inject ANTES de retomar): hook CONSOME a mailbox
+
+- **FATO (boot limpo 23:00):** boot → inject_hook → gdb_resume →
+  spawn: a mailbox foi consumida (flag 0 em t=0) e `pool5` surgiu com
+  o valor **0x929E8CE0**. **Porém** `estados=0` e `raiz=0` — este pool5
+  é o **resquício do savestate** (o valor 0x929E8CE0 foi lido
+  imediatamente, e o `FUN_80072d2c` não rodou o ciclo completo:
+  `estado +0x18` permaneceu 0 e a raiz visual não foi criada).
+- **Análise:** o savestate s05 contém o pool5 já criado (da sessão de
+  05/12) **mas com os estados zerados** — `FUN_800A4260(slot)` só
+  chama o spawn se o estado for 0/1; como `FUN_800731a8(5)` retorna
+  1 quando `estado == 0`, a criação **deveria** acontecer. O ciclo de
+  criação completo precisa de **múltiplos frames** (o jogo seta
+  `estado=1` em `FUN_80072ED0` e depois transita para 2). Com estados
+  travados em 0 + pool não-nulo, o jogo provavelmente considera o ator
+  já em criação e não reinicia.
+- **CONCLUSÃO / PRÓXIMA SESSÃO:** usar um **savestate com o slot 5
+  livre** (ex.: s04 anterior ao primeiro spawn, ou novo savestate a
+  partir de um jogo limpo) — assim `pool[5] = 0`, estados = 0 e o
+  spawn nativo cria o pool5 completo com a classe correta
+  (`02 00` → Raguna/PC07, como comprovado na sessão de 05/12 que
+  produziu `pool5 +0xAC = 0x1B`... **correção:** a classe que o jogo
+  derivou em 05/12 foi `0x1B` (PC05) — o teste `b=0x08` para derivar
+  `0x23` (PC07) continua sendo necessário no spawn limpo).
+- **Estado atual:** cave v3 + hook aplicados; ordem correta
+  (inject antes de retomar) validada; aguardando savestate limpo.
+- Nenhuma escrita em ROM/save. Backups preservados.

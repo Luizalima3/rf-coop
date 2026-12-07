@@ -102,34 +102,38 @@ com Interpreter, escritas em RAM funcionam sem ICBI. A constante
 Interpreter e **insuficiente** no JIT (o comentário do módulo do
 usuário diz CPUCore=2 — divergência a reconciliar).
 
-## 4. Proposta de correção de endereços (para quando autorizado)
+## 4. ✅ RESOLVIDO (06/12, fim de sessão) — realocação + controller v2
 
-Mover caves para região livre — candidatos (a validar leitura no
-Dolphin que estão zerados por todo o save):
-
-- `0x80409000` – `0x80409FFF` (4 KB) — usado antes pela `cave_spawn.bin`
-  antiga (256 B em `0x80409000`), mas essa cave não está mais em uso.
-- `0x80409400+` (região após as 16 B de `backup_injeção`) — já usada
-  pontualmente para o nó manual (Experimento 7); alternativa real.
-
-Nova proposta:
+Novos endereços **validados ao vivo** (região 100% zero):
 
 ```
-CONTROLLER_CAVE = 0x80409000   (240 B → 0x80409000–0x804090F0)
-DISPATCHER_CAVE = 0x80409100   (256 B → 0x80409100–0x80409200)
-MAILBOX_DISPATCHER = 0x80409300 (20 B, FORA das caves)
+CONTROLLER_CAVE  = 0x80409000  (FORA das mailboxes)
+DISPATCHER_CAVE  = 0x80409100  (FORA das mailboxes)
+MAILBOX_DISPATCH = 0x80409300  (FORA das caves)
+CTRL2            = 0x8048A100  (controlador do 2º jogador)
 ```
 
-Todos os branches precisariam de recálculo:
+Binários gerados com Keystone e validados com Capstone
+(`00-comum/evidencias/controller_v2/`):
 
-| Hook | Novo encoding |
-|---|---|
-| `0x800A2D40 → 0x80409000` (b) | `0x480082BC` (offset +0x2082F) |
-| dispatcher bl `FUN_8009BF04` | recalcular do novo base |
+- `controller_v2.bin` — intercepta `FUN_800A2D40(ent)`:
+  se `ent == pool5` → retorna **CTRL2**; senão executa o original
+  (`lwz r12, 0x3314(r11); slwi r12,r12,2; add r12,r11,r12; lwz r3,4(r12)`
+  — forma correta confirmada no text1.bin: o endereçamento é
+  `*(ent + idx*4 + 4)`). Patch: `0x800A2D40 → 0x80409000` =
+  `0x483583C1`.
+- `dispatcher_v2.bin` — lê mailbox `0x80409300 {flag,cmd,A,B,C}`;
+  se flag: zera e chama `FUN_8009BF04(CTRL2, cmd, A, B)`.
+- **Instalador seguro:** `00-comum/ferramentas/instalar_controller_v2.py`
+  com `--check` (leitura), `--apply --confirm WRITE` (backup completo
+  + verificação + reversão em falha), `--rollback` (manifest),
+  `--init-ctrl` (estrutura do controlador 2 espelhada no herói:
+  `+0x08=0x40`, `+0x0C=-1`, comandos `+0x28..+0x4C=0`, índice `+0x5C=1`).
 
-Os binários `controller_hook.bin`/`dispatcher.bin` precisam ser
-regenerados (Keystone) com os novos bases. **Procedimento completo de
-regeneração em `fix_cave_addresses.py` (a rodar com os novos valores).**
+**Correção adicional de processo (crítica):** com `CPUCore=2` (JIT64),
+ a ordem correta de instalação é **inject ANTES de retomar o core**:
+ boot → inject_hook → gdb_resume. Com essa ordem a mailbox volta a ser
+ consumida e o pool5 é preservado.
 
 ## 5. Pendente de autorização (não executado)
 

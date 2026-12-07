@@ -1,0 +1,2 @@
+controller_hook_patch: b'H6b\xbd' (instalar em 0x800A2D40)
+frame_hook_patch: b'H1J\x15' (instalar em 0x800F35E8)
