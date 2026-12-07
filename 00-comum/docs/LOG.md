@@ -3899,3 +3899,31 @@ spawn_pc07_seguro.py (em 00-comum/ferramentas/caves_hooks/).
 Binários: controller_v3.bin, dispatcher_v3.bin (+ .asm.txt) em
 00-comum/evidencias/controller_v2/.
 Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
+
+## 2026-12-06 (27) — BLOCO DE ESTADO CORRIGIDO + ABI de FUN_800A4260 confirmada
+
+- **BLOCO DE ESTADO DO SLOT 5 CORRIGIDO:** 0x804867E8 (não
+  0x804866E4+5*0x34=0x804867E4!). O word de estado é **0x80486800**
+  (= bloco + 0x18). A fórmula anterior 0x804866FC + slot*0x34 estava
+  4 bytes deslocada — lia o word do slot anterior.
+- **ABI de FUN_800A4260 CONFIRMADA pelo chamador nativo (0x80212a60):**
+  `FUN_800A4260(r3 = &pos, r4 = callback 0x804990C8)` — **2 args**!
+  O decomp mostrava `param_9 = slot` porque o decompilado considerava
+  10 args com o spill r23-r31; a ABI real é 2 args em r3/r4, e o
+  `slot` vem do `r31` herdado do chamador.
+- **Cave spawn_v9 gerada** (r30 = bloco 0x804867E8, r31 = 5,
+  r3 = &pos frame+40, r4 = callback) — 192 B frame, LR em 188(r1),
+  r14-r31+CR+CTR preservados.
+- **Estatísticas das tabelas:** tabela de definições 0x803371E8 em
+  data4.bin @0x1808; class_id 0x1B (idx=111) e 0x23 (idx=119)
+  **ambas válidas**. Tabela FUN_8007D13C @0x803509A0 (data5.bin
+  @0x45A0): idx 0x77 → 0x00770077 (PC07, dois uint16).
+- **Resultado:** com a cave spawn_v9 instalada (ABI correta), a
+  mailbox foi consumida (hook roda) e o spawn executou — mas o pool5
+  **continua com classe 0x1B/PC05 e raiz 0x0**. A criação **abortou
+  dentro de FUN_80072D2C** (não alocou o pool) — ver
+  `docs/experimentos/trace_aborto_pc07.txt` (gerado, mas o Dolphin
+  crashou antes de salvar).
+- **Estado:** Dolphin fechado após crash do trace. Retomar com o
+  `respawn_v9_final.py` (cave v9 + bloco 0x804867E8 + b=0x08) e o
+  `trace_aborto_pc07.py` (diagnóstico do aborto interno).
