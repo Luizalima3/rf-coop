@@ -142,9 +142,10 @@ blr
 disp_enc, _ = ks.asm(DISPATCHER_ASM, CAVE_DISP)
 disp_data = bytes(disp_enc)
 
-# ============ 3. CAVE DE FRAME v5 (chama o dispatcher por frame) ============
+# ============ 3. CAVE DE FRAME v5 (chama o dispatcher + o spawn por frame) ===========
 # O hook de frame (0x800F35E8 → 0x80408000) executa o trampolim original e
-# depois `bl 0x80409200` (esta cave) — que chama o dispatcher (0x80409100).
+# depois `bl 0x80409200` (esta cave) — que chama o dispatcher (0x80409100)
+# e o spawn (cave em 0x80409300).
 # O patch de ligação está em patches.json (0x80408058 → bl CAVE_FRAME).
 FRAME_CAVE_ASM = f"""
 mflr 0
@@ -152,6 +153,7 @@ stwu 1, -192(1)
 stw 0, 188(1)
 stmw 14, 4(1)
 bl {CAVE_DISP}
+bl 0x80409300
 lwz 0, 188(1)
 mtlr 0
 lmw 14, 4(1)

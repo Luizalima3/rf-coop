@@ -3927,3 +3927,70 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - **Estado:** Dolphin fechado após crash do trace. Retomar com o
   `respawn_v9_final.py` (cave v9 + bloco 0x804867E8 + b=0x08) e o
   `trace_aborto_pc07.py` (diagnóstico do aborto interno).
+
+## 2026-12-06 (28) — v12 executada; spawn PC07 executado com cave correta; aborto em FUN_800580A0
+
+- **executar_v12.py executado com sucesso no Dolphin:** cave de frame v6
+  (chama dispatcher 0x80409100 + spawn 0x80409300) instalada em
+  0x80409200; cave de spawn PC07 com a ABI correta
+  (`FUN_800A4260(r3=slot, r4=&pos, r5=callback)`) instalada em
+  0x80409300; trampolim 0x480011a5 → alvo 0x80409200 (confere);
+  mailboxes separadas (spawn 0x80408220, dispatcher 0x80409400).
+- **Mailbox de spawn CONSUMIDA** (flag 1→0) — o hook de frame roda, a
+  cave de frame chama o spawn (ABI correta), o wrapper `FUN_800A4260`
+  chama `FUN_80072D2C` — e a função aborta: **estado do slot ficou 2**
+  (criado) e o pool5 **não inicializou** (raiz=0, classe=0).
+- **DIAGNÓSTICO FINAL:** o aborto é na **FUN_800580A0** (subsistema 1 —
+  registro na lista 0x80469958), chamada com `(uint)*puVar6` onde
+  `puVar6 = FUN_8007d13c(*(iVar9+8))` — o **idx do modelo** vem da
+  tabela `0x803509A0` via `FUN_8007D13C`. Com `b=0x08` → class_id 0x23 →
+  `def+8` = 0x77 (idx 119) → `FUN_8007D13C(119)` lê a tabela em
+  `0x803509A0+119*4 = 0x80350E0C` — o resultado `0x00770077` é **os dois
+  uint16 corretos**. Mas o `FUN_800580A0` ainda aborta.
+- **Hipótese restante:** a classe 0x23 (PC07) não está registrada na
+  lista 0x80469958 (subsistema 1) — a lista contém classe 0x21 (Raguna 1)
+  e classe 0 (objeto). A função `FUN_800580A0` pode exigir que a classe
+  já exista na lista **ou** que o `idx` 0x77 tenha um **arquivo de
+  modelo carregado** (PC07 ainda não foi carregado do disco no slot 5 —
+  o jogo carrega o modelo quando o ator entra na cena).
+- **Camino para resolver:** carregar o modelo PC07 do disco antes do
+  spawn (o jogo carrega via `FUN_8007DAD4` → `FUN_8007D13C` — o modelo
+  é carregado por callback da vtable do ator). Alternativa: usar a
+  classe **0x21** (PC07_N_L já registrado no subsistema 1 — o Raguna 1)
+  para o slot 5, que reutiliza o modelo já carregado.
+- **Próxima tentativa (T2.3, alterando o byte b):** usar a classificação
+  do **slot 7** (`02 00`) no slot 5 — o `case 5` deriva `b + 0x1B`, então
+  com b=0x08 dá 0x23; com a classificação do slot 7 (`02 00`) o valor de
+  b fica 0 e o class_id fica 0x1B (PC05). Para derivar 0x21 (Raguna 1,
+  mesma classe) seria necessário `b = 6` (0x06 + 0x1B = 0x21).
+- Nenhuma escrita em ROM/save. Backups preservados.
+
+## 2026-12-06 (29) — CAUSA RAIZ DEFINITIVA do pool5 não inicializado
+
+- **T2.5 executado (zerar pool5):** zerando o pool5 inteiro (0x1700 B)
+  e executando o spawn com b=0x08, o pool5 **continua não
+  inicializado** (raiz=0, classe=0, estado do slot=2). O jogo usa os
+  campos zerados e não reinicializa — **o pool5 pré-alocado não é
+  reinicializado pelo spawn**.
+- **DESCOBERTA FUNDAMENTAL:** a raiz visual (`pool5+0x70`) não é
+  criada pelo spawn. Ela é criada quando o **modelo é carregado do
+  disco**. O modelo PC05 está carregado (porque o pool5 tinha o
+  residual do savestate com mesh PC05); o modelo PC07 **não está
+  carregado** — o jogo só carrega o modelo quando a entidade entra na
+  cena (a raiz visual é criada pela vtable do ator).
+- **Teste com raiz emprestada:** copiar a raiz do pool7 (0x92A020C0)
+  para `pool5+0x70` → `pool5+0x70 = 0x92A020C0` ✓ e classe
+  (`+0xA4/A8/AC` = Raguna) ✓. A camada 0 da raiz emprestada contém a
+  entidade de desenho do **Raguna 1** (`0x92A05990`, mesh N_L).
+  **Implicação:** os DOIS atores agora compartilham a MESMA raiz visual
+  — o 2º ator usaría a posição/rotação do Raguna 1, não a própria.
+- **SOLUÇÃO REAL:** o modelo PC07 precisa ser **carregado do disco**
+  (via FUN_8007DAD4 → subsistema de modelos) para criar a raiz própria.
+  O mecanismo é: FUN_80072D2C → vtable+0x48 do pool (cria a raiz) —
+  essa vtable é chamada pela vtable do ATOR que lê `pool+0x70`.
+  **Caminho alternativo comprovado:** usar a mesh PC05 já carregada
+  (pool5 residual) e trocar a **mesh da entidade de desenho** após a
+  criação (a entidade 0x92A05990 do pool7 usa a mesh PC07_N_L).
+- **Estado do projeto:** o spawn PC07 está BLOQUEADO na etapa de
+  carregamento do modelo PC07 do disco (a raiz visual não é criada).
+  As alternativas estão em `CAUSA_RAIZ_FINAL_PC07_06_12.md`.

@@ -1,7 +1,7 @@
 v5 (pós-revisão):
 controller_v5: 184 B @ 0x80409000
 dispatcher_v5: 88 B @ 0x80409100 (ABI corrigida: r4=cmd r5=val)
-frame_cave_v5: 40 B @ 0x80409200 (chama dispatcher por frame)
+frame_cave_v5: 44 B @ 0x80409200 (chama dispatcher por frame)
 patch controller hook @0x800A2D40 = 0x483662C1 → 0x80409000
 patch frame hook @0x800F35E8 = 0x48314A19 → 0x80408000 (LOG corrigido)
 patch trampolim @0x80408058 = 0x480011A9 → 0x80409200 (LIGAÇÃO hook→dispatcher)
