@@ -3830,3 +3830,34 @@ Documentos atualizados: RELATORIO_FINAL_COMPLETO_06_12.md, AUDITORIA_TECNICA_FIN
 - **Estado atual:** cave v3 + hook aplicados; ordem correta
   (inject antes de retomar) validada; aguardando savestate limpo.
 - Nenhuma escrita em ROM/save. Backups preservados.
+
+## 2026-12-06 (25) — Organização do repositório + T2.1 concluída
+
+### Organização de arquivos
+- Diretório raiz limpo: relatórios de auditoria movidos para
+  `00-comum/docs/auditorias/`; scripts de montagem/verificação para
+  `00-comum/ferramentas/caves_hooks/`; binários v1 para
+  `00-comum/evidencias/binarios_v1/`; imagens para
+  `00-comum/evidencias/imagens/`; `RF-Coop_Documento_Mestre_Tasks.md`
+  movido para `00-comum/docs/`.
+- `00-comum/docs` reorganizado em subpastas temáticas:
+  `auditorias/`, `mapas/`, `planos/`, `relatorios/`, `experimentos/`,
+  `caves_hooks/`, `controle/`, `organizacao/`.
+- `00-comum/ferramentas` reorganizado: `spawns/`, `experimentos/`,
+  `testes/`, `debug/`, `arquivo/`, `caves_hooks/`.
+- Correções: `disasm.py` (path do text1.bin), sys.path dos testes,
+  restauração do `caves_hooks` (arquivo `assemble_hooks.txt` renomeado).
+- `instalar_controller_v2.py` recriado em
+  `00-comum/ferramentas/caves_hooks/` (caminho da evidência corrigido:
+  `parents[4]`).
+- `--check` executado ao vivo: cave controller/dispatcher/mailbox novas
+  100% zero; hook frame = original (0x4bf70f65); pool5 residual
+  confirmado (estado +0x254=4, +0x260=0, raiz=0).
+
+### T2.1 concluída (relatório em `docs/relatorios/T2.1_SAVESTATE_LIMPO_SLOT5.md`)
+- s05 contém pool5 residual → **bloqueia** spawn nativo.
+- Caminho escolhido: criar savestate limpo em slot novo (s09) via boot
+  sem savestate + salvar estado manual (Shift+F9), ou zerar o ponteiro
+  `pool[5]` em RAM (requer autorização).
+- Próxima: T2.2/T2.3 (confirmar slot livre) → revisão de
+  `spawn_classe_raguna.py` → autorização para spawn PC07.

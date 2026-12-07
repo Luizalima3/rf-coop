@@ -6,12 +6,14 @@ Modos:
   --rollback : restaura todos os backups
   --init-ctrl: inicializa a estrutura do controlador 2 (0x8048A100)
 
-Endereços definitivos (sem colisão):
-  CAVE_CONTROLLER  = 0x80409000 (cave controller_v2.bin)
-  CAVE_DISPATCHER  = 0x80409100 (cave dispatcher_v2.bin)
+Endereços definitivos (sem colisão — validados 06/12):
+  CAVE_CONTROLLER  = 0x80409000
+  CAVE_DISPATCHER  = 0x80409100
   MAILBOX_DISPATCH = 0x80409300
   CTRL2            = 0x8048A100
-  HOOKS: 0x800A2D40 (controller), 0x800F35E8 (frame — já existente)
+  HOOK_CONTROLLER  = 0x800A2D40
+  HOOK_FRAME       = 0x800F35E8 (já existente — 0x48314A19)
+  TABELA           = 0x804863D8
 
 Backups em 00-comum/evidencias/controller_v2/backup_YYYYMMDD_HHMMSS/
 """
@@ -21,7 +23,7 @@ import time
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]
 EVID = ROOT / "00-comum" / "evidencias" / "controller_v2"
 CAVE_C = 0x80409000
 CAVE_D = 0x80409100
@@ -30,10 +32,10 @@ CTRL2 = 0x8048A100
 HOOK_CTRL = 0x800A2D40
 HOOK_FRAME = 0x800F35E8
 TABELA = 0x804863D8
+FRAME = 0x80570FF4
 
 BIN_CTRL = EVID / "controller_v2.bin"
 BIN_DISP = EVID / "dispatcher_v2.bin"
-
 BACKUP_DIRS = sorted(EVID.glob("backup_*"), key=lambda p: p.name, reverse=True)
 
 
@@ -47,15 +49,13 @@ def hook():
 def u32(d, a): return struct.unpack(">I", d.read_bytes(a, 4))[0]
 
 
-def w32(d, a, v): d.write_bytes(a, struct.pack(">I", v))
-
-
 def cmd_check(d):
     print("=== CHECK (leitura) ===")
-    print("frame:", hex(u32(d, 0x80570FF4)))
+    print("frame:", hex(u32(d, FRAME)))
     print("hook frame 0x800F35E8:", hex(u32(d, HOOK_FRAME)),
           "(48314a19 = injetado / 4bf70f65 = original)")
-    print("hook controller 0x800A2D40:", hex(u32(d, HOOK_CTRL)))
+    print("hook controller 0x800A2D40:", hex(u32(d, HOOK_CTRL)),
+          "(483583c1 = v2 / original = lwz r12,0x3314(r3)...)")
     print("cave ctrl 0x%08X:" % CAVE_C, d.read_bytes(CAVE_C, 16).hex())
     print("cave disp 0x%08X:" % CAVE_D, d.read_bytes(CAVE_D, 16).hex())
     print("mailbox dispatch 0x%08X:" % MB, d.read_bytes(MB, 20).hex())
@@ -64,21 +64,22 @@ def cmd_check(d):
     print("pool5:", hex(p5), "pool7:", hex(p7))
     if p5:
         print("pool5 estado(+254):", hex(u32(d, p5 + 0x254)),
-              "+260:", hex(u32(d, p5 + 0x260)))
-    # estrutura do herói
-    print("hero ctrl 0x804B9DA0 +0x28..+0x4C (comandos):",
+              "+260:", hex(u32(d, p5 + 0x260)),
+              "raiz:", hex(u32(d, p5 + 0x70)))
+    print("hero ctrl 0x804B9DA0 comandos(+0x28..+0x4C):",
           d.read_bytes(0x804B9DA0 + 0x28, 0x24).hex())
-    print("hero ctrl +0x5C (índice):", hex(u32(d, 0x804B9DA0 + 0x5C)))
+    print("hero ctrl +0x5C:", hex(u32(d, 0x804B9DA0 + 0x5C)))
     return 0
 
 
 def cmd_init(d):
     print("=== INIT controller 2 @ 0x%08X ===" % CTRL2)
-    # estrutura espelhada do herói: +0x08=0x40, +0x0C=-1,
-    # +0x28..+0x4C = comandos (0), +0x5C = índice 1 (canal 2)
+    # espelhado no herói: +0x08=0x40, +0x0C=-1,
+    # +0x28..+0x4C comandos (0), +0x5C índice (FUN_800A2D40 usa ent+0x3314;
+    # o índice aqui é o canal de input do 2º jogador)
     d.write_bytes(CTRL2 + 0x08, struct.pack(">I", 0x40))
     d.write_bytes(CTRL2 + 0x0C, struct.pack(">I", 0xFFFFFFFF))
-    d.write_bytes(CTRL2 + 0x28, bytes(0x24))   # 9 comandos? FUN_8009BF04 usa 0..9 → 0x28..0x4C
+    d.write_bytes(CTRL2 + 0x28, bytes(0x24))       # comandos 0..9 = 0
     d.write_bytes(CTRL2 + 0x50, struct.pack(">I", 0))
     d.write_bytes(CTRL2 + 0x5C, struct.pack(">I", 1))
     print("inicializada: +0x08=0x40 +0x0C=-1 comandos=0 índice=1")
@@ -117,10 +118,11 @@ def cmd_apply(d):
     print("cave controller:", "OK" if ok_c else "FALHA")
     print("cave dispatcher:", "OK" if ok_d else "FALHA")
     if not (ok_c and ok_d):
-        print("ABORT (reversão):")
-        d.write_bytes(CAVE_C, d.read_bytes(bdir / "cave_ctrl.bin"))
+        print("ABORT (reversão automática):")
+        d.write_bytes(CAVE_C, (bdir / "cave_ctrl.bin").read_bytes())
+        d.write_bytes(CAVE_D, (bdir / "cave_disp.bin").read_bytes())
         return 1
-    # patches de hook
+    # patch do controller hook
     def bl(src, dst):
         delta = (dst - (src + 4)) & 0x03FFFFFC
         return 0x48000001 | delta
@@ -130,11 +132,12 @@ def cmd_apply(d):
     print("patch controller hook @0x800A2D40:", p.hex(),
           "OK" if ok_p else "FALHA")
     if not ok_p:
-        d.write_bytes(HOOK_CTRL, d.read_bytes(bdir / "hook_ctrl_orig.bin"))
+        d.write_bytes(HOOK_CTRL, (bdir / "hook_ctrl_orig.bin").read_bytes())
         print("ABORT e reversão do hook")
         return 1
-    print("\n=== INSTALADO. Mailbox do dispatcher: 0x%08X (flag,cmd,A,B,C) ===" % MB)
-    print("Lembre: se usar JIT, reiniciar o savestate invalida blocos.")
+    print("\n=== INSTALADO. Mailbox dispatcher: 0x%08X (flag,cmd,A,B,C) ===" % MB)
+    print("Nota: com CPUCore=2 (JIT), reiniciar o savestate após instalação")
+    print("garante que os blocos compilados usem o código novo.")
     return 0
 
 
