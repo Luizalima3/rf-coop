@@ -41,8 +41,11 @@ MAILBOX_SPAWN       = 0x80408220   # flag, slot, x, y, z
 # Hooks
 FRAME_HOOK          = 0x800F35E8   # bl 0x8006454C em FUN_800F35D4
 CONTROLLER_HOOK     = 0x800A2D40   # FUN_800A2D40 entry
-CONTROLLER_CAVE     = 0x8052AB44   # BSS livre para controller hook (240 bytes)
-DISPATCHER_CAVE     = 0x8052AC00   # BSS livre para dispatcher (256 bytes)
+
+# Caves relocated to non-overlapping, 16-byte aligned addresses
+# After frame hook cave (0x80408000 + 252 = 0x804080FC), aligned to 16 bytes
+CONTROLLER_CAVE     = 0x80408100   # BSS livre para controller hook (240 bytes, 16-byte aligned)
+DISPATCHER_CAVE     = 0x804081F0   # BSS livre para dispatcher (256 bytes, 16-byte aligned)
 
 # ============================================================
 # CÓDIGO POWERPC — montado com Keystone, verificado com Capstone
@@ -68,7 +71,7 @@ CONTROLLER_HOOK_CODE = bytes([
     0x7C, 0x08, 0x03, 0xA6, 0x38, 0x21, 0x00, 0x90, 0x4E, 0x80, 0x00, 0x20, 0x60, 0x00, 0x00, 0x00,
 ])
 
-# Dispatcher Cave @ 0x8052AC00 (256 bytes = 0x100, 16-byte aligned)
+# Dispatcher Cave @ 0x804081F0 (256 bytes = 0x100, 16-byte aligned)
 # Frame: 144 bytes (0x90), LR at 0x84 (132)
 DISPATCHER_CODE = bytes([
     0x94, 0x21, 0xFF, 0x70, 0x7C, 0x08, 0x02, 0xA6, 0x90, 0x01, 0x00, 0x84, 0xBD, 0xC1, 0x00, 0x10,
@@ -80,7 +83,7 @@ DISPATCHER_CODE = bytes([
     0x2C, 0x00, 0x00, 0x00, 0x41, 0x82, 0x00, 0x6C, 0x38, 0x00, 0x00, 0x00, 0x90, 0x0E, 0x00, 0x00,
     0x80, 0x6E, 0x00, 0x04, 0x80, 0x8E, 0x00, 0x08, 0x80, 0xAE, 0x00, 0x0C, 0x80, 0xCE, 0x00, 0x10,
     0x7C, 0x7C, 0x1B, 0x78, 0x7C, 0x9D, 0x23, 0x78, 0x3C, 0x60, 0x80, 0x48, 0x60, 0x63, 0xA1, 0x00,
-    0x7F, 0x84, 0xE3, 0x78, 0x7F, 0xA5, 0xEB, 0x78, 0x4B, 0xB7, 0x12, 0x6D, 0x80, 0x01, 0x00, 0x40,
+    0x7F, 0x84, 0xE3, 0x78, 0x7F, 0xA5, 0xEB, 0x78, 0x4B, 0xB7, 0x12, 0x69, 0x80, 0x01, 0x00, 0x40,
     0x7C, 0x09, 0x03, 0xA6, 0x80, 0x01, 0x00, 0x44, 0x7C, 0x0F, 0xF1, 0x20, 0x80, 0x61, 0x00, 0x18,
     0x80, 0x81, 0x00, 0x1C, 0x80, 0xA1, 0x00, 0x20, 0x80, 0xC1, 0x00, 0x24, 0x80, 0xE1, 0x00, 0x28,
     0x81, 0x01, 0x00, 0x2C, 0x81, 0x21, 0x00, 0x30, 0x81, 0x41, 0x00, 0x34, 0x81, 0x61, 0x00, 0x38,
@@ -90,13 +93,15 @@ DISPATCHER_CODE = bytes([
 ])
 
 # Trampoline patches (4 bytes each)
-# Frame hook: 0x800F35E8 -> 0x80408000 (bl, LK=1) — patch verificado no código existente
-FRAME_HOOK_PATCH = struct.pack(">I", 0x48314A19)
+# Frame hook: 0x800F35E8 -> 0x80408000 (bl, LK=1)
+# offset = (0x80408000 - (0x800F35E8 + 4)) >> 2 = 0xC5285
+# encoding = 0x48000000 | (0xC5285 & 0x3FFFFFC) | 1 = 0x480C5285
+FRAME_HOOK_PATCH = struct.pack(">I", 0x480C5285)
 
-# Controller hook: 0x800A2D40 -> 0x8052AB44 (b, LK=0, unconditional branch)
-# offset = (0x8052AB44 - (0x800A2D40 + 4)) >> 2 = 0x121F80
-# encoding = 0x48000000 | 0x121F80 = 0x48121F80
-CONTROLLER_HOOK_PATCH = struct.pack(">I", 0x48121F80)
+# Controller hook: 0x800A2D40 -> 0x80408100 (b, LK=0, unconditional branch)
+# offset = (0x80408100 - (0x800A2D40 + 4)) >> 2 = 0xD94EF
+# encoding = 0x48000000 | 0xD94EF = 0x480D94EC
+CONTROLLER_HOOK_PATCH = struct.pack(">I", 0x480D94EC)
 
 # ============================================================
 # RESOLUÇÃO DINÂMICA DE ENDEREÇOS (para produção)
@@ -231,7 +236,7 @@ ICBI_SEQUENCE = bytes([
     # isync
     0x7C, 0x00, 0x06, 0xAC,  # icbi 0, 3
     0x4C, 0x00, 0x01, 0x2C,  # sync
-    0x4C, 0x00, 0x01, 0x2C,  # isync (mesmo encoding no PPC)
+    0x4C, 0x00, 0x00, 0x9C,  # isync (0x4C00009C - NÃO 0x4C00012C que é sync)
 ])
 
 def generate_icbi_stub(addr: int, size: int) -> bytes:
@@ -251,6 +256,7 @@ def generate_icbi_stub(addr: int, size: int) -> bytes:
     lis 3, {aligned >> 16}
     ori 3, 3, {aligned & 0xFFFF}
     li 4, {lines}
+    mtctr 4          # INICIALIZA CTR ANTES DO LOOP bdnz
     loop:
     icbi 0, 3
     addi 3, 3, 32
@@ -267,8 +273,8 @@ def generate_icbi_stub(addr: int, size: int) -> bytes:
 ICBI_TARGETS = [
     (FRAME_HOOK, 4),           # 0x800F35E8
     (CONTROLLER_HOOK, 4),      # 0x800A2D40
-    (CONTROLLER_CAVE, 256),    # 0x8052AB44
-    (DISPATCHER_CAVE, 256),    # 0x8052AC00
+    (CONTROLLER_CAVE, 256),    # 0x80408100
+    (DISPATCHER_CAVE, 256),    # 0x804081F0
 ]
 
 # ============================================================
@@ -298,8 +304,8 @@ def static_validation():
     # Verificar branch encoding do controller hook trampoline
     print(f"\n2. Controller Hook Trampoline @ 0x800A2D40:")
     print(f"   Patch: 0x{struct.unpack('>I', CONTROLLER_HOOK_PATCH)[0]:08X}")
-    print(f"   Target: 0x8052AB44")
-    offset = (0x8052AB44 - (0x800A2D40 + 4)) >> 2
+    print(f"   Target: 0x{CONTROLLER_CAVE:08X}")
+    offset = (CONTROLLER_CAVE - (0x800A2D40 + 4)) >> 2
     expected = 0x48000000 | (offset & 0x3FFFFFC)
     print(f"   Offset (words): 0x{offset:X}")
     print(f"   Expected encoding (b): 0x{expected:08X}")
@@ -323,11 +329,14 @@ def static_validation():
     if src:
         dst = 0x8009BF04
         offset = (dst - (src + 4)) >> 2
-        expected = 0x48000000 | (offset & 0x3FFFFFC) | 1
+        # BL uses 24-bit signed offset (bits 25-2), mask with 0xFFFFFF then shift
+        offset_24bit = offset & 0xFFFFFF
+        expected = 0x48000000 | ((offset_24bit << 2) & 0x3FFFFFC) | 1
         rel = src - 0x8052AC00
         actual = struct.unpack(">I", DISPATCHER_CODE[rel:rel+4])[0]
         print(f"   Src: 0x{src:08X}, Dst: 0x{dst:08X}")
         print(f"   Offset (words): 0x{offset:X} ({offset})")
+        print(f"   Offset 24-bit: 0x{offset_24bit:X}")
         print(f"   Expected: 0x{expected:08X}")
         print(f"   Actual in code: 0x{actual:08X}")
         print(f"   Match: {expected == actual}")
@@ -336,6 +345,13 @@ def static_validation():
     print(f"\n5. Frame Hook @ 0x800F35E8:")
     print(f"   Patch: 0x{struct.unpack('>I', FRAME_HOOK_PATCH)[0]:08X}")
     print(f"   Target: 0x80408000 (cave existente)")
+    # Verify frame hook patch encoding
+    src = 0x800F35E8
+    dst = 0x80408000
+    offset = (dst - (src + 4)) >> 2
+    expected = 0x48000000 | (offset & 0x3FFFFFC) | 1
+    actual = struct.unpack(">I", FRAME_HOOK_PATCH)[0]
+    print(f"   Expected: 0x{expected:08X}, Actual: 0x{actual:08X}, Match: {expected == actual}")
     
     # 5. Frame sizes
     print(f"\n6. Frame Sizes:")
