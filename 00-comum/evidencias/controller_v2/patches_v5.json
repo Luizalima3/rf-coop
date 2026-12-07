@@ -1,0 +1,17 @@
+{
+  "controller_hook": {
+    "addr": "0x800A2D40",
+    "word": "0x483662C1",
+    "destino_real": "0x80409000"
+  },
+  "frame_hook": {
+    "addr": "0x800F35E8",
+    "word": "0x48314A19",
+    "destino_real": "0x80408000"
+  },
+  "trampolim_ligacao_frame": {
+    "addr": "0x80408058",
+    "word": "0x480011A9",
+    "destino_real": "0x80409200"
+  }
+}
