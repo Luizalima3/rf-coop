@@ -3861,3 +3861,41 @@ Documentos atualizados: RELATORIO_FINAL_COMPLETO_06_12.md, AUDITORIA_TECNICA_FIN
   `pool[5]` em RAM (requer autorização).
 - Próxima: T2.2/T2.3 (confirmar slot livre) → revisão de
   `spawn_classe_raguna.py` → autorização para spawn PC07.
+
+## 2026-12-06 (26) — Correções da revisão externa (v3)
+
+**Correções aplicadas (revisão identificou 3 problemas estruturais):**
+1. **Controller hook v3** (controller_v3.bin): stack frame 192 B, LR em
+   188(r1) DENTRO do frame (antes: 0x84 fora), r14-r31+CR+CTR preservados
+   (stmw/lmw), lógica pool5→CTRL2. Validado com Capstone (desmontagem
+   confirma stwu r1,-0xc0 e lwz r0,0xbc(r1)).
+2. **Dispatcher v3** (dispatcher_v3.bin): mesmo padrão de frame; chama
+   FUN_8009BF04(CTRL2, cmd, val) com ABI correta (r3=CTRL2, r4=cmd, r5=val).
+3. **Branches com ABI PowerPC correta**: alvo = origem + LI*4 (a fórmula
+   antiga usava origem+4 e apontava 4 bytes antes do destino). Validação
+   INDEPENDENTE com Capstone: branch_dest() decodifica o destino real e
+   compara com o pretendido. branch @0x800A2D40→0x80409000 = 0x483583C5 ✓.
+4. **Instalador transacional** (instalar_controller_v3.py): backup de TODAS
+   as regiões (caves, hooks, mailbox, CTRL2 0x100B, cave frame 0x200B),
+   reversão COMPLETA em qualquer falha, --init-ctrl com backup próprio,
+   --rollback com manifest+hashes. Ligação controller↔dispatcher
+   documentada: hook retorna CTRL2 para pool5; dispatcher escreve comandos
+   em CTRL2+0x28+cmd*4 (a mesma estrutura); chamada do dispatcher durante
+   o frame via hook de frame (0x800F35E8 → cave 0x80408000 → bl 0x80409100).
+5. **spawn_pc07_seguro.py**: substitui spawn_classe_raguna.py. Usa b=0x08
+   (0x23/PC07), ABORTA se slot 5 não livre, backup completo (classificação,
+   limite, mailbox, pool ptr, bloco 52B, lista), verificação de sucesso
+   (vtable 0x80363E80, classe 0x23, registro na lista, mesh PC07N_L,
+   Raguna 1 intacto), limite=9 só após sucesso, rollback automático.
+   NÃO EXECUTADO (aguarda slot 5 livre + autorização).
+6. **T2.1 reclassificada como PARCIALMENTE concluída** (inventário OK;
+   pré-condição pendente).
+7. **ESTADO_CONSOLIDADO.md criado** (estado enxuto: funciona/parcial/
+   estático/pendente/próxima task). STATUS_PROJETO.md arquivado em
+   relatorios/ (desatualizado).
+
+Ferramentas novas: gerar_caves_v3.py, instalar_controller_v3.py,
+spawn_pc07_seguro.py (em 00-comum/ferramentas/caves_hooks/).
+Binários: controller_v3.bin, dispatcher_v3.bin (+ .asm.txt) em
+00-comum/evidencias/controller_v2/.
+Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.

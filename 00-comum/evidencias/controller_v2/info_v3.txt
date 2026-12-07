@@ -1,0 +1,6 @@
+controller_v3: 208 bytes @ 0x80409000 (stack 192 B, LR em 188(r1), r14-r31+CR+CTR preservados)
+dispatcher_v3: 188 bytes @ 0x80409100
+patch controller hook @0x800A2D40 = 0x483662C1 (destino real 0x80409000)
+CTRL2 = 0x8048A100
+MAILBOX_DISPATCH = 0x80409300
+ABI: branch relativo à PRÓPRIA instrução (decodificado com Capstone)
