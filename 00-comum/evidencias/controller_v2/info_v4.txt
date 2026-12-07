@@ -1,0 +1,6 @@
+controller_v4: 188 B @ 0x80409000 (r3 = resultado em r12; restauração após)
+dispatcher_v4: 168 B @ 0x80409100 (r3=CTRL2 r4=cmd r5=val; bl FUN_8009BF04)
+frame_cave_v4: 40 B @ 0x80409200 (bl dispatcher; ligado ao hook de frame)
+patch controller hook @0x800A2D40 = 0x483662C1 (destino real 0x80409000)
+ABI: branch relativo à própria instrução; frames 192 B; r14-r31+CR+CTR
+TESTES: PASS
