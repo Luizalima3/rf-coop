@@ -59,6 +59,24 @@
 
 # Estado atual do mod co-op
 
+> **Atualização 06/12 (4) — AUDITORIA COMPLETA concluída:** relatórios
+> A-H gerados: `RELATORIO_GERAL_RF_COOP.md`,
+> `AUDITORIA_CONTROLLER_DISPATCHER.md`, `AUDITORIA_SPAWN_SEGUNDO_RAGUNA.md`,
+> `AUDITORIA_ANIMACAO_INDEPENDENTE.md`, `AUDITORIA_CAMERA_DUPLA.md`,
+> `RESULTADOS_TESTES_COMPLETOS.md`, `PLANO_TESTES_DOLPHIN.md`.
+> **116 testes estáticos PASS** (2 correções de caminho aplicadas).
+> **Causa raiz da classe PC05/PC07 resolvida e validada ao vivo**
+> (`CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md`): o `class_id` vem da
+> jump table `0x80350DD0[slot]` — slot 5 → `b+0x1B = 0x1B` (Bianca),
+> slot 7 → `0x23` (Raguna). **Fix:** `b = 0x08` no slot 5 + slot
+> liberado (pré-condição confirmada: o pool herdado do savestate
+> bloqueia o re-spawn).
+> **BLOQUEADOR:** a cave do dispatcher (`0x804081F0–0x804082F0`)
+> sobrepõe as 3 mailboxes (`0x80408220/240/260`) — proposta de
+> realocação para `0x80409000+` em `AUDITORIA_CONTROLLER_DISPATCHER.md` §4.
+> **RENDER COMPROVADO:** o 2º ator aparece na cena (registro nativo na
+> lista de atores com limite 9 pre-spawn).
+>
 > **Atualização 06/12 (3) — RENDER RESOLVIDO (corpo renderizando!):**
 > o Raguna 2 (slot 5) agora **aparece na cena** — confirmado visualmente
 > pelo usuário (dois corpos lado a lado na taverna). O fix foi:

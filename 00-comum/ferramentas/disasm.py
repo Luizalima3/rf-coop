@@ -50,9 +50,9 @@ def read_bytes(addr: int, n: int = 4) -> bytes | None:
     idx = resolve_text1_addr(addr)
     if idx < 0:
         return None
-    path = Path(__file__).with_name("01-engenharia-reversa/executavel/main_dol_extraido") / "text1.bin"
+    path = Path(__file__).resolve().parents[2] / "01-engenharia-reversa" / "executavel" / "main_dol_extraido" / "text1.bin"
     if not path.exists():
-        # Tenta caminho absoluto padrão do projeto
+        # Tenta caminho relativo à raiz do projeto
         path = Path("01-engenharia-reversa/executavel/main_dol_extraido/text1.bin")
     data = path.read_bytes()
     if idx + n > len(data):

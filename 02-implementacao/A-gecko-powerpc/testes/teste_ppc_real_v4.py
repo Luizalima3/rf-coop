@@ -42,8 +42,11 @@ from unicorn import Uc, UC_ARCH_PPC, UC_MODE_PPC32, UC_MODE_BIG_ENDIAN, \
 import unicorn.ppc_const as UC_PPC_CONST
 from unicorn.ppc_const import *
 
-ROOT = Path(__file__).resolve().parents[1]
-BIN = ROOT / "port" / "binarios" / "hook_v4.bin"
+ROOT = Path(__file__).resolve().parents[3]
+BIN = ROOT / "02-implementacao" / "B-modernegekko" / "binarios" / "hook_v4.bin"
+if not BIN.exists():
+    # caminho histórico (estrutura antiga)
+    BIN = Path(__file__).resolve().parents[1] / "port" / "binarios" / "hook_v4.bin"
 CODE_ADDR = 0x80408D00
 STACK = 0x80500000
 STACK_SZ = 0x10000

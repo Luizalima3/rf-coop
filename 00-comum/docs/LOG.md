@@ -3658,3 +3658,23 @@ Documentos atualizados: AUDITORIA_TECNICA_FINAL_06_12.md
 
 Bloqueio final: NENHUM - pronto para autorização
 Documentos atualizados: RELATORIO_FINAL_COMPLETO_06_12.md, AUDITORIA_TECNICA_FINAL_06_12.md, DISPATCHER_FIX_DESIGN_06_12.md, AUDITORIA_DISPATCHER_06_12.md, DISPATCHER_FIX_DESIGN_06_12.md, AUDITORIA_DISPATCHER_06_12.md, DISPATCHER_SECURITY_REVIEW_06_12.md, AUDITORIA_TECNICA_FINAL_06_12.md, RELATORIO_FINAL_ESTRUTURAS_06_12.md, AUDITORIA_FINAL_CONTROLLER_06_12.md
+
+## 2026-12-06 (19) — AUDITORIA COMPLETA A-H concluída
+
+- Relatórios gerados: `RELATORIO_GERAL_RF_COOP.md`,
+  `AUDITORIA_CONTROLLER_DISPATCHER.md`, `AUDITORIA_SPAWN_SEGUNDO_RAGUNA.md`,
+  `AUDITORIA_ANIMACAO_INDEPENDENTE.md`, `AUDITORIA_CAMERA_DUPLA.md`,
+  `RESULTADOS_TESTES_COMPLETOS.md`, `PLANO_TESTES_DOLPHIN.md`.
+- **116 testes estáticos PASS** após 2 correções de caminho:
+  - `disasm.py` linha 53: `with_name()` → `parents[2]` (bug de path que
+    derrubava 18 testes);
+  - `teste_ppc_real_v4.py`: `ROOT = parents[3]` (binário movido para
+    `02-implementacao/B-modernegekko/binarios/`).
+- **Causa raiz PC05/PC07 validada ao vivo** (a=0/b=0 no slot 5 atual,
+  `+0xAC = 0x1B`, jump table slot 5 → `0x8007DBEC` = `b+0x1B`).
+- **Teste `b=0x08` falhou** por pré-condição: o pool5 do savestate
+  persiste com estado 0 e dados corrompidos; `FUN_800A4260` não recria
+  com o estado assim. Reversão OK (backup automático).
+- **BLOQUEADOR documentado:** cave do dispatcher sobrepõe as 3
+  mailboxes; proposta de realocação para `0x80409000+`.
+- Nenhuma escrita em ROM/save; nenhum commit/push.
