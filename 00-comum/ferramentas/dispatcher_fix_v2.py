@@ -27,8 +27,18 @@ Correcoes da auditoria v2.3 (08/12/2026):
    instalacao antes de qualquer contato com o Dolphin.
 5. Integracao frame hook -> dispatcher (0x80408000 -> 0x804082F0): INCONCLUSIVO.
    Ver AUDITORIA_DISPATCHER_V2_3.md. A cave existente NAO foi modificada.
-6. CTRL2 (construtor 0x8009A8D0): PENDENTE. Nao e chamado e nao e considerado
-   funcional. Ver AUDITORIA_DISPATCHER_V2_3.md.
+6. CTRL2: PENDENTE. 0x8009A8D0 NAO e construtor (e um seletor com
+   r3=byte*, r4=uint*, r5=codigo). Nao e chamado e nao e considerado funcional.
+   Ver AUDITORIA_DISPATCHER_V2_3.md.
+
+Revisao do auditor (v2.3.r1):
+7. Constante obsoleta DISPATCHER_BL_PATCH (0x4BC93C7D, calculada para a origem
+   antiga 0x80408288) REMOVIDA. O BL efetivo do cave esta em 0x8040837C com a
+   palavra 0x4BC93B89, gerada por Keystone na origem real e confirmada por
+   decodificacao independente.
+8. --apply agora exige portas funcionais: frame hook -> dispatcher, CTRL2
+   inicializado e canal 1 de input. Todas estao False ate existir evidencia;
+   instalacao parcial e bloqueada antes de qualquer contato com o Dolphin.
 """
 
 import struct
@@ -56,7 +66,9 @@ MAILBOX_BRIDGE    = 0x80408240
 MAILBOX_RESULT    = 0x80408274
 
 FUN_8009BF04      = 0x8009BF04
-FUN_8009A8D0      = 0x8009A8D0   # construtor nativo - NAO chamado
+# 0x8009A8D0 NAO e construtor: FUN_8009A8D0(byte* r3, uint* r4, uint r5) e
+# um seletor que zera *r3 e escreve um valor calculado em *r4. NAO chamado.
+FUN_8009A8D0      = 0x8009A8D0
 
 CONTROLLER_CAVE_SIZE = 240
 DISPATCHER_CAVE_SIZE = 256
@@ -111,7 +123,10 @@ def decode_branch(word: int, src: int):
 
 FRAME_HOOK_PATCH      = struct.pack(">I", encode_branch(FRAME_HOOK, FRAME_CAVE, 1))
 CONTROLLER_HOOK_PATCH = struct.pack(">I", encode_branch(CONTROLLER_HOOK, CONTROLLER_CAVE, 0))
-DISPATCHER_BL_PATCH   = struct.pack(">I", encode_branch(0x80408288, FUN_8009BF04, 1))
+# REMOVIDO: a antiga constante DISPATCHER_BL_PATCH = 0x4BC93C7D foi calculada
+# para a origem obsoleta 0x80408288. O BL real do dispatcher esta em
+# 0x8040837C e e montado por Keystone na origem correta (0x4BC93B89).
+# A validacao conferencia esse word diretamente no codigo gerado.
 
 # ============================================================
 # ASSEMBLY - gerado por Keystone, verificado por Capstone
@@ -496,7 +511,6 @@ def static_validation(check_artifacts: bool = True) -> bool:
         ("Frame hook", FRAME_HOOK_PATCH, FRAME_HOOK, FRAME_CAVE),
         ("Controller trampoline", CONTROLLER_HOOK_PATCH,
          CONTROLLER_HOOK, CONTROLLER_CAVE),
-        ("Dispatcher BL patch", DISPATCHER_BL_PATCH, 0x80408288, FUN_8009BF04),
     ):
         w = struct.unpack(">I", word)[0]
         decoded = decode_branch(w, src)
@@ -509,9 +523,21 @@ def static_validation(check_artifacts: bool = True) -> bool:
         bl_src = bl_ins[0].address if bl_ins else 0
         bl_words = [word_at(DISPATCHER_CODE, i.address, DISPATCHER_CAVE)
                     for i in bl_ins]
-        check("Dispatcher BL in-cave", len(bl_words) == 1
+        # O word correto depende da ORIGEM REAL do BL dentro do cave. A antiga
+        # constante 0x4BC93C7D foi calculada para 0x80408288 e NAO e usada.
+        expected_bl = int.from_bytes(
+            assemble("bl 0x8009BF04", bl_src), "big") if bl_ins else 0
+        check("Dispatcher BL word == Keystone na origem real",
+              len(bl_words) == 1 and bl_words[0] == expected_bl,
+              f"src=0x{bl_src:08X} atual=0x{bl_words[0]:08X} "
+              f"esperado=0x{expected_bl:08X}")
+        check("Dispatcher BL in-cave decodifica para FUN_8009BF04",
+              len(bl_words) == 1
               and decode_branch(bl_words[0], bl_src) == FUN_8009BF04,
               f"src=0x{bl_src:08X}")
+        check("constante obsoleta 0x4BC93C7D ausente do cave",
+              0x4BC93C7D not in [word_at(DISPATCHER_CODE, i.address,
+                                        DISPATCHER_CAVE) for i in disp])
         for i in disp:
             if i.mnemonic.startswith("b") and i.op_str.startswith("0x"):
                 target = decode_branch(word_at(DISPATCHER_CODE, i.address,
@@ -621,6 +647,32 @@ def emit_artifacts() -> bool:
     return static_validation(check_artifacts=True)
 
 # ============================================================
+# PORTAS FUNCIONAIS — bloqueio de instalacao incompleta
+# ============================================================
+# Somente alterar para True apos evidencia independente (dump/disasm/live).
+# A validacao estatica protege a INTEGRIDADE do codigo; estas portas protegem
+# contra uma instalacao tecnicamente valida mas funcionalmente incompleta.
+FRAME_HOOK_DISPATCHER_LINK_CONFIRMED = False  # 0x80408000 -> 0x804082F0
+CTRL2_NATIVE_INIT_CONFIRMED = False           # construtor/vtable/subobjetos
+CHANNEL1_INPUT_CONFIRMED = False              # canal 1 de input alimenta P2
+
+def functional_gates() -> bool:
+    pending = []
+    if not FRAME_HOOK_DISPATCHER_LINK_CONFIRMED:
+        pending.append("frame hook nao encaminha para o dispatcher (0x80408000 -> 0x804082F0)")
+    if not CTRL2_NATIVE_INIT_CONFIRMED:
+        pending.append("CTRL2 nao e um controlador inicializado (0x8009A8D0 nao e construtor)")
+    if not CHANNEL1_INPUT_CONFIRMED:
+        pending.append("canal 1 de input nao comprovado para o segundo jogador")
+    if pending:
+        print("BLOQUEIO FUNCIONAL — instalacao NAO autorizada:")
+        for item in pending:
+            print(f"  - {item}")
+        return False
+    print("Portas funcionais: OK")
+    return True
+
+# ============================================================
 # INSTALACAO (NAO executar nesta auditoria)
 # ============================================================
 BACKUP_DIR = Path(__file__).resolve().parent.parent / "evidencias" / "dispatcher_fix_backup"
@@ -643,9 +695,12 @@ def backup_region(addr, size, name):
     return data
 
 def install():
-    # BLOQUEIO: nenhuma conexao, leitura ou escrita antes desta validacao.
+    # BLOQUEIO 1: nenhuma conexao, leitura ou escrita antes desta validacao.
     if not static_validation():
         print("ERRO: validacao estatica falhou — instalacao BLOQUEADA")
+        return False
+    # BLOQUEIO 2: integridade estatica NAO basta. arquitetura incompleta.
+    if not functional_gates():
         return False
 
     import dolphin_memory_engine as d

@@ -172,6 +172,12 @@ Thumbs.db
 
 # Arquivos extraidos do jogo
 01-engenharia-reversa/assets/rom_extraida/
-# Arquivos extraidos do jogo
-01-engenharia-reversa/assets/rom_extraida/
-01-engenharia-reversa/assets/rom_extraida/
+
+# ============================================================
+# EXCECOES: artefatos Gerados pelo Dispatcher Fix v2.3
+# Os binarios precisam ser publicaveis para auditoria externa.
+# ============================================================
+!00-comum/evidencias/controller_hook.bin
+!00-comum/evidencias/dispatcher.bin
+!00-comum/evidencias/dispatcher_fix_v2_3/controller_hook.bin
+!00-comum/evidencias/dispatcher_fix_v2_3/dispatcher.bin

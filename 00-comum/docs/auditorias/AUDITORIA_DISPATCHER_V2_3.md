@@ -1,6 +1,6 @@
-# AUDITORIA E CORREÇÃO OBRIGATÓRIA — Dispatcher Fix v2.3
+# AUDITORIA E CORREÇÃO OBRIGATÓRIA — Dispatcher Fix v2.3 (revisão r1)
 
-**Data:** 08/12/2026
+**Data:** 08/12/2026 — revisão r1 após auditoria externa do relatório/publicação
 **Repositório:** `Luizalima3/rf-coop`
 **Arquivo principal:** `00-comum/ferramentas/dispatcher_fix_v2.py`
 **Relatório anterior:** `00-comum/docs/auditorias/CORRECAO_FINAL_DISPATCHER_V2_2.md`
@@ -74,28 +74,48 @@ sinal, sem reutilizar a fórmula de geração.
    `dispatcher.bin` (256 B) a partir das mesmas funções usadas pela validação;
    listagens Capstone e hashes foram gravadas em
    `00-comum/evidencias/dispatcher_fix_v2_3/`.
-7. **Testes negativos.** 12 testes offline (unittest) confirmam código de
+7. **Testes negativos.** 14 testes offline (unittest) confirmam código de
    saída 1 para cada falha injetada e confirmam que `install()` não toca o
    Dolphin quando a validação falha.
+8. **Revisão r1 — BL do Dispatcher.** A constante obsoleta
+   `DISPATCHER_BL_PATCH = 0x4BC93C7D` (calculada para a origem antiga
+   `0x80408288`) foi **removida**. O BL efetivo está em `0x8040837C` com a
+   palavra `0x4BC93B89`, gerada por Keystone na origem real e validada por
+   decodificação independente. Não foi erro de codificação; era constante
+   desatualizada. Ver §11.
+9. **Revisão r1 — bloqueio funcional.** `install()` agora exige três portas
+   funcionais (frame hook → dispatcher, CTRL2 inicializado, canal 1 de
+   input), todas `False` até evidência independente. Uma validação estática
+   aprovada **não autoriza mais** uma instalação arquiteturalmente
+   incompleta. Ver §11.
+10. **Revisão r1 — publicação dos binários.** Exceções no `.gitignore`
+    permitem versionar os quatro `.bin`; há também cópias `.bin.b64`
+    versionáveis e um verificador offline (`verificar_artefatos_v2_3.py`).
+    Ver §11.
 
 ---
 
 ## 3. Arquivos modificados / gerados
 
 **Modificado**
-- `00-comum/ferramentas/dispatcher_fix_v2.py` — v2.3 (gerador, validador, gate).
+- `00-comum/ferramentas/dispatcher_fix_v2.py` — v2.3.r1 (gerador, validador,
+  gate estático + portas funcionais; constante BL obsoleta removida).
+- `.gitignore` — exceções para publicar os quatro binários v2.3.
 
 **Novos**
-- `00-comum/ferramentas/test_dispatcher_fix_v2_3.py` — 12 testes offline.
+- `00-comum/ferramentas/test_dispatcher_fix_v2_3.py` — 14 testes offline.
 - `00-comum/ferramentas/gerar_evidencias_v2_3.py` — listagens de desmontagem.
+- `00-comum/ferramentas/verificar_artefatos_v2_3.py` — verificação offline
+  dos bytes publicados (b64 ↔ bin ↔ código-fonte ↔ sha256).
 - `00-comum/docs/auditorias/AUDITORIA_DISPATCHER_V2_3.md` — este relatório.
-- `00-comum/evidencias/dispatcher_fix_v2_3/` — `hashes.txt`, listagens
+- `00-comum/evidencias/dispatcher_fix_v2_3/` — `hashes.txt`,
+  `controller_hook.bin.b64`, `dispatcher.bin.b64`, listagens
   `controller_hook_disasm.txt`, `dispatcher_disasm.txt`, `icbi_disasm.txt`,
   `frame_cave_80408000_disasm.txt`, cópias dos binários e backups dos
   binários v1 (`controller_hook_v1_backup.bin`, `dispatcher_v1_backup.bin`).
 
-**Binários atualizados** (mesmos bytes das funções do script; `.gitignore`
-exclui `*.bin`, portanto não aparecem no `git status`):
+**Binários atualizados** (mesmos bytes das funções do script; antes ocultos
+pelo `*.bin` do `.gitignore`, agora versionáveis pelas exceções):
 - `00-comum/evidencias/controller_hook.bin` — 240 B,
   `sha256 23f907e1b0ad0df48bca6cefc6237ed4e80c5dfb6ba869ee995adb6c2c946038`
 - `00-comum/evidencias/dispatcher.bin` — 256 B,
@@ -108,7 +128,7 @@ exclui `*.bin`, portanto não aparecem no `git status`):
 ## 4. Resultado individual de cada teste
 
 ### 4.1 `python 00-comum/ferramentas/dispatcher_fix_v2.py --test`
-**Exit code 0 — 72 verificações [PASS], 0 [FAIL].**
+**Exit code 0 — 73 verificações [PASS], 0 [FAIL].**
 
 | Grupo | Verificações | Resultado |
 |-------|--------------|-----------|
@@ -116,19 +136,22 @@ exclui `*.bin`, portanto não aparecem no `git status`):
 | 2. Capstone cobriu integralmente controller (240 B) e dispatcher (256 B) | 12 | PASS |
 | 3. Big-endian | 2 | PASS |
 | 4. Tamanhos exatos 240/256 B | 2 | PASS |
-| 5. Frame 0x90, sem sobreposição, `stwu`/`addi` pareados, slot 0x3C livre | 7 | PASS |
+| 5. Frame 0x90, sem sobreposição, `stwu`/`addi` pareados, slot 0x3C livre | 6 | PASS |
 | 6. Controller: 3 caminhos, retorno em 0x3C, sem `lwz 3,8(1)`, `bne`/`b` convergentes | 14 | PASS |
-| 7. Branches decodificados independentemente (3 patches + BL + branch interno) | 6 | PASS |
+| 7. Branches: 2 patches + BL real `0x4BC93B89` (Keystone, decode, ausência da constante obsoleta) + branch interno | 6 | PASS |
 | 8. ICBI: Keystone × ISA × Capstone, stub completo | 7 | PASS |
 | 9. Mapa de memória sem colisão (15 pares) | 15 | PASS |
 | 10. Resolução dinâmica muda o código com os endereços | 3 | PASS |
 | 11. Binários = código-fonte (4 arquivos) | 4 | PASS |
 
-`--emit` (saída resumida): **Exit code 0**, mesmos 72 checks após gravar os
+`--emit` (saída resumida): **Exit code 0**, mesmos 73 checks após gravar os
 artefatos.
 
+`python 00-comum/ferramentas/verificar_artefatos_v2_3.py`: **Exit code 0,
+8/8 verificações [PASS]** (b64 = fonte, sha256, e cada `.bin` igual ao b64).
+
 ### 4.2 `python 00-comum/ferramentas/test_dispatcher_fix_v2_3.py -v`
-**Ran 12 tests — OK.**
+**Ran 14 tests — OK.**
 
 | Teste | Objetivo | Resultado |
 |-------|----------|-----------|
@@ -144,6 +167,8 @@ artefatos.
 | `test_10_emit_bloqueado_sem_validacao` | `--emit` com validação falsa: exit 1, nenhum arquivo gravado | OK |
 | `test_11_artefatos_iguais_ao_codigo_fonte` | Binários 240/256 B idênticos ao fonte | OK |
 | `test_12_icbi_codificacao_isa` | Keystone gera `7C001FAC`/`7C0004AC`/`4C00012C` | OK |
+| `test_13_bl_real_nao_constante_obsoleta` | BL real em `0x8040837C` = `0x4BC93B89`, decode → `0x8009BF04`, constante obsoleta removida | OK |
+| `test_14_apply_bloqueado_por_pendencias_funcionais` | Validação estática aprovada, mas `install()`/`--apply` retornam exit 1 por pendências funcionais, com **zero** acessos ao Dolphin | OK |
 
 ---
 
@@ -155,7 +180,13 @@ artefatos.
 2. **P8 — CTRL2 não é funcional.** `0x8009A8D0` não é o construtor que o
    projeto supunha; tamanho, vtable, subobjetos e dependências seguem sem
    comprovação. Nenhum construtor foi chamado; ver §7.
-3. **Não há teste dinâmico.** Nenhuma verificação em Dolphin foi feita; a
+3. **Canal 1 de input não comprovado.** Não há evidência de que o controlador
+   do canal 1 exista ou possa alimentar o segundo jogador.
+4. **Instalação bloqueada por construção.** Na revisão r1, `install()` passou
+   a exigir as três portas funcionais (todas `False`), além da validação
+   estática. Isso impede `--apply` enquanto P7/P8/Canal 1 não forem
+   comprovados; ver §11.3.
+5. **Não há teste dinâmico.** Nenhuma verificação em Dolphin foi feita; a
    correção do retorno de r3 é válida apenas no nível estático/ABI.
 4. **ICBI no JIT.** A sequência corrigida é para PowerPC; em `CPUCore=2`
    (JIT64) pode ser insuficiente. Fora do escopo desta tarefa (ver
@@ -339,23 +370,93 @@ Dolphin foi executado nesta tarefa.**
 
 - Não foram executados `install()`, `rollback()`, `connect()`, hooks,
   injeção, escrita em cave, escrita em mailbox nem chamada ao construtor.
-- Todos os comandos executados foram `--test`, `--emit` e os testes
-  `unittest`; els importam apenas `keystone`, `capstone`, `struct`, `sys`,
-  `pathlib`, `argparse` e módulos da stdlib.
-- No teste negativo 09, `dolphin_memory_engine` foi substituído por um
-  objeto falso que registra `hook`, `is_hooked`, `read_bytes` e
-  `write_bytes`. O teste exige e confirma **zero** chamadas quando a
-  validação falha.
+- Todos os comandos executados foram `--test`, `--emit`, os testes
+  `unittest` e o verificador de artefatos; importam apenas `keystone`,
+  `capstone`, `struct`, `sys`, `pathlib`, `argparse`, `base64`, `hashlib` e
+  módulos da stdlib.
+- Nos testes negativos 09 e 14, `dolphin_memory_engine` foi substituído por
+  um objeto falso que registra `hook`, `is_hooked`, `read_bytes` e
+  `write_bytes`. Os testes exigem e confirmam **zero** chamadas, tanto quando
+  a validação falha quanto quando ela passa mas as portas funcionais estão
+  fechadas.
 - A cave em `0x80408000` foi **apenas lida de um arquivo local**
   (`hook.bin`) e desmontada; nenhum byte foi alterado.
 
 ---
 
-## 10. Declaração final
+## 11. Revisão r1 — pontos levantados pelo auditor externo
 
-A v2.3 corrige os cinco defects estáticos da auditoria da v2.2 e possui
-testes negativos que garantem `exit code 1` para qualquer falha injetada.
-Porém, **não é declarada pronta para instalação**: a ligação
+### 11.1 BL do Dispatcher — esclarecimento e correção
+
+O auditor está **certo**: a palavra efetivamente montada no dispatcher é
+
+```
+0x8040837C  4B C9 3B 89  bl 0x8009BF04
+```
+
+`decode_branch(0x4BC93B89, 0x8040837C) = 0x8009BF04`. O valor
+`0x4BC93C7D` era apenas o branch calculado para a origem antiga
+`0x80408288`; ele nunca foi escrito no cave. **Não havia erro de
+codificação**, mas a constante `DISPATCHER_BL_PATCH` estava desatualizada e
+dava a impressão de que o branch efetivo era outro.
+
+Ações: constante removida; a validação agora monta o BL com Keystone na
+**origem real** (`0x8040837C`), compara o word resultante com o bytes do
+cave, decodifica-o de forma independente e verifica que `0x4BC93C7D` não
+aparece no código. Teste negativo `test_13` cobre isso.
+
+### 11.2 Comentário de "construtor nativo" corrigido
+
+O comentário em `dispatcher_fix_v2.py` que chamava `FUN_8009A8D0` de
+"construtor nativo" foi substituído pela descrição correta: seletor com
+`r3=byte*`, `r4=uint*`, `r5=código`, que zera `*r3` e escreve um valor em
+`*r4`. O docstring do módulo também foi atualizado.
+
+### 11.3 `--apply` agora bloqueia arquitetura incompleta
+
+O gate estático sozinho não impedia a instalação de um sistema
+funcionalmente incompleto. Foram adicionadas três portas explícitas:
+
+```
+FRAME_HOOK_DISPATCHER_LINK_CONFIRMED = False
+CTRL2_NATIVE_INIT_CONFIRMED          = False
+CHANNEL1_INPUT_CONFIRMED             = False
+```
+
+`install()` executa `static_validation()` e, em seguida, `functional_gates()`;
+se qualquer porta estiver `False`, retorna `False` **antes** de importar
+`dolphin_memory_engine`, conectar, ler ou escrever. `main()` converte isso em
+`exit code 1`. O teste `test_14` confirma o bloqueio com a validação estática
+aprovada e zero acessos ao Dolphin falso.
+
+### 11.4 Binários publicáveis e verificáveis
+
+Os quatro caminhos estavam ausentes no GitHub por causa de `*.bin` no
+`.gitignore`. Foram adicionadas exceções específicas no `.gitignore` para os
+quatro `.bin`, além de cópias `.bin.b64` (texto versionável) e do verificador
+`00-comum/ferramentas/verificar_artefatos_v2_3.py`, que compara b64 ↔ bin ↔
+código-fonte ↔ sha256. Resultado: **8/8 [PASS], exit 0**.
+
+> Observação de processo: os arquivos passaram a ser *versionáveis*, mas
+> ainda dependem de `git add`/commit/push para aparecerem no GitHub.
+
+### 11.5 Concordância com o veredito do auditor
+
+O veredito externo é aceito sem ressalvas: a v2.3.r1 é uma **versão de
+auditoria estática**, não uma versão funcional do controle independente.
+As prioridades seguintes permanecem: ligar a cave de spawn ao dispatcher sem
+quebrar o spawn, descobrir o construtor/estrutura reais, comprovar o canal 1
+de input e só então preparar uma integração experimental com backup e
+validação independente.
+
+---
+
+## 12. Declaração final
+
+A v2.3.r1 corrige os defeitos estáticos da v2.2 e os pontos levantados na
+revisão externa, possui 14 testes negativos que garantem `exit code 1` para
+qualquer falha injetada e bloqueia `--apply` enquanto houver pendências
+funcionais. Porém, **não é declarada pronta para instalação**: a ligação
 frame hook → dispatcher é inconclusiva e o CTRL2 permanece sem evidência de
 funcionalidade. A tarefa entrega os artefatos acima para auditoria e
 termina sem qualquer alteração no Dolphin.

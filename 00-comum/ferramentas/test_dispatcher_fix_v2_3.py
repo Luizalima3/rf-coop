@@ -173,6 +173,33 @@ class DispatcherV23Tests(unittest.TestCase):
         self.assertEqual(mod.assemble("sync", 0), bytes.fromhex("7C0004AC"))
         self.assertEqual(mod.assemble("isync", 0), bytes.fromhex("4C00012C"))
 
+    def test_13_bl_real_nao_constante_obsoleta(self):
+        # Revisao do auditor: o BL efetivo esta em 0x8040837C, nao em 0x80408288.
+        src = 0x8040837C
+        word = mod.word_at(mod.DISPATCHER_CODE, src, mod.DISPATCHER_CAVE)
+        self.assertEqual(word, 0x4BC93B89)
+        self.assertEqual(mod.decode_branch(word, src), mod.FUN_8009BF04)
+        self.assertNotEqual(word, 0x4BC93C7D)
+        self.assertFalse(hasattr(mod, "DISPATCHER_BL_PATCH"))
+        self.assertEqual(mod.assemble("bl 0x8009BF04", src),
+                         bytes.fromhex("4BC93B89"))
+
+    def test_14_apply_bloqueado_por_pendencias_funcionais(self):
+        # Mesmo com validacao estatica aprovada, a arquitetura incompleta
+        # (frame->dispatcher, CTRL2, canal 1) deve bloquear --apply.
+        fake = FakeDolphin()
+        out = io.StringIO()
+        with patch.dict(sys.modules, {"dolphin_memory_engine": fake}), \
+             contextlib.redirect_stdout(out):
+            self.assertFalse(mod.install())
+            code, _ = run_main(["--apply", "--confirm", "WRITE"])
+        self.assertEqual(code, 1)
+        self.assertEqual(fake.hook_calls, 0)
+        self.assertEqual(fake.is_hooked_calls, 0)
+        self.assertEqual(fake.reads, [])
+        self.assertEqual(fake.writes, [])
+        self.assertIn("BLOQUEIO FUNCIONAL", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
