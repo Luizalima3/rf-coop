@@ -714,6 +714,12 @@ def install():
     if pool5 == 0 or pool7 == 0:
         print("ERRO: entidades nao encontradas")
         return False
+    if pool5 == pool7:
+        print("ERRO: pool5 e pool7 nao podem ser iguais")
+        return False
+    if pool5 & 0xFF000000 != 0x80000000 or pool7 & 0xFF000000 != 0x80000000:
+        print("ERRO: enderecos de pool fora do intervalo 0x80000000-0x8FFFFFFF")
+        return False
 
     backup_region(CONTROLLER_CAVE, 256, "controller_cave")
     backup_region(DISPATCHER_CAVE, 256, "dispatcher_cave")
@@ -726,13 +732,56 @@ def install():
         print("ERRO: tamanho inesperado")
         return False
 
+    # VALIDACAO DINAMICA do codigo reconstruído com os endereces reais lidos
+    # da memoria, ANTES de qualquer escrita no Dolphin.
+    from capstone import Cs, CS_ARCH_PPC, CS_MODE_32, CS_MODE_BIG_ENDIAN
+    md = Cs(CS_ARCH_PPC, CS_MODE_32 | CS_MODE_BIG_ENDIAN)
+    for code, addr, size in ((ctrl, CONTROLLER_CAVE, CONTROLLER_CAVE_SIZE),
+                             (disp, DISPATCHER_CAVE, DISPATCHER_CAVE_SIZE)):
+        insns = list(md.disasm(code, addr))
+        if len(code) % 4 != 0 or len(insns) != len(code) // 4:
+            print(f"ERRO: desmontagem incompleta da cave em 0x{addr:08X}")
+            return False
+        if insns[0].address != addr or insns[-1].address + 4 != addr + len(code):
+            print(f"ERRO: intervalo nao contiguo na cave em 0x{addr:08X}")
+            return False
+        for i in insns:
+            if i.mnemonic.startswith("b") and i.op_str.startswith("0x"):
+                w = int.from_bytes(i.bytes, "big")
+                t = decode_branch(w, i.address)
+                if t == FUN_8009BF04:
+                    continue
+                if DISPATCHER_CAVE <= t < DISPATCHER_CAVE + len(disp):
+                    continue
+                print(f"ERRO: branch externo nao esperado 0x{i.address:08X} -> "
+                      f"0x{t:08X}")
+                return False
+
     # A cave existente em 0x80408000 NAO e alterada (integracao inconclusiva).
-    for i in range(0, len(ctrl), 4):
-        d.write_bytes(CONTROLLER_CAVE + i, ctrl[i:i + 4])
-    for i in range(0, len(disp), 4):
-        d.write_bytes(DISPATCHER_CAVE + i, disp[i:i + 4])
+    def write_and_verify(addr, data):
+        """Escreve em blocos de 4 bytes e verifica leitura apos escrita."""
+        for i in range(0, len(data), 4):
+            d.write_bytes(addr + i, data[i:i + 4])
+            ok = d.read_bytes(addr + i, 4) == data[i:i + 4]
+            if not ok:
+                print(f"FALHA le-apos-escrita em 0x{addr + i:08X}")
+                return False
+        return True
+
+    ok = True
+    if not write_and_verify(CONTROLLER_CAVE, ctrl):
+        ok = False
+    if not write_and_verify(DISPATCHER_CAVE, disp):
+        ok = False
     d.write_bytes(CONTROLLER_HOOK, CONTROLLER_HOOK_PATCH)
+    ok = ok and d.read_bytes(CONTROLLER_HOOK, 4) == CONTROLLER_HOOK_PATCH
     d.write_bytes(FRAME_HOOK, FRAME_HOOK_PATCH)
+    ok = ok and d.read_bytes(FRAME_HOOK, 4) == FRAME_HOOK_PATCH
+
+    if not ok:
+        print("FALHA na escrita — executando rollback automatico")
+        rollback()
+        return False
 
     print("Instalacao concluida (ICBI manual necessario)")
     return True

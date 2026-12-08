@@ -1,4 +1,28 @@
-﻿> **Atualizacao 06/12 (11) - JIT Migration Completa:**
+﻿## Versao de auditoria estatica atual (08/12/2026)
+
+A revisao v2.3.r1 de `00-comum/ferramentas/dispatcher_fix_v2.py` e a
+referencia atual da auditoria estatica do sistema de dispatcher/controller.
+
+- Arquivo principal: `00-comum/ferramentas/dispatcher_fix_v2.py`
+- Relatorio: `00-comum/docs/auditorias/AUDITORIA_DISPATCHER_V2_3.md`
+- Artefatos: `00-comum/evidencias/controller_hook.bin` (240 B),
+  `dispatcher.bin` (256 B), mais copias `.bin.b64` versionaveis.
+- Testes offline: `test_dispatcher_fix_v2_3.py` (14 testes, 100% PASS)
+  e `verificar_artefatos_v2_3.py` (8/8 PASS).
+- Instalacao: **bloqueada** — nao e declarada pronta para instalacao.
+  A ligacao frame hook (0x800F35E8) -> dispatcher (0x804082F0) e o CTRL2
+  permanecem sem evidencia funcional.
+- Instalador legado isolado:
+  `00-comum/ferramentas/caves_hooks/instalar_controller_v2.py`
+  (enderecos antigos 0x80409000/0x80409100/0x80409300, sem portas
+  funcionais da v2.3.r1; `--apply` exige `--confirm-legacy`).
+
+Os registros abaixo sao o historico de sessoes anteriores e NAO foram
+alterados por esta revisao.
+
+---
+
+> **Atualizacao 06/12 (11) - JIT Migration Completa:**
 > Dolphin migrado para JIT x86-64 (CPUCore=2): **~60 FPS confirmado** (frame counter 0x80570FF4 avança delta 60/frame).
 > Hooks preservados e restaurados: frame (0x800F35E8->0x80408000), controller (0x800A2D40->0x8048A000), dispatcher trampoline (0x8048A000->0x80408000).
 > Cave 0x80408000 restaurada (hook.bin 252 bytes), hook 0x800F35E8 repatchado (0x480C5285).

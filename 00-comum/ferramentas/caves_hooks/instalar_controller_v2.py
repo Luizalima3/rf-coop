@@ -1,5 +1,23 @@
 """Instalação/rollback SEGURA do controller v2 + dispatcher v2.
 
+===== AVISO DE LEGADO ==========================================================
+Este script e um instalador EXPERIMENTAL ANTERIOR (v2, 06/12/2026) e NAO deve
+ser confundido com a versao atual de auditoria estática (
+00-comum/ferramentas/dispatcher_fix_v2.py — revisão v2.3.r1).
+
+Diferencas da versao atual:
+  * Enderecos antigos: controller 0x80409000, dispatcher 0x80409100,
+    mailbox 0x80409300 (sobrescrevem mailboxes ativas 0x80408220/8240/8260
+    se usadas em paralelo).
+  * NAO possui as tres portas funcionais da v2.3.r1
+    (frame hook -> dispatcher, CTRL2 inicializado, canal 1 de input).
+  * NAO valida dinamicamente o codigo reconstruido antes de escrever.
+  * NAO faz le-apos-escrita nem rollback automatico em caso de falha parcial.
+
+Mantenha este arquivo apenas como referencia historica. Nao execute --apply
+sem revisao completa e consenso de auditoria.
+===== FIM DO AVISO =============================================================
+
 Modos:
   --check    : validação estática + leitura das regiões (sem escrita)
   --apply    : backup + instalação + verificação (EXIGE --confirm WRITE)
@@ -167,6 +185,11 @@ def main():
     if "--apply" in args:
         if "--confirm" not in args or "WRITE" not in args:
             print("EXIGE --confirm WRITE")
+            return
+        if "--confirm-legacy" not in args:
+            print("BLOQUEIO DE LEGADO: este instalador esta descontinuado.")
+            print("Use dispatcher_fix_v2.py (revisao v2.3.r1) para a versao atual.")
+            print("Para forcar este instalador legado, adicione --confirm-legacy.")
             return
         cmd_apply(hook()); return
     print("Uso: --check | --apply --confirm WRITE | --rollback | --init-ctrl")

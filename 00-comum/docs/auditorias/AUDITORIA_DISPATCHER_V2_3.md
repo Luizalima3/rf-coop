@@ -412,10 +412,30 @@ O comentário em `dispatcher_fix_v2.py` que chamava `FUN_8009A8D0` de
 `r3=byte*`, `r4=uint*`, `r5=código`, que zera `*r3` e escreve um valor em
 `*r4`. O docstring do módulo também foi atualizado.
 
-### 11.3 `--apply` agora bloqueia arquitetura incompleta
+### 11.3 `install()` reforçado — três camadas de bloqueio
 
-O gate estático sozinho não impedia a instalação de um sistema
-funcionalmente incompleto. Foram adicionadas três portas explícitas:
+A revisão r1 adicionou três camadas de proteção antes de qualquer escrita:
+
+**Camada 1 — integridade estática:** `static_validation()` (73 verificações
+offline, exit code 1 se falhar).
+
+**Camada 2 — portas funcionais:** `FRAME_HOOK_DISPATCHER_LINK_CONFIRMED`,
+`CTRL2_NATIVE_INIT_CONFIRMED` e `CHANNEL1_INPUT_CONFIRMED`, todas inicialmente
+`False`. `install()` exige `functional_gates()` antes de importar o
+`dolphin_memory_engine`.
+
+**Camada 3 — validação dinâmica pré-escrita + read-after-write + rollback:**
+- Valida que `pool5` e `pool7` são diferentes, válidos (0x80000000–0x8FFFFFFF)
+  e não-zero.
+- Reconstrói o controller e o dispatcher com os endereços lidos da memória e
+  faz desmontagem integral Capstone (cobertura 100%, intervalo contíguo,
+  branches externos rejeitados).
+- Escreve cada palavra com leitura após escrita; qualquer falha dispara
+  `rollback()` automático de todas as regiões já escritas.
+- A cave `0x80408000` continua inalterada (integração inconclusiva).
+
+Somente após tudo isso a instalação é concluída (com a ressalva de ICBI
+manual). `main()` converte qualquer falha em `exit code 1`.
 
 ```
 FRAME_HOOK_DISPATCHER_LINK_CONFIRMED = False
@@ -439,6 +459,21 @@ código-fonte ↔ sha256. Resultado: **8/8 [PASS], exit 0**.
 
 > Observação de processo: os arquivos passaram a ser *versionáveis*, mas
 > ainda dependem de `git add`/commit/push para aparecerem no GitHub.
+
+### 11.4 Isolamento do instalador legado (`instalar_controller_v2.py`)
+
+O instalador anterior em
+`00-comum/ferramentas/caves_hooks/instalar_controller_v2.py` usa endereços
+divergentes (controller `0x80409000`, dispatcher `0x80409100`, mailbox
+`0x80409300`) e não possui as portas funcionais, validação dinâmica,
+read-after-write nem rollback automático da v2.3.r1.
+
+Foi mantido apenas como referência histórica. Foi adicionado:
+- Aviso de legado no docstring, listando as diferenças críticas.
+- Bloqueio de `--apply`: exige o flag explícito `--confirm-legacy` além de
+  `--confirm WRITE`; caso contrário, imprime o aviso e retorna sem escrever.
+
+Nenhuma memória do Dolphin foi alterada por este instalador nesta sessão.
 
 ### 11.5 Concordância com o veredito do auditor
 
