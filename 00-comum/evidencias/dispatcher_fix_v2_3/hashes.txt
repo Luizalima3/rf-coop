@@ -1,0 +1,4 @@
+sha256 dos artefatos v2.3
+
+controller_hook.bin: bytes=240 sha256=23f907e1b0ad0df48bca6cefc6237ed4e80c5dfb6ba869ee995adb6c2c946038
+dispatcher.bin: bytes=256 sha256=17c21e92ddff111bc66dd8713abc29281ab79a02b31c6470b03c93058231b2bb

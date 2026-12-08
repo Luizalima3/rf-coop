@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""
+Testes OFFLINE do Dispatcher Fix v2.3 (somente Keystone + Capstone).
+
+Executar:
+    python 00-comum/ferramentas/test_dispatcher_fix_v2_3.py -v
+
+Nenhum teste conecta, le ou escreve na memoria do Dolphin. O modulo
+dolphin_memory_engine e substituido por um objeto falso que registra qualquer
+tentativa de acesso; os testes exigem que NADA seja registrado.
+"""
+
+import contextlib
+import importlib.util
+import io
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+SCRIPT = Path(__file__).resolve().parent / "dispatcher_fix_v2.py"
+spec = importlib.util.spec_from_file_location("dispatcher_fix_v2", SCRIPT)
+mod = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(mod)
+
+
+def run_main(argv, module=mod):
+    """Executa main() e devolve o codigo de SystemExit."""
+    old = sys.argv
+    sys.argv = ["dispatcher_fix_v2.py"] + argv
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            module.main()
+    except SystemExit as exc:
+        return exc.code, out.getvalue()
+    finally:
+        sys.argv = old
+    return None, out.getvalue()
+
+
+class FakeDolphin:
+    """Registra TODO acesso; usado para provar que install() nao acessa nada."""
+
+    def __init__(self):
+        self.hook_calls = 0
+        self.is_hooked_calls = 0
+        self.reads = []
+        self.writes = []
+
+    def is_hooked(self):
+        self.is_hooked_calls += 1
+        return False
+
+    def hook(self):
+        self.hook_calls += 1
+
+    def read_bytes(self, addr, size):
+        self.reads.append((addr, size))
+        return b"\x00" * size
+
+    def write_bytes(self, addr, data):
+        self.writes.append((addr, bytes(data)))
+
+
+def replace_word(data: bytes, offset: int, new_word: int) -> bytes:
+    out = bytearray(data)
+    out[offset:offset + 4] = struct.pack(">I", new_word)
+    return bytes(out)
+
+
+class DispatcherV23Tests(unittest.TestCase):
+    def test_01_validacao_positiva_exit_zero(self):
+        code, _ = run_main(["--test"])
+        self.assertEqual(code, 0)
+
+    def test_02_retorno_r3_reintroduzido_deve_falhar(self):
+        # v2.2: `lwz 3, 8(1)` na restauracao sobrescreve o retorno.
+        bad = replace_word(mod.CONTROLLER_HOOK_CODE,
+                           0x804081D8 - mod.CONTROLLER_CAVE, 0x80610008)
+        with patch.object(mod, "CONTROLLER_HOOK_CODE", bad):
+            code, out = run_main(["--test"])
+        self.assertEqual(code, 1)
+        self.assertIn("sem lwz 3,8(1)", out.replace("[PASS]", "[PASS]"))
+
+    def test_03_icbi_v22_errado_deve_falhar(self):
+        bad = bytes.fromhex("7C0006AC4C00012C4C00009C")
+        with patch.object(mod, "ICBI_SEQUENCE", bad):
+            code, _ = run_main(["--test"])
+        self.assertEqual(code, 1)
+
+    def test_04_dispatcher_corrompido_deve_falhar(self):
+        bad = replace_word(mod.DISPATCHER_CODE, 0, 0xFFFFFFFF)
+        with patch.object(mod, "DISPATCHER_CODE", bad):
+            code, _ = run_main(["--test"])
+        self.assertEqual(code, 1)
+
+    def test_05_byte_nao_desmontado_deve_falhar(self):
+        # 0xFFFFFFFF e ignorado pelo Capstone -> quebra a continuidade.
+        bad = replace_word(mod.CONTROLLER_HOOK_CODE,
+                           0x804081EC - mod.CONTROLLER_CAVE, 0xFFFFFFFF)
+        with patch.object(mod, "CONTROLLER_HOOK_CODE", bad):
+            code, _ = run_main(["--test"])
+        self.assertEqual(code, 1)
+
+    def test_06_patch_de_branch_corrompido_deve_falhar(self):
+        with patch.object(mod, "FRAME_HOOK_PATCH", b"\x48\x00\x00\x00"):
+            code, _ = run_main(["--test"])
+        self.assertEqual(code, 1)
+
+    def test_07_binario_divergente_deve_falhar(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "controller_hook.bin").write_bytes(b"\x00" * 240)
+            (d / "dispatcher.bin").write_bytes(mod.DISPATCHER_CODE)
+            vd = d / "dispatcher_fix_v2_3"
+            vd.mkdir()
+            (vd / "controller_hook.bin").write_bytes(b"\x00" * 240)
+            (vd / "dispatcher.bin").write_bytes(mod.DISPATCHER_CODE)
+            with patch.object(mod, "ARTIFACT_DIR", d), \
+                 patch.object(mod, "VERSIONED_DIR", vd):
+                code, _ = run_main(["--test"])
+        self.assertEqual(code, 1)
+
+    def test_08_caminho_desconhecido_sem_logica_original_deve_falhar(self):
+        # Substitui `lwz 0,0x3314(r28)` por nop: o caminho original some.
+        bad = replace_word(mod.CONTROLLER_HOOK_CODE,
+                           0x80408184 - mod.CONTROLLER_CAVE, 0x60000000)
+        with patch.object(mod, "CONTROLLER_HOOK_CODE", bad):
+            code, _ = run_main(["--test"])
+        self.assertEqual(code, 1)
+
+    def test_09_install_bloqueado_sem_validacao(self):
+        fake = FakeDolphin()
+        with patch.dict(sys.modules, {"dolphin_memory_engine": fake}), \
+             patch.object(mod, "static_validation", return_value=False):
+            self.assertFalse(mod.install())
+            code, _ = run_main(["--apply", "--confirm", "WRITE"])
+        self.assertEqual(code, 1)
+        self.assertEqual(fake.hook_calls, 0)
+        self.assertEqual(fake.is_hooked_calls, 0)
+        self.assertEqual(fake.reads, [])
+        self.assertEqual(fake.writes, [])
+
+    def test_10_emit_bloqueado_sem_validacao(self):
+        fake = FakeDolphin()
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(mod, "static_validation", return_value=False), \
+                 patch.object(mod, "ARTIFACT_DIR", Path(td)), \
+                 patch.object(mod, "VERSIONED_DIR", Path(td) / "v2_3"), \
+                 patch.dict(sys.modules, {"dolphin_memory_engine": fake}):
+                self.assertFalse(mod.emit_artifacts())
+                code, _ = run_main(["--emit"])
+            self.assertEqual(list(Path(td).iterdir()), [])
+        self.assertEqual(code, 1)
+        self.assertEqual(fake.writes, [])
+
+    def test_11_artefatos_iguais_ao_codigo_fonte(self):
+        self.assertEqual((SCRIPT.parent.parent / "evidencias" /
+                          "controller_hook.bin").read_bytes(),
+                         mod.CONTROLLER_HOOK_CODE)
+        self.assertEqual((SCRIPT.parent.parent / "evidencias" /
+                          "dispatcher.bin").read_bytes(),
+                         mod.DISPATCHER_CODE)
+        self.assertEqual(len(mod.CONTROLLER_HOOK_CODE), 240)
+        self.assertEqual(len(mod.DISPATCHER_CODE), 256)
+
+    def test_12_icbi_codificacao_isa(self):
+        # Compara com a ISA, nao com a constante ICBI_SEQUENCE do script.
+        self.assertEqual(mod.assemble("icbi 0, 3", 0), bytes.fromhex("7C001FAC"))
+        self.assertEqual(mod.assemble("sync", 0), bytes.fromhex("7C0004AC"))
+        self.assertEqual(mod.assemble("isync", 0), bytes.fromhex("4C00012C"))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -1,0 +1,59 @@
+Cave existente 0x80408000 (hook.bin 252B) - somente leitura
+===========================================================
+
+bytes=252 words=63 base=0x80408000
+
+instrucoes=51 cobertura=204/252
+
+0x80408000  94 21 ff 90  stwu     r1, -0x70(r1)
+0x80408004  7c 08 02 a6  mflr     r0
+0x80408008  90 01 00 74  stw      r0, 0x74(r1)
+0x8040800C  7c 00 00 26  mfcr     r0
+0x80408010  90 01 00 78  stw      r0, 0x78(r1)
+0x80408014  bd c1 00 0c  stmw     r14, 0xc(r1)
+0x80408018  7c 7f 1b 78  mr       r31, r3
+0x8040801C  4b c5 c5 31  bl       0x8006454c    ; decodificado -> 0x8006454C
+0x80408020  48 00 00 61  bl       0x80408080    ; decodificado -> 0x80408080
+0x80408024  2c 03 00 00  cmpwi    r3, 0
+0x80408028  41 82 00 34  beq      0x8040805c    ; decodificado -> 0x8040805C
+0x8040802C  7c 65 1b 78  mr       r5, r3
+0x80408030  3c 80 80 40  lis      r4, -0x7fc0
+0x80408034  60 84 82 20  ori      r4, r4, 0x8220
+0x80408038  c0 24 00 08  lfs      f1, 8(r4)
+0x8040803C  c0 44 00 0c  lfs      f2, 0xc(r4)
+0x80408040  c0 64 00 10  lfs      f3, 0x10(r4)
+0x80408044  d0 21 00 58  stfs     f1, 0x58(r1)
+0x80408048  d0 41 00 5c  stfs     f2, 0x5c(r1)
+0x8040804C  d0 61 00 60  stfs     f3, 0x60(r1)
+0x80408050  7c a3 2b 78  mr       r3, r5
+0x80408054  38 81 00 58  addi     r4, r1, 0x58
+0x80408058  4b c9 c2 09  bl       0x800a4260    ; decodificado -> 0x800A4260
+0x8040805C  b9 c1 00 0c  lmw      r14, 0xc(r1)
+0x80408060  80 01 00 78  lwz      r0, 0x78(r1)
+0x80408064  7c 0f f1 20  mtcrf    0xff, r0
+0x80408068  80 01 00 74  lwz      r0, 0x74(r1)
+0x8040806C  38 21 00 70  addi     r1, r1, 0x70
+0x80408070  3c 00 80 0f  lis      r0, -0x7ff1
+0x80408074  60 00 35 ec  ori      r0, r0, 0x35ec
+0x80408078  7c 08 03 a6  mtlr     r0
+0x8040807C  4e 80 00 20  blr      
+0x80408080  3d 20 80 40  lis      r9, -0x7fc0
+0x80408084  61 29 82 20  ori      r9, r9, 0x8220
+0x80408088  81 49 00 00  lwz      r10, 0(r9)
+0x8040808C  28 0a 00 01  cmplwi   r10, 1
+0x80408090  40 82 00 34  bne      0x804080c4    ; decodificado -> 0x804080C4
+0x80408094  39 00 00 00  li       r8, 0
+0x80408098  3d 40 80 40  lis      r10, -0x7fc0
+0x8040809C  91 09 00 00  stw      r8, 0(r9)
+0x804080A0  61 4a 82 24  ori      r10, r10, 0x8224
+0x804080A4  80 6a 00 00  lwz      r3, 0(r10)
+0x804080A8  39 23 ff ff  addi     r9, r3, -1
+0x804080AC  28 09 00 1f  cmplwi   r9, 0x1f
+0x804080B0  41 81 00 14  bgt      0x804080c4    ; decodificado -> 0x804080C4
+0x804080B4  28 03 00 0b  cmplwi   r3, 0xb
+0x804080B8  41 82 00 0c  beq      0x804080c4    ; decodificado -> 0x804080C4
+0x804080BC  28 03 00 18  cmplwi   r3, 0x18
+0x804080C0  4c a2 00 20  bnelr    
+0x804080C4  38 60 00 00  li       r3, 0
+0x804080C8  4e 80 00 20  blr      
+fim=0x804080FC

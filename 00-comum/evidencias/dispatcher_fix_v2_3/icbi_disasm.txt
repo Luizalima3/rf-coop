@@ -1,0 +1,11 @@
+Sequencia ICBI (v2.3) - desmontagem Capstone
+============================================
+
+bytes=12 words=3 base=0x80000000
+
+instrucoes=3 cobertura=12/12
+
+0x80000000  7c 00 1f ac  icbi     0, r3
+0x80000004  7c 00 04 ac  sync     
+0x80000008  4c 00 01 2c  isync    
+fim=0x8000000C
