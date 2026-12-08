@@ -7,7 +7,7 @@ referencia atual da auditoria estatica do sistema de dispatcher/controller.
 - Relatorio: `00-comum/docs/auditorias/AUDITORIA_DISPATCHER_V2_3.md`
 - Artefatos: `00-comum/evidencias/controller_hook.bin` (240 B),
   `dispatcher.bin` (256 B), mais copias `.bin.b64` versionaveis.
-- Testes offline: `test_dispatcher_fix_v2_3.py` (14 testes, 100% PASS)
+- Testes offline: `test_dispatcher_fix_v2_3.py` (17 testes, 100% PASS)
   e `verificar_artefatos_v2_3.py` (8/8 PASS).
 - Instalacao: **bloqueada** — nao e declarada pronta para instalacao.
   A ligacao frame hook (0x800F35E8) -> dispatcher (0x804082F0) e o CTRL2

@@ -74,7 +74,7 @@ sinal, sem reutilizar a fórmula de geração.
    `dispatcher.bin` (256 B) a partir das mesmas funções usadas pela validação;
    listagens Capstone e hashes foram gravadas em
    `00-comum/evidencias/dispatcher_fix_v2_3/`.
-7. **Testes negativos.** 14 testes offline (unittest) confirmam código de
+7. **Testes negativos.** 17 testes offline (unittest) confirmam código de
    saída 1 para cada falha injetada e confirmam que `install()` não toca o
    Dolphin quando a validação falha.
 8. **Revisão r1 — BL do Dispatcher.** A constante obsoleta
@@ -103,7 +103,7 @@ sinal, sem reutilizar a fórmula de geração.
 - `.gitignore` — exceções para publicar os quatro binários v2.3.
 
 **Novos**
-- `00-comum/ferramentas/test_dispatcher_fix_v2_3.py` — 14 testes offline.
+- `00-comum/ferramentas/test_dispatcher_fix_v2_3.py` — 17 testes offline.
 - `00-comum/ferramentas/gerar_evidencias_v2_3.py` — listagens de desmontagem.
 - `00-comum/ferramentas/verificar_artefatos_v2_3.py` — verificação offline
   dos bytes publicados (b64 ↔ bin ↔ código-fonte ↔ sha256).
@@ -489,7 +489,7 @@ validação independente.
 ## 12. Declaração final
 
 A v2.3.r1 corrige os defeitos estáticos da v2.2 e os pontos levantados na
-revisão externa, possui 14 testes negativos que garantem `exit code 1` para
+revisão externa, possui 17 testes negativos que garantem `exit code 1` para
 qualquer falha injetada e bloqueia `--apply` enquanto houver pendências
 funcionais. Porém, **não é declarada pronta para instalação**: a ligação
 frame hook → dispatcher é inconclusiva e o CTRL2 permanece sem evidência de

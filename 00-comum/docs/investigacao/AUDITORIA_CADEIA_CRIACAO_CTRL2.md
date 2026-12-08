@@ -46,21 +46,21 @@ FUN_80097ea8 (entity init)
 
 **Evidência:** `decomp_003.c:12968-12992` (FUN_80097ea8)
 
-### 1.3 Criação de Controladores para Players 0 e 1 (FUN_800A3310)
+### 1.3 Criação de Recursos para Players 0 e 1 (FUN_800A3310)
 
 ```
 FUN_800a3310 (entity init para 2 players)
     ├─ Copia tabela de 8 entradas de 0x80337b44 para stack local (uStack_6c)
     ├─ Para i = 0, 1:
     │   ├─ iVar4 = FUN_800a2d38(param_9)        ← Obtém slot de entidade
-    │   ├─ piVar5 = FUN_8009bbbc(iVar4, 0x400, 0, 1, 1, 1)  ← Aloca controller (size=0x400, priority=0, flags=1,1,1)
-    │   └─ piVar9[1] = piVar5                    ← Armazena ponteiro do controller
+    │   ├─ piVar5 = FUN_8009bbbc(iVar4, 0x400, 0, 1, 1, 1)  ← Aloca recurso (size=0x400, priority=0, flags=1,1,1)
+    │   └─ piVar9[1] = piVar5                    ← Armazena ponteiro do recurso
     └─ FUN_800a3580(param_9, 0)  ← Registra índice 0
 ```
 
 **Evidência:** `decomp_003.c:20913-20960` (FUN_800a3310)
 
-**Descoberta crítica:** FUN_800a3310 cria **2 controladores** (loop `iVar10 < 2`), um para cada player (0 e 1). Os parâmetros fixos: size=0x400, priority=0, flags=1,1,1.
+> **Nota:** A expressão "controlador para player 0/1" em versões anteriores era imprecisa. O que o código comprova são **duas alocações de recursos**, não a criação de dois controladores funcionais independentes. O loop cria dois recursos, mas apenas o primeiro recebe inicialização completa e índice 0.
 
 ---
 
@@ -70,7 +70,7 @@ FUN_800a3310 (entity init para 2 players)
 |---|---|---|---|
 | `FUN_80097d44` | 28 palavras (0x70 bytes) | Zeramento do objeto | `decomp_003.c:12874-12894` (zera índices 0..0x1c) |
 | `FUN_8009bbbc` | `(param_2 & 0xfffffffc) + 0x74` | Alinhado 4 bytes + 0x74 | `decomp_003.c:15610` |
-| `FUN_800a3310` → `FUN_8009bbbc` | **0x400** (1024 bytes) | Hardcoded em FUN_800a3310 | `decomp_003.c:20951` (`0x400`) |
+| `FUN_800a3310` → `FUN_8009bbbc` | **0x400** (1024 bytes) | Hardcoded em FUN_800A3310 | `decomp_003.c:20951` (`0x400`) |
 | `FUN_8009c050` | Recebe tamanho já calculado | Wrapper indireto | `decomp_003.c:15610` |
 | Heap alloc real | Determinado por arena | `FUN_800a63e8/63d4` | `decomp_004.c:1837-1861` |
 | Tabela de registro (0x80337B44) | **0x188** bytes | Entrada 5 da tabela | `MAPA_TABELA_CONTROLADORES_06_12.md` + `symbols.txt:8592` |
@@ -147,7 +147,7 @@ FUN_800a3310 (entity init para 2 players)
 
 **Evidência:** `decomp_003.c:15610-15658`
 
-### 5.3 FUN_8009abd8 (Vtable Inicialização)
+### 4.3 FUN_8009abd8 (Vtable Inicialização)
 
 | Offset (param_1[]) | Valor | Fonte |
 |---|---|---|
@@ -161,7 +161,7 @@ FUN_800a3310 (entity init para 2 players)
 
 **Evidência:** `decomp_003.c:14938-14951`
 
-### 5.4 FUN_800a3580 (Índice do Controlador)
+### 4.4 FUN_800a3580 (Índice do Controlador)
 
 | Offset | Valor |
 |---|---|
@@ -176,7 +176,8 @@ FUN_800a3310 (entity init para 2 players)
 ### 6.1 Atribuição em FUN_8009abd8
 
 ```c
-void FUN_8009abd8(undefined4 *param_1, undefined4 param_2, undefined4 param_3) {
+void FUN_8009abd8(undefined4 *param_1, undefined4 param_2, undefined4 param_3)
+{
     param_1[5] = param_2;           // +0x14: subobj 1
     param_1[6] = param_3;           // +0x18: subobj 2
     *param_1 = FUN_8009a8d0;        // +0x00: vtable[0] = 0x8009A8D0
@@ -236,6 +237,7 @@ void FUN_800a3580(int param_1, int param_2) {
         *(int *)(param_1 + 0x3314) = param_2;
         return;
     }
+    return;
 }
 ```
 
@@ -246,7 +248,7 @@ void FUN_800a3580(int param_1, int param_2) {
 | Etapa | Função | Ação |
 |---|---|---|
 | 1 | `FUN_80097ea8` | Após criar controller, chama `FUN_800a3580(entity, 0)` |
-| 2 | `FUN_800a3310` | Loop cria 2 controllers, `FUN_800a3580(param_9, 0)` no final |
+| 2 | `FUN_800a3310` | Loop cria 2 recursos, `FUN_800a3580(param_9, 0)` no final |
 | 3 | Runtime | `FUN_800A2D40(ent)` retorna `*(ent + idx*4 + 4)` |
 
 **Evidência:** `decomp_003.c:12989` + `decomp_003.c:20959-20960` + `decomp_003.c:20583-20586`
@@ -307,10 +309,10 @@ FUN_802551b8(&DAT_803d29f8, FUN_80097dac, ...);
 
 ### 9.1 Evidência de Suporte Nativo
 
-**CONFIRMADO:** FUN_800a3310 cria **2 controladores** em loop (`iVar10 < 2`), um para cada player (0 e 1).
+**CONFIRMADO:** FUN_800a3310 cria **2 recursos** em loop (`iVar10 < 2`).
 
-```c
-// FUN_800a3310 loop:
+```
+FUN_800a3310 loop:
 do {
     iVar4 = FUN_800a2d38(param_9);
     piVar5 = FUN_8009bbbc(iVar4, 0x400, 0, '\x01','\x01','\x01');
@@ -322,14 +324,14 @@ do {
 
 **Evidência:** `decomp_003.c:20949-20958`
 
-### 9.2 Tabela de Registro Suporta 2 Controladores
+### 9.2 Tabela de Registro Suporta 2 Instâncias
 
 | Entrada | Tamanho | Uso |
 |---|---|---|
-| Entrada 5 (0x80337B44+0x3C) | 0x188 | Controller principal (player 0) |
+| Entrada 5 (0x80337B44+0x3C) | 0x188 | Recurso principal (player 0) |
 | Entrada 9 | 0x68 | Inicializador vtable (FUN_8009ABD8) |
 
-**PARCIALMENTE CONFIRMADO:** A tabela suporta múltiplos tipos de controlador. FUN_800a3310 processa apenas as **primeiras 2 entradas** da tabela copiada (loop `iVar10 < 2`), sugerindo suporte nativo a 2 controladores simultâneos.
+**PARCIALMENTE CONFIRMADO:** A tabela suporta múltiplos tipos de recurso. FUN_800a3310 processa apenas as **primeiras 2 entradas** da tabela copiada (loop `iVar10 < 2`), sugerindo suporte nativo a 2 instâncias simultâneas.
 
 ---
 
@@ -343,7 +345,7 @@ do {
 
 **Evidência:** `decomp_004.c:3755-3796` (RefreshPlayerInputPointers) + `decomp_003.c:12903-12906` (FUN_80097da4) + `decomp_001.c:15092` (FUN_802551b8)
 
-**Descoberta crítica:** O controlador original **depende de globais single-player**. Para CTRL2 funcionar independentemente, é necessário:
+**Descoberta crítica:** O recurso original **depende de globais single-player**. Para CTRL2 funcionar independentemente, é necessário:
 1. **Não** sobrescrever `DAT_805711CC` / `DAT_805711C8`
 2. Ler input do canal 1 diretamente em `0x803C0880` (+0x58/+0x5C)
 3. Manter `DAT_805711C0` apontando para P1, usar ponteiro próprio para P2
@@ -361,7 +363,7 @@ do {
 | 2 | 0x80337B44+0x18 | 0x80009544 | 0x8009A60C | 0x28 | Tipo 2 |
 | 3 | 0x80337B44+0x24 | 0x8000954C | 0x8009A674 | 0x114 | Tipo 3 |
 | 4 | 0x80337B44+0x30 | 0x80009554 | 0x8009A788 | 0x148 | Tipo 4 |
-| **5** | **0x80337B44+0x3C** | **0x8000955C** | **0x8009A8D0** | **0x188** | **CONTROLADOR PRINCIPAL** |
+| **5** | **0x80337B44+0x3C** | **0x8000955C** | **0x8009A8D0** | **0x188** | **RECURSO PRINCIPAL** |
 | 6 | 0x80337B44+0x48 | 0x80009564 | 0x8009AA58 | 0xF0 | Tipo 6 |
 | 7 | 0x80337B44+0x54 | 0x8000956C | 0x8009AB48 | 0x34 | Tipo 7 |
 | 8 | 0x80337B44+0x60 | 0x80009574 | 0x8009AB7C | 0x40 | Tipo 8 |
@@ -382,11 +384,11 @@ do {
 - Copia 8 entradas de `0x80337b44` (cópia da tabela de registro)
 - Usa `init_func` (word 1) e `size` (word 2) de cada entrada
 - Chama `FUN_8009bbbc(arena, 0x400, 0, 1, 1, 1)` para as primeiras 2 entradas
-- `FUN_800a3310` é chamado durante inicialização de entidade para criar controladores dos 2 players
+- `FUN_800a3310` é chamado durante inicialização de entidade para criar recursos dos 2 players
 
-**Evidência:** `decomp_003.c:20913-20960` — loop copia 8 entradas, loop posterior cria 2 controllers.
+**Evidência:** `decomp_003.c:20913-20960` — loop copia 8 entradas, loop posterior cria 2 recursos.
 
-**Conclusão:** A tabela **é consumida** por `FUN_800a3310` durante inicialização de entidades para criar controladores dos 2 players. Não é uma exception table — é uma **tabela de registro de fábrica de controladores**.
+**Conclusão:** A tabela **é consumida** por `FUN_800a3310` durante inicialização de entidades para criar recursos dos 2 players. Não é uma exception table — é uma **tabela de registro de fábrica de recursos**.
 
 ---
 
@@ -403,7 +405,7 @@ do {
 | **Vtable (7 ponteiros)** | **CONFIRMADA** | FUN_8009abd8 escreve 7 entradas confirmadas |
 | **Associação entidade-controlador** | **CONFIRMADA** | FUN_800A2D40 (getter) + FUN_800A3580 (setter) + FUN_800a3310 loop |
 | **Destrutor registrado/executado** | **CONFIRMADA** | FUN_800996e4 + registro via FUN_802551b8 em boot |
-| **Suporte a 2 instâncias** | **PARCIALMENTE CONFIRMADA** | FUN_800a3310 cria 2 controllers em loop; depende de globais exclusivos |
+| **Suporte a 2 instâncias** | **PARCIALMENTE CONFIRMADA** | FUN_800a3310 cria 2 recursos em loop; depende de globais exclusivos |
 | **Dependências de globais P1** | **CONFIRMADA** | DAT_805711CC, DAT_805711C8, DAT_805711C0 — centenas de XREFs |
 | **Tabela 0x80337B44** | **CONFIRMADA** | Tabela de registro de fábrica (10 entradas), consumida por FUN_800a3310 |
 | **Relação tabela ↔ FUN_8009ABD8** | **CONFIRMADA** | Entrada 9 aponta para FUN_8009ABD8 (size 0x68 = function size) |

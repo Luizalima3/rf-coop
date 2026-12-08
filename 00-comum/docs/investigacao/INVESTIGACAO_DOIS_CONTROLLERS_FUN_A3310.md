@@ -9,7 +9,9 @@
 
 ## Sumário Executivo
 
-FUN_800A3310 cria **duas instâncias de controlador** (uma para player 0, uma para player 1) via loop `iVar10 < 2`, mas **apenas o primeiro controlador é totalmente inicializado** com subobjetos e associação a jogador. O segundo controlador é alocado mas deixado em estado parcialmente inicializado. Além disso, **ambos os controladores dependem de globais exclusivos do jogador 1** (`DAT_805711C0`, `DAT_805711C8`, `DAT_805711CC`), impedindo operação independente real.
+FUN_800A3310 executa **duas alocações de recursos associados à estrutura de controlador** via loop `iVar10 < 2`, mas **apenas o primeiro recurso recebe inicialização completa** de subobjetos e associação a jogador. O segundo recurso é alocado mas deixado em estado parcialmente inicializado. Além disso, **ambos os recursos dependem de globais exclusivos do jogador 1** (`DAT_805711C0`, `DAT_805711C8`, `DAT_805711CC`), impedindo operação independente real.
+
+> **Nota:** O termo "controlador" neste documento refere-se ao objeto alocado por `FUN_8009BBBC`. A funcionalidade completa como controlador de jogador depende de inicialização adicional não realizada para o segundo objeto.
 
 ---
 
@@ -27,7 +29,7 @@ undefined4 FUN_800a3310(undefined8 param_1,undefined8 param_2,undefined8 param_3
     iVar10 = 8;
     puVar3 = (undefined4 *)0x80337b44;          // Tabela de registro
     puVar1 = &uStack_6c;
-    // Copia 8 entradas × 3 words da tabela 0x80337B44
+    // Copia 8 entradas × 2 words da tabela 0x80337B44
     do {
       puVar8 = puVar1;
       puVar7 = puVar3;
@@ -35,7 +37,7 @@ undefined4 FUN_800a3310(undefined8 param_1,undefined8 param_2,undefined8 param_3
       puVar8[1] = puVar7[1];
       puVar8[2] = uVar2;
       iVar10 = iVar10 + -1;
-      puVar3 = puVar7 + 2;
+      puVar3 = puVar7 + 2;      // Avança 2 words (8 bytes)
       puVar1 = puVar8 + 2;
     } while (iVar10 != 0);
     puVar8[3] = puVar7[3];
@@ -73,20 +75,22 @@ undefined4 FUN_800a3310(undefined8 param_1,undefined8 param_2,undefined8 param_3
 
 | Iteração | `iVar10` | `piVar9` (antes) | `piVar9[1] =` | Ação |
 |---|---|---|---|---|
-| 0 | 0 | `param_9` | Controller 0 | Armazena em `param_9[1]` |
-| 1 | 1 | `param_9 + 1` | Controller 1 | Armazena em `param_9[2]` |
+| 0 | 0 | `param_9` | Recurso 0 | Armazena em `param_9[1]` |
+| 1 | 1 | `param_9 + 1` | Recurso 1 | Armazena em `param_9[2]` |
 
-**Descoberta crítica:** O loop executa **exatamente 2 vezes** (`iVar10 < 2`), criando **dois objetos controlador distintos** via `FUN_8009BBBC`. Cada chamada a `FUN_8009BBBC` retorna um ponteiro diferente (alocações separadas). Os ponteiros são armazenados em `piVar9[1]` e `piVar9+1[1]` (ou seja, `param_9[1]` e `param_9[2]`).
+**Descoberta:** O loop executa **exatamente 2 vezes** (`iVar10 < 2`), alocando **dois objetos distintos** via `FUN_8009BBBC`. Cada chamada a `FUN_8009BBBC` retorna um ponteiro diferente (alocações separadas). Os ponteiros são armazenados em `piVar9[1]` e `piVar9+1[1]` (ou seja, `param_9[1]` e `param_9[2]`).
 
 ### 1.3 Associação com Jogadores
 
-**Não há associação explícita com jogador 0 e 1 na criação.** O loop apenas cria dois controladores genéricos. A associação com jogador ocorre posteriormente via `FUN_800A3580`, mas **apenas o índice 0 é configurado**:
+**Não há associação explícita com jogador 0 e 1 na criação.** O loop apenas aloca dois recursos genéricos. A associação com jogador ocorre posteriormente via `FUN_800A3580`, mas **apenas o índice 0 é configurado**:
 
 ```c
 FUN_800a3580((int)param_9, 0);  // SEMPRE 0!
 ```
 
-O índice 1 **nunca é configurado** para o segundo controlador.
+O índice 1 **nunca é configurado** para o segundo recurso.
+
+> **Nota:** A expressão "controlador para player 0/1" no sumário executivo anterior era imprecisa. O que o código comprova são **duas alocações de recursos**, não a criação de dois controladores funcionais independentes.
 
 ---
 
@@ -119,7 +123,7 @@ uVar6 = FUN_800a7aa8(1);  // Define índice 1
 FUN_800a7aa8(0);          // Volta para índice 0
 ```
 
-**Descoberta crítica:** FUN_800A7AA8 alterna entre índice 1 e 0, mas **nunca é chamado para o segundo controlador criado em FUN_800A3310**. O segundo controlador criado pelo loop em FUN_800A3310 **nunca tem seu índice configurado para 1**.
+**Descoberta crítica:** FUN_800A7AA8 alterna entre índice 1 e 0, mas **nunca é chamado para o segundo recurso criado em FUN_800A3310**. O segundo recurso criado pelo loop em FUN_800A3310 **nunca tem seu índice configurado para 1**.
 
 ### 2.5 Resumo dos Índices
 
@@ -128,7 +132,7 @@ FUN_800a7aa8(0);          // Volta para índice 0
 | Índice 0 configurado em FUN_800A3310 | **CONFIRMADO** | `FUN_800a3580((int)param_9, 0)` linha 20960 |
 | Índice 1 configurado em FUN_800A3310 | **NÃO** | Nenhuma chamada com índice 1 |
 | Índice armazenado em ent+0x3314 | **CONFIRMADO** | `*(int *)(param_1 + 0x3314) = param_2` |
-| Segundo controlador recebe índice 1 | **NÃO** | Nunca chamado para segundo controlador |
+| Segundo recurso recebe índice 1 | **NÃO** | Nunca chamado para segundo recurso |
 
 ---
 
@@ -155,15 +159,13 @@ do {
   puVar8[1] = puVar7[1];
   puVar8[2] = uVar2;
   iVar10 = iVar10 + -1;
-  puVar3 = puVar7 + 2;
+  puVar3 = puVar7 + 2;      // Avança 2 words (8 bytes)
   puVar1 = puVar8 + 2;
 } while (iVar10 != 0);
 puVar8[3] = puVar7[3];
 ```
 
-- Copia **8 entradas** (loop `iVar10 = 8` até 0)
-- Cada entrada = 3 words (12 bytes): callback, init_func, size
-- Copia apenas as primeiras 8 entradas (0-7), **ignora as entradas 8 e 9**
+**Descoberta crítica:** Os ponteiros avançam **2 words (8 bytes) por iteração** (`puVar3 = puVar7 + 2`), não 3 words. A cópia lê `puVar7[1]` e `puVar7[2]` (2 words por entrada: init_func e size), **não 3 words**. O callback (word 0) não é copiado.
 
 ### 3.3 Estrutura da Tabela (10 Entradas)
 
@@ -226,7 +228,7 @@ void FUN_8009c050(int param_1, undefined4 param_2)
 | Header FUN_8009BBBC | 0x74 | Lista ligada, flags, etc. |
 | Alocação total (0x474) | 0x474 | **~2.8x o tamanho do objeto** |
 
-**Conclusão:** A alocação de 0x474 bytes inclui espaço para o objeto (0x188), header da lista (0x74), padding, e **espaço para subobjetos e expansão**. O tamanho real do objeto controlador puro é ~0x188 bytes.
+**Conclusão:** A alocação de 0x474 bytes inclui espaço para o objeto (0x188), header da lista (0x74), padding, e **espaço para subobjetos e expansão**. O tamanho real do objeto controlador puro é ~0x188 bytes. A composição exata do payload de 0x400 não está demonstrada pela expressão — apenas o total enviado ao alocador.
 
 ---
 
@@ -296,9 +298,11 @@ int FUN_80118c38(uint param_1) {
 | `+0x18` | vtable[6] | Acessado via `param_1[6]` em FUN_8009ABD8 |
 | vtable[5], vtable[6] | Handlers de comando? | Chamados via vtable+0x18 no destrutor |
 
-### 5.6 Compartilhamento entre Dois Controladores
+### 5.6 Compartilhamento entre Dois Recursos
 
-**RISCO ALTO:** Se dois controladores forem criados, **cada um recebe seus próprios subobjetos** (alocações separadas via `thunk_FUN_80118BE8/C38(2)`). Não há evidência de compartilhamento forçado. **Porém**, se o conteúdo dos subobjetos depender de globais como `DAT_805711CC`, haverá conflito.
+**RISCO ALTO:** Se dois recursos forem criados, **cada um recebe seus próprios subobjetos** (alocações separadas via `thunk_FUN_80118BE8/C38(2)`). Não há evidência de compartilhamento forçado. **Porém**, se o conteúdo dos subobjetos depender de globais como `DAT_805711CC`, haverá conflito.
+
+**Descoberta crítica:** Apenas o **primeiro recurso** recebe a chamada a `FUN_8009ABD8` (linha 12986: `puVar4 = param_9[1]`). O segundo recurso **nunca tem seus subobjetos inicializados**.
 
 ---
 
@@ -312,7 +316,7 @@ int FUN_80118c38(uint param_1) {
 | `ACTIVE_INPUT` | `0x805711CC` | `*(volatile PlayerInput**)0x805711CC` | Ponteiro para struct de input ativa |
 | `DAT_805711C0` | `0x805711C0` | Ponteiro do controlador ativo | Ponteiro global do controlador do herói |
 
-### 6.2 RefreshPlayerInputPointers (0x800A8474) — decomp_004.c:3753-3796
+### 6.1 RefreshPlayerInputPointers (0x800A8474) — decomp_004.c:3753-3796
 
 ```c
 void RefreshPlayerInputPointers(void)
@@ -385,21 +389,21 @@ void FUN_800a7aa8(int param_1)
 }
 ```
 
-**Mas:** Isso é chamado para o **controller do herói** (retornado por `FUN_80097da4()` = `DAT_805711C0`), **não para o segundo controlador**.
+**Mas:** Isso é chamado para o **controller do herói** (retornado por `FUN_80097da4()` = `DAT_805711C0`), **não para o segundo recurso**.
 
 ---
 
-## 7. Dependências Globais dos Dois Controladores
+## 7. Dependências Globais dos Dois Recursos
 
 ### Resumo de Dependências
 
-| Global | Endereço | Usado por | Risco para CTRL2 |
+| Global | Endereço | Usado por | Risco para 2º Recurso |
 |---|---|---|---|
 | `DAT_805711C0` | 0x805711C0 | Ponteiro do controller ativo | **CRÍTICO** — centenas de READs; aponta para P1 |
 | `DAT_805711C8` | 0x805711C8 | Player index (0=P1) | **ALTO** — `RefreshPlayerInputPointers` força 0 |
 | `DAT_805711CC` | 0x805711CC | Active input struct | **CRÍTICO** — centenas de READs; sempre canal 0 |
 
-### 7.1 Consumo no Código
+### 6.2 Consumo no Código
 
 | Função | Uso de Globals | Risco |
 |---|---|---|
@@ -409,24 +413,24 @@ void FUN_800a7aa8(int param_1)
 | `FUN_800A86F0` (input analógico) | Lê `DAT_805711CC+0x58/0x5C` | **CRÍTICO** — sempre canal 0 |
 | `FUN_800A86F0` (consumidor) | Centenas de leituras de `DAT_805711CC` | **CRÍTICO** |
 
-### 7.2 Impacto no Segundo Controlador
+### 7.2 Impacto no Segundo Recurso
 
 | Problema | Descrição | Severidade |
 |---|---|---|
 | **Input do canal 1 não lido** | `DAT_805711CC` sempre aponta para canal 0 | **CRÍTICO** |
 | **Controller pointer global** | `DAT_805711C0` aponta para P1 | **CRÍTICO** |
 | **Player index fixo** | `DAT_805711C8=0` forçado em `RefreshPlayerInputPointers` | **CRÍTICO** |
-| **Índice do controlador** | Segundo controller nunca recebe índice 1 | **ALTO** |
+| **Índice do recurso** | Segundo recurso nunca recebe índice 1 | **ALTO** |
 
 ---
 
 ## 8. Conclusão da Investigação
 
-### 8.1 Por que Dois Controladores Não Funcionam
+### 8.1 Por que Dois Recursos Não Funcionam como Controladores Independentes
 
-1. **FUN_800A3310 cria dois controladores** (loop 2×), mas **apenas configura índice 0** via `FUN_800A3580(param_9, 0)`. O segundo controlador **não tem índice 1 configurado**.
+1. **FUN_800A3310 aloca dois recursos** (loop 2×), mas **apenas configura índice 0** via `FUN_800A3580(param_9, 0)`. O segundo recurso **não tem índice 1 configurado**.
 
-2. **Globais single-player** (`DAT_805711C0`, `DAT_805711C8`, `DAT_805711CC`) são **hardcoded para player 0**. O segundo controlador não tem seu próprio input, seu próprio ponteiro global, nem seu próprio índice.
+2. **Globais single-player** (`DAT_805711C0`, `DAT_805711C8`, `DAT_805711CC`) são **hardcoded para player 0**. O segundo recurso não tem seu próprio input, seu próprio ponteiro global, nem seu próprio índice.
 
 3. **Subobjetos** são alocados separadamente (heap arena 2), mas **inicialização de conteúdo não identificada** — podem depender de globais.
 
@@ -436,7 +440,7 @@ void FUN_800a7aa8(int param_1)
 
 | Item | Status | Ação Necessária |
 |---|---|---|
-| Índice 1 no segundo controller | ❌ Ausente | Chamar `FUN_800A3580(entity2, 1)` |
+| Índice 1 no segundo recurso | ❌ Ausente | Chamar `FUN_800A3580(entity2, 1)` |
 | Input independente | ❌ Ausente | Ler `0x803C0880` (canal 1) diretamente |
 | Ponteiro global P2 | ❌ Ausente | Criar `DAT_805711C0_P2` dedicado |
 | Input pointer P2 | ❌ Ausente | Ler `0x803C0880` diretamente, sem `DAT_805711CC` |
@@ -448,32 +452,33 @@ void FUN_800a7aa8(int param_1)
 
 | Item | Classificação | Evidência |
 |---|---|---|
-| Loop cria 2 controladores | **CONFIRMADA** | FUN_800A3310 loop `iVar10 < 2` |
+| Loop cria 2 recursos | **CONFIRMADA** | FUN_800A3310 loop `iVar10 < 2` |
 | Dois objetos distintos | **CONFIRMADA** | Duas chamadas a FUN_8009BBBC, ponteiros diferentes |
 | Índice 1 configurado | ❌ **NÃO** | Apenas `FUN_800A3580(..., 0)` chamado |
-| Tabela 0x80337B44 | **CONFIRMADA** | 10 entradas, 8 copiadas, 2 ignoradas |
+| Tabela 0x80337B44 | **CONFIRMADA** | 10 entradas, 8 copiadas (2 words cada), 2 ignoradas |
 | Alocação 0x400+0x74 | **CONFIRMADA** | FUN_8009BBBC/FUN_8009C050 |
 | Subobjetos alocados | ✅ SIM | `thunk_FUN_80118BE8/C38(2)` |
 | Subobjetos inicializados | ❌ **NÃO IDENTIFICADA** | Apenas alocação visível |
 | Input canal 1 consumido | ❌ **NÃO** | Zero XREFs de leitura de 0x803C0880 |
 | Globals P1 exclusivos | **CONFIRMADA** | DAT_805711CC/C8/C0 hardcoded P1 |
-| CTRL2 funcional | ❌ **NÃO** | Faltam: índice 1, input independente, ponteiro global |
+| Recurso 2 funcional | ❌ **NÃO** | Faltam: índice 1, input independente, ponteiro global |
 
 ---
 
-## 10. Veredito Final
+## Veredito Final
 
-**A v2.3.r1 é uma versão de auditoria estática completa — todos os defeitos da v2.2 corrigidos e os pontos levantados na revisão externa endereçados. Porém, NÃO é declarada pronta para instalação** — a integração frame hook → dispatcher é inconclusiva e o CTRL2 permanece sem evidência de funcionalidade. A tarefa entrega os artefatos acima para auditoria e termina sem qualquer alteração no Dolphin.
+**A alocação de dois recursos em FUN_800A3310 é confirmada, mas não há evidência de que funcionem como controladores independentes.** O segundo recurso:
+- Não tem índice 1 configurado
+- Não tem subobjetos inicializados
+- Não tem associação a jogador 1
+- Compartilha globais single-player com o primeiro recurso
 
----
-
-## 11. Próximos Passos Obrigatórios
-
-1. **Implementar leitura direta do canal 1** (`0x803C0880 + 0x58/0x5C`) sem tocar `DAT_805711CC`
-2. **Configurar índice 1 no segundo controlador** via `FUN_800A3580(entity2, 1)`
-3. **Criar ponteiro global dedicado para P2** (não sobrescrever `DAT_805711C0`)
-4. **Validar subobjetos** — identificar inicialização de conteúdo dos offsets +0x14/+0x18
-5. **Testar dispatcher isolado** com CTRL2 mockado antes de integração completa
+**Próximos passos obrigatórios para CTRL2:**
+1. Implementar leitura direta do canal 1 (`0x803C0880 + 0x58/0x5C`) sem tocar `DAT_805711CC`
+2. Configurar índice 1 no segundo recurso via `FUN_800A3580(entity2, 1)`
+3. Criar ponteiro global dedicado para P2 (não sobrescrever `DAT_805711C0`)
+4. Validar subobjetos — identificar inicialização de conteúdo dos offsets +0x14/+0x18
+5. Testar dispatcher isolado com CTRL2 mockado antes de integração completa
 
 ---
 
