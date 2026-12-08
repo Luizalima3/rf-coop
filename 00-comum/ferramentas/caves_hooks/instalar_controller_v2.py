@@ -179,8 +179,18 @@ def main():
     if "--check" in args:
         cmd_check(hook()); return
     if "--init-ctrl" in args:
+        if "--confirm-legacy" not in args:
+            print("BLOQUEIO DE LEGADO: este instalador esta descontinuado.")
+            print("Use dispatcher_fix_v2.py (revisao v2.3.r1) para a versao atual.")
+            print("Para forcar este instalador legado, adicione --confirm-legacy.")
+            return
         cmd_init(hook()); return
     if "--rollback" in args:
+        if "--confirm-legacy" not in args:
+            print("BLOQUEIO DE LEGADO: este instalador esta descontinuado.")
+            print("Use dispatcher_fix_v2.py (revisao v2.3.r1) para a versao atual.")
+            print("Para forcar este instalador legado, adicione --confirm-legacy.")
+            return
         cmd_rollback(hook()); return
     if "--apply" in args:
         if "--confirm" not in args or "WRITE" not in args:

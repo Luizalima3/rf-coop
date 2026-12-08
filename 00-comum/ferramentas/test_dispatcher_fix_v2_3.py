@@ -65,6 +65,29 @@ class FakeDolphin:
         self.writes.append((addr, bytes(data)))
 
 
+class FakeDolphinMem(FakeDolphin):
+    """Simula memoria real: write/read consistentes."""
+    def __init__(self):
+        super().__init__()
+        self.mem = {}
+
+    def is_hooked(self):
+        self.is_hooked_calls += 1
+        return True
+
+    def read_bytes(self, addr, size):
+        self.reads.append((addr, size))
+        out = bytearray()
+        for k in range(size):
+            out.append(self.mem.get(addr + k, 0))
+        return bytes(out)
+
+    def write_bytes(self, addr, data):
+        self.writes.append((addr, bytes(data)))
+        for k, b in enumerate(data):
+            self.mem[addr + k] = b
+
+
 def replace_word(data: bytes, offset: int, new_word: int) -> bytes:
     out = bytearray(data)
     out[offset:offset + 4] = struct.pack(">I", new_word)
@@ -199,6 +222,75 @@ class DispatcherV23Tests(unittest.TestCase):
         self.assertEqual(fake.reads, [])
         self.assertEqual(fake.writes, [])
         self.assertIn("BLOQUEIO FUNCIONAL", out.getvalue())
+
+    def test_15_install_sucesso_simulado_conecta_e_escreve(self):
+        # Simulacao de instalacao completa com validoes aprovadas: conecta,
+        # le pools, escreve com read-after-write, nao falha.
+        fake = FakeDolphin()
+        fake.is_hooked_calls = 0
+
+        class FakeDolphinOk(FakeDolphin):
+            def is_hooked(self):
+                self.is_hooked_calls += 1
+                return True
+
+        ok = FakeDolphinMem()
+        # Forca validacoes estaticas e portas funcionais aprovadas, e pools
+        # validos lidos da memoria simulada.
+        with patch.dict(sys.modules, {"dolphin_memory_engine": ok}), \
+             patch.object(mod, "static_validation", return_value=True), \
+             patch.object(mod, "functional_gates", return_value=True), \
+             patch.object(mod, "read_word", side_effect=[0x8048A100, 0x8048A101]):
+            self.assertTrue(mod.install())
+        self.assertGreaterEqual(ok.is_hooked_calls, 1)
+        # is_hooked() ja retorna True na primeira chamada, entao hook()
+        # pode nao ser invocado.
+        self.assertGreaterEqual(len(ok.reads), 6)
+        self.assertGreaterEqual(len(ok.writes), 1)
+        # O patch do controller hook (0x483653C0) deve aparecer nas escritas.
+        self.assertTrue(any(b"\x48\x36\x53\xc0" == w[1] for w in ok.writes),
+                        f"patch nao encontrado em: {[w[1].hex() for w in ok.writes]}")
+
+    def test_16_falha_parcial_desencadeia_rollback(self):
+        # Write falha no meio da escrita do controller: rollback deve ser
+        # chamado e install() deve retornar False.
+        class FakeDolphinFail(FakeDolphinMem):
+            def __init__(self):
+                super().__init__()
+                self.write_count = 0
+                self.connect_ok = True
+
+            def is_hooked(self):
+                self.is_hooked_calls += 1
+                return self.connect_ok
+
+            def hook(self):
+                self.hook_calls += 1
+
+            def write_bytes(self, addr, data):
+                self.write_count += 1
+                if self.write_count > 3:  # falha apos 3 blocos
+                    raise IOError("escrita simulada falhou")
+                super().write_bytes(addr, data)
+
+        fail = FakeDolphinFail()
+        with patch.dict(sys.modules, {"dolphin_memory_engine": fail}), \
+             patch.object(mod, "static_validation", return_value=True), \
+             patch.object(mod, "functional_gates", return_value=True), \
+             patch.object(mod, "read_word", side_effect=[0x8048A100, 0x8048A101]):
+            self.assertFalse(mod.install())
+        # Pelo menos as 3 escritas iniciais mais o rollback (que tambem escreve).
+        self.assertGreaterEqual(fail.write_count, 4)
+
+    def test_17_pool_enderecos_invalidos_bloqueiam_antes_de_escrever(self):
+        # pool5 == pool7 deve bloquear antes de qualquer escrita.
+        fake = FakeDolphin()
+        with patch.dict(sys.modules, {"dolphin_memory_engine": fake}), \
+             patch.object(mod, "static_validation", return_value=True), \
+             patch.object(mod, "functional_gates", return_value=True), \
+             patch.object(mod, "read_word", side_effect=[0x8048A100, 0x8048A100]):
+            self.assertFalse(mod.install())
+        self.assertEqual(fake.writes, [])
 
 
 if __name__ == "__main__":

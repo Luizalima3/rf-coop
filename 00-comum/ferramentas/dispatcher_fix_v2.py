@@ -751,7 +751,11 @@ def install():
                 t = decode_branch(w, i.address)
                 if t == FUN_8009BF04:
                     continue
-                if DISPATCHER_CAVE <= t < DISPATCHER_CAVE + len(disp):
+                in_cave = any(
+                    base <= t < base + len(c)
+                    for c, base in ((ctrl, CONTROLLER_CAVE),
+                                    (disp, DISPATCHER_CAVE)))
+                if in_cave:
                     continue
                 print(f"ERRO: branch externo nao esperado 0x{i.address:08X} -> "
                       f"0x{t:08X}")
@@ -761,8 +765,12 @@ def install():
     def write_and_verify(addr, data):
         """Escreve em blocos de 4 bytes e verifica leitura apos escrita."""
         for i in range(0, len(data), 4):
-            d.write_bytes(addr + i, data[i:i + 4])
-            ok = d.read_bytes(addr + i, 4) == data[i:i + 4]
+            try:
+                d.write_bytes(addr + i, data[i:i + 4])
+                ok = d.read_bytes(addr + i, 4) == data[i:i + 4]
+            except Exception as exc:
+                print(f"EXCECAO na escrita em 0x{addr + i:08X}: {exc}")
+                return False
             if not ok:
                 print(f"FALHA le-apos-escrita em 0x{addr + i:08X}")
                 return False
@@ -773,10 +781,14 @@ def install():
         ok = False
     if not write_and_verify(DISPATCHER_CAVE, disp):
         ok = False
-    d.write_bytes(CONTROLLER_HOOK, CONTROLLER_HOOK_PATCH)
-    ok = ok and d.read_bytes(CONTROLLER_HOOK, 4) == CONTROLLER_HOOK_PATCH
-    d.write_bytes(FRAME_HOOK, FRAME_HOOK_PATCH)
-    ok = ok and d.read_bytes(FRAME_HOOK, 4) == FRAME_HOOK_PATCH
+    try:
+        d.write_bytes(CONTROLLER_HOOK, CONTROLLER_HOOK_PATCH)
+        ok = ok and d.read_bytes(CONTROLLER_HOOK, 4) == CONTROLLER_HOOK_PATCH
+        d.write_bytes(FRAME_HOOK, FRAME_HOOK_PATCH)
+        ok = ok and d.read_bytes(FRAME_HOOK, 4) == FRAME_HOOK_PATCH
+    except Exception as exc:
+        print(f"EXCECAO na escrita dos hooks: {exc}")
+        ok = False
 
     if not ok:
         print("FALHA na escrita — executando rollback automatico")
@@ -787,11 +799,19 @@ def install():
     return True
 
 def rollback():
-    import dolphin_memory_engine as d
+    """Restaura todos os backups. Nunca interrompe por um arquivo falho:
+    tenta restaurar os demais e reporta ao final."""
+    try:
+        import dolphin_memory_engine as d
+    except Exception as exc:
+        print(f"ERRO: nao foi possivel importar dolphin_memory_engine: {exc}")
+        return False
     if not connect():
-        return
+        print("ERRO: Dolphin nao conectou para rollback")
+        return False
     print("Restaurando backups...")
-    for f in BACKUP_DIR.glob("*.bin"):
+    falhas = []
+    for f in sorted(BACKUP_DIR.glob("*.bin")):
         name = f.stem
         data = f.read_bytes()
         mapping = {
@@ -800,9 +820,24 @@ def rollback():
             "controller_hook": CONTROLLER_HOOK,
             "frame_hook": FRAME_HOOK,
         }
-        if name in mapping:
+        if name not in mapping:
+            continue
+        try:
             d.write_bytes(mapping[name], data)
+            ok = d.read_bytes(mapping[name], len(data)) == data
+            if not ok:
+                falhas.append(name)
+                print(f"  FALHA verificado ppos-escrita: {name}")
+            else:
+                print(f"  restaurado {name}")
+        except Exception as exc:
+            falhas.append(name)
+            print(f"  FALHA ao restaurar {name}: {exc}")
+    if falhas:
+        print(f"Rollback concluido com {len(falhas)} falha(s): {falhas}")
+        return False
     print("Rollback concluido")
+    return True
 
 def main():
     import argparse
