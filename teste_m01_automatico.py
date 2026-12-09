@@ -66,10 +66,15 @@ while time.time()-t0 < 30:
     if cur != last:
         ts = time.time()-t0
         print("[%6.1fs] CH1=(%.4f,%.4f)  CH0=(%.4f,%.4f)" % (ts, x1, y1, x0, y0))
+        if last is not None:
+            if cur[0] != last[0] or cur[1] != last[1]:
+                changes_ch1 += 1
+            if cur[2] != last[2] or cur[3] != last[3]:
+                changes_ch0 += 1
         last = cur
     n += 1
     time.sleep(0.05)
-print("Total %d leituras, %d mudancas" % (n, changes_ch1 + changes_ch0))
+print("Total %d leituras, mudancas CH1=%d CH0=%d" % (n, changes_ch1, changes_ch0))
 
 print()
 print("--- Condicao 3: REPOUSO FINAL (10s) ---")
