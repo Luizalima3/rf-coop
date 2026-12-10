@@ -2,6 +2,7 @@
 
 **Projeto:** RF-Coop — Rune Factory Frontier NTSC-U  
 **Data:** 08/12/2026  
+**Origem:** `docs/relatorios/GRAFO_DEPENDENCIAS_COOP.md` (pasta legada)  
 **Metodologia:** Análise estática Ghidra/Capstone + revisão histórico Dolphin
 
 ---
@@ -246,5 +247,6 @@ O grafo é um DAG (Directed Acyclic Graph) — **zero ciclos detectados**.
 
 ---
 
-**Arquivo:** `GRAFO_DEPENDENCIAS_COOP.md`  
-**Data:** 08/12/2026
+**Arquivo original:** `docs/relatorios/GRAFO_DEPENDENCIAS_COOP.md`  
+**Data original:** 08/12/2026  
+**Copiado para central oficial:** 10/12/2026

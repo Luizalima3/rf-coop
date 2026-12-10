@@ -1,7 +1,8 @@
 # MATRIZ DE EXPERIMENTOS — RF-Coop
 ## Rune Factory Frontier NTSC-U
 
-**Data:** 09/12/2026
+**Data:** 09/12/2026  
+**Origem:** `docs/plano/MATRIZ_DE_EXPERIMENTOS.md` (pasta legada)
 
 | ID | Experimento | Etapa | Hipótese | Procedimento | Estado | Evidência |
 |---|---|---|---|---|---|---|
@@ -25,3 +26,9 @@
 | E18 | Estabilidade prolongada | M11 | Depende de M10 | — | **BLOCKED** | — |
 
 **Regra:** BLOCKED = impossível neste momento por dependência ou risco, não é FAIL.
+
+---
+
+**Arquivo original:** `docs/plano/MATRIZ_DE_EXPERIMENTOS.md`  
+**Data original:** 09/12/2026  
+**Copiado para central oficial:** 10/12/2026

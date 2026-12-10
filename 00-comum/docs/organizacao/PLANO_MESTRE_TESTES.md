@@ -1,8 +1,9 @@
 # PLANO MESTRE DE TESTES — RF-Coop
 ## Rune Factory Frontier NTSC-U — Coop Local Verdadeiro
 
-**Data:** 09/12/2026
-**Progresso funcional oficial:** 32% (inalterado — nenhuma evidência dinâmica nova de funcional)
+**Data:** 09/12/2026  
+**Origem:** `docs/plano/PLANO_MESTRE_TESTES.md` (pasta legada)  
+**Progresso funcional oficial:** 32% (inalterado — nenhuma evidência dinâmica nova de funcional)  
 **Gates fechados:** `FRAME_HOOK_DISPATCHER_LINK_CONFIRMED`, `CTRL2_NATIVE_INIT_CONFIRMED`, `CHANNEL1_INPUT_CONFIRMED`
 
 ---
@@ -29,6 +30,8 @@ FUN_800A86F0 → direções/entradas do jogador
 Controlador → Personagem
 ```
 
+---
+
 ## 2. Sequência de experimentos (M01.2 → M11)
 
 Cada experimento recebe UM estado: PASS / FAIL / INCONCLUSIVO / BLOCKED / NOT TESTED.
@@ -47,6 +50,8 @@ Cada experimento recebe UM estado: PASS / FAIL / INCONCLUSIVO / BLOCKED / NOT TE
 | **M10** | Integração | M05–M09 | BLOCKED |
 | **M11** | Estabilidade | M10 PASS | BLOCKED |
 
+---
+
 ## 3. Metodologia por experimento
 
 1. **Hipótese** explícita antes do teste.
@@ -54,6 +59,8 @@ Cada experimento recebe UM estado: PASS / FAIL / INCONCLUSIVO / BLOCKED / NOT TE
 3. **Evidência** primária: log com timestamp, valores lidos, hexdump.
 4. **Conclusão** com classificação única.
 5. Sem escrita em RAM, hooks, patches, alteração de ISO/save/savestate sem autorização explícita.
+
+---
 
 ## 4. Progresso oficial (pesos da missão)
 
@@ -70,8 +77,16 @@ Cada experimento recebe UM estado: PASS / FAIL / INCONCLUSIVO / BLOCKED / NOT TE
 
 **Progresso funcional oficial: mantido em 32%.** Investigação média subiu de 0% para ~25% (auditoria + diagnóstico M01/M01.1 + M02 em andamento) — não altera o percentual funcional.
 
+---
+
 ## 5. Restrições permanentes
 
 - Proibido: `FUN_80073390(5)`, patch `addi r3,r9,8; li r4,1; bl 0x800A3580`.
 - Proibido tocar globals P1: `DAT_805711C0`, `DAT_805711C8`, `DAT_805711CC`.
 - Ausência de XREF ≠ memória livre. Testes offline ≠ funcionamento no jogo.
+
+---
+
+**Arquivo original:** `docs/plano/PLANO_MESTRE_TESTES.md`  
+**Data original:** 09/12/2026  
+**Copiado para central oficial:** 10/12/2026

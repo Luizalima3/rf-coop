@@ -1,4 +1,21 @@
-﻿## Versao de auditoria estatica atual (08/12/2026)
+﻿# ESTADO_ATUAL.md — REGISTRO HISTÓRICO DE SESSÕES (LEGADO)
+
+> ⚠️ **ESTE ARQUIVO É UM REGISTRO HISTÓRICO PRESERVADO**  
+> **Não reflete o estado atual do projeto.**  
+> **Para o estado atual enxuto, veja:** [`ESTADO_CONSOLIDADO.md`](ESTADO_CONSOLIDADO.md)  
+> **Para o índice oficial, veja:** [`INDEX.md`](INDEX.md)  
+> **Para o plano de execução, veja:** [`PLANO_CONTINUACAO_RF_COOP.md`](PLANO_CONTINUACAO_RF_COOP.md)
+
+---
+
+Este arquivo contém o histórico cronológico bruto de sessões de trabalho (02/12 a 08/12/2026).  
+Foi mantido **sem alterações** para preservar evidências e rastreabilidade.
+
+As seções abaixo são o conteúdo original, datado por sessão.
+
+---
+
+## Versao de auditoria estatica atual (08/12/2026)
 
 A revisao v2.3.r1 de `00-comum/ferramentas/dispatcher_fix_v2.py` e a
 referencia atual da auditoria estatica do sistema de dispatcher/controller.

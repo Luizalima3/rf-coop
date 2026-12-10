@@ -1,0 +1,233 @@
+# Documentação RF-Coop — Índice Oficial
+
+> **Central oficial:** `00-comum/docs/`  
+> **Última atualização:** 2026-12-10  
+> **Versão:** 2.0  
+> **Projeto:** RF-Coop — Cooperação local em Rune Factory Frontier NTSC-U  
+> **Arquitetura ativa:** Dolphin + PowerPC (Linha A) — ModernGekko não suporta hooks no estado atual
+
+---
+
+## 📋 Documentos de Entrada (Leia na Ordem)
+
+| Arquivo | Descrição | Prioridade |
+|---------|-----------|------------|
+| `ESTADO_CONSOLIDADO.md` | **Estado atual enxuto** — o que funciona, o que está pendente, próximos passos | 🔴 **LEIA PRIMEIRO** |
+| `PLANO_CONTINUACAO_RF_COOP.md` | Plano de execução detalhado (fases T1–T7) | 🔴 Crítico |
+| `RECONCILIACAO_ESTADO_REPOSITORIO.md` | Estado do git, arquivos, divergências resolvidas | 🟡 Importante |
+| `RECONCILIACAO_DOCS_PASTA_LEGADO.md` | Reconciliação da pasta `docs/` (legado) com `00-comum/docs/` | 🟡 Importante |
+| `LOG.md` | Cronologia completa de sessões (histórico bruto) | 🟢 Referência |
+| `ESTADO_ATUAL.md` | Registro histórico de sessões (preservado, não alterado) | 🟢 Histórico |
+
+---
+
+## 🗂 Estrutura de Pastas
+
+```
+00-comum/docs/
+├── INDEX.md                      ← Este arquivo
+├── ESTADO_CONSOLIDADO.md         # Estado atual (entrada principal)
+├── PLANO_CONTINUACAO_RF_COOP.md  # Plano de execução
+├── RECONCILIACAO_ESTADO_REPOSITORIO.md
+├── LOG.md                        # Histórico cronológico
+├── ESTADO_ATUAL.md               # Histórico de sessões (arquivo legado)
+├── PROCEDIMENTO_ABERTURA_DOLPHIN.md
+├── RF-Coop_Documento_Mestre_Tasks.md
+│
+├── mapas/                        # Mapas de memória e estruturas
+│   ├── mapas.md                  # Índice dos mapas
+│   ├── ENDERECOS.md              # Endereços confirmados
+│   ├── MAPA_CONTROLADOR_REAL_06_12.md
+│   ├── MAPA_TABELA_CONTROLADORES_06_12.md
+│   ├── MAPA_DE_SLOTS.md
+│   ├── MAPA_CONTEXTOS_GLOBAIS.md
+│   ├── MAPA_CICLO_VIDA_RAGUNA.md
+│   ├── MAPA_ATUALIZACAO_RENDERIZACAO.md
+│   ├── MAPA_ESTRUTURAS_VISUAIS.md
+│   ├── MAPA_POOL_ESQUELETO.md
+│   ├── CONTROLE_INDEPENDENTE.md
+│   ├── CICLO_VIDA_ATOR_RAGUNA.md
+│   ├── CICLO_ATUALIZACAO_E_DESENHO.md
+│   ├── CICLO_ATUALIZACAO_ESQUELETO.md
+│   ├── ARQUITETURA_SEGUNDO_RAGUNA.md
+│   ├── slots.md
+│   └── TABELA_33_OBJETOS.md
+│
+├── relatorios/                   # Relatórios técnicos e auditorias
+│   ├── CHECKLIST_FINAL_CONCLUSAO_03_12.md
+│   ├── ANALISE_RECONSTRUCAO_MATRIZ_DINAMICA_02_12.md
+│   ├── ANALISE_MATRIZ_RECONSTRUIDA_02_12.md
+│   ├── ANALISE_MAILBOX_V3.md
+│   ├── ANALISE_HOOK_800F35E8.md
+│   ├── ANALISE_ASSETS_DAT.md
+│   ├── achados_estaticos.md
+│   ├── INVESTIGACAO_FUN_800A4500.md
+│   ├── INVESTIGACAO_FUN_80074E90.md
+│   ├── INVESTIGACAO_COMPARATIVA_SMSCOOP.md
+│   ├── INVESTIGACAO_CLASSE_ENTIDADE.md
+│   ├── INFRAESTRUTURA_HOOK_TESTE.md
+│   ├── EVIDENCIAS_OFFSETS_STRIDES.md
+│   ├── EVIDENCIAS_CRIACAO_ATOR.md
+│   ├── estudo_engenharia_reversa_NSMBW_RuneFactory.md
+│   ├── ESTRUTURA_ENTIDADE_DESCOBERTA_04_12.md
+│   ├── DESCOBERTAS_03_12_DOLPHIN_AO_VIVO.md
+│   ├── CORRECAO_RESOLVEDOR_OFFLINE_V9_03_12.md
+│   ├── CORRECAO_FUNCAO_BL_03_12.md
+│   ├── CORRECAO_DECOMP_JA_TINHA_TENTADO_03_12.md
+│   ├── CONFIRMACAO_FC006040_DESMONTAGEM_03_12.md
+│   ├── CONCLUSAO_TECNICA_COOP_02_12.md
+│   ├── CONCLUSAO_MISSAO_CORRECOES_V2_02_12.md
+│   ├── CONCLUSAO_CORRECOES_03_12.md
+│   ├── CHECKLIST_PRE_INJECAO_V3.md
+│   ├── RELATORIO_DIAGNOSTICO_TELA_PRETA.md
+│   ├── RELATORIO_DESCOBERTAS_RF_COOP.md
+│   ├── RELATORIO_AUDITORIA_INICIAL.md
+│   ├── RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md
+│   ├── PROXIMO_EXPERIMENTO_POOL.md
+│   ├── PROXIMA_ACAO_RENDERIZACAO.md
+│   ├── PROXIMA_ACAO_COOP_V8.md
+│   ├── PROXIMA_ACAO.md
+│   ├── PROVA_5_TEOREMAS_SEGUNDO_ATOR.md
+│   ├── PARECER_CAVE_EPILOGO_80233864.md
+│   ├── INVESTIGACAO_SLOT_11.md
+│   ├── RELATORIO_GERAL_RF_COOP.md
+│   ├── RELATORIO_GERAL_INVESTIGACAO.md
+│   ├── RELATORIO_FINAL_V3.md
+│   ├── RELATORIO_FINAL_CORRECOES_V4_V9.md
+│   ├── RELATORIO_FINAL_CONCLUSAO_TAREFA_03_12.md
+│   ├── RELATORIO_FINAL_03_12_CAUSA_RAIZ.md
+│   ├── RELATORIO_PREPARACAO_DOLPHIN.md
+│   ├── RELATORIO_POOL_ESQUELETO.md
+│   ├── RELATORIO_INVESTIGACAO_SEGUNDO_RAGUNA.md
+│   ├── RELATORIO_RENDERIZACAO_SEGUNDO_RAGUNA.md
+│   ├── RELATORIO_RECONCILIACAO_CAVE_V4.md
+│   ├── RELATORIO_VALIDACAO_RESOLVEDOR_V9.md
+│   ├── RESULTADOS_EXPERIMENTOS.md
+│   ├── VIABILIDADE_SEGUNDO_RAGUNA.md
+│   ├── VIABILIDADE_POOL_ESQUELETO.md
+│   ├── VALIDACAO_RESOLVEDOR_V8_CORRIGIDO_02_12.md
+│   ├── VALIDACAO_RESOLVEDOR_ENTIDADE_V8_02_12.md
+│   ├── VALIDACAO_HOOK_EPILOGO_80233864.md
+│   ├── VALIDACAO_CRIACAO_SEGUNDO_RAGUNA.md
+│   ├── TESTE_READER_REAL_OFFLINE_RESULTADO_03_12.md
+│   ├── TESTE_READER_REAL_INTEGRADO_RESULTADO_03_12.md
+│   ├── TESTES_UNICORN_CAVE_V4_RECOMENDADO_03_12.md
+│   ├── TESTES_UNICORN_CAVE_V4_03_12.md
+│   ├── TESTES_UNICORN_CAVE_V2_02_12.md
+│   └── TESTES_UNICORN_CAVE_RECONCILIADA.md
+│
+├── investigacao/                 # Investigações técnicas detalhadas
+│   ├── CAMINHO_DESENHO_REAL_06_12.md
+│   ├── CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md
+│   ├── COOP_LOCAL_IMPLEMENTACAO_06_12.md
+│   ├── DESENHO_RESOLVIDO_06_12.md
+│   ├── SESSAO_05_12_SPAWN_SLOT5.md
+│   ├── INVESTIGACAO_FUN_800A4500.md
+│   ├── INVESTIGACAO_FUN_80074E90.md
+│   ├── INVESTIGACAO_COMPARATIVA_SMSCOOP.md
+│   ├── INVESTIGACAO_CLASSE_ENTIDADE.md
+│   ├── INVESTIGACAO_SLOT_11.md
+│   ├── ABI_FUN_800A4260_CONFIRMADA.md
+│   ├── CONTEXTO_CHAMADOR_80212a8c.md
+│   ├── AUDITORIA_INFRAESTRUTURA_HOOK.md
+│   ├── AUDITORIA_FINAL_PRE_INJECAO.md
+│   ├── RELATORIO_FLUXO_CONTROLE_ENTIDADE.md
+│   ├── PLANO_TECNICO_SEGUNDO_RAGUNA_VALIDADO.md
+│   ├── CORRECAO_BYTES_HOOK_800F35E8.md
+│   ├── DIAGNOSTICO_DOLPHIN_JIT_06_12.md
+│   └── JIT_MIGRATION_STATUS_06_12.md
+│
+├── auditorias/                   # Auditorias formais
+│   ├── AUDITORIA_SPAWN_SEGUNDO_RAGUNA.md
+│   ├── AUDITORIA_CONTROLLER_DISPATCHER.md
+│   ├── AUDITORIA_ANIMACAO_INDEPENDENTE.md
+│   ├── AUDITORIA_CAMERA_DUPLA.md
+│   ├── AUDITORIA_CONTROLLER_HOOK_V3.md
+│   └── AUDITORIA_CAVE_V4_03_12.md
+│
+├── caves_hooks/                  # Artefatos de caves, hooks, dispatchers
+│   ├── monitor.csv
+│   ├── hook_novo_disasm.txt
+│   ├── draw_hook_disasm2.txt
+│   ├── draw_hook_disasm.txt
+│   ├── cave_dump.bin
+│   ├── captura_init.txt
+│   ├── captura_carga.txt
+│   ├── backup_symbols_h.txt
+│   ├── backup_rf_frame_hook.s.txt
+│   ├── backup_modproj_quebrado.txt
+│   ├── backup_modproj.txt
+│   ├── backup_main_c.txt
+│   └── backup_linker_script.txt
+│
+├── organizacao/                  # Documentos de organização do projeto (migrados de docs/)
+│   ├── MATRIZ_REQUISITOS_COOP.md         # Matriz completa de requisitos (P0-P3)
+│   ├── GRAFO_DEPENDENCIAS_COOP.md        # Grafo de dependências Mermaid + textual
+│   ├── PLANO_MESTRE_TESTES.md            # Plano mestre de testes (M01-M11)
+│   └── MATRIZ_DE_EXPERIMENTOS.md         # Matriz de experimentos (E01-E18)
+│
+└── controles/                    # Documentação de controles e input
+    └── (reservado para futuros docs de input)
+
+---
+
+## 📂 Documentos na Raiz do Projeto (Referência Rápida)
+
+| Arquivo | Descrição | Localização |
+|---------|-----------|-------------|
+| `README.md` | Navegação rápida do projeto | Raiz |
+| `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` | **Investigação final consolidada** — documento técnico principal | Raiz |
+| `DOCUMENTACAO_TECNICA_CONTROLADOR_P2.md` | Documentação técnica da CLI `rfcoop-cli` | Raiz |
+
+---
+
+## 🚀 Próximos Passos (Prioridade P0)
+
+| Prioridade | Ação | Comando |
+|------------|------|---------|
+| **P0** | Validar cave `0x80408A00` e mailbox `0x80408280` | `rfcoop memory read 0x80408A00 --size 64` |
+| **P0** | Verificar subobjetos `FUN_80118BE8`/`FUN_80118C38` | `rfcoop ghidra function 0x80118BE8` / `0x80118C38` |
+| **P0** | Testar input CH1 com Wiimote 2 | `rfcoop test input --channel 1` |
+| **P0** | Identificar dispatcher real | `rfcoop ghidra references 0x8009BF04` + hook dinâmico |
+| **P1** | Validar hook point `FUN_8007E64C` | `rfcoop ghidra function 0x8007E64C` |
+
+---
+
+## 📌 Gates Oficiais (Status Atual)
+
+| Gate | Status | Evidência Necessária |
+|------|--------|---------------------|
+| `FRAME_HOOK_DISPATCHER_LINK_CONFIRMED` | ❌ False | Hook dinâmico + Dolphin |
+| `CTRL2_NATIVE_INIT_CONFIRMED` | ❌ False | `FUN_8009ABD8(ctrl2, subB, subA)` no Dolphin |
+| `CHANNEL1_INPUT_CONFIRMED` | ❌ False | `rfcoop test input --channel 1` c/ Wiimote 2 |
+
+---
+
+## ⚠️ Regras de Ouro
+
+1. **Nenhuma escrita na RAM sem autorização explícita** por operação
+2. **Backup antes de qualquer escrita; rollback documentado**
+3. **Não usar savestate s05 para spawn** (pool5 residual bloqueia re-spawn nativo)
+4. **Não chamar `FUN_80073390(5)`**
+5. **Manter Raguna 1 como referência de regressão**
+6. **Nenhum commit/push sem autorização**
+7. **Documentação em `00-comum/docs/` é a fonte da verdade**
+
+---
+
+## 📊 Progresso Resumido
+
+| Métrica | Valor |
+|---------|-------|
+| Investigação estática | ✅ Completa (13.232 funções Ghidra analisadas) |
+| Documentação técnica | ✅ 50+ relatórios gerados |
+| Testes CLI (mock/offline) | ✅ 82/82 PASS |
+| Validação dinâmica (Dolphin) | ❌ **ZERO** — nenhum teste com jogo rodando |
+| Gates oficiais | **Todos False** |
+| Progresso funcional oficial | **32%** |
+
+---
+
+> **Última atualização:** 2026-12-10  
+> **CLI:** `rfcoop-cli` v0.2.0 — 82 testes passando  
+> **Repositório:** `https://github.com/Luizalima3/rf-coop`

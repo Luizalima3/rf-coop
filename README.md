@@ -1,26 +1,80 @@
-﻿# RF-Coop — navegação rápida
+﻿# RF-Coop — Navegação Rápida
 
-## Estrutura
-- `00-comum/docs/` — documentação (subpastas: auditorias, mapas, planos, relatorios, experimentos, caves_hooks, controle, organizacao)
-- `00-comum/docs/ESTADO_ATUAL.md` — **estado consolidado (leia primeiro)**
-- `00-comum/docs/LOG.md` — cronologia completa
-- `00-comum/docs/RF-Coop_Documento_Mestre_Tasks.md` — documento mestre de tasks (plano de fases 0-10)
-- `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md` — como abrir o Dolphin (fixado)
-- `00-comum/ferramentas/` — ferramentas (subpastas: spawns, experimentos, testes, debug, arquivo, caves_hooks)
-- `00-comum/ferramentas/caves_hooks/` — geradores de cave, dispatcher e instalador seguro
-- `00-comum/ferramentas/caves_hooks/instalar_controller_v2.py` — instalador do controller v2 (--check/--apply/--rollback/--init-ctrl)
-- `00-comum/evidencias/` — binários, backups, imagens
-- `01-engenharia-reversa/decomp/decomp_ruf/` — decomp e disassembly
-- `02-implementacao/` — caves, perfis Dolphin, automação
+## Estrutura da Documentação
 
-## Fluxo de trabalho atual
-1. Boot: `02-implementacao/C-dolphin/automacao/iniciar_sessao_slot5.ps1` (ver docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md)
-2. Retomar core: `02-implementacao/C-dolphin/automacao/gdb_resume.py`
-3. Injetar hook: `02-implementacao/C-dolphin/injetores/inject_hook.py --apply`
-4. Spawns: `00-comum/ferramentas/spawns/` (spawn_com_registro.py etc.)
-5. Controller v2: `00-comum/ferramentas/caves_hooks/instalar_controller_v2.py`
+> **Central oficial:** `00-comum/docs/` — toda a documentação histórica, técnica e operacional.
 
-## Task atual (Documento Mestre §7)
-T2.1 concluída (savestate limpo pendente de criação) — ver
-`00-comum/docs/relatorios/T2.1_SAVESTATE_LIMPO_SLOT5.md`.
-- `rf_coop_toolkit/` — toolkit (venv, coop-anything-reference, ferramentas, devolutiva)
+```
+00-comum/docs/
+├── ESTADO_CONSOLIDADO.md          # Estado atual enxuto (LEIA PRIMEIRO)
+├── LOG.md                         # Cronologia completa de sessões
+├── ESTADO_ATUAL.md                # Registro histórico de sessões (preservado)
+├── PLANO_CONTINUACAO_RF_COOP.md   # Plano de execução (fases T1–T7)
+├── RECONCILIACAO_ESTADO_REPOSITORIO.md  # Reconciliação do estado do repo
+├── PROCEDIMENTO_ABERTURA_DOLPHIN.md       # Como abrir o Dolphin
+├── RF-Coop_Documento_Mestre_Tasks.md      # Documento mestre de tasks (fases 0-10)
+├── mapas/                         # Mapas de memória, endereços, estruturas
+├── relatorios/                    # Auditorias, investigações, validações
+├── investigacao/                  # Investigações técnicas detalhadas
+├── auditorias/                    # Auditorias formais
+├── caves_hooks/                   # Artefatos de caves, hooks, dispatchers
+├── organizacao/                   # Documentos de organização do projeto
+└── controles/                     # Documentação de controles e input
+
+00-comum/ferramentas/
+├── caves_hooks/                   # Geradores e instaladores (v3, v20)
+│   ├── gerar_caves_v3.py
+│   ├── instalar_controller_v3.py
+│   └── spawn_pc07_seguro.py
+├── debug/                         # Retomada GDB, screenshots
+├── spawns/                        # Scripts de spawn (históricos)
+└── dispatcher_fix_v2.py           # Auditoría estática do dispatcher
+
+01-engenharia-reversa/
+├── decomp/decomp_ruf/             # Decompilação Ghidra
+├── executavel/sys/                # main.dol, boot.bin
+└── sondas/                        # Scripts de investigação dinâmica
+
+02-implementacao/
+├── C-dolphin/                     # Automação Dolphin, injetores, testes
+├── D-modulo-powerpc/              # Módulo PowerPC (caves, linker)
+└── B-modernegekko/                # ModernGekko (não suporta hooks atualmente)
+
+rfcoop-cli/                        # CLI de testes (82 testes unitários passando)
+```
+
+## Fluxo de Trabalho Atual
+
+1. **Boot:** `02-implementacao/C-dolphin/automacao/iniciar_sessao_slot5.ps1` (ver `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md`)
+2. **Retomar core:** `02-implementacao/C-dolphin/automacao/gdb_resume.py`
+3. **Injetar hook:** `02-implementacao/C-dolphin/injetores/inject_hook.py --apply`
+4. **Spawns:** `00-comum/ferramentas/spawns/` (spawn_com_registro.py etc.)
+5. **Controller v3:** `00-comum/ferramentas/caves_hooks/instalar_controller_v3.py`
+
+## Task Atual
+
+**T2.2** — Obter savestate com slot 5 livre (`Shift+F9` em slot novo) e confirmar com `verificar_slot_livre.py`.
+Depois: **T2.3** — Spawn PC07 (`spawn_pc07_seguro.py --apply --confirm WRITE`).
+
+## Gates Oficiais (Status Atual)
+
+| Gate | Status | Evidência Necessária |
+|------|--------|---------------------|
+| `FRAME_HOOK_DISPATCHER_LINK_CONFIRMED` | ❌ False | Hook dinâmico + Dolphin |
+| `CTRL2_NATIVE_INIT_CONFIRMED` | ❌ False | `FUN_8009ABD8(ctrl2, subB, subA)` no Dolphin |
+| `CHANNEL1_INPUT_CONFIRMED` | ❌ False | `rfcoop test input --channel 1` c/ Wiimote 2 |
+
+## Progresso Funcional Oficial
+
+**32%** — inalterado desde a última validação dinâmica.
+- Investigação estática: ✅ Completa
+- Testes CLI (mock): ✅ 82/82 PASS
+- Validação dinâmica (Dolphin): ❌ **ZERO** testes com jogo rodando
+
+---
+
+> **Documentos principais na raiz do projeto:**
+> - `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` — Investigação final consolidada
+> - `DOCUMENTACAO_TECNICA_CONTROLADOR_P2.md` — Documentação técnica da CLI `rfcoop-cli`
+
+> **Central de documentação única:** `00-comum/docs/` (índice: `00-comum/docs/INDEX.md`)
