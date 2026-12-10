@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rfcoop-cli"
+version = "0.1.0"
+description = "RF-Coop CLI — Ferramenta de automação e testes para RF-Coop (Rune Factory Frontier NTSC-U)"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "RF-Coop Team", email = "rfcoop@example.com"}
+]
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.9.0",
+    "rich>=13.0.0",
+    "dolphin-memory-engine>=0.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-mock>=3.10.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/Luizalima3/rf-coop"
+Repository = "https://github.com/Luizalima3/rf-coop"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["rfcoop_cli*"]
+
+[tool.typer]
+rich = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I", "W", "UP", "B", "C4", "PTH"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
