@@ -44,6 +44,7 @@ typedef unsigned short u16;
 /* estado do módulo */
 static void *g_ctrl2   = 0;
 static void *g_entity2 = 0;
+static int  *g_reg2    = 0;   /* registro P2 — layout nativo (idx @ +0x3314) */
 static u32   g_last_frame = 0;
 static u32   g_err = 0;   /* 0=ok 1=no-ctrl 2=spawn-fail 3=assoc-fail */
 
@@ -58,6 +59,7 @@ static int valid_ptr(u32 p) { return p >= 0x80000000 && p < 0x81800000; }
 static int create_ctrl2(void)
 {
     int *c;
+    int *reg;
     int heapA, heapB;
 
     /* controlador: 0x400 payload + 0x74 header (idêntico ao P1) */
@@ -68,10 +70,16 @@ static int create_ctrl2(void)
     heapB = FUN_80118C38(2);                     /* subobj -> +0x14 */
     FUN_8009ABD8(c, heapB, heapA);               /* vtable + ponteiros */
     (void)heapA; (void)heapB;
-    /* anexo do trabalho em c[0x1D..] — o controle P1 usa campo interno;
-       o anexo real do jogo é param_9[6]; aqui guardamos em área própria
-       (verificável dinamicamente antes de qualquer uso). */
+
+    /* registro P2 com layout NATIVO (idx em +0x3314) — 0x3320 bytes na heap */
+    reg = FUN_8009BBBC(2, 0x3320, 0, 1, 1, 1);
+    if (!reg) { g_err = 2; return 0; }
+
     g_ctrl2 = c;
+    g_reg2  = reg;
+    g_reg2[1] = (u32)c;   /* ctrl[0] do registro P2 = ctrl2 */
+    /* g_reg2[0xCD] (== +0x334) ainda não é +0x3314; idx fica em +0x3314 real */
+    /* idx = 0 já zerado pelo alocador — ctrl[0] é o nosso ctrl2 */
     return 1;
 }
 
@@ -84,15 +92,12 @@ static int create_ctrl2(void)
  *   e aplicamos comandos DIRETO no ctrl2 (FUN_8009BF04), sem depender de
  *   FUN_800A2D40 da entidade.
  */
-static u32 g_reg2[4];   /* [0]=entity, [1]=ctrl2, [2]=idx, [3]=reservado */
-
 static int register_p2(void *entity2)
 {
-    if (!g_ctrl2) { g_err = 2; return 0; }
+    if (!g_ctrl2 || !g_reg2) { g_err = 2; return 0; }
     if (!entity2) { g_err = 3; return 0; }
-    g_reg2[0] = (u32)entity2;
-    g_reg2[1] = (u32)g_ctrl2;
-    g_reg2[2] = 1;          /* índice lógico do P2 */
+    /* associaão nativa: o registro é consultado por FUN_800A2D40(reg)
+       que lê reg+0x3314 (idx) e retorna reg+4+idx*4 (= reg+0x04 = ctrl2). */
     g_entity2 = entity2;
     return 1;
 }
@@ -146,14 +151,16 @@ void p2_update_hook(void *entity)
 /* entry point do módulo (chamado pelo host quando mailbox flag=2) */
 void module_init(void)
 {
-    u32 slot_unused = MB_SLOT; (void)slot_unused;
-    u32 ent   = MB_ENTITY;
+    u32 ent = MB_ENTITY;
 
     if (!valid_ptr(ent)) { MB_FLAG = 0xE0 | 3; return; }
 
     if (!create_ctrl2()) { MB_FLAG = 0xE0 | 2; return; }
     if (!register_p2((void *)ent)) { MB_FLAG = 0xE0 | 3; return; }
 
+    /* devolve ao host: reg2 e ctrl2 para validação read-only */
+    MAILBOX_P2[4] = (u32)g_reg2;
+    MAILBOX_P2[5] = (u32)g_ctrl2;
     MB_FLAG = 1;   /* pronto: hook passa a aplicar comandos */
 }
 
