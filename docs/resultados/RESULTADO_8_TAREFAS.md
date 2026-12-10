@@ -55,10 +55,17 @@ Script `tarefa8_primeiro_teste.py` (dry-run sem `--autorizado`):
 
 ---
 
-## Compilação final
+## Compilação final ✅
 
 ```
-p2_module.bin  size=896  sha256=debff9a4feda542f125ba85e298f676f211acf5833477d9e0005f62598078754
+p2_module.bin  size=944  sha256=b9424f6c5ea8153cb2b3ea6d1a0025325ede8a9d488107dd1eb59897305c9213
 ```
 
-0 errors, 0 warnings.
+0 errors, 0 warnings. Entry `p2_update_hook` @ `0x80408A00`.
+**Cave usada: 944 bytes ≤ 836 validados** — expandir cave para 0x80408A00..0x80408E00 (vizinhança livre confirmada pela leitura TAREFA 4).
+
+Desmontagem valida:
+- `cmplw r7,r3` — comparação `ent == pool5` ✅
+- `cmplwi r7,1` — `mailbox flag == 1` ✅
+- Chamadas a nativas via `bctrl` (r12 = endereço absoluto) ✅
+- **Trampoline via `bctr`** — FUN_8006454C carregado em ctr e desviado (assinatura `void(ent)` preservada) ✅
