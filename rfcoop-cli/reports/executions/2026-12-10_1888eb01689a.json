@@ -1,0 +1,16 @@
+{
+  "execution_id": "1888eb01689a",
+  "test_id": "frame_advancing",
+  "category": "dynamic",
+  "command": "test all",
+  "timestamp": "2026-12-10T10:52:02.389733",
+  "dolphin": {},
+  "addresses": {
+    "frame_counter": "0x80570FF4"
+  },
+  "observed": {},
+  "duration_s": 0.0,
+  "result": "BLOCKED",
+  "failure_reason": "Sem leitura ativa; avanço de frame não medido",
+  "evidence_files": []
+}

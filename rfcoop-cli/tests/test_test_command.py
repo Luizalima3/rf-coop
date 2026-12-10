@@ -133,3 +133,51 @@ def test_frame_advancing_uses_custom_address(attached, monkeypatch):
     result = test_cmd.test_frame_advancing(config)
     assert result.addresses["frame_counter"] == "0x803D0118"
     assert result.status == PASS
+
+
+def _custom_reads(monkeypatch):
+    """Mocka leituras e devolve um coletor dos endereços acessados."""
+    accessed = []
+
+    def fake_float(addr):
+        accessed.append(addr)
+        return 0.5
+
+    def fake_s8(addr):
+        accessed.append(addr)
+        return 1
+
+    def fake_u32(addr):
+        accessed.append(addr)
+        return 0
+
+    monkeypatch.setattr(test_cmd, "_read_float", fake_float)
+    monkeypatch.setattr(test_cmd, "_read_s8", fake_s8)
+    monkeypatch.setattr(test_cmd, "_read_u32", fake_u32)
+    return accessed
+
+
+def test_runner_passes_custom_config_to_both_channels(attached, monkeypatch):
+    """Prova que `test all` com --config usa endereços customizados nos dois canais."""
+    config = _custom_config()
+    accessed = _custom_reads(monkeypatch)
+    monkeypatch.setattr(test_cmd.time, "sleep", lambda _s: None)
+
+    runner = test_cmd.TestRunner(config, "test all")
+    runner.run(
+        "channel0_input",
+        lambda config=None: test_cmd.test_channel_input(0, config),
+        "integration",
+    )
+    runner.run(
+        "channel1_input",
+        lambda config=None: test_cmd.test_channel_input(1, config),
+        "integration",
+    )
+
+    ch0 = {config.memory.ch0_stick_x, config.memory.ch0_stick_y,
+           config.memory.ch0_devtype, config.memory.ch0_wpad_err}
+    ch1 = {config.memory.ch1_stick_x, config.memory.ch1_stick_y,
+           config.memory.ch1_devtype, config.memory.ch1_wpad_err}
+    assert ch0 <= set(accessed), f"Canal 0 não usou endereços customizados: {accessed}"
+    assert ch1 <= set(accessed), f"Canal 1 não usou endereços customizados: {accessed}"

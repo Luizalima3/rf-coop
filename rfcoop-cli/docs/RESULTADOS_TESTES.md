@@ -17,12 +17,14 @@ tests\test_build.py ......       tests\test_cli.py ...........
 tests\test_dolphin.py .......    tests\test_evidence.py ......
 tests\test_ghidra.py .......... tests\test_memory.py ...........
 tests\test_safety.py ...................  tests\test_test_command.py ...........
-============================= 81 passed in 7.99s ==============================
+============================= 82 passed in 8.64s ==============================
 ```
 
 Cobertura: parser/ajuda/version, JSON global e local, erros/argumentos inválidos, endereços inválidos, Dolphin fechado, Dolphin aberto sem jogo (mock), falha de conexão (mock), leituras inválidas (mock), comparação de snapshots, build, geração de relatórios, proteções de escrita/autorização, declaração do entry point e **testes de regressão dos falsos PASS** (`tests/test_test_command.py`).
 
-**81 PASS / 0 FAIL** (os 69 originais continuam passando, mais 12 novos). Todos usam mocks quando envolvem Dolphin; nenhum afirma ter rodado no emulador.
+**82 PASS / 0 FAIL** (os 69 originais continuam passando, mais 13 novos). Todos usam mocks quando envolvem Dolphin; nenhum afirma ter rodado no emulador.
+
+> **Diferença entre os dois relatórios:** a suíte pytest (82 testes) cobre todas as categorias da CLI com mocks (sem emulador). Já `rfcoop test all` (16 resultados) é o executor interno, que não testa parser/segurança/estática isoladamente da mesma forma e reporta categorias separadas (static/offline/integration/dynamic/functional). Eles medem coisas distintas e não devem ser somados.
 
 ### Correções de falsos PASS (regressões verificadas)
 
@@ -171,7 +173,7 @@ Declaração validada em `pyproject.toml`: `[project.scripts] rfcoop = "rfcoop_c
 
 | Teste | Dolphin | Jogo carregado | Controle físico | devkitPPC | Executado? |
 |---|---|---|---|---|---|
-| pytest (81) | não | não | não | não (mocks) | **sim, PASS** |
+| pytest (82) | não | não | não | não (mocks) | **sim, PASS** |
 | test static/offline | não | não | não | não | **sim, PASS** |
 | test integration | sim | sim | P1/P2 | não | não — BLOCKED |
 | test dynamic | sim | sim | não | não | não — BLOCKED |

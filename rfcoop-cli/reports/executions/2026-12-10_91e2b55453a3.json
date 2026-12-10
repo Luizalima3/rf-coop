@@ -1,0 +1,16 @@
+{
+  "execution_id": "91e2b55453a3",
+  "test_id": "controller_hook",
+  "category": "integration",
+  "command": "test all",
+  "timestamp": "2026-12-10T10:52:02.389733",
+  "dolphin": {},
+  "addresses": {
+    "active_controller_ptr": "0x805711C0"
+  },
+  "observed": {},
+  "duration_s": 0.0,
+  "result": "BLOCKED",
+  "failure_reason": "Sem leitura ativa; ponteiro não verificado",
+  "evidence_files": []
+}
