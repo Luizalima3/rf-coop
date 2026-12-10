@@ -63,12 +63,12 @@ def get_status() -> Dict[str, Any]:
             except Exception:
                 pass
     
-    # Verifica source
-    src_path = Path(config.build.module_src)
+    # Verifica source (resolve relativo à raiz do projeto)
+    src_path = Path(config.project_root) / config.build.module_src
     result["module_src_exists"] = src_path.exists()
     
     # Verifica build dir
-    build_path = Path(config.build.build_dir)
+    build_path = Path(config.project_root) / config.build.build_dir
     result["build_dir_exists"] = build_path.exists()
     
     # Determina status
@@ -102,8 +102,8 @@ def verify(
         checks = [
             ("devkitPPC", result["devkitppc"], f"Path: {DEFAULT_CONFIG.build.devkitppc_path}"),
             ("GCC (powerpc-eabi)", result["gcc"], f"Version: {result['gcc_version'] or 'N/A'}"),
-            ("Module Source", result["module_src_exists"], f"Path: {DEFAULT_CONFIG.build.module_src}"),
-            ("Build Directory", result["build_dir_exists"], f"Path: {DEFAULT_CONFIG.build.build_dir}"),
+            ("Module Source", result["module_src_exists"], f"Path: {Path(DEFAULT_CONFIG.project_root) / DEFAULT_CONFIG.build.module_src}"),
+            ("Build Directory", result["build_dir_exists"], f"Path: {Path(DEFAULT_CONFIG.project_root) / DEFAULT_CONFIG.build.build_dir}"),
         ]
         
         for name, status, details in checks:
@@ -127,8 +127,8 @@ def build(
     """Compila o módulo PowerPC."""
     config = get_config()
     
-    src = Path(config.build.module_src)
-    build_dir = Path(config.build.build_dir)
+    src = Path(config.project_root) / config.build.module_src
+    build_dir = Path(config.project_root) / config.build.build_dir
     build_dir.mkdir(parents=True, exist_ok=True)
     
     # Verifica ambiente
@@ -162,11 +162,11 @@ def build(
         "-O2", "-fno-builtin", "-fno-exceptions", "-fno-rtti",
         "-Wall", "-Wextra", "-Wno-unused-parameter",
         "-ffreestanding", "-nostdlib", "-nostartfiles",
-        "-I.", "-I" + str(Path(config.build.module_src).parent),
+        "-I.", "-I" + str(src.parent),
     ]
     
     ldflags = [
-        "-T", str(Path(config.build.linker_script)) if Path(config.build.linker_script).exists() else "module.ld",
+        "-T", str(Path(config.project_root) / config.build.linker_script) if (Path(config.project_root) / config.build.linker_script).exists() else "module.ld",
         "-nostdlib", "-nostartfiles", "-Wl,--gc-sections",
         "-Wl,-Map," + str(output_map),
     ]
@@ -299,7 +299,7 @@ def disassemble_cmd(
     config = get_config()
     
     if elf is None:
-        elf = Path(config.build.build_dir) / "module.elf"
+        elf = Path(config.project_root) / config.build.build_dir / "module.elf"
     
     if not elf.exists():
         console.print(f"[red]ELF não encontrado: {elf}[/red]")
@@ -439,12 +439,6 @@ def compare_builds(
             console.print(Panel("[green]Binários idênticos[/green]", border_style="green"))
         else:
             console.print(Panel("[yellow]Binários diferentes[/yellow]", border_style="yellow"))
-
-
-def get_status() -> Dict[str, Any]:
-    """Wrapper para get_status."""
-    from .build import get_status as _get_status
-    return _get_status()
 
 
 if __name__ == "__main__":

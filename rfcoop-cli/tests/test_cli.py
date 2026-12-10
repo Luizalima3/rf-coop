@@ -3,6 +3,7 @@ Testes para o RF-Coop CLI.
 """
 
 import json
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -80,7 +81,8 @@ class TestMemoryParsing:
         """Testa parsing de endereço decimal."""
         from rfcoop_cli.commands.memory import _parse_address_alias
         
-        assert _parse_address_alias("2151677144") == 0x803C08D8
+        # 0x803C08D8 = 2151418072 em decimal
+        assert _parse_address_alias("2151418072") == 0x803C08D8
 
     def test_parse_address_aliases(self):
         """Testa aliases de endereços."""
@@ -102,7 +104,6 @@ class TestMemoryParsing:
 
     def test_format_float(self):
         """Testa formatação de float."""
-        import struct
         data = struct.pack(">f", 1.5)
         result = _format_value(0, data, "float")
         assert "1.5" in result
@@ -136,7 +137,8 @@ class TestTyperApp:
         """Testa ajuda do memory read."""
         result = self.runner.invoke(app, ["memory", "read", "--help"])
         assert result.exit_code == 0
-        assert "ADDRESS" in result.stdout
+        # O help usa "Endereço" em português
+        assert "Endereço" in result.stdout or "address" in result.stdout.lower()
 
     def test_build_verify_help(self):
         """Testa ajuda do build verify."""

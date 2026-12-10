@@ -54,15 +54,16 @@ def get_status() -> dict:
         return {"status": "error", "error": str(e)}
 
 
-def _read_memory(addr: int, size: int = 4) -> Optional[bytes]:
-    """Lê bytes da memória."""
+def _read_memory(addr: int, size: int = 4, quiet: bool = False) -> Optional[bytes]:
+    """Lê bytes da memória. quiet=True suprime mensagens (para modo --json)."""
     try:
         import dolphin_memory_engine as dme
         if not dme.is_hooked():
             dme.hook()
         return dme.read_bytes(addr, size)
     except Exception as e:
-        console.print(f"[red]Erro ao ler memória: {e}[/red]")
+        if not quiet:
+            console.print(f"[red]Erro ao ler memória: {e}[/red]")
         return None
 
 
@@ -145,12 +146,15 @@ def _format_value(addr: int, data: bytes, fmt: str = "auto") -> str:
 
 @app.command("read")
 def read(
+    ctx: typer.Context,
     address: str = typer.Argument(..., help="Endereço (hex: 0x803C08D8 ou decimal)"),
     size: int = typer.Option(4, "--size", "-s", help="Tamanho em bytes"),
     fmt: str = typer.Option("auto", "--format", "-f", help="Formato: auto, hex, float, u32, s32, u16, s8"),
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
 ):
     """Lê valor da memória em um endereço."""
+    if not json_output and (ctx.obj or {}).get("json_output"):
+        json_output = True
     # Parse address
     try:
         if address.startswith("0x") or address.startswith("0X"):
@@ -161,8 +165,15 @@ def read(
         console.print(f"[red]Endereço inválido: {address}[/red]")
         raise typer.Exit(1)
     
-    data = _read_memory(addr, size)
+    data = _read_memory(addr, size, quiet=json_output)
     if data is None:
+        if json_output:
+            console.print_json(json.dumps({
+                "address": f"0x{addr:08X}",
+                "size": size,
+                "error": "memory_read_failed",
+                "hint": "Dolphin deve estar rodando com jogo carregado e GDB stub ativo",
+            }, indent=2))
         raise typer.Exit(1)
     
     value = _format_value(addr, data, fmt)
@@ -289,6 +300,8 @@ def _parse_address_alias(address: str) -> Optional[int]:
         "ch0_y": mem.ch0_stick_y,
         "ch0_devtype": mem.ch0_devtype,
         "ch0_wpad_err": mem.ch0_wpad_err,
+        "player1": mem.ch0_stick_x,   # alias legível para stick X do P1
+        "player2": mem.ch1_stick_x,   # alias legível para stick X do P2
         "frame": 0x80570FF4,
         "hero": 0x803D29F8,
         "pool": 0x804863D8,

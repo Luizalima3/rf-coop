@@ -22,6 +22,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from rfcoop_cli.commands import dolphin, memory, ghidra, build, test, doctor
 from rfcoop_cli.config import Config
 
+__version__ = "0.1.0"
+
 app = typer.Typer(
     name="rfcoop",
     help="RF-Coop CLI — Ferramenta de automação e testes para RF-Coop (Rune Factory Frontier NTSC-U)",
@@ -36,18 +38,27 @@ console = Console()
 config = Config()
 
 # Sub-comandos
+from rfcoop_cli.commands import dolphin, memory, ghidra, build, test, doctor
+
 app.add_typer(dolphin.app, name="dolphin", help="Comandos de gerenciamento do Dolphin Emulator")
 app.add_typer(memory.app, name="memory", help="Leitura e monitoramento de memória")
 app.add_typer(ghidra.app, name="ghidra", help="Integração com Ghidra (via exportações)")
 app.add_typer(build.app, name="build", help="Compilação e verificação de binários PowerPC")
 app.add_typer(test.app, name="test", help="Execução de testes (offline, integração, dinâmicos)")
-app.add_typer(doctor.app, name="doctor", help="Diagnóstico do ambiente")
+# NOTA: doctor NÃO é registrado via add_typer — o comando doctor é definido
+# diretamente com @app.command() abaixo (evita conflito de registro duplo).
+
+
+def version_callback(value: bool):
+    if value:
+        rprint(f"[bold]rfcoop-cli[/bold] version {__version__}")
+        raise typer.Exit(code=0)
 
 
 @app.callback()
 def callback(
     ctx: typer.Context,
-    version: bool = typer.Option(False, "--version", "-v", help="Mostra a versão"),
+    version: bool = typer.Option(False, "--version", "-v", callback=version_callback, help="Mostra a versão"),
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
     config_path: Optional[Path] = typer.Option(None, "--config", help="Caminho do arquivo de configuração"),
 ):
@@ -59,10 +70,6 @@ def callback(
     global config
     if config_path:
         config = Config.load(config_path)
-    
-    if version:
-        rprint(f"[bold]rfcoop-cli[/bold] version {__version__}")
-        raise typer.Exit()
     
     ctx.obj = {
         "json_output": json_output,
@@ -121,10 +128,12 @@ def doctor(
     
     result = run_doctor(config, fix=fix)
     
-    if json_output or ctx.obj.get("json_output"):
+    if json_output or (ctx.obj or {}).get("json_output"):
         console.print_json(json.dumps(result, indent=2, ensure_ascii=False))
+        raise typer.Exit(code=0)
     else:
         _print_doctor_result(result)
+        raise typer.Exit(code=0)
 
 
 def _print_doctor_result(result: dict):

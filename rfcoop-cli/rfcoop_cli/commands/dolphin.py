@@ -93,11 +93,16 @@ def get_status() -> Dict[str, Any]:
 
 @app.command("status")
 def status(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
     watch: bool = typer.Option(False, "--watch", help="Monitora continuamente"),
     interval: float = typer.Option(1.0, "--interval", help="Intervalo de atualização (segundos)"),
 ):
     """Mostra status do Dolphin Emulator."""
+    # Usa json_output do contexto se não fornecido explicitamente
+    if not json_output and ctx.obj:
+        json_output = ctx.obj.get("json_output", False)
+    
     if watch:
         console.print("[cyan]Monitorando Dolphin... (Ctrl+C para sair)[/cyan]")
         try:
@@ -113,7 +118,7 @@ def status(
     result = get_status()
     
     if json_output:
-        console.print_json(json.dumps(result, indent=2))
+        console.print_json(json.dumps(result, indent=2, ensure_ascii=False))
     else:
         _print_status(result)
 
@@ -218,7 +223,7 @@ def version(
         pass
     
     if json_output:
-        console.print_json(json.dumps(result, indent=2))
+        console.print_json(json.dumps(result, indent=2, ensure_ascii=False))
     else:
         console.print(f"Dolphin Version: [cyan]{result['version']}[/cyan] ({result['method']})")
 
@@ -239,7 +244,7 @@ def config_cmd(
             "gdb_port": config.dolphin.gdb_port,
             "cpu_core": config.dolphin.cpu_core,
             "debug_mode": config.dolphin.debug_mode,
-        }, indent=2))
+        }, indent=2, ensure_ascii=False))
     else:
         table = Table(title="Configuração do Dolphin")
         table.add_column("Parâmetro", style="cyan")
@@ -320,7 +325,8 @@ def resume():
         def send_packet(sock: socket.socket, cmd: str) -> str:
             packet = "${}#{:02x}".format(cmd, checksum(cmd)).encode()
             sock.sendall(packet)
-            # Espera resposta
+            
+            # Lê resposta
             data = b""
             while True:
                 c = sock.recv(1)
@@ -348,6 +354,16 @@ def resume():
         
     except Exception as e:
         console.print(f"[red]Erro ao retomar core: {e}[/red]")
+
+
+def _check_gdb_stub() -> bool:
+    """Verifica se GDB stub está ativo."""
+    try:
+        sock = socket.create_connection(("localhost", 9090), timeout=2)
+        sock.close()
+        return True
+    except Exception:
+        return False
 
 
 @app.command("stop")

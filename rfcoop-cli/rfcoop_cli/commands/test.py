@@ -3,6 +3,7 @@ Comandos de execução de testes.
 """
 
 import subprocess
+import struct
 import json
 import time
 from pathlib import Path
@@ -37,13 +38,13 @@ class TestResult:
     NOT_TESTED = "NOT_TESTED"
     BLOCKED = "BLOCKED"
     
-    def __init__(self, name: str, status: str, details: str = "", evidence: Dict = None):
+    def __init__(self, name: str, status: str, details: str = "", evidence: Dict = None, duration: float = 0.0):
         self.name = name
         self.status = status
         self.details = details
         self.evidence = evidence or {}
         self.timestamp = datetime.now().isoformat()
-        self.duration = 0.0
+        self.duration = duration
     
     def to_dict(self) -> Dict:
         return {
@@ -207,7 +208,7 @@ def test_address_parsing() -> TestResult:
     
     test_cases = [
         ("0x803C08D8", 0x803C08D8),
-        ("2151677144", 0x803C08D8),  # decimal
+        ("2151418072", 0x803C08D8),  # decimal de 0x803C08D8
         ("ch1_x", 0x803C08D8),
         ("player1", 0x803BFF84),
         ("frame", 0x80570FF4),

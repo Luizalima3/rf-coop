@@ -4,8 +4,44 @@ Configuração do RF-Coop CLI.
 
 import json
 from pathlib import Path
-from dataclasses import dataclass, field, asdict
-from typing import Optional, Dict, Any
+from dataclasses import dataclass, field, asdict, fields
+from typing import Optional, Dict, Any, get_type_hints, get_origin, get_args
+
+
+def _deserialize_dataclass(cls, data: Dict[str, Any]) -> Any:
+    """Deserializa um dicionário para uma instância de dataclass, incluindo campos aninhados."""
+    if not isinstance(data, dict):
+        return data
+    
+    field_values = {}
+    for field in fields(cls):
+        field_name = field.name
+        field_type = field.type
+        
+        if field_name not in data:
+            if field.default is not field.default_factory:
+                field_values[field_name] = field.default
+            elif field.default_factory is not field.default_factory:
+                field_values[field_name] = field.default_factory()
+            continue
+        
+        value = data[field_name]
+        
+        # Verifica se o tipo do campo é um dataclass
+        if hasattr(field_type, '__dataclass_fields__'):
+            field_values[field_name] = _deserialize_dataclass(field_type, value)
+        elif get_origin(field_type) is list:
+            item_type = get_args(field_type)[0]
+            if hasattr(item_type, '__dataclass_fields__'):
+                field_values[field_name] = [_deserialize_dataclass(item_type, v) for v in value]
+            else:
+                field_values[field_name] = value
+        elif get_origin(field_type) is dict:
+            field_values[field_name] = value
+        else:
+            field_values[field_name] = value
+    
+    return cls(**field_values)
 
 
 @dataclass
@@ -70,6 +106,11 @@ class BuildConfig:
     output_dir: str = "02-implementacao/D-modulo-powerpc/build"
     linker_script: str = "02-implementacao/D-modulo-powerpc/module.ld"
 
+    @property
+    def build_dir(self) -> str:
+        """Alias para output_dir — usado por build.py e doctor.py."""
+        return self.output_dir
+
 
 @dataclass
 class GhidraConfig:
@@ -100,7 +141,7 @@ class Config:
     reports: ReportConfig = field(default_factory=ReportConfig)
     
     # Diretório base do projeto
-    project_root: str = str(Path(__file__).parent.parent)
+    project_root: str = str(Path(__file__).resolve().parent.parent.parent)
     
     @classmethod
     def load(cls, path: Path) -> "Config":
@@ -108,7 +149,7 @@ class Config:
         if path.exists():
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            return cls(**data)
+            return _deserialize_dataclass(cls, data)
         return cls()
     
     def save(self, path: Path):
