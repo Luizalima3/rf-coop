@@ -1,0 +1,14 @@
+{
+  "execution_id": "ce00f5578110",
+  "test_id": "dolphin_connection",
+  "category": "integration",
+  "command": "test all",
+  "timestamp": "2026-12-10T10:21:02.884190",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 2.1251,
+  "result": "BLOCKED",
+  "failure_reason": "Dolphin não está rodando ou dme indisponível — nenhuma conexão foi simulada",
+  "evidence_files": []
+}

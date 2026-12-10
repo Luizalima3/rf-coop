@@ -1,0 +1,14 @@
+{
+  "execution_id": "c451cd33d25e",
+  "test_id": "parser_args",
+  "category": "offline",
+  "command": "test all",
+  "timestamp": "2026-12-10T10:19:59.510348",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 0.001,
+  "result": "FAIL",
+  "failure_reason": "exceção no teste: module 'typer' has no attribute 'testing'",
+  "evidence_files": []
+}

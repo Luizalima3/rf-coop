@@ -1,0 +1,61 @@
+
+Merging object attributes
+
+
+Discarded input sections
+
+ .comment       0x00000000       0x19 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+ .eh_frame      0x00000000       0xb4 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x80408a00                        . = 0x80408a00
+
+.text           0x80408a00      0x3a0
+ *(.text*)
+ .text          0x80408a00      0x39c C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+                0x80408a00                p2_update_hook
+                0x80408bfc                module_init
+                0x80408d78                module_shutdown
+ *(.rodata*)
+ .rodata.cst4   0x80408d9c        0x4 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+
+.glink          0x80408da0        0x0
+ .glink         0x80408da0        0x0 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+
+.eh_frame_hdr   0x80408da0        0x0
+ .eh_frame_hdr  0x80408da0        0x0 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+
+.sdata2         0x80408da0        0x0
+ .sdata2        0x80408da0        0x0 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+
+.rela.dyn       0x80408da0        0x0
+ .rela.iplt     0x80408da0        0x0 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+
+.iplt           0x80408da0        0x0
+ .iplt          0x80408da0        0x0 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+
+.data           0x80408da0       0x10
+ *(.data*)
+ .data          0x80408da0        0x0 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+ *(.bss*)
+ .bss           0x80408da0       0x10 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+ *(COMMON)
+
+.branch_lt      0x80408db0        0x0
+ .branch_lt     0x80408db0        0x0 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+
+.sdata          0x80408db0        0x0
+ .sdata         0x80408db0        0x0 C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+
+/DISCARD/
+ *(.comment)
+ *(.note*)
+ *(.eh_frame)
+LOAD C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.o
+OUTPUT(C:\Users\JAN\rf coop\rfcoop-cli\reports\builds\rfcoop_p2_module.elf elf32-powerpc)

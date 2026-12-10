@@ -1,144 +1,198 @@
 # RF-Coop CLI
 
-Ferramenta de linha de comando para automação, investigação e testes do projeto **RF-Coop** (Rune Factory Frontier NTSC-U, coop local).
+Ferramenta de linha de comando para investigação, monitoramento, build, testes e relatórios do projeto **RF-Coop** (Rune Factory Frontier NTSC-U, coop local no Dolphin).
 
 Inspirada na arquitetura do [CLI-Anything](https://github.com/HKUDS/CLI-Anything).
+
+> **Aviso importante:** esta CLI é uma ferramenta de apoio. Ela **não** implementa o segundo Raguna, **não** altera o jogo, e sua existência **não** comprova que o coop funciona. Os gates oficiais permanecem inalterados até validação dinâmica no emulador com controle físico.
 
 ---
 
 ## 1. Instalação
 
-### Requisitos
+Requisitos (já presentes no ambiente de referência):
+
 - Python 3.11+
-- (Opcional) Dolphin Emulator com GDB stub na porta 9090 — para testes dinâmicos
-- (Opcional) devkitPPC — para compilação PowerPC
-- (Opcional) Ghidra — para engenharia reversa
+- `typer`, `rich`, `dolphin-memory-engine` (dependências declaradas em `pyproject.toml`)
+- Opcional: Dolphin Emulator com anexação de leitura — para testes dinâmicos
+- Opcional: devkitPPC — para build PowerPC
+- Opcional: Ghidra — apenas as exportações já existentes no repositório são consultadas
 
-### Dependências Python
-```bash
-pip install -e .
-# ou, com dependências de desenvolvimento:
-pip install -e .[dev]
-```
-
-```bash
-# Windows (CMD/PowerShell)
+```bat
+:: Windows — CMD ou PowerShell
+cd "C:\Users\JAN\rf coop\rfcoop-cli"
 python -m venv .venv
 .venv\Scripts\activate
 pip install -e .
+pip install pytest        # somente para rodar a suíte de testes da CLI
+```
+
+Nenhuma dependência foi instalada para desenvolver esta versão; todas já estavam disponíveis.
+
+Execução sem instalar o entry point:
+
+```bat
+python -m rfcoop_cli.main --help
+```
+
+Após `pip install -e .`:
+
+```bat
+rfcoop --help
 ```
 
 ---
 
-## 2. Uso rápido
+## 2. Uso rápido — exemplos reais
 
-```bash
-rfcoop --help
+```bat
 rfcoop --version
-rfcoop doctor                       # diagnóstico do ambiente
-rfcoop dolphin status               # status do emulador
-rfcoop memory read 0x803C08D8       # ler stick X do canal 1
-rfcoop memory watch player2         # monitorar input P2
-rfcoop build verify                 # verificar toolchain PowerPC
-rfcoop test offline                 # testes que não exigem Dolphin
+rfcoop --help
+rfcoop doctor
+rfcoop status
+rfcoop dolphin status
+rfcoop dolphin status --json
+rfcoop memory read 0x803C08D8
+rfcoop memory watch player2 --duration 5 --csv watch_p2.csv
+rfcoop memory snapshot
+rfcoop build --verify
+rfcoop build
+rfcoop build --hash
+rfcoop ghidra status
+rfcoop ghidra function 0x8009ABD8
+rfcoop test all
+rfcoop test input --channel 1
+rfcoop test hook --dry-run
+rfcoop report generate
 ```
 
-### JSON (para agentes de IA)
-```bash
+Saídas reais observadas neste ambiente (Dolphin **fechado** no momento da validação):
+
+```text
+$ rfcoop --version
+rfcoop-cli version 0.2.0
+```
+
+```json
+$ rfcoop --json dolphin status
+{
+  "status": "not_running",
+  "process_found": false,
+  "gdb_stub": false,
+  "memory_readable": false,
+  "game_loaded": null,
+  "limitations": ["Processo Dolphin não encontrado.", "..."]
+}
+```
+
+`game_loaded: null` é intencional: **processo aberto não é jogo carregado**.
+
+```text
+$ rfcoop doctor
+Overall: WARNING | 10 OK, 1 WARNING, 0 ERROR | Total: 11
+```
+
+```text
+$ rfcoop build
+Build SUCCESS
+  obj: OK   elf: OK   bin: OK   map: OK   disasm: OK
+  sha256(bin): b9424f6c5ea8153cb2b3ea6d1a0025325ede8a9d488107dd1eb59897305c9213
+```
+
+```text
+$ rfcoop test all
+PASS 7 | FAIL 0 | NOT TESTED 2 | BLOCKED 7
+```
+
+Os 7 BLOCKED são testes que exigem Dolphin/jogo/controle; não são simulados como PASS.
+
+Para agentes de IA, use sempre `--json` (global, antes do comando):
+
+```bat
 rfcoop --json dolphin status
-rfcoop --json memory read 0x803C08D8
-rfcoop doctor --json
+rfcoop --json test input --channel 1
+rfcoop --json doctor
 ```
-
-Saída JSON válida mesmo em caso de erro (campo `error`).
 
 ---
 
 ## 3. Comandos
 
-| Grupo | Comandos | Descrição |
+| Grupo | Comandos | Finalidade |
 |---|---|---|
-| `dolphin` | `status`, `processes`, `version`, `config`, `start`, `resume`, `stop` | Gerenciamento do Dolphin |
-| `memory` | `read`, `watch`, `watch-player1`, `watch-player2`, `snapshot`, `compare`, `player1`, `player2` | Leitura/monitoramento de memória |
-| `ghidra` | `status`, `function`, `references`, `symbols`, `export`, `import-exports` | Consulta a exportações do Ghidra |
-| `build` | `verify`, (build), `disassemble`, `hash`, `compare` | Build e verificação PowerPC |
-| `test` | `all`, `offline`, `input`, `player2`, `entity`, `controller`, `hook`, `stability`, `doctor` | Testes categorizados |
-| (topo) | `status`, `doctor` | Status geral e diagnóstico |
+| `dolphin` | `status`, `processes`, `version`, `config` | Diagnóstico somente leitura do emulador |
+| `memory` | `read`, `watch`, `watch-player1`, `watch-player2`, `snapshot`, `compare`, `player1`, `player2` | Leitura, monitoramento e snapshots |
+| `ghidra` | `status`, `function`, `references`, `symbols`, `export`, `import-exports` | Consulta a exportações reais do Ghidra |
+| `build` | `build` (flags `--verify`, `--disassemble`, `--hash`, `--clean`) + aliases `verify`, `disassemble`, `hash`, `compare` | Build PowerPC isolado em `reports/builds` |
+| `test` | `all`, `static`, `offline`, `integration`, `dynamic`, `functional`, `input`, `player2`, `entity`, `controller`, `hook`, `stability`, `doctor` | Testes categorizados com PASS/FAIL/NOT TESTED/BLOCKED |
+| `doctor` | (comando único) | Diagnóstico do ambiente e da política de segurança |
+| `report` | `generate`, `show` | Consolidação de evidências |
+| topo | `status` | Status agregado da ferramenta |
 
-Consulte `docs/COMANDOS.md` para detalhes de cada comando.
+Documentação completa: `docs/COMANDOS.md`.
 
 ---
 
-## 4. Endereços conhecidos
+## 4. Endereços conhecidos (referências de investigação)
 
-| Alias | Endereço | Descrição |
+| Alias | Endereço | Observação |
 |---|---|---|
-| `ch1_x`, `player2` | `0x803C08D8` | Stick X canal 1 (P2) |
-| `ch1_y` | `0x803C08DC` | Stick Y canal 1 |
-| `ch0_x`, `player1` | `0x803BFF84` | Stick X canal 0 (P1) |
+| `ch0`/`player1` | `0x803BFF2C` / `0x803BFF84` | Canal 0 / stick X |
+| `ch1`/`player2` | `0x803C0880` / `0x803C08D8` | Canal 1 / stick X |
 | `frame` | `0x80570FF4` | Frame counter |
 | `hero` | `0x803D29F8` | Registro do herói |
 | `pool` | `0x804863D8` | Pool de entidades |
-| `states` | `0x804866FC` | Estados de entidade |
+| `states` | `0x804866FC` | Estados |
 | `buttons` | `0x80546192` | Botões globais |
-| `ctrl_ptr` | `0x805711C0` | Controlador ativo P1 |
-| `player_idx` | `0x805711C8` | Índice do jogador |
-| `input_ptr` | `0x805711CC` | Input struct ativo |
 
-> Endereços são referências de investigação; valide no assembly antes de usar.
+Endereços são **referências**, não garantias de validade em qualquer estado do jogo. Offsets de botões/estruturas não comprovados não são inventados pela CLI.
 
 ---
 
 ## 5. Segurança
 
-**Operações permitidas:** leitura de memória, monitoramento, exportação, compilação, análise estática, testes offline, geração de relatórios.
+Permitido por padrão: leitura, watch, snapshots, exportação, build, análise estática, testes offline, relatórios.
 
-**Operações bloqueadas:** escrita na RAM, instalação de hooks, patches DOL, modificação de ISO/RVZ/saves, exclusão de backups.
+**Bloqueado por padrão e não implementado:** escrita na RAM, hooks, patches DOL, alteração de ISO/RVZ/saves/savestates, exclusão de backups, alteração de configurações do Dolphin, comandos que alterem o estado do jogo. **Não existe `--force`.**
 
-Não existe parâmetro `--force` que ignore essas proteções. Ver `docs/SEGURANCA.md`.
+`rfcoop dolphin` expõe apenas `status`, `processes`, `version` e `config` — não há `start`, `resume`, `stop` ou `pause`. Ver `docs/SEGURANCA.md`.
 
 ---
 
-## 6. Testes automatizados
+## 6. Testes
 
-```bash
-pytest                              # suíte completa
-rfcoop test offline                 # testes internos da CLI (5/5 PASS)
+```bat
+pytest                       :: 69 testes PASS (mocks, sem emulador)
+rfcoop test all              :: 7 PASS / 0 FAIL / 2 NOT TESTED / 7 BLOCKED
+rfcoop test offline          :: testes da própria CLI, sem Dolphin
 ```
 
-Status atual: **18 testes pytest PASS**, **5/5 testes offline PASS**.
-
-> Testes dinâmicos no Dolphin dependem de emulador rodando com jogo carregado e GDB stub ativo. Não são executados por padrão.
+Testes dinâmicos no Dolphin e testes com controle físico são reportados como `BLOCKED`/`NOT TESTED` quando não há ambiente. Nunca são apresentados como testes reais no emulador. Resultados: `docs/RESULTADOS_TESTES.md` e `reports/ESTADO_DOS_TESTES.md`.
 
 ---
 
 ## 7. Estrutura
 
-```
+```text
 rfcoop-cli/
-├── main.py                 # entry point Typer
-├── config.py               # configuração centralizada
 ├── pyproject.toml
+├── README.md
+├── docs/{ARQUITETURA,COMANDOS,INTEGRACAO_DOLPHIN,SEGURANCA,RESULTADOS_TESTES}.md
 ├── rfcoop_cli/
-│   ├── __init__.py
-│   ├── main.py             # app principal
-│   ├── config.py           # Config dataclasses
-│   └── commands/
-│       ├── dolphin.py
-│       ├── memory.py
-│       ├── ghidra.py
-│       ├── build.py
-│       ├── test.py
-│       └── doctor.py
-├── tests/test_cli.py
-└── docs/
+│   ├── __init__.py, main.py, config.py, output.py
+│   ├── safety.py, evidence.py, dme_adapter.py, ghidra_db.py
+│   └── commands/{dolphin,memory,ghidra,build,test,doctor}.py
+├── tests/test_{cli,safety,memory,dolphin,ghidra,build,evidence}.py
+└── reports/
+    ├── ESTADO_DOS_TESTES.md
+    ├── executions/  snapshots/  logs/  builds/  summaries/  ghidra_exports/
 ```
+
+Todos os relatórios são gerados dentro de `rfcoop-cli/reports/`. O código-fonte e os builds da outra IA (`02-implementacao/...`) nunca são modificados.
 
 ---
 
-## 8. Estado funcional oficial
-
-Os gates do projeto RF-Coop permanecem inalterados:
+## 8. Estado funcional oficial (inalterado)
 
 ```python
 FRAME_HOOK_DISPATCHER_LINK_CONFIRMED = False
@@ -146,8 +200,4 @@ CTRL2_NATIVE_INIT_CONFIRMED = False
 CHANNEL1_INPUT_CONFIRMED = False
 ```
 
-Progresso funcional oficial: **32%**. Esta CLI é uma ferramenta de apoio — **não** implementa o CTRL2 e **não** altera o progresso funcional.
-
----
-
-**Arquivo:** `rfcoop-cli/README.md`
+A CLI pronta **não** altera esses gates.

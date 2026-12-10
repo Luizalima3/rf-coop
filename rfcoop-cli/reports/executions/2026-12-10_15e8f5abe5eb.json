@@ -1,0 +1,38 @@
+{
+  "execution_id": "15e8f5abe5eb",
+  "test_id": "hook_install",
+  "category": "functional",
+  "command": "test hook",
+  "timestamp": "2026-12-10T10:30:55.822126",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {
+    "operation": "hook_install",
+    "executed": false,
+    "mode": "dry_run",
+    "description": "Plano hipotético de instalação de hook de frame/cave para o módulo P2. Nada foi gravado na RAM, DOL, ISO ou savestate.",
+    "addresses": [
+      "0x80408A00",
+      "0x80570FF4 (frame counter — leitura apenas)"
+    ],
+    "original_bytes": {
+      "0x80408A00": "DESCONHECIDO — requisitar dump antes de qualquer escrita"
+    },
+    "proposed_bytes": {
+      "0x80408A00": "NÃO DEFINIDO — pipeline de injeção não implementado"
+    },
+    "risks": [
+      "Corrupção do estado do jogo",
+      "Crash do Dolphin",
+      "Dessincronização entre Raguna 1 e Raguna 2",
+      "Perda de save/savestate se a cave for inválida"
+    ],
+    "revert_procedure": "Restaurar savestate anterior intacto (fora desta CLI). Esta ferramenta não modifica savestates e não possui rotina de reversão.",
+    "authorization_required": true,
+    "human_action_required": "Revisar endereço, dumpar bytes originais, redigir AUTHORIZATION.md com descrição/riscos/reversão e obter aprovação explícita antes de qualquer alteração."
+  },
+  "duration_s": 0.0,
+  "result": "BLOCKED",
+  "failure_reason": "Instalação bloqueada: Operação 'hook_install' exige autorização humana por documento. Modelo: # AUTHORIZATION\noperation: ram_write\ndescription: descrição clara e completa da alteração\naddresses:\n- 0x80408A00\noriginal_bytes: {\"0x80408A00\": \"00 00 00 00\"}\nproposed_bytes: {\"0x80408A00\": \"38 60 00 01\"}\nrisks: crash, corrupção de save, desync\nrevert_procedure: restaurar savestate anterior; descrever passo a passo\nauthorized_by: NOME DO RESPONSÁVEL\nauthorized_at: 2026-01-01T00:00:00Z\n. Revisar endereço, dumpar bytes originais, redigir AUTHORIZATION.md com descrição/riscos/reversão e obter aprovação explícita antes de qualquer alteração.",
+  "evidence_files": []
+}

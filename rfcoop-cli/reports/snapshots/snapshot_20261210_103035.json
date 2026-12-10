@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-12-10T10:30:35.291016",
+  "name": "",
+  "read_only": true,
+  "addresses": {
+    "ch1_x": {
+      "address": "0x803C08D8",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "ch1_y": {
+      "address": "0x803C08DC",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "ch1_devtype": {
+      "address": "0x803C097C",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "ch1_wpad_err": {
+      "address": "0x803C0984",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "ch0_x": {
+      "address": "0x803BFF84",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "ch0_y": {
+      "address": "0x803BFF88",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "ch0_devtype": {
+      "address": "0x803BFFFC",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "ch0_wpad_err": {
+      "address": "0x803C0004",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "frame": {
+      "address": "0x80570FF4",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "hero": {
+      "address": "0x803D29F8",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "pool": {
+      "address": "0x804863D8",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "states": {
+      "address": "0x804866FC",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "buttons": {
+      "address": "0x80546192",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "ctrl_ptr": {
+      "address": "0x805711C0",
+      "error": "Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    }
+  }
+}

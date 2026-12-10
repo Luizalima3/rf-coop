@@ -1,0 +1,21 @@
+{
+  "execution_id": "5a7be81ed7a9",
+  "test_id": "channel1_input",
+  "category": "integration",
+  "command": "test input --channel 1",
+  "timestamp": "2026-12-10T10:30:52.299875",
+  "dolphin": {},
+  "addresses": {
+    "stick_x": "0x803C08D8",
+    "stick_y": "0x803C08DC",
+    "devtype": "0x803C097C",
+    "wpad_err": "0x803C0984"
+  },
+  "observed": {
+    "physical_controller_required": true
+  },
+  "duration_s": 0.005,
+  "result": "BLOCKED",
+  "failure_reason": "Leitura indisponível; jogo/controle não verificado. Controle físico (Wiimote 2 / Porta 2) necessário para validar input do P2.",
+  "evidence_files": []
+}

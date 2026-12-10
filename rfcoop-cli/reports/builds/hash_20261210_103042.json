@@ -1,0 +1,14 @@
+{
+  "test": "build_hash",
+  "status": "ok",
+  "result": "PASS",
+  "algorithm": "sha256",
+  "hashes": {
+    "rfcoop_p2_module.bin": "b9424f6c5ea8153cb2b3ea6d1a0025325ede8a9d488107dd1eb59897305c9213",
+    "rfcoop_p2_module.elf": "19793d0b76ab4cfdc7a38ea231bfe769a101072c58027282e124f9ec220a2f50"
+  },
+  "sizes": {
+    "rfcoop_p2_module.bin": 944,
+    "rfcoop_p2_module.elf": 36820
+  }
+}

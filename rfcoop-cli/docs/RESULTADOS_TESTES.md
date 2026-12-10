@@ -1,187 +1,160 @@
-# Resultados dos Testes — RF-Coop CLI
+# Resultados dos Testes — RF-Coop CLI v0.2.0
 
-> **Última atualização:** 2026-12-09
-> **Versão da CLI:** 0.1.0
-> **Versão do Dolphin:** 2409 (Interpreter64)
-> **Jogo:** Rune Factory Frontier NTSC-U (RUFEMV)
+> Última atualização: 2026-12-10
+> Ambiente: Python 3.11.9, Windows, Dolphin.exe 2609b instalado (processo **fechado**), devkitPPC GCC 16.2.0, dme 1.3.1 importável (`is_hooked() == False`).
+> Jogo: Rune Factory Frontier NTSC-U (RUFEMV) — **não estava carregado** durante a validação.
 
----
-
-## Resumo Executivo
-
-| Categoria | Total | PASS | FAIL | BLOCKED | NOT TESTED |
-|-----------|-------|------|------|---------|------------|
-| **Offline (Estáticos)** | 5 | 5 | 0 | 0 | 0 |
-| **Integração (Dolphin)** | 7 | 3 | 1 | 3 | 0 |
-| **Total** | 12 | 8 | 1 | 3 | 0 |
-
-> **Nota:** Testes BLOCKED dependem de Dolphin rodando com jogo carregado.
+Este arquivo descreve apenas o que foi **realmente executado**. Não há resultado de emulador simulado.
 
 ---
 
-## Testes Offline (Estáticos) — Sempre Executáveis
+## 1. Suíte pytest da CLI (executada, sem emulador)
 
-| ID | Teste | Status | Duração | Detalhes |
-|----|-------|--------|---------|----------|
-| `parser_args` | Parser de argumentos CLI | ✅ PASS | 0.02s | Help text exibido corretamente |
-| `json_output` | Saída JSON válida | ✅ PASS | 0.03s | `--json dolphin status` retorna JSON válido |
-| `invalid_address` | Rejeita endereços inválidos | ✅ PASS | 0.01s | `memory read invalid` retorna exit code 1 |
-| `address_parsing` | Parsing de aliases (ch1_x, player1, frame) | ✅ PASS | 0.01s | 5/5 aliases resolvidos corretamente |
-| `value_formatting` | Formatação float/hex/u32 | ✅ PASS | 0.01s | Float 1.5 → "1.500000", hex "00 01 02 03" |
-
----
-
-## Testes de Integração (Requerem Dolphin + Jogo)
-
-| ID | Teste | Status | Duração | Detalhes / Evidência |
-|----|-------|--------|---------|----------------------|
-| `dolphin_connection` | Conexão Dolphin + dme | ✅ PASS | 0.5s | `dme.hook()`成功, PID obtido |
-| `memory_read` | Leitura frame counter | ✅ PASS | 0.1s | Frame counter: 0x39ef (14831) |
-| `channel0_input` | Input P1 (canal 0) | ✅ PASS | 0.2s | X=0.000 Y=0.081 dev=1 err=0 |
-| `channel1_input` | Input P2 (canal 1) | ❌ FAIL | 0.2s | devType=0, wpadErr=-1 (Wiimote 2 não conectado) |
-| `controller_hook` | Controller pointer global | ✅ PASS | 0.1s | `DAT_805711C0` = 0x80B3EDE0 |
-| `entity_pool` | Pool de entidades | ✅ PASS | 0.1s | Pool ptr: 0x804863D8 |
-| `second_entity` | Segunda entidade (slot 5) | ⚠️ BLOCKED | — | Requer spawn dinâmico |
-
-### Evidências de Input Canal 1 (FAIL)
-
-```json
-{
-  "test": "channel1_input",
-  "status": "FAIL",
-  "details": "devType=0, wpadErr=-1 (Wiimote 2 não conectado)",
-  "evidence": {
-    "ch1_stick_x": 0.0,
-    "ch1_stick_y": 0.0,
-    "ch1_devtype": 0,
-    "ch1_wpad_err": -1
-  }
-}
+```text
+$ python -m pytest -q
+collected 69 items
+tests\test_build.py ......       tests\test_cli.py ..........
+tests\test_dolphin.py .......    tests\test_evidence.py ......
+tests\test_ghidra.py .......... tests\test_memory.py ...........
+tests\test_safety.py ...................
+============================= 69 passed in 8.29s ==============================
 ```
 
-> **Ação necessária:** Configurar Wiimote 2 no Dolphin (Port 2 → Wiimote + Nunchuk).
+Cobertura: parser/ajuda/version, JSON global e local, erros/argumentos inválidos, endereços inválidos, Dolphin fechado, Dolphin aberto sem jogo (mock), falha de conexão (mock), leituras inválidas (mock), comparação de snapshots (válido/idêntico/ausente/JSON inválido), build (sucesso/falha/hash/disasm/verify com mocks), geração de relatórios e proteções de escrita/autorização.
+
+**69 PASS / 0 FAIL.** Todos usam mocks quando envolvem Dolphin; nenhum afirma ter rodado no emulador.
 
 ---
 
-## Testes de Build
+## 2. Comandos internos `rfcoop test` (executados)
 
-| ID | Teste | Status | Duração | Detalhes |
-|----|-------|--------|---------|----------|
-| `build_verify` | Ambiente devkitPPC + GCC | ⚠️ BLOCKED | — | devkitPPC não encontrado em C:\devkitPro |
-| `build_compile` | Compilação módulo | ⚠️ BLOCKED | — | Requer devkitPPC |
-| `build_hash` | SHA256 do binário | ⚠️ BLOCKED | — | Sem artefato |
-| `build_disassemble` | Disassembly | ⚠️ BLOCKED | — | Sem ELF |
+```text
+$ rfcoop test all
+PASS 7 | FAIL 0 | NOT TESTED 2 | BLOCKED 7
+```
 
-> **Próximo passo:** Instalar devkitPPC em `C:\devkitPro\devkitPPC`
+| Categoria | Total | PASS | FAIL | NOT TESTED | BLOCKED |
+|---|---:|---:|---:|---:|---:|
+| static | 4 | 4 | 0 | 0 | 0 |
+| offline | 3 | 3 | 0 | 0 | 0 |
+| integration | 6 | 0 | 0 | 0 | 6 |
+| dynamic | 1 | 0 | 0 | 0 | 1 |
+| functional | 2 | 0 | 0 | 2 | 0 |
+| **Total** | **16** | **7** | **0** | **2** | **7** |
 
----
+### Comprovado (sobre a CLI e medições locais)
 
-## Testes de Estabilidade
+| ID | Resultado | Evidência |
+|---|---|---|
+| `write_protection` | PASS | todas as operações bloqueadas lançam `SafetyError`; sem `--force` |
+| `no_state_commands` | PASS | `dolphin` expõe só `status/processes/version/config` |
+| `address_parsing` | PASS | 6 hex/decimal/aliases resolvidos |
+| `value_formatting` | PASS | float/hex/u32/s32/u16/s8 |
+| `parser_args` | PASS | `--help` via CliRunner |
+| `json_output` | PASS | `--json dolphin status` → JSON com `status` |
+| `invalid_address` | PASS | exit 1 + `error: invalid_address` |
 
-| Teste | Duração | Frames Capturados | Erros | Delta Médio | Status |
-|-------|---------|-------------------|-------|-------------|--------|
-| `test stability -d 60` | 60s | — | — | — | ⚠️ BLOCKED (requer Dolphin rodando) |
+> Isso **não** comprova o funcionamento do segundo Raguna.
 
----
+### Não testado
 
-## Resumo por Categoria
+| ID | Motivo |
+|---|---|
+| `second_entity` | exige spawn, controle físico, movimento independente e estados independentes no jogo |
+| `hook_install_plan` | plano gerado; nada instalado; requer autorização humana |
 
-### ✅ Comprovado (PASS)
-- Parser CLI e saída JSON
-- Parsing de endereços e aliases
-- Formatação de valores (float, hex, u32)
-- Conexão Dolphin + dme
-- Leitura de memória (frame counter, P1 input)
-- Controller pointer global
-- Entity pool access
+### Bloqueado (depende de ambiente/ação humana)
 
-### ❌ Falhou (FAIL)
-- Input canal 1 (Wiimote 2 não conectado)
-
-### ⚠️ Bloqueado (BLOCKED)
-- Testes de build (devkitPPC não instalado)
-- Teste de segunda entidade (requer spawn dinâmico)
-- Teste de estabilidade (requer sessão longa)
-- Testes de hook (requer infraestrutura de cave)
-
-### 🔵 Não Testado
-- Hook installation (dry-run only)
-- Build completo
-- Disassembly
-- Ghidra integration (sem exports)
-
----
-
-## Matriz de Dependências
-
-| Teste | Requer Dolphin | Requer Jogo | Requer Wiimote 2 | Requer devkitPPC |
-|-------|----------------|-------------|------------------|------------------|
-| Offline tests | ❌ | ❌ | ❌ | ❌ |
-| Dolphin connection | ✅ | ❌ | ❌ | ❌ |
-| Memory read | ✅ | ✅ | ❌ | ❌ |
-| Channel 0 input | ✅ | ✅ | ❌ | ❌ |
-| Channel 1 input | ✅ | ✅ | ✅ | ❌ |
-| Controller hook | ✅ | ✅ | ❌ | ❌ |
-| Entity pool | ✅ | ✅ | ❌ | ❌ |
-| Build verify | ❌ | ❌ | ❌ | ✅ |
-| Build compile | ❌ | ❌ | ❌ | ✅ |
-| Stability test | ✅ | ✅ | ❌ | ❌ |
+| ID | Motivo |
+|---|---|
+| `dolphin_connection` | Dolphin não rodando / dme sem anexação |
+| `memory_read` | sem anexação de leitura |
+| `channel0_input`, `channel1_input` | sem leitura; **controle físico necessário** (Wiimote 2 / Porta 2) |
+| `controller_hook` | sem leitura ativa |
+| `entity_pool` | sem leitura ativa |
+| `frame_advancing` | sem leitura ativa |
 
 ---
 
-## Próximas Ações Prioritárias
+## 3. Build PowerPC (executado de verdade)
 
-| Prioridade | Ação | Responsável |
-|------------|------|-------------|
-| **P0** | Conectar Wiimote 2 no Dolphin (Port 2) | Usuário |
-| **P0** | Instalar devkitPPC em `C:\devkitPro\devkitPPC` | Usuário |
-| **P1** | Criar savestate limpo com slot 5 livre | Usuário |
-| **P1** | Validar input canal 1 com movimento real | Usuário + CLI |
-| **P2** | Implementar hook de frame (M02) | Outra IA |
-| **P2** | Desmontar vtable callbacks (FUN_8009AA58/AB48/AB7C) | Outra IA |
-| **P3** | Testes de hook (dry-run → real) | Outra IA |
+```text
+$ rfcoop build --verify
+Status: ready
+gcc_version: powerpc-eabi-gcc.exe (devkitPPC) 16.2.0
+module_src_exists: OK   linker_exists: OK
 
----
+$ rfcoop build
+Build SUCCESS — obj/elf/bin/map/disasm OK
+sha256(elf): 19793d0b76ab4cfdc7a38ea231bfe769a101072c58027282e124f9ec220a2f50
+sha256(bin): b9424f6c5ea8153cb2b3ea6d1a0025325ede8a9d488107dd1eb59897305c9213
 
-## Evidências Coletadas
+$ rfcoop build --hash
+rfcoop_p2_module.bin sha256: b9424f6c5ea8153cb2b3ea6d1a0025325ede8a9d488107dd1eb59897305c9213
+rfcoop_p2_module.elf sha256: 19793d0b76ab4cfdc7a38ea231bfe769a101072c58027282e124f9ec220a2f50
+```
 
-### Logs de Execução
-- `reports/logs/m01_saida.txt` — Teste canal 1 (FAIL)
-- `reports/logs/m02_check_boot_limpo.py` — Boot limpo
-- `reports/logs/varredura_saida.txt` — Varredura de memória
+Evidências: `reports/builds/build_*.json`, `reports/logs/build_*.log`, `reports/builds/rfcoop_p2_module.*`.
 
-### Snapshots
-- `reports/snapshots/` — Snapshots de memória (canais 0/1, frame, hero, pool)
-
-### Builds
-- `02-implementacao/D-modulo-powerpc/build/` — Artefatos de build (quando disponível)
+> Compilação bem-sucedida **não** é prova de que o módulo foi injetado ou de que o P2 funciona. Nenhum artefato foi instalado no jogo.
 
 ---
 
-## Classificação de Evidências
+## 4. Ghidra (executado, dados reais)
 
-| Classificação | Definição | Exemplos |
-|---------------|-----------|----------|
-| **CONFIRMADO ESTATICAMENTE** | Assembly/decompilação direta | `FUN_800A2D40` = 4 instruções PPC |
-| **CONFIRMADO DINAMICAMENTE** | Validado no Dolphin rodando | Frame counter avançando |
-| **PROVÁVEL** | Forte indício, não testado | Canal 1 atualiza a 60Hz |
-| **HIPÓTESE** | Baseado em padrões | Botões canal 1 em offsets variáveis |
-| **NÃO COMPROVADO** | Sem evidência | Init conteúdo subobjetos |
-| **DESCONHECIDO** | Fora do escopo atual | Tamanho subobjetos |
+```text
+$ rfcoop ghidra status
+status: ready
+functions_indexed: 13232
+source_files: 27
+known_functions_found: 8
+```
 
----
-
-## Conclusão
-
-**Status geral:** ✅ **CLI FUNCIONAL** — Core features operacionais
-
-**Bloqueadores atuais:**
-1. Wiimote 2 não conectado → Input P2 inoperante
-2. devkitPPC não instalado → Build inoperante
-3. Hook de frame não implementado → Atualização P2 impossível
-
-**Próximo milestone:** Conectar Wiimote 2 + instalar devkitPPC → Validar `test all` com PASS em todos os testes de integração.
+`ghidra export` gravou `reports/ghidra_exports/ghidra_export_*.json` com dados lidos de `index.tsv`/`decomp_*.c`. Consultas de função e referências funcionam sobre o índice real; nenhum resultado foi inventado.
 
 ---
 
-*Relatório gerado automaticamente por `rfcoop test all --save reports/ESTADO_DOS_TESTES.md`*
+## 5. Doctor (executado)
+
+```text
+$ rfcoop doctor
+Overall: WARNING | 10 OK, 1 WARNING, 0 ERROR | Total: 11
+```
+
+Único WARNING: `python_dependencies` (`pytest_mock` opcional ausente). Nenhuma dependência foi instalada.
+
+---
+
+## 6. Matriz de dependências (honesta)
+
+| Teste | Dolphin | Jogo carregado | Controle físico | devkitPPC | Executado? |
+|---|---|---|---|---|---|
+| pytest (69) | não | não | não | não (mocks) | **sim, PASS** |
+| test static/offline | não | não | não | não | **sim, PASS** |
+| test integration | sim | sim | P1/P2 | não | não — BLOCKED |
+| test dynamic | sim | sim | não | não | não — BLOCKED |
+| test functional (P2) | sim | sim | **sim** | não | não — NOT TESTED |
+| build verify/compile | não | não | não | sim | **sim, PASS** |
+| ghidra status/function | não | não | não | não | **sim, PASS** |
+| test hook | não | não | não | não | somente plano, NOT TESTED |
+
+---
+
+## 7. Gates oficiais (inalterados)
+
+```python
+FRAME_HOOK_DISPATCHER_LINK_CONFIRMED = False
+CTRL2_NATIVE_INIT_CONFIRMED = False
+CHANNEL1_INPUT_CONFIRMED = False
+```
+
+## 8. Conclusão
+
+A **CLI está funcional e testada**; o **RF-Coop não foi declarado funcional**. Para transformar os testes BLOCKED/NOT TESTED em PASS é necessário:
+
+1. Abrir o Dolphin com o jogo carregado e anexação de leitura disponível.
+2. Conectar o Wiimote 2 na Porta 2 (ação humana / controle físico).
+3. Validar spawn, movimento independente e estados independentes do segundo Raguna no jogo.
+4. Somente então atualizar os gates oficiais — fora do escopo desta CLI.
+
+Relatório consolidado gerado automaticamente: `reports/ESTADO_DOS_TESTES.md`.

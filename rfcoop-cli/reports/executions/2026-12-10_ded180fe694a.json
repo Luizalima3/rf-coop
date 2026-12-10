@@ -1,0 +1,14 @@
+{
+  "execution_id": "ded180fe694a",
+  "test_id": "json_output",
+  "category": "offline",
+  "command": "test all",
+  "timestamp": "2026-12-10T10:20:01.815734",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 2.3054,
+  "result": "PASS",
+  "failure_reason": "",
+  "evidence_files": []
+}

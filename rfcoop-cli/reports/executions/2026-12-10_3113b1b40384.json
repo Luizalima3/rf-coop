@@ -1,0 +1,40 @@
+{
+  "execution_id": "3113b1b40384",
+  "test_id": "hook_install_plan",
+  "category": "functional",
+  "command": "test all",
+  "timestamp": "2026-12-10T10:21:02.884190",
+  "dolphin": {},
+  "addresses": {
+    "0x80408A00": "DESCONHECIDO — requisitar dump antes de qualquer escrita"
+  },
+  "observed": {
+    "operation": "hook_install",
+    "executed": false,
+    "mode": "dry_run",
+    "description": "Plano hipotético de instalação de hook de frame/cave para o módulo P2. Nada foi gravado na RAM, DOL, ISO ou savestate.",
+    "addresses": [
+      "0x80408A00",
+      "0x80570FF4 (frame counter — leitura apenas)"
+    ],
+    "original_bytes": {
+      "0x80408A00": "DESCONHECIDO — requisitar dump antes de qualquer escrita"
+    },
+    "proposed_bytes": {
+      "0x80408A00": "NÃO DEFINIDO — pipeline de injeção não implementado"
+    },
+    "risks": [
+      "Corrupção do estado do jogo",
+      "Crash do Dolphin",
+      "Dessincronização entre Raguna 1 e Raguna 2",
+      "Perda de save/savestate se a cave for inválida"
+    ],
+    "revert_procedure": "Restaurar savestate anterior intacto (fora desta CLI). Esta ferramenta não modifica savestates e não possui rotina de reversão.",
+    "authorization_required": true,
+    "human_action_required": "Revisar endereço, dumpar bytes originais, redigir AUTHORIZATION.md com descrição/riscos/reversão e obter aprovação explícita antes de qualquer alteração."
+  },
+  "duration_s": 0.0,
+  "result": "NOT_TESTED",
+  "failure_reason": "Plano de hook gerado; nada foi gravado. Requer autorização humana específica.",
+  "evidence_files": []
+}

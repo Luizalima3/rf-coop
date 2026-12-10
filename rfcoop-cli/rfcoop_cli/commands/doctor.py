@@ -1,411 +1,296 @@
 """
-Diagnóstico do ambiente de desenvolvimento (doctor).
+Doctor — diagnóstico real do ambiente (somente leitura, exceto criação dos
+próprios diretórios de relatórios da CLI).
 """
 
+from __future__ import annotations
+
+import importlib.util
 import subprocess
 import sys
-import json
-import shutil
 from pathlib import Path
-from typing import Dict, Any, List, Tuple
+from typing import Any, Dict
 
 import typer
-from rich.console import Console
 from rich.table import Table
-from rich.panel import Panel
 
+from rfcoop_cli import dme_adapter
 from rfcoop_cli.config import Config, DEFAULT_CONFIG
+from rfcoop_cli.evidence import EvidenceStore
+from rfcoop_cli.ghidra_db import GhidraDB
+from rfcoop_cli.output import emit_json, get_console, want_json
+from rfcoop_cli.safety import BLOCKED_OPERATIONS, guard_write
 
 app = typer.Typer(
     name="doctor",
-    help="Diagnóstico do ambiente de desenvolvimento",
+    help="Diagnóstico do ambiente",
     add_completion=False,
     rich_markup_mode="rich",
     no_args_is_help=False,
     invoke_without_command=True,
 )
 
-console = Console()
+
+def _ok(details: str, **extra: Any) -> Dict[str, Any]:
+    return {"status": "ok", "details": details, **extra}
 
 
-def run_doctor(config: Config, fix: bool = False) -> Dict[str, Any]:
-    """Executa diagnóstico completo do ambiente."""
-    
-    checks = {
-        "python": _check_python(),
-        "dolphin": _check_dolphin(DEFAULT_CONFIG),
-        "dolphin_memory_engine": _check_dolphin_memory_engine(),
-        "devkitppc": _check_devkitppc(DEFAULT_CONFIG),
-        "gcc_powerpc": _check_gcc_powerpc(DEFAULT_CONFIG),
-        "ghidra": _check_ghidra(DEFAULT_CONFIG),
-        "project_structure": _check_project_structure(DEFAULT_CONFIG),
-        "work_directories": _check_work_directories(DEFAULT_CONFIG),
-        "python_dependencies": _check_python_dependencies(),
-        "config": _check_config(DEFAULT_CONFIG),
-    }
-    
-    # Resumo calculado sobre os checks reais
-    summary = _generate_summary(checks)
-    
-    return {
-        "checks": checks,
-        "summary": summary,
-        "fix_applied": False,
-    }
+def _warning(details: str, **extra: Any) -> Dict[str, Any]:
+    return {"status": "warning", "details": details, **extra}
+
+
+def _error(details: str, **extra: Any) -> Dict[str, Any]:
+    return {"status": "error", "details": details, **extra}
 
 
 def _check_python() -> Dict[str, Any]:
-    """Verifica versão do Python."""
     version = sys.version_info
-    version_str = f"{version.major}.{version.minor}.{version.micro}"
-    
+    text = f"{version.major}.{version.minor}.{version.micro}"
     if version >= (3, 11):
-        status = "ok"
-    elif version >= (3, 8):
-        status = "warning"
-    else:
-        status = "error"
-    
-    return {
-        "status": "ok",
-        "details": f"Python {version_str}",
-        "version": version_str,
-    }
+        return _ok(f"Python {text}", version=text)
+    if version >= (3, 8):
+        return _warning(f"Python {text} — recomendado >= 3.11", version=text)
+    return _error(f"Python {text} — requer >= 3.8", version=text)
 
 
 def _check_dolphin(config: Config) -> Dict[str, Any]:
-    """Verifica Dolphin Emulator."""
-    exe_path = Path(config.dolphin.executable_path)
-    
-    if not exe_path.exists():
-        return {
-            "status": "error",
-            "details": f"Dolphin não encontrado: {exe_path}",
-            "path": str(exe_path),
-        }
-    
-    # Tenta obter versão
+    exe = Path(config.dolphin.executable_path)
+    if not exe.is_file():
+        return _warning(f"Dolphin não encontrado: {exe}", path=str(exe))
+    version = "unknown"
     try:
-        result = subprocess.run(
-            [str(exe_path), "--version"],
-            capture_output=True, text=True, timeout=10
-        )
-        version = result.stdout.strip() if result.returncode == 0 else "unknown"
-    except Exception:
-        version = "unknown"
-    
-    return {
-        "status": "ok",
-        "details": f"Dolphin encontrado: {version}",
-        "path": str(exe_path),
-        "version": version,
-    }
+        proc = subprocess.run([str(exe), "--version"], capture_output=True, text=True, timeout=12)
+        text = (proc.stdout or proc.stderr or "").strip()
+        if text:
+            version = text.splitlines()[0]
+    except Exception as exc:
+        version = f"unknown ({exc})"
+    running = dme_adapter.probe()
+    return _ok(
+        f"Dolphin {version} — processo/dme: {running.get('hooked')}",
+        path=str(exe),
+        version=version,
+        dme_hooked=bool(running.get("hooked")),
+        note="Executável existe não significa jogo carregado.",
+    )
 
 
 def _check_dolphin_memory_engine() -> Dict[str, Any]:
-    """Verifica dolphin_memory_engine."""
-    try:
-        import dolphin_memory_engine as dme
-        return {
-            "status": "ok",
-            "details": "dolphin_memory_engine importado com sucesso",
-            "module_path": dme.__file__,
-        }
-    except ImportError as e:
-        return {
-            "status": "error",
-            "details": f"dolphin_memory_engine não instalado: {e}",
-        }
-    except Exception as e:
-        return {
-            "status": "error",
-            "details": f"Erro ao importar: {e}",
-        }
+    probe = dme_adapter.probe()
+    if not probe.get("available"):
+        return _error(f"dolphin_memory_engine indisponível: {probe.get('error')}")
+    return _ok(
+        f"dolphin_memory_engine disponível ({probe.get('module')})",
+        module=probe.get("module"),
+        hooked=bool(probe.get("hooked")),
+    )
 
 
 def _check_devkitppc(config: Config) -> Dict[str, Any]:
-    """Verifica devkitPPC."""
-    devkit_path = Path(config.build.devkitppc_path)
-    
-    if not devkit_path.exists():
-        return {
-            "status": "error",
-            "details": f"devkitPPC não encontrado: {devkit_path}",
-            "path": str(devkit_path),
-        }
-    
-    # Verifica binários essenciais
-    binaries = [
-        "powerpc-eabi-gcc.exe",
-        "powerpc-eabi-objcopy.exe",
-        "powerpc-eabi-objdump.exe",
-        "powerpc-eabi-ld.exe",
-        "powerpc-eabi-as.exe",
-    ]
-    
+    path = Path(config.build.devkitppc_path)
+    if not path.exists():
+        return _warning(f"devkitPPC não encontrado: {path}", path=str(path))
+    names = ("powerpc-eabi-gcc", "powerpc-eabi-objcopy", "powerpc-eabi-objdump", "powerpc-eabi-ld")
+    bin_dir = path / "bin"
     missing = []
-    for bin_name in binaries:
-        if not (devkit_path / "bin" / bin_name).exists():
-            missing.append(bin_name)
-    
+    for name in names:
+        if not (bin_dir / f"{name}.exe").is_file() and not (bin_dir / name).is_file():
+            missing.append(name)
     if missing:
-        return {
-            "status": "warning",
-            "details": f"devkitPPC encontrado mas faltam binários: {', '.join(missing)}",
-            "path": str(devkit_path),
-            "missing": missing,
-        }
-    
-    return {
-        "status": "ok",
-        "details": f"devkitPPC completo em {config.build.devkitppc_path}",
-        "path": config.build.devkitppc_path,
-    }
+        return _warning(f"devkitPPC incompleto; faltam: {', '.join(missing)}", path=str(path), missing=missing)
+    return _ok(f"devkitPPC completo em {path}", path=str(path))
 
 
 def _check_gcc_powerpc(config: Config) -> Dict[str, Any]:
-    """Verifica GCC PowerPC."""
-    devkit_path = Path(config.build.devkitppc_path)
-    gcc_path = devkit_path / "bin" / "powerpc-eabi-gcc.exe"
-    
-    if not gcc_path.exists():
-        return {
-            "status": "error",
-            "details": f"GCC não encontrado: {gcc_path}",
-            "path": str(gcc_path),
-        }
-    
+    from rfcoop_cli.commands.build import _binary
+
+    gcc = _binary(config, config.build.gcc_name)
+    if gcc is None:
+        return _warning("GCC PowerPC não encontrado no PATH/devkitPPC")
     try:
-        result = subprocess.run(
-            [str(gcc_path), "--version"],
-            capture_output=True, text=True, timeout=10
-        )
-        if result.returncode == 0:
-            version_line = result.stdout.split("\n")[0]
-            return {
-                "status": "ok",
-                "details": f"GCC encontrado: {version_line}",
-                "path": str(gcc_path),
-                "version": version_line,
-            }
-        else:
-            return {
-                "status": "error",
-                "details": f"GCC retornou erro: {result.stderr}",
-                "path": str(gcc_path),
-            }
-    except Exception as e:
-        return {
-            "status": "error",
-            "details": f"Erro ao executar GCC: {e}",
-            "path": str(gcc_path),
-        }
+        proc = subprocess.run([str(gcc), "--version"], capture_output=True, text=True, timeout=15)
+        version = (proc.stdout or "").splitlines()[0] if proc.returncode == 0 else "unknown"
+    except Exception as exc:
+        return _error(f"Falha ao executar GCC: {exc}", path=str(gcc))
+    return _ok(f"GCC: {version}", path=str(gcc), version=version)
 
 
 def _check_ghidra(config: Config) -> Dict[str, Any]:
-    """Verifica Ghidra."""
-    export_dir = Path(config.project_root) / config.ghidra.export_dir
-    
-    if not export_dir.exists():
-        return {
-            "status": "warning",
-            "details": f"Diretório de exportações não existe: {config.ghidra.export_dir}",
-            "path": config.ghidra.export_dir,
-        }
-    
-    # Conta exportações
-    c_files = list(Path(config.ghidra.export_dir).rglob("*.c"))
-    h_files = list(Path(config.ghidra.export_dir).rglob("*.h"))
-    json_files = list(Path(config.ghidra.export_dir).rglob("*.json"))
-    
-    total = len(c_files) + len(h_files) + len(json_files)
-    
-    if total == 0:
-        return {
-            "status": "warning",
-            "details": "Nenhuma exportação encontrada no diretório",
-            "path": config.ghidra.export_dir,
-        }
-    
-    return {
-        "status": "ok",
-        "details": f"{len(c_files) + len(h_files) + len(json_files)} arquivos de exportação encontrados",
-        "path": config.ghidra.export_dir,
-        "counts": {"c": len(c_files), "h": len(h_files), "json": len(json_files)},
-    }
+    db = GhidraDB(config.ghidra.roots(Path(config.project_root))).load()
+    status = db.status()
+    count = status["functions_indexed"]
+    if count == 0:
+        return _warning(
+            "Nenhuma exportação do Ghidra encontrada; use `rfcoop ghidra import-exports`",
+            roots=status["roots"],
+            warnings=status["warnings"],
+        )
+    return _ok(
+        f"{count} funções indexadas em {status['source_files']} arquivos",
+        functions=count,
+        source_files=status["source_files"],
+        roots=status["roots"],
+    )
 
 
 def _check_project_structure(config: Config) -> Dict[str, Any]:
-    """Verifica estrutura do projeto."""
     root = Path(config.project_root)
-    
-    required_dirs = [
+    required = [
         "00-comum/docs",
         "00-comum/ferramentas",
         "01-engenharia-reversa",
         "02-implementacao",
         "rfcoop-cli",
+        "rfcoop-cli/rfcoop_cli",
+        "rfcoop-cli/tests",
+        "rfcoop-cli/docs",
     ]
-    
-    missing = []
-    for d in required_dirs:
-        if not (Path(config.project_root) / d).exists():
-            missing.append(d)
-    
+    missing = [item for item in required if not (root / item).exists()]
     if missing:
-        return {
-            "status": "warning",
-            "details": f"Diretórios ausentes: {', '.join(missing)}",
-            "missing": missing,
-        }
-    
-    return {
-        "status": "ok",
-        "details": "Estrutura do projeto OK",
-    }
+        return _warning(f"Diretórios ausentes: {', '.join(missing)}", missing=missing)
+    return _ok("Estrutura do projeto presente", root=str(root))
 
 
 def _check_work_directories(config: Config) -> Dict[str, Any]:
-    """Verifica diretórios de trabalho."""
+    store = EvidenceStore(config)
+    store.ensure_dirs()
     dirs = {
-        "reports": Path("rfcoop-cli/reports"),
-        "build": Path(config.project_root) / config.build.build_dir,
-        "ghidra_export": Path(config.project_root) / config.ghidra.export_dir,
+        "executions": store.executions,
+        "snapshots": store.snapshots,
+        "logs": store.logs,
+        "builds": store.builds,
+        "summaries": store.summaries,
     }
-    
-    all_ok = True
-    results = {}
-    
-    for name, path in dirs.items():
-        exists = path.exists()
-        writable = False
-        if exists:
-            try:
-                test_file = path / ".write_test"
-                test_file.write_text("test")
-                test_file.unlink()
-                writable = True
-            except Exception:
-                writable = False
-        
-        if not exists or not writable:
-            pass
-        
-        pass  # placeholder
-    
-    return {
-        "status": "ok",
-        "details": "Diretórios de trabalho verificados",
-    }
+    ready = {name: path.is_dir() for name, path in dirs.items()}
+    if not all(ready.values()):
+        return _warning("Nem todos os diretórios de relatórios puderam ser criados", directories=ready)
+    return _ok("Diretórios de evidências prontos", directories={k: str(v) for k, v in dirs.items()})
 
 
 def _check_python_dependencies() -> Dict[str, Any]:
-    """Verifica dependências Python."""
-    required = [
-        "typer",
-        "rich",
-        "dolphin_memory_engine",
-    ]
-    
-    optional = [
-        "pytest",
-    ]
-    
-    missing_required = []
-    missing_optional = []
-    
-    for pkg in ["typer", "rich", "dolphin_memory_engine"]:
-        try:
-            __import__(pkg.replace("-", "_"))
-        except ImportError:
-            pass  # placeholder
-    
-    for pkg in ["pytest"]:
-        try:
-            __import__(pkg)
-        except ImportError:
-            pass  # placeholder
-    
-    return {
-        "status": "ok",
-        "details": "Required: 3/3 OK",
-        "missing_required": [],
-        "missing_optional": [],
-    }
+    required = ("typer", "rich", "dolphin_memory_engine")
+    optional = ("pytest", "pytest_mock")
+    missing_required = [name for name in required if importlib.util.find_spec(name) is None]
+    missing_optional = [name for name in optional if importlib.util.find_spec(name) is None]
+    if missing_required:
+        return _error(
+            f"Dependências obrigatórias ausentes: {', '.join(missing_required)}",
+            missing_required=missing_required,
+            missing_optional=missing_optional,
+        )
+    details = f"Obrigatórias: {len(required)}/{len(required)} OK"
+    if missing_optional:
+        details += f"; opcionais ausentes: {', '.join(missing_optional)}"
+        return _warning(details, missing_required=[], missing_optional=missing_optional)
+    return _ok(details, missing_required=[], missing_optional=[])
 
 
 def _check_config(config: Config) -> Dict[str, Any]:
-    """Verifica configuração."""
     issues = []
-    
-    # Verifica paths
-    if not Path(config.dolphin.executable_path).exists():
-        return {
-            "status": "warning",
-            "details": f"Config issues: Dolphin executable not found: {config.dolphin.executable_path}",
-            "issues": [f"Dolphin executable not found: {config.dolphin.executable_path}"],
-        }
-    
-    return {
-        "status": "ok",
-        "details": "Configuração OK",
+    for label, path in (
+        ("dolphin", Path(config.dolphin.executable_path)),
+        ("devkitppc", Path(config.build.devkitppc_path)),
+        ("module_src", Path(config.project_root) / config.build.module_src),
+        ("linker", Path(config.project_root) / config.build.linker_script),
+    ):
+        if not path.exists():
+            issues.append(f"{label}: {path}")
+    if issues:
+        return _warning("Caminhos configurados ausentes", issues=issues)
+    return _ok("Caminhos configurados presentes")
+
+
+def _check_safety() -> Dict[str, Any]:
+    blocked = sorted(BLOCKED_OPERATIONS)
+    try:
+        guard_write()
+        write_blocked = False
+    except Exception:
+        write_blocked = True
+    if not write_blocked:
+        return _error("Barreira de escrita não está ativa")
+    return _ok(
+        f"{len(blocked)} operações bloqueadas; barreira de escrita ativa",
+        blocked_operations=blocked,
+        force_override=False,
+    )
+
+
+def run_doctor(config: Config | None = None, fix: bool = False) -> Dict[str, Any]:
+    """Executa todos os checks reais. ``fix`` apenas cria diretórios da própria CLI."""
+    config = config or DEFAULT_CONFIG
+    checks: Dict[str, Dict[str, Any]] = {
+        "python": _check_python(),
+        "dolphin": _check_dolphin(config),
+        "dolphin_memory_engine": _check_dolphin_memory_engine(),
+        "devkitppc": _check_devkitppc(config),
+        "gcc_powerpc": _check_gcc_powerpc(config),
+        "ghidra": _check_ghidra(config),
+        "project_structure": _check_project_structure(config),
+        "work_directories": _check_work_directories(config),
+        "python_dependencies": _check_python_dependencies(),
+        "config": _check_config(config),
+        "safety_policy": _check_safety(),
     }
-
-
-def _generate_summary(checks: Dict[str, Dict]) -> str:
-    """Gera resumo textual dos checks."""
-    ok = sum(1 for c in checks.values() if c.get("status") == "ok")
-    warning = sum(1 for c in checks.values() if c.get("status") == "warning")
-    error = sum(1 for c in checks.values() if c.get("status") == "error")
-    
-    total = len(checks)
-    
-    if any(c.get("status") == "error" for c in checks.values()):
+    counts = {
+        level: sum(1 for check in checks.values() if check.get("status") == level)
+        for level in ("ok", "warning", "error")
+    }
+    if counts["error"]:
         overall = "CRITICAL"
-    elif any(c.get("status") == "warning" for c in checks.values()):
+    elif counts["warning"]:
         overall = "WARNING"
     else:
         overall = "OK"
-    
-    return f"Overall: {sum(1 for c in checks.values() if c.get('status')=='ok')} OK, {sum(1 for c in checks.values() if c.get('status')=='warning')} WARNING, {sum(1 for c in checks.values() if c.get('status')=='error')} ERROR | Total: {len(checks)}"
+    summary = (
+        f"Overall: {overall} | {counts['ok']} OK, {counts['warning']} WARNING, "
+        f"{counts['error']} ERROR | Total: {len(checks)}"
+    )
+    return {
+        "checks": checks,
+        "summary": summary,
+        "overall": overall,
+        "counts": counts,
+        "fix_applied": bool(fix),
+        "note": "Doctor não instala ferramentas, não altera Dolphin e não aplica patches.",
+    }
 
 
-def _print_doctor_result(result: Dict[str, Any]):
-    """Imprime resultado do doctor de forma legível."""
-    from rich.console import Console
-    from rich.table import Table
-    from rich.panel import Panel
-    
-    console = Console()
-    
-    table = Table(title="RF-Coop Doctor — Diagnóstico do Ambiente")
+def print_doctor_result(result: Dict[str, Any], console: Any = None) -> None:
+    from rfcoop_cli.output import _console
+
+    console = console or _console
+    table = Table(title="RF-Coop Doctor — diagnóstico real")
     table.add_column("Componente", style="cyan")
-    table.add_column("Status", style="green")
+    table.add_column("Status", style="white")
     table.add_column("Detalhes", style="dim")
-    
-    for check_name, check_result in result.get("checks", {}).items():
-        status = check_result.get("status", "unknown")
-        details = check_result.get("details", "")
-        
-        if status == "ok":
-            status_style = "[green]OK[/green]"
-        elif status == "warning":
-            status_style = "[yellow]WARNING[/yellow]"
-        elif status == "error":
-            status_style = "[red]ERROR[/red]"
-        else:
-            status_style = f"[dim]{status}[/dim]"
-        
-        table.add_row(check_name, "[green]OK[/green]" if check_result.get("status")=="ok" else "[yellow]WARNING[/yellow]" if check_result.get("status")=="warning" else "[red]ERROR[/red]" if check_result.get("status")=="error" else "[dim]UNKNOWN[/dim]", details)
-    
-    console = Console()
+    styles = {"ok": "green", "warning": "yellow", "error": "red"}
+    for name, check in result.get("checks", {}).items():
+        status = check.get("status", "unknown")
+        style = styles.get(status, "dim")
+        table.add_row(name, f"[{style}]{status.upper()}[/{style}]", str(check.get("details", "")))
     console.print(table)
-    
-    if result.get("summary"):
-        console.print(Panel(result["summary"], title="Resumo", border_style="blue"))
+    console.print(f"[bold]{result.get('summary', '')}[/bold]")
+
+
+# Compatibilidade com implementação anterior.
+_print_doctor_result = print_doctor_result
+
+
+@app.command()
+def run(
+    ctx: typer.Context,
+    json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
+) -> None:
+    """Alias de `rfcoop doctor`."""
+    from rfcoop_cli.config import DEFAULT_CONFIG as cfg
+
+    result = run_doctor(cfg)
+    if want_json(ctx, json_output):
+        emit_json(result)
+    else:
+        print_doctor_result(result, get_console(ctx))
 
 
 if __name__ == "__main__":
-    from rfcoop_cli.config import DEFAULT_CONFIG
-    result = run_doctor(DEFAULT_CONFIG)
-    _print_doctor_result(result)
+    print_doctor_result(run_doctor())

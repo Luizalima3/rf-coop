@@ -1,0 +1,32 @@
+{
+  "execution_id": "ef6f1517e404",
+  "test_id": "build_compile",
+  "category": "build",
+  "command": "build build_compile",
+  "timestamp": "2026-12-10T13:20:56.962831+00:00",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {
+    "status": "success",
+    "outputs": {
+      "obj": true,
+      "elf": true,
+      "bin": true,
+      "map": true,
+      "disasm": true
+    },
+    "hashes": {
+      "elf": "19793d0b76ab4cfdc7a38ea231bfe769a101072c58027282e124f9ec220a2f50",
+      "bin": "b9424f6c5ea8153cb2b3ea6d1a0025325ede8a9d488107dd1eb59897305c9213"
+    }
+  },
+  "duration_s": 0.0,
+  "result": "PASS",
+  "failure_reason": "build executado",
+  "evidence_files": [
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds\\rfcoop_p2_module.elf",
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds\\rfcoop_p2_module.bin",
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds\\rfcoop_p2_module.map",
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds\\rfcoop_p2_module.disasm"
+  ]
+}

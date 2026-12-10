@@ -1,544 +1,600 @@
 """
-Comandos de leitura e monitoramento de memória.
+Leitura, monitoramento, snapshot e comparação de memória emulada.
+
+SOMENTE LEITURA: toda leitura passa por ``dme_adapter`` (validação de endereço,
+tamanho e anexação somente-leitura). Nenhuma escrita é implementada.
 """
 
-import time
-import struct
+from __future__ import annotations
+
 import csv
 import json
-import signal
-from typing import Dict, Any, List, Optional
+import struct
+import time
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 import typer
-from rich.console import Console
 from rich.table import Table
-from rich.panel import Panel
-from rich.progress import Progress, SpinnerColumn, TextColumn
 
-from rfcoop_cli.config import Config, DEFAULT_CONFIG, MemoryConfig
+from rfcoop_cli import dme_adapter
+from rfcoop_cli.config import Config, DEFAULT_CONFIG
+from rfcoop_cli.evidence import EvidenceStore, ExecutionRecord
+from rfcoop_cli.output import emit_json, get_console, want_json
 
 app = typer.Typer(
     name="memory",
-    help="Leitura e monitoramento de memória do Dolphin",
+    help="Leitura e monitoramento de memória (somente leitura)",
     add_completion=False,
     rich_markup_mode="rich",
     no_args_is_help=True,
 )
 
-console = Console()
-
-# Variável global para interrupção
 _running = False
 
 
-def get_config() -> Config:
+def get_config(ctx: Optional[typer.Context] = None) -> Config:
+    if ctx is not None and ctx.obj and isinstance(ctx.obj.get("config"), Config):
+        return ctx.obj["config"]
     return DEFAULT_CONFIG
 
 
-def get_status() -> dict:
-    """Retorna status da memória."""
-    try:
-        import dolphin_memory_engine as dme
-        hooked = dme.is_hooked()
-        if not hooked:
-            dme.hook()
-            hooked = dme.is_hooked()
-        return {
-            "status": "connected" if hooked else "disconnected",
-            "hooked": hooked,
-            "pid": dme.get_pid() if hasattr(dme, "get_pid") and hooked else None,
-        }
-    except Exception as e:
-        return {"status": "error", "error": str(e)}
+def get_status(ctx: Optional[typer.Context] = None) -> Dict[str, Any]:
+    """Status da memória. Não chama hook(); apenas sonda (usado por `status`/`doctor`)."""
+    probe = dme_adapter.probe()
+    return {
+        "status": "connected" if probe.get("hooked") else "disconnected",
+        "hooked": bool(probe.get("hooked")),
+        "available": bool(probe.get("available")),
+        "pid": probe.get("pid"),
+        "error": probe.get("error"),
+        "note": probe.get("note"),
+    }
 
 
-def _read_memory(addr: int, size: int = 4, quiet: bool = False) -> Optional[bytes]:
-    """Lê bytes da memória. quiet=True suprime mensagens (para modo --json)."""
+def parse_address(address: str, config: Optional[Config] = None) -> Optional[int]:
+    """Converte hex, decimal ou alias conhecido em endereço."""
+    cfg = config or DEFAULT_CONFIG
+    mem = cfg.memory
+    aliases = {
+        "ch0": mem.ch0_base,
+        "ch1": mem.ch1_base,
+        "ch0_x": mem.ch0_stick_x,
+        "ch0_y": mem.ch0_stick_y,
+        "ch0_devtype": mem.ch0_devtype,
+        "ch0_wpad_err": mem.ch0_wpad_err,
+        "ch1_x": mem.ch1_stick_x,
+        "ch1_y": mem.ch1_stick_y,
+        "ch1_devtype": mem.ch1_devtype,
+        "ch1_wpad_err": mem.ch1_wpad_err,
+        "ch1_buttons": mem.ch1_buttons,
+        "player1": mem.ch0_stick_x,
+        "player2": mem.ch1_stick_x,
+        "frame": mem.frame_counter,
+        "hero": mem.hero_registry,
+        "pool": mem.entity_pool,
+        "states": mem.entity_states,
+        "buttons": mem.buttons_global,
+        "ctrl_ptr": mem.active_controller_ptr,
+        "player_idx": mem.player_index,
+        "input_ptr": mem.active_input_ptr,
+    }
+    key = address.strip().lower()
+    if key in aliases:
+        return aliases[key]
     try:
-        import dolphin_memory_engine as dme
-        if not dme.is_hooked():
-            dme.hook()
-        return dme.read_bytes(addr, size)
-    except Exception as e:
-        if not quiet:
-            console.print(f"[red]Erro ao ler memória: {e}[/red]")
+        if key.startswith("0x"):
+            return int(key, 16)
+        if key.startswith("0x") is False and any(c in key for c in "abcdefABCDEF"):
+            # hex sem prefixo (ex.: 803C08D8) — aceito apenas quando há letras
+            return int(key, 16)
+        return int(key, 10)
+    except ValueError:
         return None
 
 
-def _read_float(addr: int) -> Optional[float]:
-    """Lê float big-endian."""
-    data = _read_memory(addr, 4)
-    if data:
-        return struct.unpack(">f", data)[0]
-    return None
+# Compatibilidade com a API anterior.
+def _parse_address_alias(address: str, config: Optional[Config] = None) -> Optional[int]:
+    return parse_address(address, config)
 
 
-def _read_u32(addr: int) -> Optional[int]:
-    """Lê u32 big-endian."""
-    data = _read_memory(addr, 4)
-    if data:
-        return struct.unpack(">I", data)[0]
-    return None
+def read_bytes(address: int, size: int = 4) -> bytes:
+    """Leitura validada (sempre somente-leitura)."""
+    return dme_adapter.read_bytes(address, size)
 
 
-def _read_s32(addr: int) -> Optional[int]:
-    """Lê s32 big-endian."""
-    data = _read_memory(addr, 4)
-    if data:
-        return struct.unpack(">i", data)[0]
-    return None
-
-
-def _read_s8(addr: int) -> Optional[int]:
-    """Lê s8."""
-    data = _read_memory(addr, 1)
-    if data:
-        return struct.unpack(">b", data)[0]
-    return None
-
-
-def _read_u16(addr: int) -> Optional[int]:
-    """Lê u16 big-endian."""
-    data = _read_memory(addr, 2)
-    if data:
-        return struct.unpack(">H", data)[0]
-    return None
-
-
-def _format_value(addr: int, data: bytes, fmt: str = "auto") -> str:
-    """Formata valor para exibição."""
+def format_value(data: bytes, fmt: str = "auto") -> str:
+    """Formata bytes em hex/float/u32/s32/u16/s8 ou decodificação automática."""
     if fmt == "hex":
         return " ".join(f"{b:02X}" for b in data)
-    elif fmt == "float":
-        if len(data) >= 4:
-            return f"{struct.unpack('>f', data[:4])[0]:.6f}"
-    elif fmt == "u32":
-        if len(data) >= 4:
-            return str(struct.unpack(">I", data[:4])[0])
-    elif fmt == "s32":
-        if len(data) >= 4:
-            return str(struct.unpack(">i", data[:4])[0])
-    elif fmt == "u16":
-        if len(data) >= 2:
-            return str(struct.unpack(">H", data[:2])[0])
-    elif fmt == "s8":
-        if len(data) >= 1:
-            return str(struct.unpack(">b", data[:1])[0])
-    
-    # Auto-detect
-    if len(data) == 4:
-        f = struct.unpack(">f", data)[0]
-        u = struct.unpack(">I", data)[0]
-        s = struct.unpack(">i", data)[0]
-        return f"float={f:.6f} u32=0x{u:08X} s32={s}"
-    elif len(data) == 2:
-        u = struct.unpack(">H", data)[0]
-        return f"u16=0x{u:04X} ({u})"
-    elif len(data) == 1:
-        s = struct.unpack(">b", data)[0]
-        u = struct.unpack(">B", data)[0]
-        return f"s8={s} u8=0x{u:02X}"
-    
+    if len(data) >= 4:
+        float_v = struct.unpack(">f", data[:4])[0]
+        u32 = struct.unpack(">I", data[:4])[0]
+        s32 = struct.unpack(">i", data[:4])[0]
+        if fmt == "float":
+            return f"{float_v:.6f}"
+        if fmt == "u32":
+            return str(u32)
+        if fmt == "s32":
+            return str(s32)
+        if len(data) == 4:
+            return f"float={float_v:.6f} u32=0x{u32:08X} s32={s32}"
+    if len(data) >= 2:
+        u16 = struct.unpack(">H", data[:2])[0]
+        if fmt == "u16":
+            return str(u16)
+        if len(data) == 2:
+            return f"u16=0x{u16:04X} ({u16})"
+    if len(data) >= 1:
+        s8 = struct.unpack(">b", data[:1])[0]
+        u8 = struct.unpack(">B", data[:1])[0]
+        if fmt == "s8":
+            return str(s8)
+        if fmt == "auto":
+            return f"s8={s8} u8=0x{u8:02X}"
     return data.hex()
+
+
+def _format_value(address: int, data: bytes, fmt: str = "auto") -> str:
+    """Compatibilidade: assinatura antiga com endereço."""
+    return format_value(data, fmt)
+
+
+def _store(ctx: Optional[typer.Context]) -> EvidenceStore:
+    return EvidenceStore(get_config(ctx))
+
+
+def _record(
+    ctx: Optional[typer.Context],
+    test_id: str,
+    category: str,
+    command: str,
+    result: str,
+    reason: str,
+    addresses: Dict[str, str],
+    observed: Dict[str, Any],
+    evidence_files: Optional[List[str]] = None,
+    duration: float = 0.0,
+) -> Optional[Path]:
+    if (ctx.obj or {}).get("no_report", False):
+        return None
+    record = ExecutionRecord(
+        test_id=test_id,
+        category=category,
+        command=command,
+        result=result,
+        failure_reason=reason,
+        duration_s=duration,
+        addresses=addresses,
+        observed=observed,
+        evidence_files=evidence_files or [],
+    )
+    return _store(ctx).save_execution(record)
 
 
 @app.command("read")
 def read(
     ctx: typer.Context,
-    address: str = typer.Argument(..., help="Endereço (hex: 0x803C08D8 ou decimal)"),
-    size: int = typer.Option(4, "--size", "-s", help="Tamanho em bytes"),
-    fmt: str = typer.Option("auto", "--format", "-f", help="Formato: auto, hex, float, u32, s32, u16, s8"),
+    address: str = typer.Argument(..., help="Endereço hex (0x803C08D8), decimal ou alias"),
+    size: int = typer.Option(4, "--size", "-s", help="Bytes a ler (1..4096)"),
+    fmt: str = typer.Option("auto", "--format", "-f", help="auto, hex, float, u32, s32, u16, s8"),
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Lê valor da memória em um endereço."""
-    if not json_output and (ctx.obj or {}).get("json_output"):
-        json_output = True
-    # Parse address
-    try:
-        if address.startswith("0x") or address.startswith("0X"):
-            addr = int(address, 16)
+) -> None:
+    """Lê um endereço da memória emulada (sem escrever)."""
+    as_json = want_json(ctx, json_output)
+    cfg = get_config(ctx)
+    addr = parse_address(address, cfg)
+    started = time.time()
+    if addr is None:
+        payload = {
+            "error": "invalid_address",
+            "address": address,
+            "hint": "Use 0x803C08D8, decimal ou alias como player2/frame/pool",
+        }
+        if as_json:
+            emit_json(payload)
         else:
-            addr = int(address)
-    except ValueError:
-        console.print(f"[red]Endereço inválido: {address}[/red]")
+            get_console(ctx).print(f"[red]Endereço inválido:[/red] {address}")
         raise typer.Exit(1)
-    
-    data = _read_memory(addr, size, quiet=json_output)
-    if data is None:
-        if json_output:
-            console.print_json(json.dumps({
-                "address": f"0x{addr:08X}",
-                "size": size,
-                "error": "memory_read_failed",
-                "hint": "Dolphin deve estar rodando com jogo carregado e GDB stub ativo",
-            }, indent=2))
+
+    try:
+        data = read_bytes(addr, size)
+    except dme_adapter.MemoryReadError as exc:
+        payload = {
+            "address": f"0x{addr:08X}",
+            "size": size,
+            "error": "memory_read_failed",
+            "reason": str(exc),
+            "hint": "Dolphin deve estar aberto, com jogo carregado e anexação de leitura disponível",
+        }
+        if as_json:
+            emit_json(payload)
+        else:
+            get_console(ctx).print(f"[red]Falha na leitura:[/red] {exc}")
+        _record(
+            ctx,
+            "memory_read",
+            "integration",
+            f"memory read {address} --size {size}",
+            "BLOCKED",
+            str(exc),
+            {address: f"0x{addr:08X}"},
+            {"size": size},
+        )
         raise typer.Exit(1)
-    
-    value = _format_value(addr, data, fmt)
-    
+
+    value = format_value(data, fmt)
     result = {
         "address": f"0x{addr:08X}",
+        "alias": address if not address.lower().startswith("0x") else None,
         "size": size,
         "format": fmt,
         "value": value,
         "raw_hex": data.hex(),
+        "timestamp": datetime.now().isoformat(),
     }
-    
-    if json_output:
-        console.print_json(json.dumps(result, indent=2))
+    path = _record(
+        ctx,
+        "memory_read",
+        "integration",
+        f"memory read {address} --size {size}",
+        "PASS",
+        "leitura realizada",
+        {address: f"0x{addr:08X}"},
+        {"value": value, "raw_hex": data.hex()},
+        duration=time.time() - started,
+    )
+    if path:
+        result["evidence_file"] = str(path)
+    if as_json:
+        emit_json(result)
     else:
+        console = get_console(ctx)
         console.print(f"[cyan]0x{addr:08X}[/cyan] ({size} bytes): [green]{value}[/green]")
+        if path:
+            console.print(f"[dim]Evidência: {path}[/dim]")
 
 
 @app.command("watch")
 def watch(
-    address: str = typer.Argument(..., help="Endereço (hex: 0x803C08D8 ou 'player1'/'player2')"),
-    interval: float = typer.Option(0.1, "--interval", "-i", help="Intervalo em segundos"),
-    duration: Optional[float] = typer.Option(None, "--duration", "-d", help="Duração em segundos (None = infinito)"),
-    fmt: str = typer.Option("auto", "--format", "-f", help="Formato: auto, hex, float, u32, s32"),
-    csv_output: Optional[Path] = typer.Option(None, "--csv", help="Salva CSV com histórico"),
-    json_output: bool = typer.Option(False, "--json", help="Saída em JSON (stream)"),
-):
-    """Monitora endereço continuamente."""
+    ctx: typer.Context,
+    address: str = typer.Argument(..., help="Endereço ou alias (player1/player2)"),
+    interval: float = typer.Option(0.1, "--interval", "-i", min=0.01, help="Intervalo em segundos"),
+    duration: Optional[float] = typer.Option(None, "--duration", "-d", help="Duração em segundos"),
+    fmt: str = typer.Option("auto", "--format", "-f", help="Formato de exibição"),
+    csv_output: Optional[Path] = typer.Option(None, "--csv", help="Arquivo CSV do histórico"),
+    json_output: bool = typer.Option(False, "--json", help="Emite uma linha JSON por amostra"),
+) -> None:
+    """Monitora um endereço. Ctrl+C interrompe. Nunca escreve memória."""
     global _running
-    
-    # Parse address (support aliases)
-    addr = _parse_address_alias(address)
+    as_json = want_json(ctx, json_output)
+    cfg = get_config(ctx)
+    addr = parse_address(address, cfg)
     if addr is None:
-        console.print(f"[red]Endereço inválido: {address}[/red]")
+        get_console(ctx).print(f"[red]Endereço inválido:[/red] {address}")
         raise typer.Exit(1)
-    
-    # Setup CSV
-    csv_writer = None
+
+    console = get_console(ctx)
     csv_file = None
+    writer = None
     if csv_output:
         csv_output.parent.mkdir(parents=True, exist_ok=True)
-        csv_file = open(csv_output, "w", newline="", encoding="utf-8")
-        csv_writer = csv.writer(csv_file)
-        csv_writer.writerow(["timestamp", "address", "value", "raw_hex"])
-    
-    def signal_handler(sig, frame):
-        global _running
-        _running = False
-    
-    signal.signal(signal.SIGINT, signal_handler)
-    global _running
+        csv_file = csv_output.open("w", newline="", encoding="utf-8-sig")
+        writer = csv.writer(csv_file)
+        writer.writerow(["timestamp", "address", "value", "raw_hex", "changed"])
+
+    started = time.time()
+    samples: List[Dict[str, Any]] = []
+    last: Optional[bytes] = None
     _running = True
-    
-    console.print(f"[cyan]Monitorando 0x{addr:08X}... (Ctrl+C para parar)[/cyan]")
-    if csv_output:
-        console.print(f"[cyan]Salvando CSV em: {csv_output}[/cyan]")
-    
-    start_time = time.time()
-    last_value = None
-    sample_count = 0
-    
+    console.print(f"[cyan]Monitorando 0x{addr:08X} (somente leitura). Ctrl+C para parar.[/cyan]")
     try:
         while _running:
-            if duration and (time.time() - start_time) >= duration:
+            if duration is not None and (time.time() - started) >= duration:
                 break
-            
-            data = _read_memory(addr, 4)
-            if data is None:
+            try:
+                data = read_bytes(addr, 4)
+            except dme_adapter.MemoryReadError as exc:
+                if as_json:
+                    emit_json({"timestamp": datetime.now().isoformat(), "error": str(exc)})
+                else:
+                    console.print(f"[yellow]Leitura falhou:[/yellow] {exc}")
                 time.sleep(interval)
                 continue
-            
-            value = _format_value(addr, data, fmt)
-            timestamp = datetime.now().isoformat()
-            
-            # Detecta mudança
-            changed = data != last_value
-            last_value = data
-            
-            sample_count += 1
-            
-            if json_output:
-                console.print_json(json.dumps({
-                    "timestamp": timestamp,
-                    "address": f"0x{addr:08X}",
-                    "value": _format_value(addr, data, fmt),
-                    "raw_hex": data.hex(),
-                    "changed": changed,
-                    "sample": sample_count,
-                }))
+            value = format_value(data, fmt)
+            changed = last is not None and data != last
+            last = data
+            sample = {
+                "timestamp": datetime.now().isoformat(),
+                "address": f"0x{addr:08X}",
+                "value": value,
+                "raw_hex": data.hex(),
+                "changed": changed,
+                "sample": len(samples) + 1,
+            }
+            samples.append(sample)
+            if as_json:
+                emit_json(sample)
             else:
-                change_marker = " [yellow]← CHANGED[/yellow]" if changed else ""
-                console.print(f"[dim]{timestamp}[/dim] 0x{addr:08X}: [green]{_format_value(addr, data, fmt)}[/green]{change_marker}")
-            
-            if csv_writer:
-                csv_writer.writerow([timestamp, f"0x{addr:08X}", _format_value(addr, data, fmt), data.hex()])
+                marker = " [yellow]← CHANGED[/yellow]" if changed else ""
+                console.print(f"[dim]{sample['timestamp']}[/dim] 0x{addr:08X}: [green]{value}[/green]{marker}")
+            if writer and csv_file:
+                writer.writerow([sample["timestamp"], sample["address"], value, data.hex(), changed])
                 csv_file.flush()
-            
             time.sleep(interval)
-    
     except KeyboardInterrupt:
         pass
     finally:
         _running = False
         if csv_file:
             csv_file.close()
-            console.print(f"[green]CSV salvo em: {csv_output}[/green]")
-        console.print(f"\n[cyan]Monitoramento finalizado. Amostras: {sample_count}[/cyan]")
 
-
-def _parse_address_alias(address: str) -> Optional[int]:
-    """Converte aliases conhecidos para endereços."""
-    config = DEFAULT_CONFIG
-    mem = config.memory
-    
-    aliases = {
-        "ch1": mem.ch1_base,
-        "ch1_x": mem.ch1_stick_x,
-        "ch1_y": mem.ch1_stick_y,
-        "ch1_devtype": mem.ch1_devtype,
-        "ch1_wpad_err": mem.ch1_wpad_err,
-        "ch1_buttons": mem.ch1_buttons,
-        "ch0": mem.ch0_base,
-        "ch0_x": mem.ch0_stick_x,
-        "ch0_y": mem.ch0_stick_y,
-        "ch0_devtype": mem.ch0_devtype,
-        "ch0_wpad_err": mem.ch0_wpad_err,
-        "player1": mem.ch0_stick_x,   # alias legível para stick X do P1
-        "player2": mem.ch1_stick_x,   # alias legível para stick X do P2
-        "frame": 0x80570FF4,
-        "hero": 0x803D29F8,
-        "pool": 0x804863D8,
-        "states": 0x804866FC,
-        "buttons": 0x80546192,
-        "ctrl_ptr": 0x805711C0,
-        "player_idx": 0x805711C8,
-        "input_ptr": 0x805711CC,
+    summary = {
+        "test": "memory_watch",
+        "address": f"0x{addr:08X}",
+        "samples": len(samples),
+        "duration_s": round(time.time() - started, 3),
+        "changes": sum(1 for s in samples if s["changed"]),
+        "csv": str(csv_output) if csv_output else None,
+        "last_value": samples[-1]["value"] if samples else None,
     }
-    
-    addr_lower = address.lower()
-    if addr_lower in aliases:
-        return aliases[addr_lower]
-    
-    # Tenta parse direto
-    try:
-        if address.startswith("0x") or address.startswith("0X"):
-            return int(address, 16)
-        return int(address)
-    except ValueError:
-        return None
+    _record(
+        ctx,
+        "memory_watch",
+        "integration" if samples else "blocked",
+        f"memory watch {address}",
+        "PASS" if samples else "BLOCKED",
+        "monitoramento concluído" if samples else "nenhuma leitura válida",
+        {address: f"0x{addr:08X}"},
+        summary,
+        [str(csv_output)] if csv_output else [],
+        duration=summary["duration_s"],
+    )
+    if not as_json:
+        console.print(f"[cyan]Monitoramento encerrado. Amostras: {len(samples)}[/cyan]")
 
 
 @app.command("watch-player1")
 def watch_player1(
+    ctx: typer.Context,
     interval: float = typer.Option(0.1, "--interval", "-i"),
     duration: Optional[float] = typer.Option(None, "--duration", "-d"),
     csv_output: Optional[Path] = typer.Option(None, "--csv"),
     json_output: bool = typer.Option(False, "--json"),
-):
-    """Monitora canal 0 (Player 1)."""
-    watch("ch0_x", interval, duration, "auto", csv_output, json_output)
+) -> None:
+    """Monitora stick X do canal 0 (P1)."""
+    watch(ctx, "player1", interval, duration, "auto", csv_output, json_output)
 
 
 @app.command("watch-player2")
 def watch_player2(
+    ctx: typer.Context,
     interval: float = typer.Option(0.1, "--interval", "-i"),
     duration: Optional[float] = typer.Option(None, "--duration", "-d"),
     csv_output: Optional[Path] = typer.Option(None, "--csv"),
     json_output: bool = typer.Option(False, "--json"),
-):
-    """Monitora canal 1 (Player 2)."""
-    watch("ch1_x", interval, duration, "auto", csv_output, json_output)
+) -> None:
+    """Monitora stick X do canal 1 (P2)."""
+    watch(ctx, "player2", interval, duration, "auto", csv_output, json_output)
 
 
 @app.command("snapshot")
 def snapshot(
-    output: Path = typer.Argument(..., help="Arquivo de saída"),
-    addresses: List[str] = typer.Option([], "--addr", "-a", help="Endereços para capturar"),
+    ctx: typer.Context,
+    output: Optional[Path] = typer.Argument(None, help="Arquivo de saída (padrão: reports/snapshots)"),
+    addresses: List[str] = typer.Option([], "--addr", "-a", help="Endereços/aliases a capturar"),
     name: str = typer.Option("", "--name", "-n", help="Nome do snapshot"),
-):
-    """Captura snapshot de múltiplos endereços."""
-    config = DEFAULT_CONFIG
-    mem = config.memory
-    
-    # Endereços padrão se nenhum especificado
+    json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
+) -> None:
+    """Captura snapshot de vários endereços (somente leitura)."""
+    as_json = want_json(ctx, json_output)
+    cfg = get_config(ctx)
     if not addresses:
         addresses = [
             "ch1_x", "ch1_y", "ch1_devtype", "ch1_wpad_err",
             "ch0_x", "ch0_y", "ch0_devtype", "ch0_wpad_err",
             "frame", "hero", "pool", "states", "buttons", "ctrl_ptr",
         ]
-    
-    snapshot_data = {
+    payload: Dict[str, Any] = {
         "timestamp": datetime.now().isoformat(),
         "name": name,
+        "read_only": True,
         "addresses": {},
     }
-    
-    console.print("[cyan]Capturando snapshot...[/cyan]")
-    
-    for addr_str in addresses:
-        addr = _parse_address_alias(addr_str)
+    failed = 0
+    for alias in addresses:
+        addr = parse_address(alias, cfg)
         if addr is None:
-            console.print(f"[yellow]Endereço ignorado (inválido): {addr_str}[/yellow]")
+            payload["addresses"][alias] = {"error": "invalid_address"}
+            failed += 1
             continue
-        
-        data = _read_memory(addr, 4)
-        if data:
-            snapshot_data["addresses"][addr_str] = {
+        try:
+            data = read_bytes(addr, 4)
+            payload["addresses"][alias] = {
                 "address": f"0x{addr:08X}",
-                "value": _format_value(addr, data, "auto"),
+                "value": format_value(data),
                 "raw_hex": data.hex(),
             }
-        else:
-            snapshot_data["addresses"][addr_str] = {"error": "Failed to read"}
-    
+        except dme_adapter.MemoryReadError as exc:
+            payload["addresses"][alias] = {"address": f"0x{addr:08X}", "error": str(exc)}
+            failed += 1
+
+    if output is None:
+        store = _store(ctx)
+        store.ensure_dirs()
+        output = store.snapshots / f"snapshot_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    with open(output, "w", encoding="utf-8") as f:
-        json.dump(snapshot_data, f, indent=2, ensure_ascii=False)
-    
-    console.print(f"[green]Snapshot salvo em: {output}[/green]")
+    output.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    payload["output"] = str(output)
+
+    _record(
+        ctx,
+        "memory_snapshot",
+        "integration" if failed == 0 else "blocked",
+        "memory snapshot",
+        "PASS" if failed == 0 else "BLOCKED",
+        f"{len(addresses) - failed}/{len(addresses)} endereços lidos",
+        {alias: f"0x{parse_address(alias, cfg):08X}" for alias in addresses if parse_address(alias, cfg) is not None},
+        {"read": len(addresses) - failed, "failed": failed},
+        [str(output)],
+    )
+    if as_json:
+        emit_json(payload)
+    else:
+        get_console(ctx).print(
+            f"[green]Snapshot salvo:[/green] {output} ({len(addresses) - failed}/{len(addresses)} endereços)"
+        )
 
 
 @app.command("compare")
 def compare(
-    snapshot1: Path = typer.Argument(..., help="Primeiro snapshot"),
-    snapshot2: Path = typer.Argument(..., help="Segundo snapshot"),
+    ctx: typer.Context,
+    snapshot1: Path = typer.Argument(..., help="Primeiro snapshot JSON"),
+    snapshot2: Path = typer.Argument(..., help="Segundo snapshot JSON"),
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Compara dois snapshots."""
-    with open(snapshot1, "r") as f:
-        snap1 = json.load(f)
-    with open(snapshot2, "r") as f:
-        snap2 = json.load(f)
-    
-    diffs = []
-    all_keys = set(snap1.get("addresses", {}).keys()) | set(snap2.get("addresses", {}).keys())
-    
-    for key in sorted(all_keys):
-        v1 = snap1.get("addresses", {}).get(key, {})
-        v2 = snap2.get("addresses", {}).get(key, {})
-        
-        if v1.get("raw_hex") != v2.get("raw_hex"):
-            diffs.append({
-                "address": key,
-                "before": v1.get("value", "N/A"),
-                "after": v2.get("value", "N/A"),
-                "before_hex": v1.get("raw_hex", "N/A"),
-                "after_hex": v2.get("raw_hex", "N/A"),
-            })
-    
+) -> None:
+    """Compara dois snapshots e registra as diferenças."""
+    as_json = want_json(ctx, json_output)
+    data: List[Dict[str, Any]] = []
+    for path in (snapshot1, snapshot2):
+        if not path.is_file():
+            payload = {"error": "snapshot_not_found", "path": str(path)}
+            if as_json:
+                emit_json(payload)
+            else:
+                get_console(ctx).print(f"[red]Snapshot não encontrado:[/red] {path}")
+            raise typer.Exit(1)
+        try:
+            data.append(json.loads(path.read_text(encoding="utf-8")))
+        except json.JSONDecodeError as exc:
+            payload = {"error": "invalid_snapshot_json", "path": str(path), "reason": str(exc)}
+            if as_json:
+                emit_json(payload)
+            else:
+                get_console(ctx).print(f"[red]JSON inválido:[/red] {path}: {exc}")
+            raise typer.Exit(1)
+
+    first = data[0].get("addresses", {})
+    second = data[1].get("addresses", {})
+    diffs: List[Dict[str, Any]] = []
+    for key in sorted(set(first) | set(second)):
+        a = first.get(key, {})
+        b = second.get(key, {})
+        if a.get("raw_hex") != b.get("raw_hex"):
+            diffs.append(
+                {
+                    "address": key,
+                    "before": a.get("value", "N/A"),
+                    "after": b.get("value", "N/A"),
+                    "before_hex": a.get("raw_hex", "N/A"),
+                    "after_hex": b.get("raw_hex", "N/A"),
+                }
+            )
     result = {
-        "snapshot1": snap1.get("timestamp", "unknown"),
-        "snapshot2": snap2.get("timestamp", "unknown"),
+        "snapshot1": data[0].get("timestamp", "unknown"),
+        "snapshot2": data[1].get("timestamp", "unknown"),
         "differences": diffs,
         "count": len(diffs),
+        "note": "Comparação de leituras já registradas; nenhuma nova leitura foi feita.",
     }
-    
-    if json_output:
-        console.print_json(json.dumps(result, indent=2))
-    else:
-        if not diffs:
-            console.print("[green]Nenhuma diferença encontrada[/green]")
-        else:
-            table = Table(title=f"Diferenças ({len(diffs)})")
-            table.add_column("Endereço", style="cyan")
-            table.add_column("Antes", style="yellow")
-            table.add_column("Depois", style="green")
-            table.add_column("Antes (Hex)", style="dim")
-            table.add_column("Depois (Hex)", style="dim")
-            
-            for d in diffs:
-                table.add_row(d["address"], d["before"], d["after"], d["before_hex"], d["after_hex"])
-            
-            console.print(table)
+    _record(
+        ctx,
+        "memory_compare",
+        "offline",
+        "memory compare",
+        "PASS",
+        f"{len(diffs)} diferenças encontradas",
+        {},
+        {"count": len(diffs)},
+        [str(snapshot1), str(snapshot2)],
+    )
+    if as_json:
+        emit_json(result)
+        return
+    console = get_console(ctx)
+    if not diffs:
+        console.print("[green]Nenhuma diferença encontrada[/green]")
+        return
+    table = Table(title=f"Diferenças ({len(diffs)})")
+    for column in ("address", "before", "after", "before_hex", "after_hex"):
+        table.add_column(column, style="cyan")
+    for diff in diffs:
+        table.add_row(*(str(diff[column]) for column in ("address", "before", "after", "before_hex", "after_hex")))
+    console.print(table)
+
+
+def _player_state(ctx: typer.Context, channel: int) -> Dict[str, Any]:
+    cfg = get_config(ctx)
+    mem = cfg.memory
+    base = mem.ch0_stick_x if channel == 0 else mem.ch1_stick_x
+    base_y = mem.ch0_stick_y if channel == 0 else mem.ch1_stick_y
+    devtype = mem.ch0_devtype if channel == 0 else mem.ch1_devtype
+    wpad_err = mem.ch0_wpad_err if channel == 0 else mem.ch1_wpad_err
+
+    def safe_read(addr: int, size: int = 4) -> Optional[int]:
+        try:
+            return int.from_bytes(read_bytes(addr, size), "big", signed=False)
+        except dme_adapter.MemoryReadError:
+            return None
+
+    def safe_float(addr: int) -> Optional[float]:
+        try:
+            return struct.unpack(">f", read_bytes(addr, 4))[0]
+        except dme_adapter.MemoryReadError:
+            return None
+
+    result: Dict[str, Any] = {
+        "channel": channel,
+        "stick_x": safe_float(base),
+        "stick_y": safe_float(base_y),
+        "dev_type": safe_read(devtype, 1),
+        "wpad_err_u32": safe_read(wpad_err, 4),
+        "frame_counter": safe_read(mem.frame_counter),
+        "hero_registry": safe_read(mem.hero_registry),
+        "entity_pool": safe_read(mem.entity_pool),
+        "entity_states": safe_read(mem.entity_states),
+        "buttons_global": safe_read(mem.buttons_global),
+        "known_reference_only": True,
+    }
+    result["controller_present"] = (
+        None
+        if result["dev_type"] is None or result["wpad_err_u32"] is None
+        else not (result["dev_type"] == 0 and result["wpad_err_u32"] == 0xFFFFFFFF)
+    )
+    return result
+
+
+def _print_player(result: Dict[str, Any], console: Any) -> None:
+    table = Table(title=f"Canal {result['channel']} — estado lido")
+    table.add_column("Campo", style="cyan")
+    table.add_column("Valor", style="white")
+    for key, value in result.items():
+        table.add_row(key, "N/A" if value is None else str(value))
+    console.print(table)
 
 
 @app.command("player1")
 def player1(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Lê estado completo do Player 1."""
-    mem = DEFAULT_CONFIG.memory
-    
-    result = {}
-    
-    # Stick
-    result["stick_x"] = _read_float(mem.ch0_stick_x)
-    result["stick_y"] = _read_float(mem.ch0_stick_y)
-    
-    # Device
-    result["dev_type"] = _read_s8(mem.ch0_devtype)
-    result["wpad_err"] = _read_s32(mem.ch0_wpad_err)
-    
-    # Endereços relacionados
-    result["hero_registry"] = _read_u32(mem.hero_registry)
-    result["entity_pool"] = _read_u32(mem.entity_pool)
-    result["entity_states"] = _read_u32(mem.entity_states)
-    result["buttons_global"] = _read_u32(mem.buttons_global)
-    result["active_controller"] = _read_u32(mem.active_controller_ptr)
-    result["player_index"] = _read_u32(mem.player_index)
-    result["active_input"] = _read_u32(mem.active_input_ptr)
-    result["frame_counter"] = _read_u32(mem.frame_counter)
-    
-    if json_output:
-        console.print_json(json.dumps(result, indent=2))
+) -> None:
+    """Lê estado do canal 0 (P1)."""
+    result = _player_state(ctx, 0)
+    if want_json(ctx, json_output):
+        emit_json(result)
     else:
-        table = Table(title="Player 1 (Canal 0)")
-        table.add_column("Campo", style="cyan")
-        table.add_column("Valor", style="white")
-        for k, v in result.items():
-            table.add_row(k, str(v) if v is not None else "N/A")
-        console.print(table)
+        _print_player(result, get_console(ctx))
 
 
 @app.command("player2")
 def player2(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Lê estado completo do Player 2 (Canal 1)."""
-    mem = DEFAULT_CONFIG.memory
-    
-    result = {}
-    
-    # Stick
-    result["stick_x"] = _read_float(mem.ch1_stick_x)
-    result["stick_y"] = _read_float(mem.ch1_stick_y)
-    
-    # Device
-    result["dev_type"] = _read_s8(mem.ch1_devtype)
-    result["wpad_err"] = _read_s32(mem.ch1_wpad_err)
-    
-    # Endereços relacionados (podem ser os mesmos de P1 se compartilhados)
-    result["hero_registry"] = _read_u32(mem.hero_registry)
-    result["entity_pool"] = _read_u32(mem.entity_pool)
-    result["entity_states"] = _read_u32(mem.entity_states)
-    result["buttons_global"] = _read_u32(mem.buttons_global)
-    result["active_controller"] = _read_u32(mem.active_controller_ptr)
-    result["player_index"] = _read_u32(mem.player_index)
-    result["active_input"] = _read_u32(mem.active_input_ptr)
-    result["frame_counter"] = _read_u32(mem.frame_counter)
-    
-    if json_output:
-        console.print_json(json.dumps(result, indent=2))
+) -> None:
+    """Lê estado do canal 1 (P2). Não afirma que o segundo Raguna funciona."""
+    result = _player_state(ctx, 1)
+    if want_json(ctx, json_output):
+        emit_json(result)
     else:
-        table = Table(title="Player 2 (Canal 1)")
-        table.add_column("Campo", style="cyan")
-        table.add_column("Valor", style="white")
-        for k, v in result.items():
-            table.add_row(k, str(v) if v is not None else "N/A")
-        console.print(table)
-
-
-def _read_float(addr: int) -> Optional[float]:
-    data = _read_memory(addr, 4)
-    if data:
-        return struct.unpack(">f", data)[0]
-    return None
-
-
-def _read_u32(addr: int) -> Optional[int]:
-    data = _read_memory(addr, 4)
-    if data:
-        return struct.unpack(">I", data)[0]
-    return None
-
-
-if __name__ == "__main__":
-    app()
+        _print_player(result, get_console(ctx))

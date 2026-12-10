@@ -1,0 +1,46 @@
+{
+  "test": "build",
+  "status": "success",
+  "result": "PASS",
+  "steps": [
+    {
+      "step": "compile",
+      "exit_code": 0
+    },
+    {
+      "step": "link",
+      "exit_code": 0
+    },
+    {
+      "step": "objcopy",
+      "exit_code": 0
+    },
+    {
+      "step": "objdump",
+      "exit_code": 0
+    }
+  ],
+  "outputs": {
+    "obj": true,
+    "elf": true,
+    "bin": true,
+    "map": true,
+    "disasm": true
+  },
+  "hashes": {
+    "elf": "19793d0b76ab4cfdc7a38ea231bfe769a101072c58027282e124f9ec220a2f50",
+    "bin": "b9424f6c5ea8153cb2b3ea6d1a0025325ede8a9d488107dd1eb59897305c9213"
+  },
+  "previous_bin_sha256": "b9424f6c5ea8153cb2b3ea6d1a0025325ede8a9d488107dd1eb59897305c9213",
+  "identical_to_previous": true,
+  "warnings": [],
+  "errors": [],
+  "artifacts": [
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds\\rfcoop_p2_module.elf",
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds\\rfcoop_p2_module.bin",
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds\\rfcoop_p2_module.map",
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds\\rfcoop_p2_module.disasm"
+  ],
+  "source_file": "C:\\Users\\JAN\\rf coop\\02-implementacao\\D-modulo-powerpc\\src\\module.c",
+  "note": "Código-fonte da outra IA não foi modificado."
+}

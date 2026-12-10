@@ -1,385 +1,308 @@
 """
-Comandos de gerenciamento do Dolphin Emulator.
+Comandos de diagnóstico do Dolphin Emulator.
+
+SOMENTE LEITURA. Esta CLI não inicia, não pausa, não retoma e não encerra o
+Dolphin; não altera configurações nem escreve memória.
 """
 
-import subprocess
-import socket
-import time
+from __future__ import annotations
+
+import csv
+import io
 import json
-from typing import Dict, Any, Optional
+import socket
+import struct
+import subprocess
+import time
 from pathlib import Path
+from typing import Any, Dict, Optional
 
 import typer
-from rich.console import Console
 from rich.table import Table
-from rich.panel import Panel
 
+from rfcoop_cli import dme_adapter
 from rfcoop_cli.config import Config, DEFAULT_CONFIG
+from rfcoop_cli.evidence import EvidenceStore, ExecutionRecord
+from rfcoop_cli.output import emit_json, get_console, want_json
 
 app = typer.Typer(
     name="dolphin",
-    help="Comandos de gerenciamento do Dolphin Emulator",
+    help="Diagnóstico do Dolphin Emulator (somente leitura)",
     add_completion=False,
     rich_markup_mode="rich",
     no_args_is_help=True,
 )
 
-console = Console()
 
-
-def get_config() -> Config:
-    """Retorna configuração atual."""
+def get_config(ctx: Optional[typer.Context] = None) -> Config:
+    if ctx is not None and ctx.obj and isinstance(ctx.obj.get("config"), Config):
+        return ctx.obj["config"]
     return DEFAULT_CONFIG
 
 
-def get_status() -> Dict[str, Any]:
-    """Retorna status do Dolphin."""
-    config = get_config()
-    
-    result = {
-        "status": "unknown",
-        "process_found": False,
-        "gdb_stub": False,
-        "game_loaded": False,
-        "frame_counter": None,
-        "version": None,
-        "details": {},
-    }
-    
-    # Verifica processo
+def _tasklist(image: str = "Dolphin.exe") -> Dict[str, Any]:
+    """Lista processos via tasklist (Windows). Nunca altera processos."""
     try:
-        proc_result = subprocess.run(
-            ["tasklist", "/FI", "IMAGENAME eq Dolphin.exe"],
-            capture_output=True, text=True, timeout=5
+        result = subprocess.run(
+            ["tasklist", "/FI", f"IMAGENAME eq {image}", "/FO", "CSV", "/NH"],
+            capture_output=True,
+            text=True,
+            timeout=8,
         )
-        result["process_found"] = "Dolphin.exe" in proc_result.stdout
-    except Exception as e:
-        result["details"]["process_check_error"] = str(e)
-    
-    # Verifica GDB stub
+        output = (result.stdout or "").strip()
+        processes: list[Dict[str, str]] = []
+        if output and "INFO:" not in output.upper():
+            for row in csv.reader(io.StringIO(output)):
+                if len(row) >= 5:
+                    processes.append(
+                        {
+                            "name": row[0],
+                            "pid": row[1],
+                            "session": row[2],
+                            "session_id": row[3],
+                            "memory": row[4],
+                        }
+                    )
+        return {"available": True, "processes": processes, "count": len(processes)}
+    except Exception as exc:
+        return {"available": False, "processes": [], "count": 0, "error": str(exc)}
+
+
+def _gdb_stub(config: Config) -> bool:
+    """Testa porta TCP do GDB stub sem enviar comandos (sem alterar execução)."""
     try:
-        sock = socket.create_connection(("localhost", config.dolphin.gdb_port), timeout=2)
-        sock.close()
-        result["gdb_stub"] = True
+        with socket.create_connection(("127.0.0.1", config.dolphin.gdb_port), timeout=2):
+            return True
+    except OSError:
+        return False
+
+
+def _frame_counter() -> Optional[int]:
+    """Lê o frame counter SOMENTE se já houver anexação de leitura ativa."""
+    try:
+        data = dme_adapter.read_bytes(DEFAULT_CONFIG.memory.frame_counter, 4)
+        return struct.unpack(">I", data)[0]
     except Exception:
-        result["gdb_stub"] = False
-    
-    # Se GDB stub ativo, tenta ler frame counter
-    if result["gdb_stub"]:
-        try:
-            import dolphin_memory_engine as dme
-            if not dme.is_hooked():
-                dme.hook()
-            if dme.is_hooked():
-                frame_bytes = dme.read_bytes(0x80570FF4, 4)
-                frame_counter = int.from_bytes(frame_bytes, "big")
-                result["frame_counter"] = hex(frame_counter)
-                result["game_loaded"] = frame_counter > 0
-        except Exception as e:
-            result["details"]["memory_read_error"] = str(e)
-    
-    # Determina status geral
-    if result["process_found"] and result["gdb_stub"] and result["game_loaded"]:
-        result["status"] = "ready"
-    elif result["process_found"] and result["gdb_stub"]:
-        result["status"] = "ready_no_game"
-    elif result["process_found"]:
-        result["status"] = "running_no_gdb"
+        return None
+
+
+def get_status(ctx: Optional[typer.Context] = None) -> Dict[str, Any]:
+    """Status do Dolphin. Não anexa à memória e não altera nada."""
+    config = get_config(ctx)
+    processes = _tasklist()
+    gdb_stub = _gdb_stub(config)
+    dme = dme_adapter.probe()
+
+    frame_counter: Optional[int] = None
+    advancing: Optional[bool] = None
+    # Só lemos se outra ferramenta já estiver anexada — status nunca chama hook().
+    if dme.get("hooked"):
+        first = _frame_counter()
+        if first is not None:
+            frame_counter = first
+            time.sleep(0.25)
+            second = _frame_counter()
+            if second is not None:
+                frame_counter = second
+                advancing = second > first
+
+    game_loaded: Optional[bool]
+    if not dme.get("hooked"):
+        game_loaded = None  # desconhecido, NÃO assumir "carregado"
+    elif frame_counter is None:
+        game_loaded = None
     else:
-        result["status"] = "not_running"
-    
-    return result
+        game_loaded = bool(frame_counter > 0 and advancing is not False)
+
+    if not processes["count"]:
+        status = "not_running"
+    elif not gdb_stub:
+        status = "running_no_gdb"
+    elif not dme.get("hooked"):
+        status = "running_gdb_no_attach"
+    elif game_loaded is None:
+        status = "attached_unknown_game"
+    elif game_loaded:
+        status = "game_loaded"
+    else:
+        status = "attached_no_game"
+
+    limitations = []
+    if not processes["count"]:
+        limitations.append("Processo Dolphin não encontrado.")
+    if processes["count"] and not gdb_stub:
+        limitations.append(f"GDB stub não escuta na porta {config.dolphin.gdb_port}.")
+    if not dme.get("available"):
+        limitations.append("dolphin_memory_engine não importável neste ambiente.")
+    if not dme.get("hooked"):
+        limitations.append(
+            "dme não está anexado; `status` não anexa automaticamente. "
+            "Use `rfcoop memory read <addr>` para uma leitura explícita."
+        )
+    if dme.get("hooked") and advancing is None:
+        limitations.append("Frame counter não pôde ser lido mesmo com dme anexado.")
+
+    return {
+        "status": status,
+        "process_found": bool(processes["count"]),
+        "processes": processes["processes"],
+        "gdb_stub": gdb_stub,
+        "gdb_port": config.dolphin.gdb_port,
+        "dme": dme,
+        "memory_readable": bool(dme.get("hooked") and frame_counter is not None),
+        "game_loaded": game_loaded,
+        "frame_counter": f"0x{frame_counter:08X}" if frame_counter is not None else None,
+        "frame_advancing": advancing,
+        "version": None,
+        "limitations": limitations,
+        "note": (
+            "Processo aberto NÃO implica jogo carregado. 'game_loaded' só é afirmado "
+            "quando há anexação de leitura e frame counter avançando."
+        ),
+    }
+
+
+def _print_status(result: Dict[str, Any], console: Any) -> None:
+    colors = {
+        "game_loaded": "green",
+        "attached_unknown_game": "yellow",
+        "attached_no_game": "yellow",
+        "running_gdb_no_attach": "yellow",
+        "running_no_gdb": "yellow",
+        "not_running": "red",
+    }
+    table = Table(title="Dolphin Emulator Status (somente leitura)")
+    table.add_column("Propriedade", style="cyan")
+    table.add_column("Valor", style="white")
+    status = result["status"]
+    table.add_row("Status", f"[{colors.get(status, 'dim')}]{status.upper()}[/{colors.get(status, 'dim')}]")
+    table.add_row("Processo encontrado", "SIM" if result["process_found"] else "NÃO")
+    table.add_row("GDB stub", "ATIVO" if result["gdb_stub"] else "INATIVO")
+    table.add_row("dme disponível", "SIM" if result["dme"].get("available") else "NÃO")
+    table.add_row("dme anexado (leitura)", "SIM" if result["dme"].get("hooked") else "NÃO")
+    table.add_row("Leitura disponível", "SIM" if result["memory_readable"] else "NÃO")
+    game = result["game_loaded"]
+    table.add_row("Jogo carregado", "SIM" if game else "NÃO" if game is False else "DESCONHECIDO")
+    if result["frame_counter"]:
+        table.add_row("Frame counter", result["frame_counter"])
+    for limitation in result["limitations"]:
+        table.add_row("Limitação", limitation)
+    console.print(table)
 
 
 @app.command("status")
 def status(
     ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-    watch: bool = typer.Option(False, "--watch", help="Monitora continuamente"),
-    interval: float = typer.Option(1.0, "--interval", help="Intervalo de atualização (segundos)"),
-):
-    """Mostra status do Dolphin Emulator."""
-    # Usa json_output do contexto se não fornecido explicitamente
-    if not json_output and ctx.obj:
-        json_output = ctx.obj.get("json_output", False)
-    
-    if watch:
-        console.print("[cyan]Monitorando Dolphin... (Ctrl+C para sair)[/cyan]")
-        try:
-            while True:
-                result = get_status()
-                _print_status(result)
-                time.sleep(interval)
-                console.clear()
-        except KeyboardInterrupt:
-            console.print("\n[yellow]Monitoramento interrompido[/yellow]")
-        return
-    
-    result = get_status()
-    
-    if json_output:
-        console.print_json(json.dumps(result, indent=2, ensure_ascii=False))
+    save: bool = typer.Option(False, "--save", help="Salva registro de evidência"),
+) -> None:
+    """Mostra status do Dolphin sem alterar o emulador."""
+    as_json = want_json(ctx, json_output)
+    result = get_status(ctx)
+    if save and not (ctx.obj or {}).get("no_report", False):
+        record = ExecutionRecord(
+            test_id="dolphin_status",
+            category="diagnostic",
+            command="dolphin status",
+            result="PASS",
+            failure_reason="; ".join(result["limitations"]) or "diagnóstico coletado",
+            duration_s=0.0,
+            dolphin={
+                "status": result["status"],
+                "version": result["version"],
+                "game_loaded": result["game_loaded"],
+                "gdb_stub": result["gdb_stub"],
+            },
+            addresses={"frame_counter": f"0x{get_config(ctx).memory.frame_counter:08X}"},
+            observed={
+                "frame_counter": result["frame_counter"],
+                "frame_advancing": result["frame_advancing"],
+                "memory_readable": result["memory_readable"],
+            },
+        )
+        path = EvidenceStore(get_config(ctx)).save_execution(record)
+        result["evidence_file"] = str(path)
+    if as_json:
+        emit_json(result)
     else:
-        _print_status(result)
-
-
-def _print_status(result: Dict[str, Any]):
-    """Imprime status de forma legível."""
-    status_colors = {
-        "ready": "green",
-        "ready_no_game": "yellow",
-        "running_no_gdb": "yellow",
-        "not_running": "red",
-        "unknown": "dim",
-    }
-    
-    color = status_colors.get(result["status"], "white")
-    
-    table = Table(title="Dolphin Emulator Status")
-    table.add_column("Propriedade", style="cyan")
-    table.add_column("Valor", style="white")
-    
-    table.add_row("Status", f"[{color}]{result['status'].upper()}[/{color}]")
-    table.add_row("Processo Dolphin", "SIM" if result["process_found"] else "NÃO")
-    table.add_row("GDB Stub (porta 9090)", "ATIVO" if result["gdb_stub"] else "INATIVO")
-    table.add_row("Jogo Carregado", "SIM" if result["game_loaded"] else "NÃO")
-    
-    if result["frame_counter"]:
-        table.add_row("Frame Counter", result["frame_counter"])
-    
-    if result["details"]:
-        table.add_row("Detalhes", str(result["details"]))
-    
-    console.print(table)
+        _print_status(result, get_console(ctx))
+        if "evidence_file" in result:
+            get_console(ctx).print(f"[dim]Evidência: {result['evidence_file']}[/dim]")
 
 
 @app.command("processes")
 def processes(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Lista processos do Dolphin."""
-    try:
-        result = subprocess.run(
-            ["tasklist", "/FI", "IMAGENAME eq Dolphin.exe", "/FO", "CSV"],
-            capture_output=True, text=True, timeout=5
-        )
-        
-        lines = result.stdout.strip().split("\n")
-        if len(lines) < 2:
-            result_data = {"processes": [], "count": 0}
-        else:
-            import csv
-            from io import StringIO
-            reader = csv.DictReader(StringIO(result.stdout))
-            processes = list(reader)
-            result_data = {"processes": processes, "count": len(processes)}
-        
-        if json_output:
-            console.print_json(json.dumps(result_data, indent=2))
-        else:
-            if result_data["count"] == 0:
-                console.print("[yellow]Nenhum processo Dolphin encontrado[/yellow]")
-            else:
-                table = Table(title="Processos Dolphin")
-                table.add_column("Nome", style="cyan")
-                table.add_column("PID", style="green")
-                table.add_column("Memória", style="yellow")
-                table.add_column("Status", style="white")
-                
-                for proc in result_data["processes"]:
-                    table.add_row(
-                        proc.get("Image Name", ""),
-                        proc.get("PID", ""),
-                        proc.get("Mem Usage", ""),
-                        proc.get("Status", ""),
-                    )
-                console.print(table)
-    
-    except Exception as e:
-        console.print(f"[red]Erro ao listar processos: {e}[/red]")
+) -> None:
+    """Lista processos Dolphin (somente leitura)."""
+    result = _tasklist()
+    if want_json(ctx, json_output):
+        emit_json(result)
+        return
+    console = get_console(ctx)
+    if not result["available"]:
+        console.print(f"[red]Falha ao consultar processos:[/red] {result.get('error')}")
+        raise typer.Exit(1)
+    if not result["count"]:
+        console.print("[yellow]Nenhum processo Dolphin encontrado[/yellow]")
+        return
+    table = Table(title="Processos Dolphin")
+    for column in ("name", "pid", "session", "session_id", "memory"):
+        table.add_column(column, style="cyan")
+    for proc in result["processes"]:
+        table.add_row(*(proc[column] for column in ("name", "pid", "session", "session_id", "memory")))
+    console.print(table)
 
 
 @app.command("version")
 def version(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Tenta obter versão do Dolphin."""
-    config = get_config()
-    
-    result = {"version": "unknown", "method": "none"}
-    
-    # Tenta via Dolphin.exe --version
-    try:
-        result_proc = subprocess.run(
-            [config.dolphin.executable_path, "--version"],
-            capture_output=True, text=True, timeout=10
-        )
-        if result_proc.returncode == 0 and result_proc.stdout.strip():
-            result = {
-                "version": result_proc.stdout.strip(),
-                "method": "cli",
-            }
-    except Exception:
-        pass
-    
-    if json_output:
-        console.print_json(json.dumps(result, indent=2, ensure_ascii=False))
+) -> None:
+    """Tenta identificar a versão do Dolphin via `--version` (sem iniciar jogo)."""
+    config = get_config(ctx)
+    result: Dict[str, Any] = {"version": "unknown", "method": "none", "path": config.dolphin.executable_path}
+    path = Path(config.dolphin.executable_path)
+    if path.is_file():
+        try:
+            proc = subprocess.run([str(path), "--version"], capture_output=True, text=True, timeout=12)
+            output = (proc.stdout or proc.stderr or "").strip()
+            if output:
+                result = {"version": output.splitlines()[0], "method": "cli", "path": str(path)}
+        except Exception as exc:
+            result["error"] = str(exc)
     else:
-        console.print(f"Dolphin Version: [cyan]{result['version']}[/cyan] ({result['method']})")
+        result["error"] = "executável não encontrado"
+    if want_json(ctx, json_output):
+        emit_json(result)
+    else:
+        get_console(ctx).print(f"Dolphin: [cyan]{result['version']}[/cyan] ({result['method']})")
 
 
 @app.command("config")
 def config_cmd(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Mostra configuração atual do Dolphin."""
-    config = get_config()
-    
-    if json_output:
-        console.print_json(json.dumps({
-            "executable_path": config.dolphin.executable_path,
-            "user_dir": config.dolphin.user_dir,
-            "rom_path": config.dolphin.rom_path,
-            "savestate_path": config.dolphin.savestate_path,
-            "gdb_port": config.dolphin.gdb_port,
-            "cpu_core": config.dolphin.cpu_core,
-            "debug_mode": config.dolphin.debug_mode,
-        }, indent=2, ensure_ascii=False))
-    else:
-        table = Table(title="Configuração do Dolphin")
-        table.add_column("Parâmetro", style="cyan")
-        table.add_column("Valor", style="white")
-        
-        table.add_row("Executável", config.dolphin.executable_path)
-        table.add_row("User Dir", config.dolphin.user_dir)
-        table.add_row("ROM", config.dolphin.rom_path)
-        table.add_row("Savestate", config.dolphin.savestate_path)
-        table.add_row("GDB Port", str(config.dolphin.gdb_port))
-        table.add_row("CPU Core", str(config.dolphin.cpu_core))
-        table.add_row("Debug Mode", str(config.dolphin.debug_mode))
-        
-        console.print(table)
-
-
-@app.command("start")
-def start(
-    boot: bool = typer.Option(True, "--boot/--no-boot", help="Inicia com boot direto"),
-    savestate: bool = typer.Option(True, "--savestate/--no-savestate", help="Carrega savestate"),
-    wait: bool = typer.Option(False, "--wait", help="Aguarda processo iniciar"),
-):
-    """Inicia o Dolphin com a configuração do projeto."""
-    config = get_config()
-    
-    args = [config.dolphin.executable_path]
-    args.extend(["-u", f'"{config.dolphin.user_dir}"'])
-    
-    if boot:
-        args.append("-b")
-    if savestate:
-        args.extend(["-s", f'"{config.dolphin.savestate_path}"'])
-    
-    args.append(f'"{config.dolphin.rom_path}"')
-    
-    cmd = " ".join(args)
-    console.print(f"[cyan]Executando:[/cyan] {cmd}")
-    
-    try:
-        proc = subprocess.Popen(cmd, shell=True)
-        console.print(f"[green]Dolphin iniciado (PID: {proc.pid})[/green]")
-        
-        if wait:
-            console.print("[cyan]Aguardando inicialização...[/cyan]")
-            for i in range(40):
-                time.sleep(1)
-                if _check_gdb_stub():
-                    console.print("[green]GDB Stub ativo![/green]")
-                    break
-                console.print(f"  Aguardando... ({i+1}/40)")
-            else:
-                console.print("[yellow]Timeout aguardando GDB stub[/yellow]")
-    
-    except Exception as e:
-        console.print(f"[red]Erro ao iniciar Dolphin: {e}[/red]")
-
-
-def _check_gdb_stub() -> bool:
-    """Verifica se GDB stub está ativo."""
-    try:
-        sock = socket.create_connection(("localhost", 9090), timeout=2)
-        sock.close()
-        return True
-    except Exception:
-        return False
-
-
-@app.command("resume")
-def resume():
-    """Retoma o core via GDB stub (equivalente ao gdb_resume.py)."""
-    try:
-        sock = socket.create_connection(("localhost", 9090), timeout=5)
-        
-        # GDB remote protocol: send 'c' to continue
-        def checksum(data: str) -> int:
-            return sum(data.encode()) & 0xFF
-        
-        def send_packet(sock: socket.socket, cmd: str) -> str:
-            packet = "${}#{:02x}".format(cmd, checksum(cmd)).encode()
-            sock.sendall(packet)
-            
-            # Lê resposta
-            data = b""
-            while True:
-                c = sock.recv(1)
-                if not c:
-                    break
-                if c == b"$":
-                    data = b""
-                elif c == b"#":
-                    sock.recv(2)  # checksum
-                    sock.sendall(b"+")  # ACK
-                    break
-                else:
-                    data += c
-            return data.decode("ascii", "replace")
-        
-        # Verifica status
-        status = send_packet(sock, "?")
-        console.print(f"[cyan]Status: {status}[/cyan]")
-        
-        # Continua execução
-        response = send_packet(sock, "c")
-        console.print(f"[green]Core retomado: {response}[/green]")
-        
-        sock.close()
-        
-    except Exception as e:
-        console.print(f"[red]Erro ao retomar core: {e}[/red]")
-
-
-def _check_gdb_stub() -> bool:
-    """Verifica se GDB stub está ativo."""
-    try:
-        sock = socket.create_connection(("localhost", 9090), timeout=2)
-        sock.close()
-        return True
-    except Exception:
-        return False
-
-
-@app.command("stop")
-def stop(
-    force: bool = typer.Option(False, "--force", help="Força encerramento"),
-):
-    """Encerra o Dolphin."""
-    try:
-        if force:
-            subprocess.run(["taskkill", "/F", "/IM", "Dolphin.exe"], check=False)
-        else:
-            subprocess.run(["taskkill", "/IM", "Dolphin.exe"], check=False)
-        console.print("[green]Dolphin encerrado[/green]")
-    except Exception as e:
-        console.print(f"[red]Erro ao encerrar: {e}[/red]")
-
-
-if __name__ == "__main__":
-    app()
+) -> None:
+    """Exibe a configuração usada pela CLI (não altera o Dolphin)."""
+    config = get_config(ctx)
+    data = {
+        "executable_path": config.dolphin.executable_path,
+        "user_dir": config.dolphin.user_dir,
+        "rom_path": config.dolphin.rom_path,
+        "savestate_path": config.dolphin.savestate_path,
+        "gdb_port": config.dolphin.gdb_port,
+        "cpu_core": config.dolphin.cpu_core,
+        "debug_mode": config.dolphin.debug_mode,
+        "note": "Somente exibição. A CLI não modifica configurações do Dolphin.",
+    }
+    if want_json(ctx, json_output):
+        emit_json(data)
+        return
+    table = Table(title="Configuração do Dolphin (somente leitura)")
+    table.add_column("Parâmetro", style="cyan")
+    table.add_column("Valor", style="white")
+    for key, value in data.items():
+        table.add_row(key, str(value))
+    get_console(ctx).print(table)

@@ -1,0 +1,8 @@
+{
+  "test": "build_disassemble",
+  "status": "ok",
+  "result": "PASS",
+  "elf": "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds\\rfcoop_p2_module.elf",
+  "output": "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds\\rfcoop_p2_module.disasm",
+  "lines": 243
+}

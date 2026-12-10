@@ -1,0 +1,14 @@
+{
+  "execution_id": "0954ae4bee79",
+  "test_id": "memory_read",
+  "category": "integration",
+  "command": "test all",
+  "timestamp": "2026-12-10T10:26:33.030865",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 0.0,
+  "result": "BLOCKED",
+  "failure_reason": "Sem anexação de leitura — leitura não simulada",
+  "evidence_files": []
+}

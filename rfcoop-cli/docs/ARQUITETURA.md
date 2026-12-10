@@ -2,85 +2,103 @@
 
 ## Visão geral
 
-CLI Python (Typer + Rich) para apoiar a investigação, monitoramento, build e testes do projeto RF-Coop. Opera somente em modo leitura por padrão; nenhuma operação invasiva é habilitada.
+CLI Python 3.11+ (Typer + Rich) para apoiar a investigação, o monitoramento, o build e os testes do RF-Coop. Toda operação é somente-leitura por padrão; operações invasivas são bloqueadas (`safety.py`).
+
+O desenvolvimento foi feito **exclusivamente** em `rfcoop-cli/`, sem tocar nos arquivos da outra IA (`02-implementacao/...`, `00-comum/...`, ROM/saves/savestates).
 
 ## Camadas
 
-```
+```text
 ┌──────────────────────────────────────────────┐
-│  CLI (Typer app)  — main.py                  │
-│  callback global: --json, --config           │
+│ CLI (rfcoop_cli/main.py)                     │
+│ callback global: --json, --config,           │
+│ --no-report, --version                       │
 └────────────────────┬─────────────────────────┘
-                     │ ctx.obj
+                     │ ctx.obj (config por invocação)
 ┌────────────────────▼─────────────────────────┐
-│  Comandos (dolphin/memory/ghidra/build/      │
-│            test/doctor)                      │
-└────────────────────┬─────────────────────────┘
-                     │ DEFAULT_CONFIG
-┌────────────────────▼─────────────────────────┐
-│  Config (dataclasses) — config.py            │
-│  project_root resolver                       │
+│ Comandos                                     │
+│ dolphin | memory | ghidra | build | test |   │
+│ doctor | report                              │
 └────────────────────┬─────────────────────────┘
                      │
 ┌────────────────────▼─────────────────────────┐
-│  Backends                                     │
-│  - dolphin_memory_engine (leitura RAM)        │
-│  - socket GDB (resume)                        │
-│  - devkitPPC (build PowerPC)                  │
-│  - filesystem (exportações Ghidra)            │
+│ Núcleo                                       │
+│ config.py       config centralizada          │
+│ output.py       JSON consistente             │
+│ safety.py       política de segurança        │
+│ evidence.py     registros e relatórios        │
+│ dme_adapter.py  leitura validada de RAM       │
+│ ghidra_db.py    índice de exportações reais   │
+└────────────────────┬─────────────────────────┘
+                     │
+┌────────────────────▼─────────────────────────┐
+│ Backends                                     │
+│ dolphin_memory_engine (leitura)              │
+│ tasklist/socket TCP (status, sem escrita)     │
+│ devkitPPC gcc/objcopy/objdump (build)         │
+│ filesystem (exportações Ghidra, CSV, JSON)    │
 └──────────────────────────────────────────────┘
 ```
 
 ## Decisões de design
 
-1. **Config centralizada com `project_root`** — todos os caminhos relativos são resolvidos a partir da raiz do projeto, não do CWD. Evita "arquivo não encontrado" ao rodar a CLI de qualquer diretório.
-2. **Doctor como comando único** — `doctor` é registrado via `@app.command()` no app principal (não via `add_typer`), evitando conflito de registro duplo.
-3. **JSON válido sempre** — inclusive em erros (`error`, `hint`), para consumo por agentes.
-4. **Proteção por padrão** — nenhuma API de escrita é exposta; ver `SEGURANCA.md`.
-5. **Testes isolados por categoria** — offline, integração, dinâmicos; cada resultado classificado PASS/FAIL/NOT_TESTED/BLOCKED.
+1. **`ctx.obj` por invocação** — `--config` não muta o global, evitando vazamento entre chamadas (inclusive em testes).
+2. **`--json` global e local** — `want_json(ctx, flag)` combina `--json` do callback com o flag do subcomando; saídas sempre válidas, inclusive em erro.
+3. **`status` nunca anexa à memória** — `dolphin status` usa `dme_adapter.probe()`; só lê frame counter se já existir anexação. Processo aberto ≠ jogo carregado.
+4. **Anexação de leitura explícita** — `dme.hook()` é chamado apenas por comandos de leitura; é attach de processo (ReadProcessMemory), não injeção de código.
+5. **Validação antes da leitura** — endereço entre `0x80000000` e `0x817FFFFF`, tamanho `1..4096`, sem escrita.
+6. **Build isolado** — compilação usa a toolchain real, mas artefatos e logs vão para `rfcoop-cli/reports/builds/`; fonte e linker da outra IA apenas são lidos.
+7. **Ghidra sem simulação** — consultas leem `index.tsv` e `decomp_*.c` existentes; sem dados, retornam `found: false`.
+8. **Evidências por execução** — `ExecutionRecord` com id, timestamp, Dolphin/estado do jogo, endereços, valores, duração, resultado, motivo e arquivos.
+9. **Relatório consolidado honesto** — `reports/ESTADO_DOS_TESTES.md` separa comprovado / investigado / implementado / não testado / depende de humano.
+10. **Testes com mocks** — nenhum teste pytest finge ter rodado no Dolphin.
 
-## Fluxo de dados — leitura de memória
+## Fluxo: leitura de memória
 
-```
+```text
 rfcoop memory read 0x803C08D8
-  → main.callback (ctx.obj["json_output"])
-  → memory.read(ctx, address, ...)
-  → _parse_address_alias (alias → endereço)
-  → _read_memory(addr, size, quiet=json_output)
-      → dolphin_memory_engine.hook()  [se necessário]
-      → dme.read_bytes(addr, size)    [big-endian]
-  → _format_value (float/u32/hex)
-  → console.print_json  ou  console.print
+  → callback (ctx.obj)
+  → memory.read → parse_address (hex/decimal/alias)
+  → memory.read_bytes → dme_adapter.read_bytes
+      → validate_address (range/tamanho)
+      → connect() [dme.hook() somente-leitura, se necessário]
+      → dme.read_bytes(addr, size)
+  → format_value (float/u32/hex)
+  → emit_json  +  EvidenceStore.save_execution
 ```
 
-## Fluxo de dados — build
+## Fluxo: build
 
+```text
+rfcoop build [--verify|--disassemble|--hash]
+  → build.callback (ctx.invoked_subcommand): flags ou ação padrão
+  → get_status (devkitPPC, gcc, objcopy, objdump, fonte, linker)
+  → gcc -mcpu=750 -mhard-float -ffreestanding ... -c module.c
+  → gcc -nostdlib -Wl,-T,p2.ld -Wl,-e,p2_update_hook -o elf obj
+  → objcopy -O binary elf bin
+  → objdump -d elf > disasm
+  → SHA256 + comparação com build anterior (build_history.json)
+  → relatórios em reports/builds, reports/logs, reports/executions
 ```
-rfcoop build verify
-  → build.get_status()
-      → resolve project_root / build.module_src
-      → verifica devkitPPC + GCC
-      → status: ready / incomplete / gcc_missing
-```
 
-## Erros conhecidos corrigidos
+## Correções aplicadas nesta versão
 
-| Bug | Causa | Correção |
-|---|---|---|
-| `doctor` com exit 2 | Registrado 2× (add_typer + @app.command) | Removido `add_typer(doctor.app)` |
-| `BuildConfig.build_dir` | Config define `output_dir` | `@property build_dir` alias |
-| `project_root` errado | `parent.parent` apontava para `rfcoop-cli/` | `resolve().parent.parent.parent` |
-| doctor summary zerado | `_generate_summary({})` | `_generate_summary(checks)` |
-| `get_status()` recursivo | self-import em build.py | wrapper removido |
-| `TestResult(duration=)` | __init__ sem kwarg | parâmetro `duration` adicionado |
-| testes offline falhavam | decimal errado + `struct` não importado + alias `player1` | corrigidos |
+| Problema anterior | Correção |
+|---|---|
+| `ghidra export` crashava (`datetime`/`csv` não importados) | reimplementado com `ghidra_db`, imports corretos |
+| `build --verify/--disassemble/--hash` não existiam | flags no callback do grupo `build` |
+| `doctor` com checks placeholder (sempre OK) | checks reais, `overall`, `python_dependencies` verificado |
+| `Config.load` perdia dataclasses aninhadas | `get_type_hints` no deserializador |
+| `dolphin resume/start/stop` alteravam estado do jogo | removidos |
+| Resultados dinâmicos fabricados em docs | reescritos como BLOCKED/NOT TESTED |
+| `reports/` não existia | criado e gerado automaticamente |
+| Funções duplicadas em `dolphin.py`/`memory.py` | removidas |
+| Exportação Ghidra O(n²) em arquivos grandes | índice em memória, sem reabrir arquivos |
+| `typer.testing` usado sem import do submódulo | import explícito |
 
 ## Extensibilidade
 
-- Novo comando: adicionar `@app.command()` em `main.py` ou grupo em `commands/`.
-- Novo alias de endereço: adicionar em `_parse_address_alias` (`memory.py`).
-- Novo teste: função `test_*()` em `test.py` retornando `TestResult`.
-
----
-
-**Arquivo:** `rfcoop-cli/docs/ARQUITETURA.md`
+- Novo alias: `memory.parse_address`.
+- Nova categoria de teste: adicionar tupla em `GROUPS` (`commands/test.py`).
+- Novo check de ambiente: adicionar em `run_doctor` (`commands/doctor.py`).
+- Novo comando: `@app.command()` em `main.py` ou `@app.command()` no grupo de `commands/`.

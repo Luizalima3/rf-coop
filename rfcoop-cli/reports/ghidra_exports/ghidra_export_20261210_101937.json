@@ -1,0 +1,67 @@
+{
+  "status": {
+    "status": "ready",
+    "roots": [
+      "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\decomp\\decomp_ruf\\reports\\ghidra_dump",
+      "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\ghidra_exports\\imported"
+    ],
+    "functions_indexed": 13232,
+    "source_files": 27,
+    "source_files_sample": [
+      "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\decomp\\decomp_ruf\\reports\\ghidra_dump\\decomp_000.c",
+      "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\decomp\\decomp_ruf\\reports\\ghidra_dump\\decomp_001.c",
+      "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\decomp\\decomp_ruf\\reports\\ghidra_dump\\decomp_002.c"
+    ],
+    "json_exports": 0,
+    "warnings": [
+      "diretório inexistente: C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\ghidra_exports\\imported"
+    ],
+    "note": "Dados lidos de exportações existentes; nenhuma análise é simulada."
+  },
+  "known_functions": [
+    {
+      "address": "0x8006454C",
+      "in_export": true,
+      "name": "FUN_8006454c"
+    },
+    {
+      "address": "0x8009BBBC",
+      "in_export": true,
+      "name": "FUN_8009bbbc"
+    },
+    {
+      "address": "0x8009ABD8",
+      "in_export": true,
+      "name": "FUN_8009abd8"
+    },
+    {
+      "address": "0x800A2D40",
+      "in_export": true,
+      "name": "FUN_800a2d40"
+    },
+    {
+      "address": "0x800A3220",
+      "in_export": true,
+      "name": "FUN_800a3220"
+    },
+    {
+      "address": "0x800A3580",
+      "in_export": true,
+      "name": "FUN_800a3580"
+    },
+    {
+      "address": "0x800A3310",
+      "in_export": true,
+      "name": "FUN_800a3310"
+    },
+    {
+      "address": "0x80097EA8",
+      "in_export": true,
+      "name": "FUN_80097ea8"
+    }
+  ],
+  "indexed_count": 13232,
+  "note": "Exportado de dados reais; nenhuma análise é inventada.",
+  "exported_at": "2026-12-10T10:19:37.417229",
+  "format": "json"
+}

@@ -1,0 +1,20 @@
+{
+  "status": "ready",
+  "devkitppc": true,
+  "devkitppc_path": "C:\\devkitPro\\devkitPPC",
+  "gcc": true,
+  "gcc_path": "C:\\devkitPro\\devkitPPC\\bin\\powerpc-eabi-gcc.exe",
+  "gcc_version": "powerpc-eabi-gcc.exe (devkitPPC) 16.2.0",
+  "objcopy": true,
+  "objdump": true,
+  "module_src": "C:\\Users\\JAN\\rf coop\\02-implementacao\\D-modulo-powerpc\\src\\module.c",
+  "module_src_exists": true,
+  "linker_script": "C:\\Users\\JAN\\rf coop\\02-implementacao\\D-modulo-powerpc\\linker\\p2.ld",
+  "linker_exists": true,
+  "build_dir": "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\builds",
+  "build_dir_exists": true,
+  "source_modified": false,
+  "note": "Nenhuma fonte ou build da outra IA é modificado; artefatos ficam em reports/builds.",
+  "test": "build_verify",
+  "result": "PASS"
+}

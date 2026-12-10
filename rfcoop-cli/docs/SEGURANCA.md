@@ -1,183 +1,92 @@
-# Política de Segurança — RF-Coop CLI
+# Política de Segurança — RF-Coop CLI v0.2.0
 
-## Princípio Fundamental
+## Princípio fundamental
 
-**Operações de leitura são permitidas por padrão. Operações de escrita são bloqueadas por padrão.**
+**Leitura permitida por padrão. Escrita bloqueada por padrão. Não existe `--force`.**
 
-Esta política garante que a CLI possa ser usada para investigação, monitoramento e testes sem risco de corromper o jogo, saves, ou o estado do emulador.
+A CLI foi desenvolvida em paralelo a outra IA que implementa o segundo personagem. Por isso ela:
 
----
+- não altera `00-comum/`, `01-engenharia-reversa/`, `02-implementacao/` nem ROM/save/savestate;
+- não escreve na RAM do Dolphin;
+- não instala hooks ou patches de código;
+- não modifica configurações do Dolphin;
+- não inicia/pausa/retoma/encerra o emulador.
 
-## Operações Permitidas (Padrão)
+## Operações permitidas (padrão)
 
-| Categoria | Operações | Exemplos |
-|-----------|-----------|----------|
-| **Memória** | Leitura, monitoramento, snapshots | `memory read`, `memory watch`, `memory snapshot` |
-| **Dolphin** | Status, processos, versão, config, resume | `dolphin status`, `dolphin resume` |
-| **Build** | Verify, build, disassemble, hash, compare | `build verify`, `build hash` |
-| **Ghidra** | Status, function, references, symbols, export | `ghidra function 0x8009ABD8` |
-| **Testes** | Offline, input, player2, entity, controller, stability | `test all`, `test input` |
-| **Doctor** | Diagnóstico completo | `doctor` |
-| **Relatórios** | Geração automática JSON/CSV/Markdown | `test all --save report.json` |
+| Categoria | Exemplos |
+|---|---|
+| Memória | `memory read`, `watch`, `snapshot`, `compare`, `player1`, `player2` |
+| Dolphin | `dolphin status`, `processes`, `version`, `config` |
+| Ghidra | `status`, `function`, `references`, `symbols`, `export`, `import-exports` |
+| Build | `build`, `--verify`, `--disassemble`, `--hash`, `compare` |
+| Testes | `test all`, `static`, `offline`, `integration`, `dynamic`, `functional`, `input`, `hook`, `stability` |
+| Doctor / relatórios | `doctor`, `report generate`, `report show` |
 
----
+## Operações bloqueadas (não implementadas)
 
-## Operações Bloqueadas (Padrão)
+| Operação | Motivo |
+|---|---|
+| Escrita na RAM (`ram_write`, `memory_write`) | Corrompe o estado do jogo |
+| Instalação de hooks (`hook_install`) | Modifica código em execução |
+| Patch DOL / alteração de ISO/RVZ | Modifica binário/ROM permanentemente |
+| Modificação de saves/savestates | Perda de progresso |
+| Exclusão de backups | Perda irreversível |
+| Alteração de configuração do Dolphin | Quebra o ambiente de teste |
+| Comando que altere o estado do jogo | Interfere com a outra IA e com a validação |
 
-| Operação | Motivo | Como Habilitar (Se Necessário) |
-|----------|--------|--------------------------------|
-| **Escrita na RAM** | Corrompe estado do jogo, causa crashes | Não implementado — requer autorização explícita + procedimento de reversão |
-| **Instalação de Hooks** | Modifica código em execução, instável | `test hook --no-dry-run` (exige confirmação) |
-| **Patches no DOL/ISO/RVZ** | Modifica binário permanentemente | Não implementado — requer build customizado |
-| **Modificação de ISO/RVZ** | Corrompe ROM original | Não implementado |
-| **Modificação de Saves/Savestates** | Perda de progresso | Não implementado |
-| **Exclusão de Backups** | Perda irreversível | Não implementado |
-| **Alteração de Config Dolphin** | Quebra ambiente de teste | Edição manual apenas |
+`rfcoop_cli/safety.py` implementa `ALLOWED_OPERATIONS`, `BLOCKED_OPERATIONS`, `check_allowed()` e `guard_write()`. Qualquer tentativa de escrita levanta `SafetyError`. Não há parâmetro `--force` em nenhum comando (teste `no_force_override_exists`).
 
----
+## Anexação de leitura x hook de código
 
-## Política de Dry-Run
+`dme.hook()` é necessário para ler memória e é uma **anexação de leitura ao processo**, sem injeção de código. Está documentado em `INTEGRACAO_DOLPHIN.md` e é chamado somente por comandos de leitura, nunca por `dolphin status`, `doctor` ou testes que não possuem leitura disponível.
 
-Toda operação potencialmente invasiva **deve** ter modo dry-run como padrão:
+## Dry-run e autorização humana
 
-```bash
-# ✅ Seguro — apenas simula
-rfcoop test hook --dry-run
+`rfcoop test hook` é **dry-run por padrão**:
 
-# ⚠️ Perigoso — aplica de verdade (requer confirmação)
-rfcoop test hook --no-dry-run
+```text
+$ rfcoop test hook
+hook_install_plan | NOT_TESTED | Somente planejado: nada foi gravado...
 ```
 
-**Regra:** `--dry-run` é padrão. `--no-dry-run` exige flag explícita.
+O plano (`hook_installation_plan()`) contém: descrição, endereços, bytes originais marcados como **DESCONHECIDO**, bytes propostos não definidos, riscos (crash, corrupção, desync), procedimento de reversão (restaurar savestate fora da CLI) e a exigência de autorização humana.
 
----
+`--no-dry-run` **não** é um `--force`: ele exige um documento de autorização válido e, ainda assim, **não executa** a instalação (a CLI não implementa injeção). O resultado é `BLOCKED` com explicação.
 
-## Autorização para Operações Invasivas
+### Documento de autorização
 
-Se uma operação invasiva for absolutamente necessária, **deve** seguir este processo:
+Modelo em `safety.authorization_template()`; campos obrigatórios:
 
-### 1. Documentação de Autorização
-Crie arquivo `AUTHORIZATION.md` com:
-- Descrição completa da alteração
-- Endereços exatos afetados
-- Bytes originais (hex dump)
-- Bytes novos (hex dump)
-- Análise de riscos (crash, corrupção, desync)
-- Procedimento de reversão testado
-- Assinatura do responsável + data
+- `operation` — nome da operação invasiva;
+- `description` — descrição completa da alteração;
+- `addresses` — endereços exatos;
+- `original_bytes` / `proposed_bytes` — mapas endereço → hex;
+- `risks` — riscos (crash, corrupção, desync);
+- `revert_procedure` — reversão passo a passo;
+- `authorized_by` — responsável;
+- `authorized_at` — data/hora.
 
-### 2. Aprovação Explícita
-```bash
-# Exemplo hipotético (não implementado)
-rfcoop memory write 0x8009ABD8 --bytes "38 60 00 01" \
-  --authorization AUTHORIZATION.md \
-  --confirm "Eu autorizo esta modificação"
-```
+`require_authorization()` valida esses campos e que a operação declarada corresponde à solicitada. Nenhuma escrita é realizada mesmo após validação.
 
-### 3. Log de Auditoria
-Toda operação invasiva gera entrada em `reports/logs/audit.log`:
-```json
-{
-  "timestamp": "2026-12-09T15:30:00Z",
-  "operation": "memory_write",
-  "address": "0x8009ABD8",
-  "bytes_before": "80 63 00 00",
-  "bytes_after": "38 60 00 01",
-  "authorized_by": "user",
-  "authorization_file": "AUTHORIZATION.md",
-  "reversible": true
-}
-```
+## Auditabilidade
 
----
+- `reports/logs/audit.log` — JSON Lines com `ts`, `op`, campos relevantes.
+- `reports/executions/*.json` — um registro por execução (id, timestamp, Dolphin/estado, endereços, valores, duração, resultado, motivo, evidências).
+- `reports/summaries/historico.csv` — índice CSV das execuções.
+- `reports/ESTADO_DOS_TESTES.md` — consolidação honesta.
 
-## Níveis de Confiança
+## Validação de entrada
 
-| Nível | Descrição | Exemplos |
-|-------|-----------|----------|
-| **SAFE** | Somente leitura, sem side effects | `memory read`, `dolphin status` |
-| **READ_ONLY** | Leitura com side effects mínimos | `memory watch` (polling) |
-| **CONTROLLED** | Escrita controlada, reversível | `test hook --no-dry-run` (com auth) |
-| **DESTRUCTIVE** | Irreversível, alto risco | Escrita direta RAM, patch DOL |
+- Endereços: hex (`0x...`), decimal ou aliases conhecidos; faixa `0x80000000..0x817FFFFF`.
+- Tamanho de leitura: `1..4096` bytes.
+- Endereços inválidos retornam exit 1 e JSON `{"error": "invalid_address"}`.
+- Snapshots inválidos/missing retornam `snapshot_not_found` / `invalid_snapshot_json`.
 
-**Regra:** Apenas operações **SAFE** e **READ_ONLY** são permitidas sem autorização.
+## Checklist para novas funcionalidades
 
----
-
-## Validação de Entrada
-
-Todos os endereços e dados passam por validação:
-
-```python
-# Endereços
-- Devem ser hex (0x...) ou decimal válido
-- Devem estar no range 0x80000000–0x817FFFFF (MEM1 Wii)
-- Aliases válidos: ch1_x, ch0_y, player1, frame, etc.
-
-# Dados
-- Tamanho máximo por escrita: 256 bytes (se autorizado)
-- Alinhamento: 4 bytes para float/u32, 2 para u16, 1 para u8/s8
-- Formato: hex string "AA BB CC DD" ou bytes raw
-```
-
----
-
-## Auditoria e Logs
-
-### Log de Auditoria
-`reports/logs/audit.log` — JSON Lines:
-```json
-{"ts": "2026-12-09T15:30:00Z", "op": "memory_read", "addr": "0x803C08D8", "size": 4}
-{"ts": "2026-12-09T15:30:01Z", "op": "dolphin_resume", "method": "gdb_stub"}
-{"ts": "2026-12-09T15:30:02Z", "op": "test_run", "test": "channel1_input", "status": "PASS"}
-```
-
-### Retenção
-- Logs de auditoria: 30 dias
-- Relatórios de teste: 90 dias
-- Snapshots de memória: 7 dias (configurável)
-
----
-
-## Checklist de Segurança para Contribuidores
-
-Antes de fazer PR com nova funcionalidade:
-
-- [ ] Operação é somente leitura? → ✅ Permitida
-- [ ] Operação escreve memória? → ❌ Bloquear + exigir auth
-- [ ] Operação modifica binário? → ❌ Bloquear + exigir auth
-- [ ] Operação modifica config Dolphin? → ❌ Bloquear
-- [ ] Nova dependência? → Verificar licença + supply chain
-- [ ] Dados sensíveis? → Nunca logar endereços sensíveis em plain text
-- [ ] Testes cobrem caso de falha? → Obrigatório
-
----
-
-## Incident Response
-
-Se operação invasiva acidental ocorrer:
-
-1. **Pare imediatamente** — `Ctrl+C` no script
-2. **Não reinicie o Dolphin** — Estado pode ser recuperável
-3. **Capture snapshot** — `rfcoop memory snapshot crash.json`
-3. **Documente** — O que foi escrito, onde, quando
-4. **Reverte** — Use savestate anterior ou backup
-5. **Relate** — Abra issue com detalhes completos
-
----
-
-## Conformidade
-
-Esta política segue princípios de:
-- **Princípio do menor privilégio** — Mínimo acesso necessário
-- **Defesa em profundidade** — Múltiplas camadas de proteção
-- **Auditoria contínua** — Logs imutáveis
-- **Transparência** — Código aberto, decisões documentadas
-
----
-
-## Contato
-
-Para dúvidas sobre segurança ou relatar vulnerabilidade:
-- Abra issue no GitHub com label `security`
-- Não divulgue detalhes de exploits publicamente
+- [ ] A operação é somente-leitura? → permitida.
+- [ ] Escreve memória, DOL, ISO, save ou config? → **bloquear**.
+- [ ] Introduz `--force`? → **proibido**.
+- [ ] Exige Dolphin/controle? → reportar `BLOCKED`/`NOT TESTED`, nunca simular PASS.
+- [ ] Teste cobre o caso de falha? → obrigatório.

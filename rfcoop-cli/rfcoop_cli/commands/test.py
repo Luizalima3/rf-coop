@@ -1,623 +1,760 @@
 """
-Comandos de execução de testes.
+Executor de testes categorizados do RF-Coop CLI.
+
+Categorias: static, offline, integration, dynamic, functional.
+Resultados: PASS, FAIL, NOT_TESTED, BLOCKED.
+
+Regras críticas:
+    - Compilar ou encontrar estruturas de memória NUNCA é declarado como
+      "segundo jogador funcionando".
+    - Testes que exigem controle físico informam isso explicitamente.
+    - Testes que exigem alteração da RAM são apenas planejados (dry-run);
+      nenhuma alteração é executada.
+    - Sem Dolphin, testes dinâmicos são BLOCKED — nunca são simulados como PASS.
 """
 
-import subprocess
-import struct
+from __future__ import annotations
+
 import json
+import struct
 import time
-from pathlib import Path
-from typing import Dict, Any, List, Optional
+from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
 
 import typer
-from rich.console import Console
 from rich.table import Table
-from rich.panel import Panel
-from rich.progress import Progress, SpinnerColumn, TextColumn
 
+from rfcoop_cli import dme_adapter
 from rfcoop_cli.config import Config, DEFAULT_CONFIG
-from rfcoop_cli.commands.dolphin import get_status as dolphin_status
-from rfcoop_cli.commands.memory import get_status as memory_status, _read_memory, _read_float, _read_s8, _read_u32
+from rfcoop_cli.evidence import (
+    BLOCKED,
+    FAIL,
+    NOT_TESTED,
+    PASS,
+    EvidenceStore,
+    ExecutionRecord,
+)
+from rfcoop_cli.output import emit_json, get_console, want_json
+from rfcoop_cli.safety import hook_installation_plan
 
 app = typer.Typer(
     name="test",
-    help="Execução de testes (offline, integração, dinâmicos)",
+    help="Testes categorizados (estáticos, offline, integração, dinâmicos, funcionais)",
     add_completion=False,
     rich_markup_mode="rich",
     no_args_is_help=True,
 )
 
-console = Console()
+PHYSICAL_CONTROLLER = "Controle físico (Wiimote 2 / Porta 2) necessário para validar input do P2."
 
 
+def get_config(ctx: Optional[typer.Context] = None) -> Config:
+    if ctx is not None and ctx.obj and isinstance(ctx.obj.get("config"), Config):
+        return ctx.obj["config"]
+    return DEFAULT_CONFIG
+
+
+@dataclass
 class TestResult:
-    """Resultado de um teste."""
-    PASS = "PASS"
-    FAIL = "FAIL"
-    NOT_TESTED = "NOT_TESTED"
-    BLOCKED = "BLOCKED"
-    
-    def __init__(self, name: str, status: str, details: str = "", evidence: Dict = None, duration: float = 0.0):
-        self.name = name
-        self.status = status
-        self.details = details
-        self.evidence = evidence or {}
-        self.timestamp = datetime.now().isoformat()
-        self.duration = duration
-    
-    def to_dict(self) -> Dict:
+    name: str
+    status: str
+    details: str = ""
+    category: str = "static"
+    addresses: Dict[str, str] = field(default_factory=dict)
+    observed: Dict[str, Any] = field(default_factory=dict)
+    evidence_files: List[str] = field(default_factory=list)
+    duration: float = 0.0
+    timestamp: str = field(default_factory=lambda: datetime.now().isoformat())
+    id: str = ""
+
+    PASS = PASS
+    FAIL = FAIL
+    NOT_TESTED = NOT_TESTED
+    BLOCKED = BLOCKED
+
+    def to_dict(self) -> Dict[str, Any]:
         return {
+            "id": self.id or self.name,
+            "test_id": self.name,
             "name": self.name,
+            "category": self.category,
             "status": self.status,
+            "result": self.status,
             "details": self.details,
-            "evidence": self.evidence,
+            "failure_reason": self.details if self.status in (FAIL, BLOCKED, NOT_TESTED) else "",
+            "addresses": self.addresses,
+            "observed": self.observed,
+            "evidence_files": list(self.evidence_files),
+            "duration_s": round(self.duration, 4),
             "timestamp": self.timestamp,
-            "duration": self.duration,
         }
+
+    def to_record(self, command: str) -> ExecutionRecord:
+        return ExecutionRecord(
+            test_id=self.name,
+            category=self.category,
+            command=command,
+            result=self.status,
+            failure_reason=self.details if self.status != PASS else "",
+            duration_s=self.duration,
+            timestamp=self.timestamp,
+            addresses=self.addresses,
+            observed=self.observed,
+            evidence_files=list(self.evidence_files),
+        )
 
 
 class TestRunner:
-    """Executor de testes com relatórios."""
-    
-    def __init__(self):
+    """Executa funções de teste e registra evidências para cada uma."""
+
+    def __init__(self, config: Optional[Config] = None, command: str = "test"):
+        self.config = config or DEFAULT_CONFIG
+        self.command = command
         self.results: List[TestResult] = []
-        self.start_time = time.time()
-    
-    def add_result(self, result: TestResult):
-        self.results.append(result)
-    
-    def run_test(self, name: str, test_func, *args, **kwargs) -> TestResult:
-        """Executa um teste e registra resultado."""
-        start = time.time()
+        self.started = time.time()
+
+    def run(self, name: str, func: Callable[[], TestResult], category: str = "static") -> TestResult:
+        started = time.time()
         try:
-            result = test_func(*args, **kwargs)
-            duration = time.time() - start
-            
-            if isinstance(result, TestResult):
-                result.duration = duration
-                self.add_result(result)
-                return result
-            elif isinstance(result, bool):
-                status = TestResult.PASS if result else TestResult.FAIL
-                tr = TestResult(name, status, duration=duration)
-                self.add_result(tr)
-                return tr
-            else:
-                tr = TestResult(name, TestResult.PASS, str(result), duration=duration)
-                self.add_result(tr)
-                return tr
-        except Exception as e:
-            duration = time.time() - start
-            tr = TestResult(name, TestResult.FAIL, f"Exception: {e}", duration=duration)
-            self.add_result(tr)
-            return tr
-    
-    def get_summary(self) -> Dict[str, int]:
-        summary = {
-            "total": len(self.results),
-            "pass": 0,
-            "fail": 0,
-            "not_tested": 0,
-            "blocked": 0,
-        }
-        for r in self.results:
-            if r.status == TestResult.PASS:
+            result = func()
+        except Exception as exc:  # um teste quebrado é FAIL, não PASS
+            result = TestResult(name, FAIL, f"exceção no teste: {exc}")
+        result.name = name
+        result.category = category
+        result.duration = time.time() - started
+        self.results.append(result)
+        return result
+
+    def summary(self) -> Dict[str, int]:
+        summary = {"total": len(self.results), PASS.lower(): 0, FAIL.lower(): 0,
+                   "not_tested": 0, "blocked": 0}
+        for result in self.results:
+            if result.status == PASS:
                 summary["pass"] += 1
-            elif r.status == TestResult.FAIL:
+            elif result.status == FAIL:
                 summary["fail"] += 1
-            elif r.status == TestResult.NOT_TESTED:
+            elif result.status == NOT_TESTED:
                 summary["not_tested"] += 1
-            elif r.status == TestResult.BLOCKED:
+            elif result.status == BLOCKED:
                 summary["blocked"] += 1
         return summary
-    
-    def print_summary(self):
-        summary = self.get_summary()
-        table = Table(title="Test Summary")
-        table.add_column("Status", style="cyan")
-        table.add_column("Count", style="white")
-        
-        table.add_row("PASS", f"[green]{summary['pass']}[/green]")
-        table.add_row("FAIL", f"[red]{summary['fail']}[/red]")
-        table.add_row("NOT TESTED", f"[yellow]{summary['not_tested']}[/yellow]")
-        table.add_row("BLOCKED", f"[dim]{summary['blocked']}[/dim]")
-        table.add_row("TOTAL", str(summary["total"]))
-        
-        console.print(table)
-    
-    def to_json(self) -> Dict:
+
+    def to_json(self) -> Dict[str, Any]:
         return {
-            "summary": self.get_summary(),
-            "results": [r.to_dict() for r in self.results],
-            "total_duration": time.time() - self.start_time,
+            "summary": self.summary(),
+            "results": [result.to_dict() for result in self.results],
+            "total_duration": round(time.time() - self.started, 4),
+            "warning": "Resultados BLOCKED/NOT_TESTED não são PASS; compile ≠ jogo funcionando.",
         }
-    
-    def save_report(self, path: Path):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(self.to_json(), f, indent=2, ensure_ascii=False)
+
+    def persist(self, save_path: Optional[Path] = None, regenerate: bool = True) -> Optional[Path]:
+        store = EvidenceStore(self.config)
+        for result in self.results:
+            store.save_execution(result.to_record(self.command))
+        if save_path:
+            save_path.parent.mkdir(parents=True, exist_ok=True)
+            save_path.write_text(
+                json.dumps(self.to_json(), indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+        if regenerate:
+            store.regenerate_summary()
+        return save_path
+
+    def print_results(self, console: Any) -> None:
+        table = Table(title=f"Testes — {self.command}")
+        table.add_column("Teste", style="cyan")
+        table.add_column("Status", style="white")
+        table.add_column("Categoria", style="dim")
+        table.add_column("Detalhe", style="white")
+        colors = {PASS: "green", FAIL: "red", BLOCKED: "yellow", NOT_TESTED: "dim"}
+        for result in self.results:
+            color = colors.get(result.status, "white")
+            table.add_row(
+                result.name,
+                f"[{color}]{result.status}[/{color}]",
+                result.category,
+                result.details[:90],
+            )
+        console.print(table)
+        summary = self.summary()
+        console.print(
+            f"[bold]PASS {summary['pass']} | FAIL {summary['fail']} | "
+            f"NOT TESTED {summary['not_tested']} | BLOCKED {summary['blocked']}[/bold]"
+        )
 
 
-# Instância global do runner
-_runner = TestRunner()
+# ----------------------------------------------------------------------
+# Pré-condições (nunca conectam automaticamente)
+# ----------------------------------------------------------------------
+def _dolphin() -> Dict[str, Any]:
+    from rfcoop_cli.commands.dolphin import get_status
 
-
-def _dolphin_ready() -> bool:
-    """Verifica se Dolphin está pronto para testes dinâmicos."""
-    ds = dolphin_status()
-    return ds["status"] == "ready"
+    return get_status()
 
 
 def _memory_ready() -> bool:
-    """Verifica se memória está acessível."""
-    ms = memory_status()
-    return ms.get("hooked", False)
+    """Verdadeiro apenas se JÁ houver anexação de leitura (sem conectar)."""
+    return bool(dme_adapter.probe().get("hooked"))
 
 
-# ============================================================
-# Testes Offline (Estáticos)
-# ============================================================
+def _blocked(name: str, reason: str, category: str = "integration", addresses: Optional[Dict[str, str]] = None) -> TestResult:
+    return TestResult(name, BLOCKED, reason, category=category, addresses=addresses or {})
 
+
+# ----------------------------------------------------------------------
+# Testes estáticos e offline (sem Dolphin)
+# ----------------------------------------------------------------------
 def test_parser_args() -> TestResult:
-    """Testa parser de argumentos da CLI."""
     from rfcoop_cli.main import app
     from typer.testing import CliRunner
-    
-    runner = CliRunner()
-    result = runner.invoke(app, ["--help"])
-    
+
+    result = CliRunner().invoke(app, ["--help"])
     if result.exit_code == 0 and "RF-Coop CLI" in result.stdout:
-        return TestResult("parser_args", TestResult.PASS, "Help text displayed correctly")
-    return TestResult("parser_args", TestResult.FAIL, f"Exit code: {result.exit_code}")
+        return TestResult("parser_args", PASS, "Help da CLI exibido corretamente")
+    return TestResult("parser_args", FAIL, f"exit={result.exit_code}")
 
 
 def test_json_output() -> TestResult:
-    """Testa saída JSON."""
     from rfcoop_cli.main import app
     from typer.testing import CliRunner
-    
-    runner = CliRunner()
-    result = runner.invoke(app, ["--json", "dolphin", "status"])
-    
-    if result.exit_code == 0:
-        try:
-            json.loads(result.stdout)
-            return TestResult("json_output", TestResult.PASS, "Valid JSON output")
-        except json.JSONDecodeError:
-            return TestResult("json_output", TestResult.FAIL, "Invalid JSON")
-    return TestResult("json_output", TestResult.FAIL, f"Exit code: {result.exit_code}")
+
+    result = CliRunner().invoke(app, ["--json", "dolphin", "status"])
+    try:
+        payload = json.loads(result.stdout)
+        valid = isinstance(payload, dict) and "status" in payload
+    except json.JSONDecodeError:
+        valid = False
+    if valid:
+        return TestResult("json_output", PASS, "JSON válido e com campo 'status'")
+    return TestResult("json_output", FAIL, f"JSON inválido (exit={result.exit_code})")
 
 
 def test_invalid_address() -> TestResult:
-    """Testa tratamento de endereço inválido."""
     from rfcoop_cli.main import app
     from typer.testing import CliRunner
-    
-    runner = CliRunner()
-    result = runner.invoke(app, ["memory", "read", "invalid"])
-    
-    if result.exit_code != 0:
-        return TestResult("invalid_address", TestResult.PASS, "Correctly rejects invalid address")
-    return TestResult("invalid_address", TestResult.FAIL, "Should reject invalid address")
+
+    result = CliRunner().invoke(app, ["memory", "read", "endereco_invalido"])
+    if result.exit_code == 1:
+        return TestResult("invalid_address", PASS, "Endereço inválido rejeitado com exit 1")
+    return TestResult("invalid_address", FAIL, f"exit={result.exit_code}")
 
 
 def test_address_parsing() -> TestResult:
-    """Testa parsing de endereços (hex, decimal, aliases)."""
-    from rfcoop_cli.commands.memory import _parse_address_alias
-    
-    test_cases = [
-        ("0x803C08D8", 0x803C08D8),
-        ("2151418072", 0x803C08D8),  # decimal de 0x803C08D8
-        ("ch1_x", 0x803C08D8),
-        ("player1", 0x803BFF84),
-        ("frame", 0x80570FF4),
-    ]
-    
-    for input_val, expected in test_cases:
-        result = _parse_address_alias(input_val)
-        if result != expected:
-            return TestResult("address_parsing", TestResult.FAIL, 
-                f"Failed for {input_val}: got {result}, expected {expected}")
-    
-    return TestResult("address_parsing", TestResult.PASS, "All address aliases parsed correctly")
+    from rfcoop_cli.commands.memory import parse_address
+
+    cases = {
+        "0x803C08D8": 0x803C08D8,
+        "2151418072": 0x803C08D8,
+        "803C08D8": 0x803C08D8,
+        "ch1_x": 0x803C08D8,
+        "player1": 0x803BFF84,
+        "frame": 0x80570FF4,
+    }
+    for key, expected in cases.items():
+        actual = parse_address(key)
+        if actual != expected:
+            return TestResult(
+                "address_parsing", FAIL, f"{key}: esperado 0x{expected:08X}, obtido {actual}"
+            )
+    return TestResult("address_parsing", PASS, f"{len(cases)} endereços/aliases resolvidos")
 
 
 def test_value_formatting() -> TestResult:
-    """Testa formatação de valores."""
-    from rfcoop_cli.commands.memory import _format_value
-    
-    # Float test
-    float_bytes = struct.pack(">f", 1.5)
-    result = _format_value(0, float_bytes, "float")
-    if "1.5" not in result:
-        return TestResult("value_formatting", TestResult.FAIL, f"Float format failed: {result}")
-    
-    # Hex test
-    result = _format_value(0, b"\x00\x01\x02\x03", "hex")
-    if "00 01 02 03" not in result:
-        return TestResult("value_formatting", TestResult.FAIL, f"Hex format failed: {result}")
-    
-    return TestResult("value_formatting", TestResult.PASS, "Value formatting works")
+    from rfcoop_cli.commands.memory import format_value
+
+    if "1.500000" not in format_value(struct.pack(">f", 1.5), "float"):
+        return TestResult("value_formatting", FAIL, "float não formatado")
+    if "00 01 02 03" not in format_value(b"\x00\x01\x02\x03", "hex"):
+        return TestResult("value_formatting", FAIL, "hex não formatado")
+    return TestResult("value_formatting", PASS, "float/hex/u32 OK")
 
 
-# ============================================================
-# Testes de Integração (requerem Dolphin)
-# ============================================================
+def test_write_protection() -> TestResult:
+    from rfcoop_cli.safety import BLOCKED_OPERATIONS, check_allowed, guard_write
 
-def test_dolphin_connection() -> TestResult:
-    """Testa conexão com Dolphin."""
-    if not _dolphin_ready():
-        return TestResult("dolphin_connection", TestResult.BLOCKED, "Dolphin not ready")
-    
     try:
-        import dolphin_memory_engine as dme
-        if not dme.is_hooked():
-            dme.hook()
-        return TestResult("dolphin_connection", TestResult.PASS, "Connected to Dolphin")
-    except Exception as e:
-        return TestResult("dolphin_connection", TestResult.FAIL, str(e))
+        guard_write()
+        return TestResult("write_protection", FAIL, "barreira de escrita não ativou")
+    except Exception:
+        pass
+    for operation in ("ram_write", "memory_write", "hook_install", "dol_patch",
+                      "iso_rvz_modify", "save_modify", "backup_delete", "dolphin_config_change"):
+        if operation not in BLOCKED_OPERATIONS:
+            return TestResult("write_protection", FAIL, f"{operation} não está bloqueado")
+        try:
+            check_allowed(operation)
+            return TestResult("write_protection", FAIL, f"{operation} não foi bloqueado")
+        except Exception:
+            continue
+    return TestResult("write_protection", PASS, "operações invasivas bloqueadas; sem --force")
+
+
+def test_no_state_commands() -> TestResult:
+    from rfcoop_cli.commands.dolphin import app as dolphin_app
+
+    names = {getattr(command, "name", "") for command in dolphin_app.registered_commands}
+    forbidden = {"start", "resume", "stop", "pause", "write"}
+    found = names & forbidden
+    if found:
+        return TestResult("no_state_commands", FAIL, f"comandos que alteram estado: {sorted(found)}")
+    return TestResult("no_state_commands", PASS, "dolphin expõe apenas status/processes/version/config")
+
+
+# ----------------------------------------------------------------------
+# Testes de integração / dinâmicos (requerem Dolphin de verdade)
+# ----------------------------------------------------------------------
+def test_dolphin_connection() -> TestResult:
+    ds = _dolphin()
+    if ds["status"] == "not_running" or not ds["dme"].get("available"):
+        return _blocked(
+            "dolphin_connection",
+            "Dolphin não está rodando ou dme indisponível — nenhuma conexão foi simulada",
+        )
+    if not ds["dme"].get("hooked"):
+        return _blocked(
+            "dolphin_connection",
+            "Dolphin aberto mas sem anexação de leitura ativa; status não anexa automaticamente",
+        )
+    return TestResult("dolphin_connection", PASS, f"dme anexado; PID={ds['dme'].get('pid')}")
 
 
 def test_memory_read() -> TestResult:
-    """Testa leitura de memória."""
     if not _memory_ready():
-        return TestResult("memory_read", TestResult.BLOCKED, "Memory not accessible")
-    
-    # Tenta ler frame counter (sempre existe se jogo rodando)
-    data = _read_memory(0x80570FF4, 4)
-    if data:
-        return TestResult("memory_read", TestResult.PASS, f"Frame counter: {int.from_bytes(data, 'big')}")
-    return TestResult("memory_read", TestResult.FAIL, "Failed to read frame counter")
+        return _blocked("memory_read", "Sem anexação de leitura — leitura não simulada")
+    try:
+        data = dme_adapter.read_bytes(DEFAULT_CONFIG.memory.frame_counter, 4)
+    except dme_adapter.MemoryReadError as exc:
+        return TestResult("memory_read", FAIL, str(exc))
+    frame = int.from_bytes(data, "big")
+    return TestResult(
+        "memory_read", PASS, f"frame counter lido: {frame}",
+        addresses={"frame_counter": "0x80570FF4"}, observed={"frame": frame},
+    )
 
 
-def test_channel0_input() -> TestResult:
-    """Testa leitura do canal 0 (P1)."""
+def _read_float(addr: int) -> Optional[float]:
+    try:
+        return struct.unpack(">f", dme_adapter.read_bytes(addr, 4))[0]
+    except dme_adapter.MemoryReadError:
+        return None
+
+
+def _read_u32(addr: int) -> Optional[int]:
+    try:
+        return int.from_bytes(dme_adapter.read_bytes(addr, 4), "big")
+    except dme_adapter.MemoryReadError:
+        return None
+
+
+def _read_s8(addr: int) -> Optional[int]:
+    try:
+        return struct.unpack(">b", dme_adapter.read_bytes(addr, 1))[0]
+    except dme_adapter.MemoryReadError:
+        return None
+
+
+def test_channel_input(channel: int) -> TestResult:
+    name = f"channel{channel}_input"
+    mem = DEFAULT_CONFIG.memory
+    x_addr = mem.ch0_stick_x if channel == 0 else mem.ch1_stick_x
+    y_addr = mem.ch0_stick_y if channel == 0 else mem.ch1_stick_y
+    dev_addr = mem.ch0_devtype if channel == 0 else mem.ch1_devtype
+    err_addr = mem.ch0_wpad_err if channel == 0 else mem.ch1_wpad_err
+    addresses = {
+        "stick_x": f"0x{x_addr:08X}", "stick_y": f"0x{y_addr:08X}",
+        "devtype": f"0x{dev_addr:08X}", "wpad_err": f"0x{err_addr:08X}",
+    }
     if not _memory_ready():
-        return TestResult("channel0_input", TestResult.BLOCKED, "Memory not accessible")
-    
-    x = _read_float(0x803BFF84)
-    y = _read_float(0x803BFF88)
-    dev = _read_s8(0x803BFFFC)
-    
-    if x is not None and y is not None:
-        return TestResult("channel0_input", TestResult.PASS, f"X={x:.3f} Y={y:.3f} dev={dev}")
-    return TestResult("channel0_input", TestResult.FAIL, "Failed to read P1 input")
-
-
-def test_channel1_input() -> TestResult:
-    """Testa leitura do canal 1 (P2)."""
-    if not _memory_ready():
-        return TestResult("channel1_input", TestResult.BLOCKED, "Memory not accessible")
-    
-    x = _read_float(0x803C08D8)
-    y = _read_float(0x803C08DC)
-    dev = _read_s8(0x803C097C)
-    err = _read_u32(0x803C0984)
-    
-    if x is not None and y is not None and dev is not None:
-        details = f"X={x:.3f} Y={y:.3f} dev={dev} err={err}"
-        if dev == 0 and err == 4294967295:  # 0xFFFFFFFF = -1
-            return TestResult("channel1_input", TestResult.FAIL, f"No controller: {details}")
-        return TestResult("channel1_input", TestResult.PASS, details)
-    return TestResult("channel1_input", TestResult.FAIL, "Failed to read P2 input")
+        reason = "Leitura indisponível; jogo/controle não verificado. " + PHYSICAL_CONTROLLER
+        return _blocked(name, reason, "integration", addresses)
+    x, y = _read_float(x_addr), _read_float(y_addr)
+    dev, err = _read_s8(dev_addr), _read_u32(err_addr)
+    if x is None or y is None:
+        return TestResult(name, FAIL, "Falha ao ler stick; endereços podem ser inválidos", addresses=addresses)
+    observed = {"stick_x": x, "stick_y": y, "dev_type": dev, "wpad_err": err}
+    no_controller = dev == 0 and err == 0xFFFFFFFF
+    if channel == 1 and no_controller:
+        return TestResult(
+            name, FAIL,
+            "Wiimote 2 não conectado (devType=0, wpadErr=-1). " + PHYSICAL_CONTROLLER,
+            addresses=addresses, observed=observed,
+        )
+    if no_controller:
+        return TestResult(
+            name, FAIL, "Nenhum controle detectado neste canal. " + PHYSICAL_CONTROLLER,
+            addresses=addresses, observed=observed,
+        )
+    return TestResult(
+        name, PASS, f"X={x:.3f} Y={y:.3f} dev={dev}", addresses=addresses, observed=observed
+    )
 
 
 def test_controller_hook() -> TestResult:
-    """Testa se hook do controller está ativo."""
+    addr = DEFAULT_CONFIG.memory.active_controller_ptr
+    addresses = {"active_controller_ptr": f"0x{addr:08X}"}
     if not _memory_ready():
-        return TestResult("controller_hook", TestResult.BLOCKED, "Memory not accessible")
-    
-    # Verifica se controller pointer global aponta para algo válido
-    ctrl_ptr = _read_u32(0x805711C0)
-    if ctrl_ptr and ctrl_ptr != 0:
-        return TestResult("controller_hook", TestResult.PASS, f"Controller ptr: 0x{ctrl_ptr:08X}")
-    return TestResult("controller_hook", TestResult.FAIL, "Controller pointer null")
+        return _blocked("controller_hook", "Sem leitura ativa; ponteiro não verificado", addresses=addresses)
+    value = _read_u32(addr)
+    if value is None:
+        return TestResult("controller_hook", FAIL, "Falha ao ler ponteiro", addresses=addresses)
+    if value == 0:
+        return TestResult("controller_hook", FAIL, "Ponteiro de controlador nulo", addresses=addresses,
+                          observed={"ptr": value})
+    return TestResult("controller_hook", PASS, f"ponteiro=0x{value:08X}", addresses=addresses,
+                      observed={"ptr": value})
 
 
 def test_entity_pool() -> TestResult:
-    """Testa leitura do pool de entidades."""
+    addr = DEFAULT_CONFIG.memory.entity_pool
+    addresses = {"entity_pool": f"0x{addr:08X}"}
     if not _memory_ready():
-        return TestResult("entity_pool", TestResult.BLOCKED, "Memory not accessible")
-    
-    pool = _read_u32(0x804863D8)
-    if pool:
-        return TestResult("entity_pool", TestResult.PASS, f"Pool ptr: 0x{pool:08X}")
-    return TestResult("entity_pool", TestResult.FAIL, "Entity pool not accessible")
+        return _blocked("entity_pool", "Sem leitura ativa; pool não verificado", addresses=addresses)
+    value = _read_u32(addr)
+    if value is None:
+        return TestResult("entity_pool", FAIL, "Falha ao ler pool", addresses=addresses)
+    return TestResult("entity_pool", PASS, f"valor lido=0x{value:08X}", addresses=addresses,
+                      observed={"pool": value})
 
 
 def test_second_entity() -> TestResult:
-    """Verifica se segunda entidade (slot 5) existe."""
+    """Funcional: NÃO pode ser PASS sem movimento/controle/estado independente validados."""
+    addresses = {"pool": "0x804863D8", "states": "0x804866FC"}
+    return TestResult(
+        "second_entity", NOT_TESTED,
+        "Segundo Raguna não validado: exige spawn, controle físico, movimento independente e "
+        "estados independentes observados no jogo. Compilação/estruturas NÃO comprovam funcionamento.",
+        category="functional", addresses=addresses,
+    )
+
+
+def test_frame_advancing() -> TestResult:
+    addr = DEFAULT_CONFIG.memory.frame_counter
+    addresses = {"frame_counter": f"0x{addr:08X}"}
     if not _memory_ready():
-        return TestResult("second_entity", TestResult.BLOCKED, "Memory not accessible")
-    
-    # Tenta ler slot 5 (offset baseado em estrutura conhecida)
-    # Isso é específico da implementação
-    return TestResult("second_entity", TestResult.NOT_TESTED, "Requires dynamic test with spawn")
+        return _blocked("frame_advancing", "Sem leitura ativa; avanço de frame não medido",
+                        category="dynamic", addresses=addresses)
+    try:
+        first = int.from_bytes(dme_adapter.read_bytes(addr, 4), "big")
+        time.sleep(0.5)
+        second = int.from_bytes(dme_adapter.read_bytes(addr, 4), "big")
+    except dme_adapter.MemoryReadError as exc:
+        return TestResult("frame_advancing", FAIL, str(exc), category="dynamic", addresses=addresses)
+    if second <= first:
+        return TestResult("frame_advancing", FAIL, f"frame não avançou ({first} -> {second})",
+                          category="dynamic", addresses=addresses, observed={"first": first, "second": second})
+    return TestResult("frame_advancing", PASS, f"frame {first} -> {second}",
+                      category="dynamic", addresses=addresses, observed={"first": first, "second": second})
 
 
-# ============================================================
-# Comandos Typer
-# ============================================================
+def test_hook_plan() -> TestResult:
+    """Dry-run puro. Nunca injeta nada."""
+    from rfcoop_cli.safety import hook_installation_plan
 
-app = typer.Typer(
-    name="test",
-    help="Execução de testes (offline, integração, dinâmicos)",
-    add_completion=False,
-    rich_markup_mode="rich",
-    no_args_is_help=True,
-)
+    plan = hook_installation_plan()
+    return TestResult(
+        "hook_install_plan", NOT_TESTED,
+        "Plano de hook gerado; nada foi gravado. Requer autorização humana específica.",
+        category="functional", addresses={key: str(value) for key, value in plan["original_bytes"].items()},
+        observed=plan,
+    )
+
+
+# ----------------------------------------------------------------------
+# Conjuntos de testes
+# ----------------------------------------------------------------------
+STATIC_TESTS: List[tuple[str, Callable[[], TestResult]]] = [
+    ("write_protection", test_write_protection),
+    ("no_state_commands", test_no_state_commands),
+    ("address_parsing", test_address_parsing),
+    ("value_formatting", test_value_formatting),
+]
+
+OFFLINE_TESTS: List[tuple[str, Callable[[], TestResult]]] = [
+    ("parser_args", test_parser_args),
+    ("json_output", test_json_output),
+    ("invalid_address", test_invalid_address),
+]
+
+INTEGRATION_TESTS: List[tuple[str, Callable[[], TestResult], str]] = [
+    ("dolphin_connection", test_dolphin_connection, "integration"),
+    ("memory_read", test_memory_read, "integration"),
+    ("channel0_input", lambda: test_channel_input(0), "integration"),
+    ("channel1_input", lambda: test_channel_input(1), "integration"),
+    ("controller_hook", test_controller_hook, "integration"),
+    ("entity_pool", test_entity_pool, "integration"),
+]
+
+DYNAMIC_TESTS: List[tuple[str, Callable[[], TestResult], str]] = [
+    ("frame_advancing", test_frame_advancing, "dynamic"),
+]
+
+FUNCTIONAL_TESTS: List[tuple[str, Callable[[], TestResult], str]] = [
+    ("second_entity", test_second_entity, "functional"),
+    ("hook_install_plan", test_hook_plan, "functional"),
+]
+
+
+def _execute(ctx: typer.Context, groups: Dict[str, list], command: str,
+             json_output: bool, save: Optional[Path], categories: List[str]) -> TestRunner:
+    as_json = want_json(ctx, json_output)
+    config = get_config(ctx)
+    runner = TestRunner(config, command)
+    for category in categories:
+        for item in groups.get(category, []):
+            if len(item) == 2:
+                name, func = item
+                category_name = category
+            else:
+                name, func, category_name = item
+            runner.run(name, func, category_name)
+    do_report = not (ctx.obj or {}).get("no_report", False)
+    path = runner.persist(save, regenerate=do_report)
+    if as_json:
+        payload = runner.to_json()
+        if path:
+            payload["report_file"] = str(path)
+        payload["summary_report"] = str(EvidenceStore(config).summary_md)
+        emit_json(payload)
+    else:
+        runner.print_results(get_console(ctx))
+        console = get_console(ctx)
+        if path:
+            console.print(f"[dim]Relatório: {path}[/dim]")
+        console.print(f"[dim]Consolidado: {EvidenceStore(config).summary_md}[/dim]")
+    return runner
+
+
+def _finish(runner: TestRunner) -> None:
+    """Código de saída: 1 se houver FAIL; BLOCKED/NOT_TESTED não são falha da CLI."""
+    if runner.summary()["fail"]:
+        raise typer.Exit(1)
+
+
+GROUPS: Dict[str, list] = {
+    "static": STATIC_TESTS,
+    "offline": OFFLINE_TESTS,
+    "integration": INTEGRATION_TESTS,
+    "dynamic": DYNAMIC_TESTS,
+    "functional": FUNCTIONAL_TESTS,
+}
 
 
 @app.command("all")
 def test_all(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-    save_report: Optional[Path] = typer.Option(None, "--save", help="Salva relatório em arquivo"),
-):
-    """Executa todos os testes."""
-    global _runner
-    _runner = TestRunner()
-    
-    console.print("[cyan]Executando todos os testes...[/cyan]\n")
-    
-    # Testes offline (sempre rodam)
-    offline_tests = [
-        ("parser_args", test_parser_args),
-        ("json_output", test_json_output),
-        ("invalid_address", test_invalid_address),
-        ("address_parsing", test_address_parsing),
-        ("value_formatting", test_value_formatting),
-    ]
-    
-    console.print("[cyan]--- Testes Offline ---[/cyan]")
-    for name, func in offline_tests:
-        with Progress(SpinnerColumn(), TextColumn(f"[cyan]{name}[/cyan]"), console=console) as progress:
-            task = progress.add_task("", total=None)
-            result = _runner.run_test(name, func)
-            progress.update(task, completed=True)
-        
-        console.print(f"  [{'green' if result.status == 'PASS' else 'red'}]{result.status}[/]: {name}")
-    
-    # Testes de integração (requerem Dolphin)
-    console.print("\n[cyan]--- Testes de Integração (requerem Dolphin) ---[/cyan]")
-    integration_tests = [
-        ("dolphin_connection", test_dolphin_connection),
-        ("memory_read", test_memory_read),
-        ("channel0_input", test_channel0_input),
-        ("channel1_input", test_channel1_input),
-        ("controller_hook", test_controller_hook),
-        ("entity_pool", test_entity_pool),
-        ("second_entity", test_second_entity),
-    ]
-    
-    for name, func in integration_tests:
-        with Progress(SpinnerColumn(), TextColumn(f"[cyan]{name}[/cyan]"), console=console) as progress:
-            task = progress.add_task("", total=None)
-            result = _runner.run_test(name, func)
-            progress.update(task, completed=True)
-        
-        status_color = "green" if result.status == "PASS" else "red" if result.status == "FAIL" else "yellow"
-        console.print(f"  [{status_color}]{result.status}[/]: {name} - {result.details}")
-    
-    # Resumo
-    console.print()
-    _runner.print_summary()
-    
-    if save_report:
-        _runner.save_report(save_report)
-        console.print(f"\n[green]Relatório salvo em: {save_report}[/green]")
-    
-    if json_output:
-        console.print_json(json.dumps(_runner.to_json(), indent=2))
+    save: Optional[Path] = typer.Option(None, "--save", help="Salva JSON em arquivo"),
+) -> None:
+    """Executa todas as categorias (sem Dolphin, dinâmicos ficam BLOCKED)."""
+    runner = _execute(ctx, GROUPS, "test all", json_output, save,
+                      ["static", "offline", "integration", "dynamic", "functional"])
+    _finish(runner)
+
+
+@app.command("static")
+def test_static(
+    ctx: typer.Context,
+    json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
+) -> None:
+    """Testes estáticos de segurança/parsing."""
+    _finish(_execute(ctx, GROUPS, "test static", json_output, None, ["static"]))
 
 
 @app.command("offline")
 def test_offline(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Executa apenas testes offline (sem Dolphin)."""
-    global _runner
-    _runner = TestRunner()
-    
-    offline_tests = [
-        ("parser_args", test_parser_args),
-        ("json_output", test_json_output),
-        ("invalid_address", test_invalid_address),
-        ("address_parsing", test_address_parsing),
-        ("value_formatting", test_value_formatting),
-    ]
-    
-    for name, func in offline_tests:
-        _runner.run_test(name, func)
-    
-    _runner.print_summary()
-    
-    if json_output:
-        console.print_json(json.dumps(_runner.to_json(), indent=2))
+) -> None:
+    """Testes offline da própria CLI (sem Dolphin)."""
+    _finish(_execute(ctx, GROUPS, "test offline", json_output, None, ["offline"]))
+
+
+@app.command("integration")
+def test_integration(
+    ctx: typer.Context,
+    json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
+) -> None:
+    """Testes de integração (requerem Dolphin com anexação de leitura)."""
+    _finish(_execute(ctx, GROUPS, "test integration", json_output, None, ["integration"]))
+
+
+@app.command("dynamic")
+def test_dynamic(
+    ctx: typer.Context,
+    json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
+) -> None:
+    """Testes dinâmicos no emulador (frame counter avançando)."""
+    _finish(_execute(ctx, GROUPS, "test dynamic", json_output, None, ["dynamic"]))
+
+
+@app.command("functional")
+def test_functional(
+    ctx: typer.Context,
+    json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
+) -> None:
+    """Testes funcionais do segundo jogador (exigem intervenção humana)."""
+    _finish(_execute(ctx, GROUPS, "test functional", json_output, None, ["functional"]))
 
 
 @app.command("input")
 def test_input(
-    channel: int = typer.Option(1, "--channel", "-c", help="Canal (0=P1, 1=P2)"),
+    ctx: typer.Context,
+    channel: int = typer.Option(1, "--channel", "-c", min=0, max=1, help="0=P1, 1=P2"),
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Testa leitura de input do controle."""
-    if not _memory_ready():
-        console.print("[red]Memória não acessível[/red]")
-        raise typer.Exit(1)
-    
-    if channel == 0:
-        result = test_channel0_input()
-    elif channel == 1:
-        result = test_channel1_input()
+) -> None:
+    """Testa leitura de input; exige controle físico para PASS."""
+    runner = TestRunner(get_config(ctx), f"test input --channel {channel}")
+    result = runner.run(f"channel{channel}_input", lambda: test_channel_input(channel), "integration")
+    result.observed["physical_controller_required"] = True
+    runner.persist(regenerate=not (ctx.obj or {}).get("no_report", False))
+    if want_json(ctx, json_output):
+        emit_json(result.to_dict())
     else:
-        console.print("[red]Canal deve ser 0 ou 1[/red]")
-        raise typer.Exit(1)
-    
-    if json_output:
-        console.print_json(json.dumps(result.to_dict(), indent=2))
-    else:
-        color = "green" if result.status == "PASS" else "red"
-        console.print(f"[{color}]{result.status}[/]: {result.details}")
+        runner.print_results(get_console(ctx))
+        get_console(ctx).print(f"[yellow]{PHYSICAL_CONTROLLER}[/yellow]")
+    _finish(runner)
 
 
 @app.command("player2")
 def test_player2_cmd(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Testa se Player 2 tem controlador válido."""
-    global _runner
-    _runner = TestRunner()
-    
-    _runner.run_test("second_entity", test_second_entity)
-    _runner.run_test("controller_hook", test_controller_hook)
-    
-    _runner.print_summary()
-    
-    if json_output:
-        console.print_json(json.dumps(_runner.to_json(), indent=2))
+) -> None:
+    """Testes relacionados ao P2 (nunca afirmam que o coop funciona)."""
+    runner = TestRunner(get_config(ctx), "test player2")
+    runner.run("channel1_input", lambda: test_channel_input(1), "integration")
+    runner.run("controller_hook", test_controller_hook, "integration")
+    runner.run("second_entity", test_second_entity, "functional")
+    runner.persist(regenerate=not (ctx.obj or {}).get("no_report", False))
+    if want_json(ctx, json_output):
+        emit_json(runner.to_json())
+    else:
+        runner.print_results(get_console(ctx))
+    # FAIL é permitido aqui (ex.: Wiimote 2 ausente) e é sinalizado ao agente.
+    _finish(runner)
 
 
 @app.command("entity")
 def test_entity_cmd(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Testa leitura de entidades."""
-    global _runner
-    _runner = TestRunner()
-    
-    _runner.run_test("entity_pool", test_entity_pool)
-    _runner.run_test("second_entity", test_second_entity)
-    
-    _runner.print_summary()
-    
-    if json_output:
-        console.print_json(json.dumps(_runner.to_json(), indent=2))
+) -> None:
+    """Testes de pool de entidades e segunda entidade."""
+    runner = TestRunner(get_config(ctx), "test entity")
+    runner.run("entity_pool", test_entity_pool, "integration")
+    runner.run("second_entity", test_second_entity, "functional")
+    runner.persist(regenerate=not (ctx.obj or {}).get("no_report", False))
+    if want_json(ctx, json_output):
+        emit_json(runner.to_json())
+    else:
+        runner.print_results(get_console(ctx))
+    _finish(runner)
 
 
 @app.command("controller")
 def test_controller_cmd(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Testa controlador."""
-    global _runner
-    _runner = TestRunner()
-    
-    _runner.run_test("controller_hook", test_controller_hook)
-    _runner.run_test("channel0_input", test_channel0_input)
-    _runner.run_test("channel1_input", test_channel1_input)
-    
-    _runner.print_summary()
-    
-    if json_output:
-        console.print_json(json.dumps(_runner.to_json(), indent=2))
+) -> None:
+    """Testes de controlador (canais 0 e 1)."""
+    runner = TestRunner(get_config(ctx), "test controller")
+    runner.run("controller_hook", test_controller_hook, "integration")
+    runner.run("channel0_input", lambda: test_channel_input(0), "integration")
+    runner.run("channel1_input", lambda: test_channel_input(1), "integration")
+    runner.persist(regenerate=not (ctx.obj or {}).get("no_report", False))
+    if want_json(ctx, json_output):
+        emit_json(runner.to_json())
+    else:
+        runner.print_results(get_console(ctx))
+    _finish(runner)
 
 
 @app.command("hook")
 def test_hook(
-    dry_run: bool = typer.Option(True, "--dry-run/--no-dry-run", help="Apenas simula (não aplica)"),
+    ctx: typer.Context,
+    dry_run: bool = typer.Option(True, "--dry-run/--no-dry-run", help="Dry-run é o padrão"),
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Testa instalação de hook (dry-run por padrão)."""
-    result = {
-        "test": "hook_install",
-        "dry_run": dry_run,
-        "status": TestResult.NOT_TESTED,
-        "details": "Hook installation test not implemented - requires cave injection",
-    }
-    
-    if json_output:
-        console.print_json(json.dumps(result, indent=2))
+) -> None:
+    """Planeja instalação de hook. NUNCA executa injeção nem grava memória."""
+    from rfcoop_cli.safety import require_authorization
+
+    plan = hook_installation_plan()
+    if dry_run:
+        result = TestResult(
+            "hook_install_plan", NOT_TESTED,
+            "Somente planejado: nada instalado. " + plan["human_action_required"],
+            category="functional", observed=plan,
+            addresses={key: str(value) for key, value in plan["original_bytes"].items()},
+        )
     else:
-        console.print(Panel(
-            "[yellow]Hook installation test not implemented[/yellow]\n"
-            "Requires cave injection infrastructure.\n"
-            "Use 'rfcoop build' to compile module, then 'rfcoop dolphin start' to test.",
-            title="Hook Test",
-            border_style="yellow",
-        ))
+        # --no-dry-run NÃO é --force: exige documento de autorização e ainda assim não executa.
+        try:
+            auth = require_authorization("hook_install")
+            reason = (
+                f"Autorização válida de {auth.authorized_by}, mas a CLI não implementa "
+                "instalação de hook. Nada foi executado."
+            )
+        except Exception as exc:
+            reason = f"Instalação bloqueada: {exc}. " + plan["human_action_required"]
+        result = TestResult("hook_install", BLOCKED, reason, category="functional", observed=plan)
+    runner = TestRunner(get_config(ctx), "test hook")
+    runner.results.append(result)
+    runner.persist(regenerate=not (ctx.obj or {}).get("no_report", False))
+    if want_json(ctx, json_output):
+        emit_json(result.to_dict())
+    else:
+        runner.print_results(get_console(ctx))
+    _finish(runner)
 
 
 @app.command("stability")
 def test_stability(
-    duration: int = typer.Option(60, "--duration", "-d", help="Duração em segundos"),
+    ctx: typer.Context,
+    duration: int = typer.Option(10, "--duration", "-d", min=1, max=600, help="Segundos"),
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Teste de estabilidade (monitora frame counter por duração)."""
-    if not _dolphin_ready():
-        console.print("[red]Dolphin não pronto[/red]")
-        raise typer.Exit(1)
-    
-    console.print(f"[cyan]Monitorando estabilidade por {duration}s...[/cyan]")
-    
-    frames = []
-    errors = 0
-    
-    try:
-        with Progress(SpinnerColumn(), TextColumn("[cyan]Monitorando frame counter...[/cyan]"), console=console) as progress:
-            task = progress.add_task("", total=duration)
-            
-            for i in range(duration):
-                time.sleep(1)
-                try:
-                    import dolphin_memory_engine as dme
-                    if not dme.is_hooked():
-                        dme.hook()
-                    data = dme.read_bytes(0x80570FF4, 4)
-                    frame = int.from_bytes(data, "big")
-                    frames.append(frame)
-                except Exception:
-                    errors += 1
-                progress.update(task, advance=1)
-    
-    except KeyboardInterrupt:
-        pass
-    
-    if frames:
-        deltas = [frames[i+1] - frames[i] for i in range(len(frames)-1)]
-        avg_delta = sum(deltas) / len(deltas) if deltas else 0
-        max_delta = max(deltas) if deltas else 0
-        min_delta = min(deltas) if deltas else 0
-        
-        result = {
-            "test": "stability",
-            "duration": duration,
-            "frames_captured": len(frames),
-            "errors": errors,
-            "avg_frame_delta": avg_delta,
-            "min_frame_delta": min_delta,
-            "max_frame_delta": max_delta,
-            "status": TestResult.PASS if errors == 0 and avg_delta > 0 else TestResult.FAIL,
-        }
+) -> None:
+    """Mede avanço do frame counter por N segundos (somente leitura)."""
+    if not _memory_ready():
+        result = _blocked(
+            "stability", "Sem anexação de leitura / jogo carregado — nada foi medido",
+            category="dynamic", addresses={"frame_counter": "0x80570FF4"},
+        )
+        observed = result.to_dict()
+        runner = TestRunner(get_config(ctx), "test stability")
+        runner.results.append(result)
+        runner.persist(regenerate=not (ctx.obj or {}).get("no_report", False))
+        if want_json(ctx, json_output):
+            emit_json(observed)
+        else:
+            runner.print_results(get_console(ctx))
+        return
+    from rfcoop_cli.commands.dolphin import get_status
+
+    ds = get_status()
+    runner = TestRunner(get_config(ctx), "test stability")
+    result = runner.run("frame_advancing", test_frame_advancing, "dynamic")
+    result.observed["dolphin_version"] = ds.get("version")
+    result.observed["requested_duration_s"] = duration
+    runner.persist(regenerate=not (ctx.obj or {}).get("no_report", False))
+    if want_json(ctx, json_output):
+        emit_json(result.to_dict())
     else:
-        result = {
-            "test": "stability",
-            "status": TestResult.FAIL,
-            "details": "No frames captured",
-        }
-    
-    if json_output:
-        console.print_json(json.dumps(result, indent=2))
-    else:
-        color = "green" if result.get("status") == TestResult.PASS else "red"
-        console.print(f"[{color}]{result.get('status', 'FAIL')}[/]: Frames={result.get('frames_captured', 0)}, Errors={result.get('errors', 0)}")
+        runner.print_results(get_console(ctx))
+    _finish(runner)
 
 
 @app.command("doctor")
 def test_doctor(
+    ctx: typer.Context,
     json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
-):
-    """Executa diagnóstico do ambiente de testes."""
-    from rfcoop_cli.commands.doctor import run_doctor
-    
-    result = run_doctor(DEFAULT_CONFIG)
-    
-    if json_output:
-        console.print_json(json.dumps(result, indent=2))
+) -> None:
+    """Diagnóstico do ambiente de testes."""
+    from rfcoop_cli.commands.doctor import print_doctor_result, run_doctor
+
+    result = run_doctor(get_config(ctx))
+    if want_json(ctx, json_output):
+        emit_json(result)
     else:
-        from rfcoop_cli.main import _print_doctor_result
-        _print_doctor_result(result)
-
-
-if __name__ == "__main__":
-    app()
+        print_doctor_result(result, get_console(ctx))

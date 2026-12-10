@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rfcoop-cli"
-version = "0.1.0"
+version = "0.2.0"
 description = "RF-Coop CLI — Ferramenta de automação e testes para RF-Coop (Rune Factory Frontier NTSC-U)"
 readme = "README.md"
 license = {text = "MIT"}

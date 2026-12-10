@@ -1,0 +1,14 @@
+{
+  "execution_id": "c60b3f2b811f",
+  "test_id": "address_parsing",
+  "category": "static",
+  "command": "test all",
+  "timestamp": "2026-12-10T10:28:09.886020",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 0.0,
+  "result": "PASS",
+  "failure_reason": "",
+  "evidence_files": []
+}
