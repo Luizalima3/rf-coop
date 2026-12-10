@@ -1,0 +1,14 @@
+{
+  "execution_id": "f81be44e3040",
+  "test_id": "invalid_address",
+  "category": "offline",
+  "command": "test all",
+  "timestamp": "2026-12-10T11:12:38.196076",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 0.0227,
+  "result": "PASS",
+  "failure_reason": "",
+  "evidence_files": []
+}

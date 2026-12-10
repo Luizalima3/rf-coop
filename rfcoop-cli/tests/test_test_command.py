@@ -158,7 +158,7 @@ def _custom_reads(monkeypatch):
 
 
 def test_runner_passes_custom_config_to_both_channels(attached, monkeypatch):
-    """Prova que `test all` com --config usa endereços customizados nos dois canais."""
+    """Verifica que TestRunner.run() injeta a config personalizada nas duas funções de canal (via _call_test + lambdas com parâmetro config)."""
     config = _custom_config()
     accessed = _custom_reads(monkeypatch)
     monkeypatch.setattr(test_cmd.time, "sleep", lambda _s: None)
