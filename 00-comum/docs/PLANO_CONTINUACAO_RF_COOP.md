@@ -9,50 +9,35 @@ ModernGekko não suporta hooks no estado atual (sem LLVM, `--no-mods`).
 
 ## 2. Fase 1 — Estado limpo do jogo
 
-### T1.1 — Savestate com slot 5 livre
+### T1.1 — Savestate com slot 5 livre — **CONCLUÍDO (10/12/2026)**
 
-**Procedimento:**
+Savestate s05 usado. Slot 5 limpo via GDB:
+- `pool[5] = 0` (0x804863EC)
+- Estado slot 5 = 0 (0x804867A4)
+- Classificação PC07 (b=0x08) em 0x8049B14D
+- Limite = 2 em 0x8046B7EC
+- Mailbox ativa em 0x80408220: `flag=1, slot=5, pos=(72,1,323)`
 
-1. Fechar o Dolphin.
-2. Boot SEM savestate:
+### T1.2 — Spawn PC07 — **EM ANDAMENTO**
 
-   ```
-   E:\GAMES\Dolphin-x64\Dolphin.exe -u "perfil" -b "ROM"
-   ```
+**Status:** Hook injetado e executando (cave 0x80408000), mailbox preparada, aguardando processamento.
 
-   (CPUCore=0 Interpreter evita tela preta; ou esperar o boot com JIT)
-3. Jogar até o campo (Raguna 1 controlável).
-4. **Shift+F9** para salvar o estado no slot 9.
-   (F8 salva em `lastState.sav` — não é um slot numérico)
-5. Verificar: `StateSaves\RUFEMV.s09` criado.
-6. `verificar_slot_livre.py` → confirmar slot 5 livre.
-
-**Rollback:** o s05 original não é tocado.
-
-### T1.2 — Spawn PC07 (com savestate limpo)
-
-**Procedimento (ferramenta pronta):**
-
+**Procedimento via GDB (já executado):**
 ```
-spawn_pc07_seguro.py --apply --confirm WRITE
+1. Inject hook: cave 0x80408000 + patch 0x800F35E8=0x48314A19
+2. Clear slot 5: pool[5]=0, estado=0
+3. Set PC07: b=0x08 @ 0x8049B14D
+4. Limit = 2 @ 0x8046B7EC
+5. Mailbox spawn @ 0x80408220: flag=1, slot=5, pos=(72,1,323)
+6. Breakpoint @ 0x80408000 (cave entry) → ATINGIDO (T0540:80408000)
+7. Core rodando: frame 0x394f → 0x3951+
 ```
 
-O script:
-
-- verifica slot livre (ABORTA se não),
-- faz backup completo,
-- seta classificação b=0x08 (class_id 0x23 = PC07),
-- seta limite = 2,
-- envia mailbox,
-- verifica: vtable 0x80363E80, classe 0x23, registro na lista, mesh PC07N_L,
-- aumenta limite = 9 só após sucesso,
-- rollback automático em falha.
-
-**Evidência esperada:** mesh PC07N_L, classe 0x23, registro na lista.
+**Pendente:** Confirmar que `FUN_800A4260` foi chamado e `pool[5]` populado.
 
 ### T1.3 — Confirmação visual
 
-Screenshot: dois Ragunas na cena.
+Screenshot: dois Ragunas na cena (aguarda spawn confirmado).
 
 ## 3. Fase 2 — Ciclo de vida
 
