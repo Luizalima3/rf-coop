@@ -1,0 +1,14 @@
+{
+  "execution_id": "042656da625c",
+  "test_id": "value_formatting",
+  "category": "static",
+  "command": "test all",
+  "timestamp": "2026-12-10T18:31:37.031351",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 0.0,
+  "result": "PASS",
+  "failure_reason": "",
+  "evidence_files": []
+}

@@ -1,0 +1,14 @@
+{
+  "execution_id": "2836fa9b30b0",
+  "test_id": "dolphin_connection",
+  "category": "integration",
+  "command": "test all",
+  "timestamp": "2026-12-10T18:34:08.983608",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 2.1286,
+  "result": "BLOCKED",
+  "failure_reason": "Dolphin aberto mas sem anexação de leitura ativa; status não anexa automaticamente",
+  "evidence_files": []
+}

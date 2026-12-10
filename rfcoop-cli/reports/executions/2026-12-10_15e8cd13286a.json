@@ -1,0 +1,16 @@
+{
+  "execution_id": "15e8cd13286a",
+  "test_id": "entity_pool",
+  "category": "integration",
+  "command": "test all",
+  "timestamp": "2026-12-10T18:31:42.538928",
+  "dolphin": {},
+  "addresses": {
+    "entity_pool": "0x804863D8"
+  },
+  "observed": {},
+  "duration_s": 0.0,
+  "result": "BLOCKED",
+  "failure_reason": "Sem leitura ativa; pool não verificado",
+  "evidence_files": []
+}

@@ -1,0 +1,14 @@
+{
+  "execution_id": "fb8295b8fd0e",
+  "test_id": "write_protection",
+  "category": "static",
+  "command": "test all",
+  "timestamp": "2026-12-10T18:31:37.030352",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 0.0,
+  "result": "PASS",
+  "failure_reason": "",
+  "evidence_files": []
+}

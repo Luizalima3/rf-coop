@@ -1,0 +1,14 @@
+{
+  "execution_id": "f3aed73dc338",
+  "test_id": "no_state_commands",
+  "category": "static",
+  "command": "test all",
+  "timestamp": "2026-12-10T18:31:37.031351",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 0.001,
+  "result": "PASS",
+  "failure_reason": "",
+  "evidence_files": []
+}
