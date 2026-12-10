@@ -2,7 +2,7 @@
 
 > Gerado automaticamente a partir de `reports/executions/*.json`. Nenhum resultado é inferido de compilação ou de estruturas de memória.
 
-> Última geração: 2026-12-10T13:28:15.307464+00:00
+> Última geração: 2026-12-10T13:43:08.319760+00:00
 
 ## Resumo (último resultado por teste)
 
@@ -11,8 +11,8 @@
 | PASS | 8 |
 | FAIL | 0 |
 | NOT_TESTED | 2 |
-| BLOCKED | 7 |
-| **TOTAL** | **17** |
+| BLOCKED | 9 |
+| **TOTAL** | **19** |
 
 ## Comprovado (evidência coletada)
 
@@ -21,10 +21,10 @@
 | ID | Categoria | Duração (s) | Motivo / detalhe | Evidências |
 |---|---|---:|---|---|
 | `address_parsing` | static | 0.000 | sem detalhes adicionais | — |
-| `invalid_address` | offline | 0.024 | sem detalhes adicionais | — |
-| `json_output` | offline | 2.194 | sem detalhes adicionais | — |
+| `invalid_address` | offline | 0.023 | sem detalhes adicionais | — |
+| `json_output` | offline | 2.157 | sem detalhes adicionais | — |
 | `no_state_commands` | static | 0.000 | sem detalhes adicionais | — |
-| `parser_args` | offline | 0.149 | sem detalhes adicionais | — |
+| `parser_args` | offline | 0.133 | sem detalhes adicionais | — |
 | `value_formatting` | static | 0.000 | sem detalhes adicionais | — |
 | `write_protection` | static | 0.000 | sem detalhes adicionais | — |
 
@@ -46,10 +46,12 @@ _Nenhum registro._
 | `channel0_input` | integration | 0.000 | Leitura indisponível; jogo/controle não verificado. Controle físico (Wiimote 2 / Porta 2) necessário para validar input do P2. | — |
 | `channel1_input` | integration | 0.000 | Leitura indisponível; jogo/controle não verificado. Controle físico (Wiimote 2 / Porta 2) necessário para validar input do P2. | — |
 | `controller_hook` | integration | 0.000 | Sem leitura ativa; ponteiro não verificado | — |
-| `dolphin_connection` | integration | 2.126 | Dolphin não está rodando ou dme indisponível — nenhuma conexão foi simulada | — |
+| `dolphin_connection` | integration | 2.139 | Dolphin não está rodando ou dme indisponível — nenhuma conexão foi simulada | — |
 | `entity_pool` | integration | 0.000 | Sem leitura ativa; pool não verificado | — |
 | `frame_advancing` | dynamic | 0.000 | Sem leitura ativa; avanço de frame não medido | — |
+| `hook_install` | functional | 0.000 | Instalação bloqueada: Operação 'hook_install' exige autorização humana por documento. Modelo: # AUTHORIZATION operation: ram_write description: descrição clara e completa da alteração addresses: - 0x80408A00 original_bytes: {"0x80408A00": "00 00 00 00"} proposed_bytes: {"0x80408A00": "38 60 00 01"} risks: crash, corrupção de save, desync revert_procedure: restaurar savestate anterior; descrever passo a passo authorized_by: NOME DO RESPONSÁVEL authorized_at: 2026-01-01T00:00:00Z . Revisar endereço, dumpar bytes originais, redigir AUTHORIZATION.md com descrição/riscos/reversão e obter aprovação explícita antes de qualquer alteração. | — |
 | `memory_read` | integration | 0.000 | Sem anexação de leitura — leitura não simulada | — |
+| `stability` | dynamic | 0.000 | Sem anexação de leitura / jogo carregado — nada foi medido | — |
 
 ## Investigado (sem validação dinâmica)
 

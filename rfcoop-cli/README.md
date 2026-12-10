@@ -162,10 +162,14 @@ Permitido por padrão: leitura, watch, snapshots, exportação, build, análise 
 ## 6. Testes
 
 ```bat
-pytest                       :: 69 testes PASS (mocks, sem emulador)
+pytest                       :: 81 testes PASS (mocks, sem emulador)
 rfcoop test all              :: 7 PASS / 0 FAIL / 2 NOT TESTED / 7 BLOCKED
 rfcoop test offline          :: testes da própria CLI, sem Dolphin
 ```
+
+Correções de falsos PASS: `test_channel_input` só emite PASS quando os 4 campos (X, Y, devtype, wpad_err) foram lidos; `test_controller_hook` e `test_entity_pool` retornam `NOT_TESTED` quando apenas leem um valor. Todos os testes de integração respeitam `--config`.
+
+A instalação do entry point foi validada de verdade em venv: `pip install -e . --no-deps` → `Scripts\rfcoop.exe` criado; `rfcoop --version` → `0.2.0`; `rfcoop --json dolphin status` e `rfcoop --no-report test all` → exit 0. (`[project.scripts] rfcoop = "rfcoop_cli.main:app"`.)
 
 Testes dinâmicos no Dolphin e testes com controle físico são reportados como `BLOCKED`/`NOT TESTED` quando não há ambiente. Nunca são apresentados como testes reais no emulador. Resultados: `docs/RESULTADOS_TESTES.md` e `reports/ESTADO_DOS_TESTES.md`.
 

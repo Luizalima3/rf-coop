@@ -12,17 +12,28 @@ Este arquivo descreve apenas o que foi **realmente executado**. Não há resulta
 
 ```text
 $ python -m pytest -q
-collected 69 items
-tests\test_build.py ......       tests\test_cli.py ..........
+collected 81 items
+tests\test_build.py ......       tests\test_cli.py ...........
 tests\test_dolphin.py .......    tests\test_evidence.py ......
 tests\test_ghidra.py .......... tests\test_memory.py ...........
-tests\test_safety.py ...................
-============================= 69 passed in 8.29s ==============================
+tests\test_safety.py ...................  tests\test_test_command.py ...........
+============================= 81 passed in 7.99s ==============================
 ```
 
-Cobertura: parser/ajuda/version, JSON global e local, erros/argumentos inválidos, endereços inválidos, Dolphin fechado, Dolphin aberto sem jogo (mock), falha de conexão (mock), leituras inválidas (mock), comparação de snapshots (válido/idêntico/ausente/JSON inválido), build (sucesso/falha/hash/disasm/verify com mocks), geração de relatórios e proteções de escrita/autorização.
+Cobertura: parser/ajuda/version, JSON global e local, erros/argumentos inválidos, endereços inválidos, Dolphin fechado, Dolphin aberto sem jogo (mock), falha de conexão (mock), leituras inválidas (mock), comparação de snapshots, build, geração de relatórios, proteções de escrita/autorização, declaração do entry point e **testes de regressão dos falsos PASS** (`tests/test_test_command.py`).
 
-**69 PASS / 0 FAIL.** Todos usam mocks quando envolvem Dolphin; nenhum afirma ter rodado no emulador.
+**81 PASS / 0 FAIL** (os 69 originais continuam passando, mais 12 novos). Todos usam mocks quando envolvem Dolphin; nenhum afirma ter rodado no emulador.
+
+### Correções de falsos PASS (regressões verificadas)
+
+| Teste | Antes | Agora |
+|---|---|---|
+| `channel*_input` | PASS se X/Y legíveis, mesmo com `devtype`/`wpad_err` = `None` | **FAIL** se qualquer um dos 4 campos falhar; `all_fields_verified` no `observed` |
+| `controller_hook` | PASS com ponteiro != 0 | **NOT_TESTED**: ponteiro lido não prova controlador funcional nem associação ao jogador |
+| `entity_pool` | PASS ao ler qualquer valor | **NOT_TESTED**: leitura isolada não valida a estrutura de entidades |
+| todos os testes de integração | usavam `DEFAULT_CONFIG` | usam `config` da invocação (`--config`), com fallback para `DEFAULT_CONFIG` |
+
+Testes de regressão: `--config` com endereços customizados é respeitado em `channel_input`, `memory_read`, `frame_advancing`, `controller_hook`, `entity_pool` e no `TestRunner`; campo ausente nunca gera PASS; ponteiro/pool legíveis geram NOT_TESTED.
 
 ---
 
@@ -125,11 +136,42 @@ Overall: WARNING | 10 OK, 1 WARNING, 0 ERROR | Total: 11
 
 ---
 
+## 5b. Instalação real do comando `rfcoop` (validada)
+
+Ambiente isolado: `C:\Users\JAN\AppData\Local\Temp\opencode\rfcoop-venv` (criado com `--system-site-packages`, portanto **nenhuma dependência nova** foi instalada).
+
+```text
+$ python -m venv --system-site-packages <venv>
+$ <venv>\Scripts\python.exe -m pip install -e . --no-deps
+Successfully built rfcoop-cli
+Successfully installed rfcoop-cli-0.2.0
+PIP=0
+
+$ Get-Item <venv>\Scripts\rfcoop.exe
+rfcoop.exe   108421 bytes
+
+$ <venv>\Scripts\rfcoop.exe --version
+rfcoop-cli version 0.2.0
+EXIT=0
+
+$ <venv>\Scripts\rfcoop.exe --json dolphin status
+{ "status": "not_running", ... }
+STATUS_EXIT=0
+
+$ <venv>\Scripts\rfcoop.exe --no-report test all
+PASS 7 | FAIL 0 | NOT TESTED 2 | BLOCKED 7
+TESTALL_EXIT=0
+```
+
+Declaração validada em `pyproject.toml`: `[project.scripts] rfcoop = "rfcoop_cli.main:app"` (teste `test_console_script_entry_point_declared`). O ambiente global do sistema ainda possui uma instalação antiga `0.1.0`; para atualizá-la, o usuário deve rodar `pip install -e .` quando desejar.
+
+---
+
 ## 6. Matriz de dependências (honesta)
 
 | Teste | Dolphin | Jogo carregado | Controle físico | devkitPPC | Executado? |
 |---|---|---|---|---|---|
-| pytest (69) | não | não | não | não (mocks) | **sim, PASS** |
+| pytest (81) | não | não | não | não (mocks) | **sim, PASS** |
 | test static/offline | não | não | não | não | **sim, PASS** |
 | test integration | sim | sim | P1/P2 | não | não — BLOCKED |
 | test dynamic | sim | sim | não | não | não — BLOCKED |

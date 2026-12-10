@@ -1,6 +1,8 @@
 """Testes do parser, JSON, erros e ajuda da CLI."""
 
 import json
+import tomllib
+from pathlib import Path
 
 from typer.testing import CliRunner
 
@@ -69,3 +71,15 @@ def test_report_group_exists():
     result = CliRunner().invoke(app, ["report", "--help"])
     assert "generate" in result.stdout
     assert "show" in result.stdout
+
+
+def test_console_script_entry_point_declared():
+    """A instalação real é verificada separadamente; aqui validamos a declaração."""
+    pyproject = Path(__file__).resolve().parent.parent / "pyproject.toml"
+    data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+    assert data["project"]["scripts"]["rfcoop"] == "rfcoop_cli.main:app"
+    module, attr = data["project"]["scripts"]["rfcoop"].split(":")
+    import importlib
+
+    entry = getattr(importlib.import_module(module), attr)
+    assert callable(entry)

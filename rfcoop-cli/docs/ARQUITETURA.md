@@ -49,9 +49,11 @@ O desenvolvimento foi feito **exclusivamente** em `rfcoop-cli/`, sem tocar nos a
 5. **Validação antes da leitura** — endereço entre `0x80000000` e `0x817FFFFF`, tamanho `1..4096`, sem escrita.
 6. **Build isolado** — compilação usa a toolchain real, mas artefatos e logs vão para `rfcoop-cli/reports/builds/`; fonte e linker da outra IA apenas são lidos.
 7. **Ghidra sem simulação** — consultas leem `index.tsv` e `decomp_*.c` existentes; sem dados, retornam `found: false`.
-8. **Evidências por execução** — `ExecutionRecord` com id, timestamp, Dolphin/estado do jogo, endereços, valores, duração, resultado, motivo e arquivos.
-9. **Relatório consolidado honesto** — `reports/ESTADO_DOS_TESTES.md` separa comprovado / investigado / implementado / não testado / depende de humano.
-10. **Testes com mocks** — nenhum teste pytest finge ter rodado no Dolphin.
+8. **Configuração por invocação em testes** — `TestRunner.run()` usa `_call_test()` para passar `ctx.obj["config"]` a toda função de teste que aceita `config`; `dolphin.get_status(config=...)` tem prioridade sobre `DEFAULT_CONFIG`. Um `--config` personalizado nunca é ignorado.
+9. **PASS rigoroso** — `channel*_input` exige X, Y, devtype e wpad_err lidos; `controller_hook`/`entity_pool` nunca viram PASS apenas por ler um valor (viram NOT_TESTED).
+10. **Evidências por execução** — `ExecutionRecord` com id, timestamp, Dolphin/estado do jogo, endereços, valores, duração, resultado, motivo e arquivos.
+11. **Relatório consolidado honesto** — `reports/ESTADO_DOS_TESTES.md` separa comprovado / investigado / implementado / não testado / depende de humano.
+12. **Testes com mocks** — nenhum teste pytest finge ter rodado no Dolphin (81 testes).
 
 ## Fluxo: leitura de memória
 

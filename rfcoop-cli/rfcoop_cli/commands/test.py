@@ -15,6 +15,7 @@ Regras críticas:
 
 from __future__ import annotations
 
+import inspect
 import json
 import struct
 import time
@@ -54,6 +55,20 @@ def get_config(ctx: Optional[typer.Context] = None) -> Config:
     if ctx is not None and ctx.obj and isinstance(ctx.obj.get("config"), Config):
         return ctx.obj["config"]
     return DEFAULT_CONFIG
+
+
+def _call_test(func: Callable[..., TestResult], config: Config) -> TestResult:
+    """Passa a configuração da invocação (--config) para todo teste que a aceita.
+
+    Testes que não precisam de configuração continuam funcionando: a assinatura
+    é inspecionada para não quebrar funções legadas sem o parâmetro ``config``.
+    """
+    try:
+        if "config" in inspect.signature(func).parameters:
+            return func(config=config)
+    except (TypeError, ValueError):
+        pass
+    return func()
 
 
 @dataclass
@@ -115,10 +130,10 @@ class TestRunner:
         self.results: List[TestResult] = []
         self.started = time.time()
 
-    def run(self, name: str, func: Callable[[], TestResult], category: str = "static") -> TestResult:
+    def run(self, name: str, func: Callable[..., TestResult], category: str = "static") -> TestResult:
         started = time.time()
         try:
-            result = func()
+            result = _call_test(func, self.config)
         except Exception as exc:  # um teste quebrado é FAIL, não PASS
             result = TestResult(name, FAIL, f"exceção no teste: {exc}")
         result.name = name
@@ -188,10 +203,10 @@ class TestRunner:
 # ----------------------------------------------------------------------
 # Pré-condições (nunca conectam automaticamente)
 # ----------------------------------------------------------------------
-def _dolphin() -> Dict[str, Any]:
+def _dolphin(config: Optional[Config] = None) -> Dict[str, Any]:
     from rfcoop_cli.commands.dolphin import get_status
 
-    return get_status()
+    return get_status(config=config or DEFAULT_CONFIG)
 
 
 def _memory_ready() -> bool:
@@ -206,7 +221,7 @@ def _blocked(name: str, reason: str, category: str = "integration", addresses: O
 # ----------------------------------------------------------------------
 # Testes estáticos e offline (sem Dolphin)
 # ----------------------------------------------------------------------
-def test_parser_args() -> TestResult:
+def test_parser_args(config: Config | None = None) -> TestResult:
     from rfcoop_cli.main import app
     from typer.testing import CliRunner
 
@@ -216,7 +231,7 @@ def test_parser_args() -> TestResult:
     return TestResult("parser_args", FAIL, f"exit={result.exit_code}")
 
 
-def test_json_output() -> TestResult:
+def test_json_output(config: Config | None = None) -> TestResult:
     from rfcoop_cli.main import app
     from typer.testing import CliRunner
 
@@ -231,7 +246,7 @@ def test_json_output() -> TestResult:
     return TestResult("json_output", FAIL, f"JSON inválido (exit={result.exit_code})")
 
 
-def test_invalid_address() -> TestResult:
+def test_invalid_address(config: Config | None = None) -> TestResult:
     from rfcoop_cli.main import app
     from typer.testing import CliRunner
 
@@ -241,7 +256,7 @@ def test_invalid_address() -> TestResult:
     return TestResult("invalid_address", FAIL, f"exit={result.exit_code}")
 
 
-def test_address_parsing() -> TestResult:
+def test_address_parsing(config: Config | None = None) -> TestResult:
     from rfcoop_cli.commands.memory import parse_address
 
     cases = {
@@ -253,7 +268,7 @@ def test_address_parsing() -> TestResult:
         "frame": 0x80570FF4,
     }
     for key, expected in cases.items():
-        actual = parse_address(key)
+        actual = parse_address(key, config or DEFAULT_CONFIG)
         if actual != expected:
             return TestResult(
                 "address_parsing", FAIL, f"{key}: esperado 0x{expected:08X}, obtido {actual}"
@@ -261,7 +276,7 @@ def test_address_parsing() -> TestResult:
     return TestResult("address_parsing", PASS, f"{len(cases)} endereços/aliases resolvidos")
 
 
-def test_value_formatting() -> TestResult:
+def test_value_formatting(config: Config | None = None) -> TestResult:
     from rfcoop_cli.commands.memory import format_value
 
     if "1.500000" not in format_value(struct.pack(">f", 1.5), "float"):
@@ -271,7 +286,7 @@ def test_value_formatting() -> TestResult:
     return TestResult("value_formatting", PASS, "float/hex/u32 OK")
 
 
-def test_write_protection() -> TestResult:
+def test_write_protection(config: Config | None = None) -> TestResult:
     from rfcoop_cli.safety import BLOCKED_OPERATIONS, check_allowed, guard_write
 
     try:
@@ -291,7 +306,7 @@ def test_write_protection() -> TestResult:
     return TestResult("write_protection", PASS, "operações invasivas bloqueadas; sem --force")
 
 
-def test_no_state_commands() -> TestResult:
+def test_no_state_commands(config: Config | None = None) -> TestResult:
     from rfcoop_cli.commands.dolphin import app as dolphin_app
 
     names = {getattr(command, "name", "") for command in dolphin_app.registered_commands}
@@ -305,8 +320,8 @@ def test_no_state_commands() -> TestResult:
 # ----------------------------------------------------------------------
 # Testes de integração / dinâmicos (requerem Dolphin de verdade)
 # ----------------------------------------------------------------------
-def test_dolphin_connection() -> TestResult:
-    ds = _dolphin()
+def test_dolphin_connection(config: Config | None = None) -> TestResult:
+    ds = _dolphin(config or DEFAULT_CONFIG)
     if ds["status"] == "not_running" or not ds["dme"].get("available"):
         return _blocked(
             "dolphin_connection",
@@ -320,17 +335,21 @@ def test_dolphin_connection() -> TestResult:
     return TestResult("dolphin_connection", PASS, f"dme anexado; PID={ds['dme'].get('pid')}")
 
 
-def test_memory_read() -> TestResult:
+def test_memory_read(config: Config | None = None) -> TestResult:
+    cfg = config or DEFAULT_CONFIG
+    addr = cfg.memory.frame_counter
+    addresses = {"frame_counter": f"0x{addr:08X}"}
     if not _memory_ready():
-        return _blocked("memory_read", "Sem anexação de leitura — leitura não simulada")
+        return _blocked("memory_read", "Sem anexação de leitura — leitura não simulada",
+                        addresses=addresses)
     try:
-        data = dme_adapter.read_bytes(DEFAULT_CONFIG.memory.frame_counter, 4)
+        data = dme_adapter.read_bytes(addr, 4)
     except dme_adapter.MemoryReadError as exc:
-        return TestResult("memory_read", FAIL, str(exc))
+        return TestResult("memory_read", FAIL, str(exc), addresses=addresses)
     frame = int.from_bytes(data, "big")
     return TestResult(
         "memory_read", PASS, f"frame counter lido: {frame}",
-        addresses={"frame_counter": "0x80570FF4"}, observed={"frame": frame},
+        addresses=addresses, observed={"frame": frame},
     )
 
 
@@ -355,9 +374,10 @@ def _read_s8(addr: int) -> Optional[int]:
         return None
 
 
-def test_channel_input(channel: int) -> TestResult:
+def test_channel_input(channel: int, config: Config | None = None) -> TestResult:
+    """Só emite PASS quando TODOS os quatro campos foram lidos com sucesso."""
     name = f"channel{channel}_input"
-    mem = DEFAULT_CONFIG.memory
+    mem = (config or DEFAULT_CONFIG).memory
     x_addr = mem.ch0_stick_x if channel == 0 else mem.ch1_stick_x
     y_addr = mem.ch0_stick_y if channel == 0 else mem.ch1_stick_y
     dev_addr = mem.ch0_devtype if channel == 0 else mem.ch1_devtype
@@ -371,9 +391,19 @@ def test_channel_input(channel: int) -> TestResult:
         return _blocked(name, reason, "integration", addresses)
     x, y = _read_float(x_addr), _read_float(y_addr)
     dev, err = _read_s8(dev_addr), _read_u32(err_addr)
-    if x is None or y is None:
-        return TestResult(name, FAIL, "Falha ao ler stick; endereços podem ser inválidos", addresses=addresses)
-    observed = {"stick_x": x, "stick_y": y, "dev_type": dev, "wpad_err": err}
+    observed = {"stick_x": x, "stick_y": y, "dev_type": dev, "wpad_err": err,
+                "all_fields_verified": False}
+    fields = (("stick_x", x), ("stick_y", y), ("dev_type", dev), ("wpad_err", err))
+    missing = [field for field, value in fields if value is None]
+    if missing:
+        return TestResult(
+            name, FAIL,
+            "Não foi possível verificar todos os campos do controle "
+            f"({', '.join(missing)} não lidos). Nenhum PASS é emitido sem verificação completa. "
+            + PHYSICAL_CONTROLLER,
+            addresses=addresses, observed=observed,
+        )
+    observed["all_fields_verified"] = True
     no_controller = dev == 0 and err == 0xFFFFFFFF
     if channel == 1 and no_controller:
         return TestResult(
@@ -387,12 +417,14 @@ def test_channel_input(channel: int) -> TestResult:
             addresses=addresses, observed=observed,
         )
     return TestResult(
-        name, PASS, f"X={x:.3f} Y={y:.3f} dev={dev}", addresses=addresses, observed=observed
+        name, PASS, f"X={x:.3f} Y={y:.3f} dev={dev} (4/4 campos verificados)",
+        addresses=addresses, observed=observed,
     )
 
 
-def test_controller_hook() -> TestResult:
-    addr = DEFAULT_CONFIG.memory.active_controller_ptr
+def test_controller_hook(config: Config | None = None) -> TestResult:
+    """Ponteiro não nulo NÃO prova controlador funcional nem associação ao jogador."""
+    addr = (config or DEFAULT_CONFIG).memory.active_controller_ptr
     addresses = {"active_controller_ptr": f"0x{addr:08X}"}
     if not _memory_ready():
         return _blocked("controller_hook", "Sem leitura ativa; ponteiro não verificado", addresses=addresses)
@@ -402,25 +434,37 @@ def test_controller_hook() -> TestResult:
     if value == 0:
         return TestResult("controller_hook", FAIL, "Ponteiro de controlador nulo", addresses=addresses,
                           observed={"ptr": value})
-    return TestResult("controller_hook", PASS, f"ponteiro=0x{value:08X}", addresses=addresses,
-                      observed={"ptr": value})
+    return TestResult(
+        "controller_hook", NOT_TESTED,
+        f"Ponteiro lido (0x{value:08X}), mas um valor não nulo não comprova que o controlador "
+        "esteja funcionando ou corretamente associado ao jogador. Exige validação dinâmica "
+        "com entrada real e verificação da associação. " + PHYSICAL_CONTROLLER,
+        addresses=addresses, observed={"ptr": value, "controller_functional": None},
+    )
 
 
-def test_entity_pool() -> TestResult:
-    addr = DEFAULT_CONFIG.memory.entity_pool
+def test_entity_pool(config: Config | None = None) -> TestResult:
+    """Ler um valor do pool NÃO valida a estrutura de entidades."""
+    addr = (config or DEFAULT_CONFIG).memory.entity_pool
     addresses = {"entity_pool": f"0x{addr:08X}"}
     if not _memory_ready():
         return _blocked("entity_pool", "Sem leitura ativa; pool não verificado", addresses=addresses)
     value = _read_u32(addr)
     if value is None:
         return TestResult("entity_pool", FAIL, "Falha ao ler pool", addresses=addresses)
-    return TestResult("entity_pool", PASS, f"valor lido=0x{value:08X}", addresses=addresses,
-                      observed={"pool": value})
+    return TestResult(
+        "entity_pool", NOT_TESTED,
+        f"Valor lido em 0x{addr:08X} (0x{value:08X}), mas a leitura de um único valor não "
+        "comprova que a estrutura de entidades seja válida. Exige inspeção de campos/contagem "
+        "e validação dinâmica no jogo.",
+        addresses=addresses, observed={"pool": value, "structure_validated": False},
+    )
 
 
-def test_second_entity() -> TestResult:
+def test_second_entity(config: Config | None = None) -> TestResult:
     """Funcional: NÃO pode ser PASS sem movimento/controle/estado independente validados."""
-    addresses = {"pool": "0x804863D8", "states": "0x804866FC"}
+    mem = (config or DEFAULT_CONFIG).memory
+    addresses = {"pool": f"0x{mem.entity_pool:08X}", "states": f"0x{mem.entity_states:08X}"}
     return TestResult(
         "second_entity", NOT_TESTED,
         "Segundo Raguna não validado: exige spawn, controle físico, movimento independente e "
@@ -429,8 +473,8 @@ def test_second_entity() -> TestResult:
     )
 
 
-def test_frame_advancing() -> TestResult:
-    addr = DEFAULT_CONFIG.memory.frame_counter
+def test_frame_advancing(config: Config | None = None) -> TestResult:
+    addr = (config or DEFAULT_CONFIG).memory.frame_counter
     addresses = {"frame_counter": f"0x{addr:08X}"}
     if not _memory_ready():
         return _blocked("frame_advancing", "Sem leitura ativa; avanço de frame não medido",
@@ -448,7 +492,7 @@ def test_frame_advancing() -> TestResult:
                       category="dynamic", addresses=addresses, observed={"first": first, "second": second})
 
 
-def test_hook_plan() -> TestResult:
+def test_hook_plan(config: Config | None = None) -> TestResult:
     """Dry-run puro. Nunca injeta nada."""
     from rfcoop_cli.safety import hook_installation_plan
 
@@ -480,8 +524,8 @@ OFFLINE_TESTS: List[tuple[str, Callable[[], TestResult]]] = [
 INTEGRATION_TESTS: List[tuple[str, Callable[[], TestResult], str]] = [
     ("dolphin_connection", test_dolphin_connection, "integration"),
     ("memory_read", test_memory_read, "integration"),
-    ("channel0_input", lambda: test_channel_input(0), "integration"),
-    ("channel1_input", lambda: test_channel_input(1), "integration"),
+    ("channel0_input", lambda config=None: test_channel_input(0, config), "integration"),
+    ("channel1_input", lambda config=None: test_channel_input(1, config), "integration"),
     ("controller_hook", test_controller_hook, "integration"),
     ("entity_pool", test_entity_pool, "integration"),
 ]
@@ -606,7 +650,11 @@ def test_input(
 ) -> None:
     """Testa leitura de input; exige controle físico para PASS."""
     runner = TestRunner(get_config(ctx), f"test input --channel {channel}")
-    result = runner.run(f"channel{channel}_input", lambda: test_channel_input(channel), "integration")
+    result = runner.run(
+        f"channel{channel}_input",
+        lambda config=None: test_channel_input(channel, config),
+        "integration",
+    )
     result.observed["physical_controller_required"] = True
     runner.persist(regenerate=not (ctx.obj or {}).get("no_report", False))
     if want_json(ctx, json_output):
@@ -624,7 +672,7 @@ def test_player2_cmd(
 ) -> None:
     """Testes relacionados ao P2 (nunca afirmam que o coop funciona)."""
     runner = TestRunner(get_config(ctx), "test player2")
-    runner.run("channel1_input", lambda: test_channel_input(1), "integration")
+    runner.run("channel1_input", lambda config=None: test_channel_input(1, config), "integration")
     runner.run("controller_hook", test_controller_hook, "integration")
     runner.run("second_entity", test_second_entity, "functional")
     runner.persist(regenerate=not (ctx.obj or {}).get("no_report", False))
@@ -661,8 +709,8 @@ def test_controller_cmd(
     """Testes de controlador (canais 0 e 1)."""
     runner = TestRunner(get_config(ctx), "test controller")
     runner.run("controller_hook", test_controller_hook, "integration")
-    runner.run("channel0_input", lambda: test_channel_input(0), "integration")
-    runner.run("channel1_input", lambda: test_channel_input(1), "integration")
+    runner.run("channel0_input", lambda config=None: test_channel_input(0, config), "integration")
+    runner.run("channel1_input", lambda config=None: test_channel_input(1, config), "integration")
     runner.persist(regenerate=not (ctx.obj or {}).get("no_report", False))
     if want_json(ctx, json_output):
         emit_json(runner.to_json())
@@ -732,7 +780,7 @@ def test_stability(
         return
     from rfcoop_cli.commands.dolphin import get_status
 
-    ds = get_status()
+    ds = get_status(config=runner.config)
     runner = TestRunner(get_config(ctx), "test stability")
     result = runner.run("frame_advancing", test_frame_advancing, "dynamic")
     result.observed["dolphin_version"] = ds.get("version")

@@ -31,8 +31,8 @@ dev = [
 Homepage = "https://github.com/Luizalima3/rf-coop"
 Repository = "https://github.com/Luizalima3/rf-coop"
 
-[project.entry-points]
-"console_scripts" = { rfcoop = "rfcoop_cli.main:app" }
+[project.scripts]
+rfcoop = "rfcoop_cli.main:app"
 
 [tool.setuptools.packages.find]
 where = ["."]

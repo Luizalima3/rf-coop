@@ -1,0 +1,14 @@
+{
+  "execution_id": "2f40d7173a4b",
+  "test_id": "parser_args",
+  "category": "offline",
+  "command": "test all",
+  "timestamp": "2026-12-10T10:42:57.797022",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {},
+  "duration_s": 0.1548,
+  "result": "PASS",
+  "failure_reason": "",
+  "evidence_files": []
+}

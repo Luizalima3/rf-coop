@@ -36,7 +36,7 @@ def test_dolphin_attached_game_advancing(monkeypatch):
     # Implementação simples com contador próprio
     counter = {"n": 0}
 
-    def frame():
+    def frame(config=None):
         counter["n"] += 1
         return 100 if counter["n"] == 1 else 200
 
@@ -50,7 +50,7 @@ def test_dolphin_attached_game_advancing(monkeypatch):
 
 def test_dolphin_attached_no_game(monkeypatch):
     _base(monkeypatch, processes=1, gdb=True, probe={"available": True, "hooked": True, "pid": 1})
-    monkeypatch.setattr(dolphin, "_frame_counter", lambda: 0)
+    monkeypatch.setattr(dolphin, "_frame_counter", lambda config=None: 0)
     result = dolphin.get_status()
     assert result["game_loaded"] is False
     assert result["status"] == "attached_no_game"

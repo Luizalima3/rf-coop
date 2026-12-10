@@ -1,0 +1,17 @@
+{
+  "execution_id": "d1dd35a9bdf5",
+  "test_id": "second_entity",
+  "category": "functional",
+  "command": "test all",
+  "timestamp": "2026-12-10T10:43:07.401238",
+  "dolphin": {},
+  "addresses": {
+    "pool": "0x804863D8",
+    "states": "0x804866FC"
+  },
+  "observed": {},
+  "duration_s": 0.0,
+  "result": "NOT_TESTED",
+  "failure_reason": "Segundo Raguna não validado: exige spawn, controle físico, movimento independente e estados independentes observados no jogo. Compilação/estruturas NÃO comprovam funcionamento.",
+  "evidence_files": []
+}

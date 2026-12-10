@@ -175,6 +175,8 @@ Categorias:
 | `static` | proteções, aliases, formatação, ausência de comandos de estado | PASS |
 | `offline` | parser, JSON, endereço inválido (CliRunner) | PASS |
 | `integration` | conexão dme, leitura, canais 0/1, ponteiro, pool | BLOCKED |
+
+Regras rigorosas de verificação (corrigidas): `channel*_input` só retorna PASS se **X, Y, devtype e wpad_err** tiverem sido lidos; se qualquer campo falhar, o resultado é FAIL com `all_fields_verified: false`. `controller_hook` e `entity_pool` retornam **NOT_TESTED** mesmo quando o valor é lido — ponteiro não nulo ou valor de pool não provam controlador funcional nem estrutura válida. Todos os testes usam a configuração recebida por `--config`.
 | `dynamic` | avanço do frame counter | BLOCKED |
 | `functional` | segunda entidade, plano de hook | NOT TESTED |
 

@@ -77,18 +77,23 @@ def _gdb_stub(config: Config) -> bool:
         return False
 
 
-def _frame_counter() -> Optional[int]:
+def _frame_counter(config: Optional[Config] = None) -> Optional[int]:
     """Lê o frame counter SOMENTE se já houver anexação de leitura ativa."""
+    address = (config or DEFAULT_CONFIG).memory.frame_counter
     try:
-        data = dme_adapter.read_bytes(DEFAULT_CONFIG.memory.frame_counter, 4)
+        data = dme_adapter.read_bytes(address, 4)
         return struct.unpack(">I", data)[0]
     except Exception:
         return None
 
 
-def get_status(ctx: Optional[typer.Context] = None) -> Dict[str, Any]:
-    """Status do Dolphin. Não anexa à memória e não altera nada."""
-    config = get_config(ctx)
+def get_status(ctx: Optional[typer.Context] = None, config: Optional[Config] = None) -> Dict[str, Any]:
+    """Status do Dolphin. Não anexa à memória e não altera nada.
+
+    ``config`` explícito tem prioridade sobre ctx/DEFAULT_CONFIG — necessário
+    para que testes com ``--config`` não ignorem a configuração recebida.
+    """
+    config = config or get_config(ctx)
     processes = _tasklist()
     gdb_stub = _gdb_stub(config)
     dme = dme_adapter.probe()
@@ -97,11 +102,11 @@ def get_status(ctx: Optional[typer.Context] = None) -> Dict[str, Any]:
     advancing: Optional[bool] = None
     # Só lemos se outra ferramenta já estiver anexada — status nunca chama hook().
     if dme.get("hooked"):
-        first = _frame_counter()
+        first = _frame_counter(config)
         if first is not None:
             frame_counter = first
             time.sleep(0.25)
-            second = _frame_counter()
+            second = _frame_counter(config)
             if second is not None:
                 frame_counter = second
                 advancing = second > first
