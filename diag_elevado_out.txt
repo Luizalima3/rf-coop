@@ -1,0 +1,8 @@
+=== ELEVADO: admin=0 ===
+PID 39156: OpenProcess FALHOU (erro 87)
+
+PID 41352: OpenProcess FALHOU (erro 5)
+
+=== DME hook ===
+is_hooked: False
+status: 2

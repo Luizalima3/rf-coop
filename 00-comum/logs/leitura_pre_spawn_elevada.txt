@@ -1,0 +1,82 @@
+{
+  "dolphin_pid": 41352,
+  "dolphin_process": "Dolphin.exe",
+  "pid_ok": true,
+  "frame_inicial": 14673,
+  "frame_final": 14673,
+  "frame_avancando": false,
+  "pool5_ptr": 0,
+  "pool5_valido": false,
+  "bloco5_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "bloco5_sub1": 0,
+  "bloco5_sub3": 0,
+  "bloco5_sub2": 0,
+  "bloco5_principal": 0,
+  "bloco5_coerente": true,
+  "class5_a": 0,
+  "class5_b": 8,
+  "class5_addr_b": "0x8049B14E",
+  "class5_resultado": 35,
+  "class5_is_0x23": true,
+  "limite": 2,
+  "lista_count": 2,
+  "lista_head": 2152240740,
+  "lista_consistente": false,
+  "raguna_na_lista": true,
+  "bianca_duplicada": false,
+  "raguna": {
+    "ptr": 2459870112,
+    "vtable": 2151038592,
+    "vtable_ok": true,
+    "+0x260": 1,
+    "+0x268": 2459991840,
+    "pos": [
+      52.0,
+      1.0,
+      323.0
+    ],
+    "estado_principal": 2
+  },
+  "raguna_intacto": true,
+  "rec_L1_id0": {
+    "encontrado": true,
+    "refcount": 1,
+    "registro": "0x91934700"
+  },
+  "rec_L2_id0": {
+    "handle": 0,
+    "refcount": 0,
+    "registro": "0x80846958"
+  },
+  "rec_L3_id16": {
+    "handle": 0,
+    "refcount": 0,
+    "registro": "0x8084A340"
+  },
+  "checagens": {
+    "pool5_valido": false,
+    "vtable_ok": false,
+    "bloco5_principal_zero": true,
+    "bloco5_subs_zero": true,
+    "mais260_zero": false,
+    "raiz_coerente": false,
+    "class5_is_0x23": true,
+    "limite_permite": false,
+    "lista_consistente": false,
+    "raguna_intacto": true,
+    "sem_duplicacao": true,
+    "frame_avancando": false
+  },
+  "veredicto": "BLOQUEADO",
+  "bloqueios": [
+    "pool5_valido",
+    "vtable_ok",
+    "mais260_zero",
+    "raiz_coerente",
+    "limite_permite",
+    "lista_consistente",
+    "frame_avancando"
+  ]
+}
+sha256: 689e3108aca97502c4b1c4551a10b5eb83e51eb2022a5ce287c9095181866333
+saida: C:\Users\JAN\rf coop\00-comum\evidencias\pre_spawn_pc07\leitura_20261211_024654

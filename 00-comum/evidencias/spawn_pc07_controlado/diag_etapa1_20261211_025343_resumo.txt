@@ -1,0 +1,61 @@
+{
+  "frames": [
+    14673,
+    14673,
+    14673
+  ],
+  "jogo_rodando": false,
+  "raguna_integro": true,
+  "pool5_ptr": 0,
+  "bloco5": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "classe": 35,
+  "limite": 2,
+  "lista_count": 2,
+  "lista_count_real": 1,
+  "lista_consistente": false,
+  "rec_L1_id0": {
+    "registro": 2442348288,
+    "refcount": 1
+  },
+  "rec_L2_id0": {
+    "handle": 0,
+    "refcount": 0,
+    "flag24": 0
+  },
+  "rec_L3_id16": {
+    "handle": 0,
+    "refcount": 0
+  },
+  "rec_L3_id12": {
+    "handle": 0,
+    "refcount": 0
+  },
+  "obj_historico_resumo": {
+    "addr": 2459864288,
+    "vtable": 2151038592,
+    "vtable_ok": true,
+    "+0x260": 0,
+    "+0x268": 0,
+    "+0x254": 4,
+    "nao_vivo_260_zero": true,
+    "raiz_coerente": true,
+    "subobjetos_ok": 0,
+    "veredicto_integridade": "VALIDO_COM_RESSALVAS"
+  }
+}
+json: C:\Users\JAN\rf coop\00-comum\evidencias\spawn_pc07_controlado\diag_etapa1_20261211_025343.json
+sha256: f740e7622e89216a1179782767f969e6d3f9f88a902ae1c7d6937a7f3ff6bd4a
