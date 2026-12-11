@@ -1,0 +1,7 @@
+RF-COOP — MONITOR DE TRANSICAO DE AREA (somente leitura)
+execucao: EXECUÇÃO CONFIRMADA  (avancos de frame: 71)
+amostras: 219  intervalo: 0.5s  duracao: 120.0s
+inicio: 2026-12-11T17:18:09.432  fim: 2026-12-11T17:19:58.687
+eventos registrados: 0
+json: C:\Users\JAN\rf coop\00-comum\evidencias\spawn_pc07_controlado\monitor_transicao_20261211_171958.json
+sha256: d2cd0cd937a5947ff1a0d672d394d1484056ef3c311da0c940628346bf81882f
