@@ -1,0 +1,21 @@
+{
+  "pid": 18344,
+  "timestamp": "2026-12-10 22:28:41",
+  "operacao": "desvincular ponteiro residual slot 5",
+  "regioes": {
+    "pool5_ptr": {
+      "addr": "0x804863EC",
+      "size": 4,
+      "sha256": "cc49841d3ddc88775aca9769268fd533610f9bfc048f5e9eba2c8406fee48e49",
+      "data_hex": "929e8ce0",
+      "verificado": true
+    },
+    "bloco5": {
+      "addr": "0x804867E8",
+      "size": 52,
+      "sha256": "7955cb2de90dd9efc6df9fdbf5f5d10c114f4135a9a6b52db1003be749e32f7a",
+      "data_hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "verificado": true
+    }
+  }
+}

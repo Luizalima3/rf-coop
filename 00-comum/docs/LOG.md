@@ -2,6 +2,9 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-10 | DESVINCULACAO do ponteiro residual do slot 5 (uma escrita autorizada): 0x804863EC = 0x00000000 (era 0x929E8CE0). Backup backup_desvincular_slot5_20261210_222841; rollback pronto (rollback_desvincular_slot5.py) | PASS | leitura imediata zerada; bloco5 52B inalterado; limite=1; Raguna 1 intacto (0x929EA3A0); lista 1 no; frames avancando; --check: slot 5 livre True | Nao desaloca o objeto (apenas remove a referencia)
+- 2026-12-10 | GDB stub = uso unico por execucao (confirmado: apos 1a sessao, listener fecha mesmo com core pausado). Pausa/retomada via UIA funciona (Emulação→Pausa/Começar) | LIMITACAO | validacao por breakpoint adiada (decisao do usuario); registrado em investigacao/GDB_STUB_E_VALIDACAO_DINAMICA_10_12.md | pausar_via_uia.py / retomar_via_uia.py
+
 - 2026-12-10 | REVISAO DE SEGURANCA: instalador combinado `instalar_v3_e_spawn.py` desabilitado (fazia resume GDB + todas as escritas + limite=9 incondicional, sem --confirm/backup/rollback) | DESABILITADO | script agora sai com exit 1 e aponta ferramentas separadas | docstring do proprio arquivo
 - 2026-12-10 | hook.bin (268 B) verificado reproduzivel da fonte atual: rebuild em temp + SHA256 | VERIFICADO | 3FF2EF9CD9249BB55F2FF1D1DA2B4E463F9146A86B95DF598AB791AC5358756D (reconstruido == instalado) | devkitPPC + Get-FileHash
 - 2026-12-10 | Resolucao do linker para dispatcher_cave verificada no ELF | VERIFICADO | nm: 80409100 A dispatcher_cave; objdump: 80408030: 48 00 10 d1 bl 80409100 <dispatcher_cave> (guardado por beq; r3 restaurado de r31) | powerpc-eabi-objdump

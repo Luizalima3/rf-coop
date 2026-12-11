@@ -46,14 +46,16 @@ deixando cascas impossíveis de matar sem elevação.
 
 | Item | Valor |
 |---|---|
-| Frame counter | `0x394F` (pausado no savestate) |
-| Hook `0x800F35E8` | `0x4BF70F65` (original, não injetado) |
-| Cave `0x80408000` | zerada |
-| pool[5] | `0x929E8CE0` residual; bloco/estado zerados; classe `0000` |
+| Frame counter | avançando (último check: `0x42EF`) |
+| Hook `0x800F35E8` | `0x48314A19` (268 B aplicados e verificados) |
+| Cave `0x80408000` | hook.bin (SHA256 `3ff2ef9c…`) |
+| pool[5] | `0x0` (ponteiro residual desvinculado 10/12; objeto não desalocado) |
+| Bloco de estado slot 5 | zerado (52 B, inalterado na desvinculação) |
 | Limite de atores | 1 |
 | Raguna 1 (slot 7) | `0x929EA3A0`, vtable `0x80363E80`, raiz `0x92A020C0` |
 | Mailbox `0x80408220` | limpa |
-| Core | PAUSADO (retomar via GDB `c`) |
+| Core | RODANDO |
+| Validação dinâmica do hook | ⏳ pendente (sem GDB disponível nesta execução — stub de uso único) |
 
 ## 4. O que foi validado APENAS estaticamente (não executado)
 
