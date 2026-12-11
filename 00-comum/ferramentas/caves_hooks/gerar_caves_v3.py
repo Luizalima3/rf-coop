@@ -10,7 +10,8 @@
    (não compara com a fórmula da geração).
 3. Controller hook: retorna CTRL2 para pool5; executa o original para as
    demais; preserva r14 (não-volátil).
-4. Dispatcher: lê mailbox 0x80409300 e chama FUN_8009BF04(CTRL2, cmd, A, B).
+4. Dispatcher: lê mailbox 0x80409300 e chama FUN_8009BF04(ctrl[1], cmd, val)
+   com a ABI NATIVA (cmd em r4, val em r5; mailbox +0x04/+0x08).
 
 Salva em 00-comum/evidencias/controller_v2/ (substitui v2).
 """
@@ -135,7 +136,12 @@ blr
 controller_enc, ctrl_count = ks.asm(CONTROLLER_ASM, CAVE_CTRL)
 ctrl_data = bytes(controller_enc)
 
-# ================= DISPATCHER v3 =================
+# ================= DISPATCHER v3 (ABI NATIVA CORRIGIDA 10/12) =================
+# FUN_8009BF04(ctrl, cmd, val): cmd em r4, val em r5.
+# Mailbox: +0x00 flag, +0x04 cmd, +0x08 val (A). B/C nao sao usados.
+# ctrl = *(manager + 0x08) = ctrl[1] (segundo slot do registry do heroi),
+# onde manager = *(0x805711C0). Escreve so se ctrl[1] estiver inicializado
+# (vtable[0] == 0x8009A8D0).
 DISPATCHER_ASM = f"""
 mflr 0
 stwu 1, -192(1)
@@ -148,27 +154,21 @@ cmpwi 12, 0
 beq fim
 li 0, 0
 stw 0, 0(11)
-lwz 30, 4(11)
-lwz 12, 8(11)
-stw 12, 40(1)
-lwz 12, 12(11)
-stw 12, 44(1)
-lwz 12, 16(11)
-stw 12, 48(1)
-li 3, 0
-li 4, 0
-li 5, 0
-li 6, 0
-li 7, 0
-li 8, 0
-li 9, 0
-li 10, 0
-lis 12, {hi(CTRL2)}
-ori 12, 12, {lo(CTRL2)}
-mr 3, 12
-lwz 4, 40(1)
-lwz 5, 44(1)
-lwz 6, 48(1)
+lwz 4, 4(11)
+lwz 5, 8(11)
+lis 11, 0x8057
+ori 11, 11, 0x11C0
+lwz 11, 0(11)
+cmpwi 11, 0
+beq fim
+lwz 3, 8(11)
+cmpwi 3, 0
+beq fim
+lwz 12, 0(3)
+lis 0, 0x8009
+ori 0, 0, 0xA8D0
+cmpw 12, 0
+bne fim
 bl {FUN_8009BF04}
 fim:
 lwz 0, 188(1)
@@ -188,6 +188,16 @@ blr
 """
 disp_enc, disp_count = ks.asm(DISPATCHER_ASM, CAVE_DISP)
 disp_data = bytes(disp_enc)
+
+# regressão do dispatcher: ABI nativa - cmd/val em r4/r5 vindos de +0x04/+0x08
+_disp_ops = [(i.mnemonic, i.op_str.replace(" ", "")) for i in md.disasm(disp_data, CAVE_DISP)]
+assert ("lwz", "r4,4(r11)") in _disp_ops, \
+    "dispatcher: cmd deve ser lido da mailbox +0x04 em r4"
+assert ("lwz", "r5,8(r11)") in _disp_ops, \
+    "dispatcher: val deve ser lido da mailbox +0x08 em r5"
+assert not any(m == "lwz" and o.startswith("r30,") for m, o in _disp_ops), \
+    "dispatcher: nao deve carregar cmd em r30 (ABI antiga)"
+print("[dispatcher_v3] regressao: cmd/val em r4/r5 a partir de +0x04/+0x08: PASS")
 
 # ============ TESTE AUTOMATIZADO COM CAPSTONE (decodificação real) ============
 def validar(asm_txt, base, nome, dsts_esperados, origens_branch):
