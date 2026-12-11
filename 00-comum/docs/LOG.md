@@ -2,6 +2,10 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-10 | ESPECIFICACAO DE SEGURANCA do teste P2 criada: lista exata de escritas por componente/fase, backups e formatos, condicoes de validacao pre-escrita, rollback individual/global, criterios automaticos de interrupcao e modo dry-run obrigatorio | ESPECIFICADO (nenhum script preparado; nenhuma escrita autorizada) | documentado | 00-comum/docs/investigacao/ESPECIFICACAO_SEGURANCA_TESTE_P2_10_12.md
+- 2026-12-10 | Distincao de maturidade do rollback registrada: implementado SIM; testado em ambiente controlado NAO; comparacao byte a byte NAO | REGISTRADO | nunca executado no Dolphin | ESPECIFICACAO §4.1
+- 2026-12-10 | Escritas de FUN_8009ABD8 mapeadas para o manifesto: CTRL1+0x00..0x18 (7 words); +0x14/+0x18 sao valores de SESSAO (validar em runtime, nao hardcode) | MAPEADO | decomp FUN_8009ABD8 (14938-14951) | ESPECIFICACAO §1.1
+
 - 2026-12-10 | DESIGN v2 pos-auditoria: controller hook RETIRADO da arquitetura principal (redundante sob alternancia escopada; 0x800A2D40 permanece original); manifesto de preservacao ampliado (manager+0x3314, C8, CC, 0x80354198..BC, 0x803541C0..CC, 0x8049E280..C8) com registro pre/pos e rollback byte a byte; riscos de vtable documentados; plano F0-F8 revisado | ATUALIZADO | documentado | 00-comum/docs/investigacao/DESIGN_ALTERNANCIA_ESCOPADA_10_12.md
 - 2026-12-10 | AUDITORIA do design x codigo: dispatcher no gerador corresponde ao design (r4=+0x04, r5=+0x08, ctrl=*(manager+8), validacao vtable); tamanhos cabem nas caves (hook 268<0x220, ctrl 204<0x100, disp 164<0x200) | PASS | leitura de gerar_caves_v3.py linhas 140-200 | nenhum arquivo alterado na auditoria
 - 2026-12-10 | AUDITORIA da janela FUN_8007E64C: grafo estatico prof<=3 (13 funcoes de E64C, 16 de 6454C) sem acesso a FUN_80097DA4/input; ressalva: chamadas indiretas por vtable nao rastreaveis | EVIDENCIA PARCIAL | auditar_janela_hook.py (parser do decompilado) | precisa teste dinamico para sub-entidades
