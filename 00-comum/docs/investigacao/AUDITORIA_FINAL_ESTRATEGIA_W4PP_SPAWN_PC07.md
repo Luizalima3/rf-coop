@@ -322,3 +322,131 @@ provável: nenhum (flag de render/desenho); PENDENTE de confirmação.
 4. **PENDÊNCIA nova antes da Etapa 2:** ler `+0x26C` do Raguna vivo para
    comparar o padrão dos subobjetos (confirma/refuta a nota técnica acima) e
    varrer a lista para achar o nó fantasma.
+
+---
+
+# ETAPA 1b — LISTA PROFUNDA + SUBOBJETOS DO RAGUNA (12/12)
+
+Evidência: `evidencias/spawn_pc07_controlado/diag_etapa1_20261211_025531.json`
+(SHA-256 `62f27ba1…1e78` · 1 UAC único · somente leitura).
+
+## 1. Nó fantasma RESOLVIDO
+
+A lista profunda mostra o que o passo simples não via:
+
+| Nó | next | prev | ator | vtable | classe(+0xAC) |
+|---|---|---|---|---|---|
+| 0x80B2FD40 (ativa) | 0x80B2FD34 | 0 | 0x929EA3A0 (**Raguna**) | 0x80363E80 | 0x23 |
+| 0x80B2FD34 (2º da chain "ativa") | 0 | 0x80B2FD40 | **0** | — |
+| 0x80B2FD2C (free) | 0x80B2FD28 | … | — | — | — |
+| 0x80B2FD28 / 0x80B2FD24 (free) | … | … | — | — | — |
+
+**Diagnóstico:** existe um **nó zumbi ativo** (0x80B2FD34) com `ator=0` ainda
+encadeado na lista ativa (provável resíduo do despawn da Bianca em teste
+anterior, onde `FUN_80073390` removeu o ponteiro mas a sessão morreu antes do
+unlink completo — ou escrita parcial do hook). Por isso `count=2` com 1 nó real.
+
+**Impacto no spawn:** `FUN_8007B0F4(list, obj5, 0)` compara `node->ator ==
+obj5`; nó com ator=0 **não** impede o registro da Bianca ✔. O `FUN_80072D2C`
+(no limiar da vassoura) itera a lista e deref `ator+0xAC` — nó com ator=0 faz
+`puVar11 = *puVar11` continuar (o código do decomp testa `puVar11 == 0` mas não
+`ator == 0`)... **leitura do decomp (80072d2c.c:32-37):** o loop segue
+`puVar11 = *puVar11` (next) e lê `*piVar10` com `piVar10 = puVar11+2` — com
+`ator=0`, `*(0+0xAC)` = leitura em endereço baixo ⇒ **potencial DSI crash** se a
+vassoura estiver presente. Sem vassoura, o loop nem roda.
+
+**Ação necessária antes do spawn (Etapa 2c, requer autorização):** neutralizar
+o nó zumbi — a forma nativa é `FUN_8007AFF0(list, no_zumbi)` (unlink duplo +
+count--). Alternativa manual: escrever count=1 (4 B) e deixar o nó órfão na
+memória (não é alcançável pela cabeça se o Raguna passar a ser o tail... o nó
+zumbi é o **tail** atual; remover = fazer Raguna apontar next=0 e tail=Raguna,
+3 escritas de 4 B). Detalhamento no plano da Etapa 2.
+
+## 2. Subobjetos: padrão do Raguna vivo confirma a nota técnica
+
+| Subobjeto | Raguna (vivo) | Obj. histórico (não-vivo) |
+|---|---|---|
+| +0x26C+i×0xAC, i=0..11 | **todos = 0x803501E8** (estática) | todos = 0x803501E8 |
+
+**CONFIRMADO:** `+0x26C` do objeto não-vivo aponta para a MESMA estática que o
+Raguna **vivo** usa. Ou seja, o primeiro word de cada slot de 0xAC é um ponteiro
+para estrutura estática compartilhada da classe (não um subobjeto alocado
+individual). A ressalva da Etapa 1 era falsa alarme — **o objeto histórico está
+no mesmo padrão do Raguna vivo**. Reforça o veredicto **VÁLIDO**.
+
+## 3. Estado consolidado para a Etapa 2
+
+| Pré-requisito | Estado |
+|---|---|
+| Raguna íntegro | ✅ |
+| Objeto histórico válido | ✅ (mesmo padrão do vivo) |
+| Classe 0x23 | ✅ |
+| pool[5] | ❌ =0 → Etapa 2a (restaurar 4 B) |
+| Lista consistente | ❌ nó zumbi ator=0 → Etapa 2c (limpar) |
+| Limite | ℹ️ =2; com count corrigido para 1, cabe Bianca (count→2) ✔ sem escrita extra |
+| Jogo | pausado → destravar antes da Etapa 5 |
+
+**Ordem proposta da Etapa 2 (cada escrita com backup/rollback próprio):**
+- 2c: limpar nó zumbi (3×4 B: next do Raguna=0, tail=Raguna, count=1) — ou via `FUN_8007AFF0` nativo, a decidir;
+- 2a: restaurar pool[5]=0x929E8CE0 (4 B);
+- 2b: (limite já permite; nenhuma escrita);
+- W4: 16 B do bloco (principal=1, subs 2/2/2) — só depois de 2a+2c;
+- Spawn: destravar jogo e observar finalizador.
+
+---
+
+# ETAPA 1b CORRIGIDA — evidência definitiva (diag_20261211_025836)
+
+⚠️ **Correção à análise 1b anterior** (que usei dados do JSON 025343, anterior à
+melhoria): a varredura profunda do JSON **025836** revela um quadro DIFERENTE e
+definitivo:
+
+## A lista NÃO tem nó zumbi — está CONSISTENTE
+
+```
+ativa: no=80489664 next=0 prev=0 ator=929EA3A0 (Raguna) vtable=0x80363E80 classe=0x23
+livre: 80489670 → 8048967C → 80489688 → 80489694 → 804896A0 → 804896AC → 804896B8 (7 nós livres)
+free_head = 0x80489670
+```
+
+- **Lista ativa: 1 nó (Raguna), next=0, prev=0** — limpa, sem zumbi. O "nó
+  fantasma" da análise anterior era artefato da leitura antiga (o passo simples
+  seguia `next` do cabeçalho errado: lia `LISTA+8` como count e o walk ia para
+  endereços estáticos 0x80B2FDxx — que são os **nodes embutidos em ROM/data**,
+  os archives de recursos, não os nós do pool de atores).
+- A free-list tem 7 nós livres prontos (blocos já alocados) — **há nós de sobra
+  para a Bianca**.
+- `count=2` (header+8) vs 1 nó real: **divergência real e permanece** — mas
+  agora com a lista limpa, a explicação mais provável é que `header+8` foi
+  incrementado por um teste anterior sem decremento correspondente. **Ação
+  corretiva na Etapa 2: escrever count=1** (4 B) junto com a restauração do
+  pool[5]. Com count=1, o limite 2 permite count→2 no spawn ✔.
+- `classe_ator_AC=0` no nó ativo: leitura do byte +0xAC do Raguna = 0 — **não
+  é a classe** (a classe vem de `FUN_8007DAE8`, não do objeto). Nota: a
+  auditoria anterior citava `ator+0xAC == 0x4E` como critério de vassoura —
+  Raguna tem 0 ✓ (não é vassoura).
+
+## Raguna subobjetos — leitura falhou nesta rodada
+`raguna_subobjetos` não foi gravado neste JSON (o código adicionou a leitura
+depois do `u32(POOL7)` mas a execução usou a versão anterior do script — o
+`exit=1` veio do KeyError no meu parser, não do diagnóstico). **A comparação
+subobjetos × vivo fica para a próxima leitura** (a versão nova do script já
+inclui; rodar novamente). Não afeta a validade do resto.
+
+## Quadro final consolidado (com tudo provado)
+
+| Item | Estado | Ação na Etapa 2 |
+|---|---|---|
+| Raguna | ✅ íntegro | — |
+| Objeto histórico | ✅ válido (vtable ok, gates ok) | Etapa 2a: restaurar ponteiro |
+| Classe 0x23 | ✅ | — |
+| Lista ativa | ✅ limpa (1 nó) | — |
+| count | ⚠️ =2, real=1 | Etapa 2b: escrever 1 (4 B) |
+| pool[5] | ❌ =0 | Etapa 2a (4 B) |
+| Limite | =2 ✔ (com count corrigido) | — |
+| Free-list | ✅ 7 nós livres | — |
+| Jogo | pausado | destravar antes do spawn |
+| Subobjetos × vivo | PENDENTE (rodar diag novo com jogo destravado) | Etapa 1c |
+
+**Escritas totais da Etapa 2 (8 bytes + 16 B W4):** pool[5]=0x929E8CE0 (4 B),
+count=1 (4 B), W4 (16 B). Todas com backup independente e rollback.

@@ -81,6 +81,26 @@ def main():
     d["lista_count_real"] = len(nos)
     d["lista_consistente"] = d["lista_count"] == len(nos)
 
+    # lista profunda: percorre nos + free-list (header+0xC) + blocos alocados
+    d["lista_profunda"] = lis = []
+    vistos = set()
+    for cabeca_idx, nome in ((0, "ativa"), (0xC // 4, "livre")):
+        no = u32(LISTA + cabeca_idx * 4)
+        for _ in range(24):
+            if not no or no in vistos:
+                break
+            vistos.add(no)
+            ent = {"lista": nome, "no": no, "next": u32(no), "prev": u32(no + 4),
+                   "ator": u32(no + 8)}
+            a = ent["ator"]
+            if a and 0x90000000 <= a < 0x94000000:
+                ent["vtable_ator"] = u32(a)
+                ent["classe_ator_AC"] = dme.read_bytes(a + 0xAC, 1)[0]
+            lis.append(ent)
+            no = u32(no)
+    # blocos de nos alocados: header+0x10 = chain de blocos; no = [next,prev,ator] stride 0xC
+    d["free_head"] = u32(LISTA + 0xC)
+
     # contadores caminho B
     no = u32(TAB_L1)
     d["rec_L1_id0"] = None
@@ -144,6 +164,14 @@ def main():
         h = hashlib.sha256(fh.read()).hexdigest()
     with open(out.replace(".json", ".sha256"), "w") as fh:
         fh.write(h)
+
+    # subobjetos do RAGUNA vivo para comparacao (+0x26C stride 0xAC)
+    p7v = u32(POOL7)
+    subs7 = []
+    for i in range(12):
+        p = u32(p7v + 0x26C + i * 0xAC) if p7v else 0
+        subs7.append({"ptr": p, "vtable": u32(p) if p else 0})
+    d["raguna_subobjetos"] = subs7
 
     resumo = {k: d[k] for k in ("frames", "jogo_rodando", "raguna_integro", "pool5_ptr",
                                  "bloco5", "classe", "limite", "lista_count",
