@@ -34,5 +34,5 @@ Legenda: C=CONFIRMADO, FE=FORTE EVIDÊNCIA, H=HIPÓTESE, P=PENDENTE.
 | Chamador por-frame dos métodos de vtable (`+0x98`) | localizar o dispatcher no frame-loop (busca por `lwz rX,+0x98` sobre atores) |
 | Comportamento real do reuse-path (sub-estados 0 + estado 2) | teste dinâmico controlado (leitura) após primeiro spawn |
 | Modo de `FUN_80057C10/FUN_80058F78` (0 vs 1 = inc/dec) | decomp de `FUN_80057C80/FUN_80057D6C` |
-| `FUN_800F2B5C` (gate do ctor de spawn) | decomp não localizado no dump index — procurar em decomp_00X |
+| ~~`FUN_800F2B5C` (gate do ctor de spawn)~~ | **RESOLVIDO 12/12 (pt.2):** gate = `FUN_800622F8` != 0; consome recursos já carregados (`+0x208`), só carrega extra se ausente; grava `+0x204/+0x205` da tabela 0x8049B035/036 |
 | Integridade atual de `0x929E8CE0` no heap | leitura de RAM (autorizada? leitura é permitida; execução pendente de sessão com Dolphin aberto) |
