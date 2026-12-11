@@ -36,3 +36,44 @@ confirmar integridade atual e, com autorização, o primeiro spawn.
 1. Abrir Dolphin + savestate limpo → rodar `leitura_pre_spawn_pc07.py`.
 2. Se `PRONTO_PARA_SPAWN` → solicitar autorizações W1–W5 do `PLANO_TESTE_SPAWN_PC07.md`.
 3. Depois do primeiro spawn estável → segunda rodada: controlador (lista priorizada em `AUDITORIA_PRE_SPAWN_PC07_12_12.md` §A.6).
+
+---
+
+# ATUALIZAÇÃO TASK 0 — MISSÃO FINAL (12/12, pós-commit `7495b61d`)
+
+Este documento incorpora a correção da auditoria do commit `7495b61d`
+(resolução da contradição L1/L2/L3) e substitui as conclusões anteriores
+onde houver divergência.
+
+## Distinção oficial dos dois caminhos (CORREÇÃO FUNDAMENTAL)
+
+| Caminho | Onde | Mecânica | Completa o spawn? |
+|---|---|---|---|
+| **A — assíncrono** | `FUN_80072D2C` (fila de loaders) | L1/L2/L3 enfileirados com callbacks; incrementa refs em reuso; trava (principal=2 sem subs, ou subs incompletos) se QUALQUER recurso já estiver carregado | **NÃO** com Raguna vivo (L1/L2 ids 0/0 globais sempre presentes) |
+| **B — síncrono** | `FUN_80093AD4 → FUN_800F2B5C → FUN_800622F8` (dentro do ctor `FUN_8013DC80` via finalize) | Adquire os 3 recursos com incremento (`FUN_80057FD8` +1 L1; `FUN_80058314` +1 L2; `FUN_80058D20` +1 L3) | **SIM** — requer principal=1 + subs 2/2/2 (mitigação W4) |
+
+**Fatos consolidados (sem contradição):**
+1. Caminho A **não completa** o spawn com L1 já carregado — provado (Grupo B, 59/59).
+2. Caminho B **adquire L1, L2 e L3** com incremento de referências — provado no decomp (`80057fd8.c:30-31`, `80058314.c:15`, `80058d20.c:17`).
+3. **A mitigação W4 (principal=1 + subs 2/2/2, 16 B no bloco do slot 5) é OBRIGATÓRIA** no cenário com Raguna ativo — não é atalho: é o único caminho que funciona.
+4. Risco residual (modo 1 libera recursos ignorando refcount) afeta apenas **despawn** — mitigado por rollback via savestate, nunca `FUN_80073390(5)` no primeiro teste.
+5. IDs reais: L1=0, L2=0 (globais), L3=16 (Bianca) vs L3=12 (PC05) — leitura estática de data4/data5.
+
+## Autorizações pendentes (cada uma independente)
+| # | Operação | Escopo |
+|---|---|---|
+| A1 | Leitura da RAM (baseline) | somente leitura via `leitura_pre_spawn_pc07.py` |
+| A2 | Escrita W4 (16 B do bloco do slot 5) | `0x80486800±`: principal=1, subs=2/2/2 |
+| A3 | Spawn (aguardar processamento nativo do finalizador) | nenhuma escrita extra — o jogo faz o resto |
+| A4 | Restauração de savestate (rollback) | nunca `FUN_80073390(5)` no primeiro teste |
+
+## Status das tasks da missão final
+| Task | Estado |
+|---|---|
+| 0 — Congelamento/auditoria | **CONCLUÍDA** (este documento) |
+| 1 — Auditoria da ferramenta | pendente |
+| 2 — Baseline | pendente (requer A1) |
+| 3 — Preparação W4 | pendente |
+| 4 — Aplicação W4 | pendente (requer A2) |
+| 5 — Spawn | pendente (requer A3) |
+| 6–10 | pendentes |

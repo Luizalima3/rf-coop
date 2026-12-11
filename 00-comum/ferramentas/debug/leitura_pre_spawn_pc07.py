@@ -14,6 +14,11 @@ import sys
 import time
 
 try:
+    import psutil
+except ImportError:
+    psutil = None
+
+try:
     import dolphin_memory_engine as dme
 except ImportError:
     print("BLOCKED: dolphin_memory_engine nao disponivel (rodar onde o shim esta instalado)")
@@ -36,11 +41,43 @@ VT_ESPERADA = 0x80363E80
 TAM_OBJ     = 0xB34
 RAGUNA_SLOT = 7
 SLOT5       = 5
+# --- recursos (caminho B): contadores ---
+TAB_L1      = 0x80469958   # lista global; entry->[next,?,registro]; reg: id+0x10, ref+0x18
+REG_L2      = 0x80846958   # base L2 (param de FUN_80058314/583C8; id*0xC +0x20)
+REG_L3      = 0x8084A200   # base L3 (param de FUN_80058D20/58DEC; id*0x14 +0x0C)
+ID_L1_23    = 0            # id modelo (T[0], classe 0x23)
+ID_L2_23    = 0            # id secundario (T[1])
+ID_L3_23    = 16           # def[0x23]+0xC
 
 def u32(a): return struct.unpack(">I", dme.read_bytes(a, 4))[0]
 def u16(a): return struct.unpack(">H", dme.read_bytes(a, 2))[0]
 def f32(a): return struct.unpack(">f", dme.read_bytes(a, 4))[0]
 def u8(a):  return dme.read_bytes(a, 1)[0]
+
+def _dolphin_pid():
+    """Localiza o PID real do processo Dolphin."""
+    if psutil is None:
+        return None, None
+    for p in psutil.process_iter(["pid", "name"]):
+        n = (p.info["name"] or "").lower()
+        if "dolphin" in n:
+            return p.info["pid"], n
+    return None, None
+
+def _ler_reg_l1(rid):
+    """Varre a lista global 0x80469958 procurando entry->registro com id==rid.
+    entry = [next, ?, ptr_registro]; registro: id em +0x10, refcount em +0x18.
+    Retorna (encontrado, refcount, addr_registro)."""
+    no = u32(TAB_L1)
+    for _ in range(64):
+        if no == 0:
+            break
+        reg = u32(no + 8)
+        if reg:
+            if u32(reg + 0x10) == rid:
+                return True, u32(reg + 0x18), reg
+        no = u32(no)
+    return False, None, None
 
 def main() -> int:
     ts = time.strftime("%Y%m%d_%H%M%S")
@@ -48,6 +85,12 @@ def main() -> int:
     d = {}
 
     # ---- pre-condicoes (qualquer falha => BLOCKED, sem escrita) ----
+    pid, pname = _dolphin_pid()
+    d["dolphin_pid"] = pid
+    d["dolphin_process"] = pname
+    if pid is None:
+        print("BLOCKED: processo Dolphin nao encontrado")
+        return 2
     try:
         dme.hook()
         if not dme.is_hooked():
@@ -144,6 +187,14 @@ def main() -> int:
     d["raguna_intacto"] = (d["raguna"]["vtable_ok"] and d["raguna"]["+0x260"] == 1
                            and d["raguna"]["estado_principal"] == 2)
 
+    # ---- contadores de recursos (caminho B) ----
+    en, ref1, reg1 = _ler_reg_l1(ID_L1_23)
+    d["rec_L1_id0"] = {"encontrado": en, "refcount": ref1, "registro": f"0x{reg1:08X}" if reg1 else None}
+    reg2 = REG_L2 + ID_L2_23 * 0xC
+    d["rec_L2_id0"] = {"handle": u32(reg2 + 0x1C), "refcount": u32(reg2 + 0x20), "registro": f"0x{reg2:08X}"}
+    reg3 = REG_L3 + ID_L3_23 * 0x14
+    d["rec_L3_id16"] = {"handle": u32(reg3 + 0x00), "refcount": u32(reg3 + 0x0C), "registro": f"0x{reg3:08X}"}
+
     # ---- veredicto ----
     checagens = {
         "pool5_valido": d.get("pool5_valido", False),
@@ -175,8 +226,10 @@ def main() -> int:
     with open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump({"timestamp": ts, "sha256_leitura_json": sha,
                    "enderecos_lidos": [f"0x{POOL + SLOT5*4:08X}", f"0x{bloco5:08X}",
+                                        f"0x{0x804866FC:08X}",
                                         f"0x{CLASS_B + SLOT5*0x38:08X}", f"0x{LIMITE:08X}",
-                                        f"0x{LISTA_HEAD:08X}", f"0x{FRAMECNT:08X}"],
+                                        f"0x{LISTA_HEAD:08X}", f"0x{FRAMECNT:08X}",
+                                        f"0x{TAB_L1:08X}", f"0x{reg2:08X}", f"0x{reg3:08X}"],
                    "modo": "READ_ONLY"}, fh, indent=2)
 
     print(json.dumps({k: v for k, v in d.items() if k != "lista_nos"}, indent=2, default=str))
