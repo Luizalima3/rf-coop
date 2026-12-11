@@ -1,0 +1,24 @@
+{
+  "execution_id": "30a5886af5f7",
+  "test_id": "memory_dispatch_check",
+  "category": "integration",
+  "command": "memory dispatch-check",
+  "timestamp": "2026-12-11T03:56:49.442035+00:00",
+  "dolphin": {},
+  "addresses": {
+    "mailbox": "0x80409300",
+    "dispatcher": "0x80409100",
+    "dolphin_pid": "None"
+  },
+  "observed": {
+    "status": "BLOCKED",
+    "mailbox_state": null,
+    "pid": null
+  },
+  "duration_s": 0.0644,
+  "result": "BLOCKED",
+  "failure_reason": "pid_valid: pid=None (hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário); mailbox_state: leitura falhou em 0x80409300: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; manager_valid: leitura falhou em 0x805711C0: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; ctrl0_valid: manager nao lido; ctrl1_valid: manager nao lido; manager_index: manager nao lido; ctrl1_distinto_ctrl0: ctrl0/ctrl1 nao lidos; ctrl1_vtable: ctrl1 nao lido; dispatcher_cave_match: leitura falhou em 0x80409100: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; frame_hook_cave_match: leitura falhou em 0x80408000: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; frame_hook_patch_target: leitura falhou em 0x800F35E8: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; frame_check: leitura falhou: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; pointers_stable: leitura falhou em 0x805711C0: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário",
+  "evidence_files": [
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\snapshots\\dispatch_check_20261211_005649\\manifest.json"
+  ]
+}

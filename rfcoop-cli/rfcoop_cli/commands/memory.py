@@ -964,10 +964,17 @@ def dispatch_check(
         return struct.unpack(">I", data)[0]
 
     # 0. PID (obrigatorio: ausente/invalido => BLOCKED, nunca PASS)
-    payload["pid"] = dme_adapter._safe_pid(dme_adapter._module())
+    # Conexao primeiro: o PID so existe depois do hook. Qualquer excecao vira
+    # BLOCKED nesta verificacao - nunca impede o manifesto.
+    try:
+        conectado, motivo_conexao = dme_adapter.connect()
+        payload["pid"] = dme_adapter._safe_pid(dme_adapter._module()) if conectado else None
+    except Exception as exc:  # modulo indisponivel / falha inesperada
+        conectado, motivo_conexao = False, str(exc)
+        payload["pid"] = None
     payload["validations"]["pid_valid"] = bool(payload["pid"] and payload["pid"] > 0)
     registrar("pid_valid", "PASS" if payload["validations"]["pid_valid"] else "BLOCKED",
-              f"pid={payload['pid']}")
+              f"pid={payload['pid']} ({motivo_conexao})")
 
     # 1. mailbox: como o dispatcher identifica um comando pendente (flag != 0)
     estado_mb = None
@@ -1107,22 +1114,23 @@ def dispatch_check(
     except dme_adapter.MemoryReadError as exc:
         registrar("frame_check", "BLOCKED", f"leitura falhou: {exc}")
 
-    # 8. consistencia final: manager, ctrl0, ctrl1 E indice
-    try:
-        manager2 = u32(read_bytes(mem.active_controller_ptr, 4))
+    # 8. consistencia final: manager, ctrl0, ctrl1 E indice (leituras isoladas)
+    raw_m2 = ler("pointers_stable", mem.active_controller_ptr)
+    if raw_m2 is not None:
+        manager2 = u32(raw_m2)
         if manager2 != 0 and dme_adapter.MIN_ADDRESS <= manager2 <= dme_adapter.MAX_ADDRESS:
-            ctrl0_2 = u32(read_bytes(manager2 + 0x04, 4))
-            ctrl1_2 = u32(read_bytes(manager2 + 0x08, 4))
-            idx2 = u32(read_bytes(manager2 + 0x3314, 4))
-            estavel = (manager2, ctrl0_2, ctrl1_2, idx2) == (manager, ctrl0, ctrl1, idx)
-            hexf = lambda v: f"0x{v:08X}" if v is not None else "None"
-            registrar("pointers_stable", "PASS" if estavel else "FAIL",
-                      f"manager={hexf(manager2)} ctrl0={hexf(ctrl0_2)} ctrl1={hexf(ctrl1_2)} idx={idx2}")
+            r0 = ler("pointers_stable", manager2 + 0x04)
+            r1 = ler("pointers_stable", manager2 + 0x08)
+            ri = ler("pointers_stable", manager2 + 0x3314)
+            if r0 is not None and r1 is not None and ri is not None:
+                ctrl0_2, ctrl1_2, idx2 = u32(r0), u32(r1), u32(ri)
+                estavel = (manager2, ctrl0_2, ctrl1_2, idx2) == (manager, ctrl0, ctrl1, idx)
+                hexf = lambda v: f"0x{v:08X}" if v is not None else "None"
+                registrar("pointers_stable", "PASS" if estavel else "FAIL",
+                          f"manager={hexf(manager2)} ctrl0={hexf(ctrl0_2)} ctrl1={hexf(ctrl1_2)} idx={idx2}")
         else:
             registrar("pointers_stable", "FAIL",
                       f"manager invalido na revalidacao: 0x{manager2:08X}")
-    except dme_adapter.MemoryReadError as exc:
-        registrar("pointers_stable", "BLOCKED", f"leitura falhou: {exc}")
 
     # resultado geral: calculado DEPOIS de todas as verificacoes independentes
     payload["checks"] = checks
@@ -1149,8 +1157,10 @@ def dispatch_check(
     _record(
         ctx, "memory_dispatch_check", "integration", "memory dispatch-check",
         payload["status"], payload.get("reason", "auditoria concluida"),
-        {"mailbox": "0x80409300", "dispatcher": f"0x{DISPATCHER_CAVE:08X}"},
-        {"status": payload["status"], "mailbox_state": payload["mailbox"].get("state")},
+        {"mailbox": "0x80409300", "dispatcher": f"0x{DISPATCHER_CAVE:08X}",
+         "dolphin_pid": str(payload["pid"])},
+        {"status": payload["status"], "mailbox_state": payload["mailbox"].get("state"),
+         "pid": payload["pid"]},
         [str(pasta / "manifest.json")], duration=time.time() - started,
     )
     if as_json:

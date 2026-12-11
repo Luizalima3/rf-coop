@@ -546,12 +546,19 @@ def _overrides_f2(mb=(0, 0, 0, 0, 0), ctrl1_blk=CTRL0_BLK, ctrl0=CTRL0, ctrl1=CT
     }
 
 
-def _invoke_f2(monkeypatch, tmp_path, fake_read, pid=1234):
+def _invoke_f2(monkeypatch, tmp_path, fake_read, pid=1234, connect_raises=None):
     import rfcoop_cli.commands.memory as memmod
 
     monkeypatch.setattr(memmod, "read_bytes", fake_read)
     monkeypatch.setattr(memmod, "FRAME_SAMPLE_WAIT", 0)
     monkeypatch.setattr(memmod.dme_adapter, "_safe_pid", lambda _mod: pid)
+    if connect_raises is not None:
+        def connect_fail():
+            raise connect_raises
+
+        monkeypatch.setattr(memmod.dme_adapter, "connect", connect_fail)
+    else:
+        monkeypatch.setattr(memmod.dme_adapter, "connect", lambda: (True, "mock"))
     return CliRunner().invoke(
         app, ["--no-report", "--json", "memory", "dispatch-check", "--out", str(tmp_path)]
     )
@@ -728,6 +735,31 @@ def test_dispatch_check_manager_invalido_na_revalidacao(monkeypatch, tmp_path):
     p = json.loads(result.stdout)
     assert p["checks"]["pointers_stable"]["status"] == "FAIL"
     assert "revalidacao" in p["checks"]["pointers_stable"]["detail"]
+
+
+def test_dispatch_check_falha_mailbox_nao_impede_resto(monkeypatch, tmp_path):
+    """Revisao 3: falha de leitura na mailbox nao impede as verificacoes independentes."""
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(_overrides_f2(), fail_at=MB_ADDR))
+    assert result.exit_code == 1
+    p = json.loads(result.stdout)
+    assert p["checks"]["mailbox_state"]["status"] == "BLOCKED"
+    assert p["checks"]["dispatcher_cave_match"]["status"] == "PASS"
+    assert p["checks"]["frame_hook_cave_match"]["status"] == "PASS"
+    assert p["checks"]["frame_hook_patch_target"]["status"] == "PASS"
+
+
+def test_dispatch_check_modulo_indisponivel_gera_manifesto(monkeypatch, tmp_path):
+    """Revisao 3: _module() indisponivel => BLOCKED com manifesto produzido."""
+    result = _invoke_f2(
+        monkeypatch, tmp_path, _fake_read_factory(_overrides_f2()),
+        connect_raises=RuntimeError("dolphin_memory_engine indisponivel: mock"),
+    )
+    assert result.exit_code == 1
+    p = json.loads(result.stdout)
+    assert p["checks"]["pid_valid"]["status"] == "BLOCKED"
+    manifests = list(tmp_path.glob("dispatch_check_*/manifest.json"))
+    assert len(manifests) == 1
+    assert json.loads(manifests[0].read_text(encoding="utf-8"))["status"] == "BLOCKED"
 
 
 def test_dispatch_check_leitura_falha(monkeypatch, tmp_path):

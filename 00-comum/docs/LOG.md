@@ -2,6 +2,9 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-11 | F2 REVISAO 3 (4 pendencias): (1) PID obtido SO apos connect() real e registrado no execution record (dolphin_pid/observed.pid); (2) revalidacao final usa ler() isolado por leitura (manager, ctrl0, ctrl1, idx); (3) teste de falha da mailbox comprova que dispatcher/hook continuam; (4) _module()/connect() protegidos - excecao vira BLOCKED com manifesto produzido | CORRIGIDO | test_memory.py 70 passed; suite 141 passed; ao vivo com Dolphin morto: manifesto BLOCKED completo (pid None, todas as checagens BLOCKED) | rfcoop-cli
+- 2026-12-11 | Dolphin 18344 morreu (AppHang recorrente) - apenas cascas 41352/33656/15640. Nao foi possivel gerar manifesto ao vivo com PID real nesta rodada | LIMITACAO | tasklist; ultimo manifesto BLOCKED pid=None | relancar sessao requer autorizacao
+
 - 2026-12-11 | F2 REVISAO 2 (3 pendencias da auditoria): (1) pid_valid agora e CHECK obrigatorio - PID ausente/invalido => BLOCKED (nunca PASS); (2) leituras isoladas por verificacao via helper ler() - MemoryReadError vira BLOCKED naquela checagem sem interromper as demais; (3) testes de consistencia para manager/ctrl0/ctrl1/indice substituidos e manager invalido na revalidacao | CORRIGIDO | test_memory.py 68 passed; suite 139 passed; F2 ao vivo: 12 verificacoes independentes (pid, mailbox, manager, ctrl0, ctrl1, index, distinto, vtable, dispatcher, hook cave, hook target, frames, stable) | rfcoop-cli
 - 2026-12-11 | F2 ao vivo final (PID 18344): FAIL honesto e COMPLETO - ctrl1_vtable FAIL (0x80354220) e dispatcher_cave_match FAIL (nao instalado); demais PASS incl. pointers_stable e frame_check avancando | RELATORIO COMPLETO | manifesto sempre gravado | nenhuma escrita no Dolphin
 

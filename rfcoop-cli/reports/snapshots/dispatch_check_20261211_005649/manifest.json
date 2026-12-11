@@ -1,0 +1,79 @@
+{
+  "command": "memory dispatch-check",
+  "timestamp": "2026-12-11T00:56:49.377621",
+  "read_only": true,
+  "game_functions_called": false,
+  "memory_written": false,
+  "mailbox_consumed": false,
+  "pid": null,
+  "status": "BLOCKED",
+  "mailbox": {},
+  "controller": {},
+  "dispatcher": {
+    "cmd_no_intervalo": false,
+    "destino": null
+  },
+  "hook": {},
+  "validations": {
+    "pid_valid": false
+  },
+  "limitations": [
+    "nao prova execucao; compara conteudo e calcula destino",
+    "chamadas indiretas por vtable nao cobertas"
+  ],
+  "checks": {
+    "pid_valid": {
+      "status": "BLOCKED",
+      "detail": "pid=None (hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário)"
+    },
+    "mailbox_state": {
+      "status": "BLOCKED",
+      "detail": "leitura falhou em 0x80409300: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "manager_valid": {
+      "status": "BLOCKED",
+      "detail": "leitura falhou em 0x805711C0: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "ctrl0_valid": {
+      "status": "BLOCKED",
+      "detail": "manager nao lido"
+    },
+    "ctrl1_valid": {
+      "status": "BLOCKED",
+      "detail": "manager nao lido"
+    },
+    "manager_index": {
+      "status": "BLOCKED",
+      "detail": "manager nao lido"
+    },
+    "ctrl1_distinto_ctrl0": {
+      "status": "BLOCKED",
+      "detail": "ctrl0/ctrl1 nao lidos"
+    },
+    "ctrl1_vtable": {
+      "status": "BLOCKED",
+      "detail": "ctrl1 nao lido"
+    },
+    "dispatcher_cave_match": {
+      "status": "BLOCKED",
+      "detail": "leitura falhou em 0x80409100: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "frame_hook_cave_match": {
+      "status": "BLOCKED",
+      "detail": "leitura falhou em 0x80408000: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "frame_hook_patch_target": {
+      "status": "BLOCKED",
+      "detail": "leitura falhou em 0x800F35E8: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "frame_check": {
+      "status": "BLOCKED",
+      "detail": "leitura falhou: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    },
+    "pointers_stable": {
+      "status": "BLOCKED",
+      "detail": "leitura falhou em 0x805711C0: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+    }
+  },
+  "reason": "pid_valid: pid=None (hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário); mailbox_state: leitura falhou em 0x80409300: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; manager_valid: leitura falhou em 0x805711C0: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; ctrl0_valid: manager nao lido; ctrl1_valid: manager nao lido; manager_index: manager nao lido; ctrl1_distinto_ctrl0: ctrl0/ctrl1 nao lidos; ctrl1_vtable: ctrl1 nao lido; dispatcher_cave_match: leitura falhou em 0x80409100: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; frame_hook_cave_match: leitura falhou em 0x80408000: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; frame_hook_patch_target: leitura falhou em 0x800F35E8: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; frame_check: leitura falhou: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário; pointers_stable: leitura falhou em 0x805711C0: Não foi possível anexar ao Dolphin: hook_failed (retorno=None) — Dolphin aberto com jogo carregado é necessário"
+}
