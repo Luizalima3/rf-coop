@@ -117,8 +117,16 @@ def carregar_dme():
 
 # ---------------------------------------------------------------- leituras
 def _u32(dme, a):
+    """Leitura de ENDERECO ESTATICO (tabelas/blocos): exige MEM1."""
     if not _em_mem1(a, 4):
         raise ValueError("leitura fora de MEM1: 0x%08X" % a)
+    return struct.unpack(">I", dme.read_bytes(a, 4))[0]
+
+
+def _u32_obj(dme, a):
+    """Leitura de CAMPO DE OBJETO (ponteiro ja validado): exige MEM2."""
+    if not _em_mem2(a):
+        raise ValueError("leitura fora de MEM2: 0x%08X" % a)
     return struct.unpack(">I", dme.read_bytes(a, 4))[0]
 
 
@@ -136,10 +144,10 @@ def _procurar_l1(dme):
             if not no:
                 return {"encontrado": False}
             reg = _u32(dme, no + 8)
-            if reg and _em_mem1(reg, 0x1C) and _u32(dme, reg + 0x10) == 0:
+            if reg and _em_mem2(reg) and _u32_obj(dme, reg + 0x10) == 0:
                 return {"encontrado": True, "registro": reg,
-                        "refcount": _u32(dme, reg + 0x18),
-                        "handle": _u32(dme, reg + 0x1C)}
+                        "refcount": _u32_obj(dme, reg + 0x18),
+                        "handle": _u32_obj(dme, reg + 0x1C)}
             no = _u32(dme, no)
         return {"encontrado": False, "motivo": "limite de nos atingido"}
     except Exception as exc:
@@ -188,8 +196,8 @@ def snapshot(dme):
         p5 = _u32(dme, POOL5)
         s["pool5"] = {"ptr": p5}
         if _em_mem2(p5):
-            s["pool5"]["vivo_260"] = _u32(dme, p5 + 0x260)
-            s["pool5"]["vtable"] = _u32(dme, p5)
+            s["pool5"]["vivo_260"] = _u32_obj(dme, p5 + 0x260)
+            s["pool5"]["vtable"] = _u32_obj(dme, p5)
         else:
             s["pool5"]["nota"] = "ponteiro fora de MEM2 - nao dereferenciado"
         s["bloco5"] = _words(dme, BLOCO5, 13)
@@ -202,8 +210,8 @@ def snapshot(dme):
         p7 = _u32(dme, POOL7)
         r = {"ptr": p7}
         if _em_mem2(p7):
-            r.update({"vtable": _u32(dme, p7), "vivo_260": _u32(dme, p7 + 0x260),
-                      "raiz_268": _u32(dme, p7 + 0x268),
+            r.update({"vtable": _u32_obj(dme, p7), "vivo_260": _u32_obj(dme, p7 + 0x260),
+                      "raiz_268": _u32_obj(dme, p7 + 0x268),
                       "area_205": dme.read_bytes(p7 + 0x205, 1)[0],
                       "pos": [round(struct.unpack(">f", dme.read_bytes(p7 + 0x84 + i * 4, 4))[0], 2)
                               for i in range(3)]})
@@ -219,7 +227,7 @@ def snapshot(dme):
             ent["ptr"] = ptr
             ent["estado"] = _u32(dme, BLOCO_BASE + slot * BLOCO_STRIDE + 0x18)
             if _em_mem2(ptr):
-                ent["vivo_260"] = _u32(dme, ptr + 0x260)
+                ent["vivo_260"] = _u32_obj(dme, ptr + 0x260)
                 ent["area_205"] = dme.read_bytes(ptr + 0x205, 1)[0]
         except Exception as exc:
             ent["erro"] = str(exc)

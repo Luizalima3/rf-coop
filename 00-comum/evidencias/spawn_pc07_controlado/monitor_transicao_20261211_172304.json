@@ -1,0 +1,895 @@
+{
+ "script": "monitor_transicao_area.py",
+ "somente_leitura": true,
+ "process_access": "0x410",
+ "pid": null,
+ "inicio": "2026-12-11T17:23:01.563",
+ "fim": "2026-12-11T17:23:03.566",
+ "duracao_alvo_s": 3.0,
+ "intervalo_s": 1.0,
+ "n_amostras": 3,
+ "frames_avancos": 1,
+ "execucao": "EXECUÇÃO NÃO CONFIRMADA",
+ "eventos": [],
+ "amostras": [
+  {
+   "timestamp": "2026-12-11T17:23:01.563",
+   "epoch": 1797020581.563,
+   "frames": 17717,
+   "l1_id0": {
+    "encontrado": true,
+    "registro": 2442348288,
+    "refcount": 1,
+    "handle": 1
+   },
+   "l2_id0": {
+    "handle": 0,
+    "refcount": 0,
+    "flag24": 0
+   },
+   "l3": {
+    "16": {
+     "handle": 0,
+     "contador": 0
+    },
+    "12": {
+     "handle": 0,
+     "contador": 0
+    }
+   },
+   "pool5": {
+    "ptr": 2459864288,
+    "vivo_260": 0,
+    "vtable": 2151038592
+   },
+   "bloco5": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "lista_count": 1,
+   "lista_nos_reais": 1,
+   "raguna": {
+    "ptr": 2459870112,
+    "vtable": 2151038592,
+    "vivo_260": 1,
+    "raiz_268": 2459991840,
+    "area_205": 0,
+    "pos": [
+     52.0,
+     1.0,
+     323.0
+    ]
+   },
+   "slots": [
+    {
+     "slot": 0,
+     "ptr": 2459846880,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 1,
+     "ptr": 2459852640,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 2,
+     "ptr": 2459855552,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 3,
+     "ptr": 2459858464,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 4,
+     "ptr": 2459861376,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 5,
+     "ptr": 2459864288,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 6,
+     "ptr": 2459867200,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 7,
+     "ptr": 2459870112,
+     "estado": 2,
+     "vivo_260": 1,
+     "area_205": 0
+    },
+    {
+     "slot": 8,
+     "ptr": 2459873024,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 9,
+     "ptr": 2459875936,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 10,
+     "ptr": 2459878848,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 11,
+     "ptr": 2459881760,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 12,
+     "ptr": 2459884672,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 13,
+     "ptr": 2459887584,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 14,
+     "ptr": 2459890496,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 15,
+     "ptr": 2459893376,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 16,
+     "ptr": 2459896256,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 17,
+     "ptr": 2459899136,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 18,
+     "ptr": 2459902016,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 19,
+     "ptr": 2459904896,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 20,
+     "ptr": 2459907776,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 21,
+     "ptr": 2459910656,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 22,
+     "ptr": 2459913536,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 23,
+     "ptr": 2459916416,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 24,
+     "ptr": 2459919296,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 25,
+     "ptr": 2459922176,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 26,
+     "ptr": 2459925056,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 27,
+     "ptr": 2459927936,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 28,
+     "ptr": 2459930816,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 29,
+     "ptr": 2459933696,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 30,
+     "ptr": 2459936576,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 31,
+     "ptr": 2459939488,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 32,
+     "ptr": 2459942400,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    }
+   ]
+  },
+  {
+   "timestamp": "2026-12-11T17:23:02.565",
+   "epoch": 1797020582.565,
+   "frames": 17719,
+   "l1_id0": {
+    "encontrado": true,
+    "registro": 2442348288,
+    "refcount": 1,
+    "handle": 1
+   },
+   "l2_id0": {
+    "handle": 0,
+    "refcount": 0,
+    "flag24": 0
+   },
+   "l3": {
+    "16": {
+     "handle": 0,
+     "contador": 0
+    },
+    "12": {
+     "handle": 0,
+     "contador": 0
+    }
+   },
+   "pool5": {
+    "ptr": 2459864288,
+    "vivo_260": 0,
+    "vtable": 2151038592
+   },
+   "bloco5": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "lista_count": 1,
+   "lista_nos_reais": 1,
+   "raguna": {
+    "ptr": 2459870112,
+    "vtable": 2151038592,
+    "vivo_260": 1,
+    "raiz_268": 2459991840,
+    "area_205": 0,
+    "pos": [
+     52.0,
+     1.0,
+     323.0
+    ]
+   },
+   "slots": [
+    {
+     "slot": 0,
+     "ptr": 2459846880,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 1,
+     "ptr": 2459852640,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 2,
+     "ptr": 2459855552,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 3,
+     "ptr": 2459858464,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 4,
+     "ptr": 2459861376,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 5,
+     "ptr": 2459864288,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 6,
+     "ptr": 2459867200,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 7,
+     "ptr": 2459870112,
+     "estado": 2,
+     "vivo_260": 1,
+     "area_205": 0
+    },
+    {
+     "slot": 8,
+     "ptr": 2459873024,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 9,
+     "ptr": 2459875936,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 10,
+     "ptr": 2459878848,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 11,
+     "ptr": 2459881760,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 12,
+     "ptr": 2459884672,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 13,
+     "ptr": 2459887584,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 14,
+     "ptr": 2459890496,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 15,
+     "ptr": 2459893376,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 16,
+     "ptr": 2459896256,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 17,
+     "ptr": 2459899136,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 18,
+     "ptr": 2459902016,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 19,
+     "ptr": 2459904896,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 20,
+     "ptr": 2459907776,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 21,
+     "ptr": 2459910656,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 22,
+     "ptr": 2459913536,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 23,
+     "ptr": 2459916416,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 24,
+     "ptr": 2459919296,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 25,
+     "ptr": 2459922176,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 26,
+     "ptr": 2459925056,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 27,
+     "ptr": 2459927936,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 28,
+     "ptr": 2459930816,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 29,
+     "ptr": 2459933696,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 30,
+     "ptr": 2459936576,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 31,
+     "ptr": 2459939488,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 32,
+     "ptr": 2459942400,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    }
+   ]
+  },
+  {
+   "timestamp": "2026-12-11T17:23:03.566",
+   "epoch": 1797020583.567,
+   "frames": 17719,
+   "l1_id0": {
+    "encontrado": true,
+    "registro": 2442348288,
+    "refcount": 1,
+    "handle": 1
+   },
+   "l2_id0": {
+    "handle": 0,
+    "refcount": 0,
+    "flag24": 0
+   },
+   "l3": {
+    "16": {
+     "handle": 0,
+     "contador": 0
+    },
+    "12": {
+     "handle": 0,
+     "contador": 0
+    }
+   },
+   "pool5": {
+    "ptr": 2459864288,
+    "vivo_260": 0,
+    "vtable": 2151038592
+   },
+   "bloco5": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "lista_count": 1,
+   "lista_nos_reais": 1,
+   "raguna": {
+    "ptr": 2459870112,
+    "vtable": 2151038592,
+    "vivo_260": 1,
+    "raiz_268": 2459991840,
+    "area_205": 0,
+    "pos": [
+     52.0,
+     1.0,
+     323.0
+    ]
+   },
+   "slots": [
+    {
+     "slot": 0,
+     "ptr": 2459846880,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 1,
+     "ptr": 2459852640,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 2,
+     "ptr": 2459855552,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 3,
+     "ptr": 2459858464,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 4,
+     "ptr": 2459861376,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 5,
+     "ptr": 2459864288,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 6,
+     "ptr": 2459867200,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 7,
+     "ptr": 2459870112,
+     "estado": 2,
+     "vivo_260": 1,
+     "area_205": 0
+    },
+    {
+     "slot": 8,
+     "ptr": 2459873024,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 9,
+     "ptr": 2459875936,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 10,
+     "ptr": 2459878848,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 11,
+     "ptr": 2459881760,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 12,
+     "ptr": 2459884672,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 13,
+     "ptr": 2459887584,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 14,
+     "ptr": 2459890496,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 15,
+     "ptr": 2459893376,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 16,
+     "ptr": 2459896256,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 17,
+     "ptr": 2459899136,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 18,
+     "ptr": 2459902016,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 19,
+     "ptr": 2459904896,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 20,
+     "ptr": 2459907776,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 21,
+     "ptr": 2459910656,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 22,
+     "ptr": 2459913536,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 23,
+     "ptr": 2459916416,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 24,
+     "ptr": 2459919296,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 25,
+     "ptr": 2459922176,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 26,
+     "ptr": 2459925056,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 27,
+     "ptr": 2459927936,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 28,
+     "ptr": 2459930816,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 29,
+     "ptr": 2459933696,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 30,
+     "ptr": 2459936576,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 31,
+     "ptr": 2459939488,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    },
+    {
+     "slot": 32,
+     "ptr": 2459942400,
+     "estado": 0,
+     "vivo_260": 0,
+     "area_205": 0
+    }
+   ]
+  }
+ ]
+}
