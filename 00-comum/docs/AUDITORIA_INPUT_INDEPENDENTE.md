@@ -1,5 +1,14 @@
 # AUDITORIA INPUT INDEPENDENTE — 06/12/2026
 
+> **Correção 10/12/2026** (interpretação única adotada; ver
+> `investigacao/ANALISE_CADEIA_CONTROLADOR_P2_10_12.md`):
+> - `0x8009A8D0` NÃO é vtable nem construtor: é a **função gravada em vtable[0]** pelo
+>   inicializador `FUN_8009ABD8` (que também grava `+0x04..0x0C` = `FUN_8009AA58/AB48/AB7C`).
+> - `+0x08/+0x0C` são **ponteiros de função armazenados**, não "callbacks da vtable".
+> - O registry do herói tem **2 slots de controlador** (`reg+0x04`/`reg+0x08`), mas
+>   somente o primeiro é inicializado nativamente (`FUN_80097EA8` chama
+>   `FUN_8009ABD8` só para `ctrl[0]`).
+
 ---
 
 ## 1. Arquitetura de input do jogo (mapeada)

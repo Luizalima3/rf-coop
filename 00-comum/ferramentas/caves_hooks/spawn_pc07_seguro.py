@@ -214,13 +214,17 @@ def main():
     if "--check" in args:
         cmd_check(hook()); return
     if "--rollback" in args:
+        # ROLLBACK também escreve na RAM: mesma confirmação do --apply.
+        if "--confirm" not in args or "WRITE" not in args:
+            print("EXIGE --confirm WRITE (--rollback escreve na RAM)")
+            return
         cmd_rollback(hook()); return
     if "--apply" in args:
         if "--confirm" not in args or "WRITE" not in args:
             print("EXIGE --confirm WRITE (com backup e reversão completos)")
             return
         cmd_apply(hook()); return
-    print("Uso: --check | --apply --confirm WRITE | --rollback")
+    print("Uso: --check | --apply --confirm WRITE | --rollback --confirm WRITE")
     print("Pré-condição: hook injetado (0x48314A19), core rodando,")
     print("slot 5 livre (pool[5]==0 e estado==0) — ver --check")
 

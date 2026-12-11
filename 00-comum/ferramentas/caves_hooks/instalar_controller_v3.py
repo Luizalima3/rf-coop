@@ -223,13 +223,17 @@ def main():
             return
         cmd_init_ctrl(hook()); return
     if "--rollback" in args:
+        # ROLLBACK também escreve na RAM: mesma confirmação da instalação.
+        if "--confirm" not in args or "WRITE" not in args:
+            print("EXIGE --confirm WRITE (--rollback escreve na RAM)")
+            return
         cmd_rollback(hook()); return
     if "--apply" in args:
         if "--confirm" not in args or "WRITE" not in args:
             print("EXIGE --confirm WRITE")
             return
         cmd_apply(hook()); return
-    print("Uso: --check | --apply --confirm WRITE | --rollback | --init-ctrl --confirm WRITE")
+    print("Uso: --check | --apply --confirm WRITE | --rollback --confirm WRITE | --init-ctrl --confirm WRITE")
 
 
 if __name__ == "__main__":
