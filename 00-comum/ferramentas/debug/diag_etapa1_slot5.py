@@ -156,6 +156,16 @@ def main():
                       and o["subobjetos_ok"] == 12) else
         "VALIDO_COM_RESSALVAS" if o["vtable_ok"] else "INVALIDO")
 
+    # subobjetos do RAGUNA vivo para comparacao (+0x26C stride 0xAC)
+    # DEVE ser lido ANTES da gravacao do JSON para entrar no SHA-256
+    p7v = u32(POOL7)
+    subs7 = []
+    for i in range(12):
+        p = u32(p7v + 0x26C + i * 0xAC) if p7v else 0
+        v = u32(p) if p else 0
+        subs7.append({"ptr": p, "vtable": v, "ok": p != 0 and 0x80000000 <= v < 0x805C0000})
+    d["raguna_subobjetos"] = subs7
+
     dme.un_hook()
     os.makedirs(EV, exist_ok=True)
     with open(out, "w", encoding="utf-8") as fh:
@@ -164,14 +174,6 @@ def main():
         h = hashlib.sha256(fh.read()).hexdigest()
     with open(out.replace(".json", ".sha256"), "w") as fh:
         fh.write(h)
-
-    # subobjetos do RAGUNA vivo para comparacao (+0x26C stride 0xAC)
-    p7v = u32(POOL7)
-    subs7 = []
-    for i in range(12):
-        p = u32(p7v + 0x26C + i * 0xAC) if p7v else 0
-        subs7.append({"ptr": p, "vtable": u32(p) if p else 0})
-    d["raguna_subobjetos"] = subs7
 
     resumo = {k: d[k] for k in ("frames", "jogo_rodando", "raguna_integro", "pool5_ptr",
                                  "bloco5", "classe", "limite", "lista_count",

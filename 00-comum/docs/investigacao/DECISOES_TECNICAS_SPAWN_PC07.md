@@ -149,6 +149,41 @@ leitura: computar `def = 0x23*0x18 - 0x7FCC9628`, ler `ushort(def+8)`,
 Logs: `00-comum/logs/teste_auditoria_pre_spawn_12_12.txt` · Script:
 `00-comum/ferramentas/testes/teste_auditoria_pre_spawn_12_12.py`
 
+---
+
+# ADENDO 12/12 (pt.4) — CORREÇÃO TÉCNICA CONTRADIÇÃO W4
+
+> **DATA:** 11/12/2026 · **TIPO:** Correção de contradição técnica entre documentos
+> **DOCUMENTOS ENVOLVIDOS:** `DECISOES_TECNICAS_SPAWN_PC07.md` (pt.3) vs `AUDITORIA_FINAL_ESTRATEGIA_W4PP_SPAWN_PC07.md`
+
+## Contradição Identificada
+
+**Claim em pt.3 (linha 143):** `w4_nao_adquire_refs` → "finalize dispara sem tocar contadores"
+
+**Prova em AUDITORIA_FINAL:** O Caminho B (`FUN_800622F8` chamado por `FUN_800F2B5C` ← `FUN_80093AD4` ← `vtable+0x48` ← `FUN_800731EC`) **adquire referências síncronas**:
+- `FUN_80057FD8(&0x80469958, id1, 1)` → `entry+0x18 += 1`
+- `FUN_80058314(0x80846958?, id2, 1)` → `reg+0x20 += 1`  
+- `FUN_80058D20(0x8084A200?, id3, 1)` → `reg+0x0C += 1`
+
+**Conclusão:** A Bianca ADQUIRE referências próprias via Caminho B no construtor de spawn. A afirmação "W4 não adquire refs" em pt.3 está **REFUTADA**.
+
+## Riscos Confirmados (Mantidos de pt.3)
+
+Apesar da correção acima, os riscos permanecem válidos:
+
+1. **Modo 1 no despawn:** `FUN_80057C80` e `FUN_80058F78` com modo 1 liberam incondicionalmente mesmo com count>0
+2. **L1/L2 compartilhados:** Se Raguna criou os recursos (count=0) e Bianca reusa (count=1), despawn da Bianca libera com Raguna vivo
+3. **W4 não é seguro para sessões longas:** Apenas para testes curtos com rollback via savestate
+
+## Veredito Final Atualizado
+
+| Cenário | W4 aprovável? | Condições |
+|---|---|---|
+| Spawn de teste isolado, observação curta, rollback via savestate | **SIM, com risco calculado** | Usar AUDITORIA_FINAL como fonte técnica principal |
+| Sessão prolongada com dois personagens simultâneos | **NÃO** | Requer W4′ ou W4″ como recomendado em pt.3 |
+
+**Fonte técnica recomendada:** `AUDITORIA_FINAL_ESTRATEGIA_W4PP_SPAWN_PC07.md` (mais detalhada e atualizada)
+
 ## Impacto no `PLANO_TESTE_SPAWN_PC07.md`
 - Fase 2: substituir a decisão binária anterior por: (i) verificar os 3 ids na
   tabela; (ii) se **todos ausentes** → prosseguir (fluxo limpo, contadores próprios);

@@ -144,3 +144,29 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Arquitetura do segundo controlador definida:** alternância escopada em `FUN_8007E64C(pool5)`
   com save/restore de `manager+0x3314`; `ctrl[1]` inicializado por `FUN_8009ABD8(ctrl1, C38(2), BE8(2))`;
   hook original `0x800A2D40` permanece intacto.
+
+## 11. Atualização 12/12/2026
+
+- **Diag ETAPA 1 corrigido:** `diag_etapa1_slot5.py` agora lê `raguna_subobjetos` ANTES da
+  gravação do JSON e do SHA-256 (antes a leitura era posterior, deixando o campo fora da
+  evidência). Ver `00-comum/ferramentas/debug/diag_etapa1_slot5.py`.
+- **AGENTS.md na raiz:** criado `AGENTS.md` com as regras técnicas do projeto (regra #3 do
+  plano). Antes existia apenas em `00-comum/docs/planos/AGENTS.md`.
+- **Contradição W4 resolvida:** `DECISOES_TECNICAS_SPAWN_PC07.md` pt.3 afirmava que W4
+  não adquire referências. A `AUDITORIA_FINAL_ESTRATEGIA_W4PP_SPAWN_PC07.md` refuta:
+  o Caminho B (`FUN_800622F8` no construtor via `vtable+0x48`) adquire refs via
+  `FUN_80057FD8/+1`, `FUN_80058314/+1`, `FUN_80058D20/+1`. Adendo pt.4 adicionado
+  com a correção. O risco do modo 1 no despawn permanece válido.
+- **Auditoria de callbacks e alocador:** A6 da `AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md`
+  já possui a estrutura correta (Next/Prev/Ator) e documenta FUN_8007AEDC, FUN_8007B0F4,
+  FUN_8007B03C, FUN_8007AFF0. Não há necessidade de versão duplicada.
+
+## 12. Pendências para Etapa 2 (ordem recomendada)
+
+| # | Ação | Arranjo | Status |
+|---|------|---------|--------|
+| 2c | Limpar nó zumbi / escrever count=1 no bloco slot 5 | 3×4 B + 4 B, backup+rollback | Pendente (requer autorização) |
+| 2a | Restaurar pool[5]=0x929E8CE0 | 4 B, backup+rollback | Pendente (requer autorização) |
+| W4 | Escrever principal=1 + subs=2/2/2 (16 B) | 16 B, backup+rollback | Pendente (após 2a+2c) |
+| Spawn | Destravar jogo e observar finalizador | Nenhuma escrita direta | Pendente (após W4) |
+| Subobjetos | Rodar diag novo com jogo rodando para comparar Raguna vivo | Somente leitura | Pendente (sessão válida) |
