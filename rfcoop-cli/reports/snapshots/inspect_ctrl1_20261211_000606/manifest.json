@@ -1,0 +1,105 @@
+{
+  "command": "memory inspect-ctrl1",
+  "timestamp": "2026-12-11T00:06:05.028660",
+  "read_only": true,
+  "game_functions_called": false,
+  "memory_written": false,
+  "pid": 18344,
+  "status": "PASS",
+  "manager": "0x803D29F8",
+  "ctrl0": "0x80B3EDE0",
+  "ctrl1": "0x80B3B900",
+  "frame_advancing": true,
+  "ctrl0_initialized": true,
+  "ctrl1_initialized": false,
+  "fields": [
+    {
+      "offset": "0x00",
+      "name": "vtable_fn0",
+      "origin": "FUN_8009ABD8: param_1[0] (constante)",
+      "expected": "0x8009A8D0",
+      "ctrl0": "0x8009A8D0",
+      "ctrl1": "0x80354220",
+      "ctrl0_status": "PASS",
+      "ctrl1_status": "FAIL"
+    },
+    {
+      "offset": "0x04",
+      "name": "fn1",
+      "origin": "FUN_8009ABD8: param_1[1] (constante)",
+      "expected": "0x8009AA58",
+      "ctrl0": "0x8009AA58",
+      "ctrl1": "0x00000000",
+      "ctrl0_status": "PASS",
+      "ctrl1_status": "FAIL"
+    },
+    {
+      "offset": "0x08",
+      "name": "fn2",
+      "origin": "FUN_8009ABD8: param_1[2] (constante)",
+      "expected": "0x8009AB48",
+      "ctrl0": "0x8009AB48",
+      "ctrl1": "0x80B3EE20",
+      "ctrl0_status": "PASS",
+      "ctrl1_status": "FAIL"
+    },
+    {
+      "offset": "0x0C",
+      "name": "fn3",
+      "origin": "FUN_8009ABD8: param_1[3] (constante)",
+      "expected": "0x8009AB7C",
+      "ctrl0": "0x8009AB7C",
+      "ctrl1": "0x80B3BA00",
+      "ctrl0_status": "PASS",
+      "ctrl1_status": "FAIL"
+    },
+    {
+      "offset": "0x10",
+      "name": "obj4",
+      "origin": "FUN_800A3A04() = &DAT_8049287E (constante)",
+      "expected": "0x8049287E",
+      "ctrl0": "0x8049287E",
+      "ctrl1": "0x00000000",
+      "ctrl0_status": "PASS",
+      "ctrl1_status": "FAIL"
+    },
+    {
+      "offset": "0x14",
+      "name": "subB",
+      "origin": "comprovada: bit 2 de 0x80571268 setado; t[+8]=0x80C70C60 t[+0x10]=0x00000000 t[+4]=0x00054521",
+      "expected": "0x80C70C60",
+      "ctrl0": "0x80C70C60",
+      "ctrl1": "0x00000000",
+      "ctrl0_status": "PASS",
+      "ctrl1_status": "FAIL"
+    },
+    {
+      "offset": "0x18",
+      "name": "subA",
+      "origin": "comprovada: bit 2 de 0x80571268 setado; t[+8]=0x80C70C60 t[+0x10]=0x00000000 t[+4]=0x00054521",
+      "expected": "0x00054521",
+      "ctrl0": "0x00054521",
+      "ctrl1": "0x00000000",
+      "ctrl0_status": "PASS",
+      "ctrl1_status": "FAIL"
+    }
+  ],
+  "summary": {
+    "origins_proven": 7,
+    "origins_pending": 0,
+    "ctrl0_pass": 7,
+    "ctrl1_pass": 0,
+    "ctrl1_fields_total": 7
+  },
+  "limitations": [
+    "chamadas indiretas por vtable nao sao cobertas por esta inspecao",
+    "valores +0x14/+0x18 dependem da sessao (tabela 0x804BC118 e flags)"
+  ],
+  "validations": {
+    "pid_valid": true,
+    "manager_index": 0,
+    "frame_before": 25097,
+    "frame_after": 25099,
+    "pointers_stable": true
+  }
+}

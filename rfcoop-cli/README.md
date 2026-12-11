@@ -55,6 +55,8 @@ rfcoop dolphin status --json
 rfcoop memory read 0x803C08D8
 rfcoop memory watch player2 --duration 5 --csv watch_p2.csv
 rfcoop memory snapshot
+rfcoop memory snapshot-p2 --json
+rfcoop memory inspect-ctrl1 --json
 rfcoop build --verify
 rfcoop build
 rfcoop build --hash

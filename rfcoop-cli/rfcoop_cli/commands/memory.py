@@ -472,6 +472,20 @@ def _frame_check(read, address: int, wait: float = None):
     return antes, depois, depois != antes
 
 
+def _unique_dir(base: Path, prefix: str) -> Path:
+    """Cria um diretório único base/prefix<ts>[_N]. Nunca reutiliza/sobrescreve."""
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    for tentativa in range(100):
+        nome = f"{prefix}{ts}" + ("" if tentativa == 0 else f"_{tentativa}")
+        pasta = base / nome
+        try:
+            pasta.mkdir(parents=True, exist_ok=False)
+            return pasta
+        except FileExistsError:
+            continue
+    raise RuntimeError(f"nao foi possivel criar diretorio unico em {base}")
+
+
 @app.command("snapshot-p2")
 def snapshot_p2(
     ctx: typer.Context,
@@ -538,6 +552,7 @@ def snapshot_p2(
         # 1. manager = *(0x805711C0)  (a variavel global NAO e o manager)
         manager = struct.unpack(">I", read_bytes(mem.active_controller_ptr, 4))[0]
         payload["pid"] = dme_adapter._safe_pid(dme_adapter._module())
+        payload["validations"]["pid_valid"] = bool(payload["pid"] and payload["pid"] > 0)
         payload["validations"]["manager_pointer"] = f"0x{manager:08X}"
         if not (dme_adapter.MIN_ADDRESS <= manager <= dme_adapter.MAX_ADDRESS) or manager == 0:
             registrar_falha(f"manager invalido: 0x{manager:08X} (lido de 0x{mem.active_controller_ptr:08X})")
@@ -563,9 +578,16 @@ def snapshot_p2(
         vt1 = struct.unpack(">I", read_bytes(ctrl1, 4))[0]
         payload["validations"]["ctrl0_vtable_fn0"] = f"0x{vt0:08X}"
         payload["validations"]["ctrl0_vtable_ok"] = vt0 == CTRL_VTABLE_FN0
+        # vtable do ctrl0 e BLOQUEANTE: se nao for 0x8009A8D0, a cadeia do
+        # manager esta errada e todo o restante do snapshot e suspeito.
+        if vt0 != CTRL_VTABLE_FN0:
+            registrar_falha(f"ctrl0 vtable inesperada: 0x{vt0:08X} (esperado 0x{CTRL_VTABLE_FN0:08X})")
         payload["validations"]["ctrl1_vtable_fn0"] = f"0x{vt1:08X}"
         payload["validations"]["ctrl1_initialized"] = vt1 == CTRL_VTABLE_FN0
         # 6. frames
+        # frame_advancing NAO e bloqueante por decisao documentada: um jogo
+        # PAUSADO tem estado congelado (consistente); frames avancando provam
+        # apenas vivacidade. O valor fica registrado no manifesto.
         fb, fa, avancando = _frame_check(read_bytes, mem.frame_counter)
         payload["validations"]["frame_before"] = fb
         payload["validations"]["frame_after"] = fa
@@ -579,6 +601,19 @@ def snapshot_p2(
         dados["input_auxiliar"] = aux
         dados["ch0"] = _read_chunked(read_bytes, mem.ch0_base, CH_SIZE)
         dados["ch1"] = _read_chunked(read_bytes, mem.ch1_base, CH_SIZE)
+        # 11. consistencia: os ponteiros nao podem mudar durante a captura
+        # (senao o snapshot mistura momentos diferentes).
+        manager2 = struct.unpack(">I", read_bytes(mem.active_controller_ptr, 4))[0]
+        ctrl0_2 = struct.unpack(">I", read_bytes(manager2 + 0x04, 4))[0] if manager2 else 0
+        ctrl1_2 = struct.unpack(">I", read_bytes(manager2 + 0x08, 4))[0] if manager2 else 0
+        estavel = (manager2, ctrl0_2, ctrl1_2) == (manager, ctrl0, ctrl1)
+        payload["validations"]["pointers_stable"] = estavel
+        if not estavel:
+            registrar_falha(
+                "snapshot inconsistente: ponteiros mudaram durante a captura "
+                f"(manager 0x{manager:08X}->0x{manager2:08X}, "
+                f"ctrl0 0x{ctrl0:08X}->0x{ctrl0_2:08X}, ctrl1 0x{ctrl1:08X}->0x{ctrl1_2:08X})"
+            )
     except dme_adapter.MemoryReadError as exc:
         registrar_falha(f"leitura falhou: {exc}")
 
@@ -587,8 +622,7 @@ def snapshot_p2(
         store = _store(ctx)
         store.ensure_dirs()
         out = store.snapshots
-    pasta = Path(out) / f"snapshot_p2_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-    pasta.mkdir(parents=True, exist_ok=True)
+    pasta = _unique_dir(Path(out), "snapshot_p2_")
 
     enderecos = {
         "manager": manager,
@@ -636,6 +670,216 @@ def snapshot_p2(
             f"frames: {payload['validations']['frame_before']} -> {payload['validations']['frame_after']} "
             f"({'avancando' if payload['validations']['frame_advancing'] else 'PARADO'})"
         )
+
+
+# ---------------------------------------------------------------------------
+# F1 - inspect-ctrl1: inspeciona os 7 campos nativos do ctrl[1] (somente leitura)
+# ---------------------------------------------------------------------------
+# Origem dos valores esperados (comprovada na decompilacao):
+#   FUN_8009ABD8: ctrl[0]=0x8009A8D0, ctrl[1]=0x8009AA58, ctrl[2]=0x8009AB48,
+#                 ctrl[3]=0x8009AB7C, ctrl[4]=FUN_800A3A04()=&DAT_8049287E,
+#                 ctrl[5]=subB, ctrl[6]=subA
+#   FUN_80118C38(idx) = bit idx de DAT_80571268 ? t[8]+t[0x10] : 0
+#   FUN_80118BE8(idx) = bit idx de DAT_80571268 ? t[4]-t[0x10] : 0
+#     com t = 0x804BC118 + idx*0x18
+CTRL1_CAMPOS_CONST = [
+    (0x00, "vtable_fn0", 0x8009A8D0, "FUN_8009ABD8: param_1[0] (constante)"),
+    (0x04, "fn1", 0x8009AA58, "FUN_8009ABD8: param_1[1] (constante)"),
+    (0x08, "fn2", 0x8009AB48, "FUN_8009ABD8: param_1[2] (constante)"),
+    (0x0C, "fn3", 0x8009AB7C, "FUN_8009ABD8: param_1[3] (constante)"),
+    (0x10, "obj4", 0x8049287E, "FUN_800A3A04() = &DAT_8049287E (constante)"),
+]
+TABELA_SUBOBJETOS = 0x804BC118
+FLAGS_INPUT = 0x80571268
+SUB_IDX = 2
+
+
+@app.command("inspect-ctrl1")
+def inspect_ctrl1(
+    ctx: typer.Context,
+    out: Optional[Path] = typer.Option(None, "--out", help="Diretório de evidência (padrão: reports/snapshots)"),
+    json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
+) -> None:
+    """Inspeciona os 7 campos nativos do ctrl[1] esperados por FUN_8009ABD8.
+
+    SOMENTE LEITURA: nao inicializa ctrl[1], nao chama FUN_8009ABD8, nao
+    escreve memoria, nao instala hooks, nao altera o indice global.
+    Os valores esperados sao derivados da decompilacao e de leituras da RAM
+    (nunca hardcoded de sessoes anteriores).
+    """
+    import hashlib
+
+    as_json = want_json(ctx, json_output)
+    cfg = get_config(ctx)
+    mem = cfg.memory
+    console = get_console(ctx)
+
+    payload: Dict[str, Any] = {
+        "command": "memory inspect-ctrl1",
+        "timestamp": datetime.now().isoformat(),
+        "read_only": True,
+        "game_functions_called": False,
+        "memory_written": False,
+        "pid": None,
+        "status": "FAIL",
+        "manager": None,
+        "ctrl0": None,
+        "ctrl1": None,
+        "frame_advancing": None,
+        "ctrl0_initialized": None,
+        "ctrl1_initialized": None,
+        "fields": [],
+        "summary": {},
+        "limitations": [
+            "chamadas indiretas por vtable nao sao cobertas por esta inspecao",
+            "valores +0x14/+0x18 dependem da sessao (tabela 0x804BC118 e flags)",
+        ],
+    }
+    started = time.time()
+
+    def falhar(status: str, motivo: str) -> None:
+        payload["status"] = status
+        payload["reason"] = motivo
+        if as_json:
+            emit_json(payload)
+        else:
+            console.print(f"[red]{status}:[/red] {motivo}")
+        _record(
+            ctx, "memory_inspect_ctrl1", "blocked", "memory inspect-ctrl1", status,
+            motivo, {}, {"status": status}, duration=time.time() - started,
+        )
+        raise typer.Exit(1)
+
+    def read_u32(addr: int) -> int:
+        return struct.unpack(">I", read_bytes(addr, 4))[0]
+
+    try:
+        # 1-2. manager e controladores
+        manager = read_u32(mem.active_controller_ptr)
+        payload["manager"] = f"0x{manager:08X}"
+        payload["pid"] = dme_adapter._safe_pid(dme_adapter._module())
+        payload["validations"] = {"pid_valid": bool(payload["pid"] and payload["pid"] > 0)}
+        if manager == 0 or not (dme_adapter.MIN_ADDRESS <= manager <= dme_adapter.MAX_ADDRESS):
+            falhar("FAIL", f"manager invalido: 0x{manager:08X}")
+        ctrl0 = read_u32(manager + 0x04)
+        ctrl1 = read_u32(manager + 0x08)
+        idx = read_u32(manager + 0x3314)
+        payload["ctrl0"] = f"0x{ctrl0:08X}"
+        payload["ctrl1"] = f"0x{ctrl1:08X}"
+        payload["validations"]["manager_index"] = idx
+        for nome, ptr in (("ctrl0", ctrl0), ("ctrl1", ctrl1)):
+            if ptr == 0 or not (dme_adapter.MIN_ADDRESS <= ptr <= dme_adapter.MAX_ADDRESS):
+                falhar("FAIL", f"{nome} invalido: 0x{ptr:08X}")
+
+        # 3. primeiros 0x20 bytes de cada controlador
+        blk0 = read_bytes(ctrl0, 0x20)
+        blk1 = read_bytes(ctrl1, 0x20)
+        campos0 = {off: struct.unpack(">I", blk0[off:off + 4])[0] for off, *_ in CTRL1_CAMPOS_CONST}
+        campos1 = {off: struct.unpack(">I", blk1[off:off + 4])[0] for off, *_ in CTRL1_CAMPOS_CONST}
+
+        # vtable do ctrl0 e bloqueante
+        vt0, vt1 = campos0[0x00], campos1[0x00]
+        payload["ctrl0_initialized"] = vt0 == 0x8009A8D0
+        payload["ctrl1_initialized"] = vt1 == 0x8009A8D0
+        if vt0 != 0x8009A8D0:
+            falhar("FAIL", f"ctrl0 vtable inesperada: 0x{vt0:08X}")
+
+        # 4. valores dependentes da sessao (calculados de leituras)
+        flags = read_u32(FLAGS_INPUT)
+        t = TABELA_SUBOBJETOS + SUB_IDX * 0x18
+        t4, t8, t16 = read_u32(t + 4), read_u32(t + 8), read_u32(t + 0x10)
+        bit = (flags >> SUB_IDX) & 1
+        if bit:
+            exp14 = (t8 + t16) & 0xFFFFFFFF
+            exp18 = (t4 - t16) & 0xFFFFFFFF
+            origem_sub = f"comprovada: bit {SUB_IDX} de 0x{FLAGS_INPUT:08X} setado; t[+8]=0x{t8:08X} t[+0x10]=0x{t16:08X} t[+4]=0x{t4:08X}"
+        else:
+            exp14 = exp18 = 0
+            origem_sub = f"NAO comprovada: bit {SUB_IDX} de 0x{FLAGS_INPUT:08X} limpo (C38/C38 retornam 0)"
+        esperados = [(off, nome, val, org) for off, nome, val, org in CTRL1_CAMPOS_CONST] + [
+            (0x14, "subB", exp14, origem_sub),
+            (0x18, "subA", exp18, origem_sub),
+        ]
+
+        # 5. comparacao campo por campo
+        pend = 0
+        c0_pass = c1_pass = 0
+        for off, nome, exp, origem in esperados:
+            c0 = struct.unpack(">I", blk0[off:off + 4])[0]
+            c1 = struct.unpack(">I", blk1[off:off + 4])[0]
+            st0 = "PASS" if c0 == exp else ("INCOMPLETE" if (off >= 0x14 and not bit) else "FAIL")
+            st1 = "PASS" if c1 == exp else "FAIL"
+            if st0 == "INCOMPLETE" or st1 == "INCOMPLETE" or origem.startswith("NAO comprovada"):
+                pend += 1
+            c0_pass += st0 == "PASS"
+            c1_pass += st1 == "PASS"
+            payload["fields"].append({
+                "offset": f"0x{off:02X}", "name": nome, "origin": origem,
+                "expected": f"0x{exp:08X}",
+                "ctrl0": f"0x{c0:08X}", "ctrl1": f"0x{c1:08X}",
+                "ctrl0_status": st0, "ctrl1_status": st1,
+            })
+
+        # 6. frames
+        fb, fa, avancando = _frame_check(read_bytes, mem.frame_counter)
+        payload["frame_advancing"] = avancando
+        payload["validations"]["frame_before"] = fb
+        payload["validations"]["frame_after"] = fa
+
+        # consistencia: ponteiros nao podem mudar durante a inspecao
+        manager2 = read_u32(mem.active_controller_ptr)
+        ctrl0_2 = read_u32(manager2 + 0x04) if manager2 else 0
+        ctrl1_2 = read_u32(manager2 + 0x08) if manager2 else 0
+        estavel = (manager2, ctrl0_2, ctrl1_2) == (manager, ctrl0, ctrl1)
+        payload["validations"]["pointers_stable"] = estavel
+        if not estavel:
+            falhar("FAIL", "dados inconsistentes entre leituras (ponteiros mudaram)")
+
+        n = len(esperados)
+        payload["summary"] = {
+            "origins_proven": n - pend,
+            "origins_pending": pend,
+            "ctrl0_pass": c0_pass,
+            "ctrl1_pass": c1_pass,
+            "ctrl1_fields_total": n,
+        }
+        if pend:
+            payload["status"] = "INCOMPLETE"
+        elif c0_pass == n:
+            payload["status"] = "PASS"
+        else:
+            payload["status"] = "FAIL"
+    except dme_adapter.MemoryReadError as exc:
+        falhar("BLOCKED", f"leitura falhou: {exc}")
+
+    # 7. evidencia unica (nunca sobrescreve)
+    if out is None:
+        store = _store(ctx)
+        store.ensure_dirs()
+        out = store.snapshots
+    pasta = _unique_dir(Path(out), "inspect_ctrl1_")
+    (pasta / "manifest.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    payload["output_dir"] = str(pasta)
+
+    _record(
+        ctx, "memory_inspect_ctrl1", "integration", "memory inspect-ctrl1",
+        payload["status"], payload.get("reason", "inspecao concluida"),
+        {"manager": payload["manager"]}, {"status": payload["status"]},
+        [str(pasta / "manifest.json")], duration=time.time() - started,
+    )
+    if as_json:
+        emit_json(payload)
+    else:
+        console.print(f"[green]inspect-ctrl1: {payload['status']}[/green] -> {pasta}")
+        for campo in payload["fields"]:
+            console.print(
+                f"  {campo['offset']} {campo['name']:>12}: esperado {campo['expected']} "
+                f"ctrl0 {campo['ctrl0']} [{campo['ctrl0_status']}] "
+                f"ctrl1 {campo['ctrl1']} [{campo['ctrl1_status']}]"
+            )
+        console.print(f"  frames: {payload['validations'].get('frame_before')} -> "
+                      f"{payload['validations'].get('frame_after')} "
+                      f"({'avancando' if payload['frame_advancing'] else 'PARADO'})")
 
 
 @app.command("compare")

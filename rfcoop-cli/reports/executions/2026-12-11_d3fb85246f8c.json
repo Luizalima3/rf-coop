@@ -1,0 +1,20 @@
+{
+  "execution_id": "d3fb85246f8c",
+  "test_id": "memory_inspect_ctrl1",
+  "category": "integration",
+  "command": "memory inspect-ctrl1",
+  "timestamp": "2026-12-11T03:06:06.663115+00:00",
+  "dolphin": {},
+  "addresses": {
+    "manager": "0x803D29F8"
+  },
+  "observed": {
+    "status": "PASS"
+  },
+  "duration_s": 1.6345,
+  "result": "PASS",
+  "failure_reason": "inspecao concluida",
+  "evidence_files": [
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\snapshots\\inspect_ctrl1_20261211_000606\\manifest.json"
+  ]
+}

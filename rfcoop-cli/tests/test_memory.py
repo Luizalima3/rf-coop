@@ -156,13 +156,13 @@ def _fake_read_factory(overrides=None, fail_at=None):
     def fake_read(address, size=4):
         if fail_at is not None and address == fail_at:
             raise dme_adapter.MemoryReadError(f"mock: falha em 0x{address:08X}")
-        if address == 0x80570FF4:
-            estado["frame"] += 1
-            return struct.pack(">I", estado["frame"])
         chave = (address, size)
         if chave in overrides:
             valor = overrides[chave]
             return valor() if callable(valor) else valor
+        if address == 0x80570FF4:
+            estado["frame"] += 1
+            return struct.pack(">I", estado["frame"])
         return b"\x00" * size
 
     return fake_read
@@ -263,3 +263,248 @@ def test_snapshot_p2_dolphin_fechado(monkeypatch, tmp_path):
     assert payload["status"] == "FAIL"
     assert "leitura falhou" in payload["validations"]["failure_reason"]
     assert list(tmp_path.glob("snapshot_p2_*")) == []
+
+
+def test_snapshot_p2_ctrl0_vtable_errada_falha(monkeypatch, tmp_path):
+    """vtable do ctrl0 e bloqueante (auditoria 11/12)."""
+    over = _overrides_validos()
+    over[(CTRL0, 4)] = struct.pack(">I", 0xDEADBEEF)
+    result = _invoke_p2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "FAIL"
+    assert "ctrl0 vtable inesperada" in payload["validations"]["failure_reason"]
+
+
+def test_snapshot_p2_ponteiros_inconsistentes(monkeypatch, tmp_path):
+    """Ponteiros mudando durante a captura => FAIL (dados de momentos diferentes)."""
+    over = _overrides_validos()
+    estado = {"n": 0}
+
+    def manager_mutante():
+        estado["n"] += 1
+        return struct.pack(">I", MANAGER if estado["n"] == 1 else MANAGER + 0x1000)
+
+    over[(0x805711C0, 4)] = manager_mutante
+    result = _invoke_p2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "FAIL"
+    assert "inconsistente" in payload["validations"]["failure_reason"]
+
+
+def test_unique_dir_nao_sobrescreve(tmp_path):
+    from rfcoop_cli.commands.memory import _unique_dir
+
+    a = _unique_dir(tmp_path, "snapshot_p2_")
+    b = _unique_dir(tmp_path, "snapshot_p2_")
+    assert a != b
+    assert a.is_dir() and b.is_dir()
+
+
+# ---------------------------------------------------------------------------
+# memory inspect-ctrl1 (F1) - somente leitura, com mocks
+# ---------------------------------------------------------------------------
+FLAGS = 0x80571268
+TAB = 0x804BC148
+CTRL0_BLK = struct.pack(
+    ">8I", 0x8009A8D0, 0x8009AA58, 0x8009AB48, 0x8009AB7C,
+    0x8049287E, 0x80C70C60, 0x00054521, 0,
+)
+CTRL1_BLK = struct.pack(">8I", 0x80354220, 0, 0x80B3EE20, 0x80B3BA00, 0, 0, 0, 0)
+
+
+def _overrides_f1(ctrl0=CTRL0_BLK, ctrl1=CTRL1_BLK, flags=0x0D, t4=0x54521, t8=0x80C70C60, t16=0):
+    return {
+        (0x805711C0, 4): struct.pack(">I", MANAGER),
+        (MANAGER + 0x04, 4): struct.pack(">I", CTRL0),
+        (MANAGER + 0x08, 4): struct.pack(">I", CTRL1),
+        (MANAGER + 0x3314, 4): struct.pack(">I", 0),
+        (CTRL0, 0x20): ctrl0,
+        (CTRL1, 0x20): ctrl1,
+        (FLAGS, 4): struct.pack(">I", flags),
+        (TAB + 4, 4): struct.pack(">I", t4),
+        (TAB + 8, 4): struct.pack(">I", t8),
+        (TAB + 0x10, 4): struct.pack(">I", t16),
+    }
+
+
+def _invoke_f1(monkeypatch, tmp_path, fake_read):
+    import rfcoop_cli.commands.memory as memmod
+
+    monkeypatch.setattr(memmod, "read_bytes", fake_read)
+    monkeypatch.setattr(memmod, "FRAME_SAMPLE_WAIT", 0)
+    return CliRunner().invoke(
+        app, ["--no-report", "--json", "memory", "inspect-ctrl1", "--out", str(tmp_path)]
+    )
+
+
+def test_inspect_ctrl1_sucesso(monkeypatch, tmp_path):
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(_overrides_f1()))
+    assert result.exit_code == 0
+    p = json.loads(result.stdout)
+    assert p["status"] == "PASS"
+    assert p["read_only"] is True and p["memory_written"] is False and p["game_functions_called"] is False
+    assert p["ctrl0_initialized"] is True
+    assert p["ctrl1_initialized"] is False
+    assert p["summary"]["origins_proven"] == 7
+    assert p["summary"]["ctrl0_pass"] == 7
+    assert p["summary"]["ctrl1_pass"] == 0
+    assert (next(tmp_path.glob("inspect_ctrl1_*")) / "manifest.json").is_file()
+
+
+def test_inspect_ctrl1_campo_14_nao_comprovado(monkeypatch, tmp_path):
+    """bit 2 limpo => origem de +0x14/+0x18 nao comprovada => INCOMPLETE (nunca FAIL falso)."""
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(_overrides_f1(flags=0x01)))
+    assert result.exit_code == 0
+    p = json.loads(result.stdout)
+    assert p["status"] == "INCOMPLETE"
+    assert p["summary"]["origins_pending"] >= 2
+
+
+def test_inspect_ctrl1_valores_de_sessao_nao_hardcoded(monkeypatch, tmp_path):
+    """Tabela com valores diferentes dos historicos: esperado acompanha a leitura."""
+    over = _overrides_f1(t4=0x111111, t8=0x81111110, t16=0x10)
+    over[(CTRL0, 0x20)] = struct.pack(
+        ">8I", 0x8009A8D0, 0x8009AA58, 0x8009AB48, 0x8009AB7C,
+        0x8049287E, (0x81111110 + 0x10) & 0xFFFFFFFF, (0x111111 - 0x10) & 0xFFFFFFFF, 0,
+    )
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(over))
+    p = json.loads(result.stdout)
+    assert p["status"] == "PASS"
+    sub_b = next(f for f in p["fields"] if f["name"] == "subB")
+    assert sub_b["expected"] == "0x81111120"
+    assert sub_b["ctrl0_status"] == "PASS"
+
+
+def test_inspect_ctrl1_ctrl1_ja_inicializado(monkeypatch, tmp_path):
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(_overrides_f1(ctrl1=CTRL0_BLK)))
+    p = json.loads(result.stdout)
+    assert p["ctrl1_initialized"] is True
+    assert p["summary"]["ctrl1_pass"] == 7
+
+
+def test_inspect_ctrl1_ctrl1_vtable_invalida_ainda_passa(monkeypatch, tmp_path):
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(_overrides_f1(ctrl1=struct.pack(">8I", 0xDEAD, *([0] * 7)))))
+    p = json.loads(result.stdout)
+    assert p["status"] == "PASS"
+    assert p["ctrl1_initialized"] is False
+
+
+def test_inspect_ctrl1_ctrl0_vtable_errada_falha(monkeypatch, tmp_path):
+    over = _overrides_f1(ctrl0=struct.pack(">8I", 0xBAD, *([0] * 7)))
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    p = json.loads(result.stdout)
+    assert p["status"] == "FAIL"
+    assert "vtable" in p["reason"]
+
+
+@pytest.mark.parametrize("alvo", [
+    MANAGER + 0x04, MANAGER + 0x08, MANAGER + 0x3314,
+    CTRL0, CTRL1, FLAGS, TAB + 4,
+])
+def test_inspect_ctrl1_falha_leitura_por_campo(monkeypatch, tmp_path, alvo):
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(_overrides_f1(), fail_at=alvo))
+    assert result.exit_code == 1
+    p = json.loads(result.stdout)
+    assert p["status"] == "BLOCKED"
+
+
+@pytest.mark.parametrize("alvo", [MANAGER + 0x04, CTRL0, TAB + 8])
+def test_inspect_ctrl1_leitura_incompleta(monkeypatch, tmp_path, alvo):
+    """Leitura que retorna menos bytes do que o pedido => erro do adaptador."""
+    def fake(address, size=4):
+        if address == alvo:
+            raise dme_adapter.MemoryReadError(
+                f"Leitura incompleta em 0x{address:08X}")
+        return _overrides_f1().get((address, size), b"\x00" * size)
+
+    result = _invoke_f1(monkeypatch, tmp_path, fake)
+    assert result.exit_code == 1
+    assert json.loads(result.stdout)["status"] == "BLOCKED"
+
+
+@pytest.mark.parametrize("manager_valor,nome", [(0, "nulo"), (0x1000, "invalido")])
+def test_inspect_ctrl1_manager_ruim(monkeypatch, tmp_path, manager_valor, nome):
+    over = _overrides_f1()
+    over[(0x805711C0, 4)] = struct.pack(">I", manager_valor)
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    assert json.loads(result.stdout)["status"] == "FAIL"
+
+
+@pytest.mark.parametrize("chave", [MANAGER + 0x04, MANAGER + 0x08])
+def test_inspect_ctrl1_controlador_nulo(monkeypatch, tmp_path, chave):
+    over = _overrides_f1()
+    over[(chave, 4)] = struct.pack(">I", 0)
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    assert json.loads(result.stdout)["status"] == "FAIL"
+
+
+def test_inspect_ctrl1_dolphin_fechado(monkeypatch, tmp_path):
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(fail_at=0x805711C0))
+    assert result.exit_code == 1
+    assert json.loads(result.stdout)["status"] == "BLOCKED"
+
+
+def test_inspect_ctrl1_sem_pid(monkeypatch, tmp_path):
+    """Falha ao obter PID nao impede a inspecao (apenas registra)."""
+    import rfcoop_cli.commands.memory as memmod
+
+    monkeypatch.setattr(memmod.dme_adapter, "_safe_pid", lambda _mod: None)
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(_overrides_f1()))
+    p = json.loads(result.stdout)
+    assert p["pid"] is None
+    assert p["validations"]["pid_valid"] is False
+    assert p["status"] == "PASS"
+
+
+@pytest.mark.parametrize("avancando,esperado", [(True, True), (False, False)])
+def test_inspect_ctrl1_frame(monkeypatch, tmp_path, avancando, esperado):
+    estado = {"n": 0}
+
+    def frame_read():
+        estado["n"] += 1
+        return struct.pack(">I", 100 + (estado["n"] if avancando else 0))
+
+    over = _overrides_f1()
+    over[(0x80570FF4, 4)] = frame_read
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(over))
+    p = json.loads(result.stdout)
+    assert p["frame_advancing"] is esperado
+
+
+def test_inspect_ctrl1_dados_inconsistentes(monkeypatch, tmp_path):
+    over = _overrides_f1()
+    estado = {"n": 0}
+
+    def manager_mutante():
+        estado["n"] += 1
+        return struct.pack(">I", MANAGER if estado["n"] == 1 else MANAGER + 0x2000)
+
+    over[(0x805711C0, 4)] = manager_mutante
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    assert "inconsistentes" in json.loads(result.stdout)["reason"]
+
+
+def test_inspect_ctrl1_sem_snapshot_anterior(monkeypatch, tmp_path):
+    """F1 nao depende de snapshot anterior."""
+    assert list(tmp_path.iterdir()) == []
+    result = _invoke_f1(monkeypatch, tmp_path, _fake_read_factory(_overrides_f1()))
+    assert result.exit_code == 0
+
+
+def test_inspect_ctrl1_nao_usa_escrita():
+    """O codigo de inspect_ctrl1 nao pode referenciar APIs de escrita."""
+    import inspect as _inspect
+
+    import rfcoop_cli.commands.memory as memmod
+
+    fonte = _inspect.getsource(memmod.inspect_ctrl1)
+    for api in ("write_bytes(", "write_word(", "write_byte(", "write_float(", "write_double("):
+        assert api not in fonte, api
+    # o adaptador nao exponhe escrita de memoria do jogo
+    assert not hasattr(dme_adapter, "write_bytes")
