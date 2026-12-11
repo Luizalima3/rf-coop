@@ -129,3 +129,18 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - Plano de testes dinâmicos: `PLANO_TESTES_DOLPHIN.md`
 - Documento Mestre (plano de fases): `RF-Coop_Documento_Mestre_Tasks.md`
 - Relatório da sessão: `relatorios/RELATORIO_SESSAO_20261210.md`
+
+## 10. Atualização 11/12/2026
+
+- **AppHangB1: investigação CONGELADA** por decisão do usuário. Evidências preservadas
+  (Event Log, WER, `investigacao/GDB_STUB_E_VALIDACAO_DINAMICA_10_12.md`). Nenhuma causa
+  comprovada; retomar apenas com dump de threads + testes de 1 variável.
+- **Caminho nativo de criação de ator mapeado**
+  (`investigacao/AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md`):
+  - `FUN_800731A8(slot)` = 1 se estado==0; `FUN_800731C8` = 1 se estado==2
+  - `FUN_80072D2C` = máquina de estados do spawn (sub-estados +0x00/+0x08/+0x10; principal +0x18)
+  - `FUN_800731EC` = **finalizador nativo** (estado→2, construtor vtable+0x48, registro na lista, flags)
+  - **Correção:** `FUN_800A4490` é atualização por frame (animação), **não** destroy
+- **Arquitetura do segundo controlador definida:** alternância escopada em `FUN_8007E64C(pool5)`
+  com save/restore de `manager+0x3314`; `ctrl[1]` inicializado por `FUN_8009ABD8(ctrl1, C38(2), BE8(2))`;
+  hook original `0x800A2D40` permanece intacto.

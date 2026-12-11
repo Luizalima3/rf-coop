@@ -117,6 +117,7 @@
 │   └── TESTES_UNICORN_CAVE_RECONCILIADA.md
 │
 ├── investigacao/                 # Investigações técnicas detalhadas
+│   ├── AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md # Caminho nativo de criacao de ator + controlador P2 (AppHang congelado)
 │   ├── DME_INCOMPATIBILIDADE_DOLPHIN_2609B_10_12.md  # DME x Dolphin 2609b (resolvido c/ shim)
 │   ├── LAYOUT_BLOCO_ESTADO_SLOT5_VERIFICADO_10_12.md # Endereços do slot 5 verificados
 │   ├── CORRECOES_CONTROLLER_DISPATCHER_10_12.md      # 3 correções v3 (r3, dispatcher, --init-ctrl)
