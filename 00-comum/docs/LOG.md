@@ -2,6 +2,11 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-10 | CONTROLLER v3 corrigido: epilogo restaurava r3 (`lwz 3, 84(1)`), anulando CTRL2 (pool5) e o controlador calculado (demais). Instrucao removida + regressao automatica no gerador | CORRIGIDO | controller_v3.bin regenerado (204 B); Capstone: epilogo sem lwz r3,0x54(r1) | `gerar_caves_v3.py`
+- 2026-12-10 | DISPATCHER ligado ao hook de frame: trampolim agora chama 0x80409100 (com guarda: so se cave instalada), restaura r3 de r31. Antes nunca era chamado | CORRIGIDO | hook.bin 252→268 B; Capstone: bl @0x80408030 -> 0x80409100 | `hook_trampoline.s` + devkitPPC `C:\devkitPro\devkitPPC`
+- 2026-12-10 | `--init-ctrl` agora exige `--confirm WRITE` (antes escrevia 5 regioes em CTRL2 sem confirmacao) | CORRIGIDO | `main()` recusa sem confirmacao | `instalar_controller_v3.py`
+- 2026-12-10 | Validacao estatica pos-correcoes: 19 PASS (contexto PPC v3) + 50 PASS (spawn/instrucoes) = 69 PASS | PASS | pytest | nenhuma escrita no Dolphin
+
 - 2026-12-10 | DIVERGENCIA DE ENDERECOS do bloco de estado do slot 5 esclarecida: nao existe divergencia real | VERIFICADO | `0x804866E4 + 0x18 = 0x804866FC` (mesmo endereco); leitura ao vivo: slot 7 state = 2 (como documentado), demais 0. O valor `0x804867A4` era erro de rotulo em texto, nunca usado em operacao. Nota 06/12-27 do LOG tem erro aritmetico (0x804866E4+5*0x34 = 0x804867E8, nao 0x804867E4); conclusao da nota (state = bloco+0x18 = 0x80486800) esta correta | `investigacao/LAYOUT_BLOCO_ESTADO_SLOT5_VERIFICADO_10_12.md`
 - 2026-12-10 | Shim DME endurecido: argtypes/restype explicitos de todas as WinAPI (handles 64-bit, sem truncamento) | CORRIGIDO | Re-teste: frame 0x394F e pool[7] 0x929EA3A0 lidos corretamente | `00-comum/ferramentas/dme_shim/dolphin_memory_engine/__init__.py`
 - 2026-12-10 | Inventario de backups do spawn: backup_20261210_201034 e backup_20261210_202541 completos (bloco5 @0x804867E8); 3 diretorios vazios de execucoes abortadas | VERIFICADO | manifests JSON

@@ -47,6 +47,5 @@
 0x804090b8: lwz       r10, 0x70(r1)
 0x804090bc: lwz       r11, 0x74(r1)
 0x804090c0: lwz       r12, 0x78(r1)
-0x804090c4: lwz       r3, 0x54(r1)
-0x804090c8: addi      r1, r1, 0xc0
-0x804090cc: blr       
+0x804090c4: addi      r1, r1, 0xc0
+0x804090c8: blr       

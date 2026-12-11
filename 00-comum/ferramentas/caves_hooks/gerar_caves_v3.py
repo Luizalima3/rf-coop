@@ -129,7 +129,6 @@ lwz 9, 108(1)
 lwz 10, 112(1)
 lwz 11, 116(1)
 lwz 12, 120(1)
-lwz 3, 84(1)
 addi 1, 1, 192
 blr
 """ % (hi(TABELA), lo(TABELA), hi(CTRL2), lo(CTRL2))
@@ -235,6 +234,15 @@ ctrl_ok, ctrl_data, ctrl_falhas = validar(
 patch_ctrl = encode_branch(HOOK_CONTROLLER, CAVE_CTRL, True)
 print("\npatch controller hook @0x%08X: 0x%08X -> 0x%08X" % (
     HOOK_CONTROLLER, patch_ctrl, branch_dest(patch_ctrl, HOOK_CONTROLLER)))
+
+# ============ regressão: r3 (valor de retorno) NÃO pode ser restaurado ============
+# O epílogo do controller hook NÃO deve conter "lwz r3, 0x54(r1)" (84(r1)):
+# isso anularia tanto o CTRL2 (pool5) quanto o controlador calculado (demais).
+_ctrl_insns = list(md.disasm(ctrl_data, CAVE_CTRL))
+assert not any(i.mnemonic == "lwz" and i.op_str.replace(" ", "") == "3,0x54(1)"
+               for i in _ctrl_insns), \
+    "ERRO: controller v3 restaura r3 no epilogo (anularia o valor de retorno)"
+print("[controller_v3] regressao: r3 de retorno NAO e sobrescrito no epilogo: PASS")
 
 # ============ salvar ============
 (OUT / "controller_v3.bin").write_bytes(ctrl_data)

@@ -46,6 +46,23 @@ trampoline_main:
 	mr      r31, r3
 
 	/* ------------------------------------------------------------
+	 * 1b. DISPATCHER DE COMANDOS (cave 0x80409100) — 1x por frame
+	 *     Processa a mailbox 0x80409300 e escreve comandos em CTRL2
+	 *     (FUN_8009BF04). Só chama se a cave estiver INSTALADA
+	 *     (primeira word != 0) para não executar zeros.
+	 *     Clobbera r3-r12 (voláteis) → a entidade volta de r31.
+	 * ------------------------------------------------------------ */
+	.set    DISPATCHER_CAVE_LO, 0x9100
+	lis     r12, 0x8040
+	ori     r12, r12, DISPATCHER_CAVE_LO
+	lwz     r12, 0(r12)
+	cmpwi   r12, 0
+	beq     1f
+	bl      dispatcher_cave
+1:
+	mr      r3, r31
+
+	/* ------------------------------------------------------------
 	 * 2. INSTRUÇÃO ORIGINAL — exatamente uma vez
 	 *    r3 continua sendo a entidade (não foi alterado acima).
 	 * ------------------------------------------------------------ */

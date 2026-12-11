@@ -49,14 +49,20 @@ Documento enxuto do estado atual. O histórico cronológico completo fica em
 
 ## 4. O que foi validado APENAS estaticamente (não executado)
 
-- **Controller hook v3** (`controller_v3.bin`) — stack frame 192 B,
-  LR dentro do frame, r14-r31+CR+CTR preservados, lógica pool5→CTRL2.
-- **Dispatcher v3** (`dispatcher_v3.bin`) — chama
-  `FUN_8009BF04(CTRL2, cmd, val)` com ABI correta.
+- **Controller hook v3** (`controller_v3.bin`, 204 B) — stack frame 192 B,
+  LR dentro do frame, r14-r31+CR+CTR preservados, lógica pool5→CTRL2,
+  **r3 de retorno preservado** (correção 10/12: epílogo não restaura mais r3).
+- **Dispatcher v3** (`dispatcher_v3.bin`, 188 B) — chama
+  `FUN_8009BF04(CTRL2, cmd, val)` com ABI correta; **ligado ao hook de
+  frame** (correção 10/12: `bl 0x80409100` com guarda no trampoline).
+- **Instalador v3** — `--init-ctrl` agora exige `--confirm WRITE`
+  (correção 10/12); `--apply` transacional com backup de TODAS as regiões.
 - **Branches com ABI correta** — alvo = origem + LI*4, validado por
   decodificação Capstone independente.
-- **Instalador transacional v3** — backup de TODAS as regiões, reversão
-  completa em qualquer falha, `--init-ctrl` com backup próprio.
+- **hook.bin (268 B)** — verificado por Capstone: dispatcher, original,
+  hook_frame_entry e spawn presentes. Detalhes:
+  `investigacao/CORRECOES_CONTROLLER_DISPATCHER_10_12.md`.
+- **69 testes estáticos PASS** pós-correções.
 
 ## 5. O que está pendente
 

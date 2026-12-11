@@ -7,6 +7,7 @@ Modos:
                (EXIGE --confirm WRITE)
   --rollback : restaura o último backup
   --init-ctrl: inicializa CTRL2 (espelhado no herói) com backup próprio
+               (EXIGE --confirm WRITE)
 
 Endereços (sem colisão — validados 06/12):
   CAVE_CONTROLLER  = 0x80409000
@@ -215,6 +216,11 @@ def main():
     if "--check" in args:
         cmd_check(hook()); return
     if "--init-ctrl" in args:
+        # ESCRITA na RAM do CTRL2 (5 regiões): exige confirmação explícita,
+        # como o --apply. Sem --confirm WRITE, apenas recusa.
+        if "--confirm" not in args or "WRITE" not in args:
+            print("EXIGE --confirm WRITE (--init-ctrl escreve em CTRL2 0x8048A100)")
+            return
         cmd_init_ctrl(hook()); return
     if "--rollback" in args:
         cmd_rollback(hook()); return
@@ -223,7 +229,7 @@ def main():
             print("EXIGE --confirm WRITE")
             return
         cmd_apply(hook()); return
-    print("Uso: --check | --apply --confirm WRITE | --rollback | --init-ctrl")
+    print("Uso: --check | --apply --confirm WRITE | --rollback | --init-ctrl --confirm WRITE")
 
 
 if __name__ == "__main__":
