@@ -882,6 +882,217 @@ def inspect_ctrl1(
                       f"({'avancando' if payload['frame_advancing'] else 'PARADO'})")
 
 
+# ---------------------------------------------------------------------------
+# F2 - dispatch-check: audita o caminho do dispatcher SEM publicar comandos
+# ---------------------------------------------------------------------------
+# Nunca chama FUN_8009BF04, nunca consome a mailbox, nunca altera flags.
+DISPATCHER_CAVE = 0x80409100
+FRAME_HOOK_ADDR = 0x800F35E8
+FRAME_HOOK_CAVE = 0x80408000
+CTRL_VTABLE_FN0 = 0x8009A8D0
+
+
+def _decode_bl(word: int, src: int) -> Optional[int]:
+    """Decodifica um 'bl' PowerPC (target = src + LI*4)."""
+    if (word & 0xFC000000) != 0x48000000:
+        return None
+    li = word & 0x03FFFFFC
+    if li & 0x02000000:
+        li -= 0x04000000
+    return src + li
+
+
+@app.command("dispatch-check")
+def dispatch_check(
+    ctx: typer.Context,
+    out: Optional[Path] = typer.Option(None, "--out", help="Diretório de evidência (padrão: reports/snapshots)"),
+    json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
+) -> None:
+    """Audita o caminho do dispatcher (mailbox -> ctrl[1]+0x28+cmd*4) sem publicar comandos.
+
+    SOMENTE LEITURA: nao chama FUN_8009BF04, nao consome a mailbox, nao altera
+    flags, nao escreve no jogo. Compara as caves vivas com os artefatos do
+    gerador (hook.bin e dispatcher_v3.bin).
+    """
+    import hashlib
+
+    as_json = want_json(ctx, json_output)
+    cfg = get_config(ctx)
+    mem = cfg.memory
+    console = get_console(ctx)
+    raiz = Path(cfg.project_root)
+
+    payload: Dict[str, Any] = {
+        "command": "memory dispatch-check",
+        "timestamp": datetime.now().isoformat(),
+        "read_only": True,
+        "game_functions_called": False,
+        "memory_written": False,
+        "mailbox_consumed": False,
+        "pid": None,
+        "status": "FAIL",
+        "mailbox": {},
+        "controller": {},
+        "dispatcher": {},
+        "hook": {},
+        "validations": {},
+        "limitations": [
+            "nao prova execucao; compara conteudo e calcula destino",
+            "chamadas indiretas por vtable nao cobertas",
+        ],
+    }
+    started = time.time()
+
+    def falhar(status: str, motivo: str) -> None:
+        payload["status"] = status
+        payload["reason"] = motivo
+        if as_json:
+            emit_json(payload)
+        else:
+            console.print(f"[red]{status}:[/red] {motivo}")
+        _record(
+            ctx, "memory_dispatch_check", "blocked", "memory dispatch-check", status,
+            motivo, {}, {"status": status}, duration=time.time() - started,
+        )
+        raise typer.Exit(1)
+
+    def read_u32(addr: int) -> int:
+        return struct.unpack(">I", read_bytes(addr, 4))[0]
+
+    try:
+        payload["pid"] = dme_adapter._safe_pid(dme_adapter._module())
+        payload["validations"]["pid_valid"] = bool(payload["pid"] and payload["pid"] > 0)
+
+        # 1. mailbox: como o dispatcher identifica um comando pendente (flag != 0)
+        mb = read_bytes(0x80409300, 20)
+        flag, cmd, a, b_, c = struct.unpack(">IIIII", mb)
+        resto_zerado = (cmd, a, b_, c) == (0, 0, 0, 0)
+        if flag == 0 and resto_zerado:
+            estado_mb = "empty"
+        elif flag == 1 and cmd <= 9:
+            estado_mb = "pending"
+        else:
+            estado_mb = "inconsistent"
+        payload["mailbox"] = {
+            "addr": "0x80409300", "flag": flag, "cmd": cmd,
+            "A": f"0x{a:08X}", "B": f"0x{b_:08X}", "C": f"0x{c:08X}",
+            "state": estado_mb,
+            "raw_hex": mb.hex(),
+        }
+
+        # 2. manager e controladores
+        manager = read_u32(mem.active_controller_ptr)
+        if manager == 0 or not (dme_adapter.MIN_ADDRESS <= manager <= dme_adapter.MAX_ADDRESS):
+            falhar("FAIL", f"manager invalido: 0x{manager:08X}")
+        ctrl0 = read_u32(manager + 0x04)
+        ctrl1 = read_u32(manager + 0x08)
+        idx = read_u32(manager + 0x3314)
+        for nome, ptr in (("ctrl0", ctrl0), ("ctrl1", ctrl1)):
+            if ptr == 0 or not (dme_adapter.MIN_ADDRESS <= ptr <= dme_adapter.MAX_ADDRESS):
+                falhar("FAIL", f"{nome} invalido: 0x{ptr:08X}")
+        vt1 = read_u32(ctrl1)
+        payload["controller"] = {
+            "manager": f"0x{manager:08X}", "index": idx,
+            "ctrl0": f"0x{ctrl0:08X}", "ctrl1": f"0x{ctrl1:08X}",
+            "ctrl1_vtable_fn0": f"0x{vt1:08X}",
+            "ctrl1_initialized": vt1 == CTRL_VTABLE_FN0,
+        }
+        # 3. o dispatcher NUNCA pode atingir o ctrl0
+        if ctrl1 == ctrl0:
+            falhar("FAIL", "ctrl1 == ctrl0: dispatcher atingiria o controlador do P1")
+        if vt1 != CTRL_VTABLE_FN0:
+            falhar("FAIL", f"ctrl1 nao inicializado (vtable 0x{vt1:08X}); cave nao escreveria por seguranca")
+
+        # 4. destino calculado: ctrl1 + 0x28 + cmd*4
+        if cmd <= 9:
+            destino = ctrl1 + 0x28 + cmd * 4
+            payload["dispatcher"]["destino"] = f"0x{destino:08X}"
+            payload["dispatcher"]["cmd_no_intervalo"] = True
+        else:
+            payload["dispatcher"]["destino"] = None
+            payload["dispatcher"]["cmd_no_intervalo"] = False
+
+        # 5. cave viva vs artefato do gerador (a assinatura foi validada no gerador)
+        disp_ref = raiz / "00-comum/evidencias/controller_v2/dispatcher_v3.bin"
+        hook_ref = raiz / "02-implementacao/C-dolphin/injetores/hook.bin"
+        disp_esperado = disp_ref.read_bytes()
+        disp_vivo = read_bytes(DISPATCHER_CAVE, len(disp_esperado))
+        payload["dispatcher"].update({
+            "addr": f"0x{DISPATCHER_CAVE:08X}",
+            "ref_file": str(disp_ref.relative_to(raiz)),
+            "ref_sha256": hashlib.sha256(disp_esperado).hexdigest(),
+            "live_sha256": hashlib.sha256(disp_vivo).hexdigest(),
+            "matches_reference": disp_vivo == disp_esperado,
+        })
+        if disp_vivo != disp_esperado:
+            falhar("FAIL", "cave do dispatcher difere do artefato do gerador")
+
+        # 6. hook de frame vivo e patch apontando para a cave
+        hook_esperado = hook_ref.read_bytes()
+        hook_vivo = read_bytes(FRAME_HOOK_CAVE, len(hook_esperado))
+        inst = read_u32(FRAME_HOOK_ADDR)
+        alvo = _decode_bl(inst, FRAME_HOOK_ADDR)
+        payload["hook"] = {
+            "addr": f"0x{FRAME_HOOK_ADDR:08X}", "instruction": f"0x{inst:08X}",
+            "branch_target": f"0x{alvo:08X}" if alvo is not None else None,
+            "ref_file": str(hook_ref.relative_to(raiz)),
+            "matches_reference": hook_vivo == hook_esperado,
+        }
+        if hook_vivo != hook_esperado:
+            falhar("FAIL", "cave do frame hook difere do hook.bin atual")
+        if alvo != FRAME_HOOK_CAVE:
+            falhar("FAIL", f"patch do frame hook nao aponta para 0x{FRAME_HOOK_CAVE:08X}")
+
+        # 7. frames
+        fb, fa, avancando = _frame_check(read_bytes, mem.frame_counter)
+        payload["validations"].update({"frame_before": fb, "frame_after": fa, "frame_advancing": avancando})
+
+        # 8. consistencia dos ponteiros
+        manager2 = read_u32(mem.active_controller_ptr)
+        estavel = manager2 == manager
+        payload["validations"]["pointers_stable"] = estavel
+        if not estavel:
+            falhar("FAIL", "manager mudou durante a inspecao")
+
+        if estado_mb == "inconsistent":
+            falhar("FAIL", f"mailbox inconsistente: flag={flag} cmd={cmd} A=0x{a:08X} B=0x{b_:08X} C=0x{c:08X}")
+        payload["status"] = "PASS"
+    except dme_adapter.MemoryReadError as exc:
+        falhar("BLOCKED", f"leitura falhou: {exc}")
+
+    if out is None:
+        store = _store(ctx)
+        store.ensure_dirs()
+        out = store.snapshots
+    pasta = _unique_dir(Path(out), "dispatch_check_")
+    (pasta / "manifest.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    payload["output_dir"] = str(pasta)
+
+    _record(
+        ctx, "memory_dispatch_check", "integration", "memory dispatch-check",
+        payload["status"], payload.get("reason", "auditoria concluida"),
+        {"mailbox": "0x80409300", "dispatcher": f"0x{DISPATCHER_CAVE:08X}"},
+        {"status": payload["status"], "mailbox_state": payload["mailbox"].get("state")},
+        [str(pasta / "manifest.json")], duration=time.time() - started,
+    )
+    if as_json:
+        emit_json(payload)
+    else:
+        console.print(f"[green]dispatch-check: {payload['status']}[/green] -> {pasta}")
+        console.print(
+            f"  mailbox: {payload['mailbox'].get('state')} "
+            f"(flag={payload['mailbox'].get('flag')} cmd={payload['mailbox'].get('cmd')})"
+        )
+        console.print(
+            f"  ctrl1 inicializado: {payload['controller'].get('ctrl1_initialized')} | "
+            f"destino: {payload['dispatcher'].get('destino')}"
+        )
+        console.print(
+            f"  dispatcher == referencia: {payload['dispatcher'].get('matches_reference')} | "
+            f"hook == referencia: {payload['hook'].get('matches_reference')}"
+        )
+
+
 @app.command("compare")
 def compare(
     ctx: typer.Context,

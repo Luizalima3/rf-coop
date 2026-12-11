@@ -508,3 +508,126 @@ def test_inspect_ctrl1_nao_usa_escrita():
         assert api not in fonte, api
     # o adaptador nao exponhe escrita de memoria do jogo
     assert not hasattr(dme_adapter, "write_bytes")
+
+
+# ---------------------------------------------------------------------------
+# memory dispatch-check (F2) - auditoria somente leitura do dispatcher
+# ---------------------------------------------------------------------------
+MB_ADDR = 0x80409300
+DISP_CAVE = 0x80409100
+HOOK_CAVE = 0x80408000
+HOOK_INST = 0x800F35E8
+
+
+def _refs():
+    from rfcoop_cli.config import DEFAULT_CONFIG
+    from pathlib import Path
+
+    raiz = Path(DEFAULT_CONFIG.project_root)
+    return {
+        "disp": (raiz / "00-comum/evidencias/controller_v2/dispatcher_v3.bin").read_bytes(),
+        "hook": (raiz / "02-implementacao/C-dolphin/injetores/hook.bin").read_bytes(),
+    }
+
+
+def _overrides_f2(mb=(0, 0, 0, 0, 0), ctrl1_blk=CTRL0_BLK, ctrl0=CTRL0, ctrl1=CTRL1,
+                  hook_inst=0x48314A19, disp_bytes=None, hook_bytes=None):
+    refs = _refs()
+    return {
+        (0x805711C0, 4): struct.pack(">I", MANAGER),
+        (MANAGER + 0x04, 4): struct.pack(">I", ctrl0),
+        (MANAGER + 0x08, 4): struct.pack(">I", ctrl1),
+        (MANAGER + 0x3314, 4): struct.pack(">I", 0),
+        (MB_ADDR, 20): struct.pack(">5I", *mb),
+        (ctrl1, 4): ctrl1_blk[:4],
+        (DISP_CAVE, len(refs["disp"])): disp_bytes if disp_bytes is not None else refs["disp"],
+        (HOOK_CAVE, len(refs["hook"])): hook_bytes if hook_bytes is not None else refs["hook"],
+        (HOOK_INST, 4): struct.pack(">I", hook_inst),
+    }
+
+
+def _invoke_f2(monkeypatch, tmp_path, fake_read):
+    import rfcoop_cli.commands.memory as memmod
+
+    monkeypatch.setattr(memmod, "read_bytes", fake_read)
+    monkeypatch.setattr(memmod, "FRAME_SAMPLE_WAIT", 0)
+    return CliRunner().invoke(
+        app, ["--no-report", "--json", "memory", "dispatch-check", "--out", str(tmp_path)]
+    )
+
+
+def test_dispatch_check_mailbox_vazia_passa(monkeypatch, tmp_path):
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(_overrides_f2()))
+    assert result.exit_code == 0
+    p = json.loads(result.stdout)
+    assert p["status"] == "PASS"
+    assert p["mailbox"]["state"] == "empty"
+    assert p["mailbox_consumed"] is False
+    assert p["memory_written"] is False
+
+
+def test_dispatch_check_mailbox_pendente_calcula_destino(monkeypatch, tmp_path):
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(_overrides_f2(mb=(1, 3, 0x1234, 0, 0))))
+    assert result.exit_code == 0
+    p = json.loads(result.stdout)
+    assert p["mailbox"]["state"] == "pending"
+    assert p["dispatcher"]["destino"] == f"0x{CTRL1 + 0x28 + 3 * 4:08X}"
+    assert p["mailbox"]["flag"] == 1  # NAO foi consumida
+
+
+@pytest.mark.parametrize("mb", [(0, 5, 0, 0, 0), (1, 10, 0, 0, 0), (2, 1, 0, 0, 0)])
+def test_dispatch_check_mailbox_inconsistente(monkeypatch, tmp_path, mb):
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(_overrides_f2(mb=mb)))
+    assert result.exit_code == 1
+    assert json.loads(result.stdout)["status"] == "FAIL"
+
+
+def test_dispatch_check_ctrl1_igual_ctrl0(monkeypatch, tmp_path):
+    over = _overrides_f2(ctrl1=CTRL0)
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    assert "ctrl1 == ctrl0" in json.loads(result.stdout)["reason"]
+
+
+def test_dispatch_check_ctrl1_sem_vtable(monkeypatch, tmp_path):
+    over = _overrides_f2(ctrl1_blk=struct.pack(">I", 0xDEAD))
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    assert "nao inicializado" in json.loads(result.stdout)["reason"]
+
+
+def test_dispatch_check_cave_divergente(monkeypatch, tmp_path):
+    over = _overrides_f2(disp_bytes=b"\x00" * len(_refs()["disp"]))
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    assert "dispatcher" in json.loads(result.stdout)["reason"]
+
+
+def test_dispatch_check_hook_divergente(monkeypatch, tmp_path):
+    over = _overrides_f2(hook_bytes=b"\x00" * len(_refs()["hook"]))
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    assert "frame hook" in json.loads(result.stdout)["reason"]
+
+
+def test_dispatch_check_patch_nao_aponta_cave(monkeypatch, tmp_path):
+    over = _overrides_f2(hook_inst=0x4BF70F65)  # instrucao original
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    assert "nao aponta" in json.loads(result.stdout)["reason"]
+
+
+def test_dispatch_check_leitura_falha(monkeypatch, tmp_path):
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(_overrides_f2(), fail_at=MB_ADDR))
+    assert result.exit_code == 1
+    assert json.loads(result.stdout)["status"] == "BLOCKED"
+
+
+def test_dispatch_check_nao_usa_escrita():
+    import inspect as _inspect
+
+    import rfcoop_cli.commands.memory as memmod
+
+    fonte = _inspect.getsource(memmod.dispatch_check)
+    for api in ("write_bytes(", "write_word(", "write_byte(", "write_float(", "write_double("):
+        assert api not in fonte, api

@@ -1,0 +1,16 @@
+{
+  "execution_id": "6aa9801daf9a",
+  "test_id": "memory_dispatch_check",
+  "category": "blocked",
+  "command": "memory dispatch-check",
+  "timestamp": "2026-12-11T03:16:20.698152+00:00",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {
+    "status": "FAIL"
+  },
+  "duration_s": 0.1506,
+  "result": "FAIL",
+  "failure_reason": "ctrl1 nao inicializado (vtable 0x80354220); cave nao escreveria por seguranca",
+  "evidence_files": []
+}
