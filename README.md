@@ -76,8 +76,8 @@ Estado corrente: hook original, pool[5] residual, limite=1, mailbox limpa
 
 ---
 
-> **Documentos principais na raiz do projeto:**
-> - `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` — Investigação final consolidada
-> - `DOCUMENTACAO_TECNICA_CONTROLADOR_P2.md` — Documentação técnica da CLI `rfcoop-cli`
+> **Documentos técnicos principais** (em `00-comum/docs/`):
+> - `investigacao/INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` — Investigação final consolidada
+> - `relatorios/DOCUMENTACAO_TECNICA_CONTROLADOR_P2.md` — Documentação técnica da CLI `rfcoop-cli`
 
 > **Central de documentação única:** `00-comum/docs/` (índice: `00-comum/docs/INDEX.md`)

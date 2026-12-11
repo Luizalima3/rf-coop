@@ -17,6 +17,11 @@
     `decomp_ruf/functions/`) permanecem locais e fora do Git.
 12. Ao mover arquivos, atualizar imports, caminhos, documentação e testes antes de
     declarar organização concluída.
+13. **Não criar arquivos de trabalho na raiz.** Scripts, logs, relatórios, backups e
+    experimentos nascem diretamente no diretório definitivo
+    (ver `00-comum/docs/organizacao/REGRAS_ORGANIZACAO_ARQUIVOS.md`).
+14. Central de documentação única: `00-comum/docs/` (índice em `00-comum/docs/INDEX.md`).
+    Não criar segunda pasta `docs/` na raiz.
 
-Índice: `README.md`, `LEIA-ME.md`, `STATUS_PROJETO.md`, `PLANO_DE_TRABALHO.md`,
-`00-comum/REFERENCIAS.md`.
+Índice: `README.md`, `00-comum/docs/INDEX.md`, `00-comum/docs/ESTADO_CONSOLIDADO.md`,
+`00-comum/docs/organizacao/REGRAS_ORGANIZACAO_ARQUIVOS.md`, `00-comum/REFERENCIAS.md`.

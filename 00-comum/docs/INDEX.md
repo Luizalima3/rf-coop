@@ -174,13 +174,13 @@
 
 ---
 
-## 📂 Documentos na Raiz do Projeto (Referência Rápida)
+## 📂 Documentos Técnicos Principais
 
 | Arquivo | Descrição | Localização |
 |---------|-----------|-------------|
 | `README.md` | Navegação rápida do projeto | Raiz |
-| `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` | **Investigação final consolidada** — documento técnico principal | Raiz |
-| `DOCUMENTACAO_TECNICA_CONTROLADOR_P2.md` | Documentação técnica da CLI `rfcoop-cli` | Raiz |
+| `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` | **Investigação final consolidada** — documento técnico principal | `investigacao/` |
+| `DOCUMENTACAO_TECNICA_CONTROLADOR_P2.md` | Documentação técnica da CLI `rfcoop-cli` | `relatorios/` |
 
 ---
 

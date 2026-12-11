@@ -34,7 +34,8 @@ def main():
 
     pid = getattr(getattr(d, "_state", None), "pid", -1)
     agora = time.strftime("%Y-%m-%d %H:%M:%S")
-    raiz = Path(__file__).resolve().parent
+    # 00-comum/ferramentas/debug/backup_pre_hook.py → raiz = parents[3]
+    raiz = Path(__file__).resolve().parents[3]
     bdir = raiz / "00-comum" / "evidencias" / ("backup_pre_hook_" + time.strftime("%Y%m%d_%H%M%S"))
     bdir.mkdir(parents=True, exist_ok=False)  # nunca sobrescreve
     print("=== BACKUP PRÉ-HOOK (leitura) ===")
