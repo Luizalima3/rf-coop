@@ -249,3 +249,76 @@ adquire as referências próprias da Bianca (caminho B incrementa os 3 contadore
 (com os contadores subindo no construtor) — a principal pendência do revisor.
 **O que continua PENDENTE:** recarregamento automático pelo sobrevivente após
 despawn (só teste dinâmico).
+
+---
+
+# ETAPA 1 — DIAGNÓSTICO SLOT 5 E OBJETO HISTÓRICO (12/12, leitura única elevada)
+
+Evidência: `00-comum/evidencias/spawn_pc07_controlado/diag_etapa1_20261211_025343.json`
+(SHA-256 `f740e762…f6bd4a`). Um único prompt UAC, uma janela. Nenhuma escrita.
+
+## Estado do jogo
+| Item | Valor | Avaliação |
+|---|---|---|
+| Frames (3 leituras) | 14673 / 14673 / 14673 | **jogo PAUSADO** (frame congelado) |
+| Raguna | ptr 0x929EA3A0, vtable ok, `+0x260=1`, raiz ≠ 0, estado 2, pos (52, 1, 323) | **ÍNTEGRO** ✅ |
+| pool[5] | **0** | precisa restauração (Etapa 2) |
+| Bloco slot 5 | 13 words zerados | coerente |
+| Classe slot 5 | a=0, b=8 → **0x23** | ✅ PC07 |
+| Limite / lista | limite=2; count=2 mas apenas **1 nó real** | **INCONSISTENTE** — ver abaixo |
+| Contadores | L1 id0: ref=1 (registro 0x91934700); L2 id0: 0; L3 id16: 0; L3 id12: 0 | baseline conhecido |
+
+**Descoberta nova (inconsistência da lista):** `lista_count=2` com **1 nó real**.
+O contador ficou 1 acima (provável nó removido sem decremento no rollback de
+10/12, ou segundo nó de Bianca de teste antigo ainda contado). **Impacto:** o
+critério de duplicidade e o limite precisam desta correção antes do spawn —
+senão `FUN_80072D2C` pode abortar (7−vassoura ≤ count) ou registrar errado.
+Ação: investigar o segundo nó fantasma na Etapa 2 (leitura), antes de qualquer
+escrita.
+
+## Objeto histórico 0x929E8CE0 — veredicto: **VÁLIDO COM RESSALVAS**
+
+| Campo | Valor | Esperado | OK? |
+|---|---|---|---|
+| vtable | 0x80363E80 | 0x80363E80 | ✅ |
+| +0x260 | 0 | 0 (não-vivo) | ✅ |
+| +0x268 (raiz) | 0 | 0 | ✅ |
+| +0x254 | 4 | 4 (default do ctor base) | ✅ |
+| +0x25C | 33 (0x21) | 0x21 | ✅ |
+| +0xB24 | -1 | -1 ou 0 | ✅ |
+| +0x70 / +0x1F4 / +0x208 | 0 | 0 | ✅ |
+| +0x264 | 1 | — | ℹ️ |
+| +0x9C | 0x10000000 | flag setada de teste anterior | ⚠️ (ver abaixo) |
+| +0x148 | 0x803501E8 | ponteiro estático (não heap) | ⚠️ ver nota |
+| subobjetos +0x26C×12 | todos = 0x803501E8, "vtable" 0 | esperado ≠ após despawn? | ⚠️ |
+| heap após 0xB34 | padrões 0xDF/0xF4/0xAC (freelist do heap Dolphin) | região liberada/reusada? | ⚠️ |
+
+**Nota técnica sobre +0x148/+0x26C = 0x803501E8:** o valor é uma **estática**
+(dentro de data, 0x8034C400–0x80570640), não um ponteiro de heap inválido.
+Isso sugere que `+0x26C` (stride 0xAC) **não é uma lista de ponteiros para
+subobjetos alocados**, mas sim um array de **estruturas cujo primeiro word é
+uma vtable estática default** quando o ator está "não-vivo" — OU que o
+destrutor (`FUN_80093A5C`, que destrói os 12 subobjetos) deixou os ponteiros
+apontando para um stub estático. A auditoria anterior (`FUN_80093A5C`) mostrou
+que ele chama `vtable+0x18` de cada subobjeto mas **não zera os ponteiros**.
+Como `FUN_80093AD4` (spawn) **re-inicializa** os 12 via `FUN_80094864`, esse
+estado é **provavelmente normal pós-despawn** — classificado como FORTE
+EVIDÊNCIA, não fato.
+
+**+0x9C = 0x10000000:** flag de teste anterior não limpa no despawn
+(`FUN_80073390` só seta 0x8000000/0x20000000; não zera 0x10000000). Impacto
+provável: nenhum (flag de render/desenho); PENDENTE de confirmação.
+
+## Conclusão da Etapa 1
+1. **Raguna íntegro** — pré-requisito satisfeito.
+2. **Objeto histórico VALIDO COM RESSALVAS**: campos de identidade e gates do
+   construtor corretos (vtable, +0x260=0, +0x268=0, defaults do ctor). As
+   ressalvas (subobjetos apontando p/ stub estático, +0x9C residual) são
+   consistentes com pós-despawn e **não bloqueiam** o construtor
+   (`FUN_80093AD4` re-inicializa tudo que precisa).
+3. **Bloqueios reais para o spawn:** pool[5]=0 (restaurar), limite/lista
+   inconsistente (investigar nó fantasma), jogo pausado (destravar para o
+   finalizador rodar).
+4. **PENDÊNCIA nova antes da Etapa 2:** ler `+0x26C` do Raguna vivo para
+   comparar o padrão dos subobjetos (confirma/refuta a nota técnica acima) e
+   varrer a lista para achar o nó fantasma.
