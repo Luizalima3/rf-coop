@@ -128,4 +128,4 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - Procedimento de abertura: `PROCEDIMENTO_ABERTURA_DOLPHIN.md`
 - Plano de testes dinâmicos: `PLANO_TESTES_DOLPHIN.md`
 - Documento Mestre (plano de fases): `RF-Coop_Documento_Mestre_Tasks.md`
-- Relatório da sessão: `RELATORIO_SESSAO_20261210.md` (raiz do projeto)
+- Relatório da sessão: `relatorios/RELATORIO_SESSAO_20261210.md`

@@ -64,10 +64,10 @@
 
 | Arquivo em `docs/archive/` | Correspondente | Status |
 |---------------------------|----------------|--------|
-| `RELATORIO_TECNICO_CONTROLADOR_P2.md` | `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` (raiz) | 🟡 Versão anterior |
+| `RELATORIO_TECNICO_CONTROLADOR_P2.md` | `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` (investigacao/) | 🟡 Versão anterior |
 | `PLANO_IMPLEMENTACAO_SEGUNDO_RAGUNA.md` | `PLANO_CONTINUACAO_RF_COOP.md` | 🟡 Versão anterior |
-| `INVESTIGACAO_SEGUNDO_CONTROLADOR.md` | `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` (raiz) | 🟡 Versão anterior |
-| `INVESTIGACAO_FINAL_COMPLETA.md` | `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` (raiz) | 🟡 Versão anterior |
+| `INVESTIGACAO_SEGUNDO_CONTROLADOR.md` | `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` (investigacao/) | 🟡 Versão anterior |
+| `INVESTIGACAO_FINAL_COMPLETA.md` | `INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md` (investigacao/) | 🟡 Versão anterior |
 
 ### 📂 `docs/evidencias/` → `00-comum/evidencias/` + `00-comum/docs/caves_hooks/`
 
