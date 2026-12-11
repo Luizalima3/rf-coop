@@ -161,12 +161,17 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   já possui a estrutura correta (Next/Prev/Ator) e documenta FUN_8007AEDC, FUN_8007B0F4,
   FUN_8007B03C, FUN_8007AFF0. Não há necessidade de versão duplicada.
 
-## 12. Pendências para Etapa 2 (ordem recomendada)
+## 12. Pendências para Etapa 2 (ordem recomendada, alinhado às evidências)
 
-| # | Ação | Arranjo | Status |
-|---|------|---------|--------|
-| 2c | Limpar nó zumbi / escrever count=1 no bloco slot 5 | 3×4 B + 4 B, backup+rollback | Pendente (requer autorização) |
-| 2a | Restaurar pool[5]=0x929E8CE0 | 4 B, backup+rollback | Pendente (requer autorização) |
-| W4 | Escrever principal=1 + subs=2/2/2 (16 B) | 16 B, backup+rollback | Pendente (após 2a+2c) |
-| Spawn | Destravar jogo e observar finalizador | Nenhuma escrita direta | Pendente (após W4) |
-| Subobjetos | Rodar diag novo com jogo rodando para comparar Raguna vivo | Somente leitura | Pendente (sessão válida) |
+| # | Ação | Arranjo | Status | Evidência Necessária |
+|---|------|---------|--------|---------------------|
+| 1 | Comparar subobjetos do Raguna e objeto histórico | Leitura com jogo rodando | Pendente | Novo diagnóstico com JSON + SHA-256 |
+| 2 | Confirmar lista e contador | Leitura do bloco slot 5 | Pendente | Confirmar count=2 vs 1 nó real |
+| 3 | Preparar backups independentes | Backup de regiões críticas | Pendente | Manifestos de backup para cada escrita |
+| 4 | Revisar estratégia de recursos | Análise técnica | Pendente | Decisão sobre W4 vs alternativas |
+| 5 | Escrever count=1 no bloco slot 5 | 4 B, backup+rollback | Pendente (requer autorização) | Correção do contador para 1 |
+| 6 | Restaurar pool[5]=0x929E8CE0 | 4 B, backup+rollback | Pendente (requer autorização) | Restauração do ponteiro |
+| 7 | Escrever W4 (se aprovado) | 16 B, backup+rollback | Pendente (requer autorização) | principal=1 + subs=2/2/2 |
+| 8 | Destravar jogo e observar spawn | Nenhuma escrita direta | Pendente | Observar finalizador nativo |
+
+**Nota:** Limpeza de nó zumbi não necessária - Etapa 1b confirmou lista limpa com apenas Raguna.
