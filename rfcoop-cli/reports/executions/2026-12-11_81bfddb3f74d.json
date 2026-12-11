@@ -1,0 +1,22 @@
+{
+  "execution_id": "81bfddb3f74d",
+  "test_id": "memory_dispatch_check",
+  "category": "integration",
+  "command": "memory dispatch-check",
+  "timestamp": "2026-12-11T03:50:52.702073+00:00",
+  "dolphin": {},
+  "addresses": {
+    "mailbox": "0x80409300",
+    "dispatcher": "0x80409100"
+  },
+  "observed": {
+    "status": "FAIL",
+    "mailbox_state": "empty"
+  },
+  "duration_s": 1.6733,
+  "result": "FAIL",
+  "failure_reason": "ctrl1_vtable: 0x80354220 (esperado 0x8009A8D0); dispatcher_cave_match: cave difere do artefato",
+  "evidence_files": [
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\snapshots\\dispatch_check_20261211_005052\\manifest.json"
+  ]
+}

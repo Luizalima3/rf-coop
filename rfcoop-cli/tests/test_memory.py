@@ -546,11 +546,12 @@ def _overrides_f2(mb=(0, 0, 0, 0, 0), ctrl1_blk=CTRL0_BLK, ctrl0=CTRL0, ctrl1=CT
     }
 
 
-def _invoke_f2(monkeypatch, tmp_path, fake_read):
+def _invoke_f2(monkeypatch, tmp_path, fake_read, pid=1234):
     import rfcoop_cli.commands.memory as memmod
 
     monkeypatch.setattr(memmod, "read_bytes", fake_read)
     monkeypatch.setattr(memmod, "FRAME_SAMPLE_WAIT", 0)
+    monkeypatch.setattr(memmod.dme_adapter, "_safe_pid", lambda _mod: pid)
     return CliRunner().invoke(
         app, ["--no-report", "--json", "memory", "dispatch-check", "--out", str(tmp_path)]
     )
@@ -673,6 +674,60 @@ def test_decode_bl_rejeita_variantes():
     assert _decode_bl(0x48014A18, src) is None               # 'b' sem link (LK=0)
     assert _decode_bl(0x4B014A18, src) is None               # 'ba' absoluto (AA=1)
     assert _decode_bl(0x4C014A19, src) is None               # opcode diferente
+
+
+def test_dispatch_check_pid_invalido_bloqueia(monkeypatch, tmp_path):
+    """Correcao (revisao 2): PID ausente/invalido => BLOCKED, nunca PASS."""
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(_overrides_f2()), pid=None)
+    assert result.exit_code == 1
+    p = json.loads(result.stdout)
+    assert p["status"] == "BLOCKED"
+    assert p["checks"]["pid_valid"]["status"] == "BLOCKED"
+
+
+def _mutante(valor_inicial, valor_depois):
+    estado = {"n": 0}
+
+    def fn():
+        estado["n"] += 1
+        return struct.pack(">I", valor_inicial if estado["n"] == 1 else valor_depois)
+
+    return fn
+
+
+@pytest.mark.parametrize("regiao,valor_depois,nome_check", [
+    (0x805711C0, MANAGER + 0x1000, "pointers_stable"),   # manager substituido
+    (MANAGER + 0x04, CTRL0 + 0x400, "pointers_stable"),  # ctrl0 substituido
+    (MANAGER + 0x08, CTRL1 + 0x400, "pointers_stable"),  # ctrl1 substituido
+    (MANAGER + 0x3314, 1, "pointers_stable"),            # indice alterado
+])
+def test_dispatch_check_consistencia_todos_ponteiros(monkeypatch, tmp_path, regiao, valor_depois, nome_check):
+    """Correcao (revisao 2): consistencia cobre manager, ctrl0, ctrl1 E indice."""
+    over = _overrides_f2()
+    if regiao == 0x805711C0:
+        base = MANAGER
+    elif regiao == MANAGER + 0x04:
+        base = CTRL0
+    elif regiao == MANAGER + 0x08:
+        base = CTRL1
+    else:
+        base = 0
+    over[(regiao, 4)] = _mutante(base, valor_depois)
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    p = json.loads(result.stdout)
+    assert p["checks"][nome_check]["status"] == "FAIL"
+
+
+def test_dispatch_check_manager_invalido_na_revalidacao(monkeypatch, tmp_path):
+    """Correcao (revisao 2): manager invalido na revalidacao final => FAIL."""
+    over = _overrides_f2()
+    over[(0x805711C0, 4)] = _mutante(MANAGER, 0x1000)
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    p = json.loads(result.stdout)
+    assert p["checks"]["pointers_stable"]["status"] == "FAIL"
+    assert "revalidacao" in p["checks"]["pointers_stable"]["detail"]
 
 
 def test_dispatch_check_leitura_falha(monkeypatch, tmp_path):

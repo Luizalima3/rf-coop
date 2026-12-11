@@ -2,6 +2,9 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-11 | F2 REVISAO 2 (3 pendencias da auditoria): (1) pid_valid agora e CHECK obrigatorio - PID ausente/invalido => BLOCKED (nunca PASS); (2) leituras isoladas por verificacao via helper ler() - MemoryReadError vira BLOCKED naquela checagem sem interromper as demais; (3) testes de consistencia para manager/ctrl0/ctrl1/indice substituidos e manager invalido na revalidacao | CORRIGIDO | test_memory.py 68 passed; suite 139 passed; F2 ao vivo: 12 verificacoes independentes (pid, mailbox, manager, ctrl0, ctrl1, index, distinto, vtable, dispatcher, hook cave, hook target, frames, stable) | rfcoop-cli
+- 2026-12-11 | F2 ao vivo final (PID 18344): FAIL honesto e COMPLETO - ctrl1_vtable FAIL (0x80354220) e dispatcher_cave_match FAIL (nao instalado); demais PASS incl. pointers_stable e frame_check avancando | RELATORIO COMPLETO | manifesto sempre gravado | nenhuma escrita no Dolphin
+
 - 2026-12-11 | F2 REVISADO (4 correcoes da auditoria): (1) manifesto SEMPRE gravado (inclusive FAIL/BLOCKED) com arquivo de evidencia no _record; (2) verificacoes independentes - cada uma registrada em checks{} e o resultado geral calculado so no fim (ctrl1 invalido nao impede cave/hook); (3) consistencia final compara manager, ctrl0, ctrl1 E indice; (4) _decode_bl exige 'bl' real (opcode 18, AA=0, LK=1) | CORRIGIDO | 4 testes atualizados + 4 regressoes novas; test_memory.py 62 passed; suite 133 passed | rfcoop-cli
 - 2026-12-11 | F2 ao vivo completo (PID 18344): mailbox empty PASS; manager/ctrl0/ctrl1 validos PASS; ctrl1 != ctrl0 PASS; ctrl1_vtable FAIL (0x80354220); dispatcher_cave_match FAIL (cave nao instalada nesta sessao); frame_hook_cave_match PASS; frame_hook_patch_target=0x80408000 PASS; pointers_stable PASS | RELATORIO COMPLETO | 10 verificacoes independentes | nenhuma escrita
 

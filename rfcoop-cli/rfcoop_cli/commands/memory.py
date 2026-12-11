@@ -914,8 +914,8 @@ def dispatch_check(
     """Audita o caminho do dispatcher (mailbox -> ctrl[1]+0x28+cmd*4) sem publicar comandos.
 
     SOMENTE LEITURA: nao chama FUN_8009BF04, nao consome a mailbox, nao altera
-    flags, nao escreve no jogo. Compara as caves vivas com os artefatos do
-    gerador (hook.bin e dispatcher_v3.bin).
+    flags, nao escreve no jogo. Cada verificacao e INDEPENDENTE: uma falha de
+    leitura vira BLOCKED naquela verificacao sem interromper as demais.
     """
     import hashlib
 
@@ -945,7 +945,6 @@ def dispatch_check(
         ],
     }
     started = time.time()
-
     checks: Dict[str, Dict[str, Any]] = {}
 
     def registrar(nome: str, status: str, detalhe: str) -> bool:
@@ -953,15 +952,27 @@ def dispatch_check(
         checks[nome] = {"status": status, "detail": detalhe}
         return status == "PASS"
 
-    def read_u32(addr: int) -> int:
-        return struct.unpack(">I", read_bytes(addr, 4))[0]
+    def ler(nome: str, addr: int, size: int = 4):
+        """Leitura isolada: falha vira BLOCKED NAQUELA verificacao, sem parar as outras."""
+        try:
+            return read_bytes(addr, size)
+        except dme_adapter.MemoryReadError as exc:
+            registrar(nome, "BLOCKED", f"leitura falhou em 0x{addr:08X}: {exc}")
+            return None
 
-    try:
-        payload["pid"] = dme_adapter._safe_pid(dme_adapter._module())
-        payload["validations"]["pid_valid"] = bool(payload["pid"] and payload["pid"] > 0)
+    def u32(data: bytes) -> int:
+        return struct.unpack(">I", data)[0]
 
-        # 1. mailbox: como o dispatcher identifica um comando pendente (flag != 0)
-        mb = read_bytes(0x80409300, 20)
+    # 0. PID (obrigatorio: ausente/invalido => BLOCKED, nunca PASS)
+    payload["pid"] = dme_adapter._safe_pid(dme_adapter._module())
+    payload["validations"]["pid_valid"] = bool(payload["pid"] and payload["pid"] > 0)
+    registrar("pid_valid", "PASS" if payload["validations"]["pid_valid"] else "BLOCKED",
+              f"pid={payload['pid']}")
+
+    # 1. mailbox: como o dispatcher identifica um comando pendente (flag != 0)
+    estado_mb = None
+    mb = ler("mailbox_state", 0x80409300, 20)
+    if mb is not None:
         flag, cmd, a, b_, c = struct.unpack(">IIIII", mb)
         resto_zerado = (cmd, a, b_, c) == (0, 0, 0, 0)
         if flag == 0 and resto_zerado:
@@ -979,92 +990,139 @@ def dispatch_check(
         registrar("mailbox_state", "PASS" if estado_mb in ("empty", "pending") else "FAIL",
                   f"{estado_mb} (flag={flag} cmd={cmd})")
 
-        # 2. manager e controladores (cada verificacao independente)
-        manager = read_u32(mem.active_controller_ptr)
+    # 2. manager
+    manager = None
+    manager_ok = False
+    raw = ler("manager_valid", mem.active_controller_ptr)
+    if raw is not None:
+        manager = u32(raw)
         manager_ok = manager != 0 and dme_adapter.MIN_ADDRESS <= manager <= dme_adapter.MAX_ADDRESS
         registrar("manager_valid", "PASS" if manager_ok else "FAIL", f"0x{manager:08X}")
-        ctrl0 = ctrl1 = idx = None
-        if manager_ok:
-            ctrl0 = read_u32(manager + 0x04)
-            ctrl1 = read_u32(manager + 0x08)
-            idx = read_u32(manager + 0x3314)
+
+    # 3. controladores e indice
+    ctrl0 = ctrl1 = idx = None
+    c0_ok = c1_ok = False
+    if manager_ok:
+        raw0 = ler("ctrl0_valid", manager + 0x04)
+        raw1 = ler("ctrl1_valid", manager + 0x08)
+        rawi = ler("manager_index", manager + 0x3314)
+        if raw0 is not None:
+            ctrl0 = u32(raw0)
             c0_ok = ctrl0 != 0 and dme_adapter.MIN_ADDRESS <= ctrl0 <= dme_adapter.MAX_ADDRESS
-            c1_ok = ctrl1 != 0 and dme_adapter.MIN_ADDRESS <= ctrl1 <= dme_adapter.MAX_ADDRESS
             registrar("ctrl0_valid", "PASS" if c0_ok else "FAIL", f"0x{ctrl0:08X}")
+        if raw1 is not None:
+            ctrl1 = u32(raw1)
+            c1_ok = ctrl1 != 0 and dme_adapter.MIN_ADDRESS <= ctrl1 <= dme_adapter.MAX_ADDRESS
             registrar("ctrl1_valid", "PASS" if c1_ok else "FAIL", f"0x{ctrl1:08X}")
-            if c0_ok and c1_ok:
-                vt1 = read_u32(ctrl1)
-                payload["controller"] = {
-                    "manager": f"0x{manager:08X}", "index": idx,
-                    "ctrl0": f"0x{ctrl0:08X}", "ctrl1": f"0x{ctrl1:08X}",
-                    "ctrl1_vtable_fn0": f"0x{vt1:08X}",
-                    "ctrl1_initialized": vt1 == CTRL_VTABLE_FN0,
-                }
-                # o dispatcher NUNCA pode atingir o ctrl0
-                registrar("ctrl1_distinto_ctrl0", "PASS" if ctrl1 != ctrl0 else "FAIL",
-                          f"ctrl1=0x{ctrl1:08X} ctrl0=0x{ctrl0:08X}")
-                registrar("ctrl1_vtable", "PASS" if vt1 == CTRL_VTABLE_FN0 else "FAIL",
-                          f"0x{vt1:08X} (esperado 0x{CTRL_VTABLE_FN0:08X})")
-                # 4. destino calculado: ctrl1 + 0x28 + cmd*4
-                payload["dispatcher"]["cmd_no_intervalo"] = cmd <= 9
-                payload["dispatcher"]["destino"] = (
-                    f"0x{ctrl1 + 0x28 + cmd * 4:08X}" if cmd <= 9 else None)
-            else:
-                registrar("ctrl1_distinto_ctrl0", "BLOCKED", "ctrl invalido")
-                registrar("ctrl1_vtable", "BLOCKED", "ctrl invalido")
-        else:
-            for nome in ("ctrl0_valid", "ctrl1_valid", "ctrl1_distinto_ctrl0", "ctrl1_vtable"):
-                registrar(nome, "BLOCKED", "manager invalido")
+        if rawi is not None:
+            idx = u32(rawi)
+            registrar("manager_index", "PASS" if idx in (0, 1) else "FAIL", f"idx={idx}")
+    else:
+        for nome in ("ctrl0_valid", "ctrl1_valid", "manager_index"):
+            registrar(nome, "BLOCKED", "manager nao lido")
 
-        # 5. cave viva vs artefato do gerador (a assinatura foi validada no gerador)
-        disp_ref = raiz / "00-comum/evidencias/controller_v2/dispatcher_v3.bin"
-        hook_ref = raiz / "02-implementacao/C-dolphin/injetores/hook.bin"
+    # 4. comparacoes puras + destino calculado
+    if c0_ok and c1_ok:
+        registrar("ctrl1_distinto_ctrl0", "PASS" if ctrl1 != ctrl0 else "FAIL",
+                  f"ctrl1=0x{ctrl1:08X} ctrl0=0x{ctrl0:08X}")
+    else:
+        registrar("ctrl1_distinto_ctrl0", "BLOCKED", "ctrl0/ctrl1 nao lidos")
+
+    vt1 = None
+    if c1_ok:
+        rawv = ler("ctrl1_vtable", ctrl1)
+        if rawv is not None:
+            vt1 = u32(rawv)
+            registrar("ctrl1_vtable", "PASS" if vt1 == CTRL_VTABLE_FN0 else "FAIL",
+                      f"0x{vt1:08X} (esperado 0x{CTRL_VTABLE_FN0:08X})")
+    else:
+        registrar("ctrl1_vtable", "BLOCKED", "ctrl1 nao lido")
+
+    if c0_ok and c1_ok:
+        payload["controller"] = {
+            "manager": f"0x{manager:08X}", "index": idx,
+            "ctrl0": f"0x{ctrl0:08X}", "ctrl1": f"0x{ctrl1:08X}",
+            "ctrl1_vtable_fn0": f"0x{vt1:08X}" if vt1 is not None else None,
+            "ctrl1_initialized": (vt1 == CTRL_VTABLE_FN0) if vt1 is not None else None,
+        }
+    if c1_ok and estado_mb is not None and payload["mailbox"].get("cmd", 10) <= 9:
+        destino = ctrl1 + 0x28 + payload["mailbox"]["cmd"] * 4
+        payload["dispatcher"]["cmd_no_intervalo"] = True
+        payload["dispatcher"]["destino"] = f"0x{destino:08X}"
+    else:
+        payload["dispatcher"]["cmd_no_intervalo"] = False
+        payload["dispatcher"]["destino"] = None
+
+    # 5. cave viva do dispatcher vs artefato do gerador
+    disp_ref = raiz / "00-comum/evidencias/controller_v2/dispatcher_v3.bin"
+    try:
         disp_esperado = disp_ref.read_bytes()
-        disp_vivo = read_bytes(DISPATCHER_CAVE, len(disp_esperado))
-        payload["dispatcher"].update({
-            "addr": f"0x{DISPATCHER_CAVE:08X}",
-            "ref_file": str(disp_ref.relative_to(raiz)),
-            "ref_sha256": hashlib.sha256(disp_esperado).hexdigest(),
-            "live_sha256": hashlib.sha256(disp_vivo).hexdigest(),
-            "matches_reference": disp_vivo == disp_esperado,
-        })
-        registrar("dispatcher_cave_match", "PASS" if disp_vivo == disp_esperado else "FAIL",
-                  "cave == dispatcher_v3.bin" if disp_vivo == disp_esperado else "cave difere do artefato")
+    except OSError as exc:
+        disp_esperado = None
+        registrar("dispatcher_cave_match", "BLOCKED", f"referencia indisponivel: {exc}")
+    if disp_esperado is not None:
+        disp_vivo = ler("dispatcher_cave_match", DISPATCHER_CAVE, len(disp_esperado))
+        if disp_vivo is not None:
+            ok_disp = disp_vivo == disp_esperado
+            payload["dispatcher"].update({
+                "addr": f"0x{DISPATCHER_CAVE:08X}",
+                "ref_file": str(disp_ref.relative_to(raiz)),
+                "ref_sha256": hashlib.sha256(disp_esperado).hexdigest(),
+                "live_sha256": hashlib.sha256(disp_vivo).hexdigest(),
+                "matches_reference": ok_disp,
+            })
+            registrar("dispatcher_cave_match", "PASS" if ok_disp else "FAIL",
+                      "cave == dispatcher_v3.bin" if ok_disp else "cave difere do artefato")
 
-        # 6. hook de frame vivo e patch apontando para a cave
+    # 6. hook de frame vivo e patch apontando para a cave
+    hook_ref = raiz / "02-implementacao/C-dolphin/injetores/hook.bin"
+    try:
         hook_esperado = hook_ref.read_bytes()
-        hook_vivo = read_bytes(FRAME_HOOK_CAVE, len(hook_esperado))
-        inst = read_u32(FRAME_HOOK_ADDR)
+    except OSError as exc:
+        hook_esperado = None
+        registrar("frame_hook_cave_match", "BLOCKED", f"referencia indisponivel: {exc}")
+    if hook_esperado is not None:
+        hook_vivo = ler("frame_hook_cave_match", FRAME_HOOK_CAVE, len(hook_esperado))
+        if hook_vivo is not None:
+            ok_hook = hook_vivo == hook_esperado
+            payload["hook"]["matches_reference"] = ok_hook
+            registrar("frame_hook_cave_match", "PASS" if ok_hook else "FAIL",
+                      "cave == hook.bin" if ok_hook else "cave difere do hook.bin")
+    raw_inst = ler("frame_hook_patch_target", FRAME_HOOK_ADDR)
+    if raw_inst is not None:
+        inst = u32(raw_inst)
         alvo = _decode_bl(inst, FRAME_HOOK_ADDR)
-        payload["hook"] = {
+        payload["hook"].update({
             "addr": f"0x{FRAME_HOOK_ADDR:08X}", "instruction": f"0x{inst:08X}",
             "branch_target": f"0x{alvo:08X}" if alvo is not None else None,
-            "ref_file": str(hook_ref.relative_to(raiz)),
-            "matches_reference": hook_vivo == hook_esperado,
-        }
-        registrar("frame_hook_cave_match", "PASS" if hook_vivo == hook_esperado else "FAIL",
-                  "cave == hook.bin" if hook_vivo == hook_esperado else "cave difere do hook.bin")
+        })
         registrar("frame_hook_patch_target", "PASS" if alvo == FRAME_HOOK_CAVE else "FAIL",
                   f"0x{alvo:08X}" if alvo is not None else "nao e um 'bl' (opcode 18, AA=0, LK=1)")
 
-        # 7. frames
+    # 7. frames (informativo: pausado e consistente; falha de leitura vira BLOCKED)
+    try:
         fb, fa, avancando = _frame_check(read_bytes, mem.frame_counter)
         payload["validations"].update({"frame_before": fb, "frame_after": fa, "frame_advancing": avancando})
-
-        # 8. consistencia: manager, ctrl0, ctrl1 e indice revalidados ao final
-        manager2 = read_u32(mem.active_controller_ptr)
-        if manager2 and dme_adapter.MIN_ADDRESS <= manager2 <= dme_adapter.MAX_ADDRESS:
-            ctrl0_2 = read_u32(manager2 + 0x04)
-            ctrl1_2 = read_u32(manager2 + 0x08)
-            idx2 = read_u32(manager2 + 0x3314)
-        else:
-            ctrl0_2 = ctrl1_2 = idx2 = None
-        estavel = (manager2, ctrl0_2, ctrl1_2, idx2) == (manager, ctrl0, ctrl1, idx)
-        hexf = lambda v: f"0x{v:08X}" if v is not None else "None"
-        registrar("pointers_stable", "PASS" if estavel else "FAIL",
-                  f"manager={hexf(manager2)} ctrl0={hexf(ctrl0_2)} ctrl1={hexf(ctrl1_2)} idx={idx2}")
+        registrar("frame_check", "PASS", f"{fb}->{fa} ({'avancando' if avancando else 'parado'})")
     except dme_adapter.MemoryReadError as exc:
-        registrar("read", "BLOCKED", str(exc))
+        registrar("frame_check", "BLOCKED", f"leitura falhou: {exc}")
+
+    # 8. consistencia final: manager, ctrl0, ctrl1 E indice
+    try:
+        manager2 = u32(read_bytes(mem.active_controller_ptr, 4))
+        if manager2 != 0 and dme_adapter.MIN_ADDRESS <= manager2 <= dme_adapter.MAX_ADDRESS:
+            ctrl0_2 = u32(read_bytes(manager2 + 0x04, 4))
+            ctrl1_2 = u32(read_bytes(manager2 + 0x08, 4))
+            idx2 = u32(read_bytes(manager2 + 0x3314, 4))
+            estavel = (manager2, ctrl0_2, ctrl1_2, idx2) == (manager, ctrl0, ctrl1, idx)
+            hexf = lambda v: f"0x{v:08X}" if v is not None else "None"
+            registrar("pointers_stable", "PASS" if estavel else "FAIL",
+                      f"manager={hexf(manager2)} ctrl0={hexf(ctrl0_2)} ctrl1={hexf(ctrl1_2)} idx={idx2}")
+        else:
+            registrar("pointers_stable", "FAIL",
+                      f"manager invalido na revalidacao: 0x{manager2:08X}")
+    except dme_adapter.MemoryReadError as exc:
+        registrar("pointers_stable", "BLOCKED", f"leitura falhou: {exc}")
 
     # resultado geral: calculado DEPOIS de todas as verificacoes independentes
     payload["checks"] = checks
