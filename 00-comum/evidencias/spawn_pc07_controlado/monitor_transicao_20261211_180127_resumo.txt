@@ -1,0 +1,12 @@
+RF-COOP — MONITOR DE TRANSICAO DE AREA (somente leitura)
+execucao: EXECUÇÃO CONFIRMADA  (avancos de frame: 95)
+amostras: 750/750  intervalo alvo: 0.2s  duracao: 150.0s  freq real: 5.0 Hz
+leitura_s (min/med/max): {'n': 750, 'min': 0.00048, 'mediana': 0.00056, 'max': 0.00595}
+intervalo real (min/med/max): {'n': 749, 'min': 0.199, 'mediana': 0.2, 'max': 0.201}
+atrasos: {'n_amostras_atrasadas': 750, 'max_atraso_s': 0.0019, 'slots_perdidos_total': 0}
+amostras com erro: 0
+cpu: monitor={'n': 750, 'min': 0.25, 'mediana': 0.25, 'max': 0.25}  dolphin_total_s=160.906
+inicio: 2026-12-11T17:58:57.589  fim: 2026-12-11T18:01:27.390
+eventos registrados: 0
+json: C:\Users\JAN\rf coop\00-comum\evidencias\spawn_pc07_controlado\monitor_transicao_20261211_180127.json
+sha256: 3d4961825b3072cf061bb621dad688af4752c0126c9ecdfdc991aeb1c2475090

@@ -136,6 +136,49 @@ def _words(dme, a, n):
     return list(struct.unpack(">%dI" % n, dme.read_bytes(a, n * 4)))
 
 
+def _bloco(dme, a, n):
+    """Leitura em bloco de ENDERECO ESTATICO (MEM1): 1 chamada para n bytes."""
+    if not _em_mem1(a, n):
+        raise ValueError("leitura fora de MEM1: 0x%08X" % a)
+    return dme.read_bytes(a, n)
+
+
+def _bloco_obj(dme, a, n):
+    """Leitura em bloco de REGIAO DE OBJETO (MEM2): 1 chamada para n bytes."""
+    if not _em_mem2(a) or not _em_mem2(a + n - 1):
+        raise ValueError("leitura fora de MEM2: 0x%08X" % a)
+    return dme.read_bytes(a, n)
+
+
+def _cpu_dolphin(dme):
+    """Tempo de CPU (kernel+user) do processo do Dolphin em segundos.
+
+    Somente metrica de leitura (GetProcessTimes no handle ja aberto em
+    modo QUERY_INFORMATION|VM_READ). Nunca altera o processo.
+    """
+    try:
+        import ctypes
+        from ctypes import wintypes as wt
+        handle = getattr(dme._state, "handle", None)
+        if not handle:
+            return None
+        k32 = ctypes.windll.kernel32
+        k32.GetProcessTimes.argtypes = [wt.HANDLE, ctypes.POINTER(wt.FILETIME),
+                                        ctypes.POINTER(wt.FILETIME),
+                                        ctypes.POINTER(wt.FILETIME),
+                                        ctypes.POINTER(wt.FILETIME)]
+        k32.GetProcessTimes.restype = wt.BOOL
+        c, e, k, u = wt.FILETIME(), wt.FILETIME(), wt.FILETIME(), wt.FILETIME()
+        if not k32.GetProcessTimes(handle, ctypes.byref(c), ctypes.byref(e),
+                                   ctypes.byref(k), ctypes.byref(u)):
+            return None
+        def _to_i(ft):
+            return (ft.dwHighDateTime << 32) | ft.dwLowDateTime
+        return round((_to_i(k) + _to_i(u)) / 1e7, 4)
+    except Exception:
+        return None
+
+
 def _procurar_l1(dme):
     """Percorre a lista L1 ate a entrada de id 0 (limite de nos obrigatorio)."""
     try:
@@ -166,73 +209,121 @@ def _contar_nos(dme):
         return None
 
 
-def snapshot(dme):
-    s = {"timestamp": datetime.now().isoformat(timespec="milliseconds"),
-         "epoch": round(time.time(), 3)}
+def snapshot(dme, indice=None, alvo_epoch=None):
+    """Uma amostra. Leituras em bloco: pool/estados/header uma chamada cada."""
+    t_ini = time.perf_counter()
+    s = {"i": indice,
+         "timestamp": datetime.now().isoformat(timespec="milliseconds"),
+         "epoch": round(time.time(), 3),
+         "alvo_epoch": round(alvo_epoch, 3) if alvo_epoch else None,
+         "cpu_monitor_s": round(time.process_time(), 4),
+         "cpu_dolphin_s": _cpu_dolphin(dme)}
+    erros = []
+
+    # --- MEM1 em bloco: pool[0..32] e blocos de estado (1 leitura cada) ---
+    try:
+        pool = list(struct.unpack(">%dI" % N_SLOTS, _bloco(dme, POOL, N_SLOTS * 4)))
+    except Exception as exc:
+        pool = [None] * N_SLOTS
+        erros.append("pool: " + str(exc))
+    try:
+        bloco_raw = _bloco(dme, BLOCO_BASE, N_SLOTS * BLOCO_STRIDE)
+        estados = [struct.unpack_from(">I", bloco_raw, slot * BLOCO_STRIDE + 0x18)[0]
+                   for slot in range(N_SLOTS)]
+    except Exception as exc:
+        estados = [None] * N_SLOTS
+        erros.append("estados: " + str(exc))
+
     try:
         s["frames"] = _u32(dme, FRAMECNT)
     except Exception as exc:
-        s["frames_erro"] = str(exc)
+        erros.append("frames: " + str(exc))
 
     s["l1_id0"] = _procurar_l1(dme)
 
     try:
-        s["l2_id0"] = {"handle": _u32(dme, TAB_L2 + 0x1C),
-                       "refcount": _u32(dme, TAB_L2 + 0x20),
-                       "flag24": _u32(dme, TAB_L2 + 0x24)}
+        raw = _bloco(dme, TAB_L2 + 0x1C, 0xC)
+        h, rc, fl = struct.unpack(">III", raw)
+        s["l2_id0"] = {"handle": h, "refcount": rc, "flag24": fl}
     except Exception as exc:
         s["l2_id0"] = {"erro": str(exc)}
+        erros.append("l2: " + str(exc))
 
     s["l3"] = {}
     for ident in (16, 12):
         base = TAB_L3 + ident * L3_STRIDE
         try:
-            s["l3"][str(ident)] = {"handle": _u32(dme, base),
-                                   "contador": _u32(dme, base + 0xC)}
+            h, _, _, c = struct.unpack(">4I", _bloco(dme, base, 0x10))
+            s["l3"][str(ident)] = {"handle": h, "contador": c}
         except Exception as exc:
             s["l3"][str(ident)] = {"erro": str(exc)}
+            erros.append("l3-%d: " % ident + str(exc))
 
+    # --- slot 5 e Raguna: blocos de objeto em MEM2 ---
     try:
-        p5 = _u32(dme, POOL5)
+        p5 = pool[SLOT5]
         s["pool5"] = {"ptr": p5}
-        if _em_mem2(p5):
-            s["pool5"]["vivo_260"] = _u32_obj(dme, p5 + 0x260)
+        if p5 is not None and _em_mem2(p5):
             s["pool5"]["vtable"] = _u32_obj(dme, p5)
+            raw = _bloco_obj(dme, p5 + 0x205, 0x60)   # cobre +0x205 (area) e +0x260 (vivo)
+            s["pool5"]["area_205"] = raw[0]
+            s["pool5"]["vivo_260"] = struct.unpack_from(">I", raw, 0x260 - 0x205)[0]
         else:
             s["pool5"]["nota"] = "ponteiro fora de MEM2 - nao dereferenciado"
-        s["bloco5"] = _words(dme, BLOCO5, 13)
-        s["lista_count"] = _u32(dme, CONTADOR)
-        s["lista_nos_reais"] = _contar_nos(dme)
+        s["bloco5"] = (list(struct.unpack_from(">13I", bloco_raw, SLOT5 * BLOCO_STRIDE))
+                       if estados[SLOT5] is not None else None)
     except Exception as exc:
-        s["slot5_erro"] = str(exc)
+        erros.append("slot5: " + str(exc))
 
     try:
-        p7 = _u32(dme, POOL7)
+        # header da lista em 1 leitura: head(+0), tail(+4), count(+8)
+        head, tail, cnt = struct.unpack(">3I", _bloco(dme, LISTA, 0xC))
+        s["lista_count"] = cnt
+        s["lista_head"] = head
+        s["lista_tail"] = tail
+        no, reais = head, 0
+        for _ in range(LIMITE_NOS):
+            if not no:
+                break
+            reais += 1
+            no = _u32(dme, no)
+        s["lista_nos_reais"] = reais
+    except Exception as exc:
+        erros.append("lista: " + str(exc))
+
+    try:
+        p7 = pool[7]
         r = {"ptr": p7}
-        if _em_mem2(p7):
-            r.update({"vtable": _u32_obj(dme, p7), "vivo_260": _u32_obj(dme, p7 + 0x260),
-                      "raiz_268": _u32_obj(dme, p7 + 0x268),
-                      "area_205": dme.read_bytes(p7 + 0x205, 1)[0],
-                      "pos": [round(struct.unpack(">f", dme.read_bytes(p7 + 0x84 + i * 4, 4))[0], 2)
-                              for i in range(3)]})
+        if p7 is not None and _em_mem2(p7):
+            raw = _bloco_obj(dme, p7, 0x94)
+            r["vtable"] = struct.unpack_from(">I", raw, 0)[0]
+            r["pos"] = [round(x, 2) for x in struct.unpack_from(">3f", raw, 0x84)]
+            raw2 = _bloco_obj(dme, p7 + 0x205, 0x68)  # area(+0x205), vivo(+0x260), raiz(+0x268)
+            r["area_205"] = raw2[0]
+            r["vivo_260"] = struct.unpack_from(">I", raw2, 0x260 - 0x205)[0]
+            r["raiz_268"] = struct.unpack_from(">I", raw2, 0x268 - 0x205)[0]
         s["raguna"] = r
     except Exception as exc:
         s["raguna"] = {"erro": str(exc)}
+        erros.append("raguna: " + str(exc))
 
+    # --- 33 slots: estado do bloco + 1 bloco de 0x60 por objeto valido ---
     slots = []
     for slot in range(N_SLOTS):
-        ent = {"slot": slot}
-        try:
-            ptr = _u32(dme, POOL + slot * 4)
-            ent["ptr"] = ptr
-            ent["estado"] = _u32(dme, BLOCO_BASE + slot * BLOCO_STRIDE + 0x18)
-            if _em_mem2(ptr):
-                ent["vivo_260"] = _u32_obj(dme, ptr + 0x260)
-                ent["area_205"] = dme.read_bytes(ptr + 0x205, 1)[0]
-        except Exception as exc:
-            ent["erro"] = str(exc)
+        ent = {"slot": slot, "ptr": pool[slot], "estado": estados[slot]}
+        ptr = pool[slot]
+        if ptr is not None and _em_mem2(ptr):
+            try:
+                raw = _bloco_obj(dme, ptr + 0x205, 0x60)
+                ent["area_205"] = raw[0]
+                ent["vivo_260"] = struct.unpack_from(">I", raw, 0x260 - 0x205)[0]
+            except Exception as exc:
+                ent["erro"] = str(exc)
         slots.append(ent)
     s["slots"] = slots
+
+    s["leitura_s"] = round(time.perf_counter() - t_ini, 5)
+    s["erros"] = erros
     return s
 
 
@@ -269,17 +360,46 @@ def _eventos(amostras):
     return ev
 
 
-def gravar(amostras, duracao, intervalo):
+def _stats(valores):
+    vals = [v for v in valores if v is not None]
+    if not vals:
+        return None
+    vals = sorted(vals)
+    return {"n": len(vals), "min": round(vals[0], 5),
+            "mediana": round(vals[len(vals) // 2], 5), "max": round(vals[-1], 5)}
+
+
+def gravar(amostras, duracao, intervalo, pid=None):
     frames = [a["frames"] for a in amostras if "frames" in a]
     avancos = sum(1 for a, b in zip(frames, frames[1:]) if b > a)
+    leituras = [a.get("leitura_s") for a in amostras]
+    intervalos_reais = [b["epoch"] - a["epoch"]
+                        for a, b in zip(amostras, amostras[1:]) if a.get("epoch") and b.get("epoch")]
+    atrasos = [a.get("atraso_inicio_s", 0) for a in amostras]
+    perdidas = sum(a.get("slots_perdidos", 0) for a in amostras)
+    com_erro = sum(1 for a in amostras if a.get("erros"))
+    span = (amostras[-1]["epoch"] - amostras[0]["epoch"]) if len(amostras) > 1 else 0
+    freq_real = round((len(amostras) - 1) / span, 2) if span > 0 else None
+    cpu_m = [a.get("cpu_monitor_s") for a in amostras if a.get("cpu_monitor_s") is not None]
+    cpu_d = [a.get("cpu_dolphin_s") for a in amostras if a.get("cpu_dolphin_s") is not None]
     doc = {"script": "monitor_transicao_area.py",
            "somente_leitura": True,
            "process_access": hex(READ_ONLY_PROCESS_ACCESS),
-           "pid": None,
+           "pid": pid,
            "inicio": amostras[0]["timestamp"] if amostras else None,
            "fim": amostras[-1]["timestamp"] if amostras else None,
            "duracao_alvo_s": duracao, "intervalo_s": intervalo,
+           "n_amostras_esperadas": int(round(duracao / intervalo)),
            "n_amostras": len(amostras),
+           "frequencia_real_hz": freq_real,
+           "leitura_s": _stats(leituras),
+           "intervalo_real_s": _stats(intervalos_reais),
+           "atrasos": {"n_amostras_atrasadas": sum(1 for x in atrasos if x > 0),
+                       "max_atraso_s": round(max(atrasos), 4) if atrasos else 0,
+                       "slots_perdidos_total": perdidas},
+           "amostras_com_erro": com_erro,
+           "cpu": {"monitor_s": _stats(cpu_m),
+                   "dolphin_s_total": (round(cpu_d[-1] - cpu_d[0], 3) if len(cpu_d) > 1 else None)},
            "frames_avancos": avancos,
            "execucao": ("EXECUÇÃO CONFIRMADA" if avancos >= 2 else
                         "EXECUÇÃO NÃO CONFIRMADA"),
@@ -297,7 +417,13 @@ def gravar(amostras, duracao, intervalo):
     linhas = [
         "RF-COOP — MONITOR DE TRANSICAO DE AREA (somente leitura)",
         f"execucao: {doc['execucao']}  (avancos de frame: {avancos})",
-        f"amostras: {len(amostras)}  intervalo: {intervalo}s  duracao: {duracao}s",
+        f"amostras: {len(amostras)}/{doc['n_amostras_esperadas']}  "
+        f"intervalo alvo: {intervalo}s  duracao: {duracao}s  freq real: {freq_real} Hz",
+        f"leitura_s (min/med/max): {doc['leitura_s']}",
+        f"intervalo real (min/med/max): {doc['intervalo_real_s']}",
+        f"atrasos: {doc['atrasos']}",
+        f"amostras com erro: {com_erro}",
+        f"cpu: monitor={doc['cpu']['monitor_s']}  dolphin_total_s={doc['cpu']['dolphin_s_total']}",
         f"inicio: {doc['inicio']}  fim: {doc['fim']}",
         f"eventos registrados: {len(doc['eventos'])}",
         f"json: {out}", f"sha256: {h}",
@@ -312,8 +438,8 @@ def main():
     ap = argparse.ArgumentParser(description="Monitor somente leitura de transicao de area")
     ap.add_argument("--dry-run", action="store_true",
                     help="valida enderecos e limites sem conectar ao Dolphin")
-    ap.add_argument("--duracao", type=float, default=90.0)
-    ap.add_argument("--intervalo", type=float, default=0.5)
+    ap.add_argument("--duracao", type=float, default=150.0)
+    ap.add_argument("--intervalo", type=float, default=0.2)
     args = ap.parse_args()
 
     rel = validar_enderecos()
@@ -326,17 +452,30 @@ def main():
     if not dme.is_hooked():
         print(json.dumps({"BLOCKED": "DME", "status": dme.get_status().name}))
         return 2
+    pid = dme.get_pid()
     amostras = []
-    t0 = time.time()
+    n_alvo = int(round(args.duracao / args.intervalo))
+    t0 = time.perf_counter()
+    t0_epoch = time.time()
+    anterior = None
     try:
-        while time.time() - t0 < args.duracao:
-            amostras.append(snapshot(dme))
-            time.sleep(args.intervalo)
+        for i in range(n_alvo):
+            alvo = t0 + i * args.intervalo
+            agora = time.perf_counter()
+            a = snapshot(dme, indice=i, alvo_epoch=t0_epoch + i * args.intervalo)
+            a["atraso_inicio_s"] = round(max(0.0, agora - alvo), 5)
+            a["intervalo_real_s"] = (round(a["epoch"] - anterior, 3)
+                                     if anterior is not None else None)
+            anterior = a["epoch"]
+            amostras.append(a)
+            # agenda pelo deadline absoluto: nao acumula deriva
+            prox = t0 + (i + 1) * args.intervalo
+            time.sleep(max(0.0, prox - time.perf_counter()))
     except KeyboardInterrupt:
         print("\nInterrompido pelo usuario - gravando evidencias parciais.")
     finally:
         dme.un_hook()
-    gravar(amostras, args.duracao, args.intervalo)
+    gravar(amostras, args.duracao, args.intervalo, pid=pid)
     return 0
 
 
