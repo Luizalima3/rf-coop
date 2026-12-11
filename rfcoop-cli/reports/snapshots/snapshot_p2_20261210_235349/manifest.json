@@ -1,0 +1,92 @@
+{
+  "command": "memory snapshot-p2",
+  "timestamp": "2026-12-10T23:53:47.427752",
+  "read_only": true,
+  "game_functions_called": false,
+  "pid": 18344,
+  "validations": {
+    "manager_pointer": "0x803D29F8",
+    "ctrl0_pointer": "0x80B3EDE0",
+    "ctrl1_pointer": "0x80B3B900",
+    "manager_index": 0,
+    "DAT_805711C8": 0,
+    "DAT_805711CC": "0x803BFF2C",
+    "ctrl0_vtable_fn0": "0x8009A8D0",
+    "ctrl0_vtable_ok": true,
+    "ctrl1_vtable_fn0": "0x80354220",
+    "ctrl1_initialized": false,
+    "frame_before": 24087,
+    "frame_after": 24089,
+    "frame_advancing": true
+  },
+  "regions": {
+    "manager": {
+      "address": 2151492088,
+      "size": 13088,
+      "file": "manager.bin",
+      "sha256": "f824c1b82447cac36397f4f9850c15eaf8f65a7c09dc312acbbeb82be63ecb06",
+      "data_hex": "80b3ba8080b3ede080b3b90080b3ee2080b3eea080b3eee080b3f2a080bde0a080bde0e080bde12080be1d0080be1d4080be1dc080be400080be404080be3fc0..."
+    },
+    "ctrl0": {
+      "address": 2159275488,
+      "size": 1024,
+      "file": "ctrl0.bin",
+      "sha256": "e706922c27d67b17d3b0cc3ae802d78d486ab48e35de0e76cc7941af3adaa6dc",
+      "data_hex": "8009a8d08009aa588009ab488009ab7c8049287e80c70c6000054521000000000000000000000000000000000000000080b3edd080b3ee900000000500000002..."
+    },
+    "ctrl1": {
+      "address": 2159261952,
+      "size": 1024,
+      "file": "ctrl1.bin",
+      "sha256": "b42b728250ce534f57cb48c4bc9f3e14d06b78a35e8da7711cef165240d7a469",
+      "data_hex": "803542200000000080b3ee2080b3ba00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000..."
+    },
+    "input_global": {
+      "address": 2153189832,
+      "size": 8,
+      "file": "input_global.bin",
+      "sha256": "f4d73f4aaad7b8e335c2af2687143edb1000f07fe0882df34a6a19b54578384a",
+      "data_hex": "00000000803bff2c"
+    },
+    "input_auxiliar": {
+      "address": "0x80354198+0x803541C0+0x8049E280",
+      "size": 132,
+      "file": "input_auxiliar.bin",
+      "sha256": "a40b5b3e383917ae3ccce822c22c1e9138fe9c558318a80450c53f7900e6e1ad",
+      "data_hex": "803bff30803bff2c803bff34803bff38803bff40803bff3c803bff44803bff480000000200000001000000000000000000000000000000000000000a00001788ffffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000bf80000000000000000000000000000a00001784ffffffff",
+      "layout": [
+        {
+          "addr": "0x80354198",
+          "size": 40,
+          "offset": 0
+        },
+        {
+          "addr": "0x803541C0",
+          "size": 16,
+          "offset": 40
+        },
+        {
+          "addr": "0x8049E280",
+          "size": 76,
+          "offset": 56
+        }
+      ]
+    },
+    "ch0": {
+      "address": 2151415596,
+      "size": 2388,
+      "file": "ch0.bin",
+      "sha256": "ea3b3e23645adbe83e1e95adfee372a3e92e4343d6ccf7758de46b3a63ede83c",
+      "data_hex": "000000000000000000000000000000000000000000000000000000000000000000000000bf8000000000000000000000bf8000000000000000000000bf800000..."
+    },
+    "ch1": {
+      "address": 2151417984,
+      "size": 2388,
+      "file": "ch1.bin",
+      "sha256": "50591523c03d5fcc5fbe32a8fea4d69cf9ed003e8f568dd407bbc76bc3ee6b33",
+      "data_hex": "00000002000000020000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000..."
+    }
+  },
+  "status": "PASS",
+  "output_dir": "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\snapshots\\snapshot_p2_20261210_235349"
+}

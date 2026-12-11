@@ -447,6 +447,197 @@ def snapshot(
         )
 
 
+_MAX_CHUNK = 4096          # limite do dme_adapter por leitura
+FRAME_SAMPLE_WAIT = 1.5     # Interpreter roda a ~1 fps; janela suficiente
+
+
+def _read_chunked(read, address: int, size: int, chunk: int = _MAX_CHUNK) -> bytes:
+    """Lê ``size`` bytes em blocos de no máximo ``chunk`` (limite do adaptador)."""
+    partes = []
+    off = 0
+    while off < size:
+        n = min(chunk, size - off)
+        partes.append(read(address + off, n))
+        off += n
+    return b"".join(partes)
+
+
+def _frame_check(read, address: int, wait: float = None):
+    """Lê o frame counter antes/depois de ``wait`` segundos. Retorna (antes, depois, avancou)."""
+    if wait is None:
+        wait = FRAME_SAMPLE_WAIT
+    antes = struct.unpack(">I", read(address, 4))[0]
+    time.sleep(wait)
+    depois = struct.unpack(">I", read(address, 4))[0]
+    return antes, depois, depois != antes
+
+
+@app.command("snapshot-p2")
+def snapshot_p2(
+    ctx: typer.Context,
+    out: Optional[Path] = typer.Option(None, "--out", help="Diretório de saída (padrão: reports/snapshots)"),
+    json_output: bool = typer.Option(False, "--json", help="Saída em JSON"),
+) -> None:
+    """Snapshot completo do P2 (manager, ctrl[0]/ctrl[1], input global/auxiliar, CH0/CH1).
+
+    SOMENTE LEITURA: nenhuma escrita na memória do Dolphin, nenhuma chamada a
+    funções do jogo. Grava uma pasta snapshot_p2_<timestamp>/ com manifest.json
+    e um .bin por região.
+    """
+    import hashlib
+
+    as_json = want_json(ctx, json_output)
+    cfg = get_config(ctx)
+    mem = cfg.memory
+    console = get_console(ctx)
+
+    CH_SIZE = 0x954
+    plan = [
+        # nome, expressao de endereco, tamanho
+        ("manager", "manager", 0x3320),
+        ("ctrl0", "ctrl0", 0x400),
+        ("ctrl1", "ctrl1", 0x400),
+        ("input_global", mem.player_index, 8),          # 0x805711C8 + 0x805711CC
+        ("input_auxiliar", "aux", 0x28 + 0x10 + 0x4C),  # 3 blocos concatenados
+        ("ch0", mem.ch0_base, CH_SIZE),
+        ("ch1", mem.ch1_base, CH_SIZE),
+    ]
+    blocos_aux = [
+        (0x80354198, 0x28),
+        (0x803541C0, 0x10),
+        (0x8049E280, 0x4C),
+    ]
+    CTRL_VTABLE_FN0 = 0x8009A8D0
+
+    payload: Dict[str, Any] = {
+        "command": "memory snapshot-p2",
+        "timestamp": datetime.now().isoformat(),
+        "read_only": True,
+        "game_functions_called": False,
+        "pid": None,
+        "validations": {},
+        "regions": {},
+        "status": "FAIL",
+    }
+    started = time.time()
+
+    def registrar_falha(motivo: str) -> None:
+        payload["validations"]["failure_reason"] = motivo
+        payload["status"] = "FAIL"
+        if as_json:
+            emit_json(payload)
+        else:
+            console.print(f"[red]FALHA:[/red] {motivo}")
+        _record(
+            ctx, "memory_snapshot_p2", "blocked", "memory snapshot-p2", "BLOCKED",
+            motivo, {}, {"status": "FAIL"}, duration=time.time() - started,
+        )
+        raise typer.Exit(1)
+
+    try:
+        # 1. manager = *(0x805711C0)  (a variavel global NAO e o manager)
+        manager = struct.unpack(">I", read_bytes(mem.active_controller_ptr, 4))[0]
+        payload["pid"] = dme_adapter._safe_pid(dme_adapter._module())
+        payload["validations"]["manager_pointer"] = f"0x{manager:08X}"
+        if not (dme_adapter.MIN_ADDRESS <= manager <= dme_adapter.MAX_ADDRESS) or manager == 0:
+            registrar_falha(f"manager invalido: 0x{manager:08X} (lido de 0x{mem.active_controller_ptr:08X})")
+        # 2. ctrl0/ctrl1/idx a partir do manager
+        ctrl0 = struct.unpack(">I", read_bytes(manager + 0x04, 4))[0]
+        ctrl1 = struct.unpack(">I", read_bytes(manager + 0x08, 4))[0]
+        idx = struct.unpack(">I", read_bytes(manager + 0x3314, 4))[0]
+        payload["validations"]["ctrl0_pointer"] = f"0x{ctrl0:08X}"
+        payload["validations"]["ctrl1_pointer"] = f"0x{ctrl1:08X}"
+        payload["validations"]["manager_index"] = idx
+        for nome, ptr in (("ctrl0", ctrl0), ("ctrl1", ctrl1)):
+            if ptr == 0 or not (dme_adapter.MIN_ADDRESS <= ptr <= dme_adapter.MAX_ADDRESS):
+                registrar_falha(f"{nome} invalido: 0x{ptr:08X}")
+        if idx not in (0, 1):
+            registrar_falha(f"manager+0x3314 inesperado: {idx}")
+        # 3. C8 / CC
+        c8 = struct.unpack(">I", read_bytes(mem.player_index, 4))[0]
+        cc = struct.unpack(">I", read_bytes(mem.active_input_ptr, 4))[0]
+        payload["validations"]["DAT_805711C8"] = c8
+        payload["validations"]["DAT_805711CC"] = f"0x{cc:08X}"
+        # 7. vtable dos controladores
+        vt0 = struct.unpack(">I", read_bytes(ctrl0, 4))[0]
+        vt1 = struct.unpack(">I", read_bytes(ctrl1, 4))[0]
+        payload["validations"]["ctrl0_vtable_fn0"] = f"0x{vt0:08X}"
+        payload["validations"]["ctrl0_vtable_ok"] = vt0 == CTRL_VTABLE_FN0
+        payload["validations"]["ctrl1_vtable_fn0"] = f"0x{vt1:08X}"
+        payload["validations"]["ctrl1_initialized"] = vt1 == CTRL_VTABLE_FN0
+        # 6. frames
+        fb, fa, avancando = _frame_check(read_bytes, mem.frame_counter)
+        payload["validations"]["frame_before"] = fb
+        payload["validations"]["frame_after"] = fa
+        payload["validations"]["frame_advancing"] = avancando
+        # 4. blocos (leituras grandes em chunks de 4096)
+        dados = {"manager": _read_chunked(read_bytes, manager, 0x3320)}
+        dados["ctrl0"] = _read_chunked(read_bytes, ctrl0, 0x400)
+        dados["ctrl1"] = _read_chunked(read_bytes, ctrl1, 0x400)
+        dados["input_global"] = read_bytes(mem.player_index, 8)
+        aux = b"".join(read_bytes(a, n) for a, n in blocos_aux)
+        dados["input_auxiliar"] = aux
+        dados["ch0"] = _read_chunked(read_bytes, mem.ch0_base, CH_SIZE)
+        dados["ch1"] = _read_chunked(read_bytes, mem.ch1_base, CH_SIZE)
+    except dme_adapter.MemoryReadError as exc:
+        registrar_falha(f"leitura falhou: {exc}")
+
+    # saída
+    if out is None:
+        store = _store(ctx)
+        store.ensure_dirs()
+        out = store.snapshots
+    pasta = Path(out) / f"snapshot_p2_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+    pasta.mkdir(parents=True, exist_ok=True)
+
+    enderecos = {
+        "manager": manager,
+        "ctrl0": ctrl0,
+        "ctrl1": ctrl1,
+        "input_global": mem.player_index,
+        "input_auxiliar": f"0x{blocos_aux[0][0]:08X}+0x{blocos_aux[1][0]:08X}+0x{blocos_aux[2][0]:08X}",
+        "ch0": mem.ch0_base,
+        "ch1": mem.ch1_base,
+    }
+    for nome, _expr, tam in plan:
+        data = dados[nome]
+        arq = pasta / f"{nome}.bin"
+        arq.write_bytes(data)
+        payload["regions"][nome] = {
+            "address": enderecos[nome],
+            "size": tam,
+            "file": arq.name,
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "data_hex": data.hex() if tam <= 0x100 else data[:0x40].hex() + "...",
+        }
+    if "input_auxiliar" in payload["regions"]:
+        payload["regions"]["input_auxiliar"]["layout"] = [
+            {"addr": f"0x{a:08X}", "size": n, "offset": off}
+            for (a, n), off in zip(blocos_aux, (0, 0x28, 0x38))
+        ]
+    payload["status"] = "PASS"
+    payload["output_dir"] = str(pasta)
+    (pasta / "manifest.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    _record(
+        ctx, "memory_snapshot_p2", "integration", "memory snapshot-p2", "PASS",
+        "snapshot completo", {"manager": f"0x{manager:08X}"},
+        {"status": "PASS", "dir": str(pasta)}, [str(pasta / "manifest.json")],
+        duration=time.time() - started,
+    )
+    if as_json:
+        emit_json(payload)
+    else:
+        console.print(f"[green]Snapshot P2 salvo:[/green] {pasta}")
+        console.print(
+            f"manager=0x{manager:08X} ctrl0=0x{ctrl0:08X} ctrl1=0x{ctrl1:08X} idx={idx}"
+        )
+        console.print(
+            f"frames: {payload['validations']['frame_before']} -> {payload['validations']['frame_after']} "
+            f"({'avancando' if payload['validations']['frame_advancing'] else 'PARADO'})"
+        )
+
+
 @app.command("compare")
 def compare(
     ctx: typer.Context,

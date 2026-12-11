@@ -1,0 +1,16 @@
+{
+  "execution_id": "8a2712c84175",
+  "test_id": "memory_snapshot_p2",
+  "category": "blocked",
+  "command": "memory snapshot-p2",
+  "timestamp": "2026-12-11T02:52:51.608673+00:00",
+  "dolphin": {},
+  "addresses": {},
+  "observed": {
+    "status": "FAIL"
+  },
+  "duration_s": 0.3073,
+  "result": "BLOCKED",
+  "failure_reason": "leitura falhou: Tamanho inválido: 13088 (permitido: 1..4096)",
+  "evidence_files": []
+}

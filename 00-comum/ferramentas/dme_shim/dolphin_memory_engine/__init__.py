@@ -218,6 +218,11 @@ def get_status() -> DolphinStatus:
     return _state.status
 
 
+def get_pid() -> int:
+    """PID do processo Dolphin conectado (-1 se nao conectado)."""
+    return _state.pid
+
+
 def _addr(console_address):
     if console_address >= MEM2_START:
         if not _state.mem2:

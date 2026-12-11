@@ -1,0 +1,21 @@
+{
+  "execution_id": "5a901d9b1c29",
+  "test_id": "memory_snapshot_p2",
+  "category": "integration",
+  "command": "memory snapshot-p2",
+  "timestamp": "2026-12-11T02:53:36.445164+00:00",
+  "dolphin": {},
+  "addresses": {
+    "manager": "0x803D29F8"
+  },
+  "observed": {
+    "status": "PASS",
+    "dir": "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\snapshots\\snapshot_p2_20261210_235336"
+  },
+  "duration_s": 1.6381,
+  "result": "PASS",
+  "failure_reason": "snapshot completo",
+  "evidence_files": [
+    "C:\\Users\\JAN\\rf coop\\rfcoop-cli\\reports\\snapshots\\snapshot_p2_20261210_235336\\manifest.json"
+  ]
+}

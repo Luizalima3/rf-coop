@@ -2,6 +2,10 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-10 | F0 IMPLEMENTADO: comando `rfcoop memory snapshot-p2 --json` na CLI existente (memory.py): le *(0x805711C0)=manager, manager+4/+8/+0x3314, C8/CC, blocos 0x80354198/0x803541C0/0x8049E280, CH0/CH1 (0x954 cada), verifica frames e vtables; grava snapshot_p2_<ts>/ com manifest + manager/ctrl0/ctrl1/input_global/input_auxiliar/ch0/ch1.bin | PASS (ao vivo, PID 18344) | status PASS; manager=0x803D29F8 ctrl0=0x80B3EDE0 ctrl1=0x80B3B900 idx=0; frames avancando; ctrl1_initialized=False | rfcoop-cli/reports/snapshots/snapshot_p2_20261210_235404
+- 2026-12-10 | Testes F0: 5 novos testes com mocks (sucesso, manager invalido, ctrl invalido, leitura incompleta, Dolphin fechado) - pytest 16 passed em test_memory.py; 87 passed no total | PASS | pytest | rfcoop-cli/tests/test_memory.py
+- 2026-12-10 | Correcao no shim DME: get_pid() adicionado (manifesto registra PID); leituras grandes do snapshot em chunks de 4096 (limite do adaptador) | CORRIGIDO | executado ao vivo com sucesso | 00-comum/ferramentas/dme_shim/dolphin_memory_engine/__init__.py
+
 - 2026-12-10 | ESPECIFICACAO DE SEGURANCA do teste P2 criada: lista exata de escritas por componente/fase, backups e formatos, condicoes de validacao pre-escrita, rollback individual/global, criterios automaticos de interrupcao e modo dry-run obrigatorio | ESPECIFICADO (nenhum script preparado; nenhuma escrita autorizada) | documentado | 00-comum/docs/investigacao/ESPECIFICACAO_SEGURANCA_TESTE_P2_10_12.md
 - 2026-12-10 | Distincao de maturidade do rollback registrada: implementado SIM; testado em ambiente controlado NAO; comparacao byte a byte NAO | REGISTRADO | nunca executado no Dolphin | ESPECIFICACAO §4.1
 - 2026-12-10 | Escritas de FUN_8009ABD8 mapeadas para o manifesto: CTRL1+0x00..0x18 (7 words); +0x14/+0x18 sao valores de SESSAO (validar em runtime, nao hardcode) | MAPEADO | decomp FUN_8009ABD8 (14938-14951) | ESPECIFICACAO §1.1

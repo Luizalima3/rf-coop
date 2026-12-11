@@ -136,3 +136,130 @@ def test_watch_alias_player2_does_not_write(monkeypatch):
     )
     assert result.exit_code == 0
     assert calls and calls[0][0] == 0x803C08D8
+
+
+# ---------------------------------------------------------------------------
+# memory snapshot-p2 (F0) - somente leitura, com mocks
+# ---------------------------------------------------------------------------
+MANAGER = 0x803D0000
+CTRL0 = 0x80B00000
+CTRL1 = 0x80B01000
+VT_CTRL0 = 0x8009A8D0
+VT_CTRL1_LIXO = 0x80354220
+
+
+def _fake_read_factory(overrides=None, fail_at=None):
+    """Cria read_bytes falso: overrides por (endereco, tamanho); frame counter avanca."""
+    overrides = dict(overrides or {})
+    estado = {"frame": 100}
+
+    def fake_read(address, size=4):
+        if fail_at is not None and address == fail_at:
+            raise dme_adapter.MemoryReadError(f"mock: falha em 0x{address:08X}")
+        if address == 0x80570FF4:
+            estado["frame"] += 1
+            return struct.pack(">I", estado["frame"])
+        chave = (address, size)
+        if chave in overrides:
+            valor = overrides[chave]
+            return valor() if callable(valor) else valor
+        return b"\x00" * size
+
+    return fake_read
+
+
+def _overrides_validos():
+    return {
+        (0x805711C0, 4): struct.pack(">I", MANAGER),
+        (MANAGER + 0x04, 4): struct.pack(">I", CTRL0),
+        (MANAGER + 0x08, 4): struct.pack(">I", CTRL1),
+        (MANAGER + 0x3314, 4): struct.pack(">I", 0),
+        (CTRL0, 4): struct.pack(">I", VT_CTRL0),
+        (CTRL1, 4): struct.pack(">I", VT_CTRL1_LIXO),
+    }
+
+
+def _invoke_p2(monkeypatch, tmp_path, fake_read):
+    import rfcoop_cli.commands.memory as memmod
+
+    monkeypatch.setattr(memmod, "read_bytes", fake_read)
+    monkeypatch.setattr(memmod, "FRAME_SAMPLE_WAIT", 0)
+    return CliRunner().invoke(
+        app, ["--no-report", "--json", "memory", "snapshot-p2", "--out", str(tmp_path)]
+    )
+
+
+def test_snapshot_p2_success(monkeypatch, tmp_path):
+    result = _invoke_p2(monkeypatch, tmp_path, _fake_read_factory(_overrides_validos()))
+    assert result.exit_code == 0
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "PASS"
+    assert payload["read_only"] is True
+    assert payload["game_functions_called"] is False
+    assert payload["validations"]["manager_pointer"] == f"0x{MANAGER:08X}"
+    assert payload["validations"]["ctrl0_pointer"] == f"0x{CTRL0:08X}"
+    assert payload["validations"]["ctrl1_pointer"] == f"0x{CTRL1:08X}"
+    assert payload["validations"]["ctrl0_vtable_ok"] is True
+    assert payload["validations"]["ctrl1_initialized"] is False
+    assert payload["validations"]["frame_advancing"] is True
+
+    pasta = next(tmp_path.glob("snapshot_p2_*"))
+    esperados = {
+        "manager.bin": 0x3320,
+        "ctrl0.bin": 0x400,
+        "ctrl1.bin": 0x400,
+        "input_global.bin": 8,
+        "input_auxiliar.bin": 0x28 + 0x10 + 0x4C,
+        "ch0.bin": 0x954,
+        "ch1.bin": 0x954,
+    }
+    for nome, tamanho in esperados.items():
+        arq = pasta / nome
+        assert arq.is_file(), nome
+        assert arq.stat().st_size == tamanho, nome
+    # manifesto consistente com os .bin (SHA-256)
+    import hashlib
+
+    man = json.loads((pasta / "manifest.json").read_text(encoding="utf-8"))
+    for nome in esperados:
+        chave = nome.replace(".bin", "")
+        assert man["regions"][chave]["sha256"] == hashlib.sha256(
+            (pasta / nome).read_bytes()
+        ).hexdigest()
+
+
+def test_snapshot_p2_manager_invalido(monkeypatch, tmp_path):
+    over = _overrides_validos()
+    over[(0x805711C0, 4)] = struct.pack(">I", 0)
+    result = _invoke_p2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "FAIL"
+    assert "manager invalido" in payload["validations"]["failure_reason"]
+
+
+def test_snapshot_p2_ctrl_invalido(monkeypatch, tmp_path):
+    over = _overrides_validos()
+    over[(MANAGER + 0x08, 4)] = struct.pack(">I", 0)  # ctrl1 nulo
+    result = _invoke_p2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "FAIL"
+    assert "ctrl1 invalido" in payload["validations"]["failure_reason"]
+
+
+def test_snapshot_p2_leitura_incompleta(monkeypatch, tmp_path):
+    result = _invoke_p2(monkeypatch, tmp_path, _fake_read_factory(_overrides_validos(), fail_at=MANAGER + 0x08))
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "FAIL"
+    assert "leitura falhou" in payload["validations"]["failure_reason"]
+
+
+def test_snapshot_p2_dolphin_fechado(monkeypatch, tmp_path):
+    result = _invoke_p2(monkeypatch, tmp_path, _fake_read_factory(fail_at=0x805711C0))
+    assert result.exit_code == 1
+    payload = json.loads(result.stdout)
+    assert payload["status"] == "FAIL"
+    assert "leitura falhou" in payload["validations"]["failure_reason"]
+    assert list(tmp_path.glob("snapshot_p2_*")) == []
