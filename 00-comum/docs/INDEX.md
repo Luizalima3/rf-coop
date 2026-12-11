@@ -117,6 +117,7 @@
 │   └── TESTES_UNICORN_CAVE_RECONCILIADA.md
 │
 ├── investigacao/                 # Investigações técnicas detalhadas
+│   ├── DME_INCOMPATIBILIDADE_DOLPHIN_2609B_10_12.md  # DME x Dolphin 2609b (resolvido c/ shim)
 │   ├── CAMINHO_DESENHO_REAL_06_12.md
 │   ├── CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md
 │   ├── COOP_LOCAL_IMPLEMENTACAO_06_12.md

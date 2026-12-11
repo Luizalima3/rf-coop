@@ -51,9 +51,13 @@ Documento enxuto, substituindo seções históricas de ESTADO_ATUAL.md
 
 ## 5. Bloqueadores Atuais
 
-1. **`dolphin_memory_engine` não conecta** — v1.3.1/1.2.0 falham em `hook()`; build from source falha no CMake (path `/home/JAN/...` no Windows). **Impede todos os scripts oficiais.**
-2. **GDB stub single-session** — Só 1 conexão por sessão Dolphin; não permite monitoramento contínuo.
-3. **Spawn não confirmado** — Hook executa, mailbox `flag=1` persiste, `pool[5]=0` no primeiro hit.
+1. ~~**`dolphin_memory_engine` não conecta**~~ ✅ **RESOLVIDO 10/12** com shim puro-Python
+   (`00-comum/ferramentas/dme_shim/`). Causa raiz: MEM1 mapeada como região de 32 MiB
+   (DME exige 24 MiB exatos) + descoberta de processo escolhendo zumbis.
+   Ver `investigacao/DME_INCOMPATIBILIDADE_DOLPHIN_2609B_10_12.md`.
+2. **GDB stub single-session** — Só 1 conexão por sessão Dolphin; usado apenas para retomar o core (`c`).
+3. **Spawn não confirmado** — sessão anterior perdida (processo morreu); savestate s05 recarregado
+   (hook original, pool[5] residual, limite=1). Preparação de spawn precisa ser refeita.
 
 ## 6. Próxima task
 

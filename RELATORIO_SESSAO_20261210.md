@@ -52,15 +52,21 @@
 ⚠️ pool[5] = 0 (spawn não completou no primeiro hit)
 ```
 
-### 2.3 Problema Identificado: dolphin_memory_engine
+### 2.3 Problema Identificado: dolphin_memory_engine → **RESOLVIDO (ver §12)**
+
 | Tentativa | Resultado |
 |-----------|-----------|
-| v1.3.1 (pip) | `hook()` retorna False, status=2, não conecta |
+| v1.3.1 (pip) | `hook()` retorna False, status=2 (`noEmu`), não conecta |
 | v1.2.0 (pip) | Mesmo comportamento |
 | v1.1.0 (build from source) | Falha no CMake (path /home/JAN/... no Windows) |
 | GitHub latest (d280179) | Mesma falha CMake |
+| Execução como admin | Também status=2 |
 
-**Consequência:** Não é possível usar scripts oficiais (`spawn_pc07_seguro.py`, `instalar_controller_v3.py`, etc.) que dependem de `dolphin_memory_engine`.
+**Causa raiz (10/12):** MEM1 mapeada como região de 32 MiB (DME exige 24 MiB
+exatos) + descoberta de processo escolhendo zumbis. **Solução:** shim
+puro-Python em `00-comum/ferramentas/dme_shim/` (instalado com backup do
+nativo). Detalhes em
+`00-comum/docs/investigacao/DME_INCOMPATIBILIDADE_DOLPHIN_2609B_10_12.md`.
 
 ---
 
@@ -231,12 +237,49 @@ python full_spawn_gdb_v3.py
 - ✅ Breakpoint na cave atingido — prova de execução do hook
 
 **O que falta:**
-- ❌ Confirmação do spawn do 2º Raguna (PC07)
-- ❌ `dolphin_memory_engine` funcional (bloqueador crítico)
+- ❌ Confirmação do spawn do 2º Raguna (PC07) — hook e slot preparado da sessão anterior perdidos (processo morreu); savestate recarregado
+- ~~❌ `dolphin_memory_engine` funcional~~ ✅ **RESOLVIDO** com shim puro-Python (§12)
 - ❌ Inicialização do CTRL2 nativo
 - ❌ Validação de controle independente (CH0 vs CH1)
 
-**Recomendação:** Resolver compatibilidade do `dolphin_memory_engine` com Dolphin 2609b no Windows (compilar do source com CMake corrigido, ou usar versão compatível). Sem isso, não é possível prosseguir com os testes oficiais documentados.
+**Recomendação:** Prosseguir com a preparação do spawn usando o shim (com autorização para escritas de RAM).
+
+---
+
+## 12. Continuação da Sessão — Resolução do DME (10/12/2026)
+
+### Causa raiz identificada
+1. **MEM1 mapeada como 32 MiB** (não 24 MiB exatos que o DME exige) — região
+   `0x028B85C80000` contém frame counter (`0x394F`) e pool[7] (`0x929EA3A0`),
+   provando ser a MEM1.
+2. **findPID() do DME escolhe o primeiro "Dolphin.exe"** mesmo quando
+   OpenProcess falha (processos-zumbi envenenam a descoberta).
+3. **Elevação não era o problema principal** — mesmo elevado o DME retorna
+   status 2 (`noEmu`).
+
+### Solução
+Shim puro-Python compatível com a API do DME
+(`00-comum/ferramentas/dme_shim/dolphin_memory_engine/`), instalado em
+site-packages com backup do nativo (`dolphin_memory_engine_native`).
+
+### Teste de conexão
+```
+spawn_pc07_seguro.py --check
+frame: 0x394f  hook: 0x4bf70f65
+slot 5 livre: False  pool[5]: 0x929e8ce0  estado: 0x0
+limite: 1
+Raguna 1: pool7 = 0x929ea3a0  vtable = 0x80363e80
+```
+
+### Estado do jogo após recarga do s05
+- Hook: original (não injetado), cave zerada
+- pool[5]: residual `0x929E8CE0` (bloco5 zerado, classificação 0000)
+- limite: 1; mailbox limpa
+- Raguna 1 intacto (`0x929EA3A0`, vtable `0x80363E80`, raiz `0x92A020C0`)
+
+### Documentação gerada
+- `00-comum/docs/investigacao/DME_INCOMPATIBILIDADE_DOLPHIN_2609B_10_12.md`
+- `ESTADO_CONSOLIDADO.md` e `LOG.md` atualizados
 
 ---
 

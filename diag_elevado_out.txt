@@ -1,0 +1,11 @@
+=== ELEVADO: admin=1 ===
+PID 39156: OpenProcess OK
+  MEM1=NAO MEM2=NAO
+
+PID 41352: OpenProcess OK
+  MEM2 @ 0x14AA74B0000 (0x4000000) type=0x40000
+  MEM1=NAO MEM2=SIM
+
+=== DME hook ===
+is_hooked: False
+status: 2

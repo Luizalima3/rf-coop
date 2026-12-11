@@ -2,6 +2,11 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-10 | CAUSA RAIZ do DME resolvida: MEM1 do Dolphin 2609b e mapeada como regiao MAPPED de 32 MiB (nao 24 MiB exatos como o DME exige) + findPID escolhe o primeiro Dolphin.exe mesmo quando OpenProcess falha | RESOLVIDO | Evidencia: regiao 0x028B85C80000 (32MiB RW) contem frame counter 0x394F em +0x570FF4 e pool[7]=0x929EA3A0 em +0x4863F4; DME nativo retorna status 2 (noEmu) mesmo elevado | `diag_regioes_conteudo.py`, source randovania/py-dolphin-memory-engine
+- 2026-12-10 | Solucao: shim puro-Python compativel com a API do DME, instalado em site-packages com backup do nativo (dolphin_memory_engine_native) | FUNCIONANDO | `spawn_pc07_seguro.py --check` executa; leituras batem com documentacao (pool7=0x929ea3a0, frame=0x394f) | `00-comum/ferramentas/dme_shim/dolphin_memory_engine/__init__.py`
+- 2026-12-10 | Documentacao: investigacao/DME_INCOMPATIBILIDADE_DOLPHIN_2609B_10_12.md criada; ESTADO_CONSOLIDADO atualizado | DOCUMENTADO | Bloqueador DME marcado como resolvido
+- 2026-12-10 | Sessao anterior perdida: processo Dolphin do hook morreu; savestate s05 recarregado | ESTADO PERDIDO | Hook original (0x4bf70f65), cave zerada, pool[5] residual 0x929e8ce0, limite=1 | `dump_estado_atual.py`
+
 - 2026-12-10 | SESSÃO 10/12 — Hook injetado e executando via GDB; Slot 5 preparado (PC07); Core rodando Interpreter64 | Hook em 0x800F35E8 → cave 0x80408000; Breakpoint em 0x80408000 atingido (T0540:80408000); Frame 0x394f→0x3951; Mailbox flag=1 slot=5 ativa | CONFIRMADO | GDB stub + hook.bin 252B + patch 0x48314A19; `full_spawn_gdb_v3.py`; `final_verify_gdb.py` |
 - 2026-12-10 | dolphin_memory_engine não conecta (v1.3.1, 1.2.0, 1.1.0, build from source) | `hook()` retorna False, status=2; build falha no CMake (path /home/JAN/ no Windows) | BLOQUEADOR | pip install + git clone source; impede scripts oficiais |
 - 2026-12-10 | Slot 5 limpo e preparado via GDB | pool[5]=0, estado=0, class PC07 (b=0x08), limite=2, mailbox flag=1 pos=(72,1,323) | FEITO | GDB writes: 0x804863EC, 0x804867A4, 0x8049B14D, 0x8046B7EC, 0x80408220 |
