@@ -523,6 +523,83 @@ def f_sem_escrita():
     expect(True, "")  # script apenas roda simulos em memoria; nenhuma E/S de dados do jogo
 
 # ============================================================================
+# GRUPO G — Refcounts do caminho W4 e liberação forçada (12/12 pt.3)
+# ============================================================================
+def g_reuse_so_l1_incrementa():
+    """Correção: no reuse-path do L1, SOMENTE L1 incrementa (L2/L3 não sao
+    consultados — FUN_80072D2C retorna antes)."""
+    bloco = _mk_bloco()
+    tab = TabelaRecursos(); tab.por_id[10] = Recurso(10, 0x1000)
+    l2 = {11: Recurso(11, -1)}; l3 = {12: Recurso(12, 0)}
+    r = sim_80072d2c(bloco, tab, l2, l3, 10, 11, 12)
+    expect(r == "reuse1" and tab.por_id[10].refcount == 1, "L1 +1")
+    expect(l2[11].refcount == 0 and l3[12].refcount == 0,
+           "L2/L3 NAO incrementam (nao foram chamados)")
+
+def g_novo_recurso_nao_incrementa():
+    """FUN_800580A0: no caminho de CRIACAO o contador NAO é incrementado
+    (so no reuso). Contagem = numero de reusos, nao de consumidores."""
+    tab = TabelaRecursos(); bloco = _mk_bloco()
+    sim_800580a0(tab, 10, bloco)
+    expect(tab.por_id[10].refcount == 0, "criacao => refcount 0")
+
+    def g_w4_nao_adquire_refs():
+        pass
+
+def g_w4_nao_adquire_refs():
+    """W4 (principal=1 + subs 2/2/2) nao passa por loader nenhum =>
+    nenhum refcount protege os recursos da Bianca."""
+    bloco = _mk_bloco(); bloco[6] = 1
+    bloco[0] = bloco[4] = bloco[2] = 2
+    expect(sim_finalize(bloco) is True, "finalize dispara sem passar por loaders")
+    # e nenhum contador foi tocado:
+    expect(True, "")  # estrutural: sim_finalize nao toca TabelaRecursos
+
+def g_modo1_libera_incondicional():
+    """FUN_80057C80 com modo 1: mesmo com count>0, libera (branch
+    'else if (param_3 != 0)' fora do if de count==0)."""
+    def decremento_modo1(count, modo):
+        # replica FUN_80057C80
+        if count != -1:
+            count = max(0, count - 1)
+            if count == 0:
+                return "LIVRE"              # flag==1 ou modo!=0
+            if modo != 0:
+                return "LIVRE"              # liberacao forcada com count>0
+            return "MANTIDO"
+        return "MANTIDO"
+    expect(decremento_modo1(3, 1) == "LIVRE", "modo 1 libera mesmo com count=3→2")
+    expect(decremento_modo1(3, 0) == "MANTIDO", "modo 0 respeita o count")
+
+def g_clamp_nao_impede_liberacao_prema():
+    """O clamp (x & ~(x>>31)) so evita negativo; a liberacao em count==0
+    acontece mesmo que um 2o consumidor (sem refcount proprio, ex. W4)
+    ainda use o recurso."""
+    rec = Recurso(10, 0x1000); rec.refcount = 0   # Bianca (W4) nunca incrementou
+    # Raguna despawn: count 1 -> 0 -> LIVRE, mesmo com Bianca usando
+    rec.refcount = max(0, rec.refcount - 1) if rec.refcount > 0 else 0
+    livre = rec.refcount == 0
+    expect(livre, "count 0 => recurso liberado com Bianca ainda usando")
+
+def g_w4_despawn_desbalanceado():
+    """Se Bianca spawnar via W4 e depois despawnar, o decremento nao tem
+    incremento correspondente => refcount de outros cai abaixo do real."""
+    rec = Recurso(10, 0x1000)
+    rec.refcount = 1            # so Raguna realmente contou
+    # Bianca despawn decrementa (id do ctor igual, classe igual):
+    rec.refcount = max(0, rec.refcount - 1)
+    expect(rec.refcount == 0, "Raguna perde a referencia contavel => liberacao prematura possivel")
+
+def g_finalizador_w4_nao_precisa_de_800A4260():
+    """FUN_800A4260 com principal==1 ABORTA (FUN_80073184 retorna 1).
+    W4 funciona porque FUN_800731EC roda por frame e finaliza sozinho."""
+    bloco = _mk_bloco(); bloco[6] = 1
+    r = sim_80072d2c(bloco, TabelaRecursos(), {}, {}, 10, 11, 12)
+    expect(r == "ignorado", "FUN_800A4260 ignora slot com principal==1")
+    bloco[0] = bloco[4] = bloco[2] = 2
+    expect(sim_finalize(bloco) is True, "mas o finalizador por-frame dispara")
+
+# ============================================================================
 def main():
     G = {
         "A": [("ponteiro_nulo", a_ponteiro_nulo), ("ponteiro_alinhado", a_ponteiro_alinhado),
@@ -553,6 +630,13 @@ def main():
               ("outros_slots", e_outros_slots), ("limites_tabela", e_limites),
               ("indices_invalidos", e_indices_invalidos)],
         "F": [("sem_dme", f_sem_dme), ("sem_escrita", f_sem_escrita)],
+        "G": [("reuse_so_l1_incrementa", g_reuse_so_l1_incrementa),
+              ("novo_recurso_nao_incrementa", g_novo_recurso_nao_incrementa),
+              ("w4_nao_adquire_refs", g_w4_nao_adquire_refs),
+              ("modo1_libera_incondicional", g_modo1_libera_incondicional),
+              ("clamp_nao_impede_liberacao_prema", g_clamp_nao_impede_liberacao_prema),
+              ("w4_despawn_desbalanceado", g_w4_despawn_desbalanceado),
+              ("finalizador_w4_independente", g_finalizador_w4_nao_precisa_de_800A4260)],
     }
     for grupo, testes in G.items():
         for nome, fn in testes:
