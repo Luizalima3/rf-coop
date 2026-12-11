@@ -55,13 +55,21 @@ def f32(a): return struct.unpack(">f", dme.read_bytes(a, 4))[0]
 def u8(a):  return dme.read_bytes(a, 1)[0]
 
 def _dolphin_pid():
-    """Localiza o PID real do processo Dolphin."""
-    if psutil is None:
+    """Localiza o PID real do processo Dolphin (psutil ou tasklist)."""
+    if psutil is not None:
+        for p in psutil.process_iter(["pid", "name"]):
+            n = (p.info["name"] or "").lower()
+            if "dolphin" in n:
+                return p.info["pid"], n
         return None, None
-    for p in psutil.process_iter(["pid", "name"]):
-        n = (p.info["name"] or "").lower()
-        if "dolphin" in n:
-            return p.info["pid"], n
+    import subprocess
+    out = subprocess.run(["tasklist", "/FI", "IMAGENAME eq Dolphin.exe"],
+                         capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        if "dolphin" in line.lower():
+            parts = line.split()
+            if len(parts) >= 2 and parts[1].isdigit():
+                return int(parts[1]), "Dolphin.exe"
     return None, None
 
 def _ler_reg_l1(rid):
