@@ -1,0 +1,13 @@
+RF-COOP — DIAGNOSTICO DINAMICO DA ETAPA 1 (somente leitura)
+execucao: EXECUÇÃO CONFIRMADA
+frames: [15159, 15161, 15161, 15163, 15163, 15165, 15165, 15167, 15169, 15169, 15171, 15171]
+distintos: 7  avancos: 6  retrocessos: 0
+erros de leitura: 0
+raguna_integro: True  pos: [52.0, 1.0, 323.0]
+pool5_ptr: 0x929E8CE0
+bloco5: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+classe: a=0 b=0 -> 0x1B
+lista: count=1 real=1 consistente=True
+subobjetos Raguna x historico compativeis: True
+json: C:\Users\JAN\rf coop\00-comum\evidencias\spawn_pc07_controlado\diag_etapa1_dinamico_20261211_165019.json
+sha256: 01c03a45db881af5f14347abf49b07e81612cc82f2bedd7447647398ba7011cb
