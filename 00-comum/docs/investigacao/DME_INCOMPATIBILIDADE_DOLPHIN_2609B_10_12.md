@@ -135,7 +135,18 @@ Remove-Item "$sp\dolphin_memory_engine" -Recurse -Force
 Rename-Item "$sp\dolphin_memory_engine_native" "dolphin_memory_engine"
 ```
 
-## 6. Lições
+## 6. Hardening do shim (10/12, revisão técnica)
+
+O shim declara explicitamente `argtypes`/`restype` de todas as WinAPI usadas
+(`OpenProcess`, `CloseHandle`, `CreateToolhelp32Snapshot`, `Process32First/Next`,
+`VirtualQueryEx`, `ReadProcessMemory`, `WriteProcessMemory`).
+
+Motivo: em Python 64-bit, sem `restype` o ctypes assume `int` de 32 bits e pode
+**truncar handles** (`HANDLE` tem 64 bits). Handles agora são `wt.HANDLE` e
+ponteiros são `c_void_p`. Re-testado após a correção: leituras corretas
+(frame `0x394F`, pool[7] `0x929EA3A0`).
+
+## 7. Lições
 
 - Status do DME precisa ser decodificado pelo enum do source, não por suposição
 - Elevação não substitui compatibilidade de layout de memória

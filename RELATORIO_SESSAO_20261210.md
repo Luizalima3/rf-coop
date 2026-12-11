@@ -279,7 +279,36 @@ Raguna 1: pool7 = 0x929ea3a0  vtable = 0x80363e80
 
 ### Documentação gerada
 - `00-comum/docs/investigacao/DME_INCOMPATIBILIDADE_DOLPHIN_2609B_10_12.md`
+- `00-comum/docs/investigacao/LAYOUT_BLOCO_ESTADO_SLOT5_VERIFICADO_10_12.md`
 - `ESTADO_CONSOLIDADO.md` e `LOG.md` atualizados
+
+---
+
+## 13. Estado corrente (após revisão de 10/12)
+
+> Este relatório registra a sequência histórica. O **estado atual** está em
+> `00-comum/docs/ESTADO_CONSOLIDADO.md` §3. Resumo:
+
+| Item | Estado |
+|---|---|
+| Comunicação com Dolphin | ✅ Resolvida (shim) |
+| Leitura de memória | ✅ Validada |
+| Hook de frame | ❌ Precisa reinstalar (sessão perdida) |
+| Slot 5 | ⚠️ Ponteiro residual `0x929E8CE0` |
+| Spawn PC07 | ⏳ Pendente |
+| CTRL2 e CH1 | ❌ Não validados |
+| Coop funcional | ❌ Não comprovado |
+
+### Verificações extra desta revisão
+- **Divergência de endereços esclarecida:** `BLOCO5 = 0x804866E4 + 5*0x34 = 0x804867E8`;
+  state word `0x804866FC + 5*0x34 = 0x80486800` = bloco + 0x18 (mesmos endereços por
+  construção). O valor `0x804867A4` citado antes era erro de rótulo em texto,
+  nunca usado em operação real. Prova empírica: estado do slot 7 = 2 (como documentado).
+  Ver `00-comum/docs/investigacao/LAYOUT_BLOCO_ESTADO_SLOT5_VERIFICADO_10_12.md`.
+- **Backups:** `backup_20261210_201034` e `backup_20261210_202541` completos
+  (manifest com bloco5 @ `0x804867E8`); 3 diretórios vazios de execuções abortadas.
+- **Shim:** `argtypes`/`restype` explícitos para todas as WinAPI (handles 64-bit),
+  re-testado com leitura correta.
 
 ---
 

@@ -75,6 +75,29 @@ class _PROCESSENTRY32(ctypes.Structure):
     ]
 
 
+# --- Assinaturas WinAPI explícitas (obrigatório em 64-bit: handles/ponteiros
+# --- têm 64 bits; sem restype o ctypes assume int de 32 bits e trunca) ---
+kernel32.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
+kernel32.OpenProcess.restype = wt.HANDLE
+kernel32.CloseHandle.argtypes = [wt.HANDLE]
+kernel32.CloseHandle.restype = wt.BOOL
+kernel32.CreateToolhelp32Snapshot.argtypes = [wt.DWORD, wt.DWORD]
+kernel32.CreateToolhelp32Snapshot.restype = wt.HANDLE
+kernel32.Process32First.argtypes = [wt.HANDLE, ctypes.POINTER(_PROCESSENTRY32)]
+kernel32.Process32First.restype = wt.BOOL
+kernel32.Process32Next.argtypes = [wt.HANDLE, ctypes.POINTER(_PROCESSENTRY32)]
+kernel32.Process32Next.restype = wt.BOOL
+kernel32.VirtualQueryEx.argtypes = [wt.HANDLE, ctypes.c_void_p,
+                                    ctypes.POINTER(_MEMORY_BASIC_INFORMATION), ctypes.c_size_t]
+kernel32.VirtualQueryEx.restype = ctypes.c_size_t
+kernel32.ReadProcessMemory.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_void_p,
+                                       ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
+kernel32.ReadProcessMemory.restype = wt.BOOL
+kernel32.WriteProcessMemory.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_void_p,
+                                        ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
+kernel32.WriteProcessMemory.restype = wt.BOOL
+
+
 class _State:
     handle = None
     pid = -1

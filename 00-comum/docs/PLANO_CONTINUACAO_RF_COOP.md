@@ -9,31 +9,36 @@ ModernGekko não suporta hooks no estado atual (sem LLVM, `--no-mods`).
 
 ## 2. Fase 1 — Estado limpo do jogo
 
-### T1.1 — Savestate com slot 5 livre — **CONCLUÍDO (10/12/2026)**
+> **Nota 10/12:** a sessão anterior (hook injetado, slot preparado) foi **perdida**
+> com a morte do processo Dolphin. O savestate s05 foi recarregado do zero.
+> Estado atual verificado: hook original, pool[5] residual `0x929E8CE0`,
+> bloco de estado zerado, limite=1, mailbox limpa.
 
-Savestate s05 usado. Slot 5 limpo via GDB:
-- `pool[5] = 0` (0x804863EC)
-- Estado slot 5 = 0 (0x804867A4)
-- Classificação PC07 (b=0x08) em 0x8049B14D
-- Limite = 2 em 0x8046B7EC
-- Mailbox ativa em 0x80408220: `flag=1, slot=5, pos=(72,1,323)`
+### T1.1 — Savestate com slot 5 livre — **PENDENTE (refazer)**
 
-### T1.2 — Spawn PC07 — **EM ANDAMENTO**
+Pré-condição para as escritas (com backup e rollback):
+- `pool[5] = 0` (`0x804863EC`)
+- Bloco de estado do slot 5 = 0 (`0x804867E8..0x8048681B`, 52 B; state word em `0x80486800`)
+- Classificação PC07 `00 08` em (`0x8049B14D`) — escrita feita pelo próprio script de spawn
+- Limite = 2 em `0x8046B7EC` (durante o spawn)
 
-**Status:** Hook injetado e executando (cave 0x80408000), mailbox preparada, aguardando processamento.
+Layout verificado em `investigacao/LAYOUT_BLOCO_ESTADO_SLOT5_VERIFICADO_10_12.md`.
 
-**Procedimento via GDB (já executado):**
-```
-1. Inject hook: cave 0x80408000 + patch 0x800F35E8=0x48314A19
-2. Clear slot 5: pool[5]=0, estado=0
-3. Set PC07: b=0x08 @ 0x8049B14D
-4. Limit = 2 @ 0x8046B7EC
-5. Mailbox spawn @ 0x80408220: flag=1, slot=5, pos=(72,1,323)
-6. Breakpoint @ 0x80408000 (cave entry) → ATINGIDO (T0540:80408000)
-7. Core rodando: frame 0x394f → 0x3951+
-```
+Ferramenta de verificação: `spawn_pc07_seguro.py --check` (somente leitura).
 
-**Pendente:** Confirmar que `FUN_800A4260` foi chamado e `pool[5]` populado.
+### T1.2 — Spawn PC07 — **PENDENTE**
+
+**Sequência correta (autorização por etapa):**
+1. `inject_hook.py --apply` (backup + verificação; patch `0x48314A19` em `0x800F35E8`)
+2. Liberar slot 5 residual (escritas verificadas com manifest de backup)
+3. Retomar o core via GDB `c` (único método que retoma; stub single-session)
+4. `spawn_pc07_seguro.py --apply --confirm WRITE`
+   (limite 2 → mailbox `0x80408220` → verifica vtable `0x80363E80`, classe `0x23`,
+   registro na lista, mesh `PC07N_L` → limite 9; rollback automático em falha)
+
+**Histórico do que já foi comprovado antes da perda da sessão:**
+cave executou (breakpoint `T0540:80408000`), core retomou, frame avançou.
+O spawn em si não foi confirmado.
 
 ### T1.3 — Confirmação visual
 

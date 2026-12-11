@@ -118,6 +118,7 @@
 │
 ├── investigacao/                 # Investigações técnicas detalhadas
 │   ├── DME_INCOMPATIBILIDADE_DOLPHIN_2609B_10_12.md  # DME x Dolphin 2609b (resolvido c/ shim)
+│   ├── LAYOUT_BLOCO_ESTADO_SLOT5_VERIFICADO_10_12.md # Endereços do slot 5 verificados
 │   ├── CAMINHO_DESENHO_REAL_06_12.md
 │   ├── CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md
 │   ├── COOP_LOCAL_IMPLEMENTACAO_06_12.md

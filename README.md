@@ -53,8 +53,11 @@ rfcoop-cli/                        # CLI de testes (82 testes unitários passand
 
 ## Task Atual
 
-**T2.2** — Obter savestate com slot 5 livre (`Shift+F9` em slot novo) e confirmar com `verificar_slot_livre.py`.
-Depois: **T2.3** — Spawn PC07 (`spawn_pc07_seguro.py --apply --confirm WRITE`).
+**Retomar a preparação do spawn PC07** (sessão anterior perdida — savestate s05 recarregado):
+1. `inject_hook.py --apply` → 2. liberar slot 5 residual → 3. retomar core via GDB → 4. `spawn_pc07_seguro.py --apply --confirm WRITE`.
+
+Estado corrente: hook original, pool[5] residual, limite=1, mailbox limpa
+(ver `00-comum/docs/ESTADO_CONSOLIDADO.md` §3).
 
 ## Gates Oficiais (Status Atual)
 
