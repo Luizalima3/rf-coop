@@ -103,3 +103,55 @@ EXIGE --confirm WRITE (--init-ctrl escreve em CTRL2 0x8048A100)
 - Nenhuma injeção no Dolphin (hook.bin novo ainda NÃO aplicado no jogo).
 - Nenhuma escrita na RAM / savestate.
 - Validação dinâmica continua pendente (gates oficiais seguem False).
+
+---
+
+## Revisão final de segurança (continuação 10/12)
+
+### A. hook.bin (268 B) corresponde à fonte atual? ✅ SIM
+
+Rebuild em pasta temporária com o mesmo toolchain devkitPPC e comparação:
+
+```
+reconstruido: 268 bytes  SHA256 3FF2EF9CD9249BB55F2FF1D1DA2B4E463F9146A86B95DF598AB791AC5358756D
+instalado:    268 bytes  SHA256 3FF2EF9CD9249BB55F2FF1D1DA2B4E463F9146A86B95DF598AB791AC5358756D
+```
+
+### B. O linker resolve `dispatcher_cave` para 0x80409100? ✅ SIM
+
+`powerpc-eabi-nm hook.elf`: `80409100 A dispatcher_cave`
+
+`powerpc-eabi-objdump -d hook.elf`:
+```
+8040802c:  41 82 00 08   beq     80408034
+80408030:  48 00 10 d1   bl      80409100 <dispatcher_cave>
+80408034:  7f e3 fb 78   mr      r3,r31
+```
+
+### C. Instalador combinado inseguro ✅ DESABILITADO
+
+`00-comum/ferramentas/caves_hooks/instalar_v3_e_spawn.py`:
+
+- Antes: retomava core via GDB, escrevia hook, instalava controller/dispatcher,
+  patchava hook do controller, inicializava CTRL2, limpava slot 5, enviava mailbox
+  e setava limite=9 — **sem `--confirm WRITE`, sem backup, sem rollback**.
+- Agora: **desabilitado** (exit 1). Sem bypass. O docstring explica o motivo e
+  aponta as ferramentas separadas. Mantido apenas como registro histórico.
+
+### D. Estado do Dolphin no momento da revisão
+
+`--check` executado nas ferramentas oficiais: **nenhum processo com jogo**
+(apenas cascas zumbis: 39156, 41352, 33656).
+
+**Evidência do Windows Event Log (Application):**
+
+| Hora | Evento |
+|---|---|
+| 18:45:00 | AppHangB1 — Dolphin.exe parou de interagir e foi fechado |
+| 20:41:33 | AppHangB1 — Dolphin.exe parou de interagir e foi fechado |
+| 21:13:59 | AppHangB1 — Dolphin.exe parou de interagir e foi fechado |
+
+Ou seja: as instâncias do Dolphin **travam** (não são fechadas manualmente) e o
+Windows as encerra, deixando cascas impossíveis de matar sem elevação. A sessão
+do jogo morre junto. Recomendação: executar a sequência de spawn numa única
+janela de tempo logo após o boot, enquanto a instância estiver saudável.

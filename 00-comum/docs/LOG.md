@@ -2,6 +2,11 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-10 | REVISAO DE SEGURANCA: instalador combinado `instalar_v3_e_spawn.py` desabilitado (fazia resume GDB + todas as escritas + limite=9 incondicional, sem --confirm/backup/rollback) | DESABILITADO | script agora sai com exit 1 e aponta ferramentas separadas | docstring do proprio arquivo
+- 2026-12-10 | hook.bin (268 B) verificado reproduzivel da fonte atual: rebuild em temp + SHA256 | VERIFICADO | 3FF2EF9CD9249BB55F2FF1D1DA2B4E463F9146A86B95DF598AB791AC5358756D (reconstruido == instalado) | devkitPPC + Get-FileHash
+- 2026-12-10 | Resolucao do linker para dispatcher_cave verificada no ELF | VERIFICADO | nm: 80409100 A dispatcher_cave; objdump: 80408030: 48 00 10 d1 bl 80409100 <dispatcher_cave> (guardado por beq; r3 restaurado de r31) | powerpc-eabi-objdump
+- 2026-12-10 | CAUSA da perda recorrente de sessao: Dolphin trava (AppHangB1) e o Windows o encerra, deixando cascas zumbis | LIMITACAO | Event Log Application: 18:45, 20:41, 21:13 "AppHangB1 - Dolphin.exe parou de interagir com o Windows e foi fechado"; nenhum jogo rodando no momento | Get-WinEvent
+
 - 2026-12-10 | CONTROLLER v3 corrigido: epilogo restaurava r3 (`lwz 3, 84(1)`), anulando CTRL2 (pool5) e o controlador calculado (demais). Instrucao removida + regressao automatica no gerador | CORRIGIDO | controller_v3.bin regenerado (204 B); Capstone: epilogo sem lwz r3,0x54(r1) | `gerar_caves_v3.py`
 - 2026-12-10 | DISPATCHER ligado ao hook de frame: trampolim agora chama 0x80409100 (com guarda: so se cave instalada), restaura r3 de r31. Antes nunca era chamado | CORRIGIDO | hook.bin 252→268 B; Capstone: bl @0x80408030 -> 0x80409100 | `hook_trampoline.s` + devkitPPC `C:\devkitPro\devkitPPC`
 - 2026-12-10 | `--init-ctrl` agora exige `--confirm WRITE` (antes escrevia 5 regioes em CTRL2 sem confirmacao) | CORRIGIDO | `main()` recusa sem confirmacao | `instalar_controller_v3.py`

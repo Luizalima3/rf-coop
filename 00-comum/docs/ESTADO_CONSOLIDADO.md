@@ -34,7 +34,15 @@ Documento enxuto do estado atual. O histórico cronológico completo fica em
 - **Estabilidade**: ator válido é estável; trocas de mesh em runtime e
   registro manual na lista causam crash/congelamento.
 
-## 3. Estado corrente do Dolphin (10/12, savestate s05 recém-carregado)
+## 3. Estado corrente do Dolphin (10/12, final da revisão)
+
+**Nenhum processo com jogo rodando** — apenas cascas zumbis (`Dolphin.exe`
+36-44 KB, sem janela): 39156, 41352, 33656. O Windows Event Log mostra
+**AppHangB1** às 18:45, 20:41 e 21:13 ("Dolphin.exe parou de interagir com o
+Windows e foi fechado") — as instâncias travam e o Windows as encerra,
+deixando cascas impossíveis de matar sem elevação.
+
+Último estado verificado (savestate s05 recém-carregado, antes do hang):
 
 | Item | Valor |
 |---|---|
