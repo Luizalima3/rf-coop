@@ -14,8 +14,9 @@
 ## A. DESCOBERTAS CONFIRMADAS COM EVIDÊNCIA
 
 ### A1. Correção crítica: endereço do byte de classificação
+
 | Item | Valor correto | Observação |
-|---|---|---|
+| --- | --- | --- |
 | byte `a` do slot 5 | `0x8049B035 + 5*0x38 = 0x8049B145` | lido por `FUN_8007DAE8` (uVar4) |
 | **byte `b` do slot 5** | **`0x8049B036 + 5*0x38 = 0x8049B14E`** | lido por `FUN_8007DAE8` (uVar5); **é este byte que define a classe no case 5** (`uVar4 = uVar5 + 0x1B`) |
 | Patch do mod (10/12) | escreveu **2 bytes** `00 08` a partir de `0x8049B14D` | manifesto: `"addr": "0x8049B14D", "size": 2` ⇒ cobre `0x8049B14D`(a?) e `0x8049B14E`(b). Alguns scripts citam `0x8049B14D` como "byte b" — o offset exato dentro do stride é `+1` do byte `a` |
@@ -25,10 +26,11 @@ cálculo exato mostra que o byte decisivo é `0x8049B14E`; a patch de 2 bytes co
 os dois, por isso funcionou. O procedimento de leitura valida `0x8049B14E`.
 
 ### A2. Reuse-path — comporta-se como modelo, MAS o bloqueio é mais grave (e a mitigação, diferente)
+
 Confirmado com os decompilados completos de `FUN_800580A0/583C8/58DEC`:
 
 | Loader | Condição de "novo" | O que faz quando "já presente" |
-|---|---|---|
+| --- | --- | --- |
 | L1 `FUN_800580A0` | recurso **ausente** da lista `0x80469958` | `entry->0x18 += 1` e **retorna 0** |
 | L2 `FUN_800583C8` | handle do registro == **-1** | `reg+0x20 += 1` e retorna **False** |
 | L3 `FUN_80058DEC` | contador `reg+0x0C` chega a **< 2** (1º uso) | `reg+0x0C += 1` e retorna **False** |
@@ -44,6 +46,7 @@ recursos do PC07 esteja previamente em `0x80469958`. Demonstrado pelos testes
 `reuse_principal2_bloqueia_finalize` e `mitigacao_principal1` (Grupo B).
 
 **Cenários simulados** (simulação fiel do código, 52/52 PASS):
+
 - (A) 3 recursos novos → principal 1 → subs 1/1/1 → callbacks → 2/2/2 → **finalize OK**
 - (B) 3 presentes → principal 2 direto, subs 0/0/0 → **finalize NUNCA**
 - (C) só L1 presente → igual (B) (o L2/L3 nem são consultados)
@@ -53,6 +56,7 @@ recursos do PC07 esteja previamente em `0x80469958`. Demonstrado pelos testes
   (modelo/arquivo principal), compartilhado com Raguna se o id coincidir.
 
 ### A3. Classificação consultada em TODAS as fases
+
 `FUN_8007DAE8(slot)` é chamada por: `FUN_80072D2C` (1×), callbacks
 (`FUN_80073014/80073090/8007310C`, 1× cada) e `FUN_800731EC` (1×). A classe pode
 mudar **entre** o início da carga e o finalize se alguém alterar o byte — não
@@ -64,6 +68,7 @@ recebe PC07 **sem inconsistência estrutural** (mesma vtable/ctor; os dados
 específicos vêm da tabela de defs).
 
 ### A4. Despawn e reutilização (`FUN_80073390` + `vtable+0x18`)
+
 - Destruído: entidades dependentes (`FUN_80074BC0`: lista `0x8046ADC4`, campo
   `+0x27==slot`), nó da lista de atores, raiz `+0x268` (`FUN_800CF790`), recursos
   (decremento via `FUN_80057C10`/`FUN_80058F78` com modo 1), campos do bloco
@@ -79,6 +84,7 @@ específicos vêm da tabela de defs).
   (nó reutilizado é regravado na inserção) — seguro.
 
 ### A5. Lista de atores — offsets do nó
+
 **Correção:** nó = `[next(+0), prev(+4), ator(+8)]`. A auditoria anterior
 (A6 do 11/12) descreveu `[next(+0), ?, ator(+8)]` — o campo `+4` é **prev**
 (dupla ligação, confirmado por `FUN_8007AFF0` que usa `param_2[1]` como prev e
@@ -87,6 +93,7 @@ decrementado em `FUN_8007AFCC`, que também chama `FUN_8007AE84` quando zera).
 Remoção = **`FUN_8007AFF0`** (chamada por `FUN_80073390`).
 
 ### A6. Spawn × segundo controlador
+
 - O spawn **não atribui controlador**: `FUN_80072D2C`/`FUN_800731EC`/`FUN_80093AD4`
   não consultam `DAT_805711C0` nem `ctrl[1]`.
 - Campo que identifica jogador: **não identificado** no ctor de spawn
@@ -103,8 +110,9 @@ Remoção = **`FUN_8007AFF0`** (chamada por `FUN_80073390`).
   6. Chamadas indiretas por vtable que leem `manager+0x3314`
 
 ### A7. Estado do slot 5 — o que sabemos (estático) e o que falta
+
 | Pergunta | Resposta | Fonte |
-|---|---|---|
+| --- | --- | --- |
 | Objeto íntegro? | Estrutura esperada confirmada estaticamente (0xB34, ctor completo) | decomp + asm |
 | Ponteiro válido? | **Desconhecido agora** — última medição (10/12) = 0 após rollback; precisa de leitura | RELATORIO_SESSAO_20261210 |
 | Vtable? | `0x80363E80` esperada (se o objeto não foi corrompido) | TABELA_33 |
@@ -124,8 +132,9 @@ verificar o id na leitura; se presente, aplicar mitigação do principal=1).
 ---
 
 ## B. CORREÇÕES A INTERPRETAÇÕES ANTERIORES
+
 | Antes | Agora | Prova |
-|---|---|---|
+| --- | --- | --- |
 | Byte da classe do slot 5 = `0x8049B14D` | **`0x8049B14E`** (`0x8049B036+5*0x38`); patch de 2 bytes cobria ambos | `FUN_8007dae8` decomp (uVar5 = `&DAT_8049b036[slot*0x38]`) |
 | Mitigação do reuse-path = pré-marcar subs=2 | **Insuficiente**: principal vai a 2 e bloqueia o finalize; mitigação correta = principal=1 + subs 2/2/2, ou garantir recursos ausentes | testes Grupo B |
 | Nó da lista = `[next, ?, ator]` | Nó = `[next(+0), prev(+4), ator(+8)]` (duplamente ligado) | `FUN_8007aff0` decomp |
@@ -133,8 +142,9 @@ verificar o id na leitura; se presente, aplicar mitigação do principal=1).
 | Despawn deixa slot pronto | `+0x260` pós-despawn não provado (destrutor `FUN_8013E23C`/`FUN_80093A5C` não auditados) | PENDENTE |
 
 ## C. TESTES (offline, sem Dolphin)
+
 | Grupo | Total | PASS | FAIL | BLOCKED |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | A — Integridade do slot | 12 | 12 | 0 | 0 |
 | B — Máquina de estados | 14 | 14 | 0 | 0 |
 | C — Recursos | 10 | 10 | 0 | 0 |
@@ -150,17 +160,20 @@ Leitura preparatória: `python 00-comum/ferramentas/debug/leitura_pre_spawn_pc07
 com o jogo aberto).
 
 ## D. SEGURANÇA
+
 - ❌ Nenhuma escrita na RAM do Dolphin (a única chamada DME falhou na conexão; `leitura_pre_spawn_pc07.py` contém **zero** operações de escrita).
 - ❌ Nenhum spawn, hook, patch ou alteração de savestate/controller/dispatcher.
 - ✅ Todos os testes rodam em memória Python pura; nenhum importa DME.
 
 ## E. PRÓXIMA AÇÃO (a menor que destrava)
+
 Rodar `leitura_pre_spawn_pc07.py` com o Dolphin aberto no savestate limpo.
 Se veredicto = `PRONTO_PARA_SPAWN` (e os recursos do PC07 ausentes da tabela),
 o slot 5 estará caracterizado e o protocolo do
 `PLANO_TESTE_SPAWN_PC07.md` poderá ser solicitado.
 
 ## F. ARQUIVOS
+
 - `00-comum/docs/investigacao/AUDITORIA_PRE_SPAWN_PC07_12_12.md` (este)
 - `00-comum/ferramentas/testes/teste_auditoria_pre_spawn_12_12.py` (novo)
 - `00-comum/ferramentas/debug/leitura_pre_spawn_pc07.py` (novo, READ-ONLY)
