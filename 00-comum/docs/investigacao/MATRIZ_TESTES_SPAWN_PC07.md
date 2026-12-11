@@ -1,9 +1,10 @@
 # MATRIZ TESTES SPAWN PC07 — 12/12/2026
+
 Fonte: `00-comum/ferramentas/testes/teste_auditoria_pre_spawn_12_12.py`
-Log: `00-comum/logs/teste_auditoria_pre_spawn_12_12.txt` · Resultado: **52/53 PASS? = 53 itens, 53 PASS** (52 base + 2 novos − 1 substituído; ver saída real abaixo).
+Log: `00-comum/logs/teste_auditoria_pre_spawn_12_12.txt` · Resultado real final: **TOTAL 52 | PASS 52 | FAIL 0 | BLOCKED 0**.
 
 | Grupo | Teste | O que prova | Resultado |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | A | ponteiro_nulo / alinhado / desalinhado | validadores do pool[5] | PASS ×3 |
 | A | vtable_correta / incorreta | 0x80363E80 vs base 0x80351608 | PASS ×2 |
 | A | objeto_menor_0xB34 | campos +0xB20..+0xB30 exigem 0xB34 | PASS |
