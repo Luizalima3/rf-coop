@@ -2,6 +2,10 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-11 | INVESTIGACAO do AppHangB1 (5 ocorrencias: 18:45 pid19048, 20:41 pid12332, 21:13 pid28916, 21:50 pid43600, 00:54 pid18344): assinatura constante no tempo de compilacao do exe (3291afd4 = PE timestamp), tipo de falha SEMPRE "Top level window is idle" (thread da UI bloqueada), WER Hang Signature 5747, Hang Type 0x8000000 - sem modulo faltoso registrado | INVESTIGADO (somente logs) | Application Hang 1002 + WER Report.wer (C:\ProgramData\...\WER\ReportArchive\AppHang_Dolphin.exe_*); config do perfil: GDBStubEnabled=True (2x), DebugModeEnabled=True, CPUCore=0 Interpreter, OverclockEnable=True, RenderToMain=False | hipotese principal: deadlock UI x thread de CPU/GDB stub no modo debug; s05 nao evidenciado nos logs. Testes de comparacao 1 variavel por vez: NAO executados (aguarda autorizacao)
+
+- 2026-12-11 | Tentativa de manifesto ao vivo com PID real (autorizada): Dolphin relancado com s05 (PID 20396), mas a instancia travou (AppHangB1 00:54:41) antes do shim anexar | INTERROMPIDO conforme instrucao | Event log Application Hang 00:54:41; dispatch-check gerou manifesto BLOCKED (pid=None, todas BLOCKED com motivo) | registros preservados em rfcoop-cli/reports/snapshots/dispatch_check_*; nenhuma escrita na RAM (nunca houve conexao ao jogo)
+
 - 2026-12-11 | F2 REVISAO 3 (4 pendencias): (1) PID obtido SO apos connect() real e registrado no execution record (dolphin_pid/observed.pid); (2) revalidacao final usa ler() isolado por leitura (manager, ctrl0, ctrl1, idx); (3) teste de falha da mailbox comprova que dispatcher/hook continuam; (4) _module()/connect() protegidos - excecao vira BLOCKED com manifesto produzido | CORRIGIDO | test_memory.py 70 passed; suite 141 passed; ao vivo com Dolphin morto: manifesto BLOCKED completo (pid None, todas as checagens BLOCKED) | rfcoop-cli
 - 2026-12-11 | Dolphin 18344 morreu (AppHang recorrente) - apenas cascas 41352/33656/15640. Nao foi possivel gerar manifesto ao vivo com PID real nesta rodada | LIMITACAO | tasklist; ultimo manifesto BLOCKED pid=None | relancar sessao requer autorizacao
 
