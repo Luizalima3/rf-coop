@@ -893,8 +893,11 @@ CTRL_VTABLE_FN0 = 0x8009A8D0
 
 
 def _decode_bl(word: int, src: int) -> Optional[int]:
-    """Decodifica um 'bl' PowerPC (target = src + LI*4)."""
-    if (word & 0xFC000000) != 0x48000000:
+    """Decodifica um 'bl' PowerPC (opcode 18, AA=0, LK=1; target = src + LI*4).
+
+    Rejeita variantes: 'b' sem link (LK=0) e 'ba/bla' absoluto (AA=1).
+    """
+    if (word & 0xFC000003) != 0x48000001:
         return None
     li = word & 0x03FFFFFC
     if li & 0x02000000:
@@ -943,18 +946,12 @@ def dispatch_check(
     }
     started = time.time()
 
-    def falhar(status: str, motivo: str) -> None:
-        payload["status"] = status
-        payload["reason"] = motivo
-        if as_json:
-            emit_json(payload)
-        else:
-            console.print(f"[red]{status}:[/red] {motivo}")
-        _record(
-            ctx, "memory_dispatch_check", "blocked", "memory dispatch-check", status,
-            motivo, {}, {"status": status}, duration=time.time() - started,
-        )
-        raise typer.Exit(1)
+    checks: Dict[str, Dict[str, Any]] = {}
+
+    def registrar(nome: str, status: str, detalhe: str) -> bool:
+        """Registra UMA verificacao independente (nunca interrompe a inspecao)."""
+        checks[nome] = {"status": status, "detail": detalhe}
+        return status == "PASS"
 
     def read_u32(addr: int) -> int:
         return struct.unpack(">I", read_bytes(addr, 4))[0]
@@ -979,38 +976,45 @@ def dispatch_check(
             "state": estado_mb,
             "raw_hex": mb.hex(),
         }
+        registrar("mailbox_state", "PASS" if estado_mb in ("empty", "pending") else "FAIL",
+                  f"{estado_mb} (flag={flag} cmd={cmd})")
 
-        # 2. manager e controladores
+        # 2. manager e controladores (cada verificacao independente)
         manager = read_u32(mem.active_controller_ptr)
-        if manager == 0 or not (dme_adapter.MIN_ADDRESS <= manager <= dme_adapter.MAX_ADDRESS):
-            falhar("FAIL", f"manager invalido: 0x{manager:08X}")
-        ctrl0 = read_u32(manager + 0x04)
-        ctrl1 = read_u32(manager + 0x08)
-        idx = read_u32(manager + 0x3314)
-        for nome, ptr in (("ctrl0", ctrl0), ("ctrl1", ctrl1)):
-            if ptr == 0 or not (dme_adapter.MIN_ADDRESS <= ptr <= dme_adapter.MAX_ADDRESS):
-                falhar("FAIL", f"{nome} invalido: 0x{ptr:08X}")
-        vt1 = read_u32(ctrl1)
-        payload["controller"] = {
-            "manager": f"0x{manager:08X}", "index": idx,
-            "ctrl0": f"0x{ctrl0:08X}", "ctrl1": f"0x{ctrl1:08X}",
-            "ctrl1_vtable_fn0": f"0x{vt1:08X}",
-            "ctrl1_initialized": vt1 == CTRL_VTABLE_FN0,
-        }
-        # 3. o dispatcher NUNCA pode atingir o ctrl0
-        if ctrl1 == ctrl0:
-            falhar("FAIL", "ctrl1 == ctrl0: dispatcher atingiria o controlador do P1")
-        if vt1 != CTRL_VTABLE_FN0:
-            falhar("FAIL", f"ctrl1 nao inicializado (vtable 0x{vt1:08X}); cave nao escreveria por seguranca")
-
-        # 4. destino calculado: ctrl1 + 0x28 + cmd*4
-        if cmd <= 9:
-            destino = ctrl1 + 0x28 + cmd * 4
-            payload["dispatcher"]["destino"] = f"0x{destino:08X}"
-            payload["dispatcher"]["cmd_no_intervalo"] = True
+        manager_ok = manager != 0 and dme_adapter.MIN_ADDRESS <= manager <= dme_adapter.MAX_ADDRESS
+        registrar("manager_valid", "PASS" if manager_ok else "FAIL", f"0x{manager:08X}")
+        ctrl0 = ctrl1 = idx = None
+        if manager_ok:
+            ctrl0 = read_u32(manager + 0x04)
+            ctrl1 = read_u32(manager + 0x08)
+            idx = read_u32(manager + 0x3314)
+            c0_ok = ctrl0 != 0 and dme_adapter.MIN_ADDRESS <= ctrl0 <= dme_adapter.MAX_ADDRESS
+            c1_ok = ctrl1 != 0 and dme_adapter.MIN_ADDRESS <= ctrl1 <= dme_adapter.MAX_ADDRESS
+            registrar("ctrl0_valid", "PASS" if c0_ok else "FAIL", f"0x{ctrl0:08X}")
+            registrar("ctrl1_valid", "PASS" if c1_ok else "FAIL", f"0x{ctrl1:08X}")
+            if c0_ok and c1_ok:
+                vt1 = read_u32(ctrl1)
+                payload["controller"] = {
+                    "manager": f"0x{manager:08X}", "index": idx,
+                    "ctrl0": f"0x{ctrl0:08X}", "ctrl1": f"0x{ctrl1:08X}",
+                    "ctrl1_vtable_fn0": f"0x{vt1:08X}",
+                    "ctrl1_initialized": vt1 == CTRL_VTABLE_FN0,
+                }
+                # o dispatcher NUNCA pode atingir o ctrl0
+                registrar("ctrl1_distinto_ctrl0", "PASS" if ctrl1 != ctrl0 else "FAIL",
+                          f"ctrl1=0x{ctrl1:08X} ctrl0=0x{ctrl0:08X}")
+                registrar("ctrl1_vtable", "PASS" if vt1 == CTRL_VTABLE_FN0 else "FAIL",
+                          f"0x{vt1:08X} (esperado 0x{CTRL_VTABLE_FN0:08X})")
+                # 4. destino calculado: ctrl1 + 0x28 + cmd*4
+                payload["dispatcher"]["cmd_no_intervalo"] = cmd <= 9
+                payload["dispatcher"]["destino"] = (
+                    f"0x{ctrl1 + 0x28 + cmd * 4:08X}" if cmd <= 9 else None)
+            else:
+                registrar("ctrl1_distinto_ctrl0", "BLOCKED", "ctrl invalido")
+                registrar("ctrl1_vtable", "BLOCKED", "ctrl invalido")
         else:
-            payload["dispatcher"]["destino"] = None
-            payload["dispatcher"]["cmd_no_intervalo"] = False
+            for nome in ("ctrl0_valid", "ctrl1_valid", "ctrl1_distinto_ctrl0", "ctrl1_vtable"):
+                registrar(nome, "BLOCKED", "manager invalido")
 
         # 5. cave viva vs artefato do gerador (a assinatura foi validada no gerador)
         disp_ref = raiz / "00-comum/evidencias/controller_v2/dispatcher_v3.bin"
@@ -1024,8 +1028,8 @@ def dispatch_check(
             "live_sha256": hashlib.sha256(disp_vivo).hexdigest(),
             "matches_reference": disp_vivo == disp_esperado,
         })
-        if disp_vivo != disp_esperado:
-            falhar("FAIL", "cave do dispatcher difere do artefato do gerador")
+        registrar("dispatcher_cave_match", "PASS" if disp_vivo == disp_esperado else "FAIL",
+                  "cave == dispatcher_v3.bin" if disp_vivo == disp_esperado else "cave difere do artefato")
 
         # 6. hook de frame vivo e patch apontando para a cave
         hook_esperado = hook_ref.read_bytes()
@@ -1038,28 +1042,44 @@ def dispatch_check(
             "ref_file": str(hook_ref.relative_to(raiz)),
             "matches_reference": hook_vivo == hook_esperado,
         }
-        if hook_vivo != hook_esperado:
-            falhar("FAIL", "cave do frame hook difere do hook.bin atual")
-        if alvo != FRAME_HOOK_CAVE:
-            falhar("FAIL", f"patch do frame hook nao aponta para 0x{FRAME_HOOK_CAVE:08X}")
+        registrar("frame_hook_cave_match", "PASS" if hook_vivo == hook_esperado else "FAIL",
+                  "cave == hook.bin" if hook_vivo == hook_esperado else "cave difere do hook.bin")
+        registrar("frame_hook_patch_target", "PASS" if alvo == FRAME_HOOK_CAVE else "FAIL",
+                  f"0x{alvo:08X}" if alvo is not None else "nao e um 'bl' (opcode 18, AA=0, LK=1)")
 
         # 7. frames
         fb, fa, avancando = _frame_check(read_bytes, mem.frame_counter)
         payload["validations"].update({"frame_before": fb, "frame_after": fa, "frame_advancing": avancando})
 
-        # 8. consistencia dos ponteiros
+        # 8. consistencia: manager, ctrl0, ctrl1 e indice revalidados ao final
         manager2 = read_u32(mem.active_controller_ptr)
-        estavel = manager2 == manager
-        payload["validations"]["pointers_stable"] = estavel
-        if not estavel:
-            falhar("FAIL", "manager mudou durante a inspecao")
-
-        if estado_mb == "inconsistent":
-            falhar("FAIL", f"mailbox inconsistente: flag={flag} cmd={cmd} A=0x{a:08X} B=0x{b_:08X} C=0x{c:08X}")
-        payload["status"] = "PASS"
+        if manager2 and dme_adapter.MIN_ADDRESS <= manager2 <= dme_adapter.MAX_ADDRESS:
+            ctrl0_2 = read_u32(manager2 + 0x04)
+            ctrl1_2 = read_u32(manager2 + 0x08)
+            idx2 = read_u32(manager2 + 0x3314)
+        else:
+            ctrl0_2 = ctrl1_2 = idx2 = None
+        estavel = (manager2, ctrl0_2, ctrl1_2, idx2) == (manager, ctrl0, ctrl1, idx)
+        hexf = lambda v: f"0x{v:08X}" if v is not None else "None"
+        registrar("pointers_stable", "PASS" if estavel else "FAIL",
+                  f"manager={hexf(manager2)} ctrl0={hexf(ctrl0_2)} ctrl1={hexf(ctrl1_2)} idx={idx2}")
     except dme_adapter.MemoryReadError as exc:
-        falhar("BLOCKED", f"leitura falhou: {exc}")
+        registrar("read", "BLOCKED", str(exc))
 
+    # resultado geral: calculado DEPOIS de todas as verificacoes independentes
+    payload["checks"] = checks
+    prioridade = {"PASS": 0, "BLOCKED": 1, "FAIL": 2}
+    pior = "PASS"
+    for c in checks.values():
+        if prioridade[c["status"]] > prioridade[pior]:
+            pior = c["status"]
+    payload["status"] = pior if checks else "FAIL"
+    if pior != "PASS":
+        payload["reason"] = "; ".join(
+            f"{n}: {c['detail']}" for n, c in checks.items() if c["status"] == pior
+        )
+
+    # evidencia SEMPRE gravada (inclusive em FAIL/BLOCKED), sem sobrescrever
     if out is None:
         store = _store(ctx)
         store.ensure_dirs()
@@ -1078,19 +1098,16 @@ def dispatch_check(
     if as_json:
         emit_json(payload)
     else:
-        console.print(f"[green]dispatch-check: {payload['status']}[/green] -> {pasta}")
+        console.print(f"dispatch-check: {payload['status']} -> {pasta}")
+        for nome, c in checks.items():
+            console.print(f"  {c['status']:>8} {nome}: {c['detail']}")
         console.print(
-            f"  mailbox: {payload['mailbox'].get('state')} "
-            f"(flag={payload['mailbox'].get('flag')} cmd={payload['mailbox'].get('cmd')})"
-        )
-        console.print(
-            f"  ctrl1 inicializado: {payload['controller'].get('ctrl1_initialized')} | "
+            f"  mailbox: {payload['mailbox'].get('state')} | "
+            f"ctrl1 inicializado: {payload['controller'].get('ctrl1_initialized')} | "
             f"destino: {payload['dispatcher'].get('destino')}"
         )
-        console.print(
-            f"  dispatcher == referencia: {payload['dispatcher'].get('matches_reference')} | "
-            f"hook == referencia: {payload['hook'].get('matches_reference')}"
-        )
+    if payload["status"] != "PASS":
+        raise typer.Exit(1)
 
 
 @app.command("compare")

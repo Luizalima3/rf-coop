@@ -2,6 +2,9 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-11 | F2 REVISADO (4 correcoes da auditoria): (1) manifesto SEMPRE gravado (inclusive FAIL/BLOCKED) com arquivo de evidencia no _record; (2) verificacoes independentes - cada uma registrada em checks{} e o resultado geral calculado so no fim (ctrl1 invalido nao impede cave/hook); (3) consistencia final compara manager, ctrl0, ctrl1 E indice; (4) _decode_bl exige 'bl' real (opcode 18, AA=0, LK=1) | CORRIGIDO | 4 testes atualizados + 4 regressoes novas; test_memory.py 62 passed; suite 133 passed | rfcoop-cli
+- 2026-12-11 | F2 ao vivo completo (PID 18344): mailbox empty PASS; manager/ctrl0/ctrl1 validos PASS; ctrl1 != ctrl0 PASS; ctrl1_vtable FAIL (0x80354220); dispatcher_cave_match FAIL (cave nao instalada nesta sessao); frame_hook_cave_match PASS; frame_hook_patch_target=0x80408000 PASS; pointers_stable PASS | RELATORIO COMPLETO | 10 verificacoes independentes | nenhuma escrita
+
 - 2026-12-11 | F2 IMPLEMENTADO: `rfcoop memory dispatch-check --json` - audita mailbox (empty/pending/inconsistent), ctrl1 (vtable/!=ctrl0), destino ctrl1+0x28+cmd*4, cave viva == dispatcher_v3.bin, hook vivo == hook.bin, patch do frame hook -> 0x80408000. NAO chama FUN_8009BF04, NAO consome mailbox, NAO altera flags, NAO escreve | IMPLEMENTADO | 11 testes F2 novos; test_memory.py 58 passed; suite 129 passed | rfcoop-cli
 - 2026-12-11 | F2 ao vivo (PID 18344): FAIL honesto - ctrl1 nao inicializado (vtable 0x80354220) e a cave (guardada) nao escreveria em ctrl1 | FAIL ESPERADO (estado atual) | vtable guard no dispatcher_v3 | nenhuma escrita
 - 2026-12-11 | Publicacao do F1: codigo ja commitado em main (9e1aa49a); push/fetch ficou pendurado em segundo plano (rede/credenciais), sem confirmacao do remoto | PENDENTE | `git status -sb` sem ahead/behind; fetch sem resposta | aguardar conclusao / verificar no GitHub

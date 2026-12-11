@@ -1,0 +1,97 @@
+{
+  "command": "memory dispatch-check",
+  "timestamp": "2026-12-11T00:42:15.724735",
+  "read_only": true,
+  "game_functions_called": false,
+  "memory_written": false,
+  "mailbox_consumed": false,
+  "pid": -1,
+  "status": "FAIL",
+  "mailbox": {
+    "addr": "0x80409300",
+    "flag": 0,
+    "cmd": 0,
+    "A": "0x00000000",
+    "B": "0x00000000",
+    "C": "0x00000000",
+    "state": "empty",
+    "raw_hex": "0000000000000000000000000000000000000000"
+  },
+  "controller": {
+    "manager": "0x803D29F8",
+    "index": 0,
+    "ctrl0": "0x80B3EDE0",
+    "ctrl1": "0x80B3B900",
+    "ctrl1_vtable_fn0": "0x80354220",
+    "ctrl1_initialized": false
+  },
+  "dispatcher": {
+    "cmd_no_intervalo": true,
+    "destino": "0x80B3B928",
+    "addr": "0x80409100",
+    "ref_file": "00-comum\\evidencias\\controller_v2\\dispatcher_v3.bin",
+    "ref_sha256": "b783250bda8a4bb7f23cb7572f8471407a5cff44f2f3c85d5cb9b428a7fffc6c",
+    "live_sha256": "4b22ee6807a2e4ddfd1bf16851609a7a009f4c6bd5aeb78162f121cb89492f02",
+    "matches_reference": false
+  },
+  "hook": {
+    "addr": "0x800F35E8",
+    "instruction": "0x48314A19",
+    "branch_target": "0x80408000",
+    "ref_file": "02-implementacao\\C-dolphin\\injetores\\hook.bin",
+    "matches_reference": true
+  },
+  "validations": {
+    "pid_valid": false,
+    "frame_before": 28075,
+    "frame_after": 28077,
+    "frame_advancing": true
+  },
+  "limitations": [
+    "nao prova execucao; compara conteudo e calcula destino",
+    "chamadas indiretas por vtable nao cobertas"
+  ],
+  "checks": {
+    "mailbox_state": {
+      "status": "PASS",
+      "detail": "empty (flag=0 cmd=0)"
+    },
+    "manager_valid": {
+      "status": "PASS",
+      "detail": "0x803D29F8"
+    },
+    "ctrl0_valid": {
+      "status": "PASS",
+      "detail": "0x80B3EDE0"
+    },
+    "ctrl1_valid": {
+      "status": "PASS",
+      "detail": "0x80B3B900"
+    },
+    "ctrl1_distinto_ctrl0": {
+      "status": "PASS",
+      "detail": "ctrl1=0x80B3B900 ctrl0=0x80B3EDE0"
+    },
+    "ctrl1_vtable": {
+      "status": "FAIL",
+      "detail": "0x80354220 (esperado 0x8009A8D0)"
+    },
+    "dispatcher_cave_match": {
+      "status": "FAIL",
+      "detail": "cave difere do artefato"
+    },
+    "frame_hook_cave_match": {
+      "status": "PASS",
+      "detail": "cave == hook.bin"
+    },
+    "frame_hook_patch_target": {
+      "status": "PASS",
+      "detail": "0x80408000"
+    },
+    "pointers_stable": {
+      "status": "PASS",
+      "detail": "manager=0x803D29F8 ctrl0=2159275488 ctrl1=2159261952 idx=0"
+    }
+  },
+  "reason": "ctrl1_vtable: 0x80354220 (esperado 0x8009A8D0); dispatcher_cave_match: cave difere do artefato"
+}

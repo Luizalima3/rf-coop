@@ -586,35 +586,93 @@ def test_dispatch_check_ctrl1_igual_ctrl0(monkeypatch, tmp_path):
     over = _overrides_f2(ctrl1=CTRL0)
     result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
     assert result.exit_code == 1
-    assert "ctrl1 == ctrl0" in json.loads(result.stdout)["reason"]
+    p = json.loads(result.stdout)
+    assert p["status"] == "FAIL"
+    assert p["checks"]["ctrl1_distinto_ctrl0"]["status"] == "FAIL"
 
 
 def test_dispatch_check_ctrl1_sem_vtable(monkeypatch, tmp_path):
     over = _overrides_f2(ctrl1_blk=struct.pack(">I", 0xDEAD))
     result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
     assert result.exit_code == 1
-    assert "nao inicializado" in json.loads(result.stdout)["reason"]
+    p = json.loads(result.stdout)
+    assert p["status"] == "FAIL"
+    assert p["checks"]["ctrl1_vtable"]["status"] == "FAIL"
+    assert p["controller"]["ctrl1_initialized"] is False
 
 
 def test_dispatch_check_cave_divergente(monkeypatch, tmp_path):
     over = _overrides_f2(disp_bytes=b"\x00" * len(_refs()["disp"]))
     result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
     assert result.exit_code == 1
-    assert "dispatcher" in json.loads(result.stdout)["reason"]
+    p = json.loads(result.stdout)
+    assert p["checks"]["dispatcher_cave_match"]["status"] == "FAIL"
 
 
 def test_dispatch_check_hook_divergente(monkeypatch, tmp_path):
     over = _overrides_f2(hook_bytes=b"\x00" * len(_refs()["hook"]))
     result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
     assert result.exit_code == 1
-    assert "frame hook" in json.loads(result.stdout)["reason"]
+    p = json.loads(result.stdout)
+    assert p["checks"]["frame_hook_cave_match"]["status"] == "FAIL"
 
 
 def test_dispatch_check_patch_nao_aponta_cave(monkeypatch, tmp_path):
-    over = _overrides_f2(hook_inst=0x4BF70F65)  # instrucao original
+    over = _overrides_f2(hook_inst=0x4BF70F65)  # bl para 0x8006454C, nao para a cave
     result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
     assert result.exit_code == 1
-    assert "nao aponta" in json.loads(result.stdout)["reason"]
+    p = json.loads(result.stdout)
+    assert p["checks"]["frame_hook_patch_target"]["status"] == "FAIL"
+    assert p["hook"]["branch_target"] == "0x8006454C"
+
+
+def test_dispatch_check_manifesto_sempre_gravado_em_falha(monkeypatch, tmp_path):
+    """Correcao (1): FAIL/BLOCKED tambem produzem manifesto."""
+    over = _overrides_f2(ctrl1_blk=struct.pack(">I", 0xDEAD))
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    manifests = list(tmp_path.glob("dispatch_check_*/manifest.json"))
+    assert len(manifests) == 1
+    assert json.loads(manifests[0].read_text(encoding="utf-8"))["status"] == "FAIL"
+
+
+def test_dispatch_check_verificacoes_independentes(monkeypatch, tmp_path):
+    """Correcao (2): ctrl1 invalido NAO impede as demais verificacoes."""
+    over = _overrides_f2(ctrl1_blk=struct.pack(">I", 0xDEAD))
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
+    p = json.loads(result.stdout)
+    for nome in ("mailbox_state", "manager_valid", "dispatcher_cave_match",
+                 "frame_hook_cave_match", "frame_hook_patch_target", "pointers_stable"):
+        assert nome in p["checks"], nome
+    assert p["checks"]["dispatcher_cave_match"]["status"] == "PASS"
+    assert p["checks"]["frame_hook_cave_match"]["status"] == "PASS"
+
+
+def test_dispatch_check_consistencia_completa(monkeypatch, tmp_path):
+    """Correcao (3): indice alterado durante a inspecao => pointers_stable FAIL."""
+    over = _overrides_f2()
+    estado = {"n": 0}
+
+    def idx_mutante():
+        estado["n"] += 1
+        return struct.pack(">I", 0 if estado["n"] == 1 else 1)
+
+    over[(MANAGER + 0x3314, 4)] = idx_mutante
+    result = _invoke_f2(monkeypatch, tmp_path, _fake_read_factory(over))
+    assert result.exit_code == 1
+    p = json.loads(result.stdout)
+    assert p["checks"]["pointers_stable"]["status"] == "FAIL"
+
+
+def test_decode_bl_rejeita_variantes():
+    """Correcao (4): apenas 'bl' (opcode 18, AA=0, LK=1)."""
+    from rfcoop_cli.commands.memory import _decode_bl
+
+    src = 0x800F35E8
+    assert _decode_bl(0x48314A19, src) == 0x80408000        # bl valido
+    assert _decode_bl(0x48014A18, src) is None               # 'b' sem link (LK=0)
+    assert _decode_bl(0x4B014A18, src) is None               # 'ba' absoluto (AA=1)
+    assert _decode_bl(0x4C014A19, src) is None               # opcode diferente
 
 
 def test_dispatch_check_leitura_falha(monkeypatch, tmp_path):
