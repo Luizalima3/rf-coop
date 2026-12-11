@@ -1,0 +1,32 @@
+RF-COOP — RELATÓRIO AUTOMÁTICO DE DIAGNÓSTICO
+JSON: C:\Users\JAN\rf coop\00-comum\evidencias\spawn_pc07_controlado\diag_etapa1_auto_20261211_134113.json
+SHA256: 6e6d24b24365639587ac947a69aa09142c16aef898e09e87f663926597088ee9
+Frames: [14683, 14683, 14683]
+Jogo rodando: False
+Raguna íntegro: True
+Subobjetos Raguna: 12
+Subobjetos objeto histórico: 12
+
+COMPARAÇÃO POR ÍNDICE (vtable e validade):
+[00] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[01] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[02] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[03] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[04] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[05] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[06] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[07] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[08] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[09] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[10] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+[11] atual ptr=2150957544 vt=0 ok=False | hist ptr=2150957544 vt=0 ok=False | vtable_igual=True
+
+lista_count: 1
+lista_count_real: 1
+lista_consistente: True
+limite: 1
+
+VEREDITO AUTOMÁTICO:
+COLETA INCOMPLETA/INCONCLUSIVA — não usar como base para qualquer escrita.
+
+Este relatório não autoriza escrita, W4, despawn ou spawn.
