@@ -141,9 +141,25 @@ Resultado (reproduzível pelo comando no README da ferramenta):
 | Com escrita direta nos 3 globais auditados | **0** |
 | Funções com limite confirmado pelo símbolo seguinte | 76 |
 | Sem chamada indireta | 49 |
-| Com `bctrl` despachado pela vtable do Player | 26 |
-| Com `bctrl` não resolvido (subobjeto `Player+0x15F4`, `0x8016B994`) | 1 |
+| Com `bctrl` despachado pela vtable do Player | 24 métodos (65 chamadas) |
+| Com `bctrl` despachado pela vtable do objeto de ação | 2 métodos (2 chamadas) |
+| Com `bctrl` não resolvido (subobjeto `Player+0x15F4`, `0x8016B994`) | 1 método (1 chamada) |
 | Profundidade de callbacks | **P** |
+
+> **Correção de classificação:** a contagem anterior ("26 callbacks na vtable do
+> Player") misturava tipos de objeto. A separação correta é 65 `bctrl` na vtable
+> do Player, 2 na vtable do objeto de ação e 1 não resolvido. Os 2 métodos com
+> callback no objeto de ação estão marcados PENDENTE.
+
+> **Chamadas diretas:** a ferramenta agora segue `bl` por um nível e verifica
+> escritas diretas em globais nos destinos. Nenhum método recebeu a marca
+> `GLOBAL VIA BL`; a profundidade além de 1 nível permanece P.
+
+> **Sobreposição de globais corrigida:** os ponteiros têm 4 B (`DAT_80571140`,
+> `DAT_805711C8`, `DAT_805711CC`, `DAT_805711D4`) e os objetos apontados são
+> rastreados à parte (`PLAYER+off`, `ACTION_TABLE+off`); a tabela em
+> `0x804BF068` tem intervalo próprio. `FUN_800B31DC` agora registra referência a
+> `DAT_805711D4`, não a `DAT_80571140`.
 
 Slots de `bctrl` efetivamente usados (resolvidos na vtable `0x80366250`):
 

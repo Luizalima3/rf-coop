@@ -798,18 +798,19 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   `FUN_800B3CE4 → FUN_800B31DC → FUN_8016D4D0/D614`; `+0xB8 = FUN_800B2674` é o
   único slot com `DAT_80571140` direto, fora da cadeia `m0C/m10`.
 - **Tabela de ações (C/FE):** os seletores **leem** a tabela e **escrevem no
-  Player** (`+0xDA4`, `+0xDAC`); ação corrente é por instância. Dos 74 métodos,
-  37 sem estado (decomp) e 37 pendentes. Os dois slots compartilhados
-  `+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`) em
-  assembly → vazios/stateless (C). Ferramenta reproduzível de assembly
-  reconstruiu a tabela pelo índice (36 ações, **76 métodos únicos**; a contagem
-  anterior de 74 estava errada) e auditou todos: **0** escritas diretas no objeto
-  de ação ou nos 3 globais; 49 sem chamada indireta; 26 com `bctrl` na vtable do
-  Player (16 slots resolvidos); 1 com `bctrl` não resolvido em subobjeto do
-  Player (`0x8016B994`); profundidade dos callbacks P. Dois Players na mesma
-  tabela: **FORTE EVIDÊNCIA**, não prova final.
+  Player** (`+0xDA4`, `+0xDAC`); ação corrente é por instância. Os slots
+  compartilhados `+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60` são `blr` puro
+  (`4E800020`) em assembly → vazios/stateless (C). A ferramenta reproduzível de
+  assembly reconstruiu a tabela pelo índice (36 ações, **76 métodos únicos**; a
+  contagem anterior de 74 estava errada) e auditou todos: **0** escritas diretas
+  no objeto de ação ou nos 3 globais; 49 sem chamada indireta; callbacks
+  separados por objeto = **65 `bctrl` na vtable do Player (24 métodos)**,
+  **2 na vtable do objeto de ação (2 métodos, PENDENTE)** e **1 não resolvido**
+  em subobjeto do Player (`0x8016B994`); chamadas `bl` seguidas por 1 nível, sem
+  escrita global; profundidade dos callbacks P. Dois Players na mesma tabela:
+  **FORTE EVIDÊNCIA**, não prova final.
 - **Documentação:** índice corrigido (PLANO_CONTINUACAO = histórico); README
-  corrigido; contagem de métodos recalculada (37/74).
+  corrigido; contagem de métodos recalculada (76).
 - Documento: `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
 - **Substitui (recomendações anteriores):** §34 ("arquitetura recomendada:
   segundo Player Object com escopo de canal") permanece apenas como direção

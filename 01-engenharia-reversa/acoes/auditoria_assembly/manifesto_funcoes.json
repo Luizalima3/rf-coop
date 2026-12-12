@@ -15,7 +15,8 @@
  "n_metodos_unicos": 76,
  "contagem_classificacoes": {
   "FORTE EVIDENCIA (efeitos diretos ausentes)": 49,
-  "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)": 26,
+  "PENDENTE (callbacks em objeto de acao/outro; profundidade P)": 2,
+  "FORTE EVIDENCIA (callbacks no Player; profundidade P)": 24,
   "PENDENTE (bctrl nao resolvido)": 1
  },
  "metodos": [

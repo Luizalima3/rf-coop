@@ -568,9 +568,11 @@ Resumo (a cronologia completa está em `LOG.md`):
 - **FE (assembly 12/12):** ferramenta reproduzível reconstruiu a tabela de ações
   pelo índice: **36 ações e 76 métodos únicos** (a contagem anterior de 74
   estava errada). Auditou todos: 0 escritas diretas no objeto de ação ou nos 3
-  globais; 49 sem chamada indireta; 26 com `bctrl` na vtable do Player
-  (16 slots resolvidos); 1 com `bctrl` não resolvido em subobjeto do Player
-  (`0x8016B994`). Profundidade dos callbacks: P. Artefatos em
+  globais; 49 sem chamada indireta; callbacks separados por tipo de objeto =
+  **65 `bctrl` na vtable do Player (24 métodos)**, **2 na vtable do objeto de
+  ação (2 métodos, PENDENTE)** e **1 não resolvido** em subobjeto do Player
+  (`0x8016B994`). Chamadas `bl` seguidas por 1 nível: nenhuma escrita global
+  encontrada. Profundidade dos callbacks: P. Artefatos em
   `01-engenharia-reversa/acoes/auditoria_assembly/`.
 - **P:** bit 31 de `+0x9C`, segundo índice na fábrica, segundo controle em
   runtime, associação Player↔ator, render/câmera.

@@ -23,12 +23,20 @@ Foi gerado um pacote ZIP **não versionado** com os três binários e um manifes
 - Manifesto: `MANIFESTO.txt` (hashes, tamanhos, bases)
 - Gerador: `gerar_pacote.py`
 
-O diretório está fora do Git (untracked) por se tratar de material proprietário.
+O diretório está fora do Git por se tratar de material proprietário.
 Para regenerar:
 
 ```bash
 python 01-engenharia-reversa/executavel/pacote_auditoria/gerar_pacote.py
 ```
+
+> **Estado no GitHub (12/12/2026):** o pacote **não está disponível no
+> repositório**. Ele chegou a existir na branch `auditoria/acoes-p2` no commit
+> `e4d0c46b`, mas foi removido pelo commit `d9d0bce2` (atual `main`). Para outra
+> IA reproduzir a auditoria, os binários precisam ser transferidos fora do Git
+> (mesma máquina/pasta, unidade de rede ou armazenamento externo) ou o usuário
+> precisa autorizar explicitamente a publicação do material proprietário.
+> Sem os binários, o script ainda pode ser revisado, mas não gera os artefatos.
 
 ## 3. Como reproduzir a auditoria
 

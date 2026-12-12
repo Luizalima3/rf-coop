@@ -25,6 +25,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x80150140": {
@@ -53,6 +54,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x80169DD0": {
@@ -217,7 +219,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "PENDENTE (callbacks em objeto de acao/outro; profundidade P)"
  },
  "0x8016A1F4": {
   "inicio": "0x8016A1F4",
@@ -303,7 +306,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "PENDENTE (callbacks em objeto de acao/outro; profundidade P)"
  },
  "0x8016A28C": {
   "inicio": "0x8016A28C",
@@ -331,6 +335,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A290": {
@@ -368,6 +373,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A2C8": {
@@ -438,6 +444,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A380": {
@@ -502,6 +509,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A3CC": {
@@ -543,6 +551,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A3E4": {
@@ -584,6 +593,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A3F8": {
@@ -687,7 +697,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016A4B4": {
   "inicio": "0x8016A4B4",
@@ -715,6 +726,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A4B8": {
@@ -813,7 +825,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016A7B8": {
   "inicio": "0x8016A7B8",
@@ -855,6 +868,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A7C8": {
@@ -914,6 +928,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A824": {
@@ -947,6 +962,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A834": {
@@ -975,6 +991,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A888": {
@@ -1003,6 +1020,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A88C": {
@@ -1236,7 +1254,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016AAC4": {
   "inicio": "0x8016AAC4",
@@ -1308,6 +1327,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016AB2C": {
@@ -1551,7 +1571,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016AD6C": {
   "inicio": "0x8016AD6C",
@@ -1623,6 +1644,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016ADD4": {
@@ -1719,7 +1741,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016AE88": {
   "inicio": "0x8016AE88",
@@ -1772,6 +1795,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016AED0": {
@@ -1824,7 +1848,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016AF78": {
   "inicio": "0x8016AF78",
@@ -1852,6 +1877,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016AF7C": {
@@ -1904,7 +1930,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016B038": {
   "inicio": "0x8016B038",
@@ -1932,6 +1959,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016B03C": {
@@ -2121,7 +2149,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016B39C": {
   "inicio": "0x8016B39C",
@@ -2184,6 +2213,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016B3F0": {
@@ -2372,7 +2402,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016B910": {
   "inicio": "0x8016B910",
@@ -2414,6 +2445,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016B924": {
@@ -2442,6 +2474,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016B990": {
@@ -2470,6 +2503,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016B994": {
@@ -2591,6 +2625,7 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "globais_via_bl": [],
   "classificacao": "PENDENTE (bctrl nao resolvido)"
  },
  "0x8016BA9C": {
@@ -2639,6 +2674,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016BAB8": {
@@ -2737,7 +2773,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016BBC8": {
   "inicio": "0x8016BBC8",
@@ -2779,6 +2816,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016BBDC": {
@@ -2969,7 +3007,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016BDB4": {
   "inicio": "0x8016BDB4",
@@ -3011,6 +3050,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016BDC8": {
@@ -3039,6 +3079,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016BDD0": {
@@ -3225,7 +3266,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016BFB8": {
   "inicio": "0x8016BFB8",
@@ -3272,6 +3314,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016BFF8": {
@@ -3357,7 +3400,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016C190": {
   "inicio": "0x8016C190",
@@ -3404,6 +3448,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C1D0": {
@@ -3456,7 +3501,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016C230": {
   "inicio": "0x8016C230",
@@ -3484,6 +3530,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C234": {
@@ -3559,7 +3606,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016C400": {
   "inicio": "0x8016C400",
@@ -3587,6 +3635,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C404": {
@@ -3652,7 +3701,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016C474": {
   "inicio": "0x8016C474",
@@ -3680,6 +3730,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C478": {
@@ -3857,7 +3908,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016C708": {
   "inicio": "0x8016C708",
@@ -3885,6 +3937,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C70C": {
@@ -3995,7 +4048,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016C8EC": {
   "inicio": "0x8016C8EC",
@@ -4037,6 +4091,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C904": {
@@ -4065,6 +4120,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C914": {
@@ -4093,6 +4149,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C918": {
@@ -4145,7 +4202,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016C978": {
   "inicio": "0x8016C978",
@@ -4173,6 +4231,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C97C": {
@@ -4316,7 +4375,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016CC9C": {
   "inicio": "0x8016CC9C",
@@ -4358,6 +4418,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016CCB0": {
@@ -4501,7 +4562,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016CFD0": {
   "inicio": "0x8016CFD0",
@@ -4543,6 +4605,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D7B8": {
@@ -4571,6 +4634,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D7C0": {
@@ -4613,6 +4677,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D878": {
@@ -4655,6 +4720,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D888": {
@@ -4697,6 +4763,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D90C": {
@@ -4787,7 +4854,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016D99C": {
   "inicio": "0x8016D99C",
@@ -4829,6 +4897,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D9F4": {
@@ -4919,7 +4988,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016DA88": {
   "inicio": "0x8016DA88",
@@ -4961,6 +5031,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016DAF0": {
@@ -5051,7 +5122,8 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+  "globais_via_bl": [],
+  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016DB80": {
   "inicio": "0x8016DB80",
@@ -5079,6 +5151,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016DB88": {
@@ -5107,6 +5180,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016DB8C": {
@@ -5135,6 +5209,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016DB94": {
@@ -5163,6 +5238,7 @@
    ]
   ],
   "limitacoes": [],
+  "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  }
 }

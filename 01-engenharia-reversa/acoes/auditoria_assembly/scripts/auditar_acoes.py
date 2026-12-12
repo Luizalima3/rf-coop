@@ -39,10 +39,15 @@ try:
 except Exception:  # pragma: no cover
     PPC_REG_R3, PPC_REG_R4 = 90, 91
 
-# Globais relevantes: endereço -> (nome, tamanho em bytes)
+# Globais relevantes: endereço -> (nome, tamanho em bytes).
+# Os ponteiros têm 4 B: o OBJETO apontado é rastreado à parte (PLAYER+off,
+# ACTION_TABLE+off), evitando sobreposição entre intervalos.
 GLOBAIS = {
-    0x80571140: ("DAT_80571140 (Player Object)", 0x16A8),
-    0x805711D4: ("DAT_805711D4 (tabela de acoes)", 0x120),
+    0x80571140: ("DAT_80571140 (ponteiro do Player)", 4),
+    0x805711C8: ("DAT_805711C8 (indice de jogador)", 4),
+    0x805711CC: ("DAT_805711CC (ponteiro do input)", 4),
+    0x805711D4: ("DAT_805711D4 (ponteiro da tabela de acoes)", 4),
+    0x804BF068: ("DAT_804BF068 (tabela de acoes)", 0x120),
     0x8049287E: ("bitmap global de input", 0x300),  # 0x1800 bits
 }
 SDA = 0x80578640
@@ -156,6 +161,14 @@ def analisa_funcao(text1, va, indice_starts, limite_instrucoes=800):
                 tipo = "escritas" if ins.mnemonic in ESCRITA else "leituras"
                 ev[chave][tipo].append([a, ins.mnemonic, ins.op_str, "0x%X" % alvo])
                 continue
+            if desc == "ACTION_TABLE":
+                ev["globais_indiretos"].append([a, ins.mnemonic, ins.op_str,
+                                                "DAT_804BF068+0x%X" % disp, "tabela de acoes"])
+                continue
+            if desc == "PADMGR":
+                ev["globais_indiretos"].append([a, ins.mnemonic, ins.op_str,
+                                                "DAT_805711CC+0x%X" % disp, "input do jogador"])
+                continue
             if ins.reg_name(base) == "r1":
                 continue  # pilha local: fora do escopo de objetos/globais
             if ins.mnemonic in ESCRITA:
@@ -203,10 +216,22 @@ def analisa_funcao(text1, va, indice_starts, limite_instrucoes=800):
             v = regs.get(s.reg)
             if isinstance(v, int):
                 regs[d.reg] = (v + im.imm) & 0xFFFFFFFF
+                g = global_de(regs[d.reg])
+                if g:
+                    ev["globais_diretos"].append([a, ins.mnemonic, ins.op_str,
+                                                  "0x%08X" % regs[d.reg], g[0], "0x%X" % g[1],
+                                                  "referencia"])
             elif isinstance(v, tuple) and v[0] in ("ACTION", "PLAYER"):
                 regs[d.reg] = (v[0], v[1] + im.imm)
             elif isinstance(v, tuple) and v[0] == "METODO":
                 regs[d.reg] = ("METODO", v[1], v[2] + im.imm)
+            elif ins.reg_name(s.reg) == "r13":
+                regs[d.reg] = (SDA + im.imm) & 0xFFFFFFFF
+                g = global_de(regs[d.reg])
+                if g:
+                    ev["globais_diretos"].append([a, ins.mnemonic, ins.op_str,
+                                                  "0x%08X" % regs[d.reg], g[0], "0x%X" % g[1],
+                                                  "referencia"])
             else:
                 regs.pop(d.reg, None)
         elif mn == "addis":
@@ -228,7 +253,15 @@ def analisa_funcao(text1, va, indice_starts, limite_instrucoes=800):
             d = ins.operands[0]
             mem = [o for o in ins.operands if o.type == CS_OP_MEM][0]
             src = regs.get(mem.mem.base)
-            if isinstance(src, tuple) and src[0] in ("ACTION", "PLAYER") and mem.mem.disp == 0:
+            if isinstance(src, int):
+                ea = (src + mem.mem.disp) & 0xFFFFFFFF
+                regs[d.reg] = {0x80571140: "PLAYER", 0x805711D4: "ACTION_TABLE_PTR",
+                               0x805711CC: "PADMGR", 0x805711C8: "INPUT_IDX"}.get(ea)
+                if regs[d.reg] is None:
+                    regs.pop(d.reg, None)
+            elif src == "ACTION_TABLE_PTR" and mem.mem.disp == 0:
+                regs[d.reg] = "ACTION_TABLE"
+            elif isinstance(src, tuple) and src[0] in ("ACTION", "PLAYER") and mem.mem.disp == 0:
                 regs[d.reg] = ("VTABLE", src[0], 0)
             elif isinstance(src, tuple) and src[0] == "VTABLE":
                 regs[d.reg] = ("METODO", src[1], src[2] + mem.mem.disp)
@@ -335,18 +368,39 @@ def main():
         (out / "assembly" / ("%08X.asm" % f)).write_text("\n".join(linhas) + "\n", encoding="utf-8")
         resultados["0x%08X" % f] = ev
 
+    # seguimento de chamadas diretas (1 nível) para detectar efeitos indiretos
+    alvos_bl = sorted({int(t, 16) for ev in resultados.values() for (_, t) in ev["bl"] if t})
+    cache_bl = {}
+    for t in alvos_bl:
+        if t not in cache_bl:
+            ev2, _ = analisa_funcao(text1, t, indice)
+            cache_bl[t] = ev2
+    for ev in resultados.values():
+        via = []
+        for (_, t) in ev["bl"]:
+            if t and int(t, 16) in cache_bl:
+                alvo = cache_bl[int(t, 16)]
+                if any(x[-1] == "escrita" for x in alvo["globais_diretos"]):
+                    via.append("%s (escrita global)" % t)
+        ev["globais_via_bl"] = via
+
     # classificação conservadora
     def classifica(ev):
         if ev["objeto_acao"]["escritas"]:
             return "EXIGE INSTANCIA (escreve no objeto de acao)"
         if ev["globais_diretos"] and any(x[-1] == "escrita" for x in ev["globais_diretos"]):
             return "GLOBAL (escrita direta em global)"
+        if ev.get("globais_via_bl"):
+            return "GLOBAL VIA BL (1 nivel; investigar)"
         if ev["acessos_nao_resolvidos"]:
             return "PENDENTE (acesso nao resolvido)"
-        if ev["bctrl"] and any(x["destino"] == "NAO RESOLVIDO" for x in ev["bctrl"]):
+        destinos = [x["destino"] for x in ev["bctrl"]]
+        if any(d == "NAO RESOLVIDO" for d in destinos):
             return "PENDENTE (bctrl nao resolvido)"
-        if ev["bctrl"]:
-            return "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
+        if destinos and all(d.startswith("vtable PLAYER") for d in destinos):
+            return "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+        if destinos:
+            return "PENDENTE (callbacks em objeto de acao/outro; profundidade P)"
         return "FORTE EVIDENCIA (efeitos diretos ausentes)"
 
     contagem = {}
@@ -389,7 +443,20 @@ def main():
                    "- globais diretos: %d · indiretos: %d · não resolvidos: %d" %
                    (len(ev["globais_diretos"]), len(ev["globais_indiretos"]), len(ev["acessos_nao_resolvidos"])),
                    "- chamadas bl: %d · bctrl: %d" % (len(ev["bl"]), len(ev["bctrl"])),
+                   "- destinos bctrl: %s" % ([x["destino"] for x in ev["bctrl"]] or "-"),
                    "- classificação: **%s**" % ev["classificacao"], ""]
+    cb = {"PLAYER": 0, "ACTION": 0, "OUTRO": 0}
+    for ev in resultados.values():
+        for x in ev["bctrl"]:
+            d = x["destino"]
+            if d.startswith("vtable PLAYER"):
+                cb["PLAYER"] += 1
+            elif d.startswith("vtable ACTION"):
+                cb["ACTION"] += 1
+            else:
+                cb["OUTRO"] += 1
+    linhas.append("Callbacks: vtable Player=%d · vtable ACTION=%d · outro/nao resolvido=%d" %
+                  (cb["PLAYER"], cb["ACTION"], cb["OUTRO"]))
     linhas.append("Resumo: " + "; ".join("%s = %d" % (k, v) for k, v in sorted(contagem.items())))
     (out / "relatorio_auditoria.md").write_text("\n".join(linhas), encoding="utf-8")
 
