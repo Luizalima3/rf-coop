@@ -1,7 +1,7 @@
 # Documentação RF-Coop — Índice Oficial
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-10  
+> **Última atualização:** 2026-12-12  
 > **Versão:** 2.0  
 > **Projeto:** RF-Coop — Cooperação local em Rune Factory Frontier NTSC-U  
 > **Arquitetura ativa:** Dolphin + PowerPC (Linha A) — ModernGekko não suporta hooks no estado atual
@@ -33,8 +33,11 @@
 ├── ESTADO_ATUAL.md               # Histórico de sessões (arquivo legado)
 ├── PROCEDIMENTO_ABERTURA_DOLPHIN.md
 ├── RF-Coop_Documento_Mestre_Tasks.md
-├── AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md  # Ciclo de vida e duplicação do Player Object
-├── AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md            # Canais KPAD e produtor do stick
+├── AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md  # Ciclo de vida e duplicação do Player Object (12/12)
+├── AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md            # Canais KPAD e produtor do stick (12/12)
+├── AUDITORIA_COMPLETA_PROXIMA_ETAPA_RF_COOP.md                   # Tipos de cena e montaria 0x1F41 (12/12)
+├── AUDITORIA_IDENTIDADE_CONTROLADOR_MOVIMENTO_RAGUNA.md          # Identidade do controlador 0x8036F2C8 (12/12)
+├── PLANO_DESTRAVAMENTO_MOVIMENTO_COOP.md                         # Plano consolidado de movimento (12/12)
 │
 ├── mapas/                        # Mapas de memória e estruturas
 │   ├── mapas.md                  # Índice dos mapas
@@ -192,7 +195,12 @@
 
 ---
 
-## 🚀 Próximos Passos (Prioridade P0)
+## 🚀 Próximos Passos (Prioridade P0) — HISTÓRICO, NÃO APROVADO
+
+> Esta tabela é anterior às auditorias de 12/12 e não representa a próxima ação
+> aprovada. Estado corrente e próxima tarefa:
+> `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md` e
+> `ESTADO_CONSOLIDADO.md` (bloco ESTADO CORRENTE). Nenhuma POC está aprovada.
 
 | Prioridade | Ação | Comando |
 |------------|------|---------|
@@ -239,6 +247,6 @@
 
 ---
 
-> **Última atualização:** 2026-12-10  
+> **Última atualização:** 2026-12-12  
 > **CLI:** `rfcoop-cli` v0.2.0 — 82 testes passando  
 > **Repositório:** `https://github.com/Luizalima3/rf-coop`

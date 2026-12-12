@@ -7,7 +7,25 @@
 **RF-Coop** (`Luizalima3/rf-coop`): coop local verdadeiro em *Rune Factory: Frontier* (RUFEMV, NTSC-U)
 no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles independentes.
 
-## Estado atual (13/12/2026)
+## ESTADO CORRENTE (12/12/2026) — LEIA PRIMEIRO
+
+- **KPAD:** 4 canais confirmados estaticamente (`ReadAllControllerChannels`,
+  `0x80043290`; blocos `0x954` B; input do jogador em `+0x844`).
+- **Segundo controle funcional:** PENDENTE de runtime.
+- **Fábrica do Player Object:** alocação confirmada; **coexistência funcional NÃO
+  comprovada**.
+- **Registro de P2:** a lista `0x8046AD74` aceita múltiplos nós (C); **update**
+  tem gate não resolvido (`+0x9C` bit 31, P); **renderização** por handle é FE.
+- **Teardown:** zera `DAT_80571140` incondicionalmente e não decrementa
+  `DAT_8049E2E0` (C, risco).
+- **Tabela de ações global** (`DAT_805711D4+0x128`): isolar/contextualizar.
+- **Corpo visível de Raguna:** PENDENTE. **Nenhuma POC aprovada.**
+- Referência principal: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
+
+## Estado atual (13/12/2026) — HISTÓRICO
+
+> Registro da sessão de 13/12; não é a próxima ação. As pendências abaixo foram
+> reorganizadas no bloco corrente e nas "Últimas descobertas".
 
 - Validação dinâmica confirmada (monitor C++ a 15 Hz; jogo executando).
 - Transição de área real capturada: **L1 não foi liberado** (refcount 1 durante ~183 s de lista vazia).
@@ -176,7 +194,10 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - Ainda pendentes: bits 30/31 de `+0x9C`, dispatcher `+0x98`, comparação NPC
   (`0x80062998/0x80067984/0x80067CF0`), associação ator-slot-controle.
 
-## Pendências prioritárias
+## Pendências prioritárias — HISTÓRICO
+
+> Esta lista é de 10–13/12 e foi superada. O estado corrente está no bloco
+> "ESTADO CORRENTE" no topo e em `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
 
 1. Chamador da fábrica `FUN_800EAE04` (varrer ponteiros das fábricas).
 2. Registro/update/draw/dtor da família `FUN_800AFB38`.
@@ -202,10 +223,11 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 1. Leia este índice e o `CONHECIMENTO_TECNICO_CONSOLIDADO.md`.
 2. Consulte o `LOG.md` apenas para o trecho do assunto (use grep pelo endereço/função) antes de investigar.
-3. Verifique o estado atual com o monitor C++ em modo somente leitura
-   (`monitor_transicao_area.exe --dry-run` valida endereços; uma coleta curta confirma a sessão).
+3. Confirme o estado corrente no bloco "ESTADO CORRENTE" do topo deste índice e na
+   `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
 4. Confirme no `ESTADO_CONSOLIDADO.md` o que já está comprovado e o que está pendente.
-5. Escolha a próxima ação mínima da tabela de pendências (§14 do documento central).
+5. Escolha a próxima ação mínima indicada pela auditoria mais recente (hoje: auditar
+   os objetos de ação da tabela `DAT_805711D4+0x128`).
 6. Nunca repita uma análise já documentada sem antes verificar os relatórios.
 7. Registre novos resultados nos documentos correspondentes, preservando o histórico.
 8. Ao final de qualquer sessão, atualize o `LOG.md`.

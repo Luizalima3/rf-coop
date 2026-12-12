@@ -473,6 +473,21 @@ Resumo (a cronologia completa está em `LOG.md`):
   instâncias; segundo controle em runtime.
 - Detalhe: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
 
+## 15g. Registro, update e teardown de duas instâncias (12/12/2026)
+
+- **C:** lista `0x8046AD74` = `[head,+0][tail,+4][count,+8][free,+0xC]`, genérica,
+  sem checagem de unicidade (`FUN_8007AEDC/B03C/AFCC`); nó do Player em `+0x15C`.
+- **C:** teardown `FUN_80074C4C` remove o nó antes de `vtable+0x18 =
+  FUN_800B29B0`, que **zera `DAT_80571140` incondicionalmente**
+  (`decomp_004.c:12219`); depois `vtable+0x08 = FUN_800E41CC → FUN_800AF8A0`.
+- **C (risco/vazamento):** destruir P2 com o global apontando para P1 apaga P1;
+  `DAT_8049E470[idx]` é decrementado, `DAT_8049E2E0[idx]` não.
+- **C:** tabela de ações estática/global (`DAT_804BF068..`, `FUN_8016CFE4`);
+  Player aponta ação corrente em `+0xDA4`; estado interno dos objetos: P.
+- **P:** gate `+0x9C` bit 31 do Player (sem escritor localizado; pode ser herdado
+  do heap), inscrição/desenho do nó, transição de área com dois Players.
+- Detalhe: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:

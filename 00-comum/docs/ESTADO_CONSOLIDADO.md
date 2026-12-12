@@ -1,7 +1,35 @@
-# ESTADO CONSOLIDADO — RF-Coop (atualizado 10/12/2026)
+# ESTADO CONSOLIDADO — RF-Coop (atualizado 12/12/2026)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em
 `LOG.md`; o registro de sessões antigas fica em `ESTADO_ATUAL.md` (legado).
+**As seções numeradas abaixo estão em ordem cronológica de registro; em caso de
+divergência, vale a seção de número mais alto e o bloco corrente.**
+
+---
+
+## ESTADO CORRENTE (12/12/2026) — LEIA PRIMEIRO
+
+- **KPAD:** infraestrutura de **4 canais** confirmada estaticamente
+  (`ReadAllControllerChannels`, `0x80043290`; blocos de `0x954` B em
+  `0x803BF6E8+canal*0x954`; input do jogador em `+0x844`).
+- **Segundo controle funcional:** **PENDENTE de runtime** (não provado que um
+  controle no canal 1 esteja conectado nem que seus valores cheguem no Dolphin).
+- **Fábrica do Player Object:** alocação de instância **CONFIRMADA**
+  (`FUN_800EB4F0`, `0x16A8` B no caso 0).
+- **Coexistência funcional de dois Players:** **NÃO COMPROVADA**.
+- **Corpo visível de Raguna:** **PENDENTE**.
+- **Registro, update e renderização de P2:** registro aceita múltiplos nós (C);
+  update tem gate não resolvido (P); renderização por handle é FE.
+- **Alternância de `DAT_80571140`:** **hipótese incompleta**.
+- **Tabela global de ações (`DAT_805711D4+0x128`):** precisa ser isolada ou
+  contextualizada.
+- **Teardown:** `FUN_800B29B0` zera `DAT_80571140` incondicionalmente e não
+  decrementa `DAT_8049E2E0` (risco e vazamento, C).
+- **Nenhuma POC aprovada.**
+- Referências atuais: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`,
+  `AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md`,
+  `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`,
+  `PLANO_DESTRAVAMENTO_MOVIMENTO_COOP.md`.
 
 ---
 
@@ -664,4 +692,24 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **CONFIRMADO:** 34 funções / 163 sítios acessam `DAT_80571140`: 10 escrevem no Player, ~10 exigem escopo (input/player/script), 14 são UI somente-leitura e 1 é montaria.
 - **HIPÓTESE INCOMPLETA:** alternância escopada de `DAT_80571140`; cobre acessos diretos, mas não a tabela de ações global nem reentrância.
 - **PENDENTE:** corpo visível de Raguna, associação Player↔ator, coexistência funcional de 2 instâncias, segundo controle no Dolphin.
+- Documento: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
+
+## 36. Registro, update e teardown de duas instâncias (12/12/2026)
+
+- **CONFIRMADO:** a lista `0x8046AD74` é genérica (`[head,+0][tail,+4][count,+8]`
+  `[free,+0xC]`), aceita múltiplos nós do mesmo tipo e não tem checagem de
+  unicidade (`FUN_8007AEDC/B03C/AFCC`). O nó do Player fica em `+0x15C`.
+- **CONFIRMADO:** o teardown é `FUN_80074C4C`: remove o nó da lista
+  (`FUN_8007AFF0`) e depois chama `vtable+0x18 = FUN_800B29B0`, que **zera
+  `DAT_80571140` incondicionalmente** (`decomp_004.c:12219`), e por fim
+  `vtable+0x08 = FUN_800E41CC → FUN_800AF8A0`.
+- **CONFIRMADO (risco):** destruir P2 enquanto o global aponta para P1 apagaria
+  o ponteiro de P1. `DAT_8049E470[idx]` é decrementado, mas `DAT_8049E2E0[idx]`
+  **não** é (vazamento).
+- **CONFIRMADO:** a tabela de ações é estática/global (`DAT_804BF068..`,
+  `FUN_8016CFE4`); o Player aponta para um objeto de ação em `+0xDA4`. O estado
+  interno desses objetos é PENDENTE.
+- **PENDENTE:** gate de update `+0x9C` bit 31 do Player (nenhum escritor
+  localizado; pode ser herdado do heap), inscrição/desenho do nó, transição de
+  área com dois Players.
 - Documento: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
