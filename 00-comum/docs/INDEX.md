@@ -27,14 +27,15 @@
 00-comum/docs/
 ├── INDEX.md                      ← Este arquivo
 ├── ESTADO_CONSOLIDADO.md         # Estado atual (entrada principal)
-├── PLANO_CONTINUACAO_RF_COOP.md  # Plano de execução
+├── PLANO_CONTINUACAO_RF_COOP.md  # HISTÓRICO (não ativo; ver PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER)
 ├── RECONCILIACAO_ESTADO_REPOSITORIO.md
 ├── LOG.md                        # Histórico cronológico
 ├── ESTADO_ATUAL.md               # Histórico de sessões (arquivo legado)
 ├── PROCEDIMENTO_ABERTURA_DOLPHIN.md
 ├── RF-Coop_Documento_Mestre_Tasks.md
 ├── DECISAO_ARQUITETURAL_PRE_POC_P2.md                            # Decisão arquitetural pré-POC do P2 (12/12)
-├── DESENHO_CICLO_VIDA_P2.md                                       # Desenho do ciclo de vida do 2º Player (12/12)
+├── DESENHO_CICLO_VIDA_P2.md                                       # Desenho do ciclo de vida do 2º Player (proposta, 12/12)
+├── REVISAO_DESENHO_CICLO_VIDA_P2.md                               # Revisão do desenho + especificação de rollback (12/12)
 ├── PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md                         # Plano de implementação do 2º Player (12/12)
 ├── AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md                        # IDs de binding × movimento do P2 (12/12)
 ├── AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md  # Ciclo de vida e duplicação do Player Object (12/12)

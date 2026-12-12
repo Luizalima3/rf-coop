@@ -1,5 +1,11 @@
 # DESENHO DO CICLO DE VIDA DO SEGUNDO PLAYER (P2)
 
+> **REVISÃO POSTERIOR (12/12/2026):** este documento é uma **proposta**, não um
+> ciclo de vida fechado. A revisão técnica com o que está provado, o que é
+> hipótese e a especificação de rollback está em
+> `REVISAO_DESENHO_CICLO_VIDA_P2.md`. **Não converter este desenho em código**
+> antes das provas listadas na revisão.
+
 > **Data:** 12/12/2026 · **Natureza:** projeto técnico estático. O pseudocódigo
 > abaixo **não é executável** e nenhuma alteração foi aplicada ao jogo.
 > **Legenda:** C = CONFIRMADO · FE = PROVÁVEL · H = HIPÓTESE · R = REFUTADO ·

@@ -788,4 +788,11 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **PENDENTE:** valor do bit 31 de `+0x9C`, comportamento de `m0C/m10` diretos,
   segundo índice na fábrica, efeitos de `+0x144(1)`, callbacks que usam o global,
   37 métodos de ação, inscrição de render e transição de área.
-- Documento: `DESENHO_CICLO_VIDA_P2.md`.
+- **Substitui (recomendações anteriores):** §34 ("arquitetura recomendada:
+  segundo Player Object com escopo de canal") permanece apenas como direção
+  geral, não como desenho aprovado; §35 e §38 ("arquitetura escolhida C") ficam
+  **superadas** por §39/§40, que fixam o primeiro marco em **A (segundo Player
+  Object)**; §36 (teardown) e §37 (bindings) continuam válidas como evidência,
+  não como aprovação de POC. O §3 antigo (sequência de spawn) é **histórico**.
+- Documentos: `DESENHO_CICLO_VIDA_P2.md` (proposta) e
+  `REVISAO_DESENHO_CICLO_VIDA_P2.md` (revisão + rollback).

@@ -546,7 +546,11 @@ Resumo (a cronologia completa está em `LOG.md`):
 - **Rollback:** savestate; despawn não é rollback.
 - **P:** bit 31 de `+0x9C`, chamadas diretas `m0C/m10`, segundo índice na fábrica,
   callbacks com o global, 37 métodos de ação, render e transição de área.
-- Detalhe: `DESENHO_CICLO_VIDA_P2.md`.
+- **Revisão (12/12):** o desenho é proposta, não ciclo fechado; registro manual é
+  PARCIAL, segundo índice é NÃO COMPROVADO, escopo do global não cobre todos os
+  efeitos, teardown por identidade é FE não validado. Rollback especificado por
+  ledger de recursos + savestate.
+- Detalhes: `DESENHO_CICLO_VIDA_P2.md` e `REVISAO_DESENHO_CICLO_VIDA_P2.md`.
 
 ## 16. Regras operacionais e de segurança
 
