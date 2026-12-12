@@ -2,6 +2,8 @@
 
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
+- 2026-12-13 | ANALISE ARQUITETURAL DO SEGUNDO PERSONAGEM concluida (estatica, sem escritas): cadeia FUN_80059270 -> FUN_80097F68(&DAT_803D29F8) -> FUN_80097E68 -> FUN_80097EA8 -> FUN_8009ABD8 confirmada linha a linha; FUN_800A3310 aloca DOIS blocos de 0x400 B (ctrl[0] e ctrl[1]) e grava idx=0; produtor de comandos identificado (FUN_80116698, ids de evento 0x1d/0x1e/0x1f/0x20); CORRECAO: FUN_8007E64C nao e o loop de controle por ator (chama FUN_8006454c e itera filhos +0x324); gargalo = associacao ator<->ctrl nao existe nativamente (G1-G3); Caminho 2 (alternancia escopada no update por entidade) recomendado, Caminho 1 descartado, Caminho 3 fallback | CONCLUIDO | RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md; decomp_001.c:13668-13748; decomp_003.c:12996-13508, 20944-20961, 12868-12896; decomp_008.c:11396+, 13336-13352; decomp_002.c:19296-19316; decomp_016.c:12819-12827 | primeira tarefa executavel: mapear leituras de input em FUN_8006454c/FUN_800A7934
+
 - 2026-12-11 | APPHANG: investigacao CONGELADA por decisao do usuario; evidencias preservadas | CONGELADO | Event Log/WER + GDB_STUB_E_VALIDACAO_DINAMICA_10_12.md | retomar so com dump de threads
 - 2026-12-11 | CAMINHO NATIVO DE CRIACAO DE ATOR mapeado: FUN_80072D2C (maquina de estados do spawn; sub-estados bloco+0x00/+0x08/+0x10, principal +0x18) -> FUN_800731EC (finalizador: estado=2, construtor vtable+0x48, registro na lista 0x8046B7E4, flags pool+0x9C) | CONFIRMADO | decomp_002.c:11058-11154, 11294-11341 | AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md
 - 2026-12-11 | FUN_800731A8(slot) = 1 se estado==0; FUN_800731C8(slot) = 1 se estado==2 | CONFIRMADO | decomp_002.c:11268-11288 (countLeadingZeros >> 5)

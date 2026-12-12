@@ -2,6 +2,24 @@
 
 ---
 
+## 0. Atualização 13/12/2026 — Análise arquitetural concluída
+
+Relatório: `RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md` (estático, sem escritas).
+
+- Cadeia do manager confirmada: `FUN_80059270 → FUN_80097F68(&DAT_803D29F8) →
+  FUN_80097E68 → FUN_80097EA8 → FUN_8009ABD8`; teardown `FUN_800593D0`.
+- `FUN_800A3310` aloca ctrl[0] **e** ctrl[1] (2×0x400 B) e grava idx=0 — ctrl[1] cru é nativo.
+- Produtor de comandos identificado: `FUN_80116698` (ids 0x1d/0x1e/0x1f/0x20; global).
+- CORREÇÃO: `FUN_8007E64C` não é loop de controle por ator; o ponto do escopo é
+  `FUN_8006454c` (= alvo do hook `0x800F35E8`).
+- Caminhos: C2 (alternância escopada no update por entidade) recomendado; C3
+  (registro P2 próprio, protótipo em `02-implementacao/D-modulo-powerpc/src/module.c`)
+  fallback; C1 descartado (manager singleton).
+- Gargalos pendentes: G1 (leituras em `FUN_8006454c`/`FUN_800A7934`), G2 (design do
+  escopo), G3 (canal físico da struct de input).
+- Primeira tarefa executável: mapear leitura→cmd→campo em `FUN_8006454c` + decomp de
+  `FUN_800A7934`.
+
 ## 1. Arquitetura escolhida
 
 **Dolphin + PowerPC (Linha A)** — ver `AUDITORIA_ARQUITETURA_DOLPHIN_VS_MODERNGEKKO.md`.

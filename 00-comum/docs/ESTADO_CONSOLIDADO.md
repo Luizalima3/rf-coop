@@ -5,6 +5,42 @@ Documento enxuto do estado atual. O histórico cronológico completo fica em
 
 ---
 
+## 0. Análise arquitetural do segundo personagem (13/12/2026) — NOVO
+
+- **CONFIRMADO:** cadeia completa de init do manager de controle:
+  `FUN_80059270` (init único de cena, guarda `DAT_80571114`, `decomp_001.c:13668-13748`)
+  → `FUN_80097F68(..., &DAT_803D29F8)` (:13742; constrói o descritor com ~25 subobjetos do
+  heap "Script" `DAT_80468c48`, `decomp_003.c:12996-13508`)
+  → `FUN_80097E68` (`:12951-12964`) → `FUN_80097EA8` (`:12968-12992`)
+  → `FUN_8009ABD8(ctrl, C38(2), BE8(2))`. Teardown simétrico: `FUN_800593D0` →
+  `FUN_800996E4(&DAT_803D29F8)` (`decomp_001.c:13754-13766`).
+- **CONFIRMADO:** `DAT_805711C0` é gravado uma única vez, no boot, por `FUN_80097D44`
+  (`decomp_003.c:12868-12896`; boot em `decomp_001.c:15091`) — manager singleton;
+  não existe segundo registro nativo (Caminho 1 descartado).
+- **CONFIRMADO:** `FUN_800A3310` aloca **dois** blocos de 0x400 B (ctrl[0] e ctrl[1]) e
+  grava `idx=0` (`FUN_800A3580(reg,0)`, `decomp_003.c:20944-20961`). O ctrl[1] cru é
+  intencional do jogo; só nunca passou por `FUN_8009ABD8`.
+- **CONFIRMADO:** produtor dos comandos = `FUN_80116698(id_evento, input_struct)`
+  (`decomp_008.c:11396+`), chamado com ids 0x1d/0x1e/0x1f/0x20 pelo updater de cena
+  (`:13336-13352`); escreve sempre no ctrl do índice global, sem parâmetro de jogador.
+  Os 4 callbacks (`FUN_80096bc0/c00/c40/c94`, `decomp_003.c:11891-11981`) não recebem
+  índice de jogador.
+- **CORREÇÃO:** `FUN_8007E64C` NÃO é loop de controle por ator — chama `FUN_8006454c(ent)`
+  e itera filhos `+0x324` (`decomp_002.c:19296-19316`; chamadores `FUN_801e7280`
+  `decomp_016.c:12819-12827`, câmera `decomp_004.c:14942`, `decomp_015.c:14360`).
+  O ponto mínimo do escopo do Caminho 2 é `FUN_8006454c` (= alvo do hook `0x800F35E8`).
+- **GARGALO (PENDENTE):** G1 = leituras de input dentro de `FUN_8006454c`/
+  `FUN_800A7934`; G2 = design do escopo duplo (consumidor + produtor);
+  G3 = origem física/canal da struct de input de `FUN_80116698` (handle `-0x7fb63b00`).
+- **Veredicto de caminhos:** Caminho 2 (alternância escopada no update por entidade)
+  recomendado; Caminho 3 (registro P2 próprio, protótipo em
+  `02-implementacao/D-modulo-powerpc/src/module.c`) é fallback; Caminho 1 descartado.
+- **Primeira tarefa executável:** decompilar `FUN_800A7934` e mapear todas as leituras de
+  input em `FUN_8006454c` (tabela leitura→cmd→campo). Detalhes:
+  `RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`.
+
+---
+
 ## 1. O que funciona (comprovado no Dolphin)
 
 - **Boot reproduzível** — `PROCEDIMENTO_ABERTURA_DOLPHIN.md`

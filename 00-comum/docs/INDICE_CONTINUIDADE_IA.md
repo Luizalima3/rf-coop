@@ -13,6 +13,15 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - Transição de área real capturada: **L1 não foi liberado** (refcount 1 durante ~183 s de lista vazia).
 - **Nenhum spawn da Bianca foi feito.** Nenhuma escrita na RAM sem autorização.
 - Bloqueios: classe do slot 5 (`0x1B`, PC07 exige `0x23`), deadlock do Caminho A, risco do modo 1 no despawn.
+- **Análise arquitetural concluída (13/12):**
+  [`RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`](RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md).
+  Cadeia do manager confirmada
+  `FUN_80059270 → FUN_80097F68(&DAT_803D29F8) → FUN_80097E68 → FUN_80097EA8 → FUN_8009ABD8`;
+  ctrl[1] raw é intencional (`FUN_800A3310` aloca 2×0x400 B);
+  produtor de comandos = `FUN_80116698` (global, sem índice de jogador);
+  **correção:** `FUN_8007E64C` não é loop de controle por ator (chama `FUN_8006454c`).
+  Gargalo = associação ator↔controle (G1–G3). Caminho recomendado: alternância escopada
+  no update por entidade. Primeira tarefa: mapear leituras em `FUN_8006454c`/`FUN_800A7934`.
 
 ## Documento central
 
@@ -24,6 +33,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 2. `ESTADO_CONSOLIDADO.md`
 3. `LOG.md` (cronologia completa)
 4. `investigacao/AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md`
+4b. `RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md` (análise arquitetural + caminhos)
 5. `investigacao/MATRIZ_FUNCOES_E_EVIDENCIAS_SPAWN.md`
 6. `investigacao/GRAFO_SPAWN_NATIVO.md`
 7. `investigacao/DECISOES_TECNICAS_SPAWN_PC07.md`
@@ -55,10 +65,11 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 2. Registro/update/draw/dtor da família `FUN_800AFB38`.
 3. Consumidor da tabela `0x80021C80`.
 4. Segundo controle independente (`ctrl[1]` + associação personagem↔controle):
-   `FUN_8009ABD8` inicializa a estrutura recebida (ver `ESTADO_CONSOLIDADO` §26);
-   falta provar a fiação do input a `ctrl[1]` e a associação ator↔ctrl. Cadeia
-   confirmada: `FUN_80097EA8 → FUN_8009ABD8` (único chamador); `FUN_80097EA8` chamada
-   uma vez pela função de cena em `decomp_003.c:12962`. Pendente: produtor do descritor.
+   **SUPERSSEDÉE pela análise de 13/12** — ver `RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`.
+   Cadeia completa confirmada (incl. `FUN_80059270 → FUN_80097F68(&DAT_803D29F8)`);
+   produtor de comandos identificado (`FUN_80116698`); pendências reduzidas a G1
+   (leituras em `FUN_8006454c`/`FUN_800A7934`), G2 (design do escopo) e G3 (canal físico
+   da struct de input do produtor).
 
 ## Restrições obrigatórias
 

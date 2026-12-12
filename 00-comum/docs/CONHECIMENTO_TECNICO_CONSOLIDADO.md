@@ -47,6 +47,12 @@
 
 | Função | Endereço | Responsabilidade | Chamadores | Evidência | Estado |
 |---|---|---|---|---|---|
+| `FUN_80059270` | `0x80059270` | Init único de cena (guarda `DAT_80571114`); chama a cadeia do controlador com `&DAT_803D29F8` | `decomp_001.c:19800` | `decomp_001.c:13668-13748` | C |
+| `FUN_80097F68` | `0x80097F68` | Constrói o descritor-manager (~25 subobjetos do heap Script `DAT_80468c48`; `param_9[1]`=struct de controle 0x1C B) | `FUN_80059270` (`:13742`) | `decomp_003.c:12996-13508` | C |
+| `FUN_800593D0` | `0x800593D0` | Teardown simétrico: `FUN_800996E4(&DAT_803D29F8)`, zera `DAT_80571114` | teardown de cena | `decomp_001.c:13754-13766` | C |
+| `FUN_80097D44` | `0x80097D44` | Zera descritor e grava `DAT_805711C0 = param_1` (ÚNICO escritor; boot) | boot `decomp_001.c:15091` | `decomp_003.c:12868-12896` | C |
+| `FUN_80116698` | `0x80116698` | **PRODUTOR de comandos**: escreve cmd 1–8 no ctrl do índice global via `FUN_800A2D40(FUN_80097DA4())`+`FUN_8009BF04`; ids de evento 0x1d/0x1e/0x1f/0x20 | updater de cena `decomp_008.c:13336-13352` | `decomp_008.c:11396+` | C |
+| `FUN_8007E64C` | `0x8007E64C` | **CORRIGIDO**: chama `FUN_8006454c(ent)` e itera filhos `ent+0x324` (vtable+0x10); NÃO é loop de controle por ator | `FUN_801e7280` (`decomp_016.c:12825`), câmera `decomp_004.c:14942`, `decomp_015.c:14360` | `decomp_002.c:19296-19316` | C (corpo) |
 | `FUN_800716F4` | `0x800716F4` | Aloca/constroi os 33 objetos do pool no boot | init do jogo | `decomp_002.c:10897-10942` | C |
 | `FUN_800A4260` | `0x800A4260` | Entrada de spawn (checa estado; chama `FUN_80072D2C`) | frame-loop/hook | `decomp_004.c:110-164` | C |
 | `FUN_800731A8/184/C8` | idem | Testam estado 0/1/2 do bloco | `FUN_800A4260` | idem | C |
@@ -267,6 +273,15 @@ Distinções (todas C salvo indicado):
 | Origem do +1 do L1 | dono da referência | contadores 1 constantes | sem histórico de quem incrementou | captura desde o boot ou instrumentação | monitor desde boot limpo |
 | Segundo controle independente | `ctrl[1]` + associação | arquitetura definida | gates falsos | `FUN_8009ABD8` executado + input canal 1 | teste dinâmico escopado |
 | Ordem dos slots na transição | sequência do script | eventos registrados | dados de script indisponíveis | mais transições com multi-slot | múltiplas capturas |
+
+## 14b. Análise arquitetural 13/12 (resumo)
+
+Detalhes em `RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`. Cadeia completa
+`FUN_80059270 → FUN_80097F68(&DAT_803D29F8) → FUN_80097E68 → FUN_80097EA8 → FUN_8009ABD8`
+confirmada; ctrl[1] raw é intencional (`FUN_800A3310` aloca 2×0x400 B + idx=0,
+`decomp_003.c:20944-20961`); manager singleton (`FUN_80097D44` único escritor);
+produtor global `FUN_80116698` sem índice de jogador; `FUN_8007E64C` corrigido.
+Gargalos G1/G2/G3 e caminhos (C2 recomendado, C3 fallback, C1 descartado) no relatório.
 
 ## 15. Histórico cronológico
 
