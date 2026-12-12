@@ -50,6 +50,12 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Auditoria FINAL (14/12):** `FUN_8006E668` REFUTADA como consumidora (rotina de
+  som/direção); **consumidor localizado**: `FUN_8013DD20` (vtable+0x0C) →
+  `FUN_8014D9A4(0x36)` → `FUN_800a3168` → binding do ctrl selecionado — respeita
+  `+0x3314`. Escopo corrigido: hook por NÓ de `FUN_80074EB8`. Estratégia C mantida;
+  POC-1 NÃO APROVADA (falta id de binding do movimento)
+  (`AUDITORIA_FINAL_CONSUMO_INPUT_ISOLAMENTO_P2.md`).
 - **Auditoria G4–G11 (14/12):** fila REFUTADA — `FUN_8009BE04` é disparo de binding por
   ctrl (`ctrl+0x10/+0xC0+t*4/+0x58=4`), não fila; fila real = `mgr+0x4C`
   (`FUN_8009BBBC/9BD68`), bytecode via `FUN_8009F0xx`. `FUN_80116698` NÃO é pura

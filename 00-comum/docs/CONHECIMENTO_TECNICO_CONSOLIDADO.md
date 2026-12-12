@@ -50,7 +50,18 @@
 | `FUN_80059270` | `0x80059270` | Init único de cena (guarda `DAT_80571114`); chama a cadeia do controlador com `&DAT_803D29F8` | `decomp_001.c:19800` | `decomp_001.c:13668-13748` | C |
 | `FUN_8011966C` | `0x8011966C` | Updater de cena: chama `FUN_80116698` com ids 0x1d/1e/1f/20 conforme estado | frame | `decomp_008.c:13282-13352` | C |
 | `FUN_80116608` | `0x80116608` | Estado hold/repeat: varre buffer `+0x20` dos 10 registros (estado entre frames) | `FUN_80116698` | `decomp_008.c:11371-11392` | C |
-| `FUN_800A7934/A3264/9BF34` | `0x800A7934` etc. | Leitor de comando do ctrl selecionado (índice lido a cada acesso) | cadeia do ator | `decomp_004.c:3176-3186`; `decomp_003.c:20845-20856`; `:15759-15774` | C |
+| `FUN_8006E668` | `0x8006E668` | **REFUTADO como update**: rotina de som/direção (flags de terreno, vtables +0x100/108/110/118, escreve `*in_r6`); chamador virtual não localizado | D (indireto) | `decomp_002.c:8655-8800` | C (corpo) |
+| `FUN_8014D9A4` | `0x8014D9A4` | **LEITOR de comando no ator**: `FUN_800a3168(mgr,id)` | `FUN_8013DD20` (id 0x36 ×2) | `decomp_010.c:14136-14146` | C |
+| `FUN_800a3168` | `0x800A3168` | Decodifica id (bit/idx/canal via `FUN_800a3130`) e consulta binding via `FUN_800a6adc` | `FUN_8014D9A4`, `FUN_801a0d34` | `decomp_003.c:20783-20799` | C |
+| `FUN_800a6adc` | `0x800A6ADC` | Consulta o **binding corrente** do ctrl selecionado (bytecode `ctrl+0x10`, via `FUN_8009C758`) | leitura de comando | (corpo P — respeita +0x3314) | FE |
+| `FUN_8013DD20` | `0x8013DD20` | **AMPLIADO**: efeito acoplado +0x2C8 **e leitura de comando** (`FUN_8014d9a4(0x36)`) | `FUN_80074EB8` (vtable+0x0C) | `decomp_010.c:2008-2089` | C |
+| `FUN_800A7934/A3264/9BF34` | `0x800A7934` etc. | Leitor genérico do **buffer** `+0x28` (script/menus; leitor do ator usa BINDING via FUN_8014D9A4/a3168 — ver §3) | script/menu | `decomp_004.c:3176-3186`; `decomp_003.c:20845-20856`; `:15759-15774` | C |
+| `FUN_8006E668` | `0x8006E668` | **REFUTADO como update**: rotina de som/direção (flags de terreno, vtables +0x100/108/110/118, escreve `*in_r6`); chamador virtual não localizado | D (indireto) | `decomp_002.c:8655-8800` | C (corpo) |
+| `FUN_8014D9A4` | `0x8014D9A4` | **LEITOR de comando no ator**: `FUN_800a3168(mgr,id)` | `FUN_8013DD20` (id 0x36 ×2) | `decomp_010.c:14136-14146` | C |
+| `FUN_800a3168` | `0x800A3168` | Decodifica id (bit/idx/canal via `FUN_800a3130`) e consulta binding via `FUN_800a6adc` | `FUN_8014D9A4`, `FUN_801a0d34` | `decomp_003.c:20783-20799` | C |
+| `FUN_800a6adc` | `0x800A6ADC` | Consulta o **binding corrente** do ctrl selecionado (bytecode `ctrl+0x10`, via `FUN_8009C758`) | leitura de comando | (corpo P — respeita +0x3314) | FE |
+| `FUN_8013DD20` | `0x8013DD20` | **AMPLIADO**: efeito acoplado +0x2C8 **e leitura de comando** (`FUN_8014d9a4(0x36)`) | `FUN_80074EB8` (vtable+0x0C) | `decomp_010.c:2008-2089` | C |
+| `FUN_8014D92C/968/9DC` | `0x8014D92C` etc. | Escritores de binding via `FUN_8009f6fc/9f64c` (bytecode EMFF 0x5f464d45) | scripts | `decomp_010.c:14107-14160`; `decomp_003.c:18070-18178` | C |
 | `FUN_8006454C` | `0x8006454C` | **CORRIGIDO:** montagem de matriz visual do ator; NÃO lê input | `FUN_800F35D4` (`decomp_006.c:18278`) | `decomp_002.c:1615-1983` | C (corpo integral) |
 | `FUN_800F35D4` | `0x800F35D4` | Update do ator: chama `FUN_8006454C` + `vtable(+0x148)+0x10` (ações) | `FUN_800938DC`, `FUN_80067CF0` | `decomp_006.c:18273-18283` | C |
 | `FUN_800938DC` | `0x800938DC` | `+0x10`: se `+0x254≠3`: `FUN_800F35D4` + 12 componentes — **PONTO DO ESCOPO C2** | `FUN_80074EB8` (vtable) | `decomp_003.c:9215-9234` | C |

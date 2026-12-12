@@ -117,6 +117,31 @@ Detalhe completo: `AUDITORIA_G4_G11_CONSUMIDORES_FILA_INPUT_P2.md`.
   rollback do prólogo `0x800938DC`.
 - **Próxima tarefa única:** decompilar `FUN_8006E668` e varrer XREFs de `FUN_8009bf34`.
 
+## 1d. Auditoria FINAL (14/12/2026) — consumidor localizado, FUN_8006E668 refutada
+
+Detalhe completo: `AUDITORIA_FINAL_CONSUMO_INPUT_ISOLAMENTO_P2.md`.
+
+- **REFUTADO:** `FUN_8006E668` (vtable+0x98) é rotina de **som/direção** (lê flags de
+  terreno, vtables +0x100/108/110/118, escreve `*in_r6`) — NÃO consome input. Chamador
+  virtual: nunca localizado.
+- **DESCOBERTA (fechamento G7):** o leitor de comando dentro do ator é
+  **`FUN_8014D9A4(id)` → `FUN_800a3168(mgr,id)` → `FUN_800a3130` (decodifica
+  bit/idx/canal) → `FUN_800a6adc` (consulta o BINDING corrente do ctrl selecionado)** —
+  chamado por `FUN_8013DD20` (vtable+0x0C) com id `0x36` (`decomp_010.c:2034, 2065`).
+  A leitura respeita `manager+0x3314` a cada acesso → C2-B válido no ponto de leitura.
+- **CORRIGIDO:** o consumidor usa o **binding** (bytecode `ctrl+0x10`), não o buffer
+  `+0x28` — buffer é interface produtor/script; `FUN_8009BF34` tem só 3 sítios, nenhum
+  no ator.
+- **CORRIGIDO (escopo):** `FUN_8013DD20` (+0x0C) roda ANTES de `FUN_800938DC` (+0x10) —
+  o hook de alternância deve cobrir o **nó inteiro de `FUN_80074EB8`** (3 chamadas
+  virtuais), não só `FUN_800938DC`.
+- **Estratégia C: MANTIDA** (reforçada). **POC-1: NÃO APROVADA** — falta o id de binding
+  do MOVIMENTO (o 0x36 provado é do componente de efeito).
+- **Endereços do protótipo (0x803C0880, 0x80408260, 0x80570FF4): NÃO comprovados** —
+  manter como hipótese.
+- **Próxima ação mínima:** varredura de ids de `FUN_8014d9a4/800a3168` no decomp
+  (movimento incluído).
+
 ## 2. O que funciona (comprovado no Dolphin)
   (Dolphin 2609b, savestate s05, Interpreter64, GDB stub 9090).
 - **Leitura/escrita de memória confiável** — shim DME puro-Python

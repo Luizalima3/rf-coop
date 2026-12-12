@@ -2,7 +2,19 @@
 
 ---
 
-## 0. Atualização 14/12/2026 (2ª rodada) — Auditoria G4–G11
+## 0. Atualização 14/12/2026 (3ª rodada) — Auditoria FINAL: consumidor localizado
+
+Relatório: `AUDITORIA_FINAL_CONSUMO_INPUT_ISOLAMENTO_P2.md`.
+- **REFUTADO:** `FUN_8006E668` (+0x98) — é rotina de som/direção, não consome input.
+- **DESCOBERTA:** consumidor do ator = `FUN_8013DD20` (+0x0C) → `FUN_8014D9A4(0x36)` →
+  `FUN_800a3168` → binding corrente do ctrl selecionado (respeita `+0x3314`).
+- Escopo da alternância corrigido: **hook por NÓ de `FUN_80074EB8`** (3 chamadas), pois
+  `+0x0C` roda antes de `+0x10`.
+- Consumidor usa **binding** (bytecode), não buffer `+0x28` (que é produtor/script).
+- **POC-1: NÃO APROVADA** — falta id de binding do movimento.
+- Próxima ação: varredura de ids de `FUN_8014d9a4/800a3168`.
+
+## 0c. Atualização 14/12/2026 (2ª rodada) — Auditoria G4–G11
 
 Relatório: `AUDITORIA_G4_G11_CONSUMIDORES_FILA_INPUT_P2.md`.
 - **REFUTADO:** fila de ação (hipótese da §0b abaixo) — `FUN_8009BE04` = disparo de
