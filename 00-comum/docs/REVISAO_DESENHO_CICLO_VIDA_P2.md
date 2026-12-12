@@ -198,9 +198,48 @@ serve para detectar e explicar falhas, **não** substitui o savestate.
 
 ---
 
-## 6. RECOMENDAÇÃO
+## 6. RESOLUÇÃO DOS SLOTS DA VTABLE `0x80366250` (12/12/2026)
+
+Vtable completa (0x1F8 B) resolvida em `data5`; os slots pendentes:
+
+| Slot | Endereço | Função | Auditoria |
+|---|---|---|---|
+| `+0x140` | `0x8005A80C` | retorna `+0x1A8` | C (sem globais) |
+| `+0x154` | `0x800B3E64` | máquina de ação | **chama `FUN_800B3CE4`**, que chama `FUN_800B31DC` → `FUN_8016D614/D4D0(&DAT_805711D4,...)` |
+| `+0x158` | `0x800B6480` | limpa flag | C (sem globais) |
+| `+0x15C` | `0x8007F8D4` | fora do dump decompilado | P |
+| `+0x170` | `0x800B4428` | integrador de movimento | C (sem globais diretos) |
+| `+0x178` | `0x800B2638` | máquina de ação | **chama `FUN_800B3CE4`** (mesma dependência da tabela de ações) |
+| `+0x17C` | `0x800B2634` | fora do dump decompilado | P |
+| `+0x1E4` | `0x800B52D8` | 19 chamadas | nenhum dos 3 globais em 1 nível; níveis mais profundos P |
+| `+0x4C` | `0x800B62F4` | fora do dump | P |
+| `+0x50` | `0x800B5018` | 2 chamadas | C (sem globais) |
+| `+0x54` | `0x800B50CC` | 2 chamadas | C (sem globais) |
+| `+0x58` | `0x800B3FD8` | fora do dump | P |
+| `+0x5C` | `0x80062984` | fora do dump | P |
+| `+0x60` | `0x8006298C` | fora do dump | P |
+| `+0xB0` | `0x80065140` | 2 chamadas | C (sem globais) |
+| `+0xB8` | `0x800B2674` | único slot com `DAT_80571140` direto | fora da cadeia `m0C`/`m10` |
+
+**Achado decisivo:** a dependência da tabela global de ações no caminho `m0C`
+**existe indiretamente**: `+0x154`/`+0x178` → `FUN_800B3CE4` → `FUN_800B31DC` →
+`FUN_8016D614/D4D0(&DAT_805711D4, Player, ação)`. Ou seja, o update pode trocar o
+objeto de ação corrente no contexto global da tabela.
+
+**Callback dos filhos (`FUN_8007E64C`):** os filhos criados na construção usam a
+vtable `0x80373FAC` (classe de `FUN_801D1C6C`); o slot `+0x10 = FUN_801D0488`,
+que não acessa os 3 globais diretamente e recursa em `FUN_8007E64C`. Outros
+filhos adicionados em runtime: P.
+
+**Conclusão atualizada:** a troca temporária de `DAT_80571140` **não é
+suficiente por si só**; o contexto da tabela de ações também precisa ser
+escopado (ou os objetos de ação separados). Continua **NÃO COMPROVADA** a
+segurança da chamada direta de `m0C`/`m10`.
+
+## 7. RECOMENDAÇÃO
 
 A etapa 4 pode continuar apenas como documentação: fechar a auditoria dos
-callbacks, confirmar o ledger de recursos e o tamanho dos arrays. A criação de
-P2 continua **não autorizada** e não deve ser transformada em código antes de
+métodos de ação não decompilados e dos slots `+0x4C/+0x58/+0x5C/+0x60/+0x15C/
++0x17C`, confirmar o ledger de recursos e o tamanho dos arrays. A criação de P2
+continua **não autorizada** e não deve ser transformada em código antes de
 (1) o gate `+0x9C` ser medido e (2) a associação Player↔ator ser confirmada.
