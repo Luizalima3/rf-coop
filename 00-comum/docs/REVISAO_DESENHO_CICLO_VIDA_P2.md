@@ -240,10 +240,14 @@ segurança da chamada direta de `m0C`/`m10`.
 `FUN_8016D614` **apenas leem** a tabela (`*param_1`); escrevem no Player
 (`+0xDA4`, `+0xEB4`, `+0xDA8`, `+0xDAC`). A ação corrente é por Player (C), os
 objetos de ação são estáticos e recebem o Player por argumento. Dos 74 métodos
-únicos, 37 são sem estado no decomp e 35 permanecem P; os slots compartilhados
-`+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60` foram desmontados e são `blr`
-puro (`4E800020`) — vazios/stateless (C por assembly). Detalhe e tabela completa:
-`AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
+únicos, 37 são sem estado no decomp; os slots compartilhados
+`+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`) e
+cada um tem exatamente 4 B (a função seguinte começa em +4). A ferramenta
+reproduzível de assembly (`01-engenharia-reversa/acoes/auditoria_assembly/`)
+auditou os 74 métodos: **0 escritas diretas no objeto de ação ou nos 3 globais**;
+`bctrl` pela vtable do Player (24) ou Player/subobjeto (1 manual,
+`0x8016B994`). A profundidade dos callbacks permanece P. Detalhe e tabela
+completa: `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
 
 ## 7. RECOMENDAÇÃO
 

@@ -117,6 +117,38 @@ Base: `DAT_805711D4` → `DAT_804BF068` (inicializada por `FUN_8016CFE4`,
 
 A tabela completa (ação, slot, função, decomp, globais, campos do Player, chamadas, conclusão) está no Apêndice A.
 
+### 5.4 Auditoria de assembly reproduzível (12/12)
+
+Ferramenta: `01-engenharia-reversa/acoes/auditoria_assembly/scripts/auditar_acoes.py`
+(Capstone, somente estática; não importa `dolphin_memory_engine`).
+
+Binários de entrada (não versionados): `text1.bin` (3.166.176 B, SHA-256
+`fb1f489c95e6a03db0eab0aee1e64a0aa86e67202e8fc2fbf7ee4a929bbd2b0d`, base
+`0x800308A0`) e `data5.bin` (base `0x8034C400`); `main.dol` (3.803.104 B,
+SHA-256 `6257218c1bd7c86c648999d0510fed5c7b5ac341f9805fade5505013c99cae11`).
+
+Método de extração: `offset = endereço_virtual − base_da_seção` (não se presume
+offset = VA); desmontagem big-endian; rastreio de `r3` (objeto de ação) e `r4`
+(Player) por `mr`/`addi`/`lwz`; tabela de ações reconstruída de `FUN_8016CFE4`.
+
+Resultado (reproduzível pelo comando no README da ferramenta):
+
+| Métrica | Valor |
+|---|---|
+| Ações | 36 |
+| Métodos únicos | 74 |
+| Com escrita direta no objeto de ação | **0** |
+| Com escrita direta nos 3 globais auditados | **0** |
+| Sem chamada indireta | 49 |
+| Com `bctrl` despachado pela vtable do Player | 24 |
+| Com `bctrl` no Player/subobjeto (classificação manual `0x8016B994`) | 1 |
+| Profundidade de callbacks | **P** |
+
+Conclusão: nenhuma ação mantém estado no próprio objeto de ação nem toca
+diretamente `DAT_80571140`, `DAT_805711D4` ou o bitmap. A independência dos
+objetos de ação é **FORTE EVIDÊNCIA**; a segurança completa dos callbacks em
+profundidade continua **PENDENTE**.
+
 ---
 
 ## 6. CICLO DE VIDA (ESTADO CORRIGIDO)

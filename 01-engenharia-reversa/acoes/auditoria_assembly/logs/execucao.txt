@@ -1,0 +1,17 @@
+Execução de 12/12/2026
+Comando:
+  python 01-engenharia-reversa/acoes/auditoria_assembly/scripts/auditar_acoes.py
+    --text1  01-engenharia-reversa/executavel/main_dol_extraido/text1.bin
+    --data5  01-engenharia-reversa/executavel/main_dol_extraido/data5.bin
+    --decomp 01-engenharia-reversa/decomp/decomp_ruf/reports/ghidra_dump/decomp_012.c
+    --out    01-engenharia-reversa/acoes/auditoria_assembly
+
+Resultado:
+  ações = 36
+  métodos únicos = 74
+  compartilháveis (sem escrita no objeto de ação/globais) = 73
+  inconclusivo automático = 1 (0x8016B994; classificado manualmente como
+    compartilhável: callbacks no Player e no subobjeto Player+0x15F4,
+    profundidade P)
+
+Nenhum binário do jogo foi versionado.
