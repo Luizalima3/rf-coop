@@ -4246,3 +4246,19 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - **REL:** ausentes no repositório; existem no disco do jogo. Sem eles, a cadeia de consumo
   permanece inacessível estaticamente. Ferramentas locais: `99-referencias/ferramentas/Rune-Factory-Frontier-Tools`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## CADEIA DAS FÁBRICAS E CICLO DE VIDA DOS ATORES — 13/12/2026
+
+- **CONFIRMADO:** família de construtores com métodos compartilhados nas vtables
+  (`+0x18=FUN_800B29B0`, `+0x48=FUN_8007DF64`, `+0x4C=FUN_800B62F4`, `+0x98=FUN_800661D8`,
+  `+0xC4=FUN_8007E210`) e especializações em `+0x08` (destrutor) e `+0xC0` (init).
+  `FUN_800E40B8` aloca `0x16A8` B, vtable `0x8035B878`, tipo `0x56`.
+- **CONFIRMADO:** as fábricas só aparecem em tabelas de DADOS
+  (`data1:0x80021708/0x80021C64`, `data5:0x8035730C/0x80357484`); nenhum chamador
+  executável no DOL.
+- **NÃO COMPROVADO:** registro na lista de atores pela família; dispatcher de `+0x98`;
+  chamador do destrutor; consumidor dos descritores; qualquer relação com personagens.
+- **INACESSÍVEL:** identificação de REL, relocações e chamadores externos - o disco do jogo
+  não está no repositório (as ferramentas de extração existem em `99-referencias/ferramentas`).
+- Relatório: `00-comum/docs/INVESTIGACAO_CADEIA_FABRICAS_CICLO_VIDA.md`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**

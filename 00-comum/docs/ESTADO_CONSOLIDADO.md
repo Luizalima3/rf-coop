@@ -272,3 +272,13 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Adendo 13/12:** `FUN_800E40B8` é a alocadora par (`0x16A8` B, vtable `0x8035B878`,
   tipo `0x56`, construtor base `FUN_8014FB80`). Relação com os descritores `0x8000C4xx`
   NÃO COMPROVADA. Módulos REL não estão no repositório (existem no disco do jogo).
+
+## 20. Cadeia das fábricas e ciclo de vida (13/12/2026)
+
+- **Confirmado:** família de construtores com vtables que compartilham
+  `+0x18/+0x48/+0x4C/+0x98/+0xC4`; `FUN_800E40B8` (0x16A8 B, vtable `0x8035B878`, tipo `0x56`).
+- **Confirmado:** fábricas referenciadas apenas em tabelas de dados; nenhum chamador executável no DOL.
+- **Não comprovado:** registro como ator, update por frame, destruição chamada, consumidor dos
+  descritores, relação com personagens jogáveis.
+- **Inacessível:** módulos REL e suas relocações (disco do jogo não disponível no repositório).
+- Relatório: `00-comum/docs/INVESTIGACAO_CADEIA_FABRICAS_CICLO_VIDA.md`.
