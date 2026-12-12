@@ -762,3 +762,13 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   estado físico/visual/input próprios, compartilhando mundo, câmera e tabela de
   ações. Nenhuma POC aprovada.
 - Documento: `PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md`.
+
+## 39. Decisão arquitetural pré-POC do P2 (12/12/2026)
+
+- **CONFIRMADO:** `FUN_80075094` sempre sobrescreve `DAT_80571140` e registra na lista; não existe caminho pronto de registro sem substituir o global. Registro manual (`FUN_8007B03C` + `objeto+0x15C`) é estruturalmente possível (H).
+- **CONFIRMADO:** update do Player tem dois caminhos: direto em `FUN_8005A4F0/A814` (fase 2, gate `+0x9C < 0`) e pela lista `0x8046AD74` (gate `+0x9C < 0` **e** `+0x140() == 0`, onde `+0x140 = FUN_8005A80C` retorna `+0x1A8`).
+- **CONFIRMADO:** `+0x9C` bit 31 é preservado pelos construtores e por 166 cópias `lwz/stw +0x9C`; nenhuma escrita explícita do bit foi encontrada em `text1`. Origem: P (heap/template).
+- **CONFIRMADO:** teardown `FUN_80074C4C → FUN_800B29B0` (com `FUN_8006D7CC` podendo chamar `FUN_800C4F2C`, que lê o global) zera `DAT_80571140` incondicionalmente e não decrementa `DAT_8049E2E0`.
+- **PARCIAL:** tabela de ações: 36 ações, 74 métodos, **37 analisados** (0 escritas no objeto de ação/globais) e **37 não decompilados** (P).
+- **Correção de plano:** o primeiro marco deve ser A (segundo Player Object), não a arquitetura final C; nenhuma POC aprovada.
+- Documento: `DECISAO_ARQUITETURAL_PRE_POC_P2.md`.

@@ -1,5 +1,21 @@
 # PLANO DE CONTINUAÇÃO — RF-Coop — 06/12/2026
 
+> **[CORREÇÃO 12/12/2026] Este documento NÃO é o plano ativo.**
+> Ele preserva o histórico das fases T1–T7 e das rodadas de 12–14/12. As
+> conclusões abaixo sobre bindings e consumidores foram posteriormente
+> corrigidas ou refutadas:
+> - `FUN_800A6ADC` **não** consulta o binding do ctrl nem respeita `+0x3314`; ele
+>   lê o bitmap global `0x8049287E` (correção de 12/12).
+> - `FUN_8006E668` **não** é consumidor de input.
+> - `FUN_8009BE04` **não** é fila de ações.
+> - `0x36` **não** é binding de movimento.
+> - Sessões dinâmicas já foram realizadas (validação do monitor); a afirmação
+>   antiga de "zero testes dinâmicos" pertence a outro documento.
+>
+> Plano ativo atual: `PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md` e
+> `DECISAO_ARQUITETURAL_PRE_POC_P2.md`. Estado corrente:
+> `ESTADO_CONSOLIDADO.md`.
+
 ---
 
 ## 0. Atualização 14/12/2026 (3ª rodada) — Auditoria FINAL: consumidor localizado

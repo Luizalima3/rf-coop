@@ -518,6 +518,23 @@ Resumo (a cronologia completa está em `LOG.md`):
   mundo compartilhado); nenhuma POC aprovada.
 - Detalhe: `PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md`.
 
+## 15j. Decisão arquitetural pré-POC do P2 (12/12/2026)
+
+- **C:** registro atual: `FUN_80075094` grava `DAT_80571140` e insere em
+  `0x8046AD74` (nó em `+0x15C`); a fábrica não registra. Registro manual é
+  possível em estrutura (H).
+- **C:** update do Player: direto (`FUN_8005A4F0/A814`, gate `+0x9C < 0`) e pela
+  lista (`+0x9C < 0` e `+0x140()==0`; `+0x140 = FUN_8005A80C` retorna `+0x1A8`).
+- **C/P:** bit 31 de `+0x9C` é preservado, nunca escrito explicitamente; origem
+  PENDING (heap/template).
+- **C:** teardown zera o global incondicionalmente após `FUN_8006D7CC` (que pode
+  ler o global via `FUN_800C4F2C`); `DAT_8049E470--`, `DAT_8049E2E0` sem par.
+- **PARCIAL:** 36 ações, 74 métodos, 37 analisados sem estado, 37 não
+  decompilados.
+- **Arquitetura:** A/C híbrida; primeiro marco = segundo Player Object. Nenhuma
+  POC aprovada.
+- Detalhe: `DECISAO_ARQUITETURAL_PRE_POC_P2.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:

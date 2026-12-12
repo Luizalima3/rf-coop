@@ -5,6 +5,21 @@
 > **Legenda:** C = CONFIRMADO · FE = PROVÁVEL · H = HIPÓTESE · R = REFUTADO ·
 > P = PENDENTE.
 
+> **CORREÇÕES POSTERIORES (12/12/2026) — ver `DECISAO_ARQUITETURAL_PRE_POC_P2.md`:**
+> - A tabela de ações **não** está provada stateless: são 36 ações, 74 métodos
+>   únicos, **37 analisados** (nenhum escreve no objeto de ação nem em globais) e
+>   **37 não decompilados** (INCONCLUSIVO). Não chamar a tabela inteira de stateless.
+> - Criar P2 "mantendo `DAT_80571140` em P1" **não está resolvido**:
+>   `FUN_80075094` sempre sobrescreve o global e registra na lista. Para manter P1
+>   seria necessário registrar manualmente (`FUN_8007B03C` + `objeto+0x15C`) ou
+>   salvar/restaurar o global.
+> - O update do Player tem **dois caminhos**: direto em `FUN_8005A4F0/A814`
+>   (fase 2, gated por `+0x9C < 0`) e pela lista `0x8046AD74`
+>   (gated por `+0x9C < 0` **e** `+0x140 == 0`). "Pendente" sem essa distinção é
+>   impreciso.
+> - Câmera, inscrição de render e corpo visível **não** estão comprovados para dois
+>   Players.
+
 ---
 
 ## 1. RESUMO EXECUTIVO
@@ -12,7 +27,7 @@
 | # | Pergunta | Resposta |
 |---|---|---|
 | 1 | O que impede P2 hoje? | O gate de update `Player+0x9C` bit 31 (sem escritor localizado), o singleton `DAT_80571140`, o índice de input `DAT_805711C8` e a ausência de um segundo corpo/registro comprovado. |
-| 2 | O que pode ser compartilhado com P1? | Mundo, colisão de mapa, câmera (1 alvo), framebuffer, recursos L1/L2 por refcount e a **tabela de ações** (métodos stateless, FE). |
+| 2 | O que pode ser compartilhado com P1? | Mundo, colisão de mapa, câmera (1 alvo), framebuffer, recursos L1/L2 por refcount e a **tabela de ações** (37 de 74 métodos analisados sem estado; os outros 37 PENDENTES). |
 | 3 | O que precisa ser duplicado? | Estado físico do Player (`0x16A8` B), posição/yaw/velocidade, ação corrente `+0xDA4`, nó/modelo `+0x59A`, animação `+0x59B`, input do jogador (canal KPAD) e o ponteiro de contexto. |
 | 4 | Menor intervenção viável? | Escopo de `DAT_805711C8`/`DAT_805711CC` em torno da leitura de input de P2 + escopo de `DAT_80571140` em torno do nó de update de P2 + correção de identidade no teardown. |
 | 5 | Primeira implementação do mod? | Marco 1: criar uma segunda instância do Player pela fábrica, registrá-la e destruí-la sem tocar em P1, com leitura de verificação. |
@@ -45,13 +60,13 @@ Exemplo (id 0, `+8 = FUN_8016A3F8`): recebe `param_2` = Player e opera em
 `param_2` (vtable `+0x1A4`, `+0x140`, `FUN_800B2E68`), sem escrever no objeto de
 ação.
 
-**Classificação:** **COMPARTILHÁVEL (FE)** para os métodos decompilados;
-**INCONCLUSIVA (P)** para os ~24 não decompilados (verificação de assembly
+**Classificação:** **COMPARTILHÁVEL (FE)** para os 37 métodos decompilados;
+**INCONCLUSIVA (P)** para os 37 não decompilados (verificação de assembly
 pendente). Critério: um método seria classificado como "EXIGE INSTÂNCIA POR
 JOGADOR" se escrevesse no objeto de ação ou em globais - nenhum caso encontrado.
 
-**Consequência:** a tabela de ações deixa de ser o bloqueio principal
-(condicionada à verificação dos métodos não decompilados).
+**Consequência:** a tabela de ações **não é o bloqueio principal entre os métodos
+analisados**, mas continua parcialmente inconclusiva (metade dos métodos).
 
 ---
 
@@ -189,7 +204,9 @@ reversão.
 ### Marco 1 — Segunda instância criada sem interferir em P1
 
 - Ação: criar o 2º Player pela fábrica (índice distinto), **sem** trocar
-  `DAT_80571140`, e destruí-lo.
+  `DAT_80571140`, e destruí-lo. Como `FUN_80075094` sempre sobrescreve o global,
+  o registro teria de ser manual (`FUN_8007B03C` + `objeto+0x15C`) ou o global
+  salvo/restaurado em volta da chamada.
 - Sucesso: P1 segue jogável; contadores consistentes (exceto o vazamento
   conhecido); sem crash; P1 permanece intacto por N minutos.
 - Falha: crash, corrupção de P1, contador negativo, recurso liberado
