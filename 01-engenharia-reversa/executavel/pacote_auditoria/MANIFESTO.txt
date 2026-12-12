@@ -1,8 +1,0 @@
-# Pacote de binários da auditoria RF-Coop
-
-- text1.bin: 3166176 bytes, SHA-256 fb1f489c95e6a03db0eab0aee1e64a0aa86e67202e8fc2fbf7ee4a929bbd2b0d
-- data5.bin: 334464 bytes, SHA-256 425b4bcc93a4322ff9e3f19258a5b724225cc5e178b4774cfd6bab6e51baccdd
-- main.dol: 3803104 bytes, SHA-256 6257218c1bd7c86c648999d0510fed5c7b5ac341f9805fade5505013c99cae11
-
-Bases virtuais: text1=0x800308A0, data5=0x8034C400, main.dol=0x80000000 (estrutura DOL).
-Material proprietário: uso local/analítico; NÃO versionar no GitHub.
