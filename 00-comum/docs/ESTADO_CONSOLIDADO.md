@@ -497,3 +497,28 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **PENDENTE:** produtor do descritor `param_9`; se ele é instanciado uma vez ou por jogador;
   comportamento dos 4 métodos; destino dos estados de botões/eixos.
 - **Próxima tarefa:** rastrear a origem de `param_9` a partir da função de cena.
+
+## 28. Auditoria definitiva de bindings e movimento (12/12/2026) — CORREÇÃO IMPORTANTE
+
+- **CORRIGIDO (C):** o bitmap de input é **global e fixo** em `0x8049287E`
+  (`FUN_800A3A04`), com `0x1800` bits (`FUN_800A39FC` = 768 B). `FUN_800A6ADC`
+  **não** consulta `ctrl+0x10` nem o manager: apenas lê o bitmap global e normaliza
+  sinal. A afirmação de 14/12 de que a leitura "respeita `+0x3314` a cada acesso"
+  está **REFUTADA** para o caminho `FUN_8014D9A4 → FUN_800A3168 → FUN_800A6ADC`.
+- **CONFIRMADO:** codificação do ID = offset de bit (bits 0–12 e 18–31) +
+  largura−1 (bits 13–16) + flag de sinal (bit 17). `0x2011` tem largura **2**
+  (não 1); `0x12059` = 10 bits em 0x59; `0x401F` = 3 bits em 0x1F.
+- **CONFIRMADO:** no ciclo do ator só há leitura de `0x36` (`FUN_8013DD20`,
+  efeito/interação) e `0x35` (animação). **Nenhum ID de movimento comprovado.**
+- **NOVO (C):** `DAT_80571140` é o objeto do jogador, criado por `FUN_800EB4F0` a
+  partir de um índice da tabela de 70 registros e registrado em `0x8046AD74`;
+  não é o ator do pool. `+0x0C = FUN_800B3C44`, `+0x10 = FUN_800B5F28`.
+- **NOVO (C):** o único controlador contínuo stick→posição do DOL é a classe de
+  vtable `0x8036F2C8` (`FUN_8017FE00`; `+0x0C = FUN_80180574`,
+  `+0x10 = FUN_80180028`), que lê `DAT_805711CC+0x58/0x5C` direto e grava
+  `+4/+8/+0xC`. A associação dele ao Raguna/player **NÃO foi demonstrada**.
+- **NOVO (P):** nenhum escritor de `DAT_805711CC+0x58/0x5C` foi localizado
+  estaticamente em `text1`.
+- **Estratégia C:** mantida para bindings/ctrl, mas **insuficiente** para isolar
+  movimento/analógico enquanto bitmap e stick forem globais. **POC-1 não aprovada.**
+- Documento: `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`.

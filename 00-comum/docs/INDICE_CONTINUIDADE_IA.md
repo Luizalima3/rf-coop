@@ -50,6 +50,15 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Auditoria DEFINITIVA de bindings/movimento (12/12):** o bitmap é **global e fixo**
+  em `0x8049287E` (0x1800 bits); `FUN_800A6ADC` **não** consulta `ctrl+0x10` nem
+  `+0x3314` — a afirmação anterior de que a leitura respeitaria o índice está
+  **REFUTADA**. ID = offset de bit + largura + sinal (`0x2011` = 2 bits). No ciclo do
+  ator só há `0x36` (efeito) e `0x35` (animação): **nenhum ID de movimento comprovado**.
+  Descoberto `DAT_80571140` (objeto do jogador, criado por `FUN_800EB4F0`) e o único
+  controlador contínuo stick→posição (vtable `0x8036F2C8`, `FUN_80180574`/`FUN_80180768`),
+  ainda **não associado** ao Raguna. Estratégia C insuficiente para isolar movimento;
+  POC-1 não aprovada (`AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`).
 - **Auditoria FINAL (14/12):** `FUN_8006E668` REFUTADA como consumidora (rotina de
   som/direção); **consumidor localizado**: `FUN_8013DD20` (vtable+0x0C) →
   `FUN_8014D9A4(0x36)` → `FUN_800a3168` → binding do ctrl selecionado — respeita
