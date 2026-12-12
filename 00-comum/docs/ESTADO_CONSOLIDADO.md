@@ -772,3 +772,20 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **PARCIAL:** tabela de ações: 36 ações, 74 métodos, **37 analisados** (0 escritas no objeto de ação/globais) e **37 não decompilados** (P).
 - **Correção de plano:** o primeiro marco deve ser A (segundo Player Object), não a arquitetura final C; nenhuma POC aprovada.
 - Documento: `DECISAO_ARQUITETURAL_PRE_POC_P2.md`.
+
+## 40. Desenho do ciclo de vida do P2 (12/12/2026)
+
+- **PLANEJADO (não executado):** contexto do mod com `p1`, `p2`, nó da lista,
+  índice de input e valores salvos; registro manual de P2 (`FUN_8007B03C` +
+  `+0x15C`) **sem** chamar `FUN_80075094`; update de P2 sob escopo de
+  `DAT_80571140` (opção direta `m0C/m10`); input por escopo de
+  `DAT_805711C8`/`DAT_805711CC` + `FUN_800B00C0`; teardown de P2 sob escopo com a
+  correção de identidade.
+- **Invariantes definidos:** P1 preservado fora do escopo, canal 0 restaurado,
+  refcounts não decrescentes, nenhum ponteiro de P2 em listas de P1, contadores
+  não negativos.
+- **Rollback:** savestate; despawn não é rollback.
+- **PENDENTE:** valor do bit 31 de `+0x9C`, comportamento de `m0C/m10` diretos,
+  segundo índice na fábrica, efeitos de `+0x144(1)`, callbacks que usam o global,
+  37 métodos de ação, inscrição de render e transição de área.
+- Documento: `DESENHO_CICLO_VIDA_P2.md`.

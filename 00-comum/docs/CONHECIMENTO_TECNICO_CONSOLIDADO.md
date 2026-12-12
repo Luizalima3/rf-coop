@@ -535,6 +535,19 @@ Resumo (a cronologia completa está em `LOG.md`):
   POC aprovada.
 - Detalhe: `DECISAO_ARQUITETURAL_PRE_POC_P2.md`.
 
+## 15k. Desenho do ciclo de vida do P2 (12/12/2026)
+
+- **Planejado (não executado):** contexto do mod com P1/P2, registro manual sem
+  `FUN_80075094`, update escopado de `DAT_80571140`, input escopado de
+  `DAT_805711C8`/`DAT_805711CC` + `FUN_800B00C0`, teardown escopado com correção
+  de identidade.
+- **Invariantes:** P1 preservado, canal 0 restaurado, refcounts não decrescentes,
+  sem ponteiros de P2 em listas de P1, contadores não negativos.
+- **Rollback:** savestate; despawn não é rollback.
+- **P:** bit 31 de `+0x9C`, chamadas diretas `m0C/m10`, segundo índice na fábrica,
+  callbacks com o global, 37 métodos de ação, render e transição de área.
+- Detalhe: `DESENHO_CICLO_VIDA_P2.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:
