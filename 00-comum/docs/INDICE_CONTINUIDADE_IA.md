@@ -50,6 +50,17 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Input físico por canal e segundo Player Object (12/12):** o jogo lê **4
+  canais KPAD** nativamente (`ReadAllControllerChannels` `0x80043290`; blocos de
+  `0x954` B em `0x803BF6E8+canal*0x954`; input do jogador em `+0x844`,
+  `0x803BFF2C` no canal 0). O stick `+0x58/+0x5C` é escrito por
+  `ProbeControllerType` (`0x80043540`) a partir das amostras KPAD; `DAT_805711CC
+  = GetPlayerInputStruct(DAT_805711C8)` (`RefreshPlayerInputPointers`
+  `0x800A8474`). `DAT_805711C8` é o índice do jogador (0–3) e só recebe 0 no DOL.
+  Hipótese histórica `0x803BFF2C + 0x954` **CONFIRMADA**. Arquitetura
+  recomendada: 2º Player Object com escopo de canal + alternância escopada de
+  `DAT_80571140`; bitmap global e `+0x3314` continuam pendentes
+  (`AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md`).
 - **Identidade do controlador 0x8036F2C8 (12/12):** REFUTADO como controlador do
   jogador. `+0xAC` (movimento stick) só é ligado pelos scripts de montaria
   (`FUN_801B0718`/`FUN_801B0A04`); `+0xBC` só é escrito por `FUN_801B08A8` no

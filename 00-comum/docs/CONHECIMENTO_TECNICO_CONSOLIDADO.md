@@ -438,6 +438,23 @@ Resumo (a cronologia completa está em `LOG.md`):
   cena; alvo primário P; FE fraco de âncora de altura em `pool[0]`.
 - Detalhe: `AUDITORIA_IDENTIDADE_CONTROLADOR_E_ENTIDADE_JOGADOR.md`.
 
+## 15e. Input físico por canal (12/12/2026)
+
+- **C:** o jogo lê 4 canais de controle (`ReadAllControllerChannels`,
+  `0x80043290`): bloco por canal de `0x954` B em `0x803BF6E8+canal*0x954`,
+  `KPADReadControllerSamples` (`0x802BA63C`), struct de input do jogador em
+  `+0x844` (`0x803BFF2C` no canal 0; 0x10C B).
+- **C:** o stick `+0x58/+0x5C` é escrito por `ProbeControllerType` (`0x80043540`,
+  `0x800435A4/AC`) a partir das amostras KPAD `+0x60/+0x64`.
+- **C:** `DAT_805711CC = GetPlayerInputStruct(DAT_805711C8)`
+  (`RefreshPlayerInputPointers`, `0x800A8474`; `GetPlayerInputStruct`,
+  `0x80043C20`). `DAT_805711C8` = índice do jogador 0–3; só recebe 0 no DOL
+  (`FUN_800A8424`).
+- **C:** a hipótese histórica `0x803BFF2C + stride 0x954` está confirmada.
+- **P:** segundo Player Object em runtime; controlador físico no Dolphin;
+  identidade do corpo visível.
+- Detalhe: `AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:

@@ -1,5 +1,17 @@
 # AUDITORIA FINAL — Consumo de input, isolamento do P2 e POC-1 (14/12/2026)
 
+> **[CORREÇÃO POSTERIOR 12/12/2026]** As afirmações de §4.1 de que a leitura
+> "consulta o binding corrente do ctrl selecionado" e de que "a dependência do
+> índice `+0x3314` está comprovada" foram **REFUTADAS** pelo corpo e pelo
+> assembly de `FUN_800A6ADC`/`FUN_800A6A24`:
+> `FUN_8014D9A4 → FUN_800A3168 → FUN_800A3130 → FUN_800A6ADC → FUN_800A6A24`
+> lê o **bitmap global** `0x8049287E` (`FUN_800A3A04`, `0x1800` bits por
+> `FUN_800A39FC`); não há acesso a `ctrl+0x10` nem a `+0x3314` nessa cadeia.
+> O restante do documento (refutação de `FUN_8006E668`, escopo do nó, POC-1 não
+> aprovada) permanece válido. Referência atual:
+> `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md` e
+> `AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md`.
+
 > **Natureza:** análise estática (decomp Ghidra + Capstone via symbols). Nenhuma escrita,
 > hook, spawn, Dolphin, commit. **Legenda:** C = CONFIRMADO · FE = FORTE EVIDÊNCIA ·
 > H = HIPÓTESE · P = PENDENTE · R = REFUTADO.
