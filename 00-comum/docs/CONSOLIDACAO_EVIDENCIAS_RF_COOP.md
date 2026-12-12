@@ -191,12 +191,60 @@
 
 ## 7. PRÓXIMA TAREFA PRIORITÁRIA
 
-**Resolver o consumidor dos comandos**: rastrear os XREFs de `FUN_8009BF34`,
-`FUN_800A796C` e os campos `ctrl+0x28..0x4C`, identificando qual função lê os
-comandos e os transforma em movimento do personagem.
+**RESOLVIDA em 12/12 (§7A).** O consumidor dos comandos do ctrl foi rastreado:
+não existe consumidor no caminho de movimento do Player. A próxima tarefa passa
+a ser a do §7A.3.
 
-Justificativa: é o elo que ainda não tem resposta comprovada entre o input e o
-movimento, e é estático (não exige Dolphin).
+## 7A. RESOLUÇÃO: CONSUMIDOR DOS COMANDOS DO CTRL (12/12/2026)
+
+### 7A.1 Grafo de leitura do buffer `ctrl+0x28..0x4C`
+
+```
+FUN_8009BF34(ctrl, &valor, cmd)      [único leitor do buffer]
+  ← FUN_800A3264(ctrl, cmd)          [decomp_003.c:20854; único chamador]
+    ← FUN_800A7934(cmd)              [decomp_004.c:3184; único chamador de A3264]
+      ← FUN_801173D4  cmd 2          [decomp_008.c:11989]
+      ← FUN_801173D4  cmd 9          [decomp_008.c:12241]
+      ← FUN_8018E064  cmd 9          [decomp_013.c:8986]
+      ← FUN_8018EA18  cmd 9          [decomp_013.c:9390]
+```
+
+- `FUN_8009BF34` tem **apenas 1 chamador** no DOL: `FUN_800A3264` (C).
+- `FUN_800A3264` tem **apenas 1 chamador**: `FUN_800A7934` (C).
+- `FUN_800A7934` é chamada por **FUN_801173D4** (2×, cmd 2 e 9) e por **menus**
+  (`FUN_8018E064`, `FUN_8018EA18`, cmd 9) (C).
+- `FUN_801173D4` é o manipulador de comandos de script (`decomp_008.c`).
+- A VM de binding `FUN_8009EC18` acessa `ctrl+0x0C/+0x10/+0x24/+0x58/+0x64`,
+  **não** `+0x28..+0x4C` (C). Portanto o bytecode não lê o buffer de comandos
+  diretamente.
+
+### 7A.2 Escritores do buffer
+
+`FUN_80116698` (cmds 1–8, 28 sítios), `FUN_800ACD2C` (cmd 0, stick),
+`FUN_800A3598` (zera os 10), `FUN_801173D4`, `FUN_8010D6F0`, `FUN_800ED694`
+(scripts) e `FUN_800B4010` (cmd 2, método do Player).
+
+### 7A.3 Conclusão
+
+- **CONFIRMADO:** o buffer `ctrl+0x28..0x4C` é lido apenas por
+  `FUN_801173D4` e menus, e escrito pelo produtor de input, por scripts e por um
+  método do Player.
+- **REFUTADO:** existir um consumidor que transforme os comandos do ctrl em
+  movimento do Player. O movimento normal lê o stick KPAD diretamente
+  (`FUN_800C0B1C → FUN_800B00C0 → FUN_800B4428`).
+- **CONSEQUÊNCIA ARQUITETURAL:** o buffer do ctrl **não é o gargalo do
+  movimento**. Ele é relevante para ações/scripts/bindings. O isolamento de P2
+  no movimento depende do **canal KPAD** (`DAT_805711C8`); o isolamento de
+  ações depende do **bitmap/ctrl**.
+- **PENDENTE:** o consumidor de `FUN_800A7934` dentro de `FUN_801173D4` foi
+  identificado, mas a semântica dos comandos 2 e 9 nesse script não foi
+  detalhada.
+
+### 7A.4 Próxima tarefa única
+
+**Investigar o caminho de ação do ator Raguna** (`FUN_800938DC`,
+`FUN_800F35D4`, vtable `+0x148`), que é onde o ator do mundo consome estado de
+ação - o elo restante entre o Player e o corpo visível.
 
 Depois dele, na ordem: (2) caminho de ação do Raguna (`FUN_800938DC`,
 `FUN_800F35D4`, vtable `+0x148`); (3) origem do segundo controle (canal KPAD 1);
