@@ -552,6 +552,19 @@ Resumo (a cronologia completa está em `LOG.md`):
   ledger de recursos + savestate.
 - Detalhes: `DESENHO_CICLO_VIDA_P2.md` e `REVISAO_DESENHO_CICLO_VIDA_P2.md`.
 
+## 15l. Auditoria mestra de continuidade (12/12/2026)
+
+- **C:** vtable `0x80366250` fechada: `+0x5C/+0x60/+0x15C` vazios; `+0x4C` =
+  `FUN_80064B54`; `+0x17C` = `FUN_80080058`; `+0x58` só campos do objeto;
+  `+0x154/+0x178` → `FUN_800B3CE4` → `FUN_800B31DC` → tabela de ações;
+  `+0xB8 = FUN_800B2674` único com `DAT_80571140` direto (fora de `m0C/m10`).
+- **C/FE:** `FUN_8016D4D0/D614` leem a tabela e escrevem no Player
+  (`+0xDA4`, `+0xEB4`, `+0xDA8`, `+0xDAC`); nenhuma escrita na tabela.
+- **C:** 36 ações, 74 métodos únicos, 37 decompilados sem estado, 37 pendentes.
+- **P:** bit 31 de `+0x9C`, segundo índice na fábrica, segundo controle em
+  runtime, associação Player↔ator, render/câmera.
+- Detalhe: `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:

@@ -13,7 +13,7 @@
 | Arquivo | Descrição | Prioridade |
 |---------|-----------|------------|
 | `ESTADO_CONSOLIDADO.md` | **Estado atual enxuto** — o que funciona, o que está pendente, próximos passos | 🔴 **LEIA PRIMEIRO** |
-| `PLANO_CONTINUACAO_RF_COOP.md` | Plano de execução detalhado (fases T1–T7) | 🔴 Crítico |
+| `PLANO_CONTINUACAO_RF_COOP.md` | Plano histórico detalhado (fases T1–T7) — **não ativo** | 🟢 Histórico |
 | `RECONCILIACAO_ESTADO_REPOSITORIO.md` | Estado do git, arquivos, divergências resolvidas | 🟡 Importante |
 | `RECONCILIACAO_DOCS_PASTA_LEGADO.md` | Reconciliação da pasta `docs/` (legado) com `00-comum/docs/` | 🟡 Importante |
 | `LOG.md` | Cronologia completa de sessões (histórico bruto) | 🟢 Referência |
@@ -36,6 +36,7 @@
 ├── DECISAO_ARQUITETURAL_PRE_POC_P2.md                            # Decisão arquitetural pré-POC do P2 (12/12)
 ├── DESENHO_CICLO_VIDA_P2.md                                       # Desenho do ciclo de vida do 2º Player (proposta, 12/12)
 ├── REVISAO_DESENHO_CICLO_VIDA_P2.md                               # Revisão do desenho + especificação de rollback (12/12)
+├── AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md                      # Auditoria mestra + matriz de evidências (12/12)
 ├── PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md                         # Plano de implementação do 2º Player (12/12)
 ├── AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md                        # IDs de binding × movimento do P2 (12/12)
 ├── AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md  # Ciclo de vida e duplicação do Player Object (12/12)

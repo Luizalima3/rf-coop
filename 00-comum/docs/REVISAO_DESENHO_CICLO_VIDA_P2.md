@@ -236,6 +236,14 @@ suficiente por si só**; o contexto da tabela de ações também precisa ser
 escopado (ou os objetos de ação separados). Continua **NÃO COMPROVADA** a
 segurança da chamada direta de `m0C`/`m10`.
 
+**Aprofundamento da tabela de ações (12/12):** `FUN_8016D4D0` e
+`FUN_8016D614` **apenas leem** a tabela (`*param_1`); escrevem no Player
+(`+0xDA4`, `+0xEB4`, `+0xDA8`, `+0xDAC`). A ação corrente é por Player (C), os
+objetos de ação são estáticos e recebem o Player por argumento. Dos 74 métodos
+únicos, 37 são sem estado no decomp e 37 permanecem P (incluindo os slots
+compartilhados `+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60`). Detalhe e
+tabela completa: `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
+
 ## 7. RECOMENDAÇÃO
 
 A etapa 4 pode continuar apenas como documentação: fechar a auditoria dos

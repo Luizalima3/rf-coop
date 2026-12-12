@@ -788,6 +788,22 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **PENDENTE:** valor do bit 31 de `+0x9C`, comportamento de `m0C/m10` diretos,
   segundo índice na fábrica, efeitos de `+0x144(1)`, callbacks que usam o global,
   37 métodos de ação, inscrição de render e transição de área.
+
+## 41. Auditoria mestra de continuidade (12/12/2026)
+
+- **Vtable `0x80366250` fechada (C):** os slots pendentes `+0x5C/+0x60/+0x15C`
+  são vazios (`blr`); `+0x4C` e `+0x17C` são aliases de funções por instância
+  (`FUN_80064B54`, `FUN_80080058`); `+0x58` opera só em campos do objeto;
+  `+0x154/+0x178` têm dependência **indireta** da tabela de ações via
+  `FUN_800B3CE4 → FUN_800B31DC → FUN_8016D4D0/D614`; `+0xB8 = FUN_800B2674` é o
+  único slot com `DAT_80571140` direto, fora da cadeia `m0C/m10`.
+- **Tabela de ações (C/FE):** os seletores **leem** a tabela e **escrevem no
+  Player** (`+0xDA4`, `+0xDAC`); ação corrente é por instância. Dos 74 métodos,
+  37 sem estado (decomp) e 37 pendentes. Dois Players na mesma tabela:
+  **PROVÁVEL**, condicionado aos 37 pendentes.
+- **Documentação:** índice corrigido (PLANO_CONTINUACAO = histórico); README
+  corrigido; contagem de métodos recalculada (37/74).
+- Documento: `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
 - **Substitui (recomendações anteriores):** §34 ("arquitetura recomendada:
   segundo Player Object com escopo de canal") permanece apenas como direção
   geral, não como desenho aprovado; §35 e §38 ("arquitetura escolhida C") ficam

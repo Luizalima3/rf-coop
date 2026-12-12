@@ -19,6 +19,10 @@
 >   impreciso.
 > - Câmera, inscrição de render e corpo visível **não** estão comprovados para dois
 >   Players.
+> - A tabela de ações é **lida, não escrita**, na seleção (`FUN_8016D4D0/D614`);
+>   `+0x154/+0x178 → FUN_800B3CE4 → FUN_800B31DC` pode trocar a ação corrente do
+>   Player. Auditoria: 37/74 métodos sem estado; 37 pendentes. Detalhe:
+>   `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
 
 ---
 
