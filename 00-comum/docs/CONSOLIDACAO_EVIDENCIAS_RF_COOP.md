@@ -252,6 +252,116 @@ Depois dele, na ordem: (2) caminho de ação do Raguna (`FUN_800938DC`,
 
 ---
 
+## 7B. CAMINHO DE ANIMAÇÃO DO ATOR (12/12/2026)
+
+### 7B.1 Inicialização do objeto `+0x148`
+
+```
+FUN_8013DB70 → FUN_800934F4 → FUN_800F2A1C
+  → FUN_8007021C(ator + 0x148)
+```
+
+- Vtable do objeto: **`0x803501E8`** (mesma classe dos 12 componentes de `+0x26C`,
+  construídos por `FUN_8007021C`).
+- Slot `+0x10 = FUN_8007038C` (transformação/matriz). Ela **não** referencia
+  `DAT_80571140`, `0x8049287E`, `DAT_805711D4`, `DAT_805711CC` nem
+  `DAT_805711C0`; chama apenas helpers de matriz e a si mesma. **C** para
+  globais diretas; profundidade **P**.
+
+### 7B.2 `FUN_80255A0C` não fornece contexto
+
+`FUN_80255A0C` é a cauda de `__savegpr`:
+
+```
+80255A0C: stw r27,-0x14(r11) ... stw r31,-4(r11) ; blr
+```
+
+Ela não altera `r3`/`r4`. O par `undefined8` devolvido pelo decompilador é o
+artefato `r3:r4`. O assembly de `FUN_800F31D8` mostra:
+
+```
+800F31F0: mr r27,r3      ; entidade
+800F31F4: mr r28,r4      ; objeto de animação
+800F31F8: mr r29,r5      ; ID
+800F324C: lwz r0,0x144(r27)
+```
+
+**REFUTADO** que `FUN_800F31D8` ignore `param_1`/`param_2`.
+
+### 7B.3 `FUN_800EF65C` (validação de compatibilidade)
+
+Desmontada do binário (ausente do decomp):
+
+- valida ID de animação `0x287..0x2E7`;
+- índice `DAT_8049F1B0 + (id-0x287)*0x10`, lê máscara `+4`;
+- percorre uma lista de 15 entradas de `DAT_80338D00` e testa `máscara & valor`;
+- para classes `0x1E/0x1F`, consulta `DAT_8033AFE0 + classe*0x38 + 0x55`;
+- retorna 1 = compatível, 0 = incompatível;
+- **não** referencia `DAT_80571140`, `pool[0]` nem o controlador principal (**C**).
+
+`DAT_8049F1B6` é o campo `+6` do **mesmo** registro de `0x10` B que `FUN_800EF65C`
+lê em `+4` (correção da ideia anterior de "mecanismos distintos").
+
+### 7B.4 `FUN_80094864` (encaminhamento por componente)
+
+```
+r3 = ator · r4 = ID de animação · r5 = param_3 · r6 = param_4
+índice = byte DAT_8049F1B6[(id - 0x287) * 0x10]     ; campo +6 do registro
+objeto = ator + 0x26C + índice * 0xAC               ; componente do ator
+R = FUN_800F31D8(r3=ator, r4=objeto, r5=id, r6=param_3, r7=param_4)
+se R != 0:
+    classe = *(ator + 0x25C)
+    DAT_8049B004[classe*0x38 + índice*4] = id
+    DAT_8049B034[classe*0x38] = (char)param_3
+    se classe == 0x1E ou 0x1F: DAT_80499218[índice] = (char)param_3
+```
+
+| Argumento | Valor | Origem no caminho B | Classificação |
+|---|---|---|---|
+| `r5` | ID da animação | `DAT_8049B004[classe*0x38 + comp*4]` (init) ou evento | C |
+| `r6` | `param_3` | `DAT_8049B034[classe*0x38]` ou `DAT_80499218[comp]` | C |
+| `r7` | `param_4` | constante `1` | C |
+
+- O índice do componente depende **somente do ID da animação** (C).
+- **Risco:** não há verificação de limite antes de `ator + 0x26C + índice*0xAC`
+  (array de 12 componentes). Se a tabela puder produzir índice ≥ 12, há acesso
+  fora do array (**P**).
+
+### 7B.5 Tabelas por classe/componente
+
+Escritores: `FUN_80094864` (id), `FUN_80094938` (sentinela `0x2E8`/`0xFF`),
+`FUN_8010D5F8` (sentinela).
+Leitores: `FUN_80093AD4` (init), `FUN_800EF88C`, `FUN_801B449C`.
+
+São **compartilhadas entre atores da mesma classe**. O impacto na reprodução
+simultânea é **PENDENTE**.
+
+### 7B.6 Caminhos A e B
+
+| Item | A (`FUN_800F33B4`) | B (`FUN_80094864`) |
+|---|---|---|
+| Objeto de animação | `entidade+0x148` | `ator+0x26C+idx*0xAC` |
+| Mesma classe/vtable | Sim (`0x803501E8`) | Sim |
+| Mesmo objeto | Não | Não |
+| `r3` = entidade | Sim | Sim |
+| ID da animação | explícito (`0x287/0x288`) | tabela por classe/componente ou evento |
+| Dependência do Player | Nenhuma direta | Nenhuma direta |
+
+### 7B.7 Conclusão
+
+- Seleção de animação independente do Player Object: **CONFIRMADO** (direto).
+- Atualização do objeto de animação independente do Player: **CONFIRMADO**
+  (globais diretas); profundidade **P**.
+- Ator secundário com objeto de animação próprio: **CONFIRMADO**.
+- Dependência compartilhada restante: tabelas por **classe × componente** entre
+  atores da mesma classe (**P** o impacto).
+
+### 7B.8 Próxima tarefa única
+
+Auditar `FUN_800EF88C` (`decomp_006.c:15274-15285`), leitor da tabela por
+classe/componente, para decidir se ela é cache de inicialização ou estado
+funcional capaz de fazer dois atores da mesma classe interferirem.
+
 ## 8. SEGURANÇA
 
 - Nenhuma execução no Dolphin; nenhuma leitura/escrita de RAM; nenhum hook/patch.

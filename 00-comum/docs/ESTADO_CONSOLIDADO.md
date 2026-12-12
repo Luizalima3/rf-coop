@@ -753,6 +753,16 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Compartilhamento da tabela: NÃO COMPROVADO** (restrições conhecidas para os métodos com efeitos globais).
 - Documento: `AUDITORIA_RECURSIVA_CALLBACKS_ACOES_P2.md`.
 
+## 43. Caminho de animação do ator (12/12/2026)
+
+- **CONFIRMADO:** `ator+0x148` é um componente embutido da classe de vtable `0x803501E8`, inicializado por `FUN_8007021C` dentro de `FUN_800F2A1C`; `+0x10 = FUN_8007038C` (sem referências aos globais do Player/input/ações).
+- **CONFIRMADO:** `FUN_80255A0C` é a cauda de `__savegpr`; `FUN_800F31D8` **usa** `r3` (entidade) e `r4` (objeto de animação) — a leitura anterior de "contexto pelo thunk" está **REFUTADA**.
+- **CONFIRMADO:** `FUN_800EF65C` valida animação × classe por tabelas estáticas (`DAT_8049F1B0` campo `+4`, `DAT_80338D00`, `DAT_8033AFE0`) sem referência a `DAT_80571140`, `pool[0]` ou controlador.
+- **CONFIRMADO:** `FUN_80094864` calcula o componente por `DAT_8049F1B6[(id-0x287)*0x10]` (campo `+6` do mesmo registro), chama `FUN_800F31D8(ator, componente, id, param_3, param_4)` e grava `DAT_8049B004/B034/99218` por **classe × componente**.
+- **COMPARTILHADO (P o impacto):** as tabelas por classe/componente são comuns a atores da mesma classe (Raguna duplicado).
+- **PENDENTE:** semântica de `FUN_800EF88C`, limite do índice de componente (sem bounds check), independência dinâmica.
+- Documento: `CONSOLIDACAO_EVIDENCIAS_RF_COOP.md` §7B.
+
 ## 38. Plano de implementação do segundo Player (12/12/2026)
 
 - **CONFIRMADO (update real do Player):** `FUN_8005A4F0` (`decomp_001.c:15334+`)

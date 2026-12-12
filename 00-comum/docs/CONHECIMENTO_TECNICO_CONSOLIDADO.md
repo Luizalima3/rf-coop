@@ -597,6 +597,20 @@ Resumo (a cronologia completa está em `LOG.md`):
 - **Compartilhamento da tabela: NÃO COMPROVADO.**
 - Detalhe: `AUDITORIA_RECURSIVA_CALLBACKS_ACOES_P2.md`.
 
+## 15n. Caminho de animação do ator (12/12/2026)
+
+- **C:** `ator+0x148` = componente embutido (vtable `0x803501E8`, init
+  `FUN_8007021C` via `FUN_800F2A1C`); `+0x10 = FUN_8007038C`, sem globais.
+- **C:** `FUN_80255A0C` = `__savegpr`; `FUN_800F31D8` usa `r3`/`r4` (a tese de
+  contexto oculto pelo thunk está REFUTADA).
+- **C:** `FUN_800EF65C` valida animação×classe por tabelas estáticas, sem Player.
+- **C:** `FUN_80094864`: componente = `DAT_8049F1B6[(id-0x287)*0x10]`; `r5` = id,
+  `r6` = `param_3`; grava tabelas por classe×componente.
+- **Compartilhado (P impacto):** tabelas por classe/componente entre atores da
+  mesma classe.
+- **P:** `FUN_800EF88C`, bounds do índice, independência dinâmica.
+- Detalhe: `CONSOLIDACAO_EVIDENCIAS_RF_COOP.md` §7B.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:
