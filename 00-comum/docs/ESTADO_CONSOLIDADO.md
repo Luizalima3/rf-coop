@@ -239,3 +239,13 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   registro/update/desenho.
 - **Hipótese (não demonstrada):** array de `data5` indexado por tipo de entidade.
 - Caminho dos documentos: `00-comum/docs/INVESTIGACAO_TABELA_FABRICAS_SELETOR_RUNTIME.md`.
+
+## 17. Bases SDA/SDA2 e tabelas de fábricas (13/12/2026)
+
+- **Confirmado:** `r13 (SDA) = 0x80578640` e `r2 (SDA2) = 0x80579E40`, definidos em
+  `__init_registers` (`0x80004224-0x80004230`); pilha em `0x80587D40`.
+- **Confirmado:** as tabelas de fábricas estão fora do alcance de 16 bits da SDA/SDA2 →
+  acesso direto impossível; acesso via ponteiro intermediário não comprovado.
+- **Não localizado:** seletor runtime, consumidor das tabelas, destino do objeto criado.
+- **Não comprovado:** envolvimento de módulos REL (nenhum `.rel` no repositório).
+- Relatório: `00-comum/docs/INVESTIGACAO_SDA_R13_R2_FABRICAS.md`.

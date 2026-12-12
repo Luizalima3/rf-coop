@@ -4187,3 +4187,19 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - **Não refeito:** análise das fábricas, vtables da família e do `+0xC0/+0xC4` (já documentadas).
 - Relatório: `00-comum/docs/INVESTIGACAO_TABELA_FABRICAS_SELETOR_RUNTIME.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## INVESTIGAÇÃO SDA (r13/r2) E ACESSO ÀS TABELAS DE FÁBRICAS — 13/12/2026
+
+- **CONFIRMADO (disassembly de `.init`):** `__init_registers` (0x800041A8) inicializa
+  `r13 = 0x80578640` (`0x8000422C: lis r13,-0x7fa9; 0x80004230: ori r13,r13,0x8640`) e
+  `r2 = 0x80579E40` (`0x80004224/0x80004228`); topo da pilha `r1 = 0x80587D40`.
+- **CONFIRMADO aritmeticamente:** as tabelas de fábricas (`0x80021C60`, `0x80357474`) estão
+  a `0x3569E0`/`0x2221CC` de `r13` → **fora do alcance de 16 bits** de qualquer acesso SDA/SDA2
+  direto. Acesso mediado exigiria ponteiro de runtime na SDA (BSS, não está no DOL) → NÃO
+  COMPROVADO.
+- **NÃO LOCALIZADO:** seletor runtime, índice, consumidor das tabelas, destino do objeto.
+- **REL:** nenhum arquivo `.rel` no repositório → envolvimento de REL não comprovado.
+- **POSSÍVEL (não comprovado):** `__init_data` percorre uma tabela de trios em `0x80006420`
+  com o mesmo formato `(ptr, ptr2, tamanho)` e chama `FUN_80004338`/`FUN_80004304`.
+- Relatório: `00-comum/docs/INVESTIGACAO_SDA_R13_R2_FABRICAS.md`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
