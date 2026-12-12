@@ -50,6 +50,15 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Caminho de movimento normal do jogador (12/12):** `stick DAT_805711CC+0x58/5C
+  → FUN_800C677C/6880 → FUN_800C0B1C (via FUN_800C0808 ← pool[0]+0x10)
+  → FUN_800B00C0 grava DAT_80571140+0xD30.. e +0xD50
+  → player+0x0C FUN_800B3C44 → FUN_8007E314 → vtable+0x170 FUN_800B4428
+  (integração/colisão) grava +0xCF4.. e +0x84.. → +0x10 FUN_800B5F28 (matriz/nó)`.
+  `DAT_80571140` NÃO é ator Raguna (fábrica não chama `FUN_8013DB70`).
+  Ordem de frame: pool[0] → lista `0x8046B7E4` (Raguna) → lista `0x8046AD74`
+  (player). **PENDENTE:** elo player↔ator (`+0xE0`/nó)
+  (`AUDITORIA_DEFINITIVA_CAMINHO_MOVIMENTO_RAGUNA.md`).
 - **Tipos de cena e o objeto 0x1F41 (12/12):** varredura completa dos descritores
   de cena no DOL (64 cenas, 764 descritores, contagens conferidas). Existe **um
   único** descritor com a flag `0x02000000`: cena 7 #1, tipo 1, id `0x1F41` → o

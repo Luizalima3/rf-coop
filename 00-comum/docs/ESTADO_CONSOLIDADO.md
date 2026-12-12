@@ -572,3 +572,22 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   (rider/carga); `pool[0]` = ator espelho da montaria.
 - **PENDENTE:** tipo exato da montaria e papel semântico do `+0xBC`.
 - Documento: `AUDITORIA_COMPLETA_PROXIMA_ETAPA_RF_COOP.md`.
+
+## 31. Caminho de movimento normal do jogador (12/12/2026)
+
+- **CONFIRMADO:** cadeia do movimento normal do objeto do jogador:
+  `DAT_805711CC+0x58/0x5C` (stick) → `FUN_800C677C/6880` → `FUN_800C0B1C`
+  (chamada por `FUN_800C0808` ← `pool[0]` `+0x10 = FUN_80067CF0`) →
+  `FUN_800B00C0` grava `DAT_80571140+0xD30..+0xD38` (vetor de intenção) e
+  `+0xD50` (limite) → `DAT_80571140+0x0C = FUN_800B3C44` → `FUN_8007E314` →
+  `vtable+0x170 = FUN_800B4428` (integração + colisão) grava
+  `+0xCF4..+0xCFC` e `+0x84..+0x8C` → `+0x10 = FUN_800B5F28` monta a matriz e
+  grava o nó `+0x1668`.
+- **CONFIRMADO:** `DAT_80571140` não é um ator Raguna: a fábrica `FUN_800EB4F0`
+  não chama `FUN_8013DB70` e a vtable `0x80363E80` não aparece no player.
+- **CONFIRMADO (ordem de frame):** `FUN_80074FD4` atualiza `pool[0]` primeiro,
+  depois varre `0x8046B7E4` (atores, inclui Raguna) e por último `0x8046AD74`
+  (inclui `DAT_80571140`). O ator é atualizado antes do objeto do jogador.
+- **PENDENTE:** elo entre `DAT_80571140` e o ator Raguna (`+0xE0`/nó). Nenhum
+  escritor de `ator+0xE0` recebendo o player foi localizado estaticamente.
+- Documento: `AUDITORIA_DEFINITIVA_CAMINHO_MOVIMENTO_RAGUNA.md`.

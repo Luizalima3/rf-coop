@@ -387,6 +387,22 @@ Resumo (a cronologia completa está em `LOG.md`):
   repositório**. Consulta: `FUN_800871EC/721C`; switch por tipo: `FUN_8008696C`.
 - Detalhe: `AUDITORIA_COMPLETA_PROXIMA_ETAPA_RF_COOP.md`.
 
+## 15b. Caminho de movimento normal do jogador (12/12/2026)
+
+- **Cadeia (C):** stick `DAT_805711CC+0x58/0x5C` → `FUN_800C677C`/`FUN_800C6880`
+  → `FUN_800C0B1C` (chamada por `FUN_800C0808` ← `pool[0] +0x10 = FUN_80067CF0`)
+  → `FUN_800B00C0` grava `DAT_80571140+0xD30..+0xD38` e `+0xD50`
+  → `DAT_80571140+0x0C = FUN_800B3C44` → `FUN_8007E314` → `vtable+0x170 =
+  FUN_800B4428` (integração, colisão de solo, rampa) grava `+0xCF4..+0xCFC` e
+  `+0x84..+0x8C` → `+0x10 = FUN_800B5F28` monta a matriz e grava o nó `+0x1668`.
+- **Ordem de frame (C):** `pool[0]` (`+0x54/+0x0C/+0x10`) → lista `0x8046B7E4`
+  (atores, inclui Raguna) → lista `0x8046AD74` (inclui `DAT_80571140`).
+- **Identidade:** `DAT_80571140` (vtables `0x80366250` e variantes) **não é** um
+  ator Raguna (`0x80363E80`); a fábrica `FUN_800EB4F0` não chama `FUN_8013DB70`.
+- **PENDENTE:** associação entre `DAT_80571140` e o ator Raguna (`+0xE0`/nó);
+  nenhum escritor estático de `ator+0xE0` recebendo o player foi encontrado.
+- Detalhe: `AUDITORIA_DEFINITIVA_CAMINHO_MOVIMENTO_RAGUNA.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:
