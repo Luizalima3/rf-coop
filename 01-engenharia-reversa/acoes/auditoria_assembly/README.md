@@ -54,11 +54,25 @@ Requisito: Python 3 com `capstone` (já usado pelos testes estáticos do projeto
   `DAT_805711D4` ou no bitmap.
 - `bctrl`: 65 na vtable do Player (24 métodos), 2 na vtable do objeto de ação
   (2 métodos) e 1 não resolvido em subobjeto do Player (`0x8016B994`).
-- `bl`: 100 chamadas, seguidas por 1 nível. Nenhum destino escreve diretamente
-  em global conhecida; 22 métodos têm destino com acesso não resolvido, 1 com
-  global indireto, 4 com possível escrita no objeto de ação (convenção de
-  argumentos incerta) e 2 com profundidade >1.
-- Profundidade dos callbacks e das chamadas além de 1 nível: PENDENTE.
+- `bl`: 100 chamadas, seguidas recursivamente até `--profundidade` (default 3),
+  com detecção de ciclos.
+- Com profundidade 3: 46 métodos sem efeitos no grafo, 1 com callbacks no Player,
+  25 com acesso não resolvido, 3 com `bctrl` não resolvido e 1 com callback no
+  objeto de ação.
+- 3 métodos alcançam escritas em globais (RNG e contador) em profundidade 2;
+  nenhum passa o objeto de ação em `r3` para um destino que escreva em `r3`.
+- Profundidade dos callbacks e das chamadas além do limite: PENDENTE.
+
+## Testes
+
+```bash
+python -m pytest 01-engenharia-reversa/acoes/auditoria_assembly/tests/test_auditar_acoes.py -q
+```
+
+12 casos sintéticos em PowerPC: escrita/leitura de global, escrita no objeto de
+ação, escrita no Player, `bctrl` conhecido/desconhecido, branch, múltiplas
+saídas, acesso não resolvido, `bl` com efeito em 1 nível, recursão em 2 níveis
+com limite e ciclo.
 
 ## Convenção e limites
 

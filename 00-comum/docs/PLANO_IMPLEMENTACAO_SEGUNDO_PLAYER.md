@@ -15,6 +15,12 @@
 >   `+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`).
 >   A profundidade dos callbacks é PENDENTE — não chamar a tabela inteira de
 >   stateless.
+> - Análise recursiva de `bl` (profundidade 3): 46 métodos sem efeitos no grafo,
+>   1 com callbacks no Player, 25 com acesso não resolvido, 3 com `bctrl` não
+>   resolvido e 1 com callback no objeto de ação. A ACTION `+0x30` da ação `0x21`
+>   é **NULL** com chamada **incondicional** (alcançabilidade P); `+0x38` =
+>   `0x8016A334` (per-instância). Detalhe:
+>   `AUDITORIA_RECURSIVA_CALLBACKS_ACOES_P2.md`.
 > - Criar P2 "mantendo `DAT_80571140` em P1" **não está resolvido**:
 >   `FUN_80075094` sempre sobrescreve o global e registra na lista. Para manter P1
 >   seria necessário registrar manualmente (`FUN_8007B03C` + `objeto+0x15C`) ou
@@ -38,7 +44,7 @@
 | # | Pergunta | Resposta |
 |---|---|---|
 | 1 | O que impede P2 hoje? | O gate de update `Player+0x9C` bit 31 (sem escritor localizado), o singleton `DAT_80571140`, o índice de input `DAT_805711C8` e a ausência de um segundo corpo/registro comprovado. |
-| 2 | O que pode ser compartilhado com P1? | Mundo, colisão de mapa, câmera (1 alvo), framebuffer, recursos L1/L2 por refcount e a **tabela de ações** (76 métodos; 0 escritas diretas no objeto de ação/globais; profundidade dos callbacks PENDENTE). |
+| 2 | O que pode ser compartilhado com P1? | Mundo, colisão de mapa, câmera (1 alvo), framebuffer, recursos L1/L2 por refcount e a **tabela de ações** (76 métodos; 0 escritas diretas no objeto de ação/globais nos métodos-raiz; 3 métodos alcançam globais de RNG/contador em profundidade 2; 25 acessos não resolvidos; **compartilhamento NÃO COMPROVADO**). |
 | 3 | O que precisa ser duplicado? | Estado físico do Player (`0x16A8` B), posição/yaw/velocidade, ação corrente `+0xDA4`, nó/modelo `+0x59A`, animação `+0x59B`, input do jogador (canal KPAD) e o ponteiro de contexto. |
 | 4 | Menor intervenção viável? | Escopo de `DAT_805711C8`/`DAT_805711CC` em torno da leitura de input de P2 + escopo de `DAT_80571140` em torno do nó de update de P2 + correção de identidade no teardown. |
 | 5 | Primeira implementação do mod? | Marco 1: criar uma segunda instância do Player pela fábrica, registrá-la e destruí-la sem tocar em P1, com leitura de verificação. |

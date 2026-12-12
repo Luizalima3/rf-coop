@@ -25,9 +25,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x800B3E60"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x80150140": {
   "inicio": "0x80150140",
@@ -55,9 +66,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x80150140"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x80169DD0": {
   "inicio": "0x80169DD0",
@@ -221,70 +243,72 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x8014C1B4",
-    "globais_escrita": [],
-    "globais_indiretos": [
-     [
-      2148844040,
-      "stw",
-      "r0, -0x7340(r13)",
-      "0x80571300",
-      "global desconhecido"
-     ]
-    ],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148844024,
-      "stw",
-      "r3, 0x14(r30)",
-      "0x14"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [
+    {
+     "endereco": "0x80169E0C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
      ],
-     [
-      2148844052,
-      "stw",
-      "r0, 0x18(r30)",
-      "0x18"
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x80169DD0"
+    },
+    {
+     "endereco": "0x80169EAC",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      48
      ],
-     [
-      2148844056,
-      "stfs",
-      "f0, 0x1c(r30)",
-      "0x1C"
+     "destino": "vtable ACTION +0x30",
+     "funcao": "0x80169DD0"
+    },
+    {
+     "endereco": "0x80169D90",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      44
      ],
-     [
-      2148844060,
-      "stfs",
-      "f0, 0x20(r30)",
-      "0x20"
+     "destino": "vtable ACTION +0x2C",
+     "funcao": "0x80169D68"
+    },
+    {
+     "endereco": "0x80169DAC",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      44
      ],
-     [
-      2148844064,
-      "stfs",
-      "f0, 0x24(r30)",
-      "0x24"
-     ]
-    ],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x8014C1F0",
-      "0x8014967C"
-     ]
-    ],
-    "bctrl": [
-     {
-      "endereco": "0x8014C1E0",
-      "ctr": null,
-      "destino": "NAO RESOLVIDO"
-     }
-    ]
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (global indireto via bl)"
+     "destino": "vtable ACTION +0x2C",
+     "funcao": "0x80169D68"
+    },
+    {
+     "endereco": "0x8014C1E0",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x8014C1B4"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x8014967C",
+    "0x80149C5C",
+    "0x80149C74",
+    "0x8014C1B4",
+    "0x80169D68",
+    "0x80169DD0"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 2,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (bctrl nao resolvido)"
  },
  "0x8016A1F4": {
   "inicio": "0x8016A1F4",
@@ -370,205 +394,261 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x8014C23C",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148844284,
-      "stw",
-      "r0, 0xf78(r4)",
-      "base nao resolvida"
-     ],
-     [
-      2148844292,
-      "stb",
-      "r5, 0x167c(r3)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148844284,
+     "stw",
+     "r0, 0xf78(r4)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148844176,
-      "stw",
-      "r0, 0x14(r28)",
-      "0x14"
-     ],
-     [
-      2148844188,
-      "stw",
-      "r0, 0x18(r28)",
-      "0x18"
-     ],
-     [
-      2148844208,
-      "stw",
-      "r31, 0x28(r30)",
-      "0x28"
-     ],
-     [
-      2148844216,
-      "stw",
-      "r31, 0x34(r30)",
-      "0x34"
-     ],
-     [
-      2148844240,
-      "stw",
-      "r5, 0x6c(r28)",
-      "0x6C"
-     ],
-     [
-      2148844244,
-      "stw",
-      "r5, 0x68(r28)",
-      "0x68"
-     ],
-     [
-      2148844248,
-      "stw",
-      "r5, 0x64(r28)",
-      "0x64"
-     ],
-     [
-      2148844252,
-      "stw",
-      "r5, 0x80(r28)",
-      "0x80"
-     ]
+    [
+     2148844292,
+     "stb",
+     "r5, 0x167c(r3)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x8014C274",
-      "0x8014CCFC"
-     ],
-     [
-      "0x8014C2AC",
-      "0x80157F30"
-     ]
+    [
+     2148846908,
+     "stfs",
+     "f0, 0x24(r3)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x800B1D64",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148212556,
-      "stw",
-      "r3, 0xea8(r29)",
-      "0xEA8"
-     ]
+    [
+     2150698152,
+     "sth",
+     "r0, 0x3c(r25)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x800B1DA8",
-      "0x8014967C"
-     ],
-     [
-      "0x800B1DB4",
-      "0x80149CD4"
-     ],
-     [
-      "0x800B1E00",
-      "0x80149944"
-     ],
-     [
-      "0x800B1E0C",
-      "0x80040B64"
-     ],
-     [
-      "0x800B1E3C",
-      "0x80149944"
-     ],
-     [
-      "0x800B1E68",
-      "0x80149944"
-     ],
-     [
-      "0x800B1E94",
-      "0x8014995C"
-     ],
-     [
-      "0x800B1EA0",
-      "0x80040B64"
-     ]
+    [
+     2150698172,
+     "stw",
+     "r30, 0xc(r26)",
+     "base nao resolvida"
     ],
-    "bctrl": [
-     {
-      "endereco": "0x800B1D98",
-      "ctr": [
-       "METODO",
-       "ACTION",
-       412
-      ],
-      "destino": "vtable ACTION +0x19C"
-     },
-     {
-      "endereco": "0x800B1DF4",
-      "ctr": [
-       "METODO",
-       "ACTION",
-       412
-      ],
-      "destino": "vtable ACTION +0x19C"
-     },
-     {
-      "endereco": "0x800B1E30",
-      "ctr": [
-       "METODO",
-       "ACTION",
-       412
-      ],
-      "destino": "vtable ACTION +0x19C"
-     },
-     {
-      "endereco": "0x800B1E5C",
-      "ctr": [
-       "METODO",
-       "ACTION",
-       412
-      ],
-      "destino": "vtable ACTION +0x19C"
-     },
-     {
-      "endereco": "0x800B1E88",
-      "ctr": [
-       "METODO",
-       "ACTION",
-       412
-      ],
-      "destino": "vtable ACTION +0x19C"
-     },
-     {
-      "endereco": "0x800B1EC4",
-      "ctr": [
-       "METODO",
-       "ACTION",
-       412
-      ],
-      "destino": "vtable ACTION +0x19C"
-     },
-     {
-      "endereco": "0x800B1EF0",
-      "ctr": [
-       "METODO",
-       "ACTION",
-       412
-      ],
-      "destino": "vtable ACTION +0x19C"
-     }
+    [
+     2148211436,
+     "stw",
+     "r4, 0xed8(r5)",
+     "base nao resolvida"
+    ],
+    [
+     2148216080,
+     "stfs",
+     "f0, 0(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148216088,
+     "stfs",
+     "f2, 4(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148216092,
+     "stfs",
+     "f0, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148216096,
+     "stfs",
+     "f1, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148216100,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148216104,
+     "stw",
+     "r7, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148216108,
+     "stw",
+     "r8, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148216112,
+     "stw",
+     "r6, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148216116,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148216152,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
     ]
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016A258",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      56
+     ],
+     "destino": "vtable ACTION +0x38",
+     "funcao": "0x8016A1F4"
+    },
+    {
+     "endereco": "0x80310CB8",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x80310C3C"
+    },
+    {
+     "endereco": "0x80310CDC",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x80310C3C"
+    },
+    {
+     "endereco": "0x80169D90",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      44
+     ],
+     "destino": "vtable ACTION +0x2C",
+     "funcao": "0x80169D68"
+    },
+    {
+     "endereco": "0x80169DAC",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      44
+     ],
+     "destino": "vtable ACTION +0x2C",
+     "funcao": "0x80169D68"
+    },
+    {
+     "endereco": "0x800B1D98",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      412
+     ],
+     "destino": "vtable ACTION +0x19C",
+     "funcao": "0x800B1D64"
+    },
+    {
+     "endereco": "0x800B1DF4",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      412
+     ],
+     "destino": "vtable ACTION +0x19C",
+     "funcao": "0x800B1D64"
+    },
+    {
+     "endereco": "0x800B1E30",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      412
+     ],
+     "destino": "vtable ACTION +0x19C",
+     "funcao": "0x800B1D64"
+    },
+    {
+     "endereco": "0x800B1E5C",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      412
+     ],
+     "destino": "vtable ACTION +0x19C",
+     "funcao": "0x800B1D64"
+    },
+    {
+     "endereco": "0x800B1E88",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      412
+     ],
+     "destino": "vtable ACTION +0x19C",
+     "funcao": "0x800B1D64"
+    },
+    {
+     "endereco": "0x800B1EC4",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      412
+     ],
+     "destino": "vtable ACTION +0x19C",
+     "funcao": "0x800B1D64"
+    },
+    {
+     "endereco": "0x800B1EF0",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      412
+     ],
+     "destino": "vtable ACTION +0x19C",
+     "funcao": "0x800B1D64"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x80040B64",
+    "0x8006FF00",
+    "0x80070068",
+    "0x8007020C",
+    "0x800B1AD8",
+    "0x800B1D64",
+    "0x800B2200",
+    "0x800B2CDC",
+    "0x800B3344",
+    "0x8014967C",
+    "0x80149944",
+    "0x8014995C",
+    "0x80149CD4",
+    "0x80149CEC",
+    "0x80149D04",
+    "0x80149D1C",
+    "0x80149D34",
+    "0x8014BD5C",
+    "0x8014C23C",
+    "0x8014CCFC",
+    "0x80157F30",
+    "0x80169D68",
+    "0x8016A1F4",
+    "0x80234380",
+    "0x802343A4",
+    "0x802343C8",
+    "0x802343E4",
+    "0x80234440",
+    "0x80262704",
+    "0x80262B10",
+    "0x80310C3C",
+    "0x80321010"
+   ],
+   "pendente_profundidade": true,
+   "profundidade_atingida": 3,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016A28C": {
   "inicio": "0x8016A28C",
@@ -596,9 +676,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016A28C"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016A290": {
   "inicio": "0x8016A290",
@@ -635,27 +726,43 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [
-   {
-    "funcao": "0x800B1A10",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148211236,
-      "stfs",
-      "f0, 0x1618(r3)",
-      "0x1618"
-     ]
-    ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (possivel escrita no objeto de acao via bl)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [
+    {
+     "endereco": "0x80169D90",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      44
+     ],
+     "destino": "vtable ACTION +0x2C",
+     "funcao": "0x80169D68"
+    },
+    {
+     "endereco": "0x80169DAC",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      44
+     ],
+     "destino": "vtable ACTION +0x2C",
+     "funcao": "0x80169D68"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B1A10",
+    "0x80169D68",
+    "0x8016A290"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (callbacks no objeto de acao; profundidade P)"
  },
  "0x8016A2C8": {
   "inicio": "0x8016A2C8",
@@ -725,33 +832,200 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [
-   {
-    "funcao": "0x800D7768",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x800D77A8",
-      "0x800D8144"
-     ],
-     [
-      "0x800D77D4",
-      "0x801581CC"
-     ],
-     [
-      "0x800D7808",
-      "0x801582B4"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148369196,
+     "stfs",
+     "f0, 0x9c(r3)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P)"
+    [
+     2148369204,
+     "stfs",
+     "f1, 0xa0(r3)",
+     "base nao resolvida"
+    ],
+    [
+     2148369208,
+     "stfs",
+     "f0, 0xa4(r3)",
+     "base nao resolvida"
+    ],
+    [
+     2148369236,
+     "stfs",
+     "f0, 0x90(r3)",
+     "base nao resolvida"
+    ],
+    [
+     2148369244,
+     "stfs",
+     "f1, 0x94(r3)",
+     "base nao resolvida"
+    ],
+    [
+     2148369248,
+     "stfs",
+     "f0, 0x98(r3)",
+     "base nao resolvida"
+    ],
+    [
+     2149931532,
+     "stw",
+     "r27, -0x14(r11)",
+     "base nao resolvida"
+    ],
+    [
+     2149931536,
+     "stw",
+     "r28, -0x10(r11)",
+     "base nao resolvida"
+    ],
+    [
+     2149931540,
+     "stw",
+     "r29, -0xc(r11)",
+     "base nao resolvida"
+    ],
+    [
+     2149931544,
+     "stw",
+     "r30, -8(r11)",
+     "base nao resolvida"
+    ],
+    [
+     2149931548,
+     "stw",
+     "r31, -4(r11)",
+     "base nao resolvida"
+    ],
+    [
+     2150701000,
+     "stw",
+     "r31, 0x40(r29)",
+     "base nao resolvida"
+    ],
+    [
+     2150701056,
+     "sth",
+     "r6, 0x18(r31)",
+     "base nao resolvida"
+    ],
+    [
+     2150701060,
+     "stw",
+     "r5, 0xc(r29)",
+     "base nao resolvida"
+    ],
+    [
+     2150701080,
+     "sth",
+     "r4, 0x18(r5)",
+     "base nao resolvida"
+    ],
+    [
+     2150701084,
+     "stw",
+     "r0, 0xc(r29)",
+     "base nao resolvida"
+    ],
+    [
+     2150710536,
+     "stb",
+     "r31, 0x120(r3)",
+     "base nao resolvida"
+    ],
+    [
+     2150710552,
+     "stb",
+     "r31, 0x8a(r3)",
+     "base nao resolvida"
+    ],
+    [
+     2150710656,
+     "stb",
+     "r30, 0x120(r29)",
+     "base nao resolvida"
+    ],
+    [
+     2150710668,
+     "stb",
+     "r30, 0x8a(r3)",
+     "base nao resolvida"
+    ],
+    [
+     2148893500,
+     "stfs",
+     "f0, 0xa8(r3)",
+     "base nao resolvida"
+    ],
+    [
+     2148893508,
+     "stfs",
+     "f1, 0xac(r3)",
+     "base nao resolvida"
+    ],
+    [
+     2148893512,
+     "stfs",
+     "f0, 0xb0(r3)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8031176C",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x80311714"
+    },
+    {
+     "endereco": "0x8031179C",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x80311714"
+    },
+    {
+     "endereco": "0x803117BC",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x80311714"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800D7768",
+    "0x800D7C88",
+    "0x800D8144",
+    "0x800D83C0",
+    "0x801581CC",
+    "0x801582B4",
+    "0x8016A2C8",
+    "0x80233740",
+    "0x80233CB8",
+    "0x80255A0C",
+    "0x80255A58",
+    "0x802E41C0",
+    "0x803111F8",
+    "0x80311200",
+    "0x80311368",
+    "0x80311554",
+    "0x80311714",
+    "0x80313CEC",
+    "0x8031F650",
+    "0x8031FACC",
+    "0x80320F94",
+    "0x80320FA8",
+    "0x80321010"
+   ],
+   "pendente_profundidade": true,
+   "profundidade_atingida": 3,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016A380": {
   "inicio": "0x8016A380",
@@ -815,33 +1089,58 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [
-   {
-    "funcao": "0x80157F30",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x80157F44",
-      "0x80321010"
-     ],
-     [
-      "0x80157F54",
-      "0x80321010"
-     ],
-     [
-      "0x80157F58",
-      "0x80310C3C"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2150698152,
+     "sth",
+     "r0, 0x3c(r25)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P)"
+    [
+     2150698172,
+     "stw",
+     "r30, 0xc(r26)",
+     "base nao resolvida"
+    ],
+    [
+     2149931524,
+     "stw",
+     "r25, -0x1c(r11)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x80310CB8",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x80310C3C"
+    },
+    {
+     "endereco": "0x80310CDC",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x80310C3C"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x80157F30",
+    "0x8016A380",
+    "0x80255A04",
+    "0x80255A50",
+    "0x80310C3C",
+    "0x803200AC",
+    "0x80321010"
+   ],
+   "pendente_profundidade": true,
+   "profundidade_atingida": 3,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016A3CC": {
   "inicio": "0x8016A3CC",
@@ -882,9 +1181,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016A3CC"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016A3E4": {
   "inicio": "0x8016A3E4",
@@ -925,9 +1235,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016A3E4"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016A3F8": {
   "inicio": "0x8016A3F8",
@@ -1030,82 +1351,113 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016A42C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      440
+     ],
+     "destino": "vtable PLAYER +0x1B8",
+     "funcao": "0x8016A3F8"
+    },
+    {
+     "endereco": "0x8016A448",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      444
+     ],
+     "destino": "vtable PLAYER +0x1BC",
+     "funcao": "0x8016A3F8"
+    },
+    {
+     "endereco": "0x8016A470",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      440
+     ],
+     "destino": "vtable PLAYER +0x1B8",
+     "funcao": "0x8016A3F8"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B5248",
+    "0x8016A3F8"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016A4B4": {
   "inicio": "0x8016A4B4",
@@ -1133,9 +1485,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016A4B4"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016A4B8": {
   "inicio": "0x8016A4B8",
@@ -1233,69 +1596,50 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B516C",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148225412,
-      "stw",
-      "r5, 0(r6)",
-      "0x146C"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [
+    {
+     "endereco": "0x8016A4F0",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      420
      ],
-     [
-      2148225420,
-      "stw",
-      "r4, 4(r6)",
-      "0x1470"
+     "destino": "vtable PLAYER +0x1A4",
+     "funcao": "0x8016A4B8"
+    },
+    {
+     "endereco": "0x8016A510",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      320
      ],
-     [
-      2148225424,
-      "stw",
-      "r4, 8(r6)",
-      "0x1474"
-     ],
-     [
-      2148225428,
-      "stw",
-      "r4, 0xc(r6)",
-      "0x1478"
-     ],
-     [
-      2148225432,
-      "stw",
-      "r4, 0x14(r6)",
-      "0x1480"
-     ],
-     [
-      2148225436,
-      "stw",
-      "r4, 0x18(r6)",
-      "0x1484"
-     ],
-     [
-      2148225440,
-      "stw",
-      "r4, 0x10(r6)",
-      "0x147C"
-     ],
-     [
-      2148225448,
-      "stw",
-      "r4, 0x20(r6)",
-      "0x148C"
-     ]
-    ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+     "destino": "vtable PLAYER +0x140",
+     "funcao": "0x8016A4B8"
+    },
+    {
+     "endereco": "0x800B2E8C",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x800B2E68"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x8006D7CC",
+    "0x800B2E68",
+    "0x800B516C",
+    "0x8016A4B8"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (bctrl nao resolvido)"
  },
  "0x8016A7B8": {
   "inicio": "0x8016A7B8",
@@ -1337,9 +1681,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016A7B8"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016A7C8": {
   "inicio": "0x8016A7C8",
@@ -1398,69 +1753,21 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [
-   {
-    "funcao": "0x800B516C",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148225412,
-      "stw",
-      "r5, 0(r6)",
-      "0x146C"
-     ],
-     [
-      2148225420,
-      "stw",
-      "r4, 4(r6)",
-      "0x1470"
-     ],
-     [
-      2148225424,
-      "stw",
-      "r4, 8(r6)",
-      "0x1474"
-     ],
-     [
-      2148225428,
-      "stw",
-      "r4, 0xc(r6)",
-      "0x1478"
-     ],
-     [
-      2148225432,
-      "stw",
-      "r4, 0x14(r6)",
-      "0x1480"
-     ],
-     [
-      2148225436,
-      "stw",
-      "r4, 0x18(r6)",
-      "0x1484"
-     ],
-     [
-      2148225440,
-      "stw",
-      "r4, 0x10(r6)",
-      "0x147C"
-     ],
-     [
-      2148225448,
-      "stw",
-      "r4, 0x20(r6)",
-      "0x148C"
-     ]
-    ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (possivel escrita no objeto de acao via bl)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x800B516C",
+    "0x8016A7C8"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016A824": {
   "inicio": "0x8016A824",
@@ -1493,9 +1800,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016A824"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016A834": {
   "inicio": "0x8016A834",
@@ -1523,9 +1841,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016A834"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016A888": {
   "inicio": "0x8016A888",
@@ -1553,9 +1882,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016A888"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016A88C": {
   "inicio": "0x8016A88C",
@@ -1788,141 +2128,119 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B516C",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148225412,
-      "stw",
-      "r5, 0(r6)",
-      "0x146C"
-     ],
-     [
-      2148225420,
-      "stw",
-      "r4, 4(r6)",
-      "0x1470"
-     ],
-     [
-      2148225424,
-      "stw",
-      "r4, 8(r6)",
-      "0x1474"
-     ],
-     [
-      2148225428,
-      "stw",
-      "r4, 0xc(r6)",
-      "0x1478"
-     ],
-     [
-      2148225432,
-      "stw",
-      "r4, 0x14(r6)",
-      "0x1480"
-     ],
-     [
-      2148225436,
-      "stw",
-      "r4, 0x18(r6)",
-      "0x1484"
-     ],
-     [
-      2148225440,
-      "stw",
-      "r4, 0x10(r6)",
-      "0x147C"
-     ],
-     [
-      2148225448,
-      "stw",
-      "r4, 0x20(r6)",
-      "0x148C"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016A8C0",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016A88C"
+    },
+    {
+     "endereco": "0x8016A968",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      312
+     ],
+     "destino": "vtable PLAYER +0x138",
+     "funcao": "0x8016A88C"
+    },
+    {
+     "endereco": "0x8016A998",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      456
+     ],
+     "destino": "vtable PLAYER +0x1C8",
+     "funcao": "0x8016A88C"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B516C",
+    "0x800B5248",
+    "0x80149B24",
+    "0x8016A88C",
+    "0x802343A4",
+    "0x802343C8",
+    "0x802343E4",
+    "0x80234440"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016AAC4": {
   "inicio": "0x8016AAC4",
@@ -1994,9 +2312,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016AAC4"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016AB2C": {
   "inicio": "0x8016AB2C",
@@ -2239,141 +2568,119 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B516C",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148225412,
-      "stw",
-      "r5, 0(r6)",
-      "0x146C"
-     ],
-     [
-      2148225420,
-      "stw",
-      "r4, 4(r6)",
-      "0x1470"
-     ],
-     [
-      2148225424,
-      "stw",
-      "r4, 8(r6)",
-      "0x1474"
-     ],
-     [
-      2148225428,
-      "stw",
-      "r4, 0xc(r6)",
-      "0x1478"
-     ],
-     [
-      2148225432,
-      "stw",
-      "r4, 0x14(r6)",
-      "0x1480"
-     ],
-     [
-      2148225436,
-      "stw",
-      "r4, 0x18(r6)",
-      "0x1484"
-     ],
-     [
-      2148225440,
-      "stw",
-      "r4, 0x10(r6)",
-      "0x147C"
-     ],
-     [
-      2148225448,
-      "stw",
-      "r4, 0x20(r6)",
-      "0x148C"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016AB60",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016AB2C"
+    },
+    {
+     "endereco": "0x8016AC00",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      452
+     ],
+     "destino": "vtable PLAYER +0x1C4",
+     "funcao": "0x8016AB2C"
+    },
+    {
+     "endereco": "0x8016AC48",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      312
+     ],
+     "destino": "vtable PLAYER +0x138",
+     "funcao": "0x8016AB2C"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B516C",
+    "0x800B5248",
+    "0x80149B24",
+    "0x8016AB2C",
+    "0x802343A4",
+    "0x802343C8",
+    "0x802343E4",
+    "0x80234440"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016AD6C": {
   "inicio": "0x8016AD6C",
@@ -2445,9 +2752,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016AD6C"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016ADD4": {
   "inicio": "0x8016ADD4",
@@ -2543,8 +2861,50 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [],
-  "globais_via_bl": [],
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [
+    {
+     "endereco": "0x8016ADF8",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      444
+     ],
+     "destino": "vtable PLAYER +0x1BC",
+     "funcao": "0x8016ADD4"
+    },
+    {
+     "endereco": "0x8016AE1C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      84
+     ],
+     "destino": "vtable PLAYER +0x54",
+     "funcao": "0x8016ADD4"
+    },
+    {
+     "endereco": "0x8016AE34",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      80
+     ],
+     "destino": "vtable PLAYER +0x50",
+     "funcao": "0x8016ADD4"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x8016ADD4"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
   "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
  "0x8016AE88": {
@@ -2598,69 +2958,21 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [
-   {
-    "funcao": "0x800B516C",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148225412,
-      "stw",
-      "r5, 0(r6)",
-      "0x146C"
-     ],
-     [
-      2148225420,
-      "stw",
-      "r4, 4(r6)",
-      "0x1470"
-     ],
-     [
-      2148225424,
-      "stw",
-      "r4, 8(r6)",
-      "0x1474"
-     ],
-     [
-      2148225428,
-      "stw",
-      "r4, 0xc(r6)",
-      "0x1478"
-     ],
-     [
-      2148225432,
-      "stw",
-      "r4, 0x14(r6)",
-      "0x1480"
-     ],
-     [
-      2148225436,
-      "stw",
-      "r4, 0x18(r6)",
-      "0x1484"
-     ],
-     [
-      2148225440,
-      "stw",
-      "r4, 0x10(r6)",
-      "0x147C"
-     ],
-     [
-      2148225448,
-      "stw",
-      "r4, 0x20(r6)",
-      "0x148C"
-     ]
-    ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (possivel escrita no objeto de acao via bl)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x800B516C",
+    "0x8016AE88"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016AED0": {
   "inicio": "0x8016AED0",
@@ -2712,82 +3024,93 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016AEF4",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      444
+     ],
+     "destino": "vtable PLAYER +0x1BC",
+     "funcao": "0x8016AED0"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B5248",
+    "0x8016AED0"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016AF78": {
   "inicio": "0x8016AF78",
@@ -2815,9 +3138,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016AF78"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016AF7C": {
   "inicio": "0x8016AF7C",
@@ -2869,82 +3203,93 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016AFA0",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      444
+     ],
+     "destino": "vtable PLAYER +0x1BC",
+     "funcao": "0x8016AF7C"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B5248",
+    "0x8016AF7C"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016B038": {
   "inicio": "0x8016B038",
@@ -2972,9 +3317,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016B038"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016B03C": {
   "inicio": "0x8016B03C",
@@ -3163,82 +3519,134 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016B074",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016B03C"
+    },
+    {
+     "endereco": "0x8016B090",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      468
+     ],
+     "destino": "vtable PLAYER +0x1D4",
+     "funcao": "0x8016B03C"
+    },
+    {
+     "endereco": "0x8016B0B0",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      440
+     ],
+     "destino": "vtable PLAYER +0x1B8",
+     "funcao": "0x8016B03C"
+    },
+    {
+     "endereco": "0x8016B0CC",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      444
+     ],
+     "destino": "vtable PLAYER +0x1BC",
+     "funcao": "0x8016B03C"
+    },
+    {
+     "endereco": "0x8016B100",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016B03C"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B3354",
+    "0x800B5248",
+    "0x8016B03C"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016B39C": {
   "inicio": "0x8016B39C",
@@ -3301,69 +3709,22 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [
-   {
-    "funcao": "0x800B2BCC",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148215784,
-      "stw",
-      "r4, 0x20(r5)",
-      "0x1000"
-     ],
-     [
-      2148215796,
-      "stw",
-      "r0, 0x20(r5)",
-      "0x1000"
-     ],
-     [
-      2148215812,
-      "stw",
-      "r4, 0x44(r5)",
-      "0x1024"
-     ],
-     [
-      2148215824,
-      "stw",
-      "r0, 0x44(r5)",
-      "0x1024"
-     ],
-     [
-      2148215840,
-      "stw",
-      "r4, 0x68(r5)",
-      "0x1048"
-     ],
-     [
-      2148215852,
-      "stw",
-      "r0, 0x68(r5)",
-      "0x1048"
-     ],
-     [
-      2148215868,
-      "stw",
-      "r4, 0x8c(r5)",
-      "0x106C"
-     ],
-     [
-      2148215880,
-      "stw",
-      "r0, 0x8c(r5)",
-      "0x106C"
-     ]
-    ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (possivel escrita no objeto de acao via bl)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x800B2BCC",
+    "0x800B3354",
+    "0x8016B39C"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016B3F0": {
   "inicio": "0x8016B3F0",
@@ -3551,82 +3912,146 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016B440",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016B3F0"
+    },
+    {
+     "endereco": "0x8016B45C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      468
+     ],
+     "destino": "vtable PLAYER +0x1D4",
+     "funcao": "0x8016B3F0"
+    },
+    {
+     "endereco": "0x8016B47C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      440
+     ],
+     "destino": "vtable PLAYER +0x1B8",
+     "funcao": "0x8016B3F0"
+    },
+    {
+     "endereco": "0x8016B498",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      444
+     ],
+     "destino": "vtable PLAYER +0x1BC",
+     "funcao": "0x8016B3F0"
+    },
+    {
+     "endereco": "0x8016B4CC",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016B3F0"
+    },
+    {
+     "endereco": "0x8016B500",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016B3F0"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B32D0",
+    "0x800B334C",
+    "0x800B5248",
+    "0x8014995C",
+    "0x8016B3F0"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016B910": {
   "inicio": "0x8016B910",
@@ -3668,9 +4093,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016B910"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016B924": {
   "inicio": "0x8016B924",
@@ -3698,9 +4134,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016B924"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016B990": {
   "inicio": "0x8016B990",
@@ -3728,9 +4175,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016B990"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016B994": {
   "inicio": "0x8016B994",
@@ -3851,82 +4309,111 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016B9B8",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016B994"
+    },
+    {
+     "endereco": "0x8016B9EC",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016B994"
+    },
+    {
+     "endereco": "0x8016BA28",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x8016B994"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B32D0",
+    "0x800B5248",
+    "0x80149944",
+    "0x8016B994"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016BA9C": {
   "inicio": "0x8016BA9C",
@@ -3974,9 +4461,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016BA9C"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016BAB8": {
   "inicio": "0x8016BAB8",
@@ -4074,82 +4572,94 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016BADC",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      444
+     ],
+     "destino": "vtable PLAYER +0x1BC",
+     "funcao": "0x8016BAB8"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B32EC",
+    "0x800B5248",
+    "0x8016BAB8"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016BBC8": {
   "inicio": "0x8016BBC8",
@@ -4191,9 +4701,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016BBC8"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016BBDC": {
   "inicio": "0x8016BBDC",
@@ -4383,82 +4904,145 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016BC0C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016BBDC"
+    },
+    {
+     "endereco": "0x8016BC50",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016BBDC"
+    },
+    {
+     "endereco": "0x8016BC6C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      468
+     ],
+     "destino": "vtable PLAYER +0x1D4",
+     "funcao": "0x8016BBDC"
+    },
+    {
+     "endereco": "0x8016BC8C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      440
+     ],
+     "destino": "vtable PLAYER +0x1B8",
+     "funcao": "0x8016BBDC"
+    },
+    {
+     "endereco": "0x8016BCA8",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      444
+     ],
+     "destino": "vtable PLAYER +0x1BC",
+     "funcao": "0x8016BBDC"
+    },
+    {
+     "endereco": "0x8016BCDC",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016BBDC"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B3354",
+    "0x800B5248",
+    "0x80149944",
+    "0x8016BBDC"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016BDB4": {
   "inicio": "0x8016BDB4",
@@ -4500,9 +5084,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016BDB4"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016BDC8": {
   "inicio": "0x8016BDC8",
@@ -4530,9 +5125,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016BDC8"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016BDD0": {
   "inicio": "0x8016BDD0",
@@ -4718,82 +5324,144 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016BE08",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016BDD0"
+    },
+    {
+     "endereco": "0x8016BE24",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      468
+     ],
+     "destino": "vtable PLAYER +0x1D4",
+     "funcao": "0x8016BDD0"
+    },
+    {
+     "endereco": "0x8016BE44",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      440
+     ],
+     "destino": "vtable PLAYER +0x1B8",
+     "funcao": "0x8016BDD0"
+    },
+    {
+     "endereco": "0x8016BE60",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      444
+     ],
+     "destino": "vtable PLAYER +0x1BC",
+     "funcao": "0x8016BDD0"
+    },
+    {
+     "endereco": "0x8016BE94",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016BDD0"
+    },
+    {
+     "endereco": "0x8016BEC8",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016BDD0"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B5248",
+    "0x80149944",
+    "0x8016BDD0"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016BFB8": {
   "inicio": "0x8016BFB8",
@@ -4840,9 +5508,21 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x800B3354",
+    "0x8016BFB8"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016BFF8": {
   "inicio": "0x8016BFF8",
@@ -4927,80 +5607,66 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x80262704",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x80262730",
-      "0x80260824"
-     ],
-     [
-      "0x80262750",
-      "0x8026048C"
-     ],
-     [
-      "0x80262784",
-      "0x80260824"
-     ],
-     [
-      "0x80262798",
-      "0x80262040"
-     ],
-     [
-      "0x802627AC",
-      "0x80260824"
-     ],
-     [
-      "0x802627C4",
-      "0x80262040"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2149977940,
+     "stw",
+     "r0, 0(r5)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x80262B10",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x80262B40",
-      "0x80262040"
-     ],
-     [
-      "0x80262B60",
-      "0x8026048C"
-     ],
-     [
-      "0x80262B98",
-      "0x80262040"
-     ],
-     [
-      "0x80262BA8",
-      "0x80260824"
-     ],
-     [
-      "0x80262BBC",
-      "0x80262040"
-     ],
-     [
-      "0x80262BD0",
-      "0x80260824"
-     ]
+    [
+     2149978052,
+     "stw",
+     "r3, -4(r4)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+    [
+     2149978172,
+     "stw",
+     "r3, 0(r5)",
+     "base nao resolvida"
+    ],
+    [
+     2149978184,
+     "stw",
+     "r3, 0(r5)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016C048",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      44
+     ],
+     "destino": "vtable PLAYER +0x2C",
+     "funcao": "0x8016BFF8"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B32EC",
+    "0x800B334C",
+    "0x8016BFF8",
+    "0x80234380",
+    "0x802343C8",
+    "0x8026048C",
+    "0x80260824",
+    "0x80260934",
+    "0x80262040",
+    "0x80262704",
+    "0x80262B10"
+   ],
+   "pendente_profundidade": true,
+   "profundidade_atingida": 3,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016C190": {
   "inicio": "0x8016C190",
@@ -5047,9 +5713,21 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x800B3354",
+    "0x8016C190"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016C1D0": {
   "inicio": "0x8016C1D0",
@@ -5101,82 +5779,93 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016C1F4",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      440
+     ],
+     "destino": "vtable PLAYER +0x1B8",
+     "funcao": "0x8016C1D0"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B5248",
+    "0x8016C1D0"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016C230": {
   "inicio": "0x8016C230",
@@ -5204,9 +5893,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016C230"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016C234": {
   "inicio": "0x8016C234",
@@ -5281,142 +5981,94 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x80040B64",
-    "globais_escrita": [],
-    "globais_indiretos": [
-     [
-      2147748716,
-      "stw",
-      "r0, -0x7fd0(r13)",
-      "0x80570670",
-      "global desconhecido"
-     ],
-     [
-      2147748740,
-      "stw",
-      "r0, -0x7fd0(r13)",
-      "0x80570670",
-      "global desconhecido"
-     ],
-     [
-      2147748752,
-      "stw",
-      "r3, -0x7630(r13)",
-      "0x80571010",
-      "global desconhecido"
-     ],
-     [
-      2147748804,
-      "stw",
-      "r0, 0(r3)",
-      "0x803BE700",
-      "global desconhecido"
-     ],
-     [
-      2147748880,
-      "stw",
-      "r0, 0(r3)",
-      "0x803BE704",
-      "global desconhecido"
-     ],
-     [
-      2147748952,
-      "stw",
-      "r0, 0(r3)",
-      "0x803BE708",
-      "global desconhecido"
-     ],
-     [
-      2147748972,
-      "stw",
-      "r3, -0x7630(r13)",
-      "0x80571010",
-      "global desconhecido"
-     ]
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
     ],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016C258",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      440
+     ],
+     "destino": "vtable PLAYER +0x1B8",
+     "funcao": "0x8016C234"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x80040B64",
+    "0x800B5248",
+    "0x8016C234"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016C400": {
   "inicio": "0x8016C400",
@@ -5444,9 +6096,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016C400"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016C404": {
   "inicio": "0x8016C404",
@@ -5511,82 +6174,93 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016C428",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      440
+     ],
+     "destino": "vtable PLAYER +0x1B8",
+     "funcao": "0x8016C404"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B5248",
+    "0x8016C404"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016C474": {
   "inicio": "0x8016C474",
@@ -5614,9 +6288,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016C474"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016C478": {
   "inicio": "0x8016C478",
@@ -5793,114 +6478,71 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B516C",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148225412,
-      "stw",
-      "r5, 0(r6)",
-      "0x146C"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [
+    {
+     "endereco": "0x8016C4AC",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      448
      ],
-     [
-      2148225420,
-      "stw",
-      "r4, 4(r6)",
-      "0x1470"
+     "destino": "vtable PLAYER +0x1C0",
+     "funcao": "0x8016C478"
+    },
+    {
+     "endereco": "0x8016C524",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      88
      ],
-     [
-      2148225424,
-      "stw",
-      "r4, 8(r6)",
-      "0x1474"
+     "destino": "vtable PLAYER +0x58",
+     "funcao": "0x8016C478"
+    },
+    {
+     "endereco": "0x8016C538",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      484
      ],
-     [
-      2148225428,
-      "stw",
-      "r4, 0xc(r6)",
-      "0x1478"
+     "destino": "vtable PLAYER +0x1E4",
+     "funcao": "0x8016C478"
+    },
+    {
+     "endereco": "0x800B512C",
+     "ctr": [
+      "METODO",
+      "ACTION",
+      84
      ],
-     [
-      2148225432,
-      "stw",
-      "r4, 0x14(r6)",
-      "0x1480"
-     ],
-     [
-      2148225436,
-      "stw",
-      "r4, 0x18(r6)",
-      "0x1484"
-     ],
-     [
-      2148225440,
-      "stw",
-      "r4, 0x10(r6)",
-      "0x147C"
-     ],
-     [
-      2148225448,
-      "stw",
-      "r4, 0x20(r6)",
-      "0x148C"
-     ]
-    ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x800B510C",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [
-     [
-      2148225336,
-      "stw",
-      "r4, 0xec4(r31)",
-      "0xEC4"
-     ],
-     [
-      2148225348,
-      "stw",
-      "r4, 0xec0(r31)",
-      "0xEC0"
-     ],
-     [
-      2148225352,
-      "stw",
-      "r0, 0xe88(r31)",
-      "0xE88"
-     ],
-     [
-      2148225356,
-      "stw",
-      "r4, 0xe80(r31)",
-      "0xE80"
-     ]
-    ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": [
-     {
-      "endereco": "0x800B512C",
-      "ctr": [
-       "METODO",
-       "ACTION",
-       84
-      ],
-      "destino": "vtable ACTION +0x54"
-     }
-    ]
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+     "destino": "vtable ACTION +0x54",
+     "funcao": "0x800B510C"
+    },
+    {
+     "endereco": "0x800B2E8C",
+     "ctr": null,
+     "destino": "NAO RESOLVIDO",
+     "funcao": "0x800B2E68"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x80064F9C",
+    "0x800B2E68",
+    "0x800B510C",
+    "0x800B516C",
+    "0x8016C478"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (bctrl nao resolvido)"
  },
  "0x8016C708": {
   "inicio": "0x8016C708",
@@ -5928,9 +6570,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016C708"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016C70C": {
   "inicio": "0x8016C70C",
@@ -6040,212 +6693,137 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x80040B64",
-    "globais_escrita": [],
-    "globais_indiretos": [
-     [
-      2147748716,
-      "stw",
-      "r0, -0x7fd0(r13)",
-      "0x80570670",
-      "global desconhecido"
-     ],
-     [
-      2147748740,
-      "stw",
-      "r0, -0x7fd0(r13)",
-      "0x80570670",
-      "global desconhecido"
-     ],
-     [
-      2147748752,
-      "stw",
-      "r3, -0x7630(r13)",
-      "0x80571010",
-      "global desconhecido"
-     ],
-     [
-      2147748804,
-      "stw",
-      "r0, 0(r3)",
-      "0x803BE700",
-      "global desconhecido"
-     ],
-     [
-      2147748880,
-      "stw",
-      "r0, 0(r3)",
-      "0x803BE704",
-      "global desconhecido"
-     ],
-     [
-      2147748952,
-      "stw",
-      "r0, 0(r3)",
-      "0x803BE708",
-      "global desconhecido"
-     ],
-     [
-      2147748972,
-      "stw",
-      "r3, -0x7630(r13)",
-      "0x80571010",
-      "global desconhecido"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2149977940,
+     "stw",
+     "r0, 0(r5)",
+     "base nao resolvida"
     ],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x80262704",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x80262730",
-      "0x80260824"
-     ],
-     [
-      "0x80262750",
-      "0x8026048C"
-     ],
-     [
-      "0x80262784",
-      "0x80260824"
-     ],
-     [
-      "0x80262798",
-      "0x80262040"
-     ],
-     [
-      "0x802627AC",
-      "0x80260824"
-     ],
-     [
-      "0x802627C4",
-      "0x80262040"
-     ]
+    [
+     2149978052,
+     "stw",
+     "r3, -4(r4)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x80262B10",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x80262B40",
-      "0x80262040"
-     ],
-     [
-      "0x80262B60",
-      "0x8026048C"
-     ],
-     [
-      "0x80262B98",
-      "0x80262040"
-     ],
-     [
-      "0x80262BA8",
-      "0x80260824"
-     ],
-     [
-      "0x80262BBC",
-      "0x80262040"
-     ],
-     [
-      "0x80262BD0",
-      "0x80260824"
-     ]
+    [
+     2149978172,
+     "stw",
+     "r3, 0(r5)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+    [
+     2149978184,
+     "stw",
+     "r3, 0(r5)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016C80C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      468
+     ],
+     "destino": "vtable PLAYER +0x1D4",
+     "funcao": "0x8016C70C"
+    },
+    {
+     "endereco": "0x8016C840",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016C70C"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x80040B64",
+    "0x800B32EC",
+    "0x800B5248",
+    "0x8014995C",
+    "0x8016C70C",
+    "0x80234380",
+    "0x8026048C",
+    "0x80260824",
+    "0x80260934",
+    "0x80262040",
+    "0x80262704",
+    "0x80262B10"
+   ],
+   "pendente_profundidade": true,
+   "profundidade_atingida": 3,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016C8EC": {
   "inicio": "0x8016C8EC",
@@ -6287,9 +6865,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016C8EC"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016C904": {
   "inicio": "0x8016C904",
@@ -6317,9 +6906,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016C904"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016C914": {
   "inicio": "0x8016C914",
@@ -6347,9 +6947,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016C914"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016C918": {
   "inicio": "0x8016C918",
@@ -6401,82 +7012,93 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016C93C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      440
+     ],
+     "destino": "vtable PLAYER +0x1B8",
+     "funcao": "0x8016C918"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B5248",
+    "0x8016C918"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016C978": {
   "inicio": "0x8016C978",
@@ -6504,9 +7126,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016C978"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016C97C": {
   "inicio": "0x8016C97C",
@@ -6649,152 +7282,147 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x80262704",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x80262730",
-      "0x80260824"
-     ],
-     [
-      "0x80262750",
-      "0x8026048C"
-     ],
-     [
-      "0x80262784",
-      "0x80260824"
-     ],
-     [
-      "0x80262798",
-      "0x80262040"
-     ],
-     [
-      "0x802627AC",
-      "0x80260824"
-     ],
-     [
-      "0x802627C4",
-      "0x80262040"
-     ]
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x80262B10",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x80262B40",
-      "0x80262040"
-     ],
-     [
-      "0x80262B60",
-      "0x8026048C"
-     ],
-     [
-      "0x80262B98",
-      "0x80262040"
-     ],
-     [
-      "0x80262BA8",
-      "0x80260824"
-     ],
-     [
-      "0x80262BBC",
-      "0x80262040"
-     ],
-     [
-      "0x80262BD0",
-      "0x80260824"
-     ]
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ],
+    [
+     2149977940,
+     "stw",
+     "r0, 0(r5)",
+     "base nao resolvida"
+    ],
+    [
+     2149978052,
+     "stw",
+     "r3, -4(r4)",
+     "base nao resolvida"
+    ],
+    [
+     2149978172,
+     "stw",
+     "r3, 0(r5)",
+     "base nao resolvida"
+    ],
+    [
+     2149978184,
+     "stw",
+     "r3, 0(r5)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016C9B0",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016C97C"
+    },
+    {
+     "endereco": "0x8016C9E4",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016C97C"
+    },
+    {
+     "endereco": "0x8016CA4C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      44
+     ],
+     "destino": "vtable PLAYER +0x2C",
+     "funcao": "0x8016C97C"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B32EC",
+    "0x800B334C",
+    "0x800B5248",
+    "0x80149944",
+    "0x8016C97C",
+    "0x80234380",
+    "0x8026048C",
+    "0x80260824",
+    "0x80260934",
+    "0x80262040",
+    "0x80262704",
+    "0x80262B10"
+   ],
+   "pendente_profundidade": true,
+   "profundidade_atingida": 3,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016CC9C": {
   "inicio": "0x8016CC9C",
@@ -6836,9 +7464,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016CC9C"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016CCB0": {
   "inicio": "0x8016CCB0",
@@ -6981,152 +7620,147 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x80262704",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x80262730",
-      "0x80260824"
-     ],
-     [
-      "0x80262750",
-      "0x8026048C"
-     ],
-     [
-      "0x80262784",
-      "0x80260824"
-     ],
-     [
-      "0x80262798",
-      "0x80262040"
-     ],
-     [
-      "0x802627AC",
-      "0x80260824"
-     ],
-     [
-      "0x802627C4",
-      "0x80262040"
-     ]
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   },
-   {
-    "funcao": "0x80262B10",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [],
-    "objeto_acao_escritas": [],
-    "player_escritas": [],
-    "bl": [
-     [
-      "0x80262B40",
-      "0x80262040"
-     ],
-     [
-      "0x80262B60",
-      "0x8026048C"
-     ],
-     [
-      "0x80262B98",
-      "0x80262040"
-     ],
-     [
-      "0x80262BA8",
-      "0x80260824"
-     ],
-     [
-      "0x80262BBC",
-      "0x80262040"
-     ],
-     [
-      "0x80262BD0",
-      "0x80260824"
-     ]
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
     ],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ],
+    [
+     2149977940,
+     "stw",
+     "r0, 0(r5)",
+     "base nao resolvida"
+    ],
+    [
+     2149978052,
+     "stw",
+     "r3, -4(r4)",
+     "base nao resolvida"
+    ],
+    [
+     2149978172,
+     "stw",
+     "r3, 0(r5)",
+     "base nao resolvida"
+    ],
+    [
+     2149978184,
+     "stw",
+     "r3, 0(r5)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016CCE4",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      468
+     ],
+     "destino": "vtable PLAYER +0x1D4",
+     "funcao": "0x8016CCB0"
+    },
+    {
+     "endereco": "0x8016CD18",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016CCB0"
+    },
+    {
+     "endereco": "0x8016CD80",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      44
+     ],
+     "destino": "vtable PLAYER +0x2C",
+     "funcao": "0x8016CCB0"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B32EC",
+    "0x800B334C",
+    "0x800B5248",
+    "0x8014995C",
+    "0x8016CCB0",
+    "0x80234380",
+    "0x8026048C",
+    "0x80260824",
+    "0x80260934",
+    "0x80262040",
+    "0x80262704",
+    "0x80262B10"
+   ],
+   "pendente_profundidade": true,
+   "profundidade_atingida": 3,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016CFD0": {
   "inicio": "0x8016CFD0",
@@ -7168,9 +7802,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016CFD0"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016D7B8": {
   "inicio": "0x8016D7B8",
@@ -7198,9 +7843,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016D7B8"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016D7C0": {
   "inicio": "0x8016D7C0",
@@ -7242,9 +7898,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016D7C0"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016D878": {
   "inicio": "0x8016D878",
@@ -7286,9 +7953,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016D878"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016D888": {
   "inicio": "0x8016D888",
@@ -7330,9 +8008,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016D888"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016D90C": {
   "inicio": "0x8016D90C",
@@ -7422,82 +8111,104 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016D930",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      468
+     ],
+     "destino": "vtable PLAYER +0x1D4",
+     "funcao": "0x8016D90C"
+    },
+    {
+     "endereco": "0x8016D964",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016D90C"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B5248",
+    "0x8014995C",
+    "0x8016D90C"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016D99C": {
   "inicio": "0x8016D99C",
@@ -7539,9 +8250,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016D99C"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016D9F4": {
   "inicio": "0x8016D9F4",
@@ -7631,82 +8353,104 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016DA18",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016D9F4"
+    },
+    {
+     "endereco": "0x8016DA4C",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016D9F4"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B5248",
+    "0x80149944",
+    "0x8016D9F4"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016DA88": {
   "inicio": "0x8016DA88",
@@ -7748,9 +8492,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016DA88"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016DAF0": {
   "inicio": "0x8016DAF0",
@@ -7840,82 +8595,104 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
-  "bl_analise": [
-   {
-    "funcao": "0x800B5248",
-    "globais_escrita": [],
-    "globais_indiretos": [],
-    "nao_resolvidos": [
-     [
-      2148225632,
-      "stw",
-      "r4, 0(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225636,
-      "stw",
-      "r6, 4(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225640,
-      "stw",
-      "r7, 8(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225644,
-      "stw",
-      "r0, 0x20(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225648,
-      "stw",
-      "r0, 0xc(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225652,
-      "stw",
-      "r5, 0x10(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225656,
-      "stw",
-      "r8, 0x14(r10)",
-      "base nao resolvida"
-     ],
-     [
-      2148225660,
-      "stw",
-      "r0, 0x18(r10)",
-      "base nao resolvida"
-     ]
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [
+    [
+     2148225632,
+     "stw",
+     "r4, 0(r10)",
+     "base nao resolvida"
     ],
-    "objeto_acao_escritas": [
-     [
-      2148225628,
-      "stw",
-      "r9, 0x15d4(r3)",
-      "0x15D4"
-     ],
-     [
-      2148225708,
-      "stw",
-      "r10, 0x15d8(r3)",
-      "0x15D8"
-     ]
+    [
+     2148225636,
+     "stw",
+     "r6, 4(r10)",
+     "base nao resolvida"
     ],
-    "player_escritas": [],
-    "bl": [],
-    "bctrl": []
-   }
-  ],
-  "globais_via_bl": [],
-  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
+    [
+     2148225640,
+     "stw",
+     "r7, 8(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225644,
+     "stw",
+     "r0, 0x20(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225648,
+     "stw",
+     "r0, 0xc(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225652,
+     "stw",
+     "r5, 0x10(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225656,
+     "stw",
+     "r8, 0x14(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225660,
+     "stw",
+     "r0, 0x18(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225664,
+     "stfs",
+     "f1, 0x1c(r10)",
+     "base nao resolvida"
+    ],
+    [
+     2148225700,
+     "stw",
+     "r10, 0x20(r4)",
+     "base nao resolvida"
+    ]
+   ],
+   "bctrl": [
+    {
+     "endereco": "0x8016DB14",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      464
+     ],
+     "destino": "vtable PLAYER +0x1D0",
+     "funcao": "0x8016DAF0"
+    },
+    {
+     "endereco": "0x8016DB48",
+     "ctr": [
+      "METODO",
+      "PLAYER",
+      412
+     ],
+     "destino": "vtable PLAYER +0x19C",
+     "funcao": "0x8016DAF0"
+    }
+   ],
+   "funcoes_alcancadas": [
+    "0x800B5248",
+    "0x80149944",
+    "0x8016DAF0"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 1,
+   "profundidade_max": 3
+  },
+  "classificacao": "PENDENTE (acesso nao resolvido no grafo)"
  },
  "0x8016DB80": {
   "inicio": "0x8016DB80",
@@ -7943,9 +8720,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016DB80"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016DB88": {
   "inicio": "0x8016DB88",
@@ -7973,9 +8761,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016DB88"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016DB8C": {
   "inicio": "0x8016DB8C",
@@ -8003,9 +8802,20 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016DB8C"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  },
  "0x8016DB94": {
   "inicio": "0x8016DB94",
@@ -8033,8 +8843,19 @@
    ]
   ],
   "limitacoes": [],
-  "bl_analise": [],
-  "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+  "recursivo": {
+   "ciclo": false,
+   "globais_escrita": [],
+   "globais_referencia": [],
+   "nao_resolvidos": [],
+   "bctrl": [],
+   "funcoes_alcancadas": [
+    "0x8016DB94"
+   ],
+   "pendente_profundidade": false,
+   "profundidade_atingida": 0,
+   "profundidade_max": 3
+  },
+  "classificacao": "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
  }
 }

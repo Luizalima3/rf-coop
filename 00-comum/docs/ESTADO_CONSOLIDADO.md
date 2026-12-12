@@ -740,6 +740,19 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   funcional em runtime; POC não aprovada.
 - Documento: `AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md`.
 
+## 42. Auditoria recursiva dos callbacks das ações (12/12/2026)
+
+- **CONFIRMADO:** 36 ações, 76 métodos, 68 `bctrl` (65 Player, 2 ACTION, 1 não resolvido), 100 `bl`.
+- **CONFIRMADO (recursivo, profundidade 3):** 46 métodos sem efeitos no grafo, 1 com callbacks no Player, 25 com acesso não resolvido, 3 com `bctrl` não resolvido, 1 com callback no objeto de ação; ciclos detectados e limite explícito.
+- **REFUTADO:** as 4 antigas "possíveis escritas no objeto de ação via `bl`" (nenhum sítio passa o objeto de ação em `r3` a destino que escreva em `r3`).
+- **REFUTADO:** "nenhum método alcança globais" em profundidade 2 — `0x80169DD0 → 0x8014C1B4` incrementa `DAT_80571300`; `0x8016C234/0x8016C70C → 0x80040B64` escrevem estado do RNG (`DAT_80570670`, `DAT_80571010`, `DAT_803BE700`).
+- **CONFIRMADO:** callback ACTION `+0x38` da ação `0x21` = `0x8016A334` (per-instância, sem globais); `+0x30` = **NULL** com `bctrl` **incondicional** em `FUN_80169DD0` (caminho perigoso se a ação executar; alcançabilidade P).
+- **CONFIRMADO:** `Player+0x15F4 = &Player+0x15EC` (`FUN_800B2508`), vtable `0x80368CE8` (`FUN_800AF074`), slot `+0x0C = 0x801551CC`; profundidade P.
+- **CONFIRMADO:** 12 testes sintéticos da ferramenta passam (`tests/test_auditar_acoes.py`).
+- **PENDENTE:** 25 acessos não resolvidos, 3 `bctrl` não resolvidos, alcançabilidade do `+0x30` NULL, profundidade além do limite.
+- **Compartilhamento da tabela: NÃO COMPROVADO** (restrições conhecidas para os métodos com efeitos globais).
+- Documento: `AUDITORIA_RECURSIVA_CALLBACKS_ACOES_P2.md`.
+
 ## 38. Plano de implementação do segundo Player (12/12/2026)
 
 - **CONFIRMADO (update real do Player):** `FUN_8005A4F0` (`decomp_001.c:15334+`)

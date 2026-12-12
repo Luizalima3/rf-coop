@@ -578,6 +578,25 @@ Resumo (a cronologia completa está em `LOG.md`):
   runtime, associação Player↔ator, render/câmera.
 - Detalhe: `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
 
+## 15m. Auditoria recursiva dos callbacks das ações (12/12/2026)
+
+- **C:** 36 ações, 76 métodos, 68 `bctrl` (65 Player, 2 ACTION, 1 não resolvido),
+  100 `bl`; profundidade 3 com detecção de ciclos.
+- **C (recursivo):** 46 sem efeitos no grafo, 1 com callbacks no Player, 25 com
+  acesso não resolvido, 3 com `bctrl` não resolvido, 1 com callback no objeto de
+  ação.
+- **R:** as 4 antigas "possíveis escritas no objeto de ação via `bl`".
+- **R:** "nenhum método alcança globais" em profundidade 2: RNG
+  (`0x80040B64`) e contador `DAT_80571300` (`0x8014C1B4`) são escritos por
+  caminhos de 3 métodos.
+- **C:** ACTION `+0x38` da ação `0x21` = `0x8016A334`; `+0x30` = NULL com chamada
+  incondicional (alcançabilidade P).
+- **C:** `Player+0x15F4 = &Player+0x15EC`, vtable `0x80368CE8`, slot `+0x0C =
+  0x801551CC`.
+- **P:** 25 acessos, 3 `bctrl`, alcançabilidade do NULL, profundidade além do limite.
+- **Compartilhamento da tabela: NÃO COMPROVADO.**
+- Detalhe: `AUDITORIA_RECURSIVA_CALLBACKS_ACOES_P2.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:

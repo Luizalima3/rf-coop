@@ -290,6 +290,65 @@ def analisa_funcao(text1, va, indice_starts, limite_instrucoes=800):
     return ev, linhas
 
 
+def agrega_recursivo(text1, raiz, indice, profundidade_max=3):
+    """Agrega efeitos da raiz e dos destinos `bl` até `profundidade_max`.
+
+    Controle de ciclos pelo caminho atual; limite de profundidade explícito.
+    Não memoiza resultados dependentes da profundidade restante.
+    """
+    def dfs(addr, prof_restante, caminho):
+        if addr in caminho:
+            return {"ciclo": True, "funcoes": set(), "globais_escrita": [],
+                    "globais_referencia": [], "nao_resolvidos": [], "bctrl": [],
+                    "pendente": False, "profundidade": 0}
+        ev, _ = analisa_funcao(text1, addr, indice)
+        r = {
+            "ciclo": False,
+            "funcoes": {"0x%08X" % addr},
+            "globais_escrita": [x for x in ev["globais_diretos"] if x[-1] == "escrita"],
+            "globais_referencia": [x for x in ev["globais_diretos"] if x[-1] == "referencia"],
+            "nao_resolvidos": list(ev["acessos_nao_resolvidos"]),
+            "bctrl": [dict(x, funcao="0x%08X" % addr) for x in ev["bctrl"]],
+            "pendente": False,
+            "profundidade": 0,
+        }
+        caminho = caminho | {addr}
+        if prof_restante <= 0:
+            if ev["bl"]:
+                r["pendente"] = True
+            return r
+        for (_, t) in ev["bl"]:
+            if not t:
+                continue
+            sub = dfs(int(t, 16), prof_restante - 1, caminho)
+            if sub["ciclo"]:
+                continue
+            r["funcoes"] |= sub["funcoes"]
+            r["globais_escrita"] += sub["globais_escrita"]
+            r["globais_referencia"] += sub["globais_referencia"]
+            r["nao_resolvidos"] += sub["nao_resolvidos"]
+            r["bctrl"] += sub["bctrl"]
+            r["pendente"] = r["pendente"] or sub["pendente"]
+            r["profundidade"] = max(r["profundidade"], 1 + sub["profundidade"])
+        return r
+
+    res = dfs(raiz, profundidade_max, set())
+    res["funcoes_alcancadas"] = sorted(res.pop("funcoes"))[:300]
+    res["pendente_profundidade"] = res.pop("pendente")
+    res["profundidade_atingida"] = res.pop("profundidade")
+    res["profundidade_max"] = profundidade_max
+    # dedup preservando ordem
+    for k in ("globais_escrita", "globais_referencia", "nao_resolvidos", "bctrl"):
+        vistos, saida = set(), []
+        for x in res[k]:
+            chave = repr(x)
+            if chave not in vistos:
+                vistos.add(chave)
+                saida.append(x)
+        res[k] = saida
+    return res
+
+
 def parse_tabela_acoes(decomp_file, data5):
     txt = Path(decomp_file).read_text(encoding="utf-8", errors="replace")
     m = re.search(r"// ===== 8016cfe4 FUN_8016cfe4 =====(.*?)(?=// ===== )", txt, re.S)
@@ -336,6 +395,8 @@ def main():
     ap.add_argument("--data5-base", default="0x8034C400")
     ap.add_argument("--decomp", required=True, help="diretório dos decomp_*.c")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--profundidade", type=int, default=3,
+                    help="profundidade maxima do grafo de chamadas bl (default 3)")
     args = ap.parse_args()
 
     text1 = Secao(args.text1, int(args.text1_base, 0))
@@ -371,66 +432,29 @@ def main():
     resultados = {}
     for f in sorted(metodos):
         ev, linhas = analisa_funcao(text1, f, indice)
+        ev["recursivo"] = agrega_recursivo(text1, f, indice, args.profundidade)
         (out / "assembly" / ("%08X.asm" % f)).write_text("\n".join(linhas) + "\n", encoding="utf-8")
         resultados["0x%08X" % f] = ev
 
-    # seguimento de chamadas diretas (1 nível) para detectar efeitos indiretos
-    alvos_bl = sorted({int(t, 16) for ev in resultados.values() for (_, t) in ev["bl"] if t})
-    cache_bl = {}
-    for t in alvos_bl:
-        if t not in cache_bl:
-            ev2, _ = analisa_funcao(text1, t, indice)
-            cache_bl[t] = ev2
-    def resumo_alvo(ev2):
-        return {
-            "globais_escrita": [x for x in ev2["globais_diretos"] if x[-1] == "escrita"][:8],
-            "globais_indiretos": ev2["globais_indiretos"][:8],
-            "nao_resolvidos": ev2["acessos_nao_resolvidos"][:8],
-            "objeto_acao_escritas": ev2["objeto_acao"]["escritas"][:8],
-            "player_escritas": ev2["player"]["escritas"][:8],
-            "bl": ev2["bl"][:8],
-            "bctrl": ev2["bctrl"][:8],
-        }
-
-    for ev in resultados.values():
-        analise = []
-        for (_, t) in ev["bl"]:
-            if t and int(t, 16) in cache_bl:
-                r = resumo_alvo(cache_bl[int(t, 16)])
-                if any([r["globais_escrita"], r["globais_indiretos"], r["nao_resolvidos"],
-                        r["objeto_acao_escritas"], r["bl"]]):
-                    analise.append(dict(funcao=t, **r))
-        ev["bl_analise"] = analise
-        ev["globais_via_bl"] = ["%s (escrita global)" % x["funcao"]
-                                for x in analise if x["globais_escrita"]]
-
-    # classificação conservadora (1 nível de bl; profundidade >1 é P)
+    # classificação com o grafo recursivo de chamadas (limite em --profundidade)
     def classifica(ev):
         if ev["objeto_acao"]["escritas"]:
             return "EXIGE INSTANCIA (escreve no objeto de acao)"
-        if ev["globais_diretos"] and any(x[-1] == "escrita" for x in ev["globais_diretos"]):
-            return "GLOBAL (escrita direta em global)"
-        if ev.get("globais_via_bl"):
-            return "GLOBAL VIA BL (1 nivel; investigar)"
-        if ev["acessos_nao_resolvidos"]:
-            return "PENDENTE (acesso nao resolvido)"
-        analise = ev.get("bl_analise", [])
-        if any(x["nao_resolvidos"] for x in analise):
-            return "PENDENTE (acesso nao resolvido via bl)"
-        if any(x["globais_indiretos"] for x in analise):
-            return "PENDENTE (global indireto via bl)"
-        destinos = [x["destino"] for x in ev["bctrl"]]
+        rec = ev.get("recursivo", {})
+        if rec.get("globais_escrita"):
+            return "GLOBAL (escrita em global alcancavel)"
+        if rec.get("nao_resolvidos"):
+            return "PENDENTE (acesso nao resolvido no grafo)"
+        destinos = [x["destino"] for x in rec.get("bctrl", [])]
         if any(d == "NAO RESOLVIDO" for d in destinos):
             return "PENDENTE (bctrl nao resolvido)"
-        if destinos and all(d.startswith("vtable PLAYER") for d in destinos):
-            return "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+        if any(d.startswith("vtable ACTION") for d in destinos):
+            return "PENDENTE (callbacks no objeto de acao; profundidade P)"
+        if rec.get("pendente_profundidade"):
+            return "PENDENTE (profundidade maxima atingida)"
         if destinos:
-            return "PENDENTE (callbacks em objeto de acao/outro; profundidade P)"
-        if any(x["objeto_acao_escritas"] for x in analise):
-            return "PENDENTE (possivel escrita no objeto de acao via bl)"
-        if any(x["bl"] for x in analise):
-            return "FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P)"
-        return "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
+            return "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+        return "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)"
 
     contagem = {}
     for k, ev in resultados.items():

@@ -161,13 +161,28 @@ Resultado (reproduzível pelo comando no README da ferramenta):
 > `0x804BF068` tem intervalo próprio. `FUN_800B31DC` agora registra referência a
 > `DAT_805711D4`, não a `DAT_80571140`.
 
-> **Classificação final após ampliar o seguimento de `bl` (1 nível):**
-> 43 métodos sem efeitos diretos e com `bl` de 1 nível limpo; 4 com callbacks no
-> Player; 2 sem efeitos diretos mas com profundidade >1; 22 com acesso não
-> resolvido em destino de `bl`; 1 com global indireto em `bl`; 4 com possível
-> escrita no objeto de ação via `bl` (convenção de argumentos incerta). Nenhum
-> destino de `bl` escreve diretamente em global conhecida. A profundidade >1 e
-> os callbacks continuam P - o resultado **não** encerra a auditoria.
+> **Classificação após análise recursiva de `bl` (profundidade 3):**
+> 46 métodos sem efeitos no grafo até a profundidade; 1 com callbacks no Player;
+> 25 com acesso não resolvido; 3 com `bctrl` não resolvido; 1 com callback no
+> objeto de ação. A análise é recursiva com detecção de ciclos e limite
+> explícito de profundidade.
+>
+> **Correções da investigação profunda (12/12):**
+> - as 4 antigas "possíveis escritas no objeto de ação via `bl`" estão
+>   **REFUTADAS**: nenhum sítio passa o objeto de ação em `r3` a um destino que
+>   escreva em `r3`;
+> - a afirmação de que nenhum método alcança globais está **REFUTADA** em
+>   profundidade 2: `0x80169DD0 → 0x8014C1B4` incrementa `DAT_80571300`;
+>   `0x8016C234`/`0x8016C70C → 0x80040B64` escrevem estado do RNG
+>   (`DAT_80570670`, `DAT_80571010`, `DAT_803BE700`);
+> - callback ACTION `+0x38` da ação `0x21` = `0x8016A334` (per-instância, sem
+>   globais); `+0x30` = **NULL** com chamada **incondicional** em
+>   `FUN_80169DD0` → caminho perigoso se a ação for executada (alcançabilidade P);
+> - `0x8016B994`: `Player+0x15F4 = &Player+0x15EC` (`FUN_800B2508`), vtable
+>   `0x80368CE8` (`FUN_800AF074`), slot `+0x0C = 0x801551CC` (CONFIRMADO a
+>   cadeia; profundidade P).
+>
+> Detalhe e pendências: `AUDITORIA_RECURSIVA_CALLBACKS_ACOES_P2.md`.
 
 Slots de `bctrl` efetivamente usados (resolvidos na vtable `0x80366250`):
 

@@ -14,12 +14,11 @@
  "n_acoes": 36,
  "n_metodos_unicos": 76,
  "contagem_classificacoes": {
-  "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)": 43,
-  "PENDENTE (global indireto via bl)": 1,
-  "PENDENTE (acesso nao resolvido via bl)": 22,
-  "PENDENTE (possivel escrita no objeto de acao via bl)": 4,
-  "FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P)": 2,
-  "FORTE EVIDENCIA (callbacks no Player; profundidade P)": 4
+  "FORTE EVIDENCIA (grafo sem efeitos diretos ate a profundidade)": 46,
+  "PENDENTE (bctrl nao resolvido)": 3,
+  "PENDENTE (acesso nao resolvido no grafo)": 25,
+  "PENDENTE (callbacks no objeto de acao; profundidade P)": 1,
+  "FORTE EVIDENCIA (callbacks no Player; profundidade P)": 1
  },
  "metodos": [
   {
