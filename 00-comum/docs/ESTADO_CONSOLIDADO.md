@@ -591,3 +591,20 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **PENDENTE:** elo entre `DAT_80571140` e o ator Raguna (`+0xE0`/nó). Nenhum
   escritor de `ator+0xE0` recebendo o player foi localizado estaticamente.
 - Documento: `AUDITORIA_DEFINITIVA_CAMINHO_MOVIMENTO_RAGUNA.md`.
+
+## 32. Associação Raguna ↔ player object (12/12/2026)
+
+- **CONFIRMADO:** os 3 chamadores de `FUN_800651D4` (escritor de `+0xE0`) são
+  `FUN_800731EC` (finalize do slot 0x18 → `DAT_80486404`), `FUN_800C5518`
+  (montaria: `pool[0]+0xE0 = DAT_80571140`) e `FUN_800802F8` (anexação de
+  subobjetos). **Nenhuma** chamada associa ator Raguna ↔ `DAT_80571140`.
+- **CONFIRMADO:** `FUN_800C5518` é exclusiva do caminho de montaria/`RIDE_POSITION`;
+  a direção é `pool[0] → +0xE0 → DAT_80571140`.
+- **CONFIRMADO:** `DAT_80571140` não é ator Raguna (a fábrica `FUN_800EB4F0` não
+  chama `FUN_8013DB70`); é entidade articulada própria do jogador.
+- **PROVÁVEL:** `DAT_80571140` é a entidade visível do jogador (nó `+0x1668`,
+  subobjetos, animação); o ator `0x80363E80` é uma entidade de personagem separada.
+- **PENDENTE:** qualquer elo indireto ator↔player. Exige medição read-only
+  (documentada) ou nova referência estática.
+- **Nota:** branch `main`, HEAD `d863a36b` nesta sessão (mudou desde `7009a4d0`).
+- Documento: `AUDITORIA_ASSOCIACAO_RAGUNA_PLAYER_OBJECT.md`.

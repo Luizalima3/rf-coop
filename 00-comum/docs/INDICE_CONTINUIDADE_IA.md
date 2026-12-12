@@ -50,6 +50,15 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Associação Raguna ↔ player object (12/12):** os 3 chamadores de
+  `FUN_800651D4` (`+0xE0`) analisados: `FUN_800731EC` (slot 0x18 → `DAT_80486404`),
+  `FUN_800C5518` (montaria: `pool[0]+0xE0 = DAT_80571140`) e `FUN_800802F8`
+  (subobjetos). **Nenhuma** chamada associa ator Raguna (`0x80363E80`) a
+  `DAT_80571140`; a única com o player é exclusiva da montaria e tem `pool[0]` no
+  primeiro argumento. `DAT_80571140` não é ator Raguna (fábrica não chama
+  `FUN_8013DB70`) e é PROVÁVEL entidade visível do jogador. Qualquer elo indireto
+  está **PENDENTE** e exige medição read-only
+  (`AUDITORIA_ASSOCIACAO_RAGUNA_PLAYER_OBJECT.md`).
 - **Caminho de movimento normal do jogador (12/12):** `stick DAT_805711CC+0x58/5C
   → FUN_800C677C/6880 → FUN_800C0B1C (via FUN_800C0808 ← pool[0]+0x10)
   → FUN_800B00C0 grava DAT_80571140+0xD30.. e +0xD50

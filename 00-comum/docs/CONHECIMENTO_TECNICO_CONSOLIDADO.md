@@ -403,6 +403,20 @@ Resumo (a cronologia completa está em `LOG.md`):
   nenhum escritor estático de `ator+0xE0` recebendo o player foi encontrado.
 - Detalhe: `AUDITORIA_DEFINITIVA_CAMINHO_MOVIMENTO_RAGUNA.md`.
 
+## 15c. Associação Raguna ↔ player object (12/12/2026)
+
+- **Chamadores de `FUN_800651D4` (`+0xE0`) — C:** `FUN_800731EC` (finalize slot 0x18
+  → `DAT_80486404`), `FUN_800C5518` (montaria: `pool[0]+0xE0 = DAT_80571140`) e
+  `FUN_800802F8` (anexação de subobjetos). Nenhuma chamada associa um ator
+  `0x80363E80` a `DAT_80571140`.
+- **C:** a única associação comprovada com o player é a da montaria, e a direção é
+  `pool[0] → +0xE0 → DAT_80571140`.
+- **C:** `DAT_80571140` não é ator Raguna; é entidade própria do jogador
+  (movimento/ações/matriz/nó), classe `0x16A8` com vtables `0x80366250` e variantes.
+- **PROVÁVEL:** o ator `0x80363E80` é uma entidade de personagem separada; a
+  associação indireta com o player é **PENDENTE** (exige medição read-only).
+- Detalhe: `AUDITORIA_ASSOCIACAO_RAGUNA_PLAYER_OBJECT.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:
