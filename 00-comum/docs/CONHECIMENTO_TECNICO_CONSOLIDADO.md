@@ -488,6 +488,21 @@ Resumo (a cronologia completa está em `LOG.md`):
   do heap), inscrição/desenho do nó, transição de área com dois Players.
 - Detalhe: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
 
+## 15h. IDs de binding × movimento do P2 (12/12/2026)
+
+- **C:** `FUN_8014D9A4` tem 176 sítios literais; nenhum nos métodos do Player
+  Object (`0x800Bxxxx`). O movimento normal do Player é nativo
+  (`FUN_800B00C0 → FUN_800B4428 → FUN_800B5F28`) e não usa binding.
+- **C:** os IDs no ciclo do ator são `0x36` (efeito/interação) e `0x35`
+  (animação); o restante é UI, menu, script e efeito.
+- **C:** o stick alimenta também a máscara de direção `DAT_803541C0` usada pelos
+  registros/bindings (dois consumidores).
+- **C:** a troca de ação do Player é nativa (`FUN_800B31A0/31DC` →
+  `FUN_8016D4D0/D614`), não pelo interpretador de binding.
+- **P:** estado interno dos objetos de ação da tabela `DAT_805711D4+0x128`;
+  canal KPAD 1 funcional em runtime; POC não aprovada.
+- Detalhe: `AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:

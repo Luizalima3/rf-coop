@@ -31,6 +31,15 @@ divergência, vale a seção de número mais alto e o bloco corrente.**
   `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`,
   `PLANO_DESTRAVAMENTO_MOVIMENTO_COOP.md`.
 
+## Nota de cronologia (12/12/2026) — datas não verificadas
+
+As seções deste documento trazem rótulos de data `13/12/2026` e `14/12/2026` em
+títulos, embora tenham sido publicadas em commit de 12/12/2026. O `git log` e as
+datas dos arquivos mostram que **todos os commits e arquivos são de 12/12/2026**.
+Não foi possível verificar a correspondência desses rótulos com datas reais; eles
+são preservados como **rótulos da sequência de investigação**, não como datas
+certificadas. O conteúdo técnico de cada seção foi mantido integralmente.
+
 ---
 
 ## 0. Análise arquitetural do segundo personagem (13/12/2026) — NOVO
@@ -713,3 +722,20 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   localizado; pode ser herdado do heap), inscrição/desenho do nó, transição de
   área com dois Players.
 - Documento: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
+
+## 37. IDs de binding × movimento do P2 (12/12/2026)
+
+- **CONFIRMADO:** `FUN_8014D9A4` tem 176 sítios literais; **nenhum** nos métodos
+  do Player Object (faixa `0x800Bxxxx`). O movimento normal do Player é
+  **nativo** (`FUN_800B00C0 → FUN_800B4428 → FUN_800B5F28`) e **não** usa binding.
+- **CONFIRMADO:** no ciclo do ator só há `0x36` (efeito/interação) e `0x35`
+  (animação). Os demais IDs são de UI, menus, scripts e efeitos.
+- **CONFIRMADO:** o stick alimenta dois consumidores: o movimento nativo do
+  Player e a máscara de direção `DAT_803541C0` usada pelos registros/bindings.
+- **CONFIRMADO:** a troca de ação do Player é feita por código nativo
+  (`FUN_800B31A0/31DC` → `FUN_8016D4D0/D614`), não pelo interpretador de binding.
+- **Isolamento P1/P2:** separa-se em dois escopos — canal KPAD (movimento) e
+  bitmap/ctrl (bindings/ações).
+- **PENDENTE:** estado interno dos objetos de ação da tabela global; canal 1
+  funcional em runtime; POC não aprovada.
+- Documento: `AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md`.

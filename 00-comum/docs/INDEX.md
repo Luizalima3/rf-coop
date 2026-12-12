@@ -33,6 +33,7 @@
 ├── ESTADO_ATUAL.md               # Histórico de sessões (arquivo legado)
 ├── PROCEDIMENTO_ABERTURA_DOLPHIN.md
 ├── RF-Coop_Documento_Mestre_Tasks.md
+├── AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md                        # IDs de binding × movimento do P2 (12/12)
 ├── AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md  # Ciclo de vida e duplicação do Player Object (12/12)
 ├── AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md            # Canais KPAD e produtor do stick (12/12)
 ├── AUDITORIA_COMPLETA_PROXIMA_ETAPA_RF_COOP.md                   # Tipos de cena e montaria 0x1F41 (12/12)
