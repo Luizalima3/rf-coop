@@ -52,10 +52,13 @@ Requisito: Python 3 com `capstone` (já usado pelos testes estáticos do projeto
   alinhado a 8 B errava entradas fora de ordem e contava 74).
 - 0 escritas diretas no objeto de ação; 0 escritas diretas em `DAT_80571140`,
   `DAT_805711D4` ou no bitmap.
-- 49 métodos sem chamada indireta; 26 com `bctrl` na vtable do Player (16 slots
-  resolvidos); 1 com `bctrl` não resolvido em subobjeto do Player
-  (`0x8016B994`).
-- Profundidade dos callbacks: PENDENTE.
+- `bctrl`: 65 na vtable do Player (24 métodos), 2 na vtable do objeto de ação
+  (2 métodos) e 1 não resolvido em subobjeto do Player (`0x8016B994`).
+- `bl`: 100 chamadas, seguidas por 1 nível. Nenhum destino escreve diretamente
+  em global conhecida; 22 métodos têm destino com acesso não resolvido, 1 com
+  global indireto, 4 com possível escrita no objeto de ação (convenção de
+  argumentos incerta) e 2 com profundidade >1.
+- Profundidade dos callbacks e das chamadas além de 1 nível: PENDENTE.
 
 ## Convenção e limites
 

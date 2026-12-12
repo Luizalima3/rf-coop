@@ -11,7 +11,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x80150140
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x80150144
@@ -20,7 +20,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x80169DD0
 - instruções: 62 · limite: confirmado_por_simbolo · fim: 0x80169EC8
@@ -29,7 +29,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 8 · bctrl: 2
 - destinos bctrl: ['vtable PLAYER +0x19C', 'vtable ACTION +0x30']
-- classificação: **PENDENTE (callbacks em objeto de acao/outro; profundidade P)**
+- classificação: **PENDENTE (global indireto via bl)**
 
 ## 0x8016A1F4
 - instruções: 38 · limite: confirmado_por_simbolo · fim: 0x8016A28C
@@ -38,7 +38,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 3 · bctrl: 1
 - destinos bctrl: ['vtable ACTION +0x38']
-- classificação: **PENDENTE (callbacks em objeto de acao/outro; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016A28C
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016A290
@@ -47,7 +47,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016A290
 - instruções: 14 · limite: confirmado_por_simbolo · fim: 0x8016A2C8
@@ -56,7 +56,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 2 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **PENDENTE (possivel escrita no objeto de acao via bl)**
 
 ## 0x8016A2C8
 - instruções: 27 · limite: confirmado_por_simbolo · fim: 0x8016A334
@@ -65,7 +65,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P)**
 
 ## 0x8016A380
 - instruções: 19 · limite: confirmado_por_simbolo · fim: 0x8016A3CC
@@ -74,7 +74,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P)**
 
 ## 0x8016A3CC
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016A3E0
@@ -83,7 +83,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016A3E4
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016A3F8
@@ -92,7 +92,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016A3F8
 - instruções: 46 · limite: confirmado_por_simbolo · fim: 0x8016A4B0
@@ -101,7 +101,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 3
 - destinos bctrl: ['vtable PLAYER +0x1B8', 'vtable PLAYER +0x1BC', 'vtable PLAYER +0x1B8']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016A4B4
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016A4B8
@@ -110,7 +110,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016A4B8
 - instruções: 36 · limite: confirmado_por_simbolo · fim: 0x8016A548
@@ -128,7 +128,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016A7C8
 - instruções: 18 · limite: confirmado_por_simbolo · fim: 0x8016A810
@@ -137,7 +137,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **PENDENTE (possivel escrita no objeto de acao via bl)**
 
 ## 0x8016A824
 - instruções: 6 · limite: confirmado_por_simbolo · fim: 0x8016A83C
@@ -146,7 +146,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016A834
 - instruções: 2 · limite: confirmado_por_simbolo · fim: 0x8016A83C
@@ -155,7 +155,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016A888
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016A88C
@@ -164,7 +164,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016A88C
 - instruções: 138 · limite: confirmado_por_simbolo · fim: 0x8016AAC4
@@ -173,7 +173,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 7 · bctrl: 3
 - destinos bctrl: ['vtable PLAYER +0x19C', 'vtable PLAYER +0x138', 'vtable PLAYER +0x1C8']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016AAC4
 - instruções: 26 · limite: confirmado_por_simbolo · fim: 0x8016AB2C
@@ -182,7 +182,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016AB2C
 - instruções: 140 · limite: confirmado_por_simbolo · fim: 0x8016AD6C
@@ -191,7 +191,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 8 · bctrl: 3
 - destinos bctrl: ['vtable PLAYER +0x19C', 'vtable PLAYER +0x1C4', 'vtable PLAYER +0x138']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016AD6C
 - instruções: 26 · limite: confirmado_por_simbolo · fim: 0x8016ADD4
@@ -200,7 +200,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016ADD4
 - instruções: 35 · limite: confirmado_por_simbolo · fim: 0x8016AE60
@@ -218,7 +218,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **PENDENTE (possivel escrita no objeto de acao via bl)**
 
 ## 0x8016AED0
 - instruções: 23 · limite: confirmado_por_simbolo · fim: 0x8016AF2C
@@ -227,7 +227,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 1
 - destinos bctrl: ['vtable PLAYER +0x1BC']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016AF78
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016AF7C
@@ -236,7 +236,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016AF7C
 - instruções: 23 · limite: confirmado_por_simbolo · fim: 0x8016AFD8
@@ -245,7 +245,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 1
 - destinos bctrl: ['vtable PLAYER +0x1BC']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016B038
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016B03C
@@ -254,7 +254,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016B03C
 - instruções: 77 · limite: confirmado_por_simbolo · fim: 0x8016B170
@@ -263,7 +263,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 2 · bctrl: 5
 - destinos bctrl: ['vtable PLAYER +0x1D0', 'vtable PLAYER +0x1D4', 'vtable PLAYER +0x1B8', 'vtable PLAYER +0x1BC', 'vtable PLAYER +0x1D0']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016B39C
 - instruções: 21 · limite: confirmado_por_simbolo · fim: 0x8016B3F0
@@ -272,7 +272,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 2 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **PENDENTE (possivel escrita no objeto de acao via bl)**
 
 ## 0x8016B3F0
 - instruções: 83 · limite: confirmado_por_simbolo · fim: 0x8016B53C
@@ -281,7 +281,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 4 · bctrl: 6
 - destinos bctrl: ['vtable PLAYER +0x1D0', 'vtable PLAYER +0x1D4', 'vtable PLAYER +0x1B8', 'vtable PLAYER +0x1BC', 'vtable PLAYER +0x1D0', 'vtable PLAYER +0x19C']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016B910
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016B924
@@ -290,7 +290,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016B924
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016B928
@@ -299,7 +299,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016B990
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016B994
@@ -308,7 +308,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016B994
 - instruções: 50 · limite: confirmado_por_simbolo · fim: 0x8016BA5C
@@ -317,7 +317,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 3 · bctrl: 3
 - destinos bctrl: ['vtable PLAYER +0x1D0', 'vtable PLAYER +0x19C', 'NAO RESOLVIDO']
-- classificação: **PENDENTE (bctrl nao resolvido)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016BA9C
 - instruções: 7 · limite: confirmado_por_simbolo · fim: 0x8016BAB8
@@ -326,7 +326,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016BAB8
 - instruções: 39 · limite: confirmado_por_simbolo · fim: 0x8016BB54
@@ -335,7 +335,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 2 · bctrl: 1
 - destinos bctrl: ['vtable PLAYER +0x1BC']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016BBC8
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016BBDC
@@ -344,7 +344,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016BBDC
 - instruções: 83 · limite: confirmado_por_simbolo · fim: 0x8016BD28
@@ -353,7 +353,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 3 · bctrl: 6
 - destinos bctrl: ['vtable PLAYER +0x19C', 'vtable PLAYER +0x1D0', 'vtable PLAYER +0x1D4', 'vtable PLAYER +0x1B8', 'vtable PLAYER +0x1BC', 'vtable PLAYER +0x1D0']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016BDB4
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016BDC8
@@ -362,7 +362,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016BDC8
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016BDCC
@@ -371,7 +371,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016BDD0
 - instruções: 79 · limite: confirmado_por_simbolo · fim: 0x8016BF0C
@@ -380,7 +380,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 2 · bctrl: 6
 - destinos bctrl: ['vtable PLAYER +0x1D0', 'vtable PLAYER +0x1D4', 'vtable PLAYER +0x1B8', 'vtable PLAYER +0x1BC', 'vtable PLAYER +0x1D0', 'vtable PLAYER +0x19C']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016BFB8
 - instruções: 16 · limite: confirmado_por_simbolo · fim: 0x8016BFF8
@@ -389,7 +389,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016BFF8
 - instruções: 66 · limite: confirmado_por_simbolo · fim: 0x8016C108
@@ -407,7 +407,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016C1D0
 - instruções: 23 · limite: confirmado_por_simbolo · fim: 0x8016C22C
@@ -416,7 +416,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 1
 - destinos bctrl: ['vtable PLAYER +0x1B8']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016C230
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016C234
@@ -425,7 +425,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016C234
 - instruções: 36 · limite: confirmado_por_simbolo · fim: 0x8016C2C4
@@ -434,7 +434,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 2 · bctrl: 1
 - destinos bctrl: ['vtable PLAYER +0x1B8']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016C400
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016C404
@@ -443,7 +443,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016C404
 - instruções: 27 · limite: confirmado_por_simbolo · fim: 0x8016C470
@@ -452,7 +452,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 1
 - destinos bctrl: ['vtable PLAYER +0x1B8']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016C474
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016C478
@@ -461,7 +461,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016C478
 - instruções: 65 · limite: confirmado_por_simbolo · fim: 0x8016C57C
@@ -479,7 +479,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016C70C
 - instruções: 90 · limite: confirmado_por_simbolo · fim: 0x8016C878
@@ -488,7 +488,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 7 · bctrl: 2
 - destinos bctrl: ['vtable PLAYER +0x1D4', 'vtable PLAYER +0x19C']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016C8EC
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016C900
@@ -497,7 +497,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016C904
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016C908
@@ -506,7 +506,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016C914
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016C918
@@ -515,7 +515,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016C918
 - instruções: 23 · limite: confirmado_por_simbolo · fim: 0x8016C974
@@ -524,7 +524,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 1 · bctrl: 1
 - destinos bctrl: ['vtable PLAYER +0x1B8']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016C978
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016C97C
@@ -533,7 +533,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016C97C
 - instruções: 88 · limite: confirmado_por_simbolo · fim: 0x8016CAE4
@@ -542,7 +542,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 7 · bctrl: 3
 - destinos bctrl: ['vtable PLAYER +0x1D0', 'vtable PLAYER +0x19C', 'vtable PLAYER +0x2C']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016CC9C
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016CCB0
@@ -551,7 +551,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016CCB0
 - instruções: 88 · limite: confirmado_por_simbolo · fim: 0x8016CE18
@@ -560,7 +560,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 7 · bctrl: 3
 - destinos bctrl: ['vtable PLAYER +0x1D4', 'vtable PLAYER +0x19C', 'vtable PLAYER +0x2C']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016CFD0
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016CFE4
@@ -569,7 +569,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016D7B8
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016D7BC
@@ -578,7 +578,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016D7C0
 - instruções: 4 · limite: confirmado_por_simbolo · fim: 0x8016D7D0
@@ -587,7 +587,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016D878
 - instruções: 4 · limite: confirmado_por_simbolo · fim: 0x8016D888
@@ -596,7 +596,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016D888
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016D89C
@@ -605,7 +605,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016D90C
 - instruções: 36 · limite: confirmado_por_simbolo · fim: 0x8016D99C
@@ -614,7 +614,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 2 · bctrl: 2
 - destinos bctrl: ['vtable PLAYER +0x1D4', 'vtable PLAYER +0x19C']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016D99C
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016D9B0
@@ -623,7 +623,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016D9F4
 - instruções: 36 · limite: confirmado_por_simbolo · fim: 0x8016DA84
@@ -632,7 +632,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 2 · bctrl: 2
 - destinos bctrl: ['vtable PLAYER +0x1D0', 'vtable PLAYER +0x19C']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016DA88
 - instruções: 5 · limite: confirmado_por_simbolo · fim: 0x8016DA9C
@@ -641,7 +641,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016DAF0
 - instruções: 36 · limite: confirmado_por_simbolo · fim: 0x8016DB80
@@ -650,7 +650,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 2 · bctrl: 2
 - destinos bctrl: ['vtable PLAYER +0x1D0', 'vtable PLAYER +0x19C']
-- classificação: **FORTE EVIDENCIA (callbacks no Player; profundidade P)**
+- classificação: **PENDENTE (acesso nao resolvido via bl)**
 
 ## 0x8016DB80
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016DB84
@@ -659,7 +659,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016DB88
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016DB8C
@@ -668,7 +668,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016DB8C
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016DB90
@@ -677,7 +677,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 ## 0x8016DB94
 - instruções: 1 · limite: confirmado_por_simbolo · fim: 0x8016DB98
@@ -686,7 +686,7 @@
 - globais diretos: 0 · indiretos: 0 · não resolvidos: 0
 - chamadas bl: 0 · bctrl: 0
 - destinos bctrl: -
-- classificação: **FORTE EVIDENCIA (efeitos diretos ausentes)**
+- classificação: **FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)**
 
 Callbacks: vtable Player=65 · vtable ACTION=2 · outro/nao resolvido=1
-Resumo: FORTE EVIDENCIA (callbacks no Player; profundidade P) = 24; FORTE EVIDENCIA (efeitos diretos ausentes) = 49; PENDENTE (bctrl nao resolvido) = 1; PENDENTE (callbacks em objeto de acao/outro; profundidade P) = 2
+Resumo: FORTE EVIDENCIA (callbacks no Player; profundidade P) = 4; FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos) = 43; FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P) = 2; PENDENTE (acesso nao resolvido via bl) = 22; PENDENTE (global indireto via bl) = 1; PENDENTE (possivel escrita no objeto de acao via bl) = 4

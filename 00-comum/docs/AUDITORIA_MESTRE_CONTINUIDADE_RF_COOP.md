@@ -161,6 +161,14 @@ Resultado (reproduzível pelo comando no README da ferramenta):
 > `0x804BF068` tem intervalo próprio. `FUN_800B31DC` agora registra referência a
 > `DAT_805711D4`, não a `DAT_80571140`.
 
+> **Classificação final após ampliar o seguimento de `bl` (1 nível):**
+> 43 métodos sem efeitos diretos e com `bl` de 1 nível limpo; 4 com callbacks no
+> Player; 2 sem efeitos diretos mas com profundidade >1; 22 com acesso não
+> resolvido em destino de `bl`; 1 com global indireto em `bl`; 4 com possível
+> escrita no objeto de ação via `bl` (convenção de argumentos incerta). Nenhum
+> destino de `bl` escreve diretamente em global conhecida. A profundidade >1 e
+> os callbacks continuam P - o resultado **não** encerra a auditoria.
+
 Slots de `bctrl` efetivamente usados (resolvidos na vtable `0x80366250`):
 
 | Slot | Usos | Destino | Slot | Usos | Destino |

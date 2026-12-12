@@ -25,8 +25,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x80150140": {
   "inicio": "0x80150140",
@@ -54,8 +55,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x80169DD0": {
   "inicio": "0x80169DD0",
@@ -219,8 +221,70 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x8014C1B4",
+    "globais_escrita": [],
+    "globais_indiretos": [
+     [
+      2148844040,
+      "stw",
+      "r0, -0x7340(r13)",
+      "0x80571300",
+      "global desconhecido"
+     ]
+    ],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148844024,
+      "stw",
+      "r3, 0x14(r30)",
+      "0x14"
+     ],
+     [
+      2148844052,
+      "stw",
+      "r0, 0x18(r30)",
+      "0x18"
+     ],
+     [
+      2148844056,
+      "stfs",
+      "f0, 0x1c(r30)",
+      "0x1C"
+     ],
+     [
+      2148844060,
+      "stfs",
+      "f0, 0x20(r30)",
+      "0x20"
+     ],
+     [
+      2148844064,
+      "stfs",
+      "f0, 0x24(r30)",
+      "0x24"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x8014C1F0",
+      "0x8014967C"
+     ]
+    ],
+    "bctrl": [
+     {
+      "endereco": "0x8014C1E0",
+      "ctr": null,
+      "destino": "NAO RESOLVIDO"
+     }
+    ]
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "PENDENTE (callbacks em objeto de acao/outro; profundidade P)"
+  "classificacao": "PENDENTE (global indireto via bl)"
  },
  "0x8016A1F4": {
   "inicio": "0x8016A1F4",
@@ -306,8 +370,205 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x8014C23C",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148844284,
+      "stw",
+      "r0, 0xf78(r4)",
+      "base nao resolvida"
+     ],
+     [
+      2148844292,
+      "stb",
+      "r5, 0x167c(r3)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148844176,
+      "stw",
+      "r0, 0x14(r28)",
+      "0x14"
+     ],
+     [
+      2148844188,
+      "stw",
+      "r0, 0x18(r28)",
+      "0x18"
+     ],
+     [
+      2148844208,
+      "stw",
+      "r31, 0x28(r30)",
+      "0x28"
+     ],
+     [
+      2148844216,
+      "stw",
+      "r31, 0x34(r30)",
+      "0x34"
+     ],
+     [
+      2148844240,
+      "stw",
+      "r5, 0x6c(r28)",
+      "0x6C"
+     ],
+     [
+      2148844244,
+      "stw",
+      "r5, 0x68(r28)",
+      "0x68"
+     ],
+     [
+      2148844248,
+      "stw",
+      "r5, 0x64(r28)",
+      "0x64"
+     ],
+     [
+      2148844252,
+      "stw",
+      "r5, 0x80(r28)",
+      "0x80"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x8014C274",
+      "0x8014CCFC"
+     ],
+     [
+      "0x8014C2AC",
+      "0x80157F30"
+     ]
+    ],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x800B1D64",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148212556,
+      "stw",
+      "r3, 0xea8(r29)",
+      "0xEA8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x800B1DA8",
+      "0x8014967C"
+     ],
+     [
+      "0x800B1DB4",
+      "0x80149CD4"
+     ],
+     [
+      "0x800B1E00",
+      "0x80149944"
+     ],
+     [
+      "0x800B1E0C",
+      "0x80040B64"
+     ],
+     [
+      "0x800B1E3C",
+      "0x80149944"
+     ],
+     [
+      "0x800B1E68",
+      "0x80149944"
+     ],
+     [
+      "0x800B1E94",
+      "0x8014995C"
+     ],
+     [
+      "0x800B1EA0",
+      "0x80040B64"
+     ]
+    ],
+    "bctrl": [
+     {
+      "endereco": "0x800B1D98",
+      "ctr": [
+       "METODO",
+       "ACTION",
+       412
+      ],
+      "destino": "vtable ACTION +0x19C"
+     },
+     {
+      "endereco": "0x800B1DF4",
+      "ctr": [
+       "METODO",
+       "ACTION",
+       412
+      ],
+      "destino": "vtable ACTION +0x19C"
+     },
+     {
+      "endereco": "0x800B1E30",
+      "ctr": [
+       "METODO",
+       "ACTION",
+       412
+      ],
+      "destino": "vtable ACTION +0x19C"
+     },
+     {
+      "endereco": "0x800B1E5C",
+      "ctr": [
+       "METODO",
+       "ACTION",
+       412
+      ],
+      "destino": "vtable ACTION +0x19C"
+     },
+     {
+      "endereco": "0x800B1E88",
+      "ctr": [
+       "METODO",
+       "ACTION",
+       412
+      ],
+      "destino": "vtable ACTION +0x19C"
+     },
+     {
+      "endereco": "0x800B1EC4",
+      "ctr": [
+       "METODO",
+       "ACTION",
+       412
+      ],
+      "destino": "vtable ACTION +0x19C"
+     },
+     {
+      "endereco": "0x800B1EF0",
+      "ctr": [
+       "METODO",
+       "ACTION",
+       412
+      ],
+      "destino": "vtable ACTION +0x19C"
+     }
+    ]
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "PENDENTE (callbacks em objeto de acao/outro; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016A28C": {
   "inicio": "0x8016A28C",
@@ -335,8 +596,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016A290": {
   "inicio": "0x8016A290",
@@ -373,8 +635,27 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [
+   {
+    "funcao": "0x800B1A10",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148211236,
+      "stfs",
+      "f0, 0x1618(r3)",
+      "0x1618"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "PENDENTE (possivel escrita no objeto de acao via bl)"
  },
  "0x8016A2C8": {
   "inicio": "0x8016A2C8",
@@ -444,8 +725,33 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [
+   {
+    "funcao": "0x800D7768",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x800D77A8",
+      "0x800D8144"
+     ],
+     [
+      "0x800D77D4",
+      "0x801581CC"
+     ],
+     [
+      "0x800D7808",
+      "0x801582B4"
+     ]
+    ],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P)"
  },
  "0x8016A380": {
   "inicio": "0x8016A380",
@@ -509,8 +815,33 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [
+   {
+    "funcao": "0x80157F30",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x80157F44",
+      "0x80321010"
+     ],
+     [
+      "0x80157F54",
+      "0x80321010"
+     ],
+     [
+      "0x80157F58",
+      "0x80310C3C"
+     ]
+    ],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P)"
  },
  "0x8016A3CC": {
   "inicio": "0x8016A3CC",
@@ -551,8 +882,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016A3E4": {
   "inicio": "0x8016A3E4",
@@ -593,8 +925,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016A3F8": {
   "inicio": "0x8016A3F8",
@@ -697,8 +1030,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016A4B4": {
   "inicio": "0x8016A4B4",
@@ -726,8 +1133,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016A4B8": {
   "inicio": "0x8016A4B8",
@@ -825,6 +1233,67 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B516C",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148225412,
+      "stw",
+      "r5, 0(r6)",
+      "0x146C"
+     ],
+     [
+      2148225420,
+      "stw",
+      "r4, 4(r6)",
+      "0x1470"
+     ],
+     [
+      2148225424,
+      "stw",
+      "r4, 8(r6)",
+      "0x1474"
+     ],
+     [
+      2148225428,
+      "stw",
+      "r4, 0xc(r6)",
+      "0x1478"
+     ],
+     [
+      2148225432,
+      "stw",
+      "r4, 0x14(r6)",
+      "0x1480"
+     ],
+     [
+      2148225436,
+      "stw",
+      "r4, 0x18(r6)",
+      "0x1484"
+     ],
+     [
+      2148225440,
+      "stw",
+      "r4, 0x10(r6)",
+      "0x147C"
+     ],
+     [
+      2148225448,
+      "stw",
+      "r4, 0x20(r6)",
+      "0x148C"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
@@ -868,8 +1337,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016A7C8": {
   "inicio": "0x8016A7C8",
@@ -928,8 +1398,69 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [
+   {
+    "funcao": "0x800B516C",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148225412,
+      "stw",
+      "r5, 0(r6)",
+      "0x146C"
+     ],
+     [
+      2148225420,
+      "stw",
+      "r4, 4(r6)",
+      "0x1470"
+     ],
+     [
+      2148225424,
+      "stw",
+      "r4, 8(r6)",
+      "0x1474"
+     ],
+     [
+      2148225428,
+      "stw",
+      "r4, 0xc(r6)",
+      "0x1478"
+     ],
+     [
+      2148225432,
+      "stw",
+      "r4, 0x14(r6)",
+      "0x1480"
+     ],
+     [
+      2148225436,
+      "stw",
+      "r4, 0x18(r6)",
+      "0x1484"
+     ],
+     [
+      2148225440,
+      "stw",
+      "r4, 0x10(r6)",
+      "0x147C"
+     ],
+     [
+      2148225448,
+      "stw",
+      "r4, 0x20(r6)",
+      "0x148C"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "PENDENTE (possivel escrita no objeto de acao via bl)"
  },
  "0x8016A824": {
   "inicio": "0x8016A824",
@@ -962,8 +1493,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016A834": {
   "inicio": "0x8016A834",
@@ -991,8 +1523,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016A888": {
   "inicio": "0x8016A888",
@@ -1020,8 +1553,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016A88C": {
   "inicio": "0x8016A88C",
@@ -1254,8 +1788,141 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B516C",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148225412,
+      "stw",
+      "r5, 0(r6)",
+      "0x146C"
+     ],
+     [
+      2148225420,
+      "stw",
+      "r4, 4(r6)",
+      "0x1470"
+     ],
+     [
+      2148225424,
+      "stw",
+      "r4, 8(r6)",
+      "0x1474"
+     ],
+     [
+      2148225428,
+      "stw",
+      "r4, 0xc(r6)",
+      "0x1478"
+     ],
+     [
+      2148225432,
+      "stw",
+      "r4, 0x14(r6)",
+      "0x1480"
+     ],
+     [
+      2148225436,
+      "stw",
+      "r4, 0x18(r6)",
+      "0x1484"
+     ],
+     [
+      2148225440,
+      "stw",
+      "r4, 0x10(r6)",
+      "0x147C"
+     ],
+     [
+      2148225448,
+      "stw",
+      "r4, 0x20(r6)",
+      "0x148C"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016AAC4": {
   "inicio": "0x8016AAC4",
@@ -1327,8 +1994,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016AB2C": {
   "inicio": "0x8016AB2C",
@@ -1571,8 +2239,141 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B516C",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148225412,
+      "stw",
+      "r5, 0(r6)",
+      "0x146C"
+     ],
+     [
+      2148225420,
+      "stw",
+      "r4, 4(r6)",
+      "0x1470"
+     ],
+     [
+      2148225424,
+      "stw",
+      "r4, 8(r6)",
+      "0x1474"
+     ],
+     [
+      2148225428,
+      "stw",
+      "r4, 0xc(r6)",
+      "0x1478"
+     ],
+     [
+      2148225432,
+      "stw",
+      "r4, 0x14(r6)",
+      "0x1480"
+     ],
+     [
+      2148225436,
+      "stw",
+      "r4, 0x18(r6)",
+      "0x1484"
+     ],
+     [
+      2148225440,
+      "stw",
+      "r4, 0x10(r6)",
+      "0x147C"
+     ],
+     [
+      2148225448,
+      "stw",
+      "r4, 0x20(r6)",
+      "0x148C"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016AD6C": {
   "inicio": "0x8016AD6C",
@@ -1644,8 +2445,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016ADD4": {
   "inicio": "0x8016ADD4",
@@ -1741,6 +2543,7 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [],
   "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
@@ -1795,8 +2598,69 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [
+   {
+    "funcao": "0x800B516C",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148225412,
+      "stw",
+      "r5, 0(r6)",
+      "0x146C"
+     ],
+     [
+      2148225420,
+      "stw",
+      "r4, 4(r6)",
+      "0x1470"
+     ],
+     [
+      2148225424,
+      "stw",
+      "r4, 8(r6)",
+      "0x1474"
+     ],
+     [
+      2148225428,
+      "stw",
+      "r4, 0xc(r6)",
+      "0x1478"
+     ],
+     [
+      2148225432,
+      "stw",
+      "r4, 0x14(r6)",
+      "0x1480"
+     ],
+     [
+      2148225436,
+      "stw",
+      "r4, 0x18(r6)",
+      "0x1484"
+     ],
+     [
+      2148225440,
+      "stw",
+      "r4, 0x10(r6)",
+      "0x147C"
+     ],
+     [
+      2148225448,
+      "stw",
+      "r4, 0x20(r6)",
+      "0x148C"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "PENDENTE (possivel escrita no objeto de acao via bl)"
  },
  "0x8016AED0": {
   "inicio": "0x8016AED0",
@@ -1848,8 +2712,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016AF78": {
   "inicio": "0x8016AF78",
@@ -1877,8 +2815,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016AF7C": {
   "inicio": "0x8016AF7C",
@@ -1930,8 +2869,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016B038": {
   "inicio": "0x8016B038",
@@ -1959,8 +2972,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016B03C": {
   "inicio": "0x8016B03C",
@@ -2149,8 +3163,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016B39C": {
   "inicio": "0x8016B39C",
@@ -2213,8 +3301,69 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [
+   {
+    "funcao": "0x800B2BCC",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148215784,
+      "stw",
+      "r4, 0x20(r5)",
+      "0x1000"
+     ],
+     [
+      2148215796,
+      "stw",
+      "r0, 0x20(r5)",
+      "0x1000"
+     ],
+     [
+      2148215812,
+      "stw",
+      "r4, 0x44(r5)",
+      "0x1024"
+     ],
+     [
+      2148215824,
+      "stw",
+      "r0, 0x44(r5)",
+      "0x1024"
+     ],
+     [
+      2148215840,
+      "stw",
+      "r4, 0x68(r5)",
+      "0x1048"
+     ],
+     [
+      2148215852,
+      "stw",
+      "r0, 0x68(r5)",
+      "0x1048"
+     ],
+     [
+      2148215868,
+      "stw",
+      "r4, 0x8c(r5)",
+      "0x106C"
+     ],
+     [
+      2148215880,
+      "stw",
+      "r0, 0x8c(r5)",
+      "0x106C"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "PENDENTE (possivel escrita no objeto de acao via bl)"
  },
  "0x8016B3F0": {
   "inicio": "0x8016B3F0",
@@ -2402,8 +3551,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016B910": {
   "inicio": "0x8016B910",
@@ -2445,8 +3668,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016B924": {
   "inicio": "0x8016B924",
@@ -2474,8 +3698,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016B990": {
   "inicio": "0x8016B990",
@@ -2503,8 +3728,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016B994": {
   "inicio": "0x8016B994",
@@ -2625,8 +3851,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "PENDENTE (bctrl nao resolvido)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016BA9C": {
   "inicio": "0x8016BA9C",
@@ -2674,8 +3974,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016BAB8": {
   "inicio": "0x8016BAB8",
@@ -2773,8 +4074,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016BBC8": {
   "inicio": "0x8016BBC8",
@@ -2816,8 +4191,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016BBDC": {
   "inicio": "0x8016BBDC",
@@ -3007,8 +4383,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016BDB4": {
   "inicio": "0x8016BDB4",
@@ -3050,8 +4500,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016BDC8": {
   "inicio": "0x8016BDC8",
@@ -3079,8 +4530,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016BDD0": {
   "inicio": "0x8016BDD0",
@@ -3266,8 +4718,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016BFB8": {
   "inicio": "0x8016BFB8",
@@ -3314,8 +4840,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016BFF8": {
   "inicio": "0x8016BFF8",
@@ -3400,6 +4927,78 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x80262704",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x80262730",
+      "0x80260824"
+     ],
+     [
+      "0x80262750",
+      "0x8026048C"
+     ],
+     [
+      "0x80262784",
+      "0x80260824"
+     ],
+     [
+      "0x80262798",
+      "0x80262040"
+     ],
+     [
+      "0x802627AC",
+      "0x80260824"
+     ],
+     [
+      "0x802627C4",
+      "0x80262040"
+     ]
+    ],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x80262B10",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x80262B40",
+      "0x80262040"
+     ],
+     [
+      "0x80262B60",
+      "0x8026048C"
+     ],
+     [
+      "0x80262B98",
+      "0x80262040"
+     ],
+     [
+      "0x80262BA8",
+      "0x80260824"
+     ],
+     [
+      "0x80262BBC",
+      "0x80262040"
+     ],
+     [
+      "0x80262BD0",
+      "0x80260824"
+     ]
+    ],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
@@ -3448,8 +5047,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016C1D0": {
   "inicio": "0x8016C1D0",
@@ -3501,8 +5101,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016C230": {
   "inicio": "0x8016C230",
@@ -3530,8 +5204,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016C234": {
   "inicio": "0x8016C234",
@@ -3606,8 +5281,142 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x80040B64",
+    "globais_escrita": [],
+    "globais_indiretos": [
+     [
+      2147748716,
+      "stw",
+      "r0, -0x7fd0(r13)",
+      "0x80570670",
+      "global desconhecido"
+     ],
+     [
+      2147748740,
+      "stw",
+      "r0, -0x7fd0(r13)",
+      "0x80570670",
+      "global desconhecido"
+     ],
+     [
+      2147748752,
+      "stw",
+      "r3, -0x7630(r13)",
+      "0x80571010",
+      "global desconhecido"
+     ],
+     [
+      2147748804,
+      "stw",
+      "r0, 0(r3)",
+      "0x803BE700",
+      "global desconhecido"
+     ],
+     [
+      2147748880,
+      "stw",
+      "r0, 0(r3)",
+      "0x803BE704",
+      "global desconhecido"
+     ],
+     [
+      2147748952,
+      "stw",
+      "r0, 0(r3)",
+      "0x803BE708",
+      "global desconhecido"
+     ],
+     [
+      2147748972,
+      "stw",
+      "r3, -0x7630(r13)",
+      "0x80571010",
+      "global desconhecido"
+     ]
+    ],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016C400": {
   "inicio": "0x8016C400",
@@ -3635,8 +5444,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016C404": {
   "inicio": "0x8016C404",
@@ -3701,8 +5511,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016C474": {
   "inicio": "0x8016C474",
@@ -3730,8 +5614,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016C478": {
   "inicio": "0x8016C478",
@@ -3908,6 +5793,112 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B516C",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148225412,
+      "stw",
+      "r5, 0(r6)",
+      "0x146C"
+     ],
+     [
+      2148225420,
+      "stw",
+      "r4, 4(r6)",
+      "0x1470"
+     ],
+     [
+      2148225424,
+      "stw",
+      "r4, 8(r6)",
+      "0x1474"
+     ],
+     [
+      2148225428,
+      "stw",
+      "r4, 0xc(r6)",
+      "0x1478"
+     ],
+     [
+      2148225432,
+      "stw",
+      "r4, 0x14(r6)",
+      "0x1480"
+     ],
+     [
+      2148225436,
+      "stw",
+      "r4, 0x18(r6)",
+      "0x1484"
+     ],
+     [
+      2148225440,
+      "stw",
+      "r4, 0x10(r6)",
+      "0x147C"
+     ],
+     [
+      2148225448,
+      "stw",
+      "r4, 0x20(r6)",
+      "0x148C"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x800B510C",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [
+     [
+      2148225336,
+      "stw",
+      "r4, 0xec4(r31)",
+      "0xEC4"
+     ],
+     [
+      2148225348,
+      "stw",
+      "r4, 0xec0(r31)",
+      "0xEC0"
+     ],
+     [
+      2148225352,
+      "stw",
+      "r0, 0xe88(r31)",
+      "0xE88"
+     ],
+     [
+      2148225356,
+      "stw",
+      "r4, 0xe80(r31)",
+      "0xE80"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": [
+     {
+      "endereco": "0x800B512C",
+      "ctr": [
+       "METODO",
+       "ACTION",
+       84
+      ],
+      "destino": "vtable ACTION +0x54"
+     }
+    ]
+   }
+  ],
   "globais_via_bl": [],
   "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
  },
@@ -3937,8 +5928,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016C70C": {
   "inicio": "0x8016C70C",
@@ -4048,8 +6040,212 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x80040B64",
+    "globais_escrita": [],
+    "globais_indiretos": [
+     [
+      2147748716,
+      "stw",
+      "r0, -0x7fd0(r13)",
+      "0x80570670",
+      "global desconhecido"
+     ],
+     [
+      2147748740,
+      "stw",
+      "r0, -0x7fd0(r13)",
+      "0x80570670",
+      "global desconhecido"
+     ],
+     [
+      2147748752,
+      "stw",
+      "r3, -0x7630(r13)",
+      "0x80571010",
+      "global desconhecido"
+     ],
+     [
+      2147748804,
+      "stw",
+      "r0, 0(r3)",
+      "0x803BE700",
+      "global desconhecido"
+     ],
+     [
+      2147748880,
+      "stw",
+      "r0, 0(r3)",
+      "0x803BE704",
+      "global desconhecido"
+     ],
+     [
+      2147748952,
+      "stw",
+      "r0, 0(r3)",
+      "0x803BE708",
+      "global desconhecido"
+     ],
+     [
+      2147748972,
+      "stw",
+      "r3, -0x7630(r13)",
+      "0x80571010",
+      "global desconhecido"
+     ]
+    ],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x80262704",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x80262730",
+      "0x80260824"
+     ],
+     [
+      "0x80262750",
+      "0x8026048C"
+     ],
+     [
+      "0x80262784",
+      "0x80260824"
+     ],
+     [
+      "0x80262798",
+      "0x80262040"
+     ],
+     [
+      "0x802627AC",
+      "0x80260824"
+     ],
+     [
+      "0x802627C4",
+      "0x80262040"
+     ]
+    ],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x80262B10",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x80262B40",
+      "0x80262040"
+     ],
+     [
+      "0x80262B60",
+      "0x8026048C"
+     ],
+     [
+      "0x80262B98",
+      "0x80262040"
+     ],
+     [
+      "0x80262BA8",
+      "0x80260824"
+     ],
+     [
+      "0x80262BBC",
+      "0x80262040"
+     ],
+     [
+      "0x80262BD0",
+      "0x80260824"
+     ]
+    ],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016C8EC": {
   "inicio": "0x8016C8EC",
@@ -4091,8 +6287,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016C904": {
   "inicio": "0x8016C904",
@@ -4120,8 +6317,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016C914": {
   "inicio": "0x8016C914",
@@ -4149,8 +6347,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016C918": {
   "inicio": "0x8016C918",
@@ -4202,8 +6401,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016C978": {
   "inicio": "0x8016C978",
@@ -4231,8 +6504,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016C97C": {
   "inicio": "0x8016C97C",
@@ -4375,8 +6649,152 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x80262704",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x80262730",
+      "0x80260824"
+     ],
+     [
+      "0x80262750",
+      "0x8026048C"
+     ],
+     [
+      "0x80262784",
+      "0x80260824"
+     ],
+     [
+      "0x80262798",
+      "0x80262040"
+     ],
+     [
+      "0x802627AC",
+      "0x80260824"
+     ],
+     [
+      "0x802627C4",
+      "0x80262040"
+     ]
+    ],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x80262B10",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x80262B40",
+      "0x80262040"
+     ],
+     [
+      "0x80262B60",
+      "0x8026048C"
+     ],
+     [
+      "0x80262B98",
+      "0x80262040"
+     ],
+     [
+      "0x80262BA8",
+      "0x80260824"
+     ],
+     [
+      "0x80262BBC",
+      "0x80262040"
+     ],
+     [
+      "0x80262BD0",
+      "0x80260824"
+     ]
+    ],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016CC9C": {
   "inicio": "0x8016CC9C",
@@ -4418,8 +6836,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016CCB0": {
   "inicio": "0x8016CCB0",
@@ -4562,8 +6981,152 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x80262704",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x80262730",
+      "0x80260824"
+     ],
+     [
+      "0x80262750",
+      "0x8026048C"
+     ],
+     [
+      "0x80262784",
+      "0x80260824"
+     ],
+     [
+      "0x80262798",
+      "0x80262040"
+     ],
+     [
+      "0x802627AC",
+      "0x80260824"
+     ],
+     [
+      "0x802627C4",
+      "0x80262040"
+     ]
+    ],
+    "bctrl": []
+   },
+   {
+    "funcao": "0x80262B10",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [],
+    "objeto_acao_escritas": [],
+    "player_escritas": [],
+    "bl": [
+     [
+      "0x80262B40",
+      "0x80262040"
+     ],
+     [
+      "0x80262B60",
+      "0x8026048C"
+     ],
+     [
+      "0x80262B98",
+      "0x80262040"
+     ],
+     [
+      "0x80262BA8",
+      "0x80260824"
+     ],
+     [
+      "0x80262BBC",
+      "0x80262040"
+     ],
+     [
+      "0x80262BD0",
+      "0x80260824"
+     ]
+    ],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016CFD0": {
   "inicio": "0x8016CFD0",
@@ -4605,8 +7168,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016D7B8": {
   "inicio": "0x8016D7B8",
@@ -4634,8 +7198,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016D7C0": {
   "inicio": "0x8016D7C0",
@@ -4677,8 +7242,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016D878": {
   "inicio": "0x8016D878",
@@ -4720,8 +7286,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016D888": {
   "inicio": "0x8016D888",
@@ -4763,8 +7330,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016D90C": {
   "inicio": "0x8016D90C",
@@ -4854,8 +7422,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016D99C": {
   "inicio": "0x8016D99C",
@@ -4897,8 +7539,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016D9F4": {
   "inicio": "0x8016D9F4",
@@ -4988,8 +7631,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016DA88": {
   "inicio": "0x8016DA88",
@@ -5031,8 +7748,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016DAF0": {
   "inicio": "0x8016DAF0",
@@ -5122,8 +7840,82 @@
   "limitacoes": [
    "callbacks indiretos: profundidade nao auditada"
   ],
+  "bl_analise": [
+   {
+    "funcao": "0x800B5248",
+    "globais_escrita": [],
+    "globais_indiretos": [],
+    "nao_resolvidos": [
+     [
+      2148225632,
+      "stw",
+      "r4, 0(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225636,
+      "stw",
+      "r6, 4(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225640,
+      "stw",
+      "r7, 8(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225644,
+      "stw",
+      "r0, 0x20(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225648,
+      "stw",
+      "r0, 0xc(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225652,
+      "stw",
+      "r5, 0x10(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225656,
+      "stw",
+      "r8, 0x14(r10)",
+      "base nao resolvida"
+     ],
+     [
+      2148225660,
+      "stw",
+      "r0, 0x18(r10)",
+      "base nao resolvida"
+     ]
+    ],
+    "objeto_acao_escritas": [
+     [
+      2148225628,
+      "stw",
+      "r9, 0x15d4(r3)",
+      "0x15D4"
+     ],
+     [
+      2148225708,
+      "stw",
+      "r10, 0x15d8(r3)",
+      "0x15D8"
+     ]
+    ],
+    "player_escritas": [],
+    "bl": [],
+    "bctrl": []
+   }
+  ],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
+  "classificacao": "PENDENTE (acesso nao resolvido via bl)"
  },
  "0x8016DB80": {
   "inicio": "0x8016DB80",
@@ -5151,8 +7943,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016DB88": {
   "inicio": "0x8016DB88",
@@ -5180,8 +7973,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016DB8C": {
   "inicio": "0x8016DB8C",
@@ -5209,8 +8003,9 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  },
  "0x8016DB94": {
   "inicio": "0x8016DB94",
@@ -5238,7 +8033,8 @@
    ]
   ],
   "limitacoes": [],
+  "bl_analise": [],
   "globais_via_bl": [],
-  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
  }
 }

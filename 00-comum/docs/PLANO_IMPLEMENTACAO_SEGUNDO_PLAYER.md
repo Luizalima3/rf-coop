@@ -9,8 +9,9 @@
 > - A tabela de ações **não** está provada stateless: a ferramenta de assembly
 >   reconstruiu **36 ações e 76 métodos únicos** (a contagem anterior de 74
 >   estava errada) e auditou todos: **0 escritas diretas no objeto de ação ou
->   nos 3 globais**; 49 sem chamada indireta; 26 com `bctrl` na vtable do Player;
->   1 com `bctrl` não resolvido em subobjeto do Player (`0x8016B994`). Os slots
+>   nos 3 globais**; 49 sem chamada indireta; callbacks separados por objeto:
+>   65 `bctrl` na vtable do Player (24 métodos), 2 na vtable do objeto de ação,
+>   1 não resolvido em subobjeto do Player (`0x8016B994`). Os slots
 >   `+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`).
 >   A profundidade dos callbacks é PENDENTE — não chamar a tabela inteira de
 >   stateless.
@@ -26,7 +27,8 @@
 >   Players.
 > - A tabela de ações é **lida, não escrita**, na seleção (`FUN_8016D4D0/D614`);
 >   `+0x154/+0x178 → FUN_800B3CE4 → FUN_800B31DC` pode trocar a ação corrente do
->   Player. Auditoria: 37/74 métodos sem estado; 37 pendentes. Detalhe:
+>   Player. Auditoria: 76 métodos; 0 escritas diretas no objeto de ação/globais;
+>   profundidade dos callbacks pendente. Detalhe:
 >   `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
 
 ---
@@ -36,7 +38,7 @@
 | # | Pergunta | Resposta |
 |---|---|---|
 | 1 | O que impede P2 hoje? | O gate de update `Player+0x9C` bit 31 (sem escritor localizado), o singleton `DAT_80571140`, o índice de input `DAT_805711C8` e a ausência de um segundo corpo/registro comprovado. |
-| 2 | O que pode ser compartilhado com P1? | Mundo, colisão de mapa, câmera (1 alvo), framebuffer, recursos L1/L2 por refcount e a **tabela de ações** (37 de 74 métodos analisados sem estado; os outros 37 PENDENTES). |
+| 2 | O que pode ser compartilhado com P1? | Mundo, colisão de mapa, câmera (1 alvo), framebuffer, recursos L1/L2 por refcount e a **tabela de ações** (76 métodos; 0 escritas diretas no objeto de ação/globais; profundidade dos callbacks PENDENTE). |
 | 3 | O que precisa ser duplicado? | Estado físico do Player (`0x16A8` B), posição/yaw/velocidade, ação corrente `+0xDA4`, nó/modelo `+0x59A`, animação `+0x59B`, input do jogador (canal KPAD) e o ponteiro de contexto. |
 | 4 | Menor intervenção viável? | Escopo de `DAT_805711C8`/`DAT_805711CC` em torno da leitura de input de P2 + escopo de `DAT_80571140` em torno do nó de update de P2 + correção de identidade no teardown. |
 | 5 | Primeira implementação do mod? | Marco 1: criar uma segunda instância do Player pela fábrica, registrá-la e destruí-la sem tocar em P1, com leitura de verificação. |
@@ -53,29 +55,27 @@ Tabela em `DAT_804BF068` (base apontada por `DAT_805711D4`), entradas de 8 B
 `[vtable, id]`, vtables em `0x8036DB10..0x8036E0F4`, índice em
 `0x804BF190 + id*4` (`FUN_8016CFE4`, `decomp_012.c:5319-5436`).
 
-- **37 entradas** mapeadas (34 ações + 2 sentinelas + 1 não resolvida).
-- **74 métodos únicos** em `+0x08/+0x10/+0x18/+0x1C`.
-- Resultado da análise automática dos métodos decompilados:
+- **36 ações válidas** (ids `0x00–0x23`) + 1 sentinela; a tabela de índice é a fonte.
+- **76 métodos únicos** em `+0x08/+0x10/+0x18/+0x1C`.
+- Resultado da análise de assembly (ferramenta reproduzível):
 
 | Métrica | Resultado |
 |---|---|
-| Métodos analisados no decomp | 50+ |
-| Escritas no próprio objeto de ação (`param_1`) | **0** em todos |
-| Escritas no Player recebido (`param_2`) | 0 a 10 por método |
-| Referências a `DAT_80571140`/`DAT_805711D4`/`DAT_805711CC` | **nenhuma** |
-| Métodos fora do dump decompilado | ~24 (P) |
+| Métodos únicos | **76** |
+| Escritas diretas no próprio objeto de ação | **0** |
+| Escritas diretas nos 3 globais auditados | **0** |
+| `bctrl` na vtable do Player | 65 (24 métodos) |
+| `bctrl` na vtable do objeto de ação | 2 (2 métodos) |
+| `bctrl` não resolvido | 1 (`0x8016B994`) |
+| Chamadas `bl` | 100, seguidas por 1 nível |
 
-Exemplo (id 0, `+8 = FUN_8016A3F8`): recebe `param_2` = Player e opera em
-`param_2` (vtable `+0x1A4`, `+0x140`, `FUN_800B2E68`), sem escrever no objeto de
-ação.
+Exemplo (id 0, `+8 = FUN_8016A3F8`): recebe o Player e opera nele
+(vtable `+0x1A4`, `+0x140`, `FUN_800B2E68`), sem escrever no objeto de ação.
 
-**Classificação:** **COMPARTILHÁVEL (FE)** para os 37 métodos decompilados;
-**INCONCLUSIVA (P)** para os 37 não decompilados (verificação de assembly
-pendente). Critério: um método seria classificado como "EXIGE INSTÂNCIA POR
-JOGADOR" se escrevesse no objeto de ação ou em globais - nenhum caso encontrado.
-
-**Consequência:** a tabela de ações **não é o bloqueio principal entre os métodos
-analisados**, mas continua parcialmente inconclusiva (metade dos métodos).
+**Classificação:** tabela compartilhável = **FORTE EVIDÊNCIA**; profundidade dos
+callbacks = **PENDENTE**. Nenhum método escreveu no objeto de ação ou nos globais
+auditados, mas callbacks de vtable e `bl` além de 1 nível não estão totalmente
+resolvidos.
 
 ---
 

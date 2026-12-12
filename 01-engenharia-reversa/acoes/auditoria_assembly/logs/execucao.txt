@@ -2,7 +2,9 @@ Comando reproduzível:
   python C:/Users/JAN/rf coop/01-engenharia-reversa/acoes/auditoria_assembly/scripts/auditar_acoes.py --text1 01-engenharia-reversa/executavel/main_dol_extraido/text1.bin --data5 01-engenharia-reversa/executavel/main_dol_extraido/data5.bin --decomp 01-engenharia-reversa/decomp/decomp_ruf/reports/ghidra_dump --out 01-engenharia-reversa/acoes/auditoria_assembly
 
 ações=36 métodos=76
-FORTE EVIDENCIA (callbacks no Player; profundidade P) = 24
-FORTE EVIDENCIA (efeitos diretos ausentes) = 49
-PENDENTE (bctrl nao resolvido) = 1
-PENDENTE (callbacks em objeto de acao/outro; profundidade P) = 2
+FORTE EVIDENCIA (callbacks no Player; profundidade P) = 4
+FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos) = 43
+FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P) = 2
+PENDENTE (acesso nao resolvido via bl) = 22
+PENDENTE (global indireto via bl) = 1
+PENDENTE (possivel escrita no objeto de acao via bl) = 4

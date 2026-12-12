@@ -18,7 +18,13 @@ conecta ao Dolphin e não escreve nos arquivos do jogo.
 
 Limitações registradas (não são prova de ausência):
   - rastreio de registradores é local à função e conservador;
-  - chamadas diretas não são seguidas automaticamente;
+  - chamadas diretas (`bl`) são seguidas por 1 nível: os destinos são
+    analisados e suas escritas em globais, acessos não resolvidos, escritas no
+    objeto de ação/Player e chamadas próprias são registrados em `bl_analise`;
+    a profundidade maior que 1 e os callbacks continuam PENDENTES;
+  - a convenção r3=objeto de ação / r4=Player vale para os métodos de ação; nos
+    destinos de `bl` ela pode diferir, por isso escritas no objeto de ação via
+    `bl` são tratadas como possibilidade, não prova;
   - a profundidade das chamadas indiretas é marcada como PENDENTE;
   - acessos cujo endereço não pôde ser resolvido são registrados como
     "não resolvidos", nunca como ausência.
@@ -375,16 +381,30 @@ def main():
         if t not in cache_bl:
             ev2, _ = analisa_funcao(text1, t, indice)
             cache_bl[t] = ev2
+    def resumo_alvo(ev2):
+        return {
+            "globais_escrita": [x for x in ev2["globais_diretos"] if x[-1] == "escrita"][:8],
+            "globais_indiretos": ev2["globais_indiretos"][:8],
+            "nao_resolvidos": ev2["acessos_nao_resolvidos"][:8],
+            "objeto_acao_escritas": ev2["objeto_acao"]["escritas"][:8],
+            "player_escritas": ev2["player"]["escritas"][:8],
+            "bl": ev2["bl"][:8],
+            "bctrl": ev2["bctrl"][:8],
+        }
+
     for ev in resultados.values():
-        via = []
+        analise = []
         for (_, t) in ev["bl"]:
             if t and int(t, 16) in cache_bl:
-                alvo = cache_bl[int(t, 16)]
-                if any(x[-1] == "escrita" for x in alvo["globais_diretos"]):
-                    via.append("%s (escrita global)" % t)
-        ev["globais_via_bl"] = via
+                r = resumo_alvo(cache_bl[int(t, 16)])
+                if any([r["globais_escrita"], r["globais_indiretos"], r["nao_resolvidos"],
+                        r["objeto_acao_escritas"], r["bl"]]):
+                    analise.append(dict(funcao=t, **r))
+        ev["bl_analise"] = analise
+        ev["globais_via_bl"] = ["%s (escrita global)" % x["funcao"]
+                                for x in analise if x["globais_escrita"]]
 
-    # classificação conservadora
+    # classificação conservadora (1 nível de bl; profundidade >1 é P)
     def classifica(ev):
         if ev["objeto_acao"]["escritas"]:
             return "EXIGE INSTANCIA (escreve no objeto de acao)"
@@ -394,6 +414,11 @@ def main():
             return "GLOBAL VIA BL (1 nivel; investigar)"
         if ev["acessos_nao_resolvidos"]:
             return "PENDENTE (acesso nao resolvido)"
+        analise = ev.get("bl_analise", [])
+        if any(x["nao_resolvidos"] for x in analise):
+            return "PENDENTE (acesso nao resolvido via bl)"
+        if any(x["globais_indiretos"] for x in analise):
+            return "PENDENTE (global indireto via bl)"
         destinos = [x["destino"] for x in ev["bctrl"]]
         if any(d == "NAO RESOLVIDO" for d in destinos):
             return "PENDENTE (bctrl nao resolvido)"
@@ -401,7 +426,11 @@ def main():
             return "FORTE EVIDENCIA (callbacks no Player; profundidade P)"
         if destinos:
             return "PENDENTE (callbacks em objeto de acao/outro; profundidade P)"
-        return "FORTE EVIDENCIA (efeitos diretos ausentes)"
+        if any(x["objeto_acao_escritas"] for x in analise):
+            return "PENDENTE (possivel escrita no objeto de acao via bl)"
+        if any(x["bl"] for x in analise):
+            return "FORTE EVIDENCIA (sem efeitos diretos; profundidade >1 P)"
+        return "FORTE EVIDENCIA (efeitos diretos e bl de 1 nivel sem efeitos)"
 
     contagem = {}
     for k, ev in resultados.items():

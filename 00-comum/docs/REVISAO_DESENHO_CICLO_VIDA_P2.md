@@ -193,7 +193,7 @@ serve para detectar e explicar falhas, **não** substitui o savestate.
 | Documento | Correção |
 |---|---|
 | `INDEX.md` | `PLANO_CONTINUACAO_RF_COOP.md` deixa de ser listado como "plano de execução" e passa a histórico/não ativo |
-| `README.md` | a tabela de ações deixa de ser "fortemente stateless": 37/74 analisados, 37 pendentes |
+| `README.md` | a tabela de ações deixa de ser "fortemente stateless": 76 métodos; 0 escritas diretas no objeto de ação/globais; profundidade dos callbacks pendente |
 | `ESTADO_CONSOLIDADO.md` §40 | passa a declarar explicitamente quais recomendações anteriores foram substituídas (§34–§38) |
 
 ---
@@ -244,9 +244,10 @@ reproduzível de assembly (`01-engenharia-reversa/acoes/auditoria_assembly/`)
 reconstruiu a tabela pelo índice: **36 ações e 76 métodos únicos** (a contagem
 anterior de 74 vinha de um parse alinhado a 8 B). Resultado: **0 escritas
 diretas no objeto de ação ou nos 3 globais**; 49 métodos sem chamada indireta;
-26 com `bctrl` na vtable do Player (16 slots resolvidos, incluindo
-`+0x19C = FUN_800AFFF8` getter, `+0x1D0 = FUN_800B062C`, `+0x1A4 = FUN_800AF9C8`,
-`+0x140 = FUN_8005A80C`); 1 com `bctrl` não resolvido em subobjeto do Player
+callbacks separados por objeto: 65 `bctrl` na vtable do Player (24 métodos; 16
+slots resolvidos, incluindo `+0x19C = FUN_800AFFF8` getter,
+`+0x1D0 = FUN_800B062C`, `+0x1A4 = FUN_800AF9C8`, `+0x140 = FUN_8005A80C`),
+2 na vtable do objeto de ação e 1 não resolvido em subobjeto do Player
 (`0x8016B994`). Os slots compartilhados `+0x18 = FUN_80150140` e
 `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`; exatamente 4 B cada). A
 profundidade dos callbacks permanece P. Detalhe e tabela completa:
