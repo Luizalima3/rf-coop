@@ -1,0 +1,72 @@
+# ÍNDICE DE CONTINUIDADE PARA IA
+
+> Ponto de entrada curto. Leia este arquivo primeiro e depois o documento central.
+
+## Projeto
+
+**RF-Coop** (`Luizalima3/rf-coop`): coop local verdadeiro em *Rune Factory: Frontier* (RUFEMV, NTSC-U)
+no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles independentes.
+
+## Estado atual (13/12/2026)
+
+- Validação dinâmica confirmada (monitor C++ a 15 Hz; jogo executando).
+- Transição de área real capturada: **L1 não foi liberado** (refcount 1 durante ~183 s de lista vazia).
+- **Nenhum spawn da Bianca foi feito.** Nenhuma escrita na RAM sem autorização.
+- Bloqueios: classe do slot 5 (`0x1B`, PC07 exige `0x23`), deadlock do Caminho A, risco do modo 1 no despawn.
+
+## Documento central
+
+- [CONHECIMENTO_TECNICO_CONSOLIDADO.md](CONHECIMENTO_TECNICO_CONSOLIDADO.md) ← comece por aqui.
+
+## Documentos essenciais
+
+1. `CONHECIMENTO_TECNICO_CONSOLIDADO.md` (este diretório)
+2. `ESTADO_CONSOLIDADO.md`
+3. `LOG.md` (cronologia completa)
+4. `investigacao/AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md`
+5. `investigacao/MATRIZ_FUNCOES_E_EVIDENCIAS_SPAWN.md`
+6. `investigacao/GRAFO_SPAWN_NATIVO.md`
+7. `investigacao/DECISOES_TECNICAS_SPAWN_PC07.md`
+8. `relatorios/INVESTIGACAO_FUN_8007DF64_CHAMADORES_INDIRETOS.md`
+9. `../evidencias/spawn_pc07_controlado/` (JSONs + `.sha256`)
+10. `../ferramentas/debug/` (monitor C++/Python e diagnósticos)
+
+## Últimas descobertas
+
+- `FUN_802559FC` é helper EABI de salvar registradores (não acessor de contexto).
+- `FUN_8007DF64` = método `+0x48` de 101 vtables; chama `FUN_800622F8` direto e não registra ator.
+- `FUN_800AFB38` = método `+0xC0` de ~77 vtables; adquire L1/L2 manualmente (possível dupla aquisição).
+- Fábrica `FUN_800EAE04` aloca `0x1690` B, atribui vtable `0x80357768`, despacha `+0xC4` (tipo `0xB4`).
+- Varredura PPC validada (448 referências ao pool `0x804863D8`).
+
+## Pendências prioritárias
+
+1. Chamador da fábrica `FUN_800EAE04` (varrer ponteiros das fábricas).
+2. Registro/update/draw/dtor da família `FUN_800AFB38`.
+3. Consumidor da tabela `0x80021C80`.
+4. Segundo controle independente (`ctrl[1]` + associação personagem↔controle).
+
+## Restrições obrigatórias
+
+- Não escrever na RAM/ROM/save/cave sem backup, reversão e autorização explícita.
+- Não fazer spawn/despawn, patches, hooks ou carregar savestates sem autorização.
+- Não usar `FUN_80073390(5)` como rollback; não executar `FUN_80073390(5)` nem `FUN_800A4490(5)` sem autorização.
+- Não executar `instalar_v3_e_spawn.py` / `instalar_v4_completo.py` sem autorização.
+- Não fazer commits sem autorização.
+- Preferir monitoramento somente leitura.
+- Não confundir jogo executando com spawn confirmado.
+
+## Como retomar o projeto em uma nova sessão
+
+1. Leia este índice e o `CONHECIMENTO_TECNICO_CONSOLIDADO.md`.
+2. Consulte o `LOG.md` apenas para o trecho do assunto (use grep pelo endereço/função) antes de investigar.
+3. Verifique o estado atual com o monitor C++ em modo somente leitura
+   (`monitor_transicao_area.exe --dry-run` valida endereços; uma coleta curta confirma a sessão).
+4. Confirme no `ESTADO_CONSOLIDADO.md` o que já está comprovado e o que está pendente.
+5. Escolha a próxima ação mínima da tabela de pendências (§14 do documento central).
+6. Nunca repita uma análise já documentada sem antes verificar os relatórios.
+7. Registre novos resultados nos documentos correspondentes, preservando o histórico.
+8. Ao final de qualquer sessão, atualize o `LOG.md`.
+
+> Datas e referências de evidência estão no documento central. Em caso de divergência entre
+> documentos, preserve as duas versões e indique qual é a mais recente.

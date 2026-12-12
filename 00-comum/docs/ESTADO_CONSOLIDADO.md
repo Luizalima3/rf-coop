@@ -216,3 +216,26 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Próximo passo:** investigar `FUN_8007e160` e seus chamadores; depois captura
   somente-leitura de um spawn natural de NPC.
 - Detalhe: `00-comum/docs/relatorios/INVESTIGACAO_FUN_8007DF64_CHAMADORES_INDIRETOS.md`.
+
+## 15. Documento central de conhecimento (13/12/2026)
+
+- **Principal referência para futuras sessões:**
+  `00-comum/docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md` (16 seções, com fatos, hipóteses,
+  hashes e evidências).
+- **Ponto de entrada:** `00-comum/docs/INDICE_CONTINUIDADE_IA.md` (inclui
+  "Como retomar o projeto em uma nova sessão").
+- Este documento e o `LOG.md` continuam sendo a fonte cronológica; o central não os substitui.
+- Nenhum código, binário ou configuração foi alterado nesta consolidação.
+
+## 16. Tabela de fábricas e seletor runtime (13/12/2026)
+
+- **Confirmado:** existem duas tabelas com ponteiros para as fábricas
+  `FUN_800EAE04/800EAF18/800EB020`: `data1:0x80021C60` (trios `(ptr, fábrica, tamanho)`)
+  e `data5:0x80357474` (array consecutivo de ponteiros).
+- **Confirmado:** nenhum branch direto para as fábricas no `.text`; a "tabela 0x80021C80"
+  é continuação da tabela iniciada em `0x80021C60`.
+- **Pendente:** seletor runtime (nenhum acesso direto às tabelas; SDA `r13/r2` não
+  localizada no DOL; possível consumo por módulo REL), destino do objeto criado,
+  registro/update/desenho.
+- **Hipótese (não demonstrada):** array de `data5` indexado por tipo de entidade.
+- Caminho dos documentos: `00-comum/docs/INVESTIGACAO_TABELA_FABRICAS_SELETOR_RUNTIME.md`.

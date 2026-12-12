@@ -4153,3 +4153,37 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - **Veredicto:** INCONCLUSIVO quanto a caminho alternativo de criação.
   Relatório: `00-comum/docs/relatorios/INVESTIGACAO_FUN_8007DF64_CHAMADORES_INDIRETOS.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## CONSOLIDAÇÃO DO CONHECIMENTO TÉCNICO — 13/12/2026
+
+- **Criado:** `00-comum/docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md` (16 seções: arquitetura,
+  banco de funções, caminhos de criação, família FUN_800AFB38, recursos, ciclo de vida,
+  controle, hooks, monitoramento/evidências com hashes, ferramentas, pesquisa comparativa,
+  hipóteses/veredictos, pendências, histórico, segurança).
+- **Criado:** `00-comum/docs/INDICE_CONTINUIDADE_IA.md` (ponto de entrada para futuras IAs,
+  com seção "Como retomar o projeto em uma nova sessão").
+- **Consolidado a partir de:** LOG, ESTADO_CONSOLIDADO, ESTADO_ATUAL, RELATORIO_GERAL_INVESTIGACAO,
+  GRAFO_SPAWN_NATIVO, MATRIZ_FUNCOES_E_EVIDENCIAS_SPAWN, AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR,
+  DECISOES_TECNICAS_SPAWN_PC07, AUDITORIA_FINAL_ESTRATEGIA_W4PP, INVESTIGACAO_FUN_8007DF64...
+  e dos JSONs de evidência em `00-comum/evidencias/spawn_pc07_controlado/`.
+- **Divergências preservadas** (não resolvidas por suposição): W4 e refs (pt.3 x pt.4),
+  `0x8049B14D` x `0x8049B14E`, "limite de atores" x count, subobjetos inválidos x embutidos,
+  `pool[i]` nunca zerado x `FUN_80073584`, data5.bin indispensável x presente no DOL,
+  ModernGekko executava x sem hook válido.
+- **Somente documentação:** nenhum código, binário, configuração, RAM ou commit foi alterado.
+
+## INVESTIGAÇÃO DA TABELA DE FÁBRICAS E SELETOR RUNTIME — 13/12/2026
+
+- **Tabela de fábricas LOCALIZADA (confirmado por leitura de words):**
+  - `data1:0x80021C60` - trios `(ptr 0x8000C4xx, fábrica, tamanho)`: inclui `0x800EAE04`
+    (0x114), `0x800EAF18` (0x108), `0x800EB020` (0x114), `0x800EB5A0` (0x64).
+    A "tabela 0x80021C80" anterior é continuação desta mesma tabela.
+  - `data5:0x80357474` - array consecutivo `800EA9D8 800EAAEC 800EABF4 800EACFC 800EAE04
+    800EAF18 800EB020 800E9328` (provável indexação por tipo, não demonstrada).
+- **Seletor runtime NÃO LOCALIZADO:** 0 acessos efetivos às duas faixas no `.text` (scanner
+  PPC validado contra 448 refs do pool); 0 `lis` com metade alta `0x8002`; `r13/r2` (SDA)
+  não inicializados no texto do DOL → hipótese SDA possível, módulo REL possível.
+- **Destino do objeto retornado pela fábrica: NÃO LOCALIZADO.**
+- **Não refeito:** análise das fábricas, vtables da família e do `+0xC0/+0xC4` (já documentadas).
+- Relatório: `00-comum/docs/INVESTIGACAO_TABELA_FABRICAS_SELETOR_RUNTIME.md`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
