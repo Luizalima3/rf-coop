@@ -612,3 +612,24 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   ações = B (`ctrl[1]` próprio); arquitetura de movimento = nenhuma sustentada
   até resolver Player↔ator; POC-1 continua bloqueada. Nenhum gate novo aberto.
   `PLANO_DESTRAVAMENTO_MOVIMENTO_COOP.md`.
+
+## 33. Identidade do controlador 0x8036F2C8 e entidades (12/12/2026)
+
+- **CONFIRMADO (R como controlador do jogador):** `+0xAC` (que habilita o
+  movimento stick de `FUN_80180574`) só é escrito pelos comandos de script de
+  montaria `FUN_801B0718` (=1) e `FUN_801B0A04` (=0). Fora do script,
+  `0x8036F2C8` não lê o stick; só corrige altura de solo.
+- **CONFIRMADO:** `+0xBC` (`param_1[0x2F]`) só é escrito por `FUN_801B08A8`,
+  chamada do comando de script `0x11E` com um ator do pool obtido por
+  `FUN_800A4500(id)`. Em jogo normal o campo é 0 e o bloco da entidade B não
+  executa. Identidade concreta do ator: P (dados de script ausentes).
+- **CONFIRMADO (R):** os nomes `plyr_*` em data5 (`0x803995A8`) são nomes de
+  ícones/texturas de HUD/menus (tabela com `vol_*`, `B_btn_*`, `btryPwr_*`,
+  `T_Dialog`), **não** modelos de personagem; os 4 `plyr_*` não provam 4 jogadores.
+- **CONFIRMADO:** `DAT_80571140` é acessado por 34 funções / 163 sítios em
+  `text1` (limite inferior) — escala mínima de um contexto por jogador.
+- **Câmera:** classe própria (`FUN_80195CE8`/`FUN_801963A4`, `+0x791`,
+  `+0x1B48`) sobre a tabela `DAT_803D18C8+cena*0x6D0`; única ligação estática =
+  ajuste de Y da câmera em relação a `pool[0]` em `FUN_80073FE4` (FE fraco). Alvo
+  primário completo: P.
+- Documento: `AUDITORIA_IDENTIDADE_CONTROLADOR_E_ENTIDADE_JOGADOR.md`.

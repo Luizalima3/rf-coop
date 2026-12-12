@@ -421,6 +421,23 @@ Resumo (a cronologia completa está em `LOG.md`):
   plano de medição. Decisão: **PARCIALMENTE**; nenhuma arquitetura de movimento
   aprovada.
 
+## 15d. Controlador 0x8036F2C8: identidade fechada (12/12/2026)
+
+- **R como controlador do jogador:** o movimento stick de `FUN_80180574` exige
+  `+0xAC == 1`, e `+0xAC` só é escrito pelos scripts de montaria
+  (`FUN_801B0718` = 1; `FUN_801B0A04` = 0). Fora disso ele só corrige altura de
+  solo. É o sistema de montaria/anexação `0x1F41` da cena 7.
+- **C:** `+0xBC` (`param_1[0x2F]`) só é escrito por `FUN_801B08A8`, chamada do
+  comando de script `0x11E` com ator do pool (`FUN_800A4500(id)`); limpo por
+  `FUN_801B0B54` (`0x11F`). Em jogo normal é 0. Identidade concreta: P.
+- **R:** `plyr_*` são nomes de ícones de HUD/menus (junto de `vol_*`,
+  `B_btn_*`, `btryPwr_*`, `T_Dialog`), não modelos de personagem.
+- **C:** `DAT_80571140` tem 34 funções / 163 sítios de acesso em `text1`
+  (limite inferior) — escala de um contexto por jogador.
+- **Câmera:** classe própria (`FUN_80195CE8`/`FUN_801963A4`) sobre a tabela por
+  cena; alvo primário P; FE fraco de âncora de altura em `pool[0]`.
+- Detalhe: `AUDITORIA_IDENTIDADE_CONTROLADOR_E_ENTIDADE_JOGADOR.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:

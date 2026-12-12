@@ -50,6 +50,14 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Identidade do controlador 0x8036F2C8 (12/12):** REFUTADO como controlador do
+  jogador. `+0xAC` (movimento stick) só é ligado pelos scripts de montaria
+  (`FUN_801B0718`/`FUN_801B0A04`); `+0xBC` só é escrito por `FUN_801B08A8` no
+  comando de script `0x11E` com ator do pool (`FUN_800A4500(id)`) e é 0 em jogo
+  normal. Os nomes `plyr_*` são ícones de HUD/menus, não modelos. `DAT_80571140`
+  (Player Object) tem 34 funções / 163 sítios de acesso em `text1`. Câmera:
+  classe própria; alvo primário P, com FE fraco de âncora em `pool[0]` para Y
+  (`AUDITORIA_IDENTIDADE_CONTROLADOR_E_ENTIDADE_JOGADOR.md`).
 - **Plano de destravamento do movimento (12/12):** caminho do Player Object
   completo (stick → `FUN_800C0B1C` → `FUN_800B00C0` → `FUN_800B4428` →
   `FUN_800B5F28`); nenhum elo estático Player↔ator do pool; arquitetura de ações
