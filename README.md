@@ -1,75 +1,168 @@
-﻿# RF-Coop
+﻿# 🎮 RF-Coop
 
-Cooperação local verdadeira em **Rune Factory: Frontier** (Wii, NTSC-U), com dois
-personagens independentes em uma única instância do jogo, no Dolphin.
+**Cooperação local verdadeira em Rune Factory: Frontier (Wii, NTSC-U), no Dolphin: dois personagens independentes, um único mundo compartilhado.**
 
-## Estado real do projeto
+![Status](https://img.shields.io/badge/status-experimental-yellow)
+![Plataforma](https://img.shields.io/badge/plataforma-Dolphin%20%2F%20Wii-blue)
+![Documentação](https://img.shields.io/badge/docs-00--comum%2Fdocs-informational)
 
-O projeto está em **fase de investigação estática**. Não existe segundo jogador
-funcional, não existe POC aprovada e nenhum gate de cooperação foi liberado.
-As conclusões mais recentes substituem as antigas: consulte
-[`ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md) e o
-[`INDICE_CONTINUIDADE_IA.md`](00-comum/docs/INDICE_CONTINUIDADE_IA.md).
+---
 
-## O que já foi descoberto
+## Sobre o projeto
 
-- **Infraestrutura KPAD de quatro canais** (`ReadAllControllerChannels`,
-  `0x80043290`): o jogo lê 4 canais e mantém blocos de `0x954` B por jogador em
-  `0x803BF6E8 + canal*0x954`; a struct de input do jogador fica em `+0x844`
-  (`0x803BFF2C` no canal 0).
-- **Escritor do stick** localizado (`ProbeControllerType`, `0x80043540`), e o
-  ponteiro global `DAT_805711CC` vem de `GetPlayerInputStruct(DAT_805711C8)`
-  (`RefreshPlayerInputPointers`, `0x800A8474`).
-- **Fábrica do Player Object** (`FUN_800EB4F0`): instâncias de heap (`0x16A8` B
-  no caso 0), com modelo, nó, matriz, ações, física e animação próprios.
-- **Registro em lista genérica** (`0x8046AD74`): aceita múltiplos nós.
-- **Estado físico por instância** (`+0xCF4..`, `+0x84..`, `+0xD30..`) e
-  integrador de movimento `FUN_800B4428` (vtable `+0x170`).
-- **Problemas de singleton:** `DAT_80571140` é acessado por 34 funções/163 sítios;
-  a tabela de ações (`DAT_805711D4+0x128`) é global.
-- **Problemas no teardown:** `FUN_800B29B0` zera `DAT_80571140`
-  incondicionalmente e não decrementa `DAT_8049E2E0`.
-- **Movimento e binding ainda não isolados para P2.**
+O RF-Coop é um projeto de modding e engenharia reversa para **Rune Factory: Frontier** com um objetivo simples de enunciar e difícil de realizar: permitir que **duas pessoas joguem juntas na mesma instância do jogo**, cada uma controlando um personagem de verdade, sem abrir dois emuladores e sem duplicar o mundo.
 
-## O que ainda não foi comprovado
+A meta não é netplay nem espelhar uma segunda tela. É fazer o jogo hospedar **dois jogadores simultâneos**: dois controles, dois estados de personagem, dois corpos visíveis, e um único mapa com os mesmos NPCs, eventos e progressão.
 
-- Dois Player Objects funcionando simultaneamente.
-- Movimento independente para um segundo personagem.
-- Segundo controle funcional em runtime no Dolphin.
-- Corpo visível independente para o segundo personagem.
-- Câmera dupla.
-- Transições de área com dois personagens.
-- Que o ator `0x80363E80` seja o corpo visível do jogador.
+O projeto está em **fase de investigação e planejamento técnico**. Ainda **não existe um segundo jogador funcional** nem uma POC aprovada.
 
-## Próxima etapa
+## Visão do resultado esperado
 
-O caminho nativo de movimento do Player Object já foi identificado
-(`FUN_800B00C0 → FUN_800B4428 → FUN_800B5F28`); a investigação de IDs de binding
-de movimento deixou de ser a prioridade (ela concluiu que nenhum binding
-representa o movimento normal do Player).
+```
+Controle 1 ──▶ Personagem 1 (Raguna) ─┐
+                                      ├──▶ Mundo único: mapa, NPCs, eventos, progressão
+Controle 2 ──▶ Personagem 2 ───────────┘
+```
 
-A próxima etapa é o plano de implementação do segundo Player:
-[`PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md`](00-comum/docs/PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md).
-O primeiro marco proposto é criar uma segunda instância pela fábrica, mantendo
-`DAT_80571140` em P1, e destruí-la com o teardown corrigido por identidade.
+- Cada jogador tem **movimento, colisão, animação e ações próprios**.
+- Os dois personagens são **visíveis ao mesmo tempo**.
+- O mundo, o mapa e os NPCs são **compartilhados**.
+- As interações e a progressão devem continuar coerentes para ambos.
 
-## Segurança
+A câmera dupla e a interface para dois jogadores ainda não têm solução definida.
 
-- Nenhuma escrita na RAM sem autorização específica.
-- Nenhuma injeção de hook ou patch sem autorização.
-- Nenhum spawn/despawn sem autorização.
-- Nenhum carregamento de savestate sem autorização.
-- Nenhuma execução dos instaladores antigos (`instalar_v3_e_spawn.py`,
-  `instalar_v4_completo.py`).
-- Nenhum teste dinâmico nesta missão.
-- Nenhuma POC é considerada aprovada antes das evidências necessárias.
+## Funcionalidades planejadas
 
-## Navegação
+| Funcionalidade | Situação |
+|---|---|
+| Dois personagens independentes na mesma instância | Planejado |
+| Dois controles com input separado | Planejado |
+| Mundo, mapa e NPCs compartilhados | Planejado |
+| Interações e progressão compatíveis com coop | Planejado |
+| Câmera para dois jogadores | Em estudo |
+| Interface/HUD para dois jogadores | Em estudo |
 
-- [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md) — estado corrente
-- [`00-comum/docs/INDEX.md`](00-comum/docs/INDEX.md) — índice da documentação
-- [`00-comum/docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md`](00-comum/docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md) — conhecimento técnico
-- [`00-comum/docs/AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`](00-comum/docs/AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md) — auditoria definitiva do Player Object
-- [`00-comum/docs/AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md`](00-comum/docs/AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md) — auditoria de input físico
-- [`00-comum/docs/RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`](00-comum/docs/RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md) — relatório arquitetural
-- [`00-comum/docs/AUDITORIA_FINAL_CONSUMO_INPUT_ISOLAMENTO_P2.md`](00-comum/docs/AUDITORIA_FINAL_CONSUMO_INPUT_ISOLAMENTO_P2.md) — auditoria final de consumo de input
+> Planejado significa **projetado**, não implementado.
+
+## Estado atual
+
+| Etapa | Estado |
+|---|---|
+| Engenharia reversa do subsistema de input | ✅ Concluída (estática) |
+| Engenharia reversa do Player Object | ✅ Concluída (estática) |
+| Identidade do corpo visível de Raguna | 🔍 Em investigação |
+| Associação Player Object ↔ ator do mundo | 🔍 Em investigação |
+| Plano técnico de implementação | ✅ Concluído |
+| Implementação de um segundo Player | ⬜ Não iniciada |
+| Segundo controle funcional em runtime | ⏳ Pendente |
+| Validação dinâmica do coop | ⏳ Pendente |
+
+**O que já está estabelecido (evidência estática):**
+
+- A infraestrutura nativa de input lê **quatro canais** de controle.
+- A **fábrica do Player Object** foi identificada, assim como o **caminho nativo de update** e o integrador de movimento.
+- A **lista de registro** de objetos aceita múltiplos nós.
+- A **tabela de ações** do Player tem fortes evidências de ser stateless (compartilhável).
+- Existem **estado global** (ponteiro do Player, índice de input, bitmap de botões) e um problema de **identidade no teardown** que precisam ser resolvidos.
+
+**O que ainda não está comprovado:**
+
+- Dois Player Objects funcionando ao mesmo tempo.
+- Movimento independente para o segundo personagem.
+- Segundo controle funcionando em runtime no Dolphin.
+- Corpo visível independente para o segundo jogador.
+- Câmera dupla e transições de área com dois personagens.
+
+> Engenharia reversa concluída **não** significa implementação iniciada, e planejamento concluído **não** significa funcionalidade testada ou validada.
+
+## Arquitetura e tecnologias
+
+| Camada | Uso no projeto |
+|---|---|
+| **Dolphin** | Emulador do Wii usado como plataforma de execução |
+| **PowerPC** | Arquitetura do código do jogo investigado |
+| **Ghidra** | Decompilação estática do executável |
+| **Capstone** | Desmontagem e conferência de instruções |
+| **Python** | Ferramentas de análise, scripts e CLI de apoio |
+| **C++** | Monitor de leitura (somente leitura) usado em medições |
+| **Gecko / ModernGekko / módulo PowerPC** | Frentes de implementação estudadas no repositório |
+
+A investigação é **somente leitura**: nenhuma modificação do jogo é aplicada nesta fase.
+
+## Estrutura do repositório
+
+```
+rf-coop/
+├── 00-comum/                  Documentação central, ferramentas, evidências, logs e histórico
+│   ├── docs/                  Central única de documentação técnica
+│   ├── ferramentas/           Ferramentas de análise, debug e spawns históricos
+│   ├── evidencias/            Capturas e manifestos de evidência
+│   ├── logs/                  Saídas de execução preservadas
+│   └── historico/             Documentos antigos preservados
+├── 01-engenharia-reversa/     Decompilação, executável extraído, experimentos e sondas
+│   ├── decomp/                Fontes decompilados (Ghidra)
+│   ├── executavel/            Seções do main.dol e disc/sys
+│   ├── experimentos/          Scripts de experimentos
+│   ├── funcoes/               Ferramentas de análise de funções
+│   ├── ghidra/ · memoria/     Apoio à análise
+│   └── sondas/                Sondas read-only
+├── 02-implementacao/         Frentes de implementação
+│   ├── A-gecko-powerpc/       Código Gecko/PowerPC
+│   ├── B-modernegekko/        Frente ModernGekko
+│   ├── C-dolphin/            Automação e injetores do Dolphin
+│   └── D-modulo-powerpc/     Módulo PowerPC
+├── 99-referencias/           Ferramentas e referências externas
+├── rfcoop-cli/               CLI do projeto (testes unitários)
+└── rf_coop_toolkit/          Biblioteca de apoio
+```
+
+## Documentação
+
+Toda a documentação técnica fica em `00-comum/docs/`.
+
+**Comece por:**
+
+- 📌 [Estado consolidado](00-comum/docs/ESTADO_CONSOLIDADO.md) — o retrato mais atual do projeto
+- 🗂️ [Índice da documentação](00-comum/docs/INDEX.md) — mapa de todos os documentos
+- 🧠 [Conhecimento técnico consolidado](00-comum/docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md)
+- 🧭 [Índice de continuidade](00-comum/docs/INDICE_CONTINUIDADE_IA.md) — como retomar o trabalho
+
+**Auditorias principais:**
+
+- 🔎 [Identidade e duplicação do Player Object](00-comum/docs/AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md)
+- 🎮 [Produtor de input e segundo Player Object](00-comum/docs/AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md)
+- 🧩 [Bindings de movimento e deslocamento](00-comum/docs/AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md)
+- 🧾 [Consumo de input e isolamento do P2](00-comum/docs/AUDITORIA_FINAL_CONSUMO_INPUT_ISOLAMENTO_P2.md)
+- 🏗️ [Plano de implementação do segundo Player](00-comum/docs/PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md)
+
+## Segurança e estado experimental
+
+> ⚠️ **Este projeto ainda não tem uma versão funcional liberada.**
+
+- Não existe mod pronto para uso, release ou instalador aprovado.
+- Nada deve ser escrito na RAM, ROM ou save sem **autorização específica**, backup e plano de reversão.
+- Nenhum hook, patch ou spawn deve ser aplicado sem autorização.
+- Nenhum savestate deve ser carregado sem autorização.
+- Os instaladores antigos (`instalar_v3_e_spawn.py`, `instalar_v4_completo.py`) **não** devem ser executados.
+- Monitoramento somente leitura é sempre preferível.
+- Não use nada deste repositório em um save importante.
+
+## Próximos passos
+
+O plano vigente está em [Plano de implementação do segundo Player](00-comum/docs/PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md).
+
+| Marco | Objetivo | Estado |
+|---|---|---|
+| 1 | Segunda instância criada e destruída sem interferir em P1 | ⏭️ Próximo (requer autorização) |
+| 2 | Segunda instância atualizada de forma escopada | ⏳ Pendente |
+| 3 | Segundo controle físico independente | ⏳ Pendente |
+| 4 | Segundo personagem visível | ⏳ Pendente |
+| 5 | Interação com o mundo compartilhado | ⏳ Pendente |
+| 6 | Transições de área e estabilidade | ⏳ Pendente |
+
+## Avisos e créditos
+
+- Projeto pessoal e experimental de [Luizalima3](https://github.com/Luizalima3).
+- *Rune Factory: Frontier* pertence aos seus respectivos titulares. Este repositório não distribui o jogo nem seus arquivos.
+- Materiais proprietários permanecem fora do Git.
+- A documentação em `00-comum/docs/` é a fonte da verdade; em caso de divergência, vale o documento de data mais recente.
