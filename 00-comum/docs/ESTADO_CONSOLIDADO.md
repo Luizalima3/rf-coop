@@ -89,9 +89,35 @@ Detalhe completo: `ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`.
   (consumidor) + cave de frame preenchendo `ctrl[1]+0x28..` a partir do canal 1
   (produtor). `FUN_8007E64C`/hook `0x800F35E8` **não** servem de ponto de alternância.
 
-## 2. O que funciona (comprovado no Dolphin)
+## 1c. Auditoria G4–G11 (14/12/2026) — fila REFUTADA, consumidor pendente
 
-- **Boot reproduzível** — `PROCEDIMENTO_ABERTURA_DOLPHIN.md`
+Detalhe completo: `AUDITORIA_G4_G11_CONSUMIDORES_FILA_INPUT_P2.md`.
+
+- **REFUTADO:** "cmds 1–8 alimentam a fila de ação" — `FUN_8009BE04` reconstruído
+  (`decomp_003.c:15698-15736`): **não enfileira**; valida gating `ctrl+0x70/71/72`,
+  troca o **binding corrente** (`ctrl+0x10`, tabela `ctrl+0xC0+t*4`, tamanho via
+  `FUN_8009F2F4`) e grava `ctrl+0x58=4` (executando). Fila real = lista dupla em
+  `mgr+0x4C` (`FUN_8009BBBC/9BD68/9C068`), consumida por bytecode
+  (`FUN_8009F044/F094/F100` via `FUN_800a2f2c`) — scripts de cena, não o ator.
+- **CORRIGIDO:** `FUN_80116698` **não é pura** — executa `FUN_800A2E3C` (fila mgr+0x4C,
+  mgr+0xCC4), `FUN_800CDF5C` (som), `FUN_800A2B74`→`FUN_8009BE04` (binding),
+  `FUN_800A2B38`→`FUN_8009BA78`; Estratégia C rebaixada de "provada" para PROVÁVEL
+  (efeitos colaterais enumerados).
+- **CONFIRMADO:** cmds = **estado** (leitura não consome); binding corrente é **por ctrl**;
+  fila `mgr+0x4C` é compartilhada; `FUN_8009BE04` exige `ctrl+0x58==1` e reescreve sem
+  proteção (última vence).
+- **PENDENTE (gargalo único):** leitor de `ctrl+0x28+cmd*4` dentro de
+  `FUN_800938DC→FUN_800F35D4` — candidato nº1 `FUN_8006E668` (vtable+0x98), nunca
+  decompilado por completo.
+- **C2-B:** alternância no consumidor continua PROVÁVEL, não provada (12 componentes +
+  scripts podem ler `+0x3314`). **C2-C:** P1 preservado por estrutura (buffer/hold/binding
+  próprios), com globals `mgr+0xCC4` + som monitorados.
+- **POC-1:** projeto fundamentado (§11 do relatório): 2 caves (produtor escopado em
+  `FUN_80116698` + alternância no prólogo de `FUN_800938DC`), registro P2 dedicado,
+  rollback do prólogo `0x800938DC`.
+- **Próxima tarefa única:** decompilar `FUN_8006E668` e varrer XREFs de `FUN_8009bf34`.
+
+## 2. O que funciona (comprovado no Dolphin)
   (Dolphin 2609b, savestate s05, Interpreter64, GDB stub 9090).
 - **Leitura/escrita de memória confiável** — shim DME puro-Python
   (`00-comum/ferramentas/dme_shim/`) após resolver incompatibilidade do

@@ -50,6 +50,12 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Auditoria G4–G11 (14/12):** fila REFUTADA — `FUN_8009BE04` é disparo de binding por
+  ctrl (`ctrl+0x10/+0xC0+t*4/+0x58=4`), não fila; fila real = `mgr+0x4C`
+  (`FUN_8009BBBC/9BD68`), bytecode via `FUN_8009F0xx`. `FUN_80116698` NÃO é pura
+  (fila+som+binding). Gargalo único: leitor de `ctrl+0x28` no ator — candidato
+  `FUN_8006E668` (+0x98). Estratégia C mantida como PROVÁVEL
+  (`AUDITORIA_G4_G11_CONSUMIDORES_FILA_INPUT_P2.md`).
 - **Auditoria G1+G3 (14/12):** `FUN_800A7934` é leitor de script/menus (NÃO do ator);
   tabela `-0x7fb63b00` = 70×0x60 B (0x1A40 B) em runtime, bindings `DAT_805712f4`;
   `FUN_80074FD4` roda slot 0 antes da varredura; `FUN_800ACD2C` = produtor cmd 0;

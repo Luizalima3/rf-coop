@@ -2,7 +2,19 @@
 
 ---
 
-## 0. Atualização 14/12/2026 — Auditoria G1+G3 concluída
+## 0. Atualização 14/12/2026 (2ª rodada) — Auditoria G4–G11
+
+Relatório: `AUDITORIA_G4_G11_CONSUMIDORES_FILA_INPUT_P2.md`.
+- **REFUTADO:** fila de ação (hipótese da §0b abaixo) — `FUN_8009BE04` = disparo de
+  binding por ctrl (`ctrl+0x10/+0xC0+t*4/+0x58=4`); fila real = `mgr+0x4C` (bytecode,
+  scripts de cena).
+- **CORRIGIDO:** `FUN_80116698` não é pura (fila `mgr+0x4C`, `mgr+0xCC4`, som, binding).
+- Comandos = estado (não consome); binding por ctrl; fila compartilhada.
+- **Gargalo único:** leitor de `ctrl+0x28` no ator — candidato `FUN_8006E668` (+0x98).
+- Estratégia C = PROVÁVEL; POC-1 projetada (2 caves + registro P2 dedicado).
+- Próxima tarefa única: decompilar `FUN_8006E668` + varrer XREFs de `FUN_8009bf34`.
+
+## 0b. Atualização 14/12/2026 (1ª rodada) — Auditoria G1+G3 concluída
 
 Relatório: `AUDITORIA_G1_G3_POC1_INPUT_P2.md`. Correções: `FUN_800A7934` = leitor de
 script/menus (não do ator); tabela `-0x7fb63b00` = 70×0x60 B runtime; `FUN_80074FD4` roda

@@ -121,6 +121,7 @@
 │   ├── (raiz) RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md # Análise arquitetural: cadeia do manager, gargalos G1-G3, caminhos C1-C3
 │   ├── (raiz) ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md # Análise profunda: produtor/consumidor, escopo C2, projeto híbrido, POC-1
 │   ├── (raiz) AUDITORIA_G1_G3_POC1_INPUT_P2.md # Auditoria G1+G3: consumidores, tabela 70×0x60, fila de ação, Estratégia C, POC-1
+│   ├── (raiz) AUDITORIA_G4_G11_CONSUMIDORES_FILA_INPUT_P2.md # G4-G11: fila REFUTADA (binding por ctrl), FUN_80116698 não pura, gargalo = consumidor do ator
 │   ├── DME_INCOMPATIBILIDADE_DOLPHIN_2609B_10_12.md  # DME x Dolphin 2609b (resolvido c/ shim)
 │   ├── LAYOUT_BLOCO_ESTADO_SLOT5_VERIFICADO_10_12.md # Endereços do slot 5 verificados
 │   ├── CORRECOES_CONTROLLER_DISPATCHER_10_12.md      # 3 correções v3 (r3, dispatcher, --init-ctrl)

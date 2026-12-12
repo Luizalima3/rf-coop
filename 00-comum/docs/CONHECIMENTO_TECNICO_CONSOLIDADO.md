@@ -301,14 +301,25 @@ Detalhes em `ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`. Principais:
 - Risco: `FUN_8010D6F0` lê `+0x3314`.
 - Projeto híbrido: alternância em `FUN_800938DC(pool5)` + produtor canal 1 no hook de frame.
 
-## 14b. Auditoria G1+G3 14/12 (resumo)
+## 14b. Auditoria G1+G3 14/12 (resumo) — parcialmente superseded por 14c
 
 Detalhes em `AUDITORIA_G1_G3_POC1_INPUT_P2.md`. `FUN_800A7934` = script/menus (cmd 2/9);
 tabela `-0x7fb63b00` = 70×0x60 B runtime; cena roda antes da varredura (`FUN_80074FD4`);
 produtor cmd 0 = `FUN_800ACD2C`; cmds 1–8 → fila `FUN_8009BE04` (hipótese forte);
 POC-1 = Estratégia C. Antes era §14b "Análise arquitetural" — renomeada §14c.
 
-## 14c. Análise arquitetural 13/12 (resumo)
+## 14c. Auditoria G4–G11 14/12 (resumo — MAIS RECENTE)
+
+Detalhes em `AUDITORIA_G4_G11_CONSUMIDORES_FILA_INPUT_P2.md`. **REFUTADO:**
+`FUN_8009BE04` não é fila — é disparo de binding por ctrl (`ctrl+0x10`, tabela
+`ctrl+0xC0+t*4`, gating `+0x70/71/72`, exige `+0x58==1`, grava `+0x58=4`).
+Fila real = `mgr+0x4C` (`FUN_8009BBBC/9BD68`), bytecode `FUN_8009F0xx` (scripts de cena).
+**CORRIGIDO:** `FUN_80116698` não é pura (fila mgr+0x4C, mgr+0xCC4, som, binding).
+Comandos = estado (não consome). Binding por ctrl; fila compartilhada.
+**Gargalo único:** leitor de `ctrl+0x28` no ator — candidato `FUN_8006E668` (+0x98).
+Estratégia C = PROVÁVEL. POC-1 projetada (2 caves + registro P2 dedicado).
+
+## 14d. Análise arquitetural 13/12 (resumo)
 
 Detalhes em `RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`. Cadeia completa
 `FUN_80059270 → FUN_80097F68(&DAT_803D29F8) → FUN_80097E68 → FUN_80097EA8 → FUN_8009ABD8`
