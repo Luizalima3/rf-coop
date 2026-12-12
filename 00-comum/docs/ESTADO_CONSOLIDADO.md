@@ -41,7 +41,35 @@ Documento enxuto do estado atual. O histórico cronológico completo fica em
 
 ---
 
-## 1. Análise profunda do input (13/12/2026) — NOVO
+## 1. Auditoria G1+G3 (14/12/2026) — INPUT P2
+
+Detalhe completo: `AUDITORIA_G1_G3_POC1_INPUT_P2.md` (§1a = 13/12 via
+`ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`; §1b = 14/12 abaixo).
+
+- **CORRIGIDO:** `FUN_800A7934` não é o leitor do ator — é leitor de script/menus
+  (cmd 2 e cmd 9; chamadores `FUN_8018e064/8018ea18`, script id 0x24).
+- **CONFIRMADO:** `-0x7fb63b00` = tabela de 70 registros × 0x60 B (0x1A40 B, runtime;
+  save/load `FUN_800c841c/83dc`, tamanho `FUN_800c845c`); bindings de `DAT_805712f4`
+  (0x8C B/entrada); defaults globais via `FUN_801568d4` ← `DAT_80492824/25` ←
+  `FUN_80080F48` ← script (`FUN_800A4914`).
+- **CONFIRMADO:** `FUN_80074FD4` atualiza slot 0 (pool[0]) ANTES de `FUN_80074EB8`; cena
+  roda antes da varredura → alternar só em `FUN_800938DC` é seguro.
+- **CONFIRMADO:** `FUN_80097234` escreve cache `mgr+0xCC6/7` via `FUN_800a2be4` (não
+  alimenta `FUN_800A2D40`).
+- **NOVO PRODUTOR:** `FUN_800ACD2C` escreve cmd 0 (stick) de `DAT_805711CC+0x58/0x5C`.
+- **HIPÓTESE forte:** cmds 1–8 alimentam a FILA de ação (`FUN_800a2b74→FUN_8009BE04`,
+  `ctrl+0x10/+0x58=4`), não só o buffer `+0x28` — consumidor dentro da vtable Raguna
+  PENDENTE.
+- **C2:** 4 B bastam dentro de `FUN_800938DC` (1 saída, sem recursão); risco: scripts
+  (`FUN_8010D6F0`) e menus (`FUN_8018e064/ea18`) fora do escopo.
+- **POC-1:** Estratégia C (híbrida): alternar idx→1 em torno de `FUN_80116698` (produtor
+  sintético) + alternância escopada em `FUN_800938DC(pool5)`. Protótipo `ctrl2_module.c`
+  NÃO reutilizável (endereços não provados: 0x803C0880, mailbox 0x80408260).
+- **Próxima tarefa única:** varredura dos 87 XREFs de `FUN_800a796c/8009bf34` + decomp de
+  consumidores de `FUN_8009BE04`/campos `ctrl+0x10..0x58` (localizar leitor dos cmds 1–8
+  na vtable Raguna).
+
+## 1z. Análise profunda do input (13/12/2026) — supersseded pela §1
 
 Detalhe completo: `ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`.
 

@@ -50,6 +50,11 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Auditoria G1+G3 (14/12):** `FUN_800A7934` é leitor de script/menus (NÃO do ator);
+  tabela `-0x7fb63b00` = 70×0x60 B (0x1A40 B) em runtime, bindings `DAT_805712f4`;
+  `FUN_80074FD4` roda slot 0 antes da varredura; `FUN_800ACD2C` = produtor cmd 0;
+  hipótese forte: cmds 1–8 → fila `FUN_8009BE04` (`ctrl+0x10/+0x58`); POC-1 = Estratégia C
+  (`AUDITORIA_G1_G3_POC1_INPUT_P2.md`).
 - **Análise profunda do input (13/12):** `FUN_8006454C` não lê input (matriz visual);
   controle = `FUN_80074EB8 → FUN_800938DC → FUN_800F35D4 → vtable(+0x148)+0x10`;
   produtor = `FUN_8011966c → FUN_80116698`; ctrl[1] sem produtor nativo; risco

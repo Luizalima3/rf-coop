@@ -2,7 +2,17 @@
 
 ---
 
-## 0. Atualização 13/12/2026 — Análise arquitetural concluída
+## 0. Atualização 14/12/2026 — Auditoria G1+G3 concluída
+
+Relatório: `AUDITORIA_G1_G3_POC1_INPUT_P2.md`. Correções: `FUN_800A7934` = leitor de
+script/menus (não do ator); tabela `-0x7fb63b00` = 70×0x60 B runtime; `FUN_80074FD4` roda
+slot 0 antes da varredura; novo produtor `FUN_800ACD2C` (cmd 0); hipótese forte: cmds 1–8
+→ fila `FUN_8009BE04` (`ctrl+0x10/+0x58=4`); C2 seguro dentro de `FUN_800938DC`;
+POC-1 = Estratégia C (alternar idx em torno de `FUN_80116698` + `FUN_800938DC(pool5)`);
+protótipo `ctrl2_module.c` não reutilizável. Próxima tarefa única: varredura dos XREFs de
+`FUN_800a796c/8009bf34` + consumidores de `FUN_8009BE04`.
+
+### 0a. Atualização 13/12/2026 — Análise arquitetural
 
 Relatório: `RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md` (estático, sem escritas).
 

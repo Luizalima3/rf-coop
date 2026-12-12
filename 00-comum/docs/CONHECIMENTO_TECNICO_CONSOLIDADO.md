@@ -55,6 +55,13 @@
 | `FUN_800F35D4` | `0x800F35D4` | Update do ator: chama `FUN_8006454C` + `vtable(+0x148)+0x10` (ações) | `FUN_800938DC`, `FUN_80067CF0` | `decomp_006.c:18273-18283` | C |
 | `FUN_800938DC` | `0x800938DC` | `+0x10`: se `+0x254≠3`: `FUN_800F35D4` + 12 componentes — **PONTO DO ESCOPO C2** | `FUN_80074EB8` (vtable) | `decomp_003.c:9215-9234` | C |
 | `FUN_8010D6F0` | `0x8010D6F0` | Dispatcher de eventos de script; **lê `manager+0x3314`** (risco p/ escopo) | `FUN_8010EBD4` | `decomp_008.c:3861-3980` | C (risco) |
+| `FUN_80074FD4` | `0x80074FD4` | Atualiza slot 0 (`pool[0]`) via +0x54/+0xC/+0x10 ANTES de chamar `FUN_80074EB8`; cena antes da varredura | frame | `decomp_002.c:12532-12553` | C |
+| `FUN_80097234` | `0x80097234` | Setup de cena; grava cache `mgr+0xCC6/7` via `FUN_800a2be4`; não alimenta `FUN_800A2D40` | `FUN_80074FD4` | `decomp_003.c:12276-12355` | C |
+| `FUN_800ACD2C` | `0x800ACD2C` | **Produtor cmd 0**: stick de `DAT_805711CC+0x58/0x5C` × `FLOAT_80572BE0` → `FUN_800A796C(val,0)` | frame | `decomp_004.c:7550-7563` | C |
+| `FUN_801568d4` | `0x801568d4` | Atualiza registro 0x60 (`+0x50=D_80492824`, `+0x51=D_80492825`, `+0x53=(+0x51/5)*5`) | subsistema input | `decomp_011.c:6553-6567` | C |
+| `FUN_800c841c/83dc/845c` | `0x800c841c` etc. | Save/load da tabela de registros: **0x1A40 B = 70×0x60** | save | `decomp_005.c:3010-3038` | C |
+| `FUN_8018e064/8018ea18` | `0x8018E064/EA18` | Consomem `FUN_800a7934(9)` (menus/cena) — FORA do ator | cena/menu | `decomp_013.c:8986, 9390` | C |
+| `FUN_800a2b74/9be04` | `0x800A2B74/9BE04` | Fila de ação por ctrl: grava `ctrl+0x10/+0x1C/+0x24/+0x50/+0x54/+0x58=4` | `FUN_80116698` (fim) | `decomp_003.c:20443-20457, 15698-15736` | C (corpo); consumidor PENDENTE |
 | `FUN_80097F68` | `0x80097F68` | Constrói o descritor-manager (~25 subobjetos do heap Script `DAT_80468c48`; `param_9[1]`=struct de controle 0x1C B) | `FUN_80059270` (`:13742`) | `decomp_003.c:12996-13508` | C |
 | `FUN_800593D0` | `0x800593D0` | Teardown simétrico: `FUN_800996E4(&DAT_803D29F8)`, zera `DAT_80571114` | teardown de cena | `decomp_001.c:13754-13766` | C |
 | `FUN_80097D44` | `0x80097D44` | Zera descritor e grava `DAT_805711C0 = param_1` (ÚNICO escritor; boot) | boot `decomp_001.c:15091` | `decomp_003.c:12868-12896` | C |
@@ -281,7 +288,11 @@ Distinções (todas C salvo indicado):
 | Segundo controle independente | `ctrl[1]` + associação | arquitetura definida | gates falsos | `FUN_8009ABD8` executado + input canal 1 | teste dinâmico escopado |
 | Ordem dos slots na transição | sequência do script | eventos registrados | dados de script indisponíveis | mais transições com multi-slot | múltiplas capturas |
 
-## 14a. Análise profunda do input 13/12 (resumo)
+## 14a. Análise profunda do input 13/12 (resumo) — CORRIGIDO por 14b
+
+> **Nota 14/12:** a afirmação "FUN_800A7934 é o leitor do ator" abaixo foi **CORRIGIDA**
+> pela auditoria G1+G3 (§14b): é leitor de script/menus. O leitor dentro do ator continua
+> PENDENTE (hipótese: fila `FUN_8009BE04`).
 
 Detalhes em `ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`. Principais:
 - `FUN_8006454C` não lê input (matriz visual); controle em `FUN_800938DC→FUN_800F35D4`.
@@ -290,7 +301,14 @@ Detalhes em `ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`. Principais:
 - Risco: `FUN_8010D6F0` lê `+0x3314`.
 - Projeto híbrido: alternância em `FUN_800938DC(pool5)` + produtor canal 1 no hook de frame.
 
-## 14b. Análise arquitetural 13/12 (resumo)
+## 14b. Auditoria G1+G3 14/12 (resumo)
+
+Detalhes em `AUDITORIA_G1_G3_POC1_INPUT_P2.md`. `FUN_800A7934` = script/menus (cmd 2/9);
+tabela `-0x7fb63b00` = 70×0x60 B runtime; cena roda antes da varredura (`FUN_80074FD4`);
+produtor cmd 0 = `FUN_800ACD2C`; cmds 1–8 → fila `FUN_8009BE04` (hipótese forte);
+POC-1 = Estratégia C. Antes era §14b "Análise arquitetural" — renomeada §14c.
+
+## 14c. Análise arquitetural 13/12 (resumo)
 
 Detalhes em `RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`. Cadeia completa
 `FUN_80059270 → FUN_80097F68(&DAT_803D29F8) → FUN_80097E68 → FUN_80097EA8 → FUN_8009ABD8`
