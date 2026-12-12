@@ -330,3 +330,35 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Confirmado:** `FUN_8013DD20` (`+0x0C`) atualiza a máquina de estados/efeito do objeto acoplado em `+0x2C8`; `FUN_800938DC` (`+0x10`) atualiza os 12 componentes de `+0x26C`. Nenhum é destruidor; nenhum altera listas ou `+0x9C`.
 - **Sequência `+0x54 → +0x0C → +0x10`:** ATUALIZAÇÃO (PROVÁVEL), não limpeza.
 - **Pendente:** bits 30/31, dispatcher `+0x98`, comparação NPC (`0x80062998/0x80067984/0x80067CF0`), ator-slot-controle, significado do float.
+
+## 26. Controlador nativo: FUN_8009ABD8 (12/12/2026)
+
+- **CONFIRMADO** (`decomp_003.c:14938-14952`): `FUN_8009ABD8(ctrl, a, b)` opera na estrutura
+  RECEBIDA: grava `ctrl[5]=a` (`+0x14`), `ctrl[6]=b` (`+0x18`), e os métodos
+  `ctrl[0..3] = FUN_8009a8d0/FUN_8009aa58/FUN_8009ab48/FUN_8009ab7c`, `ctrl[4]=FUN_800a3a04()`.
+  Não há índice global nem acesso ao manager `0x805711C0` na função.
+- **PROVÁVEL:** inicializar `ctrl[1]` = chamar `FUN_8009ABD8` com o ponteiro de `ctrl[1]`
+  (0x80B3B900 na evidência de 10/12; `ctrl[0]=0x80B3EDE0`).
+- **PENDENTE:** como o loop de input preenche `ctrl[1]`; como o ator é associado ao índice
+  `+0x3314` (manager `0x805711C0`); gates `CTRL2_NATIVE_INIT_CONFIRMED` e
+  `CHANNEL1_INPUT_CONFIRMED` continuam falsos.
+- **Superado:** qualquer plano de "criar bloco novo para simular controlador" - a estrutura
+  nativa `ctrl[0/1]` é o caminho.
+
+## 27. Cadeia de inicialização do controlador nativo (12/12/2026)
+
+- **CONFIRMADO:** `FUN_8009ABD8` tem um único chamador direto: `FUN_80097EA8`
+  (`decomp_003.c:12986`).
+- **CONFIRMADO:** `FUN_80097EA8` (`decomp_003.c:12970-12992`) recebe o descritor `param_9`:
+  inicializa `ctrl = param_9[1]` via `FUN_8009ABD8(ctrl, FUN_80118C38(2), FUN_80118BE8(2))`,
+  registra 4 callbacks (`FUN_80096bc0/6c00/6c40/6c94`) em `FUN_800A3310(*param_9, ...)` e
+  inicializa o canal 10 (`FUN_80118c88/c38(10)` → `FUN_801A62C4(param_9[6], ...)`).
+- **CONFIRMADO:** `FUN_80097EA8` tem um único chamador: `FUN_80097E68` (`decomp_003.c:12962`),
+  que recebe o descritor `param_9` e o repassa.
+- **CORREÇÃO:** a chamada a `FUN_80074EB8` em `decomp_002.c:12964` pertence a OUTRA função;
+  a afirmação anterior que as ligava estava errada (conflação de arquivos).
+- **CONFIRMADO:** `0x80B3B900`/`0x80B3EDE0` não aparecem como constantes no código
+  (são endereços de heap em runtime) → escritores não podem ser rastreados por literal.
+- **PENDENTE:** produtor do descritor `param_9`; se ele é instanciado uma vez ou por jogador;
+  comportamento dos 4 métodos; destino dos estados de botões/eixos.
+- **Próxima tarefa:** rastrear a origem de `param_9` a partir da função de cena.

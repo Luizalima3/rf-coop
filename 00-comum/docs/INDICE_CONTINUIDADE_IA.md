@@ -54,7 +54,11 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 1. Chamador da fábrica `FUN_800EAE04` (varrer ponteiros das fábricas).
 2. Registro/update/draw/dtor da família `FUN_800AFB38`.
 3. Consumidor da tabela `0x80021C80`.
-4. Segundo controle independente (`ctrl[1]` + associação personagem↔controle).
+4. Segundo controle independente (`ctrl[1]` + associação personagem↔controle):
+   `FUN_8009ABD8` inicializa a estrutura recebida (ver `ESTADO_CONSOLIDADO` §26);
+   falta provar a fiação do input a `ctrl[1]` e a associação ator↔ctrl. Cadeia
+   confirmada: `FUN_80097EA8 → FUN_8009ABD8` (único chamador); `FUN_80097EA8` chamada
+   uma vez pela função de cena em `decomp_003.c:12962`. Pendente: produtor do descritor.
 
 ## Restrições obrigatórias
 

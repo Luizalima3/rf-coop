@@ -4340,3 +4340,33 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
   não de limpeza. O float `FLOAT_8057272c` tem significado NÃO COMPROVADO.
 - **Pendente:** bits 30/31 de `+0x9C`; dispatcher `+0x98`; comparação NPC; ator-controle.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## CONTROLADOR NATIVO FUN_8009ABD8 - 12/12/2026
+
+- **Objetivo:** recuperar o estado do segundo controlador e delimitar o bloqueio real de `ctrl[1]`.
+- **Funções analisadas:** `FUN_8009ABD8` completa (`decomp_003.c:14938-14952`).
+- **Descobertas:**
+  - `FUN_8009ABD8(ctrl, a, b)` opera na estrutura recebida: grava `+0x14/+0x18`,
+    4 métodos em `+0x00..+0x0C` e `+0x10 = FUN_800A3A04()`. **Sem** índice global.
+  - Logo, inicializar `ctrl[1]` não depende do manager: é chamar com o ponteiro da estrutura
+    (PROVÁVEL).
+- **Bloqueio real delimitado:** falta provar a fiação do loop de input para `ctrl[1]` e a
+  associação ator↔índice (`0x805711C0 + 0x3314`); gates `CTRL2_NATIVE_INIT_CONFIRMED` e
+  `CHANNEL1_INPUT_CONFIRMED` seguem falsos.
+- **Descartado/superado:** criar bloco novo para simular controlador (a estrutura nativa existe).
+- **Documentos:** `INDICE_CONTINUIDADE_IA.md`, `ESTADO_CONSOLIDADO.md` (§26),
+  `CONHECIMENTO_TECNICO_CONSOLIDADO.md`, `PLANO_CONTINUACAO_RF_COOP.md`, `LOG.md`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## RASTREAMENTO DA CADEIA DE INPUT E CTRL[1] - 12/12/2026
+
+- **CONFIRMADO:** `FUN_8009ABD8` tem um único chamador direto: `FUN_80097EA8` (`decomp_003.c:12986`).
+- **CONFIRMADO:** `FUN_80097EA8` (`decomp_003.c:12970-12992`) inicializa `ctrl = param_9[1]`,
+  registra 4 callbacks em `FUN_800A3310` (`FUN_80096bc0/6c00/6c40/6c94`) e inicializa o canal 10
+  (`FUN_801A62C4`). Seu único chamador é a função de cena de `decomp_003.c:12962` (que também
+  chama `FUN_80074EB8`).
+- **CONFIRMADO:** `0x80B3B900`/`0x80B3EDE0` não aparecem como literais (endereços de heap) →
+  escritores não rastreáveis por constante.
+- **NÃO LOCALIZADO:** produtor do descritor `param_9`, quantidade de instâncias em runtime,
+  preenchimento dos estados de botões/eixos, associação ator↔índice.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**

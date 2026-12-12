@@ -130,3 +130,18 @@ Pipeline de 2 passes GX (documentado em `AUDITORIA_CAMERA_DUPLA.md`).
 - Cada operação de escrita exige autorização explícita.
 - Backup antes de qualquer escrita; rollback documentado.
 - Manter o Raguna 1 como referência de regressão.
+
+## Revisão 12/12/2026 (ver ESTADO_CONSOLIDADO §26)
+
+- `FUN_8009ABD8` analisada: inicializa a estrutura do controlador recebida em
+  `param_1` (métodos em `+0x00/+0x04/+0x08/+0x0C`, `+0x10 = FUN_800A3A04()`,
+  parâmetros em `+0x14/+0x18`). **NÃO** depende de índice global: recebe o ponteiro
+  da estrutura. Chamar com `ctrl[1]` é o caminho nativo aparente.
+- **Ainda não provado:** como o loop de input preenche `ctrl[1]` e como um ator é
+  associado a ele (gates `CTRL2_NATIVE_INIT_CONFIRMED` e `CHANNEL1_INPUT_CONFIRMED`
+  continuam falsos). Estratégias antigas de "criar bloco novo" para simular
+  controlador estão marcadas como superadas: a estrutura nativa `ctrl[0/1]` é o caminho.
+- **Cadeia confirmada (12/12):** `FUN_80097EA8 → FUN_8009ABD8` (único chamador);
+  `FUN_80097EA8` chamada uma vez de `decomp_003.c:12962`. A estrutura do controlador vem de
+  `param_9[1]` (descritor). Próximo passo: rastrear o produtor de `param_9` e verificar se há
+  uma instância por jogador.

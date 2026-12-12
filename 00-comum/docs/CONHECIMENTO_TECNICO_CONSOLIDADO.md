@@ -87,6 +87,8 @@
 | `FUN_8013DF88` | `0x8013DF88` | `+0x54` da vtable Raguna: spawna ator (`FUN_800A4340`), vincula `+0x2C8`/`+0xB20`, alterna bits 26/29 de `+0x9C`; NÃO é destruidor | `FUN_80074EB8` (via vtable) | `decomp_010.c:2093+` | C (parcial); papel exato NÃO COMPROVADO |
 | `FUN_8013DD20` | `0x8013DD20` | `+0x0C`: update da máquina de estados/efeito do objeto acoplado em `+0x2C8` (timer, `FUN_800d7768`, `FUN_8015811c`, `FUN_80093790`); não toca `+0x9C` nem listas | `FUN_80074EB8` (via vtable) | `decomp_010.c:2008-2089` | C |
 | `FUN_800938DC` | `0x800938DC` | `+0x10`: se `+0x254 != 3`, chama `FUN_800F35D4` e atualiza os 12 componentes de `+0x26C` (stride 0xAC) via `+0x10` de cada um | `FUN_80074EB8` (via vtable) | `decomp_003.c:9217-9234` | C |
+| `FUN_8009ABD8` | `0x8009ABD8` | Inicializa a estrutura do controlador RECEBIDA: `+0x14/+0x18` = parâmetros; `+0x00..+0x0C` = 4 métodos; `+0x10 = FUN_800A3A04()`. Sem índice global. | **único chamador:** `FUN_80097EA8` (`:12986`) | `decomp_003.c:14938-14952` | C (corpo); uso com ctrl[1] PROVÁVEL |
+| `FUN_80097EA8` | `0x80097EA8` | Recebe descritor `param_9`: `ctrl = param_9[1]` → `FUN_8009ABD8`; registra 4 callbacks em `FUN_800A3310(*param_9, FUN_80096bc0/6c00/6c40/6c94)`; init canal 10 (`FUN_801A62C4(param_9[6],…)`) | função de cena `decomp_003.c:12962` | `decomp_003.c:12970-12992` | C (corpo); produtor do descritor PENDENTE |
 | `FUN_802559FC` | `0x802559FC` | **Helper EABI de salvar GPRs** (NÃO é acessor de contexto) | compilador | disassembly: `stw r23,-0x24(r11)…`; par `FUN_80255A48` | C |
 | `FUN_8005CADC` | `0x8005CADC` | Chama teardown total | D (indireto; referência em `0x8034FE5C`) | `decomp_001.c:16796-16821` | C (corpo) |
 
