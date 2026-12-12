@@ -1,6 +1,6 @@
 # INVESTIGAÇÃO — TABELA DE FÁBRICAS E SELETOR RUNTIME
 
-**Data:** 13/12/2026 · **Tipo:** Estática (main.dol + decompilação + Capstone) · **Somente leitura**
+**Data:** 12/12/2026 · **Tipo:** Estática (main.dol + decompilação + Capstone) · **Somente leitura**
 
 ---
 

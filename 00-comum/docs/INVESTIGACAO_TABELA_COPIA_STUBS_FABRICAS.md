@@ -1,6 +1,6 @@
 # INVESTIGAÇÃO — TABELA DE CÓPIA DE CÓDIGO E STUBS DAS FÁBRICAS
 
-**Data:** 13/12/2026 · **Tipo:** Estática (main.dol + Capstone) · **Somente leitura**
+**Data:** 12/12/2026 · **Tipo:** Estática (main.dol + Capstone) · **Somente leitura**
 
 ---
 

@@ -217,7 +217,7 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   somente-leitura de um spawn natural de NPC.
 - Detalhe: `00-comum/docs/relatorios/INVESTIGACAO_FUN_8007DF64_CHAMADORES_INDIRETOS.md`.
 
-## 15. Documento central de conhecimento (13/12/2026)
+## 15. Documento central de conhecimento (12/12/2026)
 
 - **Principal referência para futuras sessões:**
   `00-comum/docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md` (16 seções, com fatos, hipóteses,
@@ -227,7 +227,7 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - Este documento e o `LOG.md` continuam sendo a fonte cronológica; o central não os substitui.
 - Nenhum código, binário ou configuração foi alterado nesta consolidação.
 
-## 16. Tabela de fábricas e seletor runtime (13/12/2026)
+## 16. Tabela de fábricas e seletor runtime (12/12/2026)
 
 - **Confirmado:** existem duas tabelas com ponteiros para as fábricas
   `FUN_800EAE04/800EAF18/800EB020`: `data1:0x80021C60` (trios `(ptr, fábrica, tamanho)`)
@@ -240,7 +240,7 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Hipótese (não demonstrada):** array de `data5` indexado por tipo de entidade.
 - Caminho dos documentos: `00-comum/docs/INVESTIGACAO_TABELA_FABRICAS_SELETOR_RUNTIME.md`.
 
-## 17. Bases SDA/SDA2 e tabelas de fábricas (13/12/2026)
+## 17. Bases SDA/SDA2 e tabelas de fábricas (12/12/2026)
 
 - **Confirmado:** `r13 (SDA) = 0x80578640` e `r2 (SDA2) = 0x80579E40`, definidos em
   `__init_registers` (`0x80004224-0x80004230`); pilha em `0x80587D40`.
@@ -250,7 +250,7 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Não comprovado:** envolvimento de módulos REL (nenhum `.rel` no repositório).
 - Relatório: `00-comum/docs/INVESTIGACAO_SDA_R13_R2_FABRICAS.md`.
 
-## 18. Tabela de cópia e stubs das fábricas (13/12/2026)
+## 18. Tabela de cópia e stubs das fábricas (12/12/2026)
 
 - **Confirmado:** registros `(fonte, tamanho, destino 0x8000C4xx)` a partir de `0x80021C30`;
   tamanhos conferem com as funções reais.
@@ -260,7 +260,7 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Não comprovado:** relação com o seletor de fábricas ou com a criação de personagens.
 - Relatório: `00-comum/docs/INVESTIGACAO_TABELA_COPIA_STUBS_FABRICAS.md`.
 
-## 19. FUN_800E4034 e descritores 0x8000C4xx (13/12/2026)
+## 19. FUN_800E4034 e descritores 0x8000C4xx (12/12/2026)
 
 - **Confirmado:** `FUN_800E4034` é destrutor/liberador de heap (r3=objeto; via
   `FUN_800545E4` → `FUN_80040E98`/`FUN_80094EC0`).
@@ -273,7 +273,7 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   tipo `0x56`, construtor base `FUN_8014FB80`). Relação com os descritores `0x8000C4xx`
   NÃO COMPROVADA. Módulos REL não estão no repositório (existem no disco do jogo).
 
-## 20. Cadeia das fábricas e ciclo de vida (13/12/2026)
+## 20. Cadeia das fábricas e ciclo de vida (12/12/2026)
 
 - **Confirmado:** família de construtores com vtables que compartilham
   `+0x18/+0x48/+0x4C/+0x98/+0xC4`; `FUN_800E40B8` (0x16A8 B, vtable `0x8035B878`, tipo `0x56`).
@@ -282,3 +282,51 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   descritores, relação com personagens jogáveis.
 - **Inacessível:** módulos REL e suas relocações (disco do jogo não disponível no repositório).
 - Relatório: `00-comum/docs/INVESTIGACAO_CADEIA_FABRICAS_CICLO_VIDA.md`.
+
+## 21. Fontes externas ao DOL esgotadas (12/12/2026)
+
+- **Confirmado:** não há módulos REL no material disponível (árvore extraída sem `.rel`;
+  1931 entradas de `RUNEFACTORY.dat` sem candidato a REL).
+- **Confirmado:** dos 183 arquivos `.arc` (U8, ~12,4 MB), nenhum contém referência a
+  `FUN_800E40B8`, `FUN_800EAE04`, `0x8035B878`, descritores `0x8000C4xx` ou `FUN_800E4034`.
+- **Conclusão:** a investigação de fontes externas ao DOL está esgotada com o material
+  disponível; o `main.dol` é a única fonte de código. As tabelas de fábricas/descritores
+  permanecem sem consumidor identificável (possivelmente material de desenvolvimento).
+- Detalhe: `00-comum/docs/LOG.md` (seção de 12/12/2026).
+
+## 22. Auditoria do caminho nativo de criação de atores (12/12/2026)
+
+- **Confirmado:** cadeia de criação/registro ponta a ponta até `FUN_8007B03C` (ver §3 do
+  documento `AUDITORIA_CAMINHO_NATIVO_CRIACAO_ATORES.md`).
+- **Não localizado:** dispatcher por frame do método `+0x98` (varredura `lwz +0x98`→`bctrl`
+  no DOL: 0 ocorrências); entrada do ator na cadeia de desenho; associação ator↔controle.
+- **Não comprovado:** separação real `ctrl[0]`/`ctrl[1]`; liberação segura de recursos.
+- **Veredicto:** critério final (menor conjunto nativo para 2º ator controlável) ainda não
+  respondível; elo principal ausente = dispatcher `+0x98` + associação de controle.
+- Documento: `00-comum/docs/AUDITORIA_CAMINHO_NATIVO_CRIACAO_ATORES.md`.
+
+## 23. FUN_80074EB8 e iteração de atores (12/12/2026)
+
+- **Confirmado:** `FUN_80074EB8` (`0x80074EB8`, 284 B; `decomp_002.c:12494-12528`) percorre
+  `0x8046B7E4` e `0x8046AD74` e, para atores com bit 31 em `+0x9C`, chama `+0x54`, `+0x0C`,
+  `+0x10` (nessa ordem). Não remove nós e não chama `+0x98`.
+- **Chamadores:** `FUN_80074FD4` (`:12551`) e rotina de setup de cena (`:12964`).
+- **Contradito:** a ideia de que `FUN_80074EB8` seja o dispatcher por frame.
+- **Não comprovado:** semântica dos métodos `+0x54/+0x0C/+0x10` e do bit 31 de `+0x9C`;
+  identidade da lista `0x8046AD74`; dispatcher do `+0x98` (busca ampliada pendente).
+- Documento: `00-comum/docs/INVESTIGACAO_FUN_80074EB8_DISPATCHER_ATORES.md`.
+
+## 24. Métodos virtuais de FUN_80074EB8 (12/12/2026, PARCIAL)
+
+- **Confirmado (parcial):** `FUN_8013DF88` (`+0x54`) não é destruidor: spawna ator
+  (`FUN_800A4340`), vincula `+0x2C8`/`+0xB20` e alterna bits 26/29 de `+0x9C`.
+- **Pendente:** `FUN_8013DD20` (`+0x0C`, `decomp_010.c:2006`) e `FUN_800938DC`
+  (`+0x10`, `decomp_003.c:9215`) não analisadas; semântica completa de `FUN_8013DF88` não
+  comprovada; bits 30/31 e dispatcher `+0x98` continuam abertos.
+- Detalhe: `00-comum/docs/INVESTIGACAO_FUN_80074EB8_DISPATCHER_ATORES.md` (adendo).
+
+## 25. Item 2 concluído: FUN_8013DD20 e FUN_800938DC (12/12/2026)
+
+- **Confirmado:** `FUN_8013DD20` (`+0x0C`) atualiza a máquina de estados/efeito do objeto acoplado em `+0x2C8`; `FUN_800938DC` (`+0x10`) atualiza os 12 componentes de `+0x26C`. Nenhum é destruidor; nenhum altera listas ou `+0x9C`.
+- **Sequência `+0x54 → +0x0C → +0x10`:** ATUALIZAÇÃO (PROVÁVEL), não limpeza.
+- **Pendente:** bits 30/31, dispatcher `+0x98`, comparação NPC (`0x80062998/0x80067984/0x80067CF0`), ator-slot-controle, significado do float.

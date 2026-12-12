@@ -1,6 +1,6 @@
 # INVESTIGAÇÃO — FUN_800E4034 E REGISTROS 0x8000C4xx
 
-**Data:** 13/12/2026 · **Tipo:** Estática (main.dol + Capstone) · **Somente leitura**
+**Data:** 12/12/2026 · **Tipo:** Estática (main.dol + Capstone) · **Somente leitura**
 
 ---
 
@@ -93,7 +93,7 @@ classe.
 
 ---
 
-# ADENDO 13/12/2026 — FUN_800E40B8 (alocador par)
+# ADENDO 12/12/2026 — FUN_800E40B8 (alocador par)
 
 Disassembly `0x800E40B8-0x800E41C4`:
 

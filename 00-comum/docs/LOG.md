@@ -4154,7 +4154,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
   Relatório: `00-comum/docs/relatorios/INVESTIGACAO_FUN_8007DF64_CHAMADORES_INDIRETOS.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
-## CONSOLIDAÇÃO DO CONHECIMENTO TÉCNICO — 13/12/2026
+## CONSOLIDAÇÃO DO CONHECIMENTO TÉCNICO — 12/12/2026
 
 - **Criado:** `00-comum/docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md` (16 seções: arquitetura,
   banco de funções, caminhos de criação, família FUN_800AFB38, recursos, ciclo de vida,
@@ -4172,7 +4172,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
   ModernGekko executava x sem hook válido.
 - **Somente documentação:** nenhum código, binário, configuração, RAM ou commit foi alterado.
 
-## INVESTIGAÇÃO DA TABELA DE FÁBRICAS E SELETOR RUNTIME — 13/12/2026
+## INVESTIGAÇÃO DA TABELA DE FÁBRICAS E SELETOR RUNTIME — 12/12/2026
 
 - **Tabela de fábricas LOCALIZADA (confirmado por leitura de words):**
   - `data1:0x80021C60` - trios `(ptr 0x8000C4xx, fábrica, tamanho)`: inclui `0x800EAE04`
@@ -4188,7 +4188,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - Relatório: `00-comum/docs/INVESTIGACAO_TABELA_FABRICAS_SELETOR_RUNTIME.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
-## INVESTIGAÇÃO SDA (r13/r2) E ACESSO ÀS TABELAS DE FÁBRICAS — 13/12/2026
+## INVESTIGAÇÃO SDA (r13/r2) E ACESSO ÀS TABELAS DE FÁBRICAS — 12/12/2026
 
 - **CONFIRMADO (disassembly de `.init`):** `__init_registers` (0x800041A8) inicializa
   `r13 = 0x80578640` (`0x8000422C: lis r13,-0x7fa9; 0x80004230: ori r13,r13,0x8640`) e
@@ -4204,7 +4204,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - Relatório: `00-comum/docs/INVESTIGACAO_SDA_R13_R2_FABRICAS.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
-## INVESTIGAÇÃO DA TABELA DE CÓPIA E STUBS DAS FÁBRICAS — 13/12/2026
+## INVESTIGAÇÃO DA TABELA DE CÓPIA E STUBS DAS FÁBRICAS — 12/12/2026
 
 - **CONFIRMADO:** a tabela a partir de 0x80021C30 tem registros de 12 B no formato
   `(função-fonte, tamanho real da função, destino 0x8000C4xx)`; o campo tamanho coincide
@@ -4220,7 +4220,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - Relatório: `00-comum/docs/INVESTIGACAO_TABELA_COPIA_STUBS_FABRICAS.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
-## INVESTIGAÇÃO DE FUN_800E4034 E REGISTROS 0x8000C4xx — 13/12/2026
+## INVESTIGAÇÃO DE FUN_800E4034 E REGISTROS 0x8000C4xx — 12/12/2026
 
 - **CONFIRMADO (disassembly):** FUN_800E4034 (132 B) é um helper de liberação de heap:
   recebe o objeto em r3, consulta FUN_800545E4() e libera via FUN_80040E98 ou FUN_80094EC0.
@@ -4235,7 +4235,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - Relatório: `00-comum/docs/INVESTIGACAO_FUN_800E4034_REGISTROS.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
-## ADENDO FUN_800E40B8 (ALOCADOR PAR) — 13/12/2026
+## ADENDO FUN_800E40B8 (ALOCADOR PAR) — 12/12/2026
 
 - **CONFIRMADO (disassembly 0x800E40B8-0x800E41C4):** fábrica/alocadora de `0x16A8` B,
   construtor base `FUN_8014FB80`, vtable `0x8035B878`, despacho `+0xC4` com tipo `0x56`;
@@ -4247,7 +4247,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
   permanece inacessível estaticamente. Ferramentas locais: `99-referencias/ferramentas/Rune-Factory-Frontier-Tools`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
-## CADEIA DAS FÁBRICAS E CICLO DE VIDA DOS ATORES — 13/12/2026
+## CADEIA DAS FÁBRICAS E CICLO DE VIDA DOS ATORES — 12/12/2026
 
 - **CONFIRMADO:** família de construtores com métodos compartilhados nas vtables
   (`+0x18=FUN_800B29B0`, `+0x48=FUN_8007DF64`, `+0x4C=FUN_800B62F4`, `+0x98=FUN_800661D8`,
@@ -4261,4 +4261,82 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - **INACESSÍVEL:** identificação de REL, relocações e chamadores externos - o disco do jogo
   não está no repositório (as ferramentas de extração existem em `99-referencias/ferramentas`).
 - Relatório: `00-comum/docs/INVESTIGACAO_CADEIA_FABRICAS_CICLO_VIDA.md`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## FONTES EXTERNAS AO DOL ESGOTADAS (MATERIAL DISPONÍVEL) — 12/12/2026
+
+- **Disco local**: `RUNEFACTORY.bin` (30952 B) + `RUNEFACTORY.dat` (572 436 480 B) em
+  `01-engenharia-reversa/assets/rom_extraida/DATA/files/`; imagem `RFF_USA.rvz` em
+  `E:\GAMES\Dolphin-x64\roms`.
+- **Nenhum módulo REL**: árvore extraída sem `.rel`; varredura heurística (header REL:
+  nsec, tabela de seções, flags, versão, prolog/epilog, next/prev=0) nas 1931 entradas de
+  `RUNEFACTORY.dat` → 0 candidatos.
+- **183 arquivos `.arc`** (U8, magic `55AA382D`, total ~12,4 MB): busca das words
+  `0x800E40B8`, `0x800EAE04`, `0x8035B878`, `0x8000C484`, `0x8000C46C`, `0x800E4034`
+  em todos eles → **0 ocorrências**.
+- **Conclusão formal**: com o material disponível, a investigação de fontes externas ao
+  DOL está esgotada. Não há módulos executáveis, tabelas de relocação ou registros de
+  classes que referenciem as fábricas. O `main.dol` permanece a única fonte de código.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## AUDITORIA DO CAMINHO NATIVO DE CRIAÇÃO DE ATORES — 12/12/2026
+
+- **CONFIRMADO (já documentado, reutilizado):** cadeia `FUN_800A4260 → FUN_800731A8/184/C8
+  → FUN_80072D2C → callbacks → FUN_800731EC → vtable+0x48 → FUN_80093AD4 → FUN_800F2B5C
+  → FUN_800622F8 → FUN_8007B0F4/B03C → flags +0x9C → FUN_800A4490 → 10× +0x4C`.
+- **NOVO resultado negativo:** varredura no `.text` do DOL por `lwz rX,0x98(rY)` seguido de
+  `bctrl` (até 6 instruções) → **0 ocorrências**. O dispatcher por frame do `+0x98`
+  continua NÃO LOCALIZADO.
+- **Pista parcial:** `FUN_80074EB8` (`decomp_002.c:12494-12520`) percorre a lista de atores e
+  chama métodos de vtable (`+0x54/+0x0C/+0x10`) para `ator+0x27 < 0` - iteração real da lista,
+  mas sem prova de chamada do `+0x98`.
+- **NÃO COMPROVADOS:** entrada de desenho do ator registrado; associação ator↔slot↔controle;
+  separação real ctrl[0]/ctrl[1] (gates falsos); liberação segura dos recursos no despawn.
+- **Veredicto:** elo ausente principal = dispatcher `+0x98` + associação ator↔controle;
+  critério final ainda não respondível com evidência completa.
+- Documento: `00-comum/docs/AUDITORIA_CAMINHO_NATIVO_CRIACAO_ATORES.md`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## INVESTIGAÇÃO DE FUN_80074EB8 E DISPATCHER DE ATORES — 12/12/2026
+
+- **Objetivo:** entender `FUN_80074EB8` (iteração da lista de atores) e a pendência do dispatcher `+0x98`.
+- **Funções analisadas:** `FUN_80074EB8` (completa), `FUN_80074FD4` (chamador), vtable `0x80363E80`
+  (`+0x54=FUN_8013DF88`, `+0x0C=FUN_8013DD20`, `+0x10=FUN_800938DC`).
+- **Descobertas novas:**
+  - `FUN_80074EB8` percorre `0x8046B7E4` e `0x8046AD74` e, para atores com bit 31 em `+0x9C`,
+    chama `+0x54` (com float e `ator[0x40]`), `+0x0C` e `+0x10`, nessa ordem.
+  - Não remove nós da lista e não chama `+0x98`.
+  - Chamadores: `FUN_80074FD4` (`decomp_002.c:12551`) e rotina de setup de cena (`:12964`).
+- **Resultados negativos:** a hipótese de que `FUN_80074EB8` fosse o dispatcher por frame está
+  CONTRADITA; o padrão `lwz +0x98 → bctrl` continua ausente no DOL (0 ocorrências).
+- **Pendências:** dispatcher `+0x98`; semântica de `+0x54/+0x0C/+0x10`; bit 31 de `+0x9C`;
+  lista `0x8046AD74`; associação ator-controle.
+- **Documentos criados/atualizados:** `INVESTIGACAO_FUN_80074EB8_DISPATCHER_ATORES.md`,
+  `CONHECIMENTO_TECNICO_CONSOLIDADO.md`, `INDICE_CONTINUIDADE_IA.md`, `LOG.md`, `ESTADO_CONSOLIDADO.md`.
+- **Restrições respeitadas:** somente leitura estática; nenhuma escrita na RAM, nenhum spawn,
+  nenhum savestate, nenhum gate alterado, nenhum commit.
+
+## ITEM 2 (PARCIAL) - MÉTODOS VIRTUAIS DE FUN_80074EB8 - 12/12/2026
+
+- **FUN_8013DF88** (`+0x54`, `decomp_010.c:2093+`): analisada em parte. NÃO é destruidora:
+  spawna ator via FUN_800A4340, vincula `+0x2C8`/`+0xB20` e alterna os bits 26/29 (`0x24000000`)
+  de `+0x9C`. Não toca bits 30/31 no trecho lido. Papel exato NÃO COMPROVADO.
+- **FUN_8013DD20** (`+0x0C`, `decomp_010.c:2006`) e **FUN_800938DC** (`+0x10`,
+  `decomp_003.c:9215`): localizadas, NÃO analisadas - item NÃO concluído.
+- **Documentos:** `INVESTIGACAO_FUN_80074EB8_DISPATCHER_ATORES.md` (adendo),
+  `CONHECIMENTO_TECNICO_CONSOLIDADO.md`, `INDICE_CONTINUIDADE_IA.md`, `LOG.md`,
+  `ESTADO_CONSOLIDADO.md`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## ITEM 2 (CONCLUÍDO) - FUN_8013DD20 E FUN_800938DC - 12/12/2026
+
+- **FUN_8013DD20** (`+0x0C`, `decomp_010.c:2008-2089`): update do objeto acoplado em
+  `+0x2C8` (máquina de estados `+0x2CB`, timer `+0x2CC`, efeito `+0x2CA` via
+  `FUN_800d7768`/`FUN_8015811c`, cleanup `FUN_8013e23c`, final `FUN_80093790`).
+  Não toca `+0x9C` nem listas.
+- **FUN_800938DC** (`+0x10`, `decomp_003.c:9217-9234`): se `+0x254 != 3`, `FUN_800F35D4`
+  + laço de 12 componentes em `+0x26C` chamando `+0x10` de cada. Não é destruidor.
+- **Conclusão:** a sequência de FUN_80074EB8 (`+0x54 → +0x0C → +0x10`) é de ATUALIZAÇÃO,
+  não de limpeza. O float `FLOAT_8057272c` tem significado NÃO COMPROVADO.
+- **Pendente:** bits 30/31 de `+0x9C`; dispatcher `+0x98`; comparação NPC; ator-controle.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**

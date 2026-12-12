@@ -30,6 +30,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 8. `relatorios/INVESTIGACAO_FUN_8007DF64_CHAMADORES_INDIRETOS.md`
 9. `../evidencias/spawn_pc07_controlado/` (JSONs + `.sha256`)
 10. `../ferramentas/debug/` (monitor C++/Python e diagnósticos)
+11. `INVESTIGACAO_FUN_80074EB8_DISPATCHER_ATORES.md`
 
 ## Últimas descobertas
 
@@ -38,6 +39,15 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - `FUN_800AFB38` = método `+0xC0` de ~77 vtables; adquire L1/L2 manualmente (possível dupla aquisição).
 - Fábrica `FUN_800EAE04` aloca `0x1690` B, atribui vtable `0x80357768`, despacha `+0xC4` (tipo `0xB4`).
 - Varredura PPC validada (448 referências ao pool `0x804863D8`).
+- `FUN_80074EB8` analisada: processa atores marcados (`+0x9C` bit 31) em duas listas chamando
+  `+0x54/+0x0C/+0x10`; **não** é o dispatcher de update e não remove nós. Dispatcher do `+0x98`
+  continua NÃO LOCALIZADO.
+- `FUN_8013DF88` (`+0x54`) analisada parcialmente: spawna/vincula ator e alterna bits 26/29 de
+  `+0x9C` — NÃO é destruidor.
+- `FUN_8013DD20` (`+0x0C`) e `FUN_800938DC` (`+0x10`) analisadas: a sequência de
+  `FUN_80074EB8` é de **ATUALIZAÇÃO** (efeito acoplado + 12 componentes), não de limpeza.
+- Ainda pendentes: bits 30/31 de `+0x9C`, dispatcher `+0x98`, comparação NPC
+  (`0x80062998/0x80067984/0x80067CF0`), associação ator-slot-controle.
 
 ## Pendências prioritárias
 

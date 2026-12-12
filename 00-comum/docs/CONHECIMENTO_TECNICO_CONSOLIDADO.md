@@ -1,7 +1,7 @@
 # CONHECIMENTO TÉCNICO CONSOLIDADO — RF-Coop
 
-> **Status:** documento de consolidação (13/12/2026). Consolida o que está registrado nos relatórios
-> históricos e nas investigações de 11–13/12/2026. Não substitui o `LOG.md` (cronologia completa) nem
+> **Status:** documento de consolidação (12/12/2026). Consolida o que está registrado nos relatórios
+> históricos e nas investigações de 11–12/12/2026. Não substitui o `LOG.md` (cronologia completa) nem
 > os relatórios originais, que permanecem intactos.
 > **Legenda:** C = comprovado · FE = forte evidência · H = hipótese · D = desconhecido.
 > Quando dois documentos divergem, as duas versões são preservadas com data e origem.
@@ -83,6 +83,10 @@
 | `FUN_8007AFCC` | `0x8007AFCC` | Remoção: count-- | `FUN_8007AFF0` | `decomp_002.c:16467` | C |
 | `FUN_8007B03C` | `0x8007B03C` | Registra ator (busca antes de inserir) | `FUN_800731EC` | `decomp_002.c:16502-16517` | C |
 | `FUN_8007E64C` | `0x8007E64C` | Processa controle do ator | frame | docs 10/12 | C (chamada) |
+| `FUN_80074EB8` | `0x80074EB8` | Processa atores marcados (`+0x9C` bit 31) nas listas `0x8046B7E4` e `0x8046AD74`, chamando `+0x54/+0xC/+0x10`; não remove nós e não chama `+0x98` | `FUN_80074FD4` (`:12551`); setup de cena (`:12964`) | `decomp_002.c:12494-12528` | C (iteração); dispatcher CONTRADITO |
+| `FUN_8013DF88` | `0x8013DF88` | `+0x54` da vtable Raguna: spawna ator (`FUN_800A4340`), vincula `+0x2C8`/`+0xB20`, alterna bits 26/29 de `+0x9C`; NÃO é destruidor | `FUN_80074EB8` (via vtable) | `decomp_010.c:2093+` | C (parcial); papel exato NÃO COMPROVADO |
+| `FUN_8013DD20` | `0x8013DD20` | `+0x0C`: update da máquina de estados/efeito do objeto acoplado em `+0x2C8` (timer, `FUN_800d7768`, `FUN_8015811c`, `FUN_80093790`); não toca `+0x9C` nem listas | `FUN_80074EB8` (via vtable) | `decomp_010.c:2008-2089` | C |
+| `FUN_800938DC` | `0x800938DC` | `+0x10`: se `+0x254 != 3`, chama `FUN_800F35D4` e atualiza os 12 componentes de `+0x26C` (stride 0xAC) via `+0x10` de cada um | `FUN_80074EB8` (via vtable) | `decomp_003.c:9217-9234` | C |
 | `FUN_802559FC` | `0x802559FC` | **Helper EABI de salvar GPRs** (NÃO é acessor de contexto) | compilador | disassembly: `stw r23,-0x24(r11)…`; par `FUN_80255A48` | C |
 | `FUN_8005CADC` | `0x8005CADC` | Chama teardown total | D (indireto; referência em `0x8034FE5C`) | `decomp_001.c:16796-16821` | C (corpo) |
 
