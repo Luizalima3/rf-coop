@@ -1,17 +1,27 @@
 {
  "binario": {
-  "text1_sha256": "fb1f489c95e6a03db0eab0aee1e64a0aa86e67202e8fc2fbf7ee4a929bbd2b0d",
-  "text1_base": "0x800308A0",
-  "data5_sha256": "425b4bcc93a4322ff9e3f19258a5b724225cc5e178b4774cfd6bab6e51baccdd",
-  "data5_base": "0x8034C400",
-  "decomp": "01-engenharia-reversa/decomp/decomp_ruf/reports/ghidra_dump/decomp_012.c"
+  "text1": {
+   "caminho": "01-engenharia-reversa/executavel/main_dol_extraido/text1.bin",
+   "base": "0x800308A0",
+   "sha256": "fb1f489c95e6a03db0eab0aee1e64a0aa86e67202e8fc2fbf7ee4a929bbd2b0d"
+  },
+  "data5": {
+   "caminho": "01-engenharia-reversa/executavel/main_dol_extraido/data5.bin",
+   "base": "0x8034C400",
+   "sha256": "425b4bcc93a4322ff9e3f19258a5b724225cc5e178b4774cfd6bab6e51baccdd"
+  }
  },
  "n_acoes": 36,
- "n_metodos_unicos": 74,
+ "n_metodos_unicos": 76,
+ "contagem_classificacoes": {
+  "FORTE EVIDENCIA (efeitos diretos ausentes)": 49,
+  "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)": 26,
+  "PENDENTE (bctrl nao resolvido)": 1
+ },
  "metodos": [
   {
    "funcao": "0x800B3E60",
-   "n_acoes": 34,
+   "n_acoes": 35,
    "acoes": [
     0,
     1,
@@ -46,7 +56,8 @@
     30,
     31,
     32,
-    34
+    34,
+    35
    ],
    "slots": [
     28
@@ -54,6 +65,7 @@
    "vtables": [
     2151078684,
     2151078728,
+    2151078772,
     2151078816,
     2151078860,
     2151078904,
@@ -121,12 +133,13 @@
     2152460632,
     2152460640,
     2152460648,
-    2152460656
+    2152460656,
+    2152460676
    ]
   },
   {
    "funcao": "0x80150140",
-   "n_acoes": 34,
+   "n_acoes": 35,
    "acoes": [
     0,
     1,
@@ -161,7 +174,8 @@
     30,
     31,
     32,
-    34
+    34,
+    35
    ],
    "slots": [
     24
@@ -169,6 +183,7 @@
    "vtables": [
     2151078684,
     2151078728,
+    2151078772,
     2151078816,
     2151078860,
     2151078904,
@@ -236,7 +251,8 @@
     2152460632,
     2152460640,
     2152460648,
-    2152460656
+    2152460656,
+    2152460676
    ]
   },
   {
@@ -1085,6 +1101,38 @@
    ],
    "entradas": [
     2152460592
+   ]
+  },
+  {
+   "funcao": "0x8016C904",
+   "n_acoes": 1,
+   "acoes": [
+    35
+   ],
+   "slots": [
+    8
+   ],
+   "vtables": [
+    2151078772
+   ],
+   "entradas": [
+    2152460676
+   ]
+  },
+  {
+   "funcao": "0x8016C914",
+   "n_acoes": 1,
+   "acoes": [
+    35
+   ],
+   "slots": [
+    16
+   ],
+   "vtables": [
+    2151078772
+   ],
+   "entradas": [
+    2152460676
    ]
   },
   {

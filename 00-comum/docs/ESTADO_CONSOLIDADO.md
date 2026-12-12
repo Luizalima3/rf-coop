@@ -801,10 +801,12 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   Player** (`+0xDA4`, `+0xDAC`); ação corrente é por instância. Dos 74 métodos,
   37 sem estado (decomp) e 37 pendentes. Os dois slots compartilhados
   `+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`) em
-  assembly → vazios/stateless (C). Ferramenta reproduzível de assembly auditou
-  os 74 métodos: **0** escritas diretas no objeto de ação ou nos 3 globais;
-  callbacks despachados pela vtable do Player (24) ou Player/subobjeto (1
-  manual; `0x8016B994`); profundidade de callbacks P. Dois Players na mesma
+  assembly → vazios/stateless (C). Ferramenta reproduzível de assembly
+  reconstruiu a tabela pelo índice (36 ações, **76 métodos únicos**; a contagem
+  anterior de 74 estava errada) e auditou todos: **0** escritas diretas no objeto
+  de ação ou nos 3 globais; 49 sem chamada indireta; 26 com `bctrl` na vtable do
+  Player (16 slots resolvidos); 1 com `bctrl` não resolvido em subobjeto do
+  Player (`0x8016B994`); profundidade dos callbacks P. Dois Players na mesma
   tabela: **FORTE EVIDÊNCIA**, não prova final.
 - **Documentação:** índice corrigido (PLANO_CONTINUACAO = histórico); README
   corrigido; contagem de métodos recalculada (37/74).

@@ -565,10 +565,13 @@ Resumo (a cronologia completa está em `LOG.md`):
   `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`) — funções vazias, sem estado
   (cada uma é exatamente 4 B; a função seguinte começa em +4, `FUN_80150144` e
   `FUN_800B3E64`).
-- **FE (assembly 12/12):** ferramenta reproduzível auditou os 74 métodos: 0
-  escritas diretas no objeto de ação ou nos 3 globais; `bctrl` pela vtable do
-  Player (24) ou Player/subobjeto (1 manual). Profundidade dos callbacks: P.
-  Artefatos em `01-engenharia-reversa/acoes/auditoria_assembly/`.
+- **FE (assembly 12/12):** ferramenta reproduzível reconstruiu a tabela de ações
+  pelo índice: **36 ações e 76 métodos únicos** (a contagem anterior de 74
+  estava errada). Auditou todos: 0 escritas diretas no objeto de ação ou nos 3
+  globais; 49 sem chamada indireta; 26 com `bctrl` na vtable do Player
+  (16 slots resolvidos); 1 com `bctrl` não resolvido em subobjeto do Player
+  (`0x8016B994`). Profundidade dos callbacks: P. Artefatos em
+  `01-engenharia-reversa/acoes/auditoria_assembly/`.
 - **P:** bit 31 de `+0x9C`, segundo índice na fábrica, segundo controle em
   runtime, associação Player↔ator, render/câmera.
 - Detalhe: `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.

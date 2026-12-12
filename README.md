@@ -62,7 +62,7 @@ A câmera dupla e a interface para dois jogadores ainda não têm solução defi
 - A infraestrutura nativa de input lê **quatro canais** de controle.
 - A **fábrica do Player Object** foi identificada, assim como o **caminho nativo de update** e o integrador de movimento.
 - A **lista de registro** de objetos aceita múltiplos nós.
-- A **tabela de ações** do Player: 37 dos 74 métodos foram analisados sem estado próprio; os outros 37 continuam pendentes.
+- A **tabela de ações** do Player: 36 ações e 76 métodos únicos; a auditoria de assembly não encontrou escrita no objeto de ação nem nos globais auditados, mas a profundidade dos callbacks continua pendente.
 - Existem **estado global** (ponteiro do Player, índice de input, bitmap de botões) e um problema de **identidade no teardown** que precisam ser resolvidos.
 
 **O que ainda não está comprovado:**

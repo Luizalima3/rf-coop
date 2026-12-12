@@ -239,15 +239,18 @@ segurança da chamada direta de `m0C`/`m10`.
 **Aprofundamento da tabela de ações (12/12):** `FUN_8016D4D0` e
 `FUN_8016D614` **apenas leem** a tabela (`*param_1`); escrevem no Player
 (`+0xDA4`, `+0xEB4`, `+0xDA8`, `+0xDAC`). A ação corrente é por Player (C), os
-objetos de ação são estáticos e recebem o Player por argumento. Dos 74 métodos
-únicos, 37 são sem estado no decomp; os slots compartilhados
-`+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`) e
-cada um tem exatamente 4 B (a função seguinte começa em +4). A ferramenta
+objetos de ação são estáticos e recebem o Player por argumento. A ferramenta
 reproduzível de assembly (`01-engenharia-reversa/acoes/auditoria_assembly/`)
-auditou os 74 métodos: **0 escritas diretas no objeto de ação ou nos 3 globais**;
-`bctrl` pela vtable do Player (24) ou Player/subobjeto (1 manual,
-`0x8016B994`). A profundidade dos callbacks permanece P. Detalhe e tabela
-completa: `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
+reconstruiu a tabela pelo índice: **36 ações e 76 métodos únicos** (a contagem
+anterior de 74 vinha de um parse alinhado a 8 B). Resultado: **0 escritas
+diretas no objeto de ação ou nos 3 globais**; 49 métodos sem chamada indireta;
+26 com `bctrl` na vtable do Player (16 slots resolvidos, incluindo
+`+0x19C = FUN_800AFFF8` getter, `+0x1D0 = FUN_800B062C`, `+0x1A4 = FUN_800AF9C8`,
+`+0x140 = FUN_8005A80C`); 1 com `bctrl` não resolvido em subobjeto do Player
+(`0x8016B994`). Os slots compartilhados `+0x18 = FUN_80150140` e
+`+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`; exatamente 4 B cada). A
+profundidade dos callbacks permanece P. Detalhe e tabela completa:
+`AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.
 
 ## 7. RECOMENDAÇÃO
 

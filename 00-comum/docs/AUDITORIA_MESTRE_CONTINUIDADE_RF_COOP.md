@@ -135,17 +135,31 @@ Resultado (reproduzível pelo comando no README da ferramenta):
 
 | Métrica | Valor |
 |---|---|
-| Ações | 36 |
-| Métodos únicos | 74 |
+| Ações | 36 (ids 0x00–0x23) |
+| Métodos únicos | **76** (correção: a contagem anterior de 74 vinha de um parse alinhado a 8 B que errava as entradas fora de ordem) |
 | Com escrita direta no objeto de ação | **0** |
 | Com escrita direta nos 3 globais auditados | **0** |
+| Funções com limite confirmado pelo símbolo seguinte | 76 |
 | Sem chamada indireta | 49 |
-| Com `bctrl` despachado pela vtable do Player | 24 |
-| Com `bctrl` no Player/subobjeto (classificação manual `0x8016B994`) | 1 |
+| Com `bctrl` despachado pela vtable do Player | 26 |
+| Com `bctrl` não resolvido (subobjeto `Player+0x15F4`, `0x8016B994`) | 1 |
 | Profundidade de callbacks | **P** |
 
-Conclusão: nenhuma ação mantém estado no próprio objeto de ação nem toca
-diretamente `DAT_80571140`, `DAT_805711D4` ou o bitmap. A independência dos
+Slots de `bctrl` efetivamente usados (resolvidos na vtable `0x80366250`):
+
+| Slot | Usos | Destino | Slot | Usos | Destino |
+|---|---|---|---|---|---|
+| `+0x02C` | 3 | `FUN_800B0000` (getter `+0xD44`) | `+0x1B8` | 10 | `FUN_800B04C4` |
+| `+0x050` | 1 | `FUN_800B5018` | `+0x1BC` | 9 | `FUN_800B0500` |
+| `+0x054` | 1 | `FUN_800B50CC` | `+0x1C0` | 1 | `FUN_800B053C` |
+| `+0x058` | 1 | `FUN_800B3FD8` | `+0x1C4` | 1 | `FUN_800B0578` |
+| `+0x138` | 2 | `FUN_800B0264` (getter `+0xE8C`) | `+0x1C8` | 1 | `FUN_800B05B4` |
+| `+0x140` | 1 | `FUN_8005A80C` (getter `+0x1A8`) | `+0x1D0` | 12 | `FUN_800B062C` |
+| `+0x19C` | 13 | `FUN_800AFFF8` (getter `+0xDA0`) | `+0x1D4` | 7 | `FUN_800B0668` |
+| `+0x1A4` | 1 | `FUN_800AF9C8` | `+0x1E4` | 1 | `FUN_800B52D8` |
+
+Nenhum desses destinos acessa diretamente os 3 globais (verificado em decomp; os fora do dump foram desmontados: getters de 1 instrução ou operações no próprio objeto). Conclusão: nenhuma ação mantém estado no próprio objeto de ação nem toca diretamente
+`DAT_80571140`, `DAT_805711D4` ou o bitmap. A independência dos
 objetos de ação é **FORTE EVIDÊNCIA**; a segurança completa dos callbacks em
 profundidade continua **PENDENTE**.
 

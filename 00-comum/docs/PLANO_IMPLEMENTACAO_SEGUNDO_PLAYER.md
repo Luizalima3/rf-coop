@@ -6,13 +6,13 @@
 > P = PENDENTE.
 
 > **CORREÇÕES POSTERIORES (12/12/2026) — ver `DECISAO_ARQUITETURAL_PRE_POC_P2.md`:**
-> - A tabela de ações **não** está provada stateless: são 36 ações, 74 métodos
->   únicos, **37 analisados** (nenhum escreve no objeto de ação nem em globais) e
->   **37 não decompilados**. Desses, `+0x18 = FUN_80150140` e
->   `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`). A ferramenta de assembly
->   auditou os 74: **0 escritas diretas no objeto de ação ou nos 3 globais**;
->   callbacks pela vtable do Player (24) ou Player/subobjeto (1 manual). A
->   profundidade dos callbacks é PENDENTE — não chamar a tabela inteira de
+> - A tabela de ações **não** está provada stateless: a ferramenta de assembly
+>   reconstruiu **36 ações e 76 métodos únicos** (a contagem anterior de 74
+>   estava errada) e auditou todos: **0 escritas diretas no objeto de ação ou
+>   nos 3 globais**; 49 sem chamada indireta; 26 com `bctrl` na vtable do Player;
+>   1 com `bctrl` não resolvido em subobjeto do Player (`0x8016B994`). Os slots
+>   `+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`).
+>   A profundidade dos callbacks é PENDENTE — não chamar a tabela inteira de
 >   stateless.
 > - Criar P2 "mantendo `DAT_80571140` em P1" **não está resolvido**:
 >   `FUN_80075094` sempre sobrescreve o global e registra na lista. Para manter P1

@@ -1,5610 +1,5168 @@
 {
  "0x800B3E60": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x800B3E60",
+  "fim": "0x800B3E64",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148220512,
+    "0x800B3E60",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148220512,
-  "fim": 2148220516,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x80150140": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x80150140",
+  "fim": "0x80150144",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148860224,
+    "0x80150140",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148860224,
-  "fim": 2148860228,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x80169DD0": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148965984,
-    "stfs",
-    "f1, 0xf7c(r31)",
-    "0xF7C"
+  "inicio": "0x80169DD0",
+  "fim": "0x80169EC8",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 62,
+  "objeto_acao": {
+   "leituras": [
+    [
+     2148966040,
+     "lwz",
+     "r12, 0(r30)",
+     "0x0"
+    ]
    ],
-   [
-    2148965996,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148965884,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148965976,
+     "lwz",
+     "r4, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148966012,
+     "lwz",
+     "r4, 0xf78(r31)",
+     "0xF78"
+    ]
    ],
-   [
-    2148966004,
-    "stfs",
-    "f1, 0xd50(r31)",
-    "0xD50"
-   ],
-   [
-    2148966028,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
-   ],
-   [
-    2148966036,
-    "stfs",
-    "f1, 0xd50(r31)",
-    "0xD50"
+   "escritas": [
+    [
+     2148965984,
+     "stfs",
+     "f1, 0xf7c(r31)",
+     "0xF7C"
+    ],
+    [
+     2148965996,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148966004,
+     "stfs",
+     "f1, 0xd50(r31)",
+     "0xD50"
+    ],
+    [
+     2148966028,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148966036,
+     "stfs",
+     "f1, 0xd50(r31)",
+     "0xD50"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [
-   [
-    2148966040,
-    "lwz",
-    "r12, 0(r30)",
-    "0x0"
-   ]
-  ],
-  "leituras_player": [
-   [
-    2148965884,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148965976,
-    "lwz",
-    "r4, 0xf78(r31)",
-    "0xF78"
-   ],
-   [
-    2148966012,
-    "lwz",
-    "r4, 0xf78(r31)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148965868,
-    2148965736
+    "0x80169DEC",
+    "0x80169D68"
    ],
    [
-    2148965880,
-    2148843956
+    "0x80169DF8",
+    "0x8014C1B4"
    ],
    [
-    2148965916,
-    2148965736
+    "0x80169E1C",
+    "0x80169D68"
    ],
    [
-    2148965928,
-    2148832892
+    "0x80169E28",
+    "0x8014967C"
    ],
    [
-    2148965940,
-    2148834396
+    "0x80169E34",
+    "0x80149C5C"
    ],
    [
-    2148965972,
-    2148834420
+    "0x80169E54",
+    "0x80149C74"
    ],
    [
-    2148966000,
-    2148834420
+    "0x80169E70",
+    "0x80149C74"
    ],
    [
-    2148966032,
-    2148834420
+    "0x80169E90",
+    "0x80149C74"
    ]
   ],
   "bctrl": [
-   [
-    2148965900,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148966060,
-    "bctrl",
-    [
-     "VTABLE_ACTION",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x80169E0C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   },
+   {
+    "endereco": "0x80169EAC",
+    "ctr": [
+     "METODO",
+     "ACTION",
+     48
+    ],
+    "destino": "vtable ACTION +0x30"
+   }
   ],
   "branches": [
    [
-    2148965948,
+    "0x80169E3C",
     "beq",
     "0x80169e7c"
    ],
    [
-    2148965952,
+    "0x80169E40",
     "bge",
     "0x80169e98"
    ],
    [
-    2148965960,
+    "0x80169E48",
     "bge",
     "0x80169e50"
    ],
    [
-    2148965964,
+    "0x80169E4C",
     "b",
     "0x80169e98"
    ],
    [
-    2148966008,
+    "0x80169E78",
     "b",
     "0x80169e98"
    ],
    [
-    2148966084,
+    "0x80169EC4",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148965868,
-    2148965736,
-    "r3",
-    [
-     "ACTION",
-     0
-    ]
-   ],
-   [
-    2148965868,
-    2148965736,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148965880,
-    2148843956,
-    "r3",
-    [
-     "PLAYER",
-     1064
-    ]
-   ],
-   [
-    2148965916,
-    2148965736,
-    "r3",
-    [
-     "ACTION",
-     0
-    ]
-   ],
-   [
-    2148965916,
-    2148965736,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148965840,
-  "fim": 2148966088,
-  "n_instrucoes": 62,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016A1F4": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148966980,
-    "stw",
-    "r6, 0xf78(r31)",
-    "0xF78"
+  "inicio": "0x8016A1F4",
+  "fim": "0x8016A28C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 38,
+  "objeto_acao": {
+   "leituras": [
+    [
+     2148966988,
+     "lwz",
+     "r12, 0(r30)",
+     "0x0"
+    ]
    ],
-   [
-    2148966984,
-    "stw",
-    "r0, 0xe88(r31)",
-    "0xE88"
-   ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [
-   [
-    2148966988,
-    "lwz",
-    "r12, 0(r30)",
-    "0x0"
-   ]
-  ],
-  "leituras_player": [
-   [
-    2148966940,
-    "lwz",
-    "r6, 0xf78(r31)",
-    "0xF78"
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148966940,
+     "lwz",
+     "r6, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148966948,
+     "lwz",
+     "r5, 0xe88(r31)",
+     "0xE88"
+    ]
    ],
-   [
-    2148966948,
-    "lwz",
-    "r5, 0xe88(r31)",
-    "0xE88"
+   "escritas": [
+    [
+     2148966980,
+     "stw",
+     "r6, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148966984,
+     "stw",
+     "r0, 0xe88(r31)",
+     "0xE88"
+    ]
    ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148966936,
-    2148844092
+    "0x8016A218",
+    "0x8014C23C"
    ],
    [
-    2148967012,
-    2148965736
+    "0x8016A264",
+    "0x80169D68"
    ],
    [
-    2148967024,
-    2148212068
+    "0x8016A270",
+    "0x800B1D64"
    ]
   ],
   "bctrl": [
-   [
-    2148967000,
-    "bctrl",
-    [
-     "VTABLE_ACTION",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016A258",
+    "ctr": [
+     "METODO",
+     "ACTION",
+     56
+    ],
+    "destino": "vtable ACTION +0x38"
+   }
   ],
   "branches": [
    [
-    2148967048,
+    "0x8016A288",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148966936,
-    2148844092,
-    "r3",
-    [
-     "PLAYER",
-     1064
-    ]
-   ],
-   [
-    2148966936,
-    2148844092,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148967012,
-    2148965736,
-    "r3",
-    [
-     "ACTION",
-     0
-    ]
-   ],
-   [
-    2148967012,
-    2148965736,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148967024,
-    2148212068,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148966900,
-  "fim": 2148967052,
-  "n_instrucoes": 38,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016A28C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016A28C",
+  "fim": "0x8016A290",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148967052,
+    "0x8016A28C",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148967052,
-  "fim": 2148967056,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A290": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016A290",
+  "fim": "0x8016A2C8",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 14,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148967076,
-    2148965736
+    "0x8016A2A4",
+    "0x80169D68"
    ],
    [
-    2148967088,
-    2148211216
+    "0x8016A2B0",
+    "0x800B1A10"
    ]
   ],
   "bctrl": [],
   "branches": [
    [
-    2148967108,
+    "0x8016A2C4",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148967076,
-    2148965736,
-    "r3",
-    [
-     "ACTION",
-     0
-    ]
-   ],
-   [
-    2148967076,
-    2148965736,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148967088,
-    2148211216,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
-  ],
-  "inicio": 2148967056,
-  "fim": 2148967112,
-  "n_instrucoes": 14,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A2C8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148967176,
-    "stw",
-    "r3, 0x1670(r31)",
-    "0x1670"
+  "inicio": "0x8016A2C8",
+  "fim": "0x8016A334",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 27,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148967132,
+     "lwz",
+     "r0, 0x1670(r4)",
+     "0x1670"
+    ],
+    [
+     2148967180,
+     "lwz",
+     "r3, 0x9c(r31)",
+     "0x9C"
+    ]
    ],
-   [
-    2148967188,
-    "stw",
-    "r0, 0xe94(r31)",
-    "0xE94"
-   ],
-   [
-    2148967196,
-    "stw",
-    "r0, 0x9c(r31)",
-    "0x9C"
+   "escritas": [
+    [
+     2148967176,
+     "stw",
+     "r3, 0x1670(r31)",
+     "0x1670"
+    ],
+    [
+     2148967188,
+     "stw",
+     "r0, 0xe94(r31)",
+     "0xE94"
+    ],
+    [
+     2148967196,
+     "stw",
+     "r0, 0x9c(r31)",
+     "0x9C"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148967132,
-    "lwz",
-    "r0, 0x1670(r4)",
-    "0x1670"
-   ],
-   [
-    2148967180,
-    "lwz",
-    "r3, 0x9c(r31)",
-    "0x9C"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148967172,
-    2148366184
+    "0x8016A304",
+    "0x800D7768"
    ]
   ],
   "bctrl": [],
   "branches": [
    [
-    2148967140,
+    "0x8016A2E4",
     "bne",
     "0x8016a30c"
    ],
    [
-    2148967216,
+    "0x8016A330",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148967172,
-    2148366184,
-    "r3",
-    [
-     "ACTION",
-     0
-    ]
-   ],
-   [
-    2148967172,
-    2148366184,
-    "r4",
-    [
-     "PLAYER",
-     3316
-    ]
-   ]
-  ],
-  "inicio": 2148967112,
-  "fim": 2148967220,
-  "n_instrucoes": 27,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A380": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148967336,
-    "stw",
-    "r0, 0x1670(r31)",
-    "0x1670"
+  "inicio": "0x8016A380",
+  "fim": "0x8016A3CC",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 19,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148967316,
+     "lwz",
+     "r3, 0x1670(r4)",
+     "0x1670"
+    ],
+    [
+     2148967340,
+     "lwz",
+     "r0, 0x148(r31)",
+     "0x148"
+    ]
    ],
-   [
-    2148967348,
-    "stw",
-    "r0, 0x148(r31)",
-    "0x148"
+   "escritas": [
+    [
+     2148967336,
+     "stw",
+     "r0, 0x1670(r31)",
+     "0x1670"
+    ],
+    [
+     2148967348,
+     "stw",
+     "r0, 0x148(r31)",
+     "0x148"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148967316,
-    "lwz",
-    "r3, 0x1670(r4)",
-    "0x1670"
-   ],
-   [
-    2148967340,
-    "lwz",
-    "r0, 0x148(r31)",
-    "0x148"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148967328,
-    2148892464
+    "0x8016A3A0",
+    "0x80157F30"
    ]
   ],
   "bctrl": [],
   "branches": [
    [
-    2148967324,
+    "0x8016A39C",
     "beq",
     "0x8016a3ac"
    ],
    [
-    2148967368,
+    "0x8016A3C8",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148967328,
-    2148892464,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
-  ],
-  "inicio": 2148967296,
-  "fim": 2148967372,
-  "n_instrucoes": 19,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A3CC": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148967380,
-    "stw",
-    "r3, 0xe94(r4)",
-    "0xE94"
-   ],
-   [
-    2148967384,
-    "stw",
-    "r0, 0x1b0(r4)",
-    "0x1B0"
+  "inicio": "0x8016A3CC",
+  "fim": "0x8016A3E0",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": [
+    [
+     2148967380,
+     "stw",
+     "r3, 0xe94(r4)",
+     "0xE94"
+    ],
+    [
+     2148967384,
+     "stw",
+     "r0, 0x1b0(r4)",
+     "0x1B0"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148967388,
+    "0x8016A3DC",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148967372,
-  "fim": 2148967392,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A3E4": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148967404,
-    "stw",
-    "r3, 0xe94(r4)",
-    "0xE94"
-   ],
-   [
-    2148967408,
-    "stw",
-    "r0, 0x1b0(r4)",
-    "0x1B0"
+  "inicio": "0x8016A3E4",
+  "fim": "0x8016A3F8",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": [
+    [
+     2148967404,
+     "stw",
+     "r3, 0xe94(r4)",
+     "0xE94"
+    ],
+    [
+     2148967408,
+     "stw",
+     "r0, 0x1b0(r4)",
+     "0x1B0"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148967412,
+    "0x8016A3F4",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148967396,
-  "fim": 2148967416,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A3F8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148967452,
-    "lwz",
-    "r12, 0(r29)",
-    "0x0"
+  "inicio": "0x8016A3F8",
+  "fim": "0x8016A4B0",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 46,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148967452,
+     "lwz",
+     "r12, 0(r29)",
+     "0x0"
+    ],
+    [
+     2148967456,
+     "lwz",
+     "r30, 0x100(r4)",
+     "0x100"
+    ],
+    [
+     2148967480,
+     "lwz",
+     "r12, 0(r29)",
+     "0x0"
+    ],
+    [
+     2148967520,
+     "lwz",
+     "r12, 0(r29)",
+     "0x0"
+    ]
    ],
-   [
-    2148967456,
-    "lwz",
-    "r30, 0x100(r4)",
-    "0x100"
-   ],
-   [
-    2148967480,
-    "lwz",
-    "r12, 0(r29)",
-    "0x0"
-   ],
-   [
-    2148967520,
-    "lwz",
-    "r12, 0(r29)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148967568,
-    2148225608
+    "0x8016A490",
+    "0x800B5248"
    ]
   ],
   "bctrl": [
-   [
-    2148967468,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148967496,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148967536,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016A42C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     440
+    ],
+    "destino": "vtable PLAYER +0x1B8"
+   },
+   {
+    "endereco": "0x8016A448",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     444
+    ],
+    "destino": "vtable PLAYER +0x1BC"
+   },
+   {
+    "endereco": "0x8016A470",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     440
+    ],
+    "destino": "vtable PLAYER +0x1B8"
+   }
   ],
   "branches": [
    [
-    2148967476,
+    "0x8016A434",
     "beq",
     "0x8016a454"
    ],
    [
-    2148967504,
+    "0x8016A450",
     "bne",
     "0x8016a458"
    ],
    [
-    2148967516,
+    "0x8016A45C",
     "bne",
     "0x8016a494"
    ],
    [
-    2148967596,
+    "0x8016A4AC",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148967568,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148967568,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148967416,
-  "fim": 2148967600,
-  "n_instrucoes": 46,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016A4B4": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016A4B4",
+  "fim": "0x8016A4B8",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148967604,
+    "0x8016A4B4",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148967604,
-  "fim": 2148967608,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A4B8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148967640,
-    "stw",
-    "r0, 0x148(r4)",
-    "0x148"
+  "inicio": "0x8016A4B8",
+  "fim": "0x8016A548",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 36,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148967632,
+     "lwz",
+     "r0, 0x148(r4)",
+     "0x148"
+    ],
+    [
+     2148967648,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148967680,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ]
+   ],
+   "escritas": [
+    [
+     2148967640,
+     "stw",
+     "r0, 0x148(r4)",
+     "0x148"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148967632,
-    "lwz",
-    "r0, 0x148(r4)",
-    "0x148"
-   ],
-   [
-    2148967648,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148967680,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148967712,
-    "lwz",
-    "r3, 0x63d8(r3)",
-    "0x63D8"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148967644,
-    2148225388
+    "0x8016A4DC",
+    "0x800B516C"
    ],
    [
-    2148967676,
-    2148216424
+    "0x8016A4FC",
+    "0x800B2E68"
    ],
    [
-    2148967728,
-    2147932108
+    "0x8016A530",
+    "0x8006D7CC"
    ]
   ],
   "bctrl": [
-   [
-    2148967664,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148967696,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016A4F0",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     420
+    ],
+    "destino": "vtable PLAYER +0x1A4"
+   },
+   {
+    "endereco": "0x8016A510",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     320
+    ],
+    "destino": "vtable PLAYER +0x140"
+   }
   ],
   "branches": [
    [
-    2148967704,
+    "0x8016A518",
     "beq",
     "0x8016a534"
    ],
    [
-    2148967720,
+    "0x8016A528",
     "beq",
     "0x8016a534"
    ],
    [
-    2148967748,
+    "0x8016A544",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148967644,
-    2148225388,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148967644,
-    2148225388,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148967676,
-    2148216424,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148967728,
-    2147932108,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148967608,
-  "fim": 2148967752,
-  "n_instrucoes": 36,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016A7B8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148968384,
-    "stw",
-    "r0, 0x148(r4)",
-    "0x148"
+  "inicio": "0x8016A7B8",
+  "fim": "0x8016A7C8",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 4,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148968376,
+     "lwz",
+     "r0, 0x148(r4)",
+     "0x148"
+    ]
+   ],
+   "escritas": [
+    [
+     2148968384,
+     "stw",
+     "r0, 0x148(r4)",
+     "0x148"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148968376,
-    "lwz",
-    "r0, 0x148(r4)",
-    "0x148"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148968388,
+    "0x8016A7C4",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148968376,
-  "fim": 2148968392,
-  "n_instrucoes": 4,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A7C8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148968436,
-    "stw",
-    "r3, 0x9c(r31)",
-    "0x9C"
+  "inicio": "0x8016A7C8",
+  "fim": "0x8016A810",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 18,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148968420,
+     "lwz",
+     "r3, 0x9c(r31)",
+     "0x9C"
+    ],
+    [
+     2148968424,
+     "lwz",
+     "r0, 0x148(r31)",
+     "0x148"
+    ]
    ],
-   [
-    2148968440,
-    "stw",
-    "r0, 0x148(r31)",
-    "0x148"
+   "escritas": [
+    [
+     2148968436,
+     "stw",
+     "r3, 0x9c(r31)",
+     "0x9C"
+    ],
+    [
+     2148968440,
+     "stw",
+     "r0, 0x148(r31)",
+     "0x148"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148968420,
-    "lwz",
-    "r3, 0x9c(r31)",
-    "0x9C"
-   ],
-   [
-    2148968424,
-    "lwz",
-    "r0, 0x148(r31)",
-    "0x148"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148968416,
-    2148225388
+    "0x8016A7E0",
+    "0x800B516C"
    ]
   ],
   "bctrl": [],
   "branches": [
    [
-    2148968460,
+    "0x8016A80C",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148968416,
-    2148225388,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148968416,
-    2148225388,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
-  ],
-  "inicio": 2148968392,
-  "fim": 2148968464,
-  "n_instrucoes": 18,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A824": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148968560,
-    "stw",
-    "r0, 0xe88(r31)",
-    "0xE88"
-   ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148968548,
-    "lwz",
-    "r3, 0xe88(r31)",
-    "0xE88"
-   ]
-  ],
-  "globais": [],
-  "bl": [
-   [
-    2148968536,
-    2148208712
-   ]
-  ],
+  "inicio": "0x8016A824",
+  "fim": "0x8016A83C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 6,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
+  "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148968496,
+    "0x8016A830",
     "b",
     "0x80154f74"
    ],
    [
-    2148968504,
+    "0x8016A838",
     "b",
     "0x800b516c"
-   ],
-   [
-    2148968544,
-    "bne",
-    "0x8016a874"
-   ],
-   [
-    2148968580,
-    "blr",
-    ""
    ]
   ],
-  "args_bl": [
-   [
-    2148968536,
-    2148208712,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148968536,
-    2148208712,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
-  ],
-  "inicio": 2148968484,
-  "fim": 2148968584,
-  "n_instrucoes": 25,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A834": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148968560,
-    "stw",
-    "r0, 0xe88(r31)",
-    "0xE88"
-   ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148968548,
-    "lwz",
-    "r3, 0xe88(r31)",
-    "0xE88"
-   ]
-  ],
-  "globais": [],
-  "bl": [
-   [
-    2148968536,
-    2148208712
-   ]
-  ],
-  "bctrl": [],
-  "branches": [
-   [
-    2148968504,
-    "b",
-    "0x800b516c"
-   ],
-   [
-    2148968544,
-    "bne",
-    "0x8016a874"
-   ],
-   [
-    2148968580,
-    "blr",
-    ""
-   ]
-  ],
-  "args_bl": [
-   [
-    2148968536,
-    2148208712,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148968536,
-    2148208712,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
-  ],
-  "inicio": 2148968500,
-  "fim": 2148968584,
-  "n_instrucoes": 21,
-  "delimitacao": "heuristica: primeiro blr"
- },
- "0x8016A888": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016A834",
+  "fim": "0x8016A83C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 2,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148968584,
+    "0x8016A838",
+    "b",
+    "0x800b516c"
+   ]
+  ],
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+ },
+ "0x8016A888": {
+  "inicio": "0x8016A888",
+  "fim": "0x8016A88C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
+  "bl": [],
+  "bctrl": [],
+  "branches": [
+   [
+    "0x8016A888",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148968584,
-  "fim": 2148968588,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016A88C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148968968,
-    "stfs",
-    "f2, 0xd18(r31)",
-    "0xD18"
+  "inicio": "0x8016A88C",
+  "fim": "0x8016AAC4",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 138,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148968628,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148968660,
+     "lwz",
+     "r6, 0xcf4(r31)",
+     "0xCF4"
+    ],
+    [
+     2148968664,
+     "lwz",
+     "r0, 0xcf8(r31)",
+     "0xCF8"
+    ],
+    [
+     2148968676,
+     "lwz",
+     "r0, 0xcfc(r31)",
+     "0xCFC"
+    ],
+    [
+     2148968788,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148968840,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148968972,
+     "lwz",
+     "r5, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148968980,
+     "lwz",
+     "r3, 0xe88(r31)",
+     "0xE88"
+    ],
+    [
+     2148969036,
+     "lwz",
+     "r0, 0x148(r31)",
+     "0x148"
+    ]
    ],
-   [
-    2148968976,
-    "stfs",
-    "f1, 0xd1c(r31)",
-    "0xD1C"
-   ],
-   [
-    2148968988,
-    "stfs",
-    "f0, 0xd20(r31)",
-    "0xD20"
-   ],
-   [
-    2148969060,
-    "stw",
-    "r4, 0xf78(r31)",
-    "0xF78"
-   ],
-   [
-    2148969096,
-    "stfs",
-    "f2, 0xfa4(r31)",
-    "0xFA4"
-   ],
-   [
-    2148969100,
-    "stfs",
-    "f1, 0xfa8(r31)",
-    "0xFA8"
-   ],
-   [
-    2148969104,
-    "stfs",
-    "f0, 0xfac(r31)",
-    "0xFAC"
-   ],
-   [
-    2148969108,
-    "stw",
-    "r3, 0xe88(r31)",
-    "0xE88"
-   ],
-   [
-    2148969112,
-    "stfs",
-    "f30, 0xd50(r31)",
-    "0xD50"
-   ],
-   [
-    2148969116,
-    "stw",
-    "r0, 0x148(r31)",
-    "0x148"
+   "escritas": [
+    [
+     2148968968,
+     "stfs",
+     "f2, 0xd18(r31)",
+     "0xD18"
+    ],
+    [
+     2148968976,
+     "stfs",
+     "f1, 0xd1c(r31)",
+     "0xD1C"
+    ],
+    [
+     2148968988,
+     "stfs",
+     "f0, 0xd20(r31)",
+     "0xD20"
+    ],
+    [
+     2148969060,
+     "stw",
+     "r4, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148969096,
+     "stfs",
+     "f2, 0xfa4(r31)",
+     "0xFA4"
+    ],
+    [
+     2148969100,
+     "stfs",
+     "f1, 0xfa8(r31)",
+     "0xFA8"
+    ],
+    [
+     2148969104,
+     "stfs",
+     "f0, 0xfac(r31)",
+     "0xFAC"
+    ],
+    [
+     2148969108,
+     "stw",
+     "r3, 0xe88(r31)",
+     "0xE88"
+    ],
+    [
+     2148969112,
+     "stfs",
+     "f30, 0xd50(r31)",
+     "0xD50"
+    ],
+    [
+     2148969116,
+     "stw",
+     "r0, 0x148(r31)",
+     "0x148"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148968628,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148968660,
-    "lwz",
-    "r6, 0xcf4(r31)",
-    "0xCF4"
-   ],
-   [
-    2148968664,
-    "lwz",
-    "r0, 0xcf8(r31)",
-    "0xCF8"
-   ],
-   [
-    2148968676,
-    "lwz",
-    "r0, 0xcfc(r31)",
-    "0xCFC"
-   ],
-   [
-    2148968788,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148968840,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148968972,
-    "lwz",
-    "r5, 0xf78(r31)",
-    "0xF78"
-   ],
-   [
-    2148968980,
-    "lwz",
-    "r3, 0xe88(r31)",
-    "0xE88"
-   ],
-   [
-    2148969036,
-    "lwz",
-    "r0, 0x148(r31)",
-    "0x148"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148968684,
-    2149794724
+    "0x8016A8EC",
+    "0x802343A4"
    ],
    [
-    2148968692,
-    2149794880
+    "0x8016A8F4",
+    "0x80234440"
    ],
    [
-    2148968772,
-    2149794788
+    "0x8016A944",
+    "0x802343E4"
    ],
    [
-    2148968784,
-    2148834084
+    "0x8016A950",
+    "0x80149B24"
    ],
    [
-    2148968836,
-    2148225388
+    "0x8016A984",
+    "0x800B516C"
    ],
    [
-    2148968888,
-    2148225608
+    "0x8016A9B8",
+    "0x800B5248"
    ],
    [
-    2148968928,
-    2149794760
+    "0x8016A9E0",
+    "0x802343C8"
    ]
   ],
   "bctrl": [
-   [
-    2148968640,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148968808,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148968856,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016A8C0",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   },
+   {
+    "endereco": "0x8016A968",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     312
+    ],
+    "destino": "vtable PLAYER +0x138"
+   },
+   {
+    "endereco": "0x8016A998",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     456
+    ],
+    "destino": "vtable PLAYER +0x1C8"
+   }
   ],
   "branches": [
    [
-    2148968704,
+    "0x8016A900",
     "ble",
     "0x8016a948"
    ],
    [
-    2148968724,
+    "0x8016A914",
     "bne",
     "0x8016a934"
    ],
    [
-    2148968736,
+    "0x8016A920",
     "bne",
     "0x8016a934"
    ],
    [
-    2148968748,
+    "0x8016A92C",
     "bne",
     "0x8016a934"
    ],
    [
-    2148968760,
+    "0x8016A938",
     "bne",
     "0x8016a948"
    ],
    [
-    2148968816,
+    "0x8016A970",
     "beq",
     "0x8016a97c"
    ],
    [
-    2148969152,
+    "0x8016AAC0",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148968684,
-    2149794724,
-    "r4",
-    [
-     "PLAYER",
-     3464
-    ]
-   ],
-   [
-    2148968836,
-    2148225388,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148968888,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148968888,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148968588,
-  "fim": 2148969156,
-  "n_instrucoes": 138,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016AAC4": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148969196,
-    "stw",
-    "r5, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016AAC4",
+  "fim": "0x8016AB2C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 26,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148969164,
+     "lwz",
+     "r3, 0xe88(r4)",
+     "0xE88"
+    ],
+    [
+     2148969168,
+     "lwz",
+     "r7, 0xf78(r4)",
+     "0xF78"
+    ]
    ],
-   [
-    2148969200,
-    "stw",
-    "r0, 0xe88(r4)",
-    "0xE88"
-   ],
-   [
-    2148969240,
-    "stfs",
-    "f2, 0xd18(r4)",
-    "0xD18"
-   ],
-   [
-    2148969244,
-    "stfs",
-    "f1, 0xd1c(r4)",
-    "0xD1C"
-   ],
-   [
-    2148969248,
-    "stfs",
-    "f0, 0xd20(r4)",
-    "0xD20"
+   "escritas": [
+    [
+     2148969196,
+     "stw",
+     "r5, 0xf78(r4)",
+     "0xF78"
+    ],
+    [
+     2148969200,
+     "stw",
+     "r0, 0xe88(r4)",
+     "0xE88"
+    ],
+    [
+     2148969240,
+     "stfs",
+     "f2, 0xd18(r4)",
+     "0xD18"
+    ],
+    [
+     2148969244,
+     "stfs",
+     "f1, 0xd1c(r4)",
+     "0xD1C"
+    ],
+    [
+     2148969248,
+     "stfs",
+     "f0, 0xd20(r4)",
+     "0xD20"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148969164,
-    "lwz",
-    "r3, 0xe88(r4)",
-    "0xE88"
-   ],
-   [
-    2148969168,
-    "lwz",
-    "r7, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148969256,
+    "0x8016AB28",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148969156,
-  "fim": 2148969260,
-  "n_instrucoes": 26,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016AB2C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148969656,
-    "stfs",
-    "f3, 0xd18(r31)",
-    "0xD18"
+  "inicio": "0x8016AB2C",
+  "fim": "0x8016AD6C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 140,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148969300,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148969332,
+     "lwz",
+     "r6, 0xcf4(r31)",
+     "0xCF4"
+    ],
+    [
+     2148969336,
+     "lwz",
+     "r0, 0xcf8(r31)",
+     "0xCF8"
+    ],
+    [
+     2148969348,
+     "lwz",
+     "r0, 0xcfc(r31)",
+     "0xCFC"
+    ],
+    [
+     2148969456,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148969520,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148969528,
+     "lfs",
+     "f0, 0x1674(r31)",
+     "0x1674"
+    ],
+    [
+     2148969712,
+     "lwz",
+     "r3, 0xe88(r31)",
+     "0xE88"
+    ],
+    [
+     2148969716,
+     "lwz",
+     "r6, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148969732,
+     "lwz",
+     "r0, 0x148(r31)",
+     "0x148"
+    ]
    ],
-   [
-    2148969660,
-    "stfs",
-    "f2, 0xd1c(r31)",
-    "0xD1C"
-   ],
-   [
-    2148969664,
-    "stfs",
-    "f0, 0xd20(r31)",
-    "0xD20"
-   ],
-   [
-    2148969772,
-    "stw",
-    "r5, 0xf78(r31)",
-    "0xF78"
-   ],
-   [
-    2148969776,
-    "stfs",
-    "f2, 0xfa4(r31)",
-    "0xFA4"
-   ],
-   [
-    2148969780,
-    "stfs",
-    "f1, 0xfa8(r31)",
-    "0xFA8"
-   ],
-   [
-    2148969784,
-    "stfs",
-    "f0, 0xfac(r31)",
-    "0xFAC"
-   ],
-   [
-    2148969788,
-    "stw",
-    "r3, 0xe88(r31)",
-    "0xE88"
-   ],
-   [
-    2148969792,
-    "stfs",
-    "f31, 0xd50(r31)",
-    "0xD50"
-   ],
-   [
-    2148969796,
-    "stw",
-    "r0, 0x148(r31)",
-    "0x148"
+   "escritas": [
+    [
+     2148969656,
+     "stfs",
+     "f3, 0xd18(r31)",
+     "0xD18"
+    ],
+    [
+     2148969660,
+     "stfs",
+     "f2, 0xd1c(r31)",
+     "0xD1C"
+    ],
+    [
+     2148969664,
+     "stfs",
+     "f0, 0xd20(r31)",
+     "0xD20"
+    ],
+    [
+     2148969772,
+     "stw",
+     "r5, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148969776,
+     "stfs",
+     "f2, 0xfa4(r31)",
+     "0xFA4"
+    ],
+    [
+     2148969780,
+     "stfs",
+     "f1, 0xfa8(r31)",
+     "0xFA8"
+    ],
+    [
+     2148969784,
+     "stfs",
+     "f0, 0xfac(r31)",
+     "0xFAC"
+    ],
+    [
+     2148969788,
+     "stw",
+     "r3, 0xe88(r31)",
+     "0xE88"
+    ],
+    [
+     2148969792,
+     "stfs",
+     "f31, 0xd50(r31)",
+     "0xD50"
+    ],
+    [
+     2148969796,
+     "stw",
+     "r0, 0x148(r31)",
+     "0x148"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148969300,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148969332,
-    "lwz",
-    "r6, 0xcf4(r31)",
-    "0xCF4"
-   ],
-   [
-    2148969336,
-    "lwz",
-    "r0, 0xcf8(r31)",
-    "0xCF8"
-   ],
-   [
-    2148969348,
-    "lwz",
-    "r0, 0xcfc(r31)",
-    "0xCFC"
-   ],
-   [
-    2148969456,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148969520,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148969528,
-    "lfs",
-    "f0, 0x1674(r31)",
-    "0x1674"
-   ],
-   [
-    2148969712,
-    "lwz",
-    "r3, 0xe88(r31)",
-    "0xE88"
-   ],
-   [
-    2148969716,
-    "lwz",
-    "r6, 0xf78(r31)",
-    "0xF78"
-   ],
-   [
-    2148969732,
-    "lwz",
-    "r0, 0x148(r31)",
-    "0x148"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148969356,
-    2149794724
+    "0x8016AB8C",
+    "0x802343A4"
    ],
    [
-    2148969364,
-    2149794880
+    "0x8016AB94",
+    "0x80234440"
    ],
    [
-    2148969444,
-    2149794788
+    "0x8016ABE4",
+    "0x802343E4"
    ],
    [
-    2148969452,
-    2148225388
+    "0x8016ABEC",
+    "0x800B516C"
    ],
    [
-    2148969504,
-    2148225608
+    "0x8016AC20",
+    "0x800B5248"
    ],
    [
-    2148969516,
-    2148834084
+    "0x8016AC2C",
+    "0x80149B24"
    ],
    [
-    2148969604,
-    2149794760
+    "0x8016AC84",
+    "0x802343C8"
    ],
    [
-    2148969692,
-    2149794760
+    "0x8016ACDC",
+    "0x802343C8"
    ]
   ],
   "bctrl": [
-   [
-    2148969312,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148969472,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148969544,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016AB60",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   },
+   {
+    "endereco": "0x8016AC00",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     452
+    ],
+    "destino": "vtable PLAYER +0x1C4"
+   },
+   {
+    "endereco": "0x8016AC48",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     312
+    ],
+    "destino": "vtable PLAYER +0x138"
+   }
   ],
   "branches": [
    [
-    2148969376,
+    "0x8016ABA0",
     "ble",
     "0x8016abe8"
    ],
    [
-    2148969396,
+    "0x8016ABB4",
     "bne",
     "0x8016abd4"
    ],
    [
-    2148969408,
+    "0x8016ABC0",
     "bne",
     "0x8016abd4"
    ],
    [
-    2148969420,
+    "0x8016ABCC",
     "bne",
     "0x8016abd4"
    ],
    [
-    2148969432,
+    "0x8016ABD8",
     "bne",
     "0x8016abe8"
    ],
    [
-    2148969552,
+    "0x8016AC50",
     "beq",
     "0x8016ac5c"
    ],
    [
-    2148969832,
+    "0x8016AD68",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148969356,
-    2149794724,
-    "r4",
-    [
-     "PLAYER",
-     3464
-    ]
-   ],
-   [
-    2148969452,
-    2148225388,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148969504,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148969504,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148969260,
-  "fim": 2148969836,
-  "n_instrucoes": 140,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016AD6C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148969876,
-    "stw",
-    "r5, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016AD6C",
+  "fim": "0x8016ADD4",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 26,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148969844,
+     "lwz",
+     "r3, 0xe88(r4)",
+     "0xE88"
+    ],
+    [
+     2148969848,
+     "lwz",
+     "r7, 0xf78(r4)",
+     "0xF78"
+    ]
    ],
-   [
-    2148969880,
-    "stw",
-    "r0, 0xe88(r4)",
-    "0xE88"
-   ],
-   [
-    2148969920,
-    "stfs",
-    "f2, 0xd18(r4)",
-    "0xD18"
-   ],
-   [
-    2148969924,
-    "stfs",
-    "f1, 0xd1c(r4)",
-    "0xD1C"
-   ],
-   [
-    2148969928,
-    "stfs",
-    "f0, 0xd20(r4)",
-    "0xD20"
+   "escritas": [
+    [
+     2148969876,
+     "stw",
+     "r5, 0xf78(r4)",
+     "0xF78"
+    ],
+    [
+     2148969880,
+     "stw",
+     "r0, 0xe88(r4)",
+     "0xE88"
+    ],
+    [
+     2148969920,
+     "stfs",
+     "f2, 0xd18(r4)",
+     "0xD18"
+    ],
+    [
+     2148969924,
+     "stfs",
+     "f1, 0xd1c(r4)",
+     "0xD1C"
+    ],
+    [
+     2148969928,
+     "stfs",
+     "f0, 0xd20(r4)",
+     "0xD20"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148969844,
-    "lwz",
-    "r3, 0xe88(r4)",
-    "0xE88"
-   ],
-   [
-    2148969848,
-    "lwz",
-    "r7, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148969936,
+    "0x8016ADD0",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148969836,
-  "fim": 2148969940,
-  "n_instrucoes": 26,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016ADD4": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148970048,
-    "stw",
-    "r3, 0x1b0(r31)",
-    "0x1B0"
+  "inicio": "0x8016ADD4",
+  "fim": "0x8016AE60",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 35,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148969964,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148969980,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148970016,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148970040,
+     "lwz",
+     "r0, 0x9c(r31)",
+     "0x9C"
+    ]
    ],
-   [
-    2148970056,
-    "stw",
-    "r0, 0x9c(r31)",
-    "0x9C"
+   "escritas": [
+    [
+     2148970048,
+     "stw",
+     "r3, 0x1b0(r31)",
+     "0x1B0"
+    ],
+    [
+     2148970056,
+     "stw",
+     "r0, 0x9c(r31)",
+     "0x9C"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148969964,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148969980,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148970016,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148970040,
-    "lwz",
-    "r0, 0x9c(r31)",
-    "0x9C"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [
-   [
-    2148969976,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970012,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970036,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016ADF8",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     444
+    ],
+    "destino": "vtable PLAYER +0x1BC"
+   },
+   {
+    "endereco": "0x8016AE1C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     84
+    ],
+    "destino": "vtable PLAYER +0x54"
+   },
+   {
+    "endereco": "0x8016AE34",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     80
+    ],
+    "destino": "vtable PLAYER +0x50"
+   }
   ],
   "branches": [
    [
-    2148970076,
+    "0x8016AE5C",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148969940,
-  "fim": 2148970080,
-  "n_instrucoes": 35,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
+  ],
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016AE88": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148970156,
-    "stw",
-    "r3, 0x1b0(r31)",
-    "0x1B0"
+  "inicio": "0x8016AE88",
+  "fim": "0x8016AED0",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 18,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148970148,
+     "lwz",
+     "r0, 0x9c(r31)",
+     "0x9C"
+    ]
    ],
-   [
-    2148970168,
-    "stw",
-    "r0, 0x9c(r31)",
-    "0x9C"
+   "escritas": [
+    [
+     2148970156,
+     "stw",
+     "r3, 0x1b0(r31)",
+     "0x1B0"
+    ],
+    [
+     2148970168,
+     "stw",
+     "r0, 0x9c(r31)",
+     "0x9C"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148970148,
-    "lwz",
-    "r0, 0x9c(r31)",
-    "0x9C"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148970144,
-    2148225388
+    "0x8016AEA0",
+    "0x800B516C"
    ]
   ],
   "bctrl": [],
   "branches": [
    [
-    2148970188,
+    "0x8016AECC",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148970144,
-    2148225388,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970144,
-    2148225388,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
-  ],
-  "inicio": 2148970120,
-  "fim": 2148970192,
-  "n_instrucoes": 18,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016AED0": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148970216,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  "inicio": "0x8016AED0",
+  "fim": "0x8016AF2C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 23,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148970216,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ]
+   ],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148970260,
-    2148225608
+    "0x8016AF14",
+    "0x800B5248"
    ]
   ],
   "bctrl": [
-   [
-    2148970228,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016AEF4",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     444
+    ],
+    "destino": "vtable PLAYER +0x1BC"
+   }
   ],
   "branches": [
    [
-    2148970280,
+    "0x8016AF28",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148970260,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970260,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148970192,
-  "fim": 2148970284,
-  "n_instrucoes": 23,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016AF78": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016AF78",
+  "fim": "0x8016AF7C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148970360,
+    "0x8016AF78",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148970360,
-  "fim": 2148970364,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016AF7C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148970388,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  "inicio": "0x8016AF7C",
+  "fim": "0x8016AFD8",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 23,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148970388,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ]
+   ],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148970432,
-    2148225608
+    "0x8016AFC0",
+    "0x800B5248"
    ]
   ],
   "bctrl": [
-   [
-    2148970400,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016AFA0",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     444
+    ],
+    "destino": "vtable PLAYER +0x1BC"
+   }
   ],
   "branches": [
    [
-    2148970452,
+    "0x8016AFD4",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148970432,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970432,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148970364,
-  "fim": 2148970456,
-  "n_instrucoes": 23,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016B038": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016B038",
+  "fim": "0x8016B03C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148970552,
+    "0x8016B038",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148970552,
-  "fim": 2148970556,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016B03C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148970804,
-    "stb",
-    "r0, 0xd80(r28)",
-    "0xD80"
+  "inicio": "0x8016B03C",
+  "fim": "0x8016B170",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 77,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148970596,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148970600,
+     "lwz",
+     "r29, 0x100(r4)",
+     "0x100"
+    ],
+    [
+     2148970624,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148970652,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148970684,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148970736,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148970796,
+     "lwz",
+     "r4, 0xf78(r28)",
+     "0xF78"
+    ]
    ],
-   [
-    2148970816,
-    "stb",
-    "r0, 0xd81(r28)",
-    "0xD81"
-   ],
-   [
-    2148970820,
-    "stw",
-    "r3, 0xf78(r28)",
-    "0xF78"
-   ],
-   [
-    2148970824,
-    "stb",
-    "r0, 0xd82(r28)",
-    "0xD82"
-   ],
-   [
-    2148970828,
-    "stb",
-    "r0, 0x168c(r28)",
-    "0x168C"
+   "escritas": [
+    [
+     2148970804,
+     "stb",
+     "r0, 0xd80(r28)",
+     "0xD80"
+    ],
+    [
+     2148970816,
+     "stb",
+     "r0, 0xd81(r28)",
+     "0xD81"
+    ],
+    [
+     2148970820,
+     "stw",
+     "r3, 0xf78(r28)",
+     "0xF78"
+    ],
+    [
+     2148970824,
+     "stb",
+     "r0, 0xd82(r28)",
+     "0xD82"
+    ],
+    [
+     2148970828,
+     "stb",
+     "r0, 0x168c(r28)",
+     "0x168C"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148970596,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148970600,
-    "lwz",
-    "r29, 0x100(r4)",
-    "0x100"
-   ],
-   [
-    2148970624,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148970652,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148970684,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148970736,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148970796,
-    "lwz",
-    "r4, 0xf78(r28)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148970784,
-    2148225608
+    "0x8016B120",
+    "0x800B5248"
    ],
    [
-    2148970792,
-    2148217684
+    "0x8016B128",
+    "0x800B3354"
    ]
   ],
   "bctrl": [
-   [
-    2148970612,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970640,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970672,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970700,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970752,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016B074",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   },
+   {
+    "endereco": "0x8016B090",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     468
+    ],
+    "destino": "vtable PLAYER +0x1D4"
+   },
+   {
+    "endereco": "0x8016B0B0",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     440
+    ],
+    "destino": "vtable PLAYER +0x1B8"
+   },
+   {
+    "endereco": "0x8016B0CC",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     444
+    ],
+    "destino": "vtable PLAYER +0x1BC"
+   },
+   {
+    "endereco": "0x8016B100",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   }
   ],
   "branches": [
    [
-    2148970620,
+    "0x8016B07C",
     "beq",
     "0x8016b09c"
    ],
    [
-    2148970648,
+    "0x8016B098",
     "bne",
     "0x8016b0e8"
    ],
    [
-    2148970680,
+    "0x8016B0B8",
     "beq",
     "0x8016b0d8"
    ],
    [
-    2148970708,
+    "0x8016B0D4",
     "bne",
     "0x8016b0dc"
    ],
    [
-    2148970720,
+    "0x8016B0E0",
     "bne",
     "0x8016b0e8"
    ],
    [
-    2148970732,
+    "0x8016B0EC",
     "bne",
     "0x8016b124"
    ],
    [
-    2148970860,
+    "0x8016B16C",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148970784,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970784,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148970792,
-    2148217684,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148970556,
-  "fim": 2148970864,
-  "n_instrucoes": 77,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016B39C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148971464,
-    "stb",
-    "r0, 0xd80(r31)",
-    "0xD80"
+  "inicio": "0x8016B39C",
+  "fim": "0x8016B3F0",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 21,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148971456,
+     "lwz",
+     "r4, 0xf78(r31)",
+     "0xF78"
+    ]
    ],
-   [
-    2148971476,
-    "stb",
-    "r0, 0xd81(r31)",
-    "0xD81"
-   ],
-   [
-    2148971480,
-    "stw",
-    "r3, 0xf78(r31)",
-    "0xF78"
+   "escritas": [
+    [
+     2148971464,
+     "stb",
+     "r0, 0xd80(r31)",
+     "0xD80"
+    ],
+    [
+     2148971476,
+     "stb",
+     "r0, 0xd81(r31)",
+     "0xD81"
+    ],
+    [
+     2148971480,
+     "stw",
+     "r3, 0xf78(r31)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148971456,
-    "lwz",
-    "r4, 0xf78(r31)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148971444,
-    2148215756
+    "0x8016B3B4",
+    "0x800B2BCC"
    ],
    [
-    2148971452,
-    2148217684
+    "0x8016B3BC",
+    "0x800B3354"
    ]
   ],
   "bctrl": [],
   "branches": [
    [
-    2148971500,
+    "0x8016B3EC",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148971444,
-    2148215756,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971444,
-    2148215756,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971452,
-    2148217684,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
-  ],
-  "inicio": 2148971420,
-  "fim": 2148971504,
-  "n_instrucoes": 21,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016B3F0": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148971796,
-    "stfs",
-    "f1, 0xd50(r28)",
-    "0xD50"
+  "inicio": "0x8016B3F0",
+  "fim": "0x8016B53C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 83,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148971560,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148971568,
+     "lwz",
+     "r29, 0x100(r28)",
+     "0x100"
+    ],
+    [
+     2148971596,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148971624,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148971656,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148971708,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148971760,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ]
    ],
-   [
-    2148971800,
-    "stw",
-    "r0, 0x1610(r28)",
-    "0x1610"
+   "escritas": [
+    [
+     2148971796,
+     "stfs",
+     "f1, 0xd50(r28)",
+     "0xD50"
+    ],
+    [
+     2148971800,
+     "stw",
+     "r0, 0x1610(r28)",
+     "0x1610"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148971560,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148971568,
-    "lwz",
-    "r29, 0x100(r28)",
-    "0x100"
-   ],
-   [
-    2148971596,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148971624,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148971656,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148971708,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148971760,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148971540,
-    2148217676
+    "0x8016B414",
+    "0x800B334C"
    ],
    [
-    2148971556,
-    2148217552
+    "0x8016B424",
+    "0x800B32D0"
    ],
    [
-    2148971756,
-    2148225608
+    "0x8016B4EC",
+    "0x800B5248"
    ],
    [
-    2148971788,
-    2148833628
+    "0x8016B50C",
+    "0x8014995C"
    ]
   ],
   "bctrl": [
-   [
-    2148971584,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971612,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971644,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971672,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971724,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971776,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016B440",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   },
+   {
+    "endereco": "0x8016B45C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     468
+    ],
+    "destino": "vtable PLAYER +0x1D4"
+   },
+   {
+    "endereco": "0x8016B47C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     440
+    ],
+    "destino": "vtable PLAYER +0x1B8"
+   },
+   {
+    "endereco": "0x8016B498",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     444
+    ],
+    "destino": "vtable PLAYER +0x1BC"
+   },
+   {
+    "endereco": "0x8016B4CC",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   },
+   {
+    "endereco": "0x8016B500",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   }
   ],
   "branches": [
    [
-    2148971592,
+    "0x8016B448",
     "beq",
     "0x8016b468"
    ],
    [
-    2148971620,
+    "0x8016B464",
     "bne",
     "0x8016b4b4"
    ],
    [
-    2148971652,
+    "0x8016B484",
     "beq",
     "0x8016b4a4"
    ],
    [
-    2148971680,
+    "0x8016B4A0",
     "bne",
     "0x8016b4a8"
    ],
    [
-    2148971692,
+    "0x8016B4AC",
     "bne",
     "0x8016b4b4"
    ],
    [
-    2148971704,
+    "0x8016B4B8",
     "bne",
     "0x8016b4f0"
    ],
    [
-    2148971832,
+    "0x8016B538",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148971540,
-    2148217676,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971540,
-    2148217676,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971556,
-    2148217552,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971756,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148971756,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148971504,
-  "fim": 2148971836,
-  "n_instrucoes": 83,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016B910": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148972828,
-    "stw",
-    "r0, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016B910",
+  "fim": "0x8016B924",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148972816,
+     "lwz",
+     "r3, 0xf78(r4)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148972828,
+     "stw",
+     "r0, 0xf78(r4)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148972816,
-    "lwz",
-    "r3, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148972832,
+    "0x8016B920",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148972816,
-  "fim": 2148972836,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016B924": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016B924",
+  "fim": "0x8016B928",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148972836,
+    "0x8016B924",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148972836,
-  "fim": 2148972840,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016B990": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016B990",
+  "fim": "0x8016B994",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148972944,
+    "0x8016B990",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148972944,
-  "fim": 2148972948,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016B994": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148973064,
-    "stfs",
-    "f1, 0xd50(r31)",
-    "0xD50"
+  "inicio": "0x8016B994",
+  "fim": "0x8016BA5C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 50,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148972972,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148973020,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148973052,
+     "lwz",
+     "r4, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148973056,
+     "lwz",
+     "r3, 0x15f4(r31)",
+     "0x15F4"
+    ]
    ],
-   [
-    2148973076,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
-   ],
-   [
-    2148973124,
-    "stb",
-    "r0, 0xd80(r31)",
-    "0xD80"
+   "escritas": [
+    [
+     2148973064,
+     "stfs",
+     "f1, 0xd50(r31)",
+     "0xD50"
+    ],
+    [
+     2148973076,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148973124,
+     "stb",
+     "r0, 0xd80(r31)",
+     "0xD80"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148972972,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148973020,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148973052,
-    "lwz",
-    "r4, 0xf78(r31)",
-    "0xF78"
-   ],
-   [
-    2148973056,
-    "lwz",
-    "r3, 0x15f4(r31)",
-    "0x15F4"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148973016,
-    2148225608
+    "0x8016B9D8",
+    "0x800B5248"
    ],
    [
-    2148973048,
-    2148833604
+    "0x8016B9F8",
+    "0x80149944"
    ],
    [
-    2148973116,
-    2148217552
+    "0x8016BA3C",
+    "0x800B32D0"
    ]
   ],
   "bctrl": [
-   [
-    2148972984,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973036,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973096,
-    "bctrl",
-    null
-   ]
+   {
+    "endereco": "0x8016B9B8",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   },
+   {
+    "endereco": "0x8016B9EC",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   },
+   {
+    "endereco": "0x8016BA28",
+    "ctr": null,
+    "destino": "NAO RESOLVIDO"
+   }
   ],
   "branches": [
    [
-    2148973080,
+    "0x8016BA18",
     "beq",
     "0x8016ba30"
    ],
    [
-    2148973100,
+    "0x8016BA2C",
     "b",
     "0x8016ba34"
    ],
    [
-    2148973144,
+    "0x8016BA58",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148973016,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973016,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973116,
-    2148217552,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148972948,
-  "fim": 2148973148,
-  "n_instrucoes": 50,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "PENDENTE (bctrl nao resolvido)"
  },
  "0x8016BA9C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148973220,
-    "stb",
-    "r0, 0xd80(r4)",
-    "0xD80"
+  "inicio": "0x8016BA9C",
+  "fim": "0x8016BAB8",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 7,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148973212,
+     "lwz",
+     "r3, 0xf78(r4)",
+     "0xF78"
+    ]
    ],
-   [
-    2148973232,
-    "stw",
-    "r0, 0xf78(r4)",
-    "0xF78"
+   "escritas": [
+    [
+     2148973220,
+     "stb",
+     "r0, 0xd80(r4)",
+     "0xD80"
+    ],
+    [
+     2148973232,
+     "stw",
+     "r0, 0xf78(r4)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148973212,
-    "lwz",
-    "r3, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148973236,
+    "0x8016BAB4",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148973212,
-  "fim": 2148973240,
-  "n_instrucoes": 7,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016BAB8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148973372,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
+  "inicio": "0x8016BAB8",
+  "fim": "0x8016BB54",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 39,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148973264,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148973312,
+     "lwz",
+     "r0, 0xd84(r31)",
+     "0xD84"
+    ],
+    [
+     2148973324,
+     "lwz",
+     "r5, 0xd88(r31)",
+     "0xD88"
+    ],
+    [
+     2148973332,
+     "lwz",
+     "r0, 0xd8c(r31)",
+     "0xD8C"
+    ],
+    [
+     2148973348,
+     "lwz",
+     "r0, 0xd90(r31)",
+     "0xD90"
+    ],
+    [
+     2148973360,
+     "lwz",
+     "r3, 0xf78(r31)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148973372,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148973264,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148973312,
-    "lwz",
-    "r0, 0xd84(r31)",
-    "0xD84"
-   ],
-   [
-    2148973324,
-    "lwz",
-    "r5, 0xd88(r31)",
-    "0xD88"
-   ],
-   [
-    2148973332,
-    "lwz",
-    "r0, 0xd8c(r31)",
-    "0xD8C"
-   ],
-   [
-    2148973348,
-    "lwz",
-    "r0, 0xd90(r31)",
-    "0xD90"
-   ],
-   [
-    2148973360,
-    "lwz",
-    "r3, 0xf78(r31)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148973308,
-    2148225608
+    "0x8016BAFC",
+    "0x800B5248"
    ],
    [
-    2148973356,
-    2148217580
+    "0x8016BB2C",
+    "0x800B32EC"
    ]
   ],
   "bctrl": [
-   [
-    2148973276,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016BADC",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     444
+    ],
+    "destino": "vtable PLAYER +0x1BC"
+   }
   ],
   "branches": [
    [
-    2148973320,
+    "0x8016BB08",
     "beq",
     "0x8016bb40"
    ],
    [
-    2148973392,
+    "0x8016BB50",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148973308,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973308,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973356,
-    2148217580,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148973240,
-  "fim": 2148973396,
-  "n_instrucoes": 39,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016BBC8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148973524,
-    "stw",
-    "r0, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016BBC8",
+  "fim": "0x8016BBDC",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148973512,
+     "lwz",
+     "r3, 0xf78(r4)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148973524,
+     "stw",
+     "r0, 0xf78(r4)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148973512,
-    "lwz",
-    "r3, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148973528,
+    "0x8016BBD8",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148973512,
-  "fim": 2148973532,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016BBDC": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148973628,
-    "stfs",
-    "f0, 0xd50(r28)",
-    "0xD50"
+  "inicio": "0x8016BBDC",
+  "fim": "0x8016BD28",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 83,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148973568,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148973604,
+     "lwz",
+     "r4, 0xf78(r28)",
+     "0xF78"
+    ],
+    [
+     2148973616,
+     "lwz",
+     "r29, 0x100(r28)",
+     "0x100"
+    ],
+    [
+     2148973636,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148973660,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148973688,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148973720,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148973772,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ]
    ],
-   [
-    2148973632,
-    "stw",
-    "r0, 0xf78(r28)",
-    "0xF78"
+   "escritas": [
+    [
+     2148973628,
+     "stfs",
+     "f0, 0xd50(r28)",
+     "0xD50"
+    ],
+    [
+     2148973632,
+     "stw",
+     "r0, 0xf78(r28)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148973568,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148973604,
-    "lwz",
-    "r4, 0xf78(r28)",
-    "0xF78"
-   ],
-   [
-    2148973616,
-    "lwz",
-    "r29, 0x100(r28)",
-    "0x100"
-   ],
-   [
-    2148973636,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148973660,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148973688,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148973720,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148973772,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148973592,
-    2148833604
+    "0x8016BC18",
+    "0x80149944"
    ],
    [
-    2148973820,
-    2148225608
+    "0x8016BCFC",
+    "0x800B5248"
    ],
    [
-    2148973828,
-    2148217684
+    "0x8016BD04",
+    "0x800B3354"
    ]
   ],
   "bctrl": [
-   [
-    2148973580,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973648,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973676,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973708,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973736,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973788,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016BC0C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   },
+   {
+    "endereco": "0x8016BC50",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   },
+   {
+    "endereco": "0x8016BC6C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     468
+    ],
+    "destino": "vtable PLAYER +0x1D4"
+   },
+   {
+    "endereco": "0x8016BC8C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     440
+    ],
+    "destino": "vtable PLAYER +0x1B8"
+   },
+   {
+    "endereco": "0x8016BCA8",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     444
+    ],
+    "destino": "vtable PLAYER +0x1BC"
+   },
+   {
+    "endereco": "0x8016BCDC",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   }
   ],
   "branches": [
    [
-    2148973656,
+    "0x8016BC58",
     "beq",
     "0x8016bc78"
    ],
    [
-    2148973684,
+    "0x8016BC74",
     "bne",
     "0x8016bcc4"
    ],
    [
-    2148973716,
+    "0x8016BC94",
     "beq",
     "0x8016bcb4"
    ],
    [
-    2148973744,
+    "0x8016BCB0",
     "bne",
     "0x8016bcb8"
    ],
    [
-    2148973756,
+    "0x8016BCBC",
     "bne",
     "0x8016bcc4"
    ],
    [
-    2148973768,
+    "0x8016BCC8",
     "bne",
     "0x8016bd00"
    ],
    [
-    2148973860,
+    "0x8016BD24",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148973592,
-    2148833604,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973820,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973820,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148973828,
-    2148217684,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148973532,
-  "fim": 2148973864,
-  "n_instrucoes": 83,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016BDB4": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148974016,
-    "stw",
-    "r0, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016BDB4",
+  "fim": "0x8016BDC8",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148974004,
+     "lwz",
+     "r3, 0xf78(r4)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148974016,
+     "stw",
+     "r0, 0xf78(r4)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148974004,
-    "lwz",
-    "r3, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148974020,
+    "0x8016BDC4",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148974004,
-  "fim": 2148974024,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016BDC8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016BDC8",
+  "fim": "0x8016BDCC",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148974024,
+    "0x8016BDC8",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148974024,
-  "fim": 2148974028,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016BDD0": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148974296,
-    "stfs",
-    "f1, 0xd50(r28)",
-    "0xD50"
+  "inicio": "0x8016BDD0",
+  "fim": "0x8016BF0C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 79,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148974072,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148974076,
+     "lwz",
+     "r29, 0x100(r4)",
+     "0x100"
+    ],
+    [
+     2148974100,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148974128,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148974160,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148974212,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148974264,
+     "lwz",
+     "r12, 0(r28)",
+     "0x0"
+    ],
+    [
+     2148974300,
+     "lwz",
+     "r3, 0xf78(r28)",
+     "0xF78"
+    ]
    ],
-   [
-    2148974312,
-    "stw",
-    "r0, 0xf78(r28)",
-    "0xF78"
+   "escritas": [
+    [
+     2148974296,
+     "stfs",
+     "f1, 0xd50(r28)",
+     "0xD50"
+    ],
+    [
+     2148974312,
+     "stw",
+     "r0, 0xf78(r28)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148974072,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148974076,
-    "lwz",
-    "r29, 0x100(r4)",
-    "0x100"
-   ],
-   [
-    2148974100,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148974128,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148974160,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148974212,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148974264,
-    "lwz",
-    "r12, 0(r28)",
-    "0x0"
-   ],
-   [
-    2148974300,
-    "lwz",
-    "r3, 0xf78(r28)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148974260,
-    2148225608
+    "0x8016BEB4",
+    "0x800B5248"
    ],
    [
-    2148974292,
-    2148833604
+    "0x8016BED4",
+    "0x80149944"
    ]
   ],
   "bctrl": [
-   [
-    2148974088,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148974116,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148974148,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148974176,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148974228,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148974280,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016BE08",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   },
+   {
+    "endereco": "0x8016BE24",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     468
+    ],
+    "destino": "vtable PLAYER +0x1D4"
+   },
+   {
+    "endereco": "0x8016BE44",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     440
+    ],
+    "destino": "vtable PLAYER +0x1B8"
+   },
+   {
+    "endereco": "0x8016BE60",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     444
+    ],
+    "destino": "vtable PLAYER +0x1BC"
+   },
+   {
+    "endereco": "0x8016BE94",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   },
+   {
+    "endereco": "0x8016BEC8",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   }
   ],
   "branches": [
    [
-    2148974096,
+    "0x8016BE10",
     "beq",
     "0x8016be30"
    ],
    [
-    2148974124,
+    "0x8016BE2C",
     "bne",
     "0x8016be7c"
    ],
    [
-    2148974156,
+    "0x8016BE4C",
     "beq",
     "0x8016be6c"
    ],
    [
-    2148974184,
+    "0x8016BE68",
     "bne",
     "0x8016be70"
    ],
    [
-    2148974196,
+    "0x8016BE74",
     "bne",
     "0x8016be7c"
    ],
    [
-    2148974208,
+    "0x8016BE80",
     "bne",
     "0x8016bedc"
    ],
    [
-    2148974344,
+    "0x8016BF08",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148974260,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148974260,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148974032,
-  "fim": 2148974348,
-  "n_instrucoes": 79,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016BFB8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148974560,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
+  "inicio": "0x8016BFB8",
+  "fim": "0x8016BFF8",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 16,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148974548,
+     "lwz",
+     "r3, 0xf78(r31)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148974560,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148974548,
-    "lwz",
-    "r3, 0xf78(r31)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148974544,
-    2148217684
+    "0x8016BFD0",
+    "0x800B3354"
    ]
   ],
   "bctrl": [],
   "branches": [
    [
-    2148974580,
+    "0x8016BFF4",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148974544,
-    2148217684,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148974544,
-    2148217684,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
-  ],
-  "inicio": 2148974520,
-  "fim": 2148974584,
-  "n_instrucoes": 16,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016BFF8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148974816,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
-   ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148974652,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
+  "inicio": "0x8016BFF8",
+  "fim": "0x8016C108",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 66,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148974652,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148974804,
+     "lwz",
+     "r3, 0xf78(r31)",
+     "0xF78"
+    ]
    ],
-   [
-    2148974804,
-    "lwz",
-    "r3, 0xf78(r31)",
-    "0xF78"
+   "escritas": [
+    [
+     2148974816,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ]
    ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148974624,
-    2148217676
+    "0x8016C020",
+    "0x800B334C"
    ],
    [
-    2148974704,
-    2149984004
+    "0x8016C070",
+    "0x80262704"
    ],
    [
-    2148974716,
-    2149985040
+    "0x8016C07C",
+    "0x80262B10"
    ],
    [
-    2148974772,
-    2149794760
+    "0x8016C0B4",
+    "0x802343C8"
    ],
    [
-    2148974788,
-    2149794688
+    "0x8016C0C4",
+    "0x80234380"
    ],
    [
-    2148974800,
-    2148217580
+    "0x8016C0D0",
+    "0x800B32EC"
    ]
   ],
   "bctrl": [
-   [
-    2148974664,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016C048",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     44
+    ],
+    "destino": "vtable PLAYER +0x2C"
+   }
   ],
   "branches": [
    [
-    2148974852,
+    "0x8016C104",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148974624,
-    2148217676,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148974624,
-    2148217676,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148974788,
-    2149794688,
-    "r4",
-    [
-     "PLAYER",
-     3316
-    ]
-   ],
-   [
-    2148974800,
-    2148217580,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148974584,
-  "fim": 2148974856,
-  "n_instrucoes": 66,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016C190": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148975032,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
+  "inicio": "0x8016C190",
+  "fim": "0x8016C1D0",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 16,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148975020,
+     "lwz",
+     "r3, 0xf78(r31)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148975032,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148975020,
-    "lwz",
-    "r3, 0xf78(r31)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148975016,
-    2148217684
+    "0x8016C1A8",
+    "0x800B3354"
    ]
   ],
   "bctrl": [],
   "branches": [
    [
-    2148975052,
+    "0x8016C1CC",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148975016,
-    2148217684,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975016,
-    2148217684,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
-  ],
-  "inicio": 2148974992,
-  "fim": 2148975056,
-  "n_instrucoes": 16,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C1D0": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148975080,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  "inicio": "0x8016C1D0",
+  "fim": "0x8016C22C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 23,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148975080,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ]
+   ],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148975124,
-    2148225608
+    "0x8016C214",
+    "0x800B5248"
    ]
   ],
   "bctrl": [
-   [
-    2148975092,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016C1F4",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     440
+    ],
+    "destino": "vtable PLAYER +0x1B8"
+   }
   ],
   "branches": [
    [
-    2148975144,
+    "0x8016C228",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148975124,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975124,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148975056,
-  "fim": 2148975148,
-  "n_instrucoes": 23,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016C230": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016C230",
+  "fim": "0x8016C234",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148975152,
+    "0x8016C230",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148975152,
-  "fim": 2148975156,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C234": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148975236,
-    "stw",
-    "r3, 0xf78(r31)",
-    "0xF78"
+  "inicio": "0x8016C234",
+  "fim": "0x8016C2C4",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 36,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148975180,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ]
    ],
-   [
-    2148975240,
-    "stw",
-    "r0, 0x1b0(r31)",
-    "0x1B0"
-   ],
-   [
-    2148975276,
-    "stw",
-    "r0, 0xea8(r31)",
-    "0xEA8"
+   "escritas": [
+    [
+     2148975236,
+     "stw",
+     "r3, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148975240,
+     "stw",
+     "r0, 0x1b0(r31)",
+     "0x1B0"
+    ],
+    [
+     2148975276,
+     "stw",
+     "r0, 0xea8(r31)",
+     "0xEA8"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148975180,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148975224,
-    2148225608
+    "0x8016C278",
+    "0x800B5248"
    ],
    [
-    2148975244,
-    2147748708
+    "0x8016C28C",
+    "0x80040B64"
    ]
   ],
   "bctrl": [
-   [
-    2148975192,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016C258",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     440
+    ],
+    "destino": "vtable PLAYER +0x1B8"
+   }
   ],
   "branches": [
    [
-    2148975296,
+    "0x8016C2C0",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148975224,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975224,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148975156,
-  "fim": 2148975300,
-  "n_instrucoes": 36,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016C400": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016C400",
+  "fim": "0x8016C404",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148975616,
+    "0x8016C400",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148975616,
-  "fim": 2148975620,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C404": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148975700,
-    "stw",
-    "r3, 0xf78(r31)",
-    "0xF78"
+  "inicio": "0x8016C404",
+  "fim": "0x8016C470",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 27,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148975644,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ]
    ],
-   [
-    2148975704,
-    "stw",
-    "r0, 0x1b0(r31)",
-    "0x1B0"
+   "escritas": [
+    [
+     2148975700,
+     "stw",
+     "r3, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148975704,
+     "stw",
+     "r0, 0x1b0(r31)",
+     "0x1B0"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148975644,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148975688,
-    2148225608
+    "0x8016C448",
+    "0x800B5248"
    ]
   ],
   "bctrl": [
-   [
-    2148975656,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016C428",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     440
+    ],
+    "destino": "vtable PLAYER +0x1B8"
+   }
   ],
   "branches": [
    [
-    2148975724,
+    "0x8016C46C",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148975688,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975688,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148975620,
-  "fim": 2148975728,
-  "n_instrucoes": 27,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016C474": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016C474",
+  "fim": "0x8016C478",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148975732,
+    "0x8016C474",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148975732,
-  "fim": 2148975736,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C478": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148975824,
-    "stw",
-    "r30, 0xf78(r29)",
-    "0xF78"
+  "inicio": "0x8016C478",
+  "fim": "0x8016C57C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 65,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148975772,
+     "lwz",
+     "r12, 0(r29)",
+     "0x0"
+    ],
+    [
+     2148975836,
+     "lwz",
+     "r4, 0x148(r29)",
+     "0x148"
+    ],
+    [
+     2148975844,
+     "lwz",
+     "r3, 0x9c(r29)",
+     "0x9C"
+    ],
+    [
+     2148975848,
+     "lwz",
+     "r0, 0x150(r29)",
+     "0x150"
+    ],
+    [
+     2148975892,
+     "lwz",
+     "r12, 0(r29)",
+     "0x0"
+    ],
+    [
+     2148975912,
+     "lwz",
+     "r12, 0(r29)",
+     "0x0"
+    ]
    ],
-   [
-    2148975860,
-    "stw",
-    "r31, 0x1b0(r29)",
-    "0x1B0"
-   ],
-   [
-    2148975868,
-    "stw",
-    "r4, 0x148(r29)",
-    "0x148"
-   ],
-   [
-    2148975872,
-    "stb",
-    "r30, 0x162c(r29)",
-    "0x162C"
-   ],
-   [
-    2148975876,
-    "stb",
-    "r31, 0x162d(r29)",
-    "0x162D"
-   ],
-   [
-    2148975880,
-    "stw",
-    "r31, 0xb8(r29)",
-    "0xB8"
-   ],
-   [
-    2148975884,
-    "stw",
-    "r3, 0x9c(r29)",
-    "0x9C"
-   ],
-   [
-    2148975932,
-    "stw",
-    "r31, 0xea8(r29)",
-    "0xEA8"
-   ],
-   [
-    2148975964,
-    "stw",
-    "r0, 0xea8(r29)",
-    "0xEA8"
+   "escritas": [
+    [
+     2148975824,
+     "stw",
+     "r30, 0xf78(r29)",
+     "0xF78"
+    ],
+    [
+     2148975860,
+     "stw",
+     "r31, 0x1b0(r29)",
+     "0x1B0"
+    ],
+    [
+     2148975868,
+     "stw",
+     "r4, 0x148(r29)",
+     "0x148"
+    ],
+    [
+     2148975872,
+     "stb",
+     "r30, 0x162c(r29)",
+     "0x162C"
+    ],
+    [
+     2148975876,
+     "stb",
+     "r31, 0x162d(r29)",
+     "0x162D"
+    ],
+    [
+     2148975880,
+     "stw",
+     "r31, 0xb8(r29)",
+     "0xB8"
+    ],
+    [
+     2148975884,
+     "stw",
+     "r3, 0x9c(r29)",
+     "0x9C"
+    ],
+    [
+     2148975932,
+     "stw",
+     "r31, 0xea8(r29)",
+     "0xEA8"
+    ],
+    [
+     2148975964,
+     "stw",
+     "r0, 0xea8(r29)",
+     "0xEA8"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148975772,
-    "lwz",
-    "r12, 0(r29)",
-    "0x0"
-   ],
-   [
-    2148975836,
-    "lwz",
-    "r4, 0x148(r29)",
-    "0x148"
-   ],
-   [
-    2148975844,
-    "lwz",
-    "r3, 0x9c(r29)",
-    "0x9C"
-   ],
-   [
-    2148975848,
-    "lwz",
-    "r0, 0x150(r29)",
-    "0x150"
-   ],
-   [
-    2148975892,
-    "lwz",
-    "r12, 0(r29)",
-    "0x0"
-   ],
-   [
-    2148975912,
-    "lwz",
-    "r12, 0(r29)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148975768,
-    2148225388
+    "0x8016C498",
+    "0x800B516C"
    ],
    [
-    2148975812,
-    2148225292
+    "0x8016C4C4",
+    "0x800B510C"
    ],
    [
-    2148975832,
-    2148216424
+    "0x8016C4D8",
+    "0x800B2E68"
    ],
    [
-    2148975944,
-    2147897244
+    "0x8016C548",
+    "0x80064F9C"
    ]
   ],
   "bctrl": [
-   [
-    2148975788,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975908,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975928,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016C4AC",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     448
+    ],
+    "destino": "vtable PLAYER +0x1C0"
+   },
+   {
+    "endereco": "0x8016C524",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     88
+    ],
+    "destino": "vtable PLAYER +0x58"
+   },
+   {
+    "endereco": "0x8016C538",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     484
+    ],
+    "destino": "vtable PLAYER +0x1E4"
+   }
   ],
   "branches": [
    [
-    2148975888,
+    "0x8016C510",
     "bne",
     "0x8016c544"
    ],
    [
-    2148975936,
+    "0x8016C540",
     "b",
     "0x8016c560"
    ],
    [
-    2148975992,
+    "0x8016C578",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148975768,
-    2148225388,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975768,
-    2148225388,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975812,
-    2148225292,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975812,
-    2148225292,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975832,
-    2148216424,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148975944,
-    2147897244,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148975736,
-  "fim": 2148975996,
-  "n_instrucoes": 65,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016C708": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016C708",
+  "fim": "0x8016C70C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148976392,
+    "0x8016C708",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148976392,
-  "fim": 2148976396,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C70C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148976636,
-    "stw",
-    "r0, 0xf78(r29)",
-    "0xF78"
+  "inicio": "0x8016C70C",
+  "fim": "0x8016C878",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 90,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148976620,
+     "lwz",
+     "r4, 0xf78(r29)",
+     "0xF78"
+    ],
+    [
+     2148976640,
+     "lwz",
+     "r12, 0(r29)",
+     "0x0"
+    ],
+    [
+     2148976688,
+     "lwz",
+     "r12, 0(r29)",
+     "0x0"
+    ]
    ],
-   [
-    2148976720,
-    "stfs",
-    "f1, 0xd50(r29)",
-    "0xD50"
+   "escritas": [
+    [
+     2148976636,
+     "stw",
+     "r0, 0xf78(r29)",
+     "0xF78"
+    ],
+    [
+     2148976720,
+     "stfs",
+     "f1, 0xd50(r29)",
+     "0xD50"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148976620,
-    "lwz",
-    "r4, 0xf78(r29)",
-    "0xF78"
-   ],
-   [
-    2148976640,
-    "lwz",
-    "r12, 0(r29)",
-    "0x0"
-   ],
-   [
-    2148976688,
-    "lwz",
-    "r12, 0(r29)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148976432,
-    2147748708
+    "0x8016C730",
+    "0x80040B64"
    ],
    [
-    2148976516,
-    2149984004
+    "0x8016C784",
+    "0x80262704"
    ],
    [
-    2148976548,
-    2149985040
+    "0x8016C7A4",
+    "0x80262B10"
    ],
    [
-    2148976604,
-    2149794688
+    "0x8016C7DC",
+    "0x80234380"
    ],
    [
-    2148976616,
-    2148217580
+    "0x8016C7E8",
+    "0x800B32EC"
    ],
    [
-    2148976684,
-    2148225608
+    "0x8016C82C",
+    "0x800B5248"
    ],
    [
-    2148976716,
-    2148833628
+    "0x8016C84C",
+    "0x8014995C"
    ]
   ],
   "bctrl": [
-   [
-    2148976652,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148976704,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016C80C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     468
+    ],
+    "destino": "vtable PLAYER +0x1D4"
+   },
+   {
+    "endereco": "0x8016C840",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   }
   ],
   "branches": [
    [
-    2148976756,
+    "0x8016C874",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148976432,
-    2147748708,
-    "r3",
-    [
-     "ACTION",
-     0
-    ]
-   ],
-   [
-    2148976432,
-    2147748708,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148976604,
-    2149794688,
-    "r4",
-    [
-     "PLAYER",
-     3316
-    ]
-   ],
-   [
-    2148976616,
-    2148217580,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148976684,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148976684,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148976396,
-  "fim": 2148976760,
-  "n_instrucoes": 90,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016C8EC": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148976888,
-    "stw",
-    "r0, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016C8EC",
+  "fim": "0x8016C900",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148976876,
+     "lwz",
+     "r3, 0xf78(r4)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148976888,
+     "stw",
+     "r0, 0xf78(r4)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148976876,
-    "lwz",
-    "r3, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148976892,
+    "0x8016C8FC",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148976876,
-  "fim": 2148976896,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+ },
+ "0x8016C904": {
+  "inicio": "0x8016C904",
+  "fim": "0x8016C908",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
+  "bl": [],
+  "bctrl": [],
+  "branches": [
+   [
+    "0x8016C904",
+    "blr",
+    ""
+   ]
+  ],
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
+ },
+ "0x8016C914": {
+  "inicio": "0x8016C914",
+  "fim": "0x8016C918",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
+  "bl": [],
+  "bctrl": [],
+  "branches": [
+   [
+    "0x8016C914",
+    "blr",
+    ""
+   ]
+  ],
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C918": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148976944,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  "inicio": "0x8016C918",
+  "fim": "0x8016C974",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 23,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148976944,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ]
+   ],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148976988,
-    2148225608
+    "0x8016C95C",
+    "0x800B5248"
    ]
   ],
   "bctrl": [
-   [
-    2148976956,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016C93C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     440
+    ],
+    "destino": "vtable PLAYER +0x1B8"
+   }
   ],
   "branches": [
    [
-    2148977008,
+    "0x8016C970",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148976988,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148976988,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148976920,
-  "fim": 2148977012,
-  "n_instrucoes": 23,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016C978": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016C978",
+  "fim": "0x8016C97C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148977016,
+    "0x8016C978",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148977016,
-  "fim": 2148977020,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016C97C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148977148,
-    "stfs",
-    "f1, 0xd50(r31)",
-    "0xD50"
+  "inicio": "0x8016C97C",
+  "fim": "0x8016CAE4",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 88,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148977060,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148977108,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148977140,
+     "lwz",
+     "r4, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148977168,
+     "lwz",
+     "r4, 0xcf4(r31)",
+     "0xCF4"
+    ],
+    [
+     2148977176,
+     "lwz",
+     "r0, 0xcf8(r31)",
+     "0xCF8"
+    ],
+    [
+     2148977196,
+     "lwz",
+     "r0, 0xcfc(r31)",
+     "0xCFC"
+    ],
+    [
+     2148977216,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ]
    ],
-   [
-    2148977160,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
+   "escritas": [
+    [
+     2148977148,
+     "stfs",
+     "f1, 0xd50(r31)",
+     "0xD50"
+    ],
+    [
+     2148977160,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148977060,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148977108,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148977140,
-    "lwz",
-    "r4, 0xf78(r31)",
-    "0xF78"
-   ],
-   [
-    2148977168,
-    "lwz",
-    "r4, 0xcf4(r31)",
-    "0xCF4"
-   ],
-   [
-    2148977176,
-    "lwz",
-    "r0, 0xcf8(r31)",
-    "0xCF8"
-   ],
-   [
-    2148977196,
-    "lwz",
-    "r0, 0xcfc(r31)",
-    "0xCFC"
-   ],
-   [
-    2148977216,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148977104,
-    2148225608
+    "0x8016C9D0",
+    "0x800B5248"
    ],
    [
-    2148977136,
-    2148833604
+    "0x8016C9F0",
+    "0x80149944"
    ],
    [
-    2148977164,
-    2148217676
+    "0x8016CA0C",
+    "0x800B334C"
    ],
    [
-    2148977260,
-    2149984004
+    "0x8016CA6C",
+    "0x80262704"
    ],
    [
-    2148977272,
-    2149985040
+    "0x8016CA78",
+    "0x80262B10"
    ],
    [
-    2148977328,
-    2149794688
+    "0x8016CAB0",
+    "0x80234380"
    ],
    [
-    2148977340,
-    2148217580
+    "0x8016CABC",
+    "0x800B32EC"
    ]
   ],
   "bctrl": [
-   [
-    2148977072,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148977124,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148977228,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016C9B0",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   },
+   {
+    "endereco": "0x8016C9E4",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   },
+   {
+    "endereco": "0x8016CA4C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     44
+    ],
+    "destino": "vtable PLAYER +0x2C"
+   }
   ],
   "branches": [
    [
-    2148977376,
+    "0x8016CAE0",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148977104,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148977104,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148977164,
-    2148217676,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148977340,
-    2148217580,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148977020,
-  "fim": 2148977380,
-  "n_instrucoes": 88,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016CC9C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148977832,
-    "stw",
-    "r0, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016CC9C",
+  "fim": "0x8016CCB0",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148977820,
+     "lwz",
+     "r3, 0xf78(r4)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148977832,
+     "stw",
+     "r0, 0xf78(r4)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148977820,
-    "lwz",
-    "r3, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148977836,
+    "0x8016CCAC",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148977820,
-  "fim": 2148977840,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016CCB0": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148977968,
-    "stfs",
-    "f1, 0xd50(r31)",
-    "0xD50"
+  "inicio": "0x8016CCB0",
+  "fim": "0x8016CE18",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 88,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148977880,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148977928,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148977960,
+     "lwz",
+     "r4, 0xf78(r31)",
+     "0xF78"
+    ],
+    [
+     2148977988,
+     "lwz",
+     "r4, 0xcf4(r31)",
+     "0xCF4"
+    ],
+    [
+     2148977996,
+     "lwz",
+     "r0, 0xcf8(r31)",
+     "0xCF8"
+    ],
+    [
+     2148978016,
+     "lwz",
+     "r0, 0xcfc(r31)",
+     "0xCFC"
+    ],
+    [
+     2148978036,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ]
    ],
-   [
-    2148977980,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
+   "escritas": [
+    [
+     2148977968,
+     "stfs",
+     "f1, 0xd50(r31)",
+     "0xD50"
+    ],
+    [
+     2148977980,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148977880,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148977928,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148977960,
-    "lwz",
-    "r4, 0xf78(r31)",
-    "0xF78"
-   ],
-   [
-    2148977988,
-    "lwz",
-    "r4, 0xcf4(r31)",
-    "0xCF4"
-   ],
-   [
-    2148977996,
-    "lwz",
-    "r0, 0xcf8(r31)",
-    "0xCF8"
-   ],
-   [
-    2148978016,
-    "lwz",
-    "r0, 0xcfc(r31)",
-    "0xCFC"
-   ],
-   [
-    2148978036,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148977924,
-    2148225608
+    "0x8016CD04",
+    "0x800B5248"
    ],
    [
-    2148977956,
-    2148833628
+    "0x8016CD24",
+    "0x8014995C"
    ],
    [
-    2148977984,
-    2148217676
+    "0x8016CD40",
+    "0x800B334C"
    ],
    [
-    2148978080,
-    2149984004
+    "0x8016CDA0",
+    "0x80262704"
    ],
    [
-    2148978092,
-    2149985040
+    "0x8016CDAC",
+    "0x80262B10"
    ],
    [
-    2148978148,
-    2149794688
+    "0x8016CDE4",
+    "0x80234380"
    ],
    [
-    2148978160,
-    2148217580
+    "0x8016CDF0",
+    "0x800B32EC"
    ]
   ],
   "bctrl": [
-   [
-    2148977892,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148977944,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148978048,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016CCE4",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     468
+    ],
+    "destino": "vtable PLAYER +0x1D4"
+   },
+   {
+    "endereco": "0x8016CD18",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   },
+   {
+    "endereco": "0x8016CD80",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     44
+    ],
+    "destino": "vtable PLAYER +0x2C"
+   }
   ],
   "branches": [
    [
-    2148978196,
+    "0x8016CE14",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148977924,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148977924,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148977984,
-    2148217676,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148978160,
-    2148217580,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148977840,
-  "fim": 2148978200,
-  "n_instrucoes": 88,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016CFD0": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148978652,
-    "stw",
-    "r0, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016CFD0",
+  "fim": "0x8016CFE4",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148978640,
+     "lwz",
+     "r3, 0xf78(r4)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148978652,
+     "stw",
+     "r0, 0xf78(r4)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148978640,
-    "lwz",
-    "r3, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148978656,
+    "0x8016CFE0",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148978640,
-  "fim": 2148978660,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D7B8": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016D7B8",
+  "fim": "0x8016D7BC",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148980664,
+    "0x8016D7B8",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148980664,
-  "fim": 2148980668,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D7C0": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148980680,
-    "stw",
-    "r0, 0x9c(r4)",
-    "0x9C"
+  "inicio": "0x8016D7C0",
+  "fim": "0x8016D7D0",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 4,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148980672,
+     "lwz",
+     "r0, 0x9c(r4)",
+     "0x9C"
+    ]
+   ],
+   "escritas": [
+    [
+     2148980680,
+     "stw",
+     "r0, 0x9c(r4)",
+     "0x9C"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148980672,
-    "lwz",
-    "r0, 0x9c(r4)",
-    "0x9C"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148980684,
+    "0x8016D7CC",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148980672,
-  "fim": 2148980688,
-  "n_instrucoes": 4,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D878": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148980864,
-    "stw",
-    "r0, 0x9c(r4)",
-    "0x9C"
+  "inicio": "0x8016D878",
+  "fim": "0x8016D888",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 4,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148980856,
+     "lwz",
+     "r0, 0x9c(r4)",
+     "0x9C"
+    ]
+   ],
+   "escritas": [
+    [
+     2148980864,
+     "stw",
+     "r0, 0x9c(r4)",
+     "0x9C"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148980856,
-    "lwz",
-    "r0, 0x9c(r4)",
-    "0x9C"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148980868,
+    "0x8016D884",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148980856,
-  "fim": 2148980872,
-  "n_instrucoes": 4,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D888": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148980884,
-    "stw",
-    "r0, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016D888",
+  "fim": "0x8016D89C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148980872,
+     "lwz",
+     "r3, 0xf78(r4)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148980884,
+     "stw",
+     "r0, 0xf78(r4)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148980872,
-    "lwz",
-    "r3, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148980888,
+    "0x8016D898",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148980872,
-  "fim": 2148980892,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D90C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148981112,
-    "stfs",
-    "f1, 0xd50(r31)",
-    "0xD50"
+  "inicio": "0x8016D90C",
+  "fim": "0x8016D99C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 36,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148981028,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148981076,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148981108,
+     "lwz",
+     "r3, 0xf78(r31)",
+     "0xF78"
+    ]
    ],
-   [
-    2148981124,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
+   "escritas": [
+    [
+     2148981112,
+     "stfs",
+     "f1, 0xd50(r31)",
+     "0xD50"
+    ],
+    [
+     2148981124,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148981028,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148981076,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148981108,
-    "lwz",
-    "r3, 0xf78(r31)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148981072,
-    2148225608
+    "0x8016D950",
+    "0x800B5248"
    ],
    [
-    2148981104,
-    2148833628
+    "0x8016D970",
+    "0x8014995C"
    ]
   ],
   "bctrl": [
-   [
-    2148981040,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148981092,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016D930",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     468
+    ],
+    "destino": "vtable PLAYER +0x1D4"
+   },
+   {
+    "endereco": "0x8016D964",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   }
   ],
   "branches": [
    [
-    2148981144,
+    "0x8016D998",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148981072,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148981072,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148981004,
-  "fim": 2148981148,
-  "n_instrucoes": 36,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016D99C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148981160,
-    "stw",
-    "r0, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016D99C",
+  "fim": "0x8016D9B0",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148981148,
+     "lwz",
+     "r3, 0xf78(r4)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148981160,
+     "stw",
+     "r0, 0xf78(r4)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148981148,
-    "lwz",
-    "r3, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148981164,
+    "0x8016D9AC",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148981148,
-  "fim": 2148981168,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016D9F4": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148981344,
-    "stfs",
-    "f1, 0xd50(r31)",
-    "0xD50"
+  "inicio": "0x8016D9F4",
+  "fim": "0x8016DA84",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 36,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148981260,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148981308,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148981340,
+     "lwz",
+     "r3, 0xf78(r31)",
+     "0xF78"
+    ]
    ],
-   [
-    2148981356,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
+   "escritas": [
+    [
+     2148981344,
+     "stfs",
+     "f1, 0xd50(r31)",
+     "0xD50"
+    ],
+    [
+     2148981356,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148981260,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148981308,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148981340,
-    "lwz",
-    "r3, 0xf78(r31)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148981304,
-    2148225608
+    "0x8016DA38",
+    "0x800B5248"
    ],
    [
-    2148981336,
-    2148833604
+    "0x8016DA58",
+    "0x80149944"
    ]
   ],
   "bctrl": [
-   [
-    2148981272,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148981324,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016DA18",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   },
+   {
+    "endereco": "0x8016DA4C",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   }
   ],
   "branches": [
    [
-    2148981376,
+    "0x8016DA80",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148981304,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148981304,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148981236,
-  "fim": 2148981380,
-  "n_instrucoes": 36,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016DA88": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148981396,
-    "stw",
-    "r0, 0xf78(r4)",
-    "0xF78"
+  "inicio": "0x8016DA88",
+  "fim": "0x8016DA9C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 5,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148981384,
+     "lwz",
+     "r3, 0xf78(r4)",
+     "0xF78"
+    ]
+   ],
+   "escritas": [
+    [
+     2148981396,
+     "stw",
+     "r0, 0xf78(r4)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148981384,
-    "lwz",
-    "r3, 0xf78(r4)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148981400,
+    "0x8016DA98",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148981384,
-  "fim": 2148981404,
-  "n_instrucoes": 5,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016DAF0": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [
-   [
-    2148981596,
-    "stfs",
-    "f1, 0xd50(r31)",
-    "0xD50"
+  "inicio": "0x8016DAF0",
+  "fim": "0x8016DB80",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 36,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [
+    [
+     2148981512,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148981560,
+     "lwz",
+     "r12, 0(r31)",
+     "0x0"
+    ],
+    [
+     2148981592,
+     "lwz",
+     "r3, 0xf78(r31)",
+     "0xF78"
+    ]
    ],
-   [
-    2148981608,
-    "stw",
-    "r0, 0xf78(r31)",
-    "0xF78"
+   "escritas": [
+    [
+     2148981596,
+     "stfs",
+     "f1, 0xd50(r31)",
+     "0xD50"
+    ],
+    [
+     2148981608,
+     "stw",
+     "r0, 0xf78(r31)",
+     "0xF78"
+    ]
    ]
-  ],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [
-   [
-    2148981512,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148981560,
-    "lwz",
-    "r12, 0(r31)",
-    "0x0"
-   ],
-   [
-    2148981592,
-    "lwz",
-    "r3, 0xf78(r31)",
-    "0xF78"
-   ]
-  ],
-  "globais": [],
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [
    [
-    2148981556,
-    2148225608
+    "0x8016DB34",
+    "0x800B5248"
    ],
    [
-    2148981588,
-    2148833604
+    "0x8016DB54",
+    "0x80149944"
    ]
   ],
   "bctrl": [
-   [
-    2148981524,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ],
-   [
-    2148981576,
-    "bctrl",
-    [
-     "VTABLE_PLAYER",
-     0
-    ]
-   ]
+   {
+    "endereco": "0x8016DB14",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     464
+    ],
+    "destino": "vtable PLAYER +0x1D0"
+   },
+   {
+    "endereco": "0x8016DB48",
+    "ctr": [
+     "METODO",
+     "PLAYER",
+     412
+    ],
+    "destino": "vtable PLAYER +0x19C"
+   }
   ],
   "branches": [
    [
-    2148981628,
+    "0x8016DB7C",
     "blr",
     ""
    ]
   ],
-  "args_bl": [
-   [
-    2148981556,
-    2148225608,
-    "r3",
-    [
-     "PLAYER",
-     0
-    ]
-   ],
-   [
-    2148981556,
-    2148225608,
-    "r4",
-    [
-     "PLAYER",
-     0
-    ]
-   ]
+  "limitacoes": [
+   "callbacks indiretos: profundidade nao auditada"
   ],
-  "inicio": 2148981488,
-  "fim": 2148981632,
-  "n_instrucoes": 36,
-  "delimitacao": "heuristica: primeiro blr"
+  "classificacao": "FORTE EVIDENCIA (callbacks na vtable do Player; profundidade P)"
  },
  "0x8016DB80": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016DB80",
+  "fim": "0x8016DB84",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148981632,
+    "0x8016DB80",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148981632,
-  "fim": 2148981636,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016DB88": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016DB88",
+  "fim": "0x8016DB8C",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148981640,
+    "0x8016DB88",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148981640,
-  "fim": 2148981644,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016DB8C": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016DB8C",
+  "fim": "0x8016DB90",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148981644,
+    "0x8016DB8C",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148981644,
-  "fim": 2148981648,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  },
  "0x8016DB94": {
-  "escritas_objeto_acao": [],
-  "escritas_player": [],
-  "escritas_globais": [],
-  "leituras_objeto_acao": [],
-  "leituras_player": [],
-  "globais": [],
+  "inicio": "0x8016DB94",
+  "fim": "0x8016DB98",
+  "limite": "confirmado_por_simbolo",
+  "n_instrucoes": 1,
+  "objeto_acao": {
+   "leituras": [],
+   "escritas": []
+  },
+  "player": {
+   "leituras": [],
+   "escritas": []
+  },
+  "globais_diretos": [],
+  "globais_indiretos": [],
+  "acessos_nao_resolvidos": [],
   "bl": [],
   "bctrl": [],
   "branches": [
    [
-    2148981652,
+    "0x8016DB94",
     "blr",
     ""
    ]
   ],
-  "args_bl": [],
-  "inicio": 2148981652,
-  "fim": 2148981656,
-  "n_instrucoes": 1,
-  "delimitacao": "heuristica: primeiro blr"
+  "limitacoes": [],
+  "classificacao": "FORTE EVIDENCIA (efeitos diretos ausentes)"
  }
 }

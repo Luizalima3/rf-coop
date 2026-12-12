@@ -46,6 +46,17 @@ python 01-engenharia-reversa/acoes/auditoria_assembly/scripts/auditar_acoes.py \
 
 Requisito: Python 3 com `capstone` (já usado pelos testes estáticos do projeto).
 
+## Resultado reproduzido (12/12)
+
+- 36 ações (ids `0x00–0x23`) e **76 métodos únicos** (correção: o parse anterior
+  alinhado a 8 B errava entradas fora de ordem e contava 74).
+- 0 escritas diretas no objeto de ação; 0 escritas diretas em `DAT_80571140`,
+  `DAT_805711D4` ou no bitmap.
+- 49 métodos sem chamada indireta; 26 com `bctrl` na vtable do Player (16 slots
+  resolvidos); 1 com `bctrl` não resolvido em subobjeto do Player
+  (`0x8016B994`).
+- Profundidade dos callbacks: PENDENTE.
+
 ## Convenção e limites
 
 - Na entrada dos métodos, `r3` = objeto de ação (entrada de 8 B `[vtable, id]`) e
