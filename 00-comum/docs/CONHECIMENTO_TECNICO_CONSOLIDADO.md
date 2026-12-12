@@ -416,6 +416,10 @@ Resumo (a cronologia completa está em `LOG.md`):
 - **PROVÁVEL:** o ator `0x80363E80` é uma entidade de personagem separada; a
   associação indireta com o player é **PENDENTE** (exige medição read-only).
 - Detalhe: `AUDITORIA_ASSOCIACAO_RAGUNA_PLAYER_OBJECT.md`.
+- **Plano consolidado (12/12):** `PLANO_DESTRAVAMENTO_MOVIMENTO_COOP.md` reúne a
+  cadeia do Player Object, a tabela de escritores de posição, os bloqueios e o
+  plano de medição. Decisão: **PARCIALMENTE**; nenhuma arquitetura de movimento
+  aprovada.
 
 ## 16. Regras operacionais e de segurança
 

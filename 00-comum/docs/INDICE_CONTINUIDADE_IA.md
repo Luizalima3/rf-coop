@@ -50,6 +50,12 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Plano de destravamento do movimento (12/12):** caminho do Player Object
+  completo (stick → `FUN_800C0B1C` → `FUN_800B00C0` → `FUN_800B4428` →
+  `FUN_800B5F28`); nenhum elo estático Player↔ator do pool; arquitetura de ações
+  B (`ctrl[1]`) é a mais sustentada, de movimento nenhuma. Decisão:
+  **PARCIALMENTE**; próximo passo = fechar a associação Player↔ator
+  (`PLANO_DESTRAVAMENTO_MOVIMENTO_COOP.md`).
 - **Associação Raguna ↔ player object (12/12):** os 3 chamadores de
   `FUN_800651D4` (`+0xE0`) analisados: `FUN_800731EC` (slot 0x18 → `DAT_80486404`),
   `FUN_800C5518` (montaria: `pool[0]+0xE0 = DAT_80571140`) e `FUN_800802F8`

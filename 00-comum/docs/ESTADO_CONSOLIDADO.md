@@ -608,3 +608,7 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   (documentada) ou nova referência estática.
 - **Nota:** branch `main`, HEAD `d863a36b` nesta sessão (mudou desde `7009a4d0`).
 - Documento: `AUDITORIA_ASSOCIACAO_RAGUNA_PLAYER_OBJECT.md`.
+- **Plano de destravamento (12/12):** decisão **PARCIALMENTE**; arquitetura de
+  ações = B (`ctrl[1]` próprio); arquitetura de movimento = nenhuma sustentada
+  até resolver Player↔ator; POC-1 continua bloqueada. Nenhum gate novo aberto.
+  `PLANO_DESTRAVAMENTO_MOVIMENTO_COOP.md`.
