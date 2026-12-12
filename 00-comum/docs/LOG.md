@@ -4203,3 +4203,46 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
   com o mesmo formato `(ptr, ptr2, tamanho)` e chama `FUN_80004338`/`FUN_80004304`.
 - Relatório: `00-comum/docs/INVESTIGACAO_SDA_R13_R2_FABRICAS.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## INVESTIGAÇÃO DA TABELA DE CÓPIA E STUBS DAS FÁBRICAS — 13/12/2026
+
+- **CONFIRMADO:** a tabela a partir de 0x80021C30 tem registros de 12 B no formato
+  `(função-fonte, tamanho real da função, destino 0x8000C4xx)`; o campo tamanho coincide
+  com o `index.tsv` (`FUN_800EAE04` = 0x114; `FUN_800EB5A0` = 0x64). Destinos com passo
+  regular de 0x18 (exceções de 0x8). Terminador não encontrado até 0x80021D20.
+- **CONFIRMADO:** os destinos NÃO contêm as funções (destino `0x8000C484` =
+  `28 08 00 00 ...`, origem `FUN_800EAE04` = `94 21 ff e0 ...`) → nenhuma cópia ocorreu no DOL.
+- **CONFIRMADO:** nenhum acesso/chamada aos destinos `0x8000C4xx` no `.text` (0 resultados no
+  scanner validado); os únicos ponteiros para eles estão dentro da própria tabela.
+- **CONFIRMADO:** consumidor da tabela NÃO LOCALIZADO; relação com o seletor das fábricas
+  NÃO COMPROVADA.
+- **POSSÍVEL:** mecanismo de cópia+flush por módulo REL ou carregador externo ao DOL.
+- Relatório: `00-comum/docs/INVESTIGACAO_TABELA_COPIA_STUBS_FABRICAS.md`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## INVESTIGAÇÃO DE FUN_800E4034 E REGISTROS 0x8000C4xx — 13/12/2026
+
+- **CONFIRMADO (disassembly):** FUN_800E4034 (132 B) é um helper de liberação de heap:
+  recebe o objeto em r3, consulta FUN_800545E4() e libera via FUN_80040E98 ou FUN_80094EC0.
+  Mesmo idioma de "operator delete" já documentado no projeto.
+- **CONFIRMADO:** os registros de 0x18 B em 0x8000C4xx têm 6 words; a última
+  (`0x800E4034`) É um ponteiro de função válido para o destrutor. word1=0x98, word2=0x10,
+  word4=0x8A80001F (significado NÃO COMPROVADO).
+- **NÃO LOCALIZADOS:** produtores e consumidores dos registros no DOL; nenhum código acessa
+  0x8000C4xx e nenhum ponteiro para os registros existe fora da tabela.
+- **NÃO COMPROVADA:** relação funcional com as fábricas (a tabela associa fábrica→descritor,
+  mas ninguém lê a associação).
+- Relatório: `00-comum/docs/INVESTIGACAO_FUN_800E4034_REGISTROS.md`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
+
+## ADENDO FUN_800E40B8 (ALOCADOR PAR) — 13/12/2026
+
+- **CONFIRMADO (disassembly 0x800E40B8-0x800E41C4):** fábrica/alocadora de `0x16A8` B,
+  construtor base `FUN_8014FB80`, vtable `0x8035B878`, despacho `+0xC4` com tipo `0x56`;
+  em falha chama o destrutor `+0x08` e retorna 0. Par de alocação do destrutor
+  `FUN_800E4034` (registrado acima).
+- **NÃO COMPROVADO:** relação dos descritores `0x8000C4xx` com essas classes (campos
+  `0x98`/`0x10` não batem com `0x16A8`/`0x1690`); consumidor dos descritores; seletor.
+- **REL:** ausentes no repositório; existem no disco do jogo. Sem eles, a cadeia de consumo
+  permanece inacessível estaticamente. Ferramentas locais: `99-referencias/ferramentas/Rune-Factory-Frontier-Tools`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**

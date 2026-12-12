@@ -249,3 +249,26 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Não localizado:** seletor runtime, consumidor das tabelas, destino do objeto criado.
 - **Não comprovado:** envolvimento de módulos REL (nenhum `.rel` no repositório).
 - Relatório: `00-comum/docs/INVESTIGACAO_SDA_R13_R2_FABRICAS.md`.
+
+## 18. Tabela de cópia e stubs das fábricas (13/12/2026)
+
+- **Confirmado:** registros `(fonte, tamanho, destino 0x8000C4xx)` a partir de `0x80021C30`;
+  tamanhos conferem com as funções reais.
+- **Confirmado:** destinos não contêm as funções (sem cópia no DOL); nenhum acesso ou chamada
+  aos destinos no `.text`; consumidor da tabela **NÃO LOCALIZADO**.
+- **Possível:** mecanismo de cópia+flush acionado por REL/carregador externo ao DOL.
+- **Não comprovado:** relação com o seletor de fábricas ou com a criação de personagens.
+- Relatório: `00-comum/docs/INVESTIGACAO_TABELA_COPIA_STUBS_FABRICAS.md`.
+
+## 19. FUN_800E4034 e descritores 0x8000C4xx (13/12/2026)
+
+- **Confirmado:** `FUN_800E4034` é destrutor/liberador de heap (r3=objeto; via
+  `FUN_800545E4` → `FUN_80040E98`/`FUN_80094EC0`).
+- **Confirmado:** os registros de 0x18 B têm a última word = ponteiro validado para esse
+  destrutor (86 descritores irmãos em `0x8000BBxx-0x8000C5xx`).
+- **Não localizados:** produtor e consumidor dos descritores; nenhuma chamada indireta.
+- **Não comprovado:** relação funcional com as fábricas ou com o seletor runtime.
+- Relatório: `00-comum/docs/INVESTIGACAO_FUN_800E4034_REGISTROS.md`.
+- **Adendo 13/12:** `FUN_800E40B8` é a alocadora par (`0x16A8` B, vtable `0x8035B878`,
+  tipo `0x56`, construtor base `FUN_8014FB80`). Relação com os descritores `0x8000C4xx`
+  NÃO COMPROVADA. Módulos REL não estão no repositório (existem no disco do jogo).
