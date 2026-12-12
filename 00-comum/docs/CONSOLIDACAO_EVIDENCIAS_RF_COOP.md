@@ -1,0 +1,224 @@
+# CONSOLIDAÇÃO DE EVIDÊNCIAS DO RF-COOP
+
+> **Data:** 12/12/2026 · **Natureza:** consolidação documental de evidências já
+> levantadas. Nenhuma execução, RAM, hook, Dolphin, savestate ou teste dinâmico.
+> **Legenda:** C = CONFIRMADO · FE = FORTE EVIDÊNCIA · H = HIPÓTESE ·
+> R = REFUTADO · P = PENDENTE.
+> **Objetivo:** evitar repetir auditorias; separar o que já foi respondido do que
+> realmente falta.
+
+---
+
+## 1. ESTADO DO REPOSITÓRIO
+
+| Item | Valor |
+|---|---|
+| Branch | `main` |
+| HEAD desta consolidação | `0187a63f` (auditoria recursiva) |
+| Binários | presentes localmente, hashes conferidos |
+| Documentação | centralizada em `00-comum/docs/` |
+
+> Documentos datados de 13/12 e 14/12 são tratados como conteúdo disponível no
+> repositório, **não** como prova de que medições futuras já ocorreram. Os
+> arquivos e commits são de 12/12/2026.
+
+---
+
+## 2. O QUE JÁ ESTÁ RESPONDIDO
+
+| Pergunta | Resposta | Status | Evidência |
+|---|---|---|---|
+| Existem quatro canais de controle? | Sim, 4 blocos KPAD de `0x954` B em `0x803BF6E8+canal*0x954` | **C** | `ReadAllControllerChannels` `0x80043290`; laço `r27` 0–3 em `0x80043974-80` |
+| O jogo seleciona um canal de input? | Sim, `DAT_805711C8` → `DAT_805711CC = GetPlayerInputStruct(índice)` | **C** | `RefreshPlayerInputPointers` `0x800A8474`; `GetPlayerInputStruct` `0x80043C20` |
+| O índice de canal muda no jogo original? | Não; único escritor grava 0 | **C** | `FUN_800A8424`, `0x800A8440` |
+| Quem escreve o stick? | `ProbeControllerType`, de amostras KPAD | **C** | `0x800435A4/AC` ← `0x80043594/A8` |
+| Onde são escritos os comandos do ctrl? | `FUN_8009BF04` → `ctrl+0x28+cmd*4` | **C** | corpo |
+| Onde são lidos os comandos do ctrl? | `FUN_8009BF34` (genérica) | **C** | corpo |
+| `FUN_8009BE04` é a fila de comandos do personagem? | Não; dispara um binding de controle | **R** | `decomp_003.c:15698-15736` |
+| Player Object e ator Raguna são a mesma estrutura? | Não | **C** | classes, listas, criadores e ciclos distintos |
+| O Player Object tem posição própria? | Sim (`+0xCF4..`, `+0x84..`, `+0x04..`) | **C** | `FUN_800B4428`, `FUN_800B5F28` |
+| O ator Raguna tem posição própria? | Sim (`+0x10..`, `+0x04..`) | **C** | `FUN_8006454C` |
+| `FUN_8006454C` lê o controle? | Não; monta a matriz de transformação visual | **C** | corpo |
+| O bitmap de input é global? | Sim, `0x8049287E` (`0x1800` bits) | **C** | `FUN_800A3A04`/`FUN_800A39FC` |
+| `FUN_800A6ADC` consulta `ctrl+0x10`/`+0x3314`? | Não | **R** | corpo `decomp_004.c:2246-2269` |
+| `0x36` é binding de movimento? | Não; efeito/interação | **R** | `FUN_8013DD20` |
+| `FUN_8006E668` consome input? | Não; som/direção | **R** | `decomp_002.c:8655-8800` |
+| `0x8036F2C8` é o controlador de caminhada? | Não; montaria da cena 7 (`0x1F41`) | **R** | `FUN_801B0718/08A8/0A04/0B54`; `+0xAC` só por script |
+| `plyr_*` são modelos de personagem? | Não; ícones de HUD/menus | **R** | tabela em `data5 0x80399400+` |
+| `pool[0]` é sempre Raguna? | Não | **R** | JSON 11/12: pool[0] inativo, slot 9 ativo |
+| A tabela de ações é somente lida na seleção? | Sim; estado corrente fica no Player | **C** | `FUN_8016D4D0/D614` |
+
+---
+
+## 3. FUNÇÕES JÁ ANALISADAS
+
+### 3.1 Input
+
+| Função | Endereço | Papel |
+|---|---|---|
+| `ReadAllControllerChannels` | `0x80043290` | lê os 4 canais KPAD por frame |
+| `ProbeControllerType` | `0x80043540` | copia stick/eixos KPAD para a struct do jogador |
+| `GetPlayerInputStruct` | `0x80043C20` | `0x803BFF2C + jogador*0x954` |
+| `RefreshPlayerInputPointers` | `0x800A8474` | `DAT_805711CC = struct do canal atual` |
+| `FUN_800A86F0` | `0x800A86F0` | máscara de direção a partir do stick |
+| `FUN_800ACD2C` | `0x800ACD2C` | produtor do cmd 0 |
+| `FUN_800C677C` / `FUN_800C6880` | `0x800C677C` / `0x800C6880` | leitura do stick com deadzone |
+| `FUN_800C0B1C` | `0x800C0B1C` | máquina de input que chama `FUN_800B00C0` |
+
+### 3.2 Caminho de movimento do Player
+
+| Função | Endereço | Papel |
+|---|---|---|
+| `FUN_80075094` | `0x80075094` | cria o Player, grava `DAT_80571140`, registra em `0x8046AD74` |
+| `FUN_800EB4F0` | `0x800EB4F0` | fábrica por índice de registro |
+| `FUN_8014FB80` | `0x8014FB80` | construtor base (vtable `0x80366250`) |
+| `FUN_8007E210` | `0x8007E210` | grava `+0x54` e despacha `+0xC0` |
+| `FUN_800AFB38` | `0x800AFB38` | init: L1/L2, modelo, visual, contadores globais |
+| `FUN_800B00C0` | `0x800B00C0` | grava intenção (`+0xD30..`) e limite (`+0xD50`) |
+| `FUN_800B3C44` | `0x800B3C44` | `+0x0C`: ações + movimento |
+| `FUN_800B38AC` | `0x800B38AC` | handlers de ação 0–5 |
+| `FUN_8007E314` | `0x8007E314` | despacha `+0x170` e outros virtuais |
+| `FUN_800B4428` | `0x800B4428` | `+0x170`: integração física/colisão |
+| `FUN_800B5F28` | `0x800B5F28` | `+0x10`: matriz → nó `+0x1668` |
+| `FUN_8005A4F0` / `FUN_8005A814` | `0x8005A4F0` / `0x8005A814` | despachantes de fase (+0x0C/+0x10) |
+| `FUN_80074FD4` / `FUN_80074EB8` | `0x80074FD4` / `0x80074EB8` | ordem por frame |
+| `FUN_80074C4C` | `0x80074C4C` | teardown: remove nó, `+0x18`, `+0x08` |
+| `FUN_800B29B0` | `0x800B29B0` | `+0x18`: zera `DAT_80571140`, decrementa `E470` |
+| `FUN_800E41CC` / `FUN_800AF8A0` | `0x800E41CC` / `0x800AF8A0` | destrutor/liberação de recursos |
+
+### 3.3 Ator Raguna
+
+| Função | Endereço | Papel |
+|---|---|---|
+| `FUN_8013DB70` | `0x8013DB70` | construtor (vtable `0x80363E80`) |
+| `FUN_8013DD20` | `0x8013DD20` | `+0x0C`: efeito + leitura de `0x36` |
+| `FUN_8013DF88` | `0x8013DF88` | `+0x54`: spawn/efeito/motion |
+| `FUN_800938DC` | `0x800938DC` | `+0x10`: `FUN_800F35D4` + 12 componentes |
+| `FUN_800F35D4` | `0x800F35D4` | matriz visual + ações `+0x148` |
+| `FUN_8006454C` | `0x8006454C` | composição da matriz mundial |
+| `FUN_800716F4` | `0x800716F4` | aloca os 33 atores no boot |
+| `FUN_800A4260` / `FUN_80072D2C` / `FUN_800731EC` | idem | spawn/finalize |
+| `FUN_80073390` / `FUN_800A4340` / `FUN_80072AC4` | idem | despawn/spawn alternativo |
+
+### 3.4 Bindings e tabela de ações
+
+| Função | Endereço | Papel |
+|---|---|---|
+| `FUN_8014D9A4` | `0x8014D9A4` | leitor genérico de ID |
+| `FUN_800A3168` / `FUN_800A3130` | idem | decodifica e consulta |
+| `FUN_800A6ADC` / `FUN_800A6A24` | idem | normaliza e lê bits |
+| `FUN_800A3A04` / `FUN_800A39FC` | idem | base e limite do bitmap |
+| `FUN_800A2D40` / `FUN_800A3580` | idem | resolve/seleciona ctrl |
+| `FUN_8009ABD8` / `FUN_800A3310` | idem | inicializa ctrl / aloca 2 ctrl |
+| `FUN_80116698` / `FUN_8011966C` | idem | produtor de comandos / updater de cena |
+| `FUN_8016CFE4` | `0x8016CFE4` | inicializa a tabela global de ações |
+| `FUN_8016D4D0` / `FUN_8016D614` | idem | troca a ação corrente do Player |
+| `FUN_800B3CE4` / `FUN_800B31DC` | idem | seleciona a ação por id |
+
+### 3.5 Montaria e câmera
+
+| Função | Endereço | Papel |
+|---|---|---|
+| `0x8036F2C8` | vtable | controlador de montaria `0x1F41` |
+| `FUN_8017FE00` / `FUN_80180574` / `FUN_80180028` | idem | construtor / update / posiciona entidades |
+| `FUN_801B0718/08A8/0A04/0B54/0C80` | idem | controle da montaria, anexo e desanexo |
+| `FUN_800C5518` | `0x800C5518` | anexa o Player a `pool[0]+0xE0` na montaria |
+| `FUN_80195CE8` / `FUN_801963A4` | idem | update da câmera / integração do stick |
+
+---
+
+## 4. HIPÓTESES REFUTADAS
+
+| Hipótese | Status | Evidência |
+|---|---|---|
+| `FUN_800A6ADC` respeita `ctrl+0x10`/`+0x3314` | **R** | lê o bitmap global |
+| `0x36` é binding de movimento | **R** | efeito/interação |
+| `FUN_8006E668` consome input | **R** | som/direção |
+| `FUN_8009BE04` é fila de ações | **R** | dispara binding por ctrl |
+| `0x8036F2C8` é o controlador de caminhada | **R** | montaria `0x1F41` |
+| `param_1[0x2F]` é o caminho normal de Raguna | **R** | script de montaria |
+| `plyr_*` são modelos de personagem | **R** | ícones de HUD |
+| `pool[0]` é sempre Raguna | **R** | JSON 11/12 |
+| `FUN_8006454C` lê o controle | **R** | matriz visual |
+| `FUN_800A7934` é o leitor do ator | **R** | script/menus |
+| `FUN_8007E64C` é o loop de controle por ator | **R** | chama `FUN_8006454C` e itera filhos |
+| `FUN_800A4490` é destruidor | **R** | update de animação |
+| W4 não adquire referências | **R** | Caminho B adquire L1/L2/L3 |
+| Despawn serve como rollback | **R** | modo 1 libera incondicionalmente |
+| `0x8046B7EC` é limite de atores | **R** | é o contador da lista |
+| `pool[i]` nunca é zerado | **R** | teardown total |
+| As 4 "possíveis escritas no objeto de ação via `bl`" | **R** | nenhum sítio passa o objeto de ação em `r3` |
+| "Nenhum método de ação alcança globais" | **R** (profundidade 2) | RNG `0x80040B64`; contador `0x80571300` |
+
+---
+
+## 5. RESPOSTAS PENDENTES
+
+| # | Lacuna | Endereço/função | Por que falta |
+|---|---|---|---|
+| 1 | Associação Player Object ↔ ator Raguna | `DAT_80571140`, `0x80363E80`, `+0xE0` | nenhuma referência estática; exige runtime |
+| 2 | Origem do bit 31 de `+0x9C` | `Player+0x9C` | nenhum escritor explícito; pode vir do heap |
+| 3 | Alcançabilidade do slot ACTION `+0x30` NULL | `0x8036E09C+0x30`, `FUN_80169DD0` | depende de a ação `0x21` executar |
+| 4 | 25 acessos não resolvidos no grafo | resultados JSON | convenção de argumentos dos callees |
+| 5 | 3 `bctrl` não resolvidos | `0x8016B994` e outros | destino dinâmico |
+| 6 | Segundo controle funcional | `0x803C0880+0x58/0x5C` | Dolphin fechado; runtime |
+| 7 | Corpo visível de Raguna | Player × ator | runtime |
+| 8 | Transição de área com dois Players | `FUN_800A7C60` | não testada |
+| 9 | Correção de identidade no teardown | `FUN_800B29B0:12219` | proposta não validada |
+| 10 | Tabela de ações compartilhável? | `DAT_805711D4+0x128` | 3 métodos com globais + 25 pendentes |
+
+---
+
+## 6. ENDEREÇOS E FUNÇÕES QUE PRECISAM DE INVESTIGAÇÃO ADICIONAL
+
+| Endereço | Tipo | O que investigar |
+|---|---|---|
+| `0x8036E09C + 0x30` | slot de vtable | é alcançável? está preenchido em runtime? |
+| `0x801551CC` | função | profundidade das 7 chamadas |
+| `0x80040B64` | função (RNG) | impacto de dois consumidores |
+| `0x8014C1B4` | função (contador) | semântica de `DAT_80571300` |
+| `0x80169D68` | função | chamada por ações `0x21`/`0x1E` |
+| `0x8016B994` | função | subobjeto `+0x15EC`; profundidade |
+| `0x8009BF34` | leitor de comandos | 3 sítios: quem consome de fato |
+| `0x800A796C` | escritor de comandos | XREFs restantes |
+| `ctrl+0x28..0x4C` | buffer | consumidores reais |
+| `Player+0x9C` | gate | valor em runtime |
+| `Player+0x15F4` | ponteiro | = `+0x15EC` (confirmado) |
+| `0x803BF6E8 + 0x954` | bloco do canal 1 | dados físicos no Dolphin |
+| `0x8046AD74` | lista | update real do Player |
+
+---
+
+## 7. PRÓXIMA TAREFA PRIORITÁRIA
+
+**Resolver o consumidor dos comandos**: rastrear os XREFs de `FUN_8009BF34`,
+`FUN_800A796C` e os campos `ctrl+0x28..0x4C`, identificando qual função lê os
+comandos e os transforma em movimento do personagem.
+
+Justificativa: é o elo que ainda não tem resposta comprovada entre o input e o
+movimento, e é estático (não exige Dolphin).
+
+Depois dele, na ordem: (2) caminho de ação do Raguna (`FUN_800938DC`,
+`FUN_800F35D4`, vtable `+0x148`); (3) origem do segundo controle (canal KPAD 1);
+(4) ciclo de vida de P2 sem afetar P1.
+
+---
+
+## 8. SEGURANÇA
+
+- Nenhuma execução no Dolphin; nenhuma leitura/escrita de RAM; nenhum hook/patch.
+- A medição dinâmica autorizada continua **pendente** enquanto o Dolphin estiver
+  fechado.
+- Nenhum código executável foi alterado.
+
+---
+
+## 9. REFERÊNCIAS PRINCIPAIS
+
+- `ESTADO_CONSOLIDADO.md`
+- `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`
+- `AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md`
+- `AUDITORIA_RECURSIVA_CALLBACKS_ACOES_P2.md`
+- `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`
+- `DECISAO_ARQUITETURAL_PRE_POC_P2.md`
+- `01-engenharia-reversa/acoes/auditoria_assembly/`
