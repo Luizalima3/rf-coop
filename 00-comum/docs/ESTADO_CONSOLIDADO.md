@@ -655,3 +655,13 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **PENDENTE:** segundo Player Object viável em runtime; controlador físico no
   Dolphin; identidade do corpo visível.
 - Documento: `AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md`.
+
+## 35. Duplicação do Player Object e ciclo de vida do P2 (12/12/2026)
+
+- **CONFIRMADO:** a fábrica `FUN_800EB4F0` aloca instâncias de heap (`0x16A8` B no caso 0) e não contém singleton próprio; o construtor `FUN_8014FB80 → +0xC4 FUN_8007E210 → +0xC0 FUN_800AFB38` inicializa nó, L1/L2, ações e animação, e grava contadores globais `DAT_8049E2E0[idx]`/`DAT_8049E470[idx]`.
+- **CONFIRMADO:** `DAT_80571140` é gravado só por `FUN_80075094` e registrado em `0x8046AD74`; o destrutor `FUN_800E41CC → FUN_800AF8A0` libera a instância sem limpar o global.
+- **CONFIRMADO:** a tabela de ações correntes é global (`DAT_805711D4+0x128`, 36 entradas), trocada por `FUN_8016D4D0/D614`; o objeto de ação corrente do Player fica em `+0xDA4`.
+- **CONFIRMADO:** 34 funções / 163 sítios acessam `DAT_80571140`: 10 escrevem no Player, ~10 exigem escopo (input/player/script), 14 são UI somente-leitura e 1 é montaria.
+- **HIPÓTESE INCOMPLETA:** alternância escopada de `DAT_80571140`; cobre acessos diretos, mas não a tabela de ações global nem reentrância.
+- **PENDENTE:** corpo visível de Raguna, associação Player↔ator, coexistência funcional de 2 instâncias, segundo controle no Dolphin.
+- Documento: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.

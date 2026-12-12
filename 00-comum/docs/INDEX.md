@@ -33,6 +33,8 @@
 ├── ESTADO_ATUAL.md               # Histórico de sessões (arquivo legado)
 ├── PROCEDIMENTO_ABERTURA_DOLPHIN.md
 ├── RF-Coop_Documento_Mestre_Tasks.md
+├── AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md  # Ciclo de vida e duplicação do Player Object
+├── AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md            # Canais KPAD e produtor do stick
 │
 ├── mapas/                        # Mapas de memória e estruturas
 │   ├── mapas.md                  # Índice dos mapas

@@ -50,6 +50,14 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Duplicação do Player Object e ciclo de vida do P2 (12/12):** a fábrica
+  `FUN_800EB4F0` permite instâncias múltiplas (`0x16A8` B; contadores globais por
+  índice em `DAT_8049E2E0`), mas `DAT_80571140` (34 funções/163 sítios) e a
+  tabela de ações `DAT_805711D4+0x128` são globais. O corpo visível de Raguna
+  continua PENDENTE (FE: é o Player Object). Alternância escopada de
+  `DAT_80571140` = HIPÓTESE INCOMPLETA. Canais KPAD de 4 já confirmados
+  estaticamente; 2º controle e 2º personagem não comprovados em runtime
+  (`AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`).
 - **Input físico por canal e segundo Player Object (12/12):** o jogo lê **4
   canais KPAD** nativamente (`ReadAllControllerChannels` `0x80043290`; blocos de
   `0x954` B em `0x803BF6E8+canal*0x954`; input do jogador em `+0x844`,

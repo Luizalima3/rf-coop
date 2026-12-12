@@ -45,6 +45,19 @@ duplicar o estado de alto nível (Player Object, bitmap de ações).
 (Cenário A confirmado na camada de entrada); a duplicação do Player Object segue
 como bloqueio estrutural.
 
+> **CORREÇÃO DE RIGOR (12/12/2026):**
+> - A existência de 4 estruturas KPAD **não prova** que um segundo controle
+>   esteja conectado nem que os valores analógicos cheguem corretamente no
+>   Dolphin. Isso é **PENDENTE** (runtime).
+> - `FUN_800B00C0` receber o vetor por argumento **não prova** que uma segunda
+>   instância do Player Object a utilize corretamente. É **FE** com lacunas.
+> - As 34 funções / 163 sítios **não provam** que uma simples alternância
+>   escopada de `DAT_80571140` resolva todos os acessos. A tabela de ações
+>   (`DAT_805711D4+0x128`) é global e há reentrância potencial. É **HIPÓTESE
+>   INCOMPLETA**.
+> - A POC de alternância de `DAT_805711C8` (§11, Fase 2) **exige escrita na
+>   RAM** e autorização específica; não é uma medição somente leitura.
+
 ---
 
 ## 2. CORREÇÕES DAS CONCLUSÕES ANTERIORES
@@ -247,10 +260,15 @@ segurança).
 - ler `DAT_805711C8`, `DAT_805711CC`, `DAT_80571140` e a posição do Player;
 - confirmar que o canal 1 recebe dados analógicos independentes.
 
-**Fase 2 (POC de escopo):** sem segundo Player Object ainda, alternar
-`DAT_805711C8=1` + `RefreshPlayerInputPointers()` em torno de uma leitura do
-Player P1 e verificar que o vetor lido muda para o stick do canal 1, sem alterar
-`DAT_805711CC` após restaurar.
+**Fase 2 (POC de escopo) — ATENÇÃO: NÃO É SOMENTE LEITURA.** Alterar
+`DAT_805711C8` é **escrita na RAM**; chamar `RefreshPlayerInputPointers()` pode
+modificar `DAT_805711CC`. Essa fase exige **autorização específica, backup e
+plano de reversão** (restaurar `DAT_805711C8 = 0` e `RefreshPlayerInputPointers()`
+no epílogo, ou savestate). Sem segundo Player Object, o teste seria: salvar o
+índice, `DAT_805711C8=1`, `RefreshPlayerInputPointers()`, ler o stick, restaurar
+o índice e os ponteiros. As leituras de `0x803C0880+0x58/+0x5C`,
+`DAT_805711C8`, `DAT_805711CC` e `DAT_80571140` são somente leitura; as duas
+chamadas de escrita acima não são.
 
 **Fase 3 (segundo Player Object):** criar a 2ª instância, registrar na lista,
 alternar `DAT_80571140` no nó de update do P2 e verificar posição independente.

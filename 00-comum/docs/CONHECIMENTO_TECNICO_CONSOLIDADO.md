@@ -455,6 +455,24 @@ Resumo (a cronologia completa está em `LOG.md`):
   identidade do corpo visível.
 - Detalhe: `AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md`.
 
+## 15f. Ciclo de vida e duplicação do Player Object (12/12/2026)
+
+- **C:** fábrica `FUN_800EB4F0` → `FUN_8014FB80` → `+0xC4 FUN_8007E210` (grava
+  `+0x54` = índice) → `+0xC0 FUN_800AFB38` (L1/L2, nó `+0x59A`, visual via
+  `+0x48 FUN_8007DF64`→`FUN_800622F8`, contadores globais `DAT_8049E2E0[idx]`).
+  Tamanho `0x16A8` B no caso 0. Registro em `0x8046AD74` por `FUN_80075094`.
+- **C:** destrutor `FUN_800E41CC → FUN_800AF8A0` libera nó/subobjetos/memória e
+  **não** limpa `DAT_80571140`.
+- **C:** a tabela de ações correntes é global (`DAT_805711D4+0x128`; troca por
+  `FUN_8016D4D0/D614`); o Player guarda o objeto corrente em `+0xDA4`.
+- **C:** 34 funções / 163 sítios acessam `DAT_80571140`; 14 são UI
+  somente-leitura, ~10 exigem escopo.
+- **H (incompleta):** alternância escopada de `DAT_80571140`; não resolve a
+  tabela de ações global nem reentrância.
+- **P:** corpo visível de Raguna; associação Player↔ator; coexistência de duas
+  instâncias; segundo controle em runtime.
+- Detalhe: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:
