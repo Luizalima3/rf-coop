@@ -175,3 +175,44 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 | 8 | Destravar jogo e observar spawn | Nenhuma escrita direta | Pendente | Observar finalizador nativo |
 
 **Nota:** Limpeza de nó zumbi não necessária - Etapa 1b confirmou lista limpa com apenas Raguna.
+
+## 13. Monitor C++ aprovado como ferramenta operacional (12/12/2026)
+
+- **Aprovado**: `00-comum/ferramentas/debug/monitor_transicao_area.cpp` (compilado com
+  Zig 0.17.1 → `monitor_transicao_area.exe`) é o monitor operacional principal do RF-Coop.
+- **Validação**: testes de 30 s em 5 Hz, 10 Hz e 15 Hz, todos com contagem exata de amostras
+  (150/150, 300/300, 450/450), 0 erros e 0 slots perdidos. Comparação simultânea com o
+  monitor Python a 5 Hz: todos os campos idênticos (L1/L2/L3, pool[5], bloco 5, lista,
+  Raguna, 33 slots).
+- **Frequências recomendadas**: 15 Hz para investigação de transição de área e diagnósticos
+  rápidos; 5 Hz para capturas longas de estabilidade e comparação com o Python.
+- **SHA-256**: `monitor_transicao_area.cpp` = `a2a96b83…e851c7d4`;
+  `monitor_transicao_area.exe` = `8ecd6b20…2e1cae5`.
+- **Python/DME preservado** sem alterações como referência de comparação e ferramenta de
+  análise (`monitor_transicao_area.py`, `diag_etapa1_slot5.py`, `diag_etapa1_dinamico.py`).
+- **Ressalvas documentadas**: (a) equivalência simultânea Python×C++ comprovada apenas a
+  5 Hz (10/15 Hz provadas por desempenho, não por comparação simultânea); (b) com múltiplas
+  instâncias vivas do Dolphin, o leitor escolhe a primeira com MEM1 válida (desambiguação
+  pendente); (c) intervalos individuais têm jitter de ±10–15 ms (granularidade do Sleep do
+  Windows), sem perda de amostras - os timestamps reais por amostra ficam preservados no JSON.
+- **Próximo uso planejado**: coleta de 150 s a 15 Hz durante travessia natural de área,
+  comparando estados antes/durante/depois e investigando ordem de reconstrução dos slots.
+
+## 14. FUN_8007DF64 e chamadores indiretos (12/12/2026)
+
+- **Confirmado:** `FUN_8007DF64` é o método `+0x48` de **101 vtables** (construtor
+  compartilhado da família); **nenhum branch direto** no `.text`. Chama
+  `FUN_800622F8` diretamente, grava `+0x260 = -1` e `+0x268 = 0`, e **não** registra
+  na lista de atores.
+- **Confirmado:** existe chamada virtual direta ao `+0x48` (`FUN_8007e160`), que
+  contorna a fila de loaders.
+- **Descartado:** a ideia de que `FUN_8007DF64` seria um caminho paralelo exclusivo;
+  ela é o construtor do caminho normal para sua família de classes.
+- **Hipótese aberta:** a chamada direta pode permitir construir um segundo ator sem o
+  deadlock de L1; não há prova de ator completo/visível nem de segurança.
+- **Falta provar:** consumidor da tabela `0x8034FE50` (teardown), contexto de
+  `FUN_8007e160`, nomes das classes das 101 vtables, comportamento no spawn natural
+  de NPC.
+- **Próximo passo:** investigar `FUN_8007e160` e seus chamadores; depois captura
+  somente-leitura de um spawn natural de NPC.
+- Detalhe: `00-comum/docs/relatorios/INVESTIGACAO_FUN_8007DF64_CHAMADORES_INDIRETOS.md`.

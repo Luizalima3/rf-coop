@@ -85,3 +85,14 @@ Isso equivale ao `new TMario()` do SMSCoop — mas feito em lote, uma vez, para 
 ## 6. O que NÃO foi feito
 
 Nenhuma escrita na RAM, injeção, hook, savestate, reinício do Dolphin, modificação de ISO/save, Ghidra, commits ou arquivos existentes. Nenhum experimento dinâmico foi executado — todos aguardam autorização.
+
+## 7. Chamadores indiretos de FUN_8007DF64 (12/12/2026)
+
+Síntese (detalhe em `INVESTIGACAO_FUN_8007DF64_CHAMADORES_INDIRETOS.md`): a varredura
+do `main.dol` mostra que `FUN_8007DF64` não é chamada por branch direto, mas ocupa
+`vtable+0x48` de **101 classes** (construtor compartilhado). Ela chama
+`FUN_800622F8` diretamente e não registra o ator na lista. Uma chamada virtual direta
+ao `+0x48` existe no jogo (`FUN_8007e160`), contornando a fila de loaders — hipótese
+promissora, ainda **não provada**, para criação de um segundo ator sem W4. A vtable
+`0x803501E8` foi lida do DOL (vtable normal; herança 0/0), resolvendo uma pendência
+que dependia do `data5.bin` extraído. Nenhuma execução dinâmica foi feita.

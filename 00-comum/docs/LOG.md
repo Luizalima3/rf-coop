@@ -4123,3 +4123,33 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - **Hook ModernGekko (`mod.c`) CONFIRMADO INVÁLIDO:** `0x8003CE20` contém
   `blr` (epílogo), `--no-mods` impede carregamento, recomp sem LLVM.
 - **Nenhuma escrita na RAM nesta missão.** Nenhum commit. Nenhum push.
+
+## INVESTIGAÇÃO DE CHAMADORES INDIRETOS DE FUN_8007DF64 — 12/12/2026
+
+- **Método:** varredura do `main.dol` original (todas as seções, incl. data5) por
+  branches e ponteiros de função, com validação cruzada em chamadores já conhecidos
+  (FUN_800622F8, FUN_800731EC, FUN_800F2B5C). Somente leitura.
+- **Consultado antes:** este LOG (registro de que 0x8007DF64 nunca foi observada
+  dinamicamente), DOCUMENTACAO_TECNICA_COOP e os anexos A4/A7 da auditoria de criação
+  de ator. Nada foi repetido.
+- **Descoberto:** FUN_8007DF64 não tem nenhum branch direto no .text; é o método
+  `+0x48` de **101 vtables** (ex.: 0x80350E58, 0x803542AC) → construtor compartilhado
+  de uma família de classes. Há um ponteiro extra em data1:0x8001DC7C (tabela não
+  identificada).
+- **FUN_8007DF64** (symbols.txt:16171, 0x1FC B; decomp_002.c:19029-19120): inicializa
+  o objeto, chama FUN_800622F8 (Caminho B síncrono), grava `+0x260 = -1` e
+  `+0x268 = 0`; **NÃO** registra na lista de atores nem chama o finalizador.
+- **Caminho alternativo real:** chamada virtual direta ao `+0x48`
+  (FUN_8007e160:19137; chamadores decomp_016.c:12728 e decomp_004.c:10065) pula a
+  fila de loaders. Não há prova de que produza ator completo/visível.
+- **FUN_8005CADC:** referenciada pela tabela de callbacks 0x8034FE50 (data5) e por
+  data1:0x8001CD7C; o consumidor da tabela não foi identificado → quando
+  FUN_80073584 roda permanece NÃO IDENTIFICADO.
+- **data5:** a seção data5 do DOL está acessível em 0x8034C400; a vtable 0x803501E8
+  foi lida (herança 0/0; vtable normal). Pendências que dependiam de data5.bin
+  extraído podem ser resolvidas via main.dol.
+- **Tabela de defs 0x803369D8:** as 144 classes válidas têm p=0 → L1/L2 id 0
+  compartilhados globalmente (confirma auditoria); L3 individualiza.
+- **Veredicto:** INCONCLUSIVO quanto a caminho alternativo de criação.
+  Relatório: `00-comum/docs/relatorios/INVESTIGACAO_FUN_8007DF64_CHAMADORES_INDIRETOS.md`.
+- **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**

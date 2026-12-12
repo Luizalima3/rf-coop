@@ -1,0 +1,8 @@
+RF-COOP - MONITOR C++ DE TRANSICAO DE AREA (somente leitura)
+execucao: EXECUÇÃO CONFIRMADA  (avancos de frame: 19)
+amostras: 150/150  intervalo alvo: 0.2s  freq real: 5 Hz
+leitura_s (min/med/max): {"n":150,"min":0.00011,"mediana":0.00012,"max":0.00018}
+intervalo real (min/med/max): {"n":149,"min":0.18556,"mediana":0.20066,"max":0.21837}
+slots perdidos: 0  amostras com erro: 0
+json: C:\Users\JAN\rf coop\00-comum\ferramentas\debug\..\..\evidencias\spawn_pc07_controlado\monitor_transicao_cpp_20261211_182929.json
+sha256: 
