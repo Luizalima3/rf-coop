@@ -799,8 +799,10 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   único slot com `DAT_80571140` direto, fora da cadeia `m0C/m10`.
 - **Tabela de ações (C/FE):** os seletores **leem** a tabela e **escrevem no
   Player** (`+0xDA4`, `+0xDAC`); ação corrente é por instância. Dos 74 métodos,
-  37 sem estado (decomp) e 37 pendentes. Dois Players na mesma tabela:
-  **PROVÁVEL**, condicionado aos 37 pendentes.
+  37 sem estado (decomp) e 37 pendentes. Os dois slots compartilhados
+  `+0x18 = FUN_80150140` e `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`) em
+  assembly → vazios/stateless (C); restam 35 pendentes. Dois Players na mesma
+  tabela: **PROVÁVEL**, condicionado aos 35 pendentes.
 - **Documentação:** índice corrigido (PLANO_CONTINUACAO = histórico); README
   corrigido; contagem de métodos recalculada (37/74).
 - Documento: `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.

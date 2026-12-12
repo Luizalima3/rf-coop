@@ -561,6 +561,9 @@ Resumo (a cronologia completa está em `LOG.md`):
 - **C/FE:** `FUN_8016D4D0/D614` leem a tabela e escrevem no Player
   (`+0xDA4`, `+0xEB4`, `+0xDA8`, `+0xDAC`); nenhuma escrita na tabela.
 - **C:** 36 ações, 74 métodos únicos, 37 decompilados sem estado, 37 pendentes.
+- **C (assembly 12/12):** os slots compartilhados `+0x18 = FUN_80150140` e
+  `+0x1C = FUN_800B3E60` são `blr` puro (`4E800020`) — funções vazias, sem estado.
+  Com isso, 39/74 métodos auditados e 35 pendentes.
 - **P:** bit 31 de `+0x9C`, segundo índice na fábrica, segundo controle em
   runtime, associação Player↔ator, render/câmera.
 - Detalhe: `AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md`.

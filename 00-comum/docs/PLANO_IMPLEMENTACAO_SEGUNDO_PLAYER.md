@@ -8,7 +8,9 @@
 > **CORREÇÕES POSTERIORES (12/12/2026) — ver `DECISAO_ARQUITETURAL_PRE_POC_P2.md`:**
 > - A tabela de ações **não** está provada stateless: são 36 ações, 74 métodos
 >   únicos, **37 analisados** (nenhum escreve no objeto de ação nem em globais) e
->   **37 não decompilados** (INCONCLUSIVO). Não chamar a tabela inteira de stateless.
+>   **37 não decompilados**. Desses, `+0x18 = FUN_80150140` e
+>   `+0x1C = FUN_800B3E60` foram desmontados e são `blr` puro (`4E800020`) →
+>   **39/74 auditados, 35 pendentes**. Não chamar a tabela inteira de stateless.
 > - Criar P2 "mantendo `DAT_80571140` em P1" **não está resolvido**:
 >   `FUN_80075094` sempre sobrescreve o global e registra na lista. Para manter P1
 >   seria necessário registrar manualmente (`FUN_8007B03C` + `objeto+0x15C`) ou
