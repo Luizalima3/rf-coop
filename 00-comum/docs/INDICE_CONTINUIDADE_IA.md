@@ -50,6 +50,16 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Identidade do controlador 0x8036F2C8 (12/12):** é subclasse de objeto de cena
+  (base `0x80351200`), criada por `FUN_80085A3C` quando o descritor de mapa tem a
+  flag `0x2000000` (confirmado em assembly `0x8008609C`); **não é** o ator Raguna
+  nem `DAT_80571140`, sem referência cruzada estática. `+0x2F` (`+0xBC`) é campo
+  genérico de entidade atrelada (init 0, nunca escrito estaticamente nesta
+  classe). Pool[0] **não é sempre Raguna** (evidência de 11/12: pool[0] inativo,
+  ator ativo no slot 9). Movimento stick só com `+0xAC==1` (flag de cena `+0x90`
+  bit `0x800` via `FUN_8008B708`). Associação controlador→Raguna **NÃO
+  DEMONSTRADA**; falta o elo descritor→tipo ou medição runtime
+  (`AUDITORIA_IDENTIDADE_CONTROLADOR_MOVIMENTO_RAGUNA.md`).
 - **Auditoria DEFINITIVA de bindings/movimento (12/12):** o bitmap é **global e fixo**
   em `0x8049287E` (0x1800 bits); `FUN_800A6ADC` **não** consulta `ctrl+0x10` nem
   `+0x3314` — a afirmação anterior de que a leitura respeitaria o índice está
@@ -59,28 +69,36 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
   controlador contínuo stick→posição (vtable `0x8036F2C8`, `FUN_80180574`/`FUN_80180768`),
   ainda **não associado** ao Raguna. Estratégia C insuficiente para isolar movimento;
   POC-1 não aprovada (`AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`).
-- **Auditoria FINAL (14/12):** `FUN_8006E668` REFUTADA como consumidora (rotina de
-  som/direção); **consumidor localizado**: `FUN_8013DD20` (vtable+0x0C) →
-  `FUN_8014D9A4(0x36)` → `FUN_800a3168` → binding do ctrl selecionado — respeita
-  `+0x3314`. Escopo corrigido: hook por NÓ de `FUN_80074EB8`. Estratégia C mantida;
+- **Auditoria FINAL (14/12) — HISTÓRICO, PARCIALMENTE SUPERSEDIDO:** `FUN_8006E668`
+  REFUTADA como consumidora (rotina de som/direção) — **válido**; **consumidor
+  localizado**: `FUN_8013DD20` (vtable+0x0C) → `FUN_8014D9A4(0x36)` → `FUN_800a3168`
+  → binding do ctrl selecionado — respeita `+0x3314`. **[SUPERSEDIDO 12/12: a leitura
+  NÃO consulta o binding do ctrl nem respeita `+0x3314`; bitmap global `0x8049287E`.
+  Ver §28 do ESTADO_CONSOLIDADO e `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`.]**
+  Escopo corrigido: hook por NÓ de `FUN_80074EB8`. Estratégia C mantida;
   POC-1 NÃO APROVADA (falta id de binding do movimento)
   (`AUDITORIA_FINAL_CONSUMO_INPUT_ISOLAMENTO_P2.md`).
 - **Auditoria G4–G11 (14/12):** fila REFUTADA — `FUN_8009BE04` é disparo de binding por
   ctrl (`ctrl+0x10/+0xC0+t*4/+0x58=4`), não fila; fila real = `mgr+0x4C`
   (`FUN_8009BBBC/9BD68`), bytecode via `FUN_8009F0xx`. `FUN_80116698` NÃO é pura
   (fila+som+binding). Gargalo único: leitor de `ctrl+0x28` no ator — candidato
-  `FUN_8006E668` (+0x98). Estratégia C mantida como PROVÁVEL
-  (`AUDITORIA_G4_G11_CONSUMIDORES_FILA_INPUT_P2.md`).
+  `FUN_8006E668` (+0x98). **[SUPERSEDIDO 12/12: `FUN_8006E668` é rotina de som/direção,
+  não consome input; o consumidor do ator é `FUN_8013DD20`→`FUN_8014D9A4(0x36)`, que lê o
+  bitmap global. Estratégia C insuficiente para movimento.]** Estratégia C mantida como
+  PROVÁVEL (`AUDITORIA_G4_G11_CONSUMIDORES_FILA_INPUT_P2.md`).
 - **Auditoria G1+G3 (14/12):** `FUN_800A7934` é leitor de script/menus (NÃO do ator);
   tabela `-0x7fb63b00` = 70×0x60 B (0x1A40 B) em runtime, bindings `DAT_805712f4`;
   `FUN_80074FD4` roda slot 0 antes da varredura; `FUN_800ACD2C` = produtor cmd 0;
-  hipótese forte: cmds 1–8 → fila `FUN_8009BE04` (`ctrl+0x10/+0x58`); POC-1 = Estratégia C
-  (`AUDITORIA_G1_G3_POC1_INPUT_P2.md`).
+  hipótese forte: cmds 1–8 → fila `FUN_8009BE04` (`ctrl+0x10/+0x58`)
+  **[REFUTADA em G4–G11: `FUN_8009BE04` dispara binding por ctrl, não enfileira]**;
+  POC-1 = Estratégia C (`AUDITORIA_G1_G3_POC1_INPUT_P2.md`).
 - **Análise profunda do input (13/12):** `FUN_8006454C` não lê input (matriz visual);
   controle = `FUN_80074EB8 → FUN_800938DC → FUN_800F35D4 → vtable(+0x148)+0x10`;
   produtor = `FUN_8011966c → FUN_80116698`; ctrl[1] sem produtor nativo; risco
   `FUN_8010D6F0` lê `+0x3314`; projeto híbrido recomendado
-  (`ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`).
+  (`ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`). **[SUPERSEDIDO 12/12: escopo deve ser o
+  NÓ de `FUN_80074EB8` (3 chamadas), não só `FUN_800938DC`; a alternância de índice não
+  isola o bitmap global nem o stick.]**
 
 - `FUN_802559FC` é helper EABI de salvar registradores (não acessor de contexto).
 - `FUN_8007DF64` = método `+0x48` de 101 vtables; chama `FUN_800622F8` direto e não registra ator.

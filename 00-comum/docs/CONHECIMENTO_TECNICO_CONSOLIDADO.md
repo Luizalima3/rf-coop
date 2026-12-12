@@ -53,13 +53,13 @@
 | `FUN_8006E668` | `0x8006E668` | **REFUTADO como update**: rotina de som/direção (flags de terreno, vtables +0x100/108/110/118, escreve `*in_r6`); chamador virtual não localizado | D (indireto) | `decomp_002.c:8655-8800` | C (corpo) |
 | `FUN_8014D9A4` | `0x8014D9A4` | **LEITOR de comando no ator**: `FUN_800a3168(mgr,id)` | `FUN_8013DD20` (id 0x36 ×2) | `decomp_010.c:14136-14146` | C |
 | `FUN_800a3168` | `0x800A3168` | Decodifica id (bit/idx/canal via `FUN_800a3130`) e consulta binding via `FUN_800a6adc` | `FUN_8014D9A4`, `FUN_801a0d34` | `decomp_003.c:20783-20799` | C |
-| `FUN_800a6adc` | `0x800A6ADC` | Consulta o **binding corrente** do ctrl selecionado (bytecode `ctrl+0x10`, via `FUN_8009C758`) | leitura de comando | (corpo P — respeita +0x3314) | FE |
+| `FUN_800a6adc` | `0x800A6ADC` | ~~Consulta o **binding corrente** do ctrl selecionado (bytecode `ctrl+0x10`, via `FUN_8009C758`)~~ **[REFUTADO 12/12: lê o bitmap GLOBAL `0x8049287E` via `FUN_800A6A24`; não acessa ctrl nem `+0x3314`]** | leitura de comando | (corpo lido: `decomp_004.c:2246-2269`) | C |
 | `FUN_8013DD20` | `0x8013DD20` | **AMPLIADO**: efeito acoplado +0x2C8 **e leitura de comando** (`FUN_8014d9a4(0x36)`) | `FUN_80074EB8` (vtable+0x0C) | `decomp_010.c:2008-2089` | C |
 | `FUN_800A7934/A3264/9BF34` | `0x800A7934` etc. | Leitor genérico do **buffer** `+0x28` (script/menus; leitor do ator usa BINDING via FUN_8014D9A4/a3168 — ver §3) | script/menu | `decomp_004.c:3176-3186`; `decomp_003.c:20845-20856`; `:15759-15774` | C |
 | `FUN_8006E668` | `0x8006E668` | **REFUTADO como update**: rotina de som/direção (flags de terreno, vtables +0x100/108/110/118, escreve `*in_r6`); chamador virtual não localizado | D (indireto) | `decomp_002.c:8655-8800` | C (corpo) |
 | `FUN_8014D9A4` | `0x8014D9A4` | **LEITOR de comando no ator**: `FUN_800a3168(mgr,id)` | `FUN_8013DD20` (id 0x36 ×2) | `decomp_010.c:14136-14146` | C |
 | `FUN_800a3168` | `0x800A3168` | Decodifica id (bit/idx/canal via `FUN_800a3130`) e consulta binding via `FUN_800a6adc` | `FUN_8014D9A4`, `FUN_801a0d34` | `decomp_003.c:20783-20799` | C |
-| `FUN_800a6adc` | `0x800A6ADC` | Consulta o **binding corrente** do ctrl selecionado (bytecode `ctrl+0x10`, via `FUN_8009C758`) | leitura de comando | (corpo P — respeita +0x3314) | FE |
+| `FUN_800a6adc` | `0x800A6ADC` | ~~Consulta o **binding corrente** do ctrl selecionado (bytecode `ctrl+0x10`, via `FUN_8009C758`)~~ **[REFUTADO 12/12: lê o bitmap GLOBAL `0x8049287E` via `FUN_800A6A24`; não acessa ctrl nem `+0x3314`]** | leitura de comando | (corpo lido: `decomp_004.c:2246-2269`) | C |
 | `FUN_8013DD20` | `0x8013DD20` | **AMPLIADO**: efeito acoplado +0x2C8 **e leitura de comando** (`FUN_8014d9a4(0x36)`) | `FUN_80074EB8` (vtable+0x0C) | `decomp_010.c:2008-2089` | C |
 | `FUN_8014D92C/968/9DC` | `0x8014D92C` etc. | Escritores de binding via `FUN_8009f6fc/9f64c` (bytecode EMFF 0x5f464d45) | scripts | `decomp_010.c:14107-14160`; `decomp_003.c:18070-18178` | C |
 | `FUN_8006454C` | `0x8006454C` | **CORRIGIDO:** montagem de matriz visual do ator; NÃO lê input | `FUN_800F35D4` (`decomp_006.c:18278`) | `decomp_002.c:1615-1983` | C (corpo integral) |
@@ -183,6 +183,8 @@ Distinções (todas C salvo indicado):
 - **Alternância escopada:** salvar `manager+0x3314` → 1 → `FUN_8007E64C(ator)` → restaurar. Hook original `0x800A2D40` permanece intacto (projeto).
 - **Gates oficiais (ainda falsos):** `FRAME_HOOK_DISPATCHER_LINK_CONFIRMED` ❌, `CTRL2_NATIVE_INIT_CONFIRMED` ❌, `CHANNEL1_INPUT_CONFIRMED` ❌.
 - **Falta para o segundo controle:** validar `ctrl[1]` nativo, associar personagem↔controle, provar input independente (canal 1).
+- **Correção 12/12 (C):** o bitmap de input usado por `FUN_8014D9A4`/`FUN_800A3168`/`FUN_800A6ADC` é o buffer **global** `0x8049287E` (`0x1800` bits; `FUN_800A3A04`/`FUN_800A39FC`); não é o binding do ctrl nem depende de `+0x3314`.
+- **Controlador `0x8036F2C8` (C):** subclasse de objeto de cena (base `0x80351200`) criada por `FUN_80085A3C` com a flag de descritor `0x2000000`; seu `+0x0C` (`FUN_80180574`) lê o stick direto e move posição própria, e seu `+0x10` (`FUN_80180028`) posiciona pool[0] e o alvo opcional `+0x2F`. Não é o ator Raguna nem `DAT_80571140`; associação ao jogador **não demonstrada** (`AUDITORIA_IDENTIDADE_CONTROLADOR_MOVIMENTO_RAGUNA.md`).
 
 ## 9. Hooks, caves e patches
 
@@ -304,6 +306,9 @@ Distinções (todas C salvo indicado):
 > **Nota 14/12:** a afirmação "FUN_800A7934 é o leitor do ator" abaixo foi **CORRIGIDA**
 > pela auditoria G1+G3 (§14b): é leitor de script/menus. O leitor dentro do ator continua
 > PENDENTE (hipótese: fila `FUN_8009BE04`).
+> **[SUPERSEDIDO 12/12: a hipótese da fila foi REFUTADA (`FUN_8009BE04` dispara binding
+> por ctrl) e o consumidor localizado é `FUN_8013DD20`→`FUN_8014D9A4(0x36)`, que lê o
+> bitmap global `0x8049287E`.]**
 
 Detalhes em `ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`. Principais:
 - `FUN_8006454C` não lê input (matriz visual); controle em `FUN_800938DC→FUN_800F35D4`.
@@ -316,10 +321,18 @@ Detalhes em `ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`. Principais:
 
 Detalhes em `AUDITORIA_G1_G3_POC1_INPUT_P2.md`. `FUN_800A7934` = script/menus (cmd 2/9);
 tabela `-0x7fb63b00` = 70×0x60 B runtime; cena roda antes da varredura (`FUN_80074FD4`);
-produtor cmd 0 = `FUN_800ACD2C`; cmds 1–8 → fila `FUN_8009BE04` (hipótese forte);
+produtor cmd 0 = `FUN_800ACD2C`; cmds 1–8 → fila `FUN_8009BE04` (hipótese forte)
+**[REFUTADA em §14c: `FUN_8009BE04` dispara binding por ctrl, não enfileira]**;
 POC-1 = Estratégia C. Antes era §14b "Análise arquitetural" — renomeada §14c.
 
-## 14c. Auditoria G4–G11 14/12 (resumo — MAIS RECENTE)
+## 14c. Auditoria G4–G11 14/12 (resumo) — PARCIALMENTE SUPERSEDIDA
+
+> **Nota 12/12:** o "gargalo único: leitor de `ctrl+0x28` no ator — candidato
+> `FUN_8006E668`" foi **SUPERSEDIDO**: `FUN_8006E668` é rotina de som/direção
+> (não consome input) e o consumidor do ator é `FUN_8013DD20` → `FUN_8014D9A4(0x36)`,
+> que lê o **bitmap global** `0x8049287E` (`FUN_800A6ADC` não acessa ctrl nem
+> `+0x3314`). Ver `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`
+> e §28 do `ESTADO_CONSOLIDADO.md`. O restante desta seção permanece válido.
 
 Detalhes em `AUDITORIA_G4_G11_CONSUMIDORES_FILA_INPUT_P2.md`. **REFUTADO:**
 `FUN_8009BE04` não é fila — é disparo de binding por ctrl (`ctrl+0x10`, tabela

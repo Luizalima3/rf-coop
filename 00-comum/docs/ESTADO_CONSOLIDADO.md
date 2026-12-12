@@ -522,3 +522,27 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Estratégia C:** mantida para bindings/ctrl, mas **insuficiente** para isolar
   movimento/analógico enquanto bitmap e stick forem globais. **POC-1 não aprovada.**
 - Documento: `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`.
+
+## 29. Identidade do controlador de movimento 0x8036F2C8 (12/12/2026)
+
+- **CONFIRMADO:** `0x8036F2C8` é uma subclasse de objeto de cena com transformação
+  (base `0x80351200`), instanciada por `FUN_80085A3C` (dispatcher de objetos de
+  mapa) quando o descritor tem a flag `0x2000000` (`rlwinm. r0,r3,0,6,6` em
+  `0x8008609C`; `beq` em `0x800860A0`) e um conjunto de outras flags zeradas.
+  Instância de `0x194` B; construtor `FUN_8017FE00`.
+- **CONFIRMADO:** ela **não é** o ator Raguna (`0x80363E80`) nem o objeto do
+  jogador (`DAT_80571140`, vtable `0x80366250`); não há referência estática
+  cruzada entre eles.
+- **CONFIRMADO:** `+0x2F` (`+0xBC`) é campo genérico de "entidade atrelada":
+  inicializado 0, nunca escrito estaticamente nesta classe; o mesmo padrão existe
+  em `FUN_801B0B54` (`decomp_014.c:12182-12233`).
+- **CONFIRMADO por evidência já existente:** pool[0] pode estar inativo enquanto
+  o Raguna ativo está em outro slot (JSON de 11/12: pool[0] `vivo_260=0`, slot 9
+  ativo) → **pool[0] não é sempre Raguna**.
+- **CONFIRMADO:** o movimento stick do controlador só roda quando `+0xAC == 1`;
+  esse estado é derivado das flags de cena em `+0x90` por `FUN_8008B708`
+  (bit `0x800` → 1) (`decomp_003.c:3200-3266`).
+- **PENDENTE:** proprietário real do controlador e entidade que ele movimenta.
+  Falta o elo descritor de mapa → tipo de objeto (dados de mapa ausentes) ou
+  medição em runtime.
+- Documento: `AUDITORIA_IDENTIDADE_CONTROLADOR_MOVIMENTO_RAGUNA.md`.
