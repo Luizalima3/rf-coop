@@ -739,3 +739,26 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **PENDENTE:** estado interno dos objetos de ação da tabela global; canal 1
   funcional em runtime; POC não aprovada.
 - Documento: `AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md`.
+
+## 38. Plano de implementação do segundo Player (12/12/2026)
+
+- **CONFIRMADO (update real do Player):** `FUN_8005A4F0` (`decomp_001.c:15334+`)
+  chama `DAT_80571140+0x0C` diretamente se `+0x9C < 0` (`:15401-02`) e varre
+  `0x8046AD74` se `+0x9C < 0` e `vtable+0x140 == 0` (`:15413-14`);
+  `FUN_8005A814` faz o mesmo para `+0x10` (`:15496-97`, `:15523-24`).
+- **CONFIRMADO:** o bit 31 de `+0x9C` é preservado pelos construtores conhecidos
+  (`FUN_80061FF8`, `FUN_800AFB38`) e **nenhuma escrita explícita de bit 31** foi
+  encontrada em `text1` (varredura Capstone). Como o jogo funciona, o bit deve
+  estar setado em runtime; a origem é P (herança de heap ou cópia não rastreada).
+- **FORTE EVIDÊNCIA:** os 36 objetos de ação são stateless: 50+ métodos
+  decompilados não escrevem no objeto de ação (`param_1`) nem referenciam
+  `DAT_80571140`; escrevem apenas no Player (`param_2`). ~24 métodos não
+  decompilados permanecem P.
+- **CONFIRMADO (teardown):** `FUN_800B29B0` zera `DAT_80571140`
+  incondicionalmente e não decrementa `DAT_8049E2E0`. Correção mínima proposta
+  (não executada): `if (DAT_80571140 == param_1) DAT_80571140 = 0;` preserva o
+  comportamento com 1 jogador.
+- **Arquitetura escolhida (FE):** C — Player original + segundo personagem com
+  estado físico/visual/input próprios, compartilhando mundo, câmera e tabela de
+  ações. Nenhuma POC aprovada.
+- Documento: `PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md`.

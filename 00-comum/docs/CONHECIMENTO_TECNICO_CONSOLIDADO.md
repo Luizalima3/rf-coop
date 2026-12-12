@@ -503,6 +503,21 @@ Resumo (a cronologia completa está em `LOG.md`):
   canal KPAD 1 funcional em runtime; POC não aprovada.
 - Detalhe: `AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md`.
 
+## 15i. Plano do segundo Player (12/12/2026)
+
+- **C:** update real do Player via `FUN_8005A4F0/A814` (fase 2 chama
+  `DAT_80571140+0x0C/+0x10` se `+0x9C < 0`; fase 4 varre `0x8046AD74` com gate
+  `+0x140`).
+- **C:** nenhuma escrita explícita de bit 31 em `+0x9C` foi encontrada; a origem
+  do valor é P (runtime).
+- **FE:** objetos de ação stateless (50+ métodos sem escrita no objeto de ação);
+  ~24 não decompilados P.
+- **C:** teardown zera `DAT_80571140` sem identidade e não decrementa
+  `DAT_8049E2E0`; correção mínima proposta `if (DAT_80571140 == param_1)`.
+- **FE:** arquitetura C (Player original + segundo personagem com estado próprio,
+  mundo compartilhado); nenhuma POC aprovada.
+- Detalhe: `PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:

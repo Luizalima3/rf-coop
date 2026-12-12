@@ -33,6 +33,7 @@
 ├── ESTADO_ATUAL.md               # Histórico de sessões (arquivo legado)
 ├── PROCEDIMENTO_ABERTURA_DOLPHIN.md
 ├── RF-Coop_Documento_Mestre_Tasks.md
+├── PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md                         # Plano de implementação do 2º Player (12/12)
 ├── AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md                        # IDs de binding × movimento do P2 (12/12)
 ├── AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md  # Ciclo de vida e duplicação do Player Object (12/12)
 ├── AUDITORIA_PRODUTOR_INPUT_E_SEGUNDO_PLAYER_OBJECT.md            # Canais KPAD e produtor do stick (12/12)

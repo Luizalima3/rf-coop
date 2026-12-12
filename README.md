@@ -43,9 +43,15 @@ As conclusões mais recentes substituem as antigas: consulte
 
 ## Próxima etapa
 
-Descobrir os IDs de binding utilizados pelo movimento e determinar como isolar o
-consumo de comandos entre P1 e P2. O relatório da investigação é
-[`AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md`](00-comum/docs/AUDITORIA_IDS_BINDING_MOVIMENTO_P2.md).
+O caminho nativo de movimento do Player Object já foi identificado
+(`FUN_800B00C0 → FUN_800B4428 → FUN_800B5F28`); a investigação de IDs de binding
+de movimento deixou de ser a prioridade (ela concluiu que nenhum binding
+representa o movimento normal do Player).
+
+A próxima etapa é o plano de implementação do segundo Player:
+[`PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md`](00-comum/docs/PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md).
+O primeiro marco proposto é criar uma segunda instância pela fábrica, mantendo
+`DAT_80571140` em P1, e destruí-la com o teardown corrigido por identidade.
 
 ## Segurança
 
