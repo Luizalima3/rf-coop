@@ -513,10 +513,12 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **NOVO (C):** `DAT_80571140` é o objeto do jogador, criado por `FUN_800EB4F0` a
   partir de um índice da tabela de 70 registros e registrado em `0x8046AD74`;
   não é o ator do pool. `+0x0C = FUN_800B3C44`, `+0x10 = FUN_800B5F28`.
-- **NOVO (C):** o único controlador contínuo stick→posição do DOL é a classe de
-  vtable `0x8036F2C8` (`FUN_8017FE00`; `+0x0C = FUN_80180574`,
-  `+0x10 = FUN_80180028`), que lê `DAT_805711CC+0x58/0x5C` direto e grava
-  `+4/+8/+0xC`. A associação dele ao Raguna/player **NÃO foi demonstrada**.
+- **NOVO (C):** "Único caminho contínuo stick→posição identificado na varredura
+  estática realizada do código executável principal. A existência de outros
+  caminhos não foi definitivamente excluída." É a classe de vtable `0x8036F2C8`
+  (`FUN_8017FE00`; `+0x0C = FUN_80180574`, `+0x10 = FUN_80180028`), que lê
+  `DAT_805711CC+0x58/0x5C` direto e grava `+4/+8/+0xC`. A associação dele ao
+  Raguna/player **NÃO foi demonstrada** (ver §30: é o sistema de montaria).
 - **NOVO (P):** nenhum escritor de `DAT_805711CC+0x58/0x5C` foi localizado
   estaticamente em `text1`.
 - **Estratégia C:** mantida para bindings/ctrl, mas **insuficiente** para isolar
@@ -546,3 +548,27 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   Falta o elo descritor de mapa → tipo de objeto (dados de mapa ausentes) ou
   medição em runtime.
 - Documento: `AUDITORIA_IDENTIDADE_CONTROLADOR_MOVIMENTO_RAGUNA.md`.
+
+## 30. Tipos de cena e identidade do 0x1F41 (12/12/2026)
+
+- **CONFIRMADO:** os descritores de cena são estáticos no DOL (`FUN_8007D150`,
+  64 cenas; entrada de 0x24 B; contagem `+0x5C`, array `+0x60`). Varredura
+  completa: **764 descritores**, soma das contagens = 764.
+- **CONFIRMADO:** em todo o jogo existe **um único descritor com a flag
+  `0x02000000`**: cena `0x07`, entrada `#01`, tipo `0x01`, id `0x1F41`,
+  posição `(2500, -220, 3330)`, `+0x10 = 310.0`, `+0x1C = -1`.
+  Portanto o controlador `0x8036F2C8` é **singleton**.
+- **CONFIRMADO:** o objeto `0x1F41` é usado pelo **sistema de montaria/ride** da
+  cena 7: `FUN_801B0718` liga `+0xAC` e espelha a posição em `pool[0]`;
+  `FUN_801B08A8` grava `+0xBC` = ator do pool; `FUN_801B0A04` desliga `+0xAC`;
+  `FUN_801B0B54` desanexa, reposiciona e anima o ator; comandos de script
+  `0x11D/0x11E/0x11F` (`decomp_008.c:4367-4428`).
+- **CONFIRMADO:** `FUN_8008722C` **não** é registro de tipos; é a carga/anexação
+  do recurso visual. O registro é a lista em `0x8046DDEC` (`cena+0x524`),
+  entradas de 0x28 B, populada por `FUN_80089228` a partir de chunks
+  HXHB/HXGB/HXMB/HXAB de um recurso **externo ao repositório**.
+  Consulta: `FUN_800871EC/721C`.
+- **PROVÁVEL:** `0x1F41` = controlador da montaria; `+0xBC` = ator anexado
+  (rider/carga); `pool[0]` = ator espelho da montaria.
+- **PENDENTE:** tipo exato da montaria e papel semântico do `+0xBC`.
+- Documento: `AUDITORIA_COMPLETA_PROXIMA_ETAPA_RF_COOP.md`.

@@ -50,6 +50,16 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Últimas descobertas
 
+- **Tipos de cena e o objeto 0x1F41 (12/12):** varredura completa dos descritores
+  de cena no DOL (64 cenas, 764 descritores, contagens conferidas). Existe **um
+  único** descritor com a flag `0x02000000`: cena 7 #1, tipo 1, id `0x1F41` → o
+  controlador `0x8036F2C8` é **singleton**. O `0x1F41` é usado pelo **sistema de
+  montaria/ride** (`FUN_801B0718` liga `+0xAC`; `FUN_801B08A8` grava `+0xBC`;
+  `FUN_801B0A04` desliga; `FUN_801B0B54` desanexa/anima; comandos de script
+  `0x11D/0x11E/0x11F`). `FUN_8008722C` **não** é registro de tipos: é carga de
+  recurso visual; o registro é a lista `0x8046DDEC` (entradas 0x28 B) populada
+  por `FUN_80089228` a partir de dados externos ao repositório
+  (`AUDITORIA_COMPLETA_PROXIMA_ETAPA_RF_COOP.md`).
 - **Identidade do controlador 0x8036F2C8 (12/12):** é subclasse de objeto de cena
   (base `0x80351200`), criada por `FUN_80085A3C` quando o descritor de mapa tem a
   flag `0x2000000` (confirmado em assembly `0x8008609C`); **não é** o ator Raguna

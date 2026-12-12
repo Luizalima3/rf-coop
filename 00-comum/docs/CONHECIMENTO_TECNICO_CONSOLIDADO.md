@@ -367,6 +367,26 @@ Resumo (a cronologia completa está em `LOG.md`):
 | 11/12 | AppHang congelado; auditoria de criação de ator/controlador; Etapa 1/1b; validação dinâmica confirmada | `AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md`, `diag_etapa1_*` |
 | 12/12 | Spawn PC07 (W4, decisões); monitor C++ aprovado; transição de área capturada; varredura PPC validada; fábrica `FUN_800EAE04` localizada | `DECISOES_TECNICAS_SPAWN_PC07.md`, `monitor_transicao_cpp_185611`, este documento |
 
+## 15a. Tipos de cena, montaria 0x1F41 e registro de tipos (12/12/2026)
+
+- **Descritores de cena (C):** `FUN_8007D150(DAT_805706E8)` seleciona 1 de 64 cenas;
+  cada descritor tem contagem em `+0x5C` e array em `+0x60`; entradas de 0x24 B
+  (`+0` tipo, `+4/8/C` floats, `+0x10` float, `+0x14`, `+0x18` flags, `+0x1C`,
+  `+0x20` id). Varredura completa: 764 descritores (soma das contagens = 764).
+- **Singleton (C):** um único descritor em todo o jogo tem a flag `0x02000000`:
+  cena 7 #1, tipo 1, id `0x1F41` → o controlador `0x8036F2C8` é instanciado uma vez.
+- **Sistema de montaria (C):** `FUN_801B0718` liga `+0xAC` e espelha a posição em
+  `pool[0]`; `FUN_801B08A8` grava `+0xBC` = ator do pool; `FUN_801B0A04` desliga
+  `+0xAC`; `FUN_801B0B54` desanexa, reposiciona e anima; comandos de script
+  `0x11D/0x11E/0x11F` (`decomp_008.c:4367-4428`). `PROVÁVEL`: `0x1F41` = montaria,
+  `+0xBC` = rider/carga, `pool[0]` = ator espelho.
+- **Registro de tipos (C):** `FUN_8008722C` é carga de recurso visual, não registro.
+  O registro é a lista em `0x8046DDEC` (`cena+0x524`), entradas de 0x28 B
+  (`+4` recurso, `+8`, `+0xC`, `+0x10` tipo, `+0x20`), populada por
+  `FUN_80089228` a partir de chunks HXHB/HXGB/HXMB/HXAB de um recurso **externo ao
+  repositório**. Consulta: `FUN_800871EC/721C`; switch por tipo: `FUN_8008696C`.
+- Detalhe: `AUDITORIA_COMPLETA_PROXIMA_ETAPA_RF_COOP.md`.
+
 ## 16. Regras operacionais e de segurança
 
 Herdadas do `AGENTS.md` (raiz) e das instruções de sessão:
