@@ -48,6 +48,13 @@
 | Função | Endereço | Responsabilidade | Chamadores | Evidência | Estado |
 |---|---|---|---|---|---|
 | `FUN_80059270` | `0x80059270` | Init único de cena (guarda `DAT_80571114`); chama a cadeia do controlador com `&DAT_803D29F8` | `decomp_001.c:19800` | `decomp_001.c:13668-13748` | C |
+| `FUN_8011966C` | `0x8011966C` | Updater de cena: chama `FUN_80116698` com ids 0x1d/1e/1f/20 conforme estado | frame | `decomp_008.c:13282-13352` | C |
+| `FUN_80116608` | `0x80116608` | Estado hold/repeat: varre buffer `+0x20` dos 10 registros (estado entre frames) | `FUN_80116698` | `decomp_008.c:11371-11392` | C |
+| `FUN_800A7934/A3264/9BF34` | `0x800A7934` etc. | Leitor de comando do ctrl selecionado (índice lido a cada acesso) | cadeia do ator | `decomp_004.c:3176-3186`; `decomp_003.c:20845-20856`; `:15759-15774` | C |
+| `FUN_8006454C` | `0x8006454C` | **CORRIGIDO:** montagem de matriz visual do ator; NÃO lê input | `FUN_800F35D4` (`decomp_006.c:18278`) | `decomp_002.c:1615-1983` | C (corpo integral) |
+| `FUN_800F35D4` | `0x800F35D4` | Update do ator: chama `FUN_8006454C` + `vtable(+0x148)+0x10` (ações) | `FUN_800938DC`, `FUN_80067CF0` | `decomp_006.c:18273-18283` | C |
+| `FUN_800938DC` | `0x800938DC` | `+0x10`: se `+0x254≠3`: `FUN_800F35D4` + 12 componentes — **PONTO DO ESCOPO C2** | `FUN_80074EB8` (vtable) | `decomp_003.c:9215-9234` | C |
+| `FUN_8010D6F0` | `0x8010D6F0` | Dispatcher de eventos de script; **lê `manager+0x3314`** (risco p/ escopo) | `FUN_8010EBD4` | `decomp_008.c:3861-3980` | C (risco) |
 | `FUN_80097F68` | `0x80097F68` | Constrói o descritor-manager (~25 subobjetos do heap Script `DAT_80468c48`; `param_9[1]`=struct de controle 0x1C B) | `FUN_80059270` (`:13742`) | `decomp_003.c:12996-13508` | C |
 | `FUN_800593D0` | `0x800593D0` | Teardown simétrico: `FUN_800996E4(&DAT_803D29F8)`, zera `DAT_80571114` | teardown de cena | `decomp_001.c:13754-13766` | C |
 | `FUN_80097D44` | `0x80097D44` | Zera descritor e grava `DAT_805711C0 = param_1` (ÚNICO escritor; boot) | boot `decomp_001.c:15091` | `decomp_003.c:12868-12896` | C |
@@ -273,6 +280,15 @@ Distinções (todas C salvo indicado):
 | Origem do +1 do L1 | dono da referência | contadores 1 constantes | sem histórico de quem incrementou | captura desde o boot ou instrumentação | monitor desde boot limpo |
 | Segundo controle independente | `ctrl[1]` + associação | arquitetura definida | gates falsos | `FUN_8009ABD8` executado + input canal 1 | teste dinâmico escopado |
 | Ordem dos slots na transição | sequência do script | eventos registrados | dados de script indisponíveis | mais transições com multi-slot | múltiplas capturas |
+
+## 14a. Análise profunda do input 13/12 (resumo)
+
+Detalhes em `ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`. Principais:
+- `FUN_8006454C` não lê input (matriz visual); controle em `FUN_800938DC→FUN_800F35D4`.
+- Produtor `FUN_8011966c→FUN_80116698`; registros 0x60 B; hold via buffer `+0x20`.
+- ctrl[1] sem produtor nativo; única escrita de `+0x3314` = `FUN_800A3580(reg,0)`.
+- Risco: `FUN_8010D6F0` lê `+0x3314`.
+- Projeto híbrido: alternância em `FUN_800938DC(pool5)` + produtor canal 1 no hook de frame.
 
 ## 14b. Análise arquitetural 13/12 (resumo)
 

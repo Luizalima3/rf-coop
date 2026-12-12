@@ -41,7 +41,27 @@ Documento enxuto do estado atual. O histórico cronológico completo fica em
 
 ---
 
-## 1. O que funciona (comprovado no Dolphin)
+## 1. Análise profunda do input (13/12/2026) — NOVO
+
+Detalhe completo: `ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`.
+
+- **CONFIRMADO:** `FUN_8006454C` **não lê input** — é montagem de matriz visual
+  (posição/rotação/escala → nó). O controle roda em `FUN_80074EB8 → vtable+0x10 =
+  FUN_800938DC → FUN_800F35D4 → vtable(+0x148)+0x10`.
+- **CONFIRMADO:** produtor = `FUN_8011966c` (updater de cena) → `FUN_80116698(id 0x1d/1e/1f/20)`;
+  struct de input = registros de 0x60 B (`+0x50` eixo, `+0x53` máscara, `+0x20/0x24` buffer
+  anterior/hold — `FUN_80116608` depende do buffer). Escrita: `FUN_8009BF04(ctrl, cmd≤9)` →
+  `ctrl+0x28+cmd*4`. Leitura: `FUN_800A7934 → FUN_800A3264 → FUN_8009BF34` (índice
+  `+0x3314` re-derivado a cada acesso).
+- **CONFIRMADO:** única escrita nativa de `+0x3314` é `FUN_800A3580(reg,0)` — ctrl[1]
+  nunca tem produtor no DOL (bloco reservado).
+- **CONFIRMADO (risco):** `FUN_8010D6F0` lê `+0x3314` — scripts mudam de ramo se rodarem
+  dentro do escopo alternado.
+- **Projeto G2:** híbrido — alternância escopada de 4 B em torno de `FUN_800938DC(pool5)`
+  (consumidor) + cave de frame preenchendo `ctrl[1]+0x28..` a partir do canal 1
+  (produtor). `FUN_8007E64C`/hook `0x800F35E8` **não** servem de ponto de alternância.
+
+## 2. O que funciona (comprovado no Dolphin)
 
 - **Boot reproduzível** — `PROCEDIMENTO_ABERTURA_DOLPHIN.md`
   (Dolphin 2609b, savestate s05, Interpreter64, GDB stub 9090).

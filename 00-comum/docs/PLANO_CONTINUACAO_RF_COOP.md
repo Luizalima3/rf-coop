@@ -6,6 +6,24 @@
 
 Relatório: `RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md` (estático, sem escritas).
 
+### 0b. Análise profunda do input (13/12) — NOVO
+
+Relatório: `ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`.
+
+- `FUN_8006454C` **não lê input** — é montagem de matriz visual. O controle roda em
+  `FUN_80074EB8 → vtable+0x10 = FUN_800938DC → FUN_800F35D4 → vtable(+0x148)+0x10`.
+- Produtor: `FUN_8011966c` (updater de cena) → `FUN_80116698(id 0x1d/1e/1f/20)`, lendo
+  registros de 0x60 B (`+0x50` eixo, `+0x53` máscara, `+0x20/0x24` buffer hold usado por
+  `FUN_80116608`). Escrita: `FUN_8009BF04(ctrl, cmd≤9)` → `ctrl+0x28+cmd*4`.
+  Leitura: `FUN_800A7934 → FUN_800A3264 → FUN_8009BF34` (índice `+0x3314` re-derivado
+  a cada acesso).
+- **ctrl[1] nunca tem produtor nativo** (única escrita de `+0x3314` = `FUN_800A3580(reg,0)`).
+- Risco: `FUN_8010D6F0` lê `+0x3314` (scripts mudam de ramo dentro do escopo alternado).
+- **Projeto híbrido:** alternância escopada de 4 B em torno de `FUN_800938DC(pool5)` +
+  cave de frame preenchendo `ctrl[1]+0x28..` a partir do canal 1. Hook `0x800F35E8`/
+  `FUN_8007E64C` **não** servem de ponto de alternância.
+- Primeira tarefa: varredura de consumidores `FUN_800A7934/A3264/A796C` (fecha G1).
+
 - Cadeia do manager confirmada: `FUN_80059270 → FUN_80097F68(&DAT_803D29F8) →
   FUN_80097E68 → FUN_80097EA8 → FUN_8009ABD8`; teardown `FUN_800593D0`.
 - `FUN_800A3310` aloca ctrl[0] **e** ctrl[1] (2×0x400 B) e grava idx=0 — ctrl[1] cru é nativo.

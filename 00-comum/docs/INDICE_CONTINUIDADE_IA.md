@@ -13,6 +13,12 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - Transição de área real capturada: **L1 não foi liberado** (refcount 1 durante ~183 s de lista vazia).
 - **Nenhum spawn da Bianca foi feito.** Nenhuma escrita na RAM sem autorização.
 - Bloqueios: classe do slot 5 (`0x1B`, PC07 exige `0x23`), deadlock do Caminho A, risco do modo 1 no despawn.
+- **Análise profunda do input concluída (13/12):**
+  [`ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`](ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md).
+  `FUN_8006454C` NÃO lê input (é matriz visual); controle = `FUN_800938DC → FUN_800F35D4`;
+  produtor = `FUN_8011966c → FUN_80116698` (registros 0x60 B, buffer/hold);
+  ctrl[1] nunca tem produtor nativo. Projeto híbrido recomendado:
+  alternância escopada em `FUN_800938DC(pool5)` + cave de frame preenchendo ctrl[1] canal 1.
 - **Análise arquitetural concluída (13/12):**
   [`RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`](RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md).
   Cadeia do manager confirmada
@@ -43,6 +49,12 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 11. `INVESTIGACAO_FUN_80074EB8_DISPATCHER_ATORES.md`
 
 ## Últimas descobertas
+
+- **Análise profunda do input (13/12):** `FUN_8006454C` não lê input (matriz visual);
+  controle = `FUN_80074EB8 → FUN_800938DC → FUN_800F35D4 → vtable(+0x148)+0x10`;
+  produtor = `FUN_8011966c → FUN_80116698`; ctrl[1] sem produtor nativo; risco
+  `FUN_8010D6F0` lê `+0x3314`; projeto híbrido recomendado
+  (`ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`).
 
 - `FUN_802559FC` é helper EABI de salvar registradores (não acessor de contexto).
 - `FUN_8007DF64` = método `+0x48` de 101 vtables; chama `FUN_800622F8` direto e não registra ator.
