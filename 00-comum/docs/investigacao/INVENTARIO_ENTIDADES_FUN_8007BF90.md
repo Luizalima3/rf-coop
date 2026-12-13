@@ -150,3 +150,74 @@ não uma classificação do sistema. Registrado como adendo à auditoria anterio
 Inventariar em runtime todas as entradas ativas com callback B90 (modelo, tipo e
 posição) e cruzar com a captura, para decidir se a figura parada é uma entrada
 B90 de outro modelo ou uma segunda transformação do PC00.
+
+---
+
+## 14. CORREÇÃO (13/12): FUN_8007BF90 E "MODELO COMPLETO"
+
+### 14.1 Inventário de runtime (somente leitura, Dolphin aberto)
+
+| Dono | Entrada | Callback | Mesh | `+0x34` | `+0x37` |
+|---|---|---|---|---|---|
+| slot 0 | `0x929FF658` | **C164** | `PC00_B` | `0x3136` | `0` |
+| slot 0 | `0x929FEC30` | B90 | `PC00_EYE00` | `0x3036` | `0` |
+| slot 0 | `0x929FECF8` | B90 | `PC00_EYE01` | `0x3036` | `0` |
+| slot 0 | `0x929FEDC0` | B90 | `PC00_F` | `0x3036` | `0` |
+| slot 0 | `0x929FD010` | B90 | `PC00_OL1` | `0x3036` | `0` |
+| slot 0 | `0x929FD0D8` | B90 | `PC00_OL2` | `0x3036` | `0` |
+| slot 0 | `0x929FD1A0` | B90 | `PC00_OR1` | `0x3036` | `0` |
+| slot 0 | `0x929FD268` | B90 | `PC00_OR2` | `0x3036` | `0` |
+| slot 0 | `0x929FF720` | **C164** | `PC00_S` | `0x3136` | `0` |
+| slot 0 | `0x929FD330` | B90 | `PC00_W` | `0x3036` | `0` |
+| slot 7 | `0x92A02B78..0x92A02F60` | B90 | `NPC_GOODS_01..08` (6) | `0x3036` | `0` |
+| slot 7 | `0x92A05990` | **C164** | `PC07N_L` | `0x3136` | `0` |
+| slot 7 | `0x92A04798` | B90 | `PC07N_L_EYE0` | `0x3036` | `0` |
+
+- `+0x34 = 0x3136` → bit `0x100` **setado** → C164 (skinned).
+- `+0x34 = 0x3036` → bit `0x100` **limpo** → B90.
+- `+0x37 = 0` em todas as entradas desta cena.
+
+**Observação importante:** `PC00_S` tem o bit `0x100` setado, apesar de ser uma
+parte (bbox 47×51×31). Logo o bit significa **skinned**, não "é o corpo
+principal".
+
+### 14.2 Respostas à contradição
+
+1. **B90 pode desenhar um modelo completo não skinned?** **SIM, estruturalmente
+   (C).** B90 tem transformação, matriz, material e submissão de geometria
+   (`FUN_8003A404`/`FUN_8003A8C0`); nada nela exige esqueleto.
+2. **B90 é usado apenas em componentes?** Nas instâncias PC00/PC07 observadas,
+   **sim (C)** — mas isso é propriedade desses modelos (que têm corpo skinned),
+   não de B90.
+3. **Depende da composição da geometria?** **SIM (C).** Um modelo cuja única
+   entrada seja não skinned, desenhada por B90, seria uma entidade visível
+   completa.
+4. **Existe limitação estrutural em B90?** **NENHUMA ENCONTRADA (NE)** no corpo
+   analisado. A limitação observada está no modelo (existência de corpo skinned),
+   não no callback.
+
+**Correção documental:** a afirmação anterior "uma figura feminina completa exige
+`FUN_8007C164`" vale para os **humanoides PC00/PC07** (cujo corpo é skinned), não
+como regra geral. Ela foi substituída por: "nos humanoides PC00/PC07 o corpo é
+skinned (C164); B90 pode desenhar um modelo completo se ele não tiver corpo
+skinned". O histórico permanece nas seções 8 e 9.
+
+### 14.3 Procedimento de validação (runtime futuro, somente leitura)
+
+1. Abrir o Dolphin com o jogo e o stub/shim de leitura já usados nas auditorias.
+2. Para cada raiz ativa (pool de atores `0x804863D8` e demais entidades de cena
+   conhecidas), percorrer as listas `+0x78`, `+0x80` e `+0x88`.
+3. Por entrada, registrar: endereço, dono, `+0x5C` (callback), `+0x38` (mesh),
+   flags `+0x34`, tipo `+0x37`, matriz local (`+0x00..+0x2C`) e posição do dono
+   (`+0x84/+0x88/+0x8C`).
+4. Agrupar por callback e por modelo; comparar entradas B90 × C164.
+5. Cruzar com a captura: a posição do dono é em coordenadas de mundo; para
+   comparar com a tela é necessário aplicar a matriz de visão/projeção da câmera
+   da cena (lida da tabela de câmera), nunca comparar diretamente com pixels.
+6. Critérios:
+   - figura parada coincide com o dono de uma entrada B90 → entidade
+     identificada;
+   - não há segunda entidade PC00 → a figura é a mesma instância redesenhada
+     (reflexo/segunda transformação) ou pertence a outro momento da imagem;
+   - posição divergente → procurar outra raiz.
+7. Nenhuma escrita na RAM; apenas leituras, sem hooks.
