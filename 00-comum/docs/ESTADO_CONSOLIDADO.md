@@ -758,6 +758,16 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **Compartilhamento da tabela: NÃO COMPROVADO** (restrições conhecidas para os métodos com efeitos globais).
 - Documento: `AUDITORIA_RECURSIVA_CALLBACKS_ACOES_P2.md`.
 
+## 44. Auditoria visual do slot 5 e correlação (13/12/2026)
+
+- **CONFIRMADO:** a composição dos 8 filhos visuais do ator criado no slot 5 é **idêntica** à do Raguna original (6× `NPC_GOODS_*`, `PC07N_L`, `PC07N_L_EYE0`; mesmos ponteiros de esqueleto = recurso L1 compartilhado). A hipótese de "definição incompatível" está **REFUTADA**; os `NPC_GOODS_*` são componentes do próprio Raguna.
+- **CONFIRMADO:** em runtime o segundo ator nasce com classe `0x23` (u32), mesh `PC07N_L`, raiz válida, vivo `1` e registro na lista; Raguna 1 intacto.
+- **CONFIRMADO:** `pool[5]` pré-alocado **não deve ser zerado** (gera `Invalid read from 0x260` em `0x80072E00`); o critério de slot livre é o word de estado.
+- **CONFIRMADO:** sessão observada com slot 5 vivo em `(72,1,323)` e slot 7 em `(52,1,323)` (20 unidades em X).
+- **INCONCLUSIVO:** correlação com a imagem. A captura `00-comum/evidencias/correlacao_slot5_20261213.png` existe, mas a interpretação visual é do usuário: se a "segunda Eunice" estiver a ~20 unidades do Raguna, é o slot 5; senão é outro ator.
+- **PENDENTE:** por que a aparência observada difere dos dados de mesh/classe.
+- Documento: `AUDITORIA_VISUAL_SLOT5_E_CORRELACAO.md`.
+
 ## 43. Caminho de animação do ator (12/12/2026)
 
 - **CONFIRMADO:** `ator+0x148` é um componente embutido da classe de vtable `0x803501E8`, inicializado por `FUN_8007021C` dentro de `FUN_800F2A1C`; `+0x10 = FUN_8007038C` (sem referências aos globais do Player/input/ações).
