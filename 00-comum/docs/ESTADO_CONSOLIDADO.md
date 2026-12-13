@@ -1,4 +1,4 @@
-# ESTADO CONSOLIDADO — RF-Coop (atualizado 12/12/2026)
+# ESTADO CONSOLIDADO — RF-Coop (atualizado 13/12/2026)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em
 `LOG.md`; o registro de sessões antigas fica em `ESTADO_ATUAL.md` (legado).
@@ -7,13 +7,18 @@ divergência, vale a seção de número mais alto e o bloco corrente.**
 
 ---
 
-## ESTADO CORRENTE (12/12/2026) — LEIA PRIMEIRO
+## ESTADO CORRENTE (13/12/2026) — LEIA PRIMEIRO
 
+- **FASES A–E FECHADAS estaticamente (13/12/2026) — ver §44.**
+- **Raguna NÃO é movido pelo Player Object (C):** o único escritor de `ator+0xE0` é
+  `FUN_800651D4`, com 3 chamadores (montaria/subobjetos) — nenhum associa Raguna ao
+  Player. Duplicar `DAT_80571140` não cria segundo corpo visível. Um segundo **corpo**
+  exige um segundo **Player Object**.
 - **KPAD:** infraestrutura de **4 canais** confirmada estaticamente
   (`ReadAllControllerChannels`, `0x80043290`; blocos de `0x954` B em
   `0x803BF6E8+canal*0x954`; input do jogador em `+0x844`).
-- **Segundo controle funcional:** **PENDENTE de runtime** (não provado que um
-  controle no canal 1 esteja conectado nem que seus valores cheguem no Dolphin).
+- **Segundo controle funcional:** confirmado estaticamente o caminho do canal 1
+  (`0x803C0880`, stick `+0x58/+0x5C`); leitura em runtime **PENDENTE**.
 - **Fábrica do Player Object:** alocação de instância **CONFIRMADA**
   (`FUN_800EB4F0`, `0x16A8` B no caso 0).
 - **Coexistência funcional de dois Players:** **NÃO COMPROVADA**.
@@ -843,3 +848,42 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   não como aprovação de POC. O §3 antigo (sequência de spawn) é **histórico**.
 - Documentos: `DESENHO_CICLO_VIDA_P2.md` (proposta) e
   `REVISAO_DESENHO_CICLO_VIDA_P2.md` (revisão + rollback).
+## 44. FECHAMENTO DAS FASES A–E (rodada de consolidação, 13/12/2026)
+
+Documento: `FECHAMENTO_FASES_A_E_ASSOCIACAO_P2.md` (consolida A–E num só lugar).
+**Nenhuma escrita em RAM/ROM/save, nenhum hook, nenhum Dolphin, nenhum commit.**
+
+- **FASE A — FECHADA (estática), CONFIRMADO:** o ator Raguna (`0x80363E80`) **não** é
+  movido pelo Player Object. O único escritor de `ator+0xE0` é `FUN_800651D4`
+  (`decomp_002.c:2306-2328`) e seus 3 chamadores não incluem Raguna
+  (`FUN_800731EC` slot 0x18, `FUN_800C5518` montaria sobre `pool[0]`, `FUN_800802F8`
+  subobjetos). O update do Player é **direto no global**: `FUN_8005A4F0` fase 2
+  (`mask&2`) chama `DAT_80571140+0x0C` se `+0x9C<0` (`decomp_001.c:15401-15402`) e a
+  fase 4 (`mask&4`) varre `0x8046AD74` com gate `+0x140()==0` (`:15413-15414`);
+  `FUN_8005A814` faz o mesmo para `+0x10`. **Nenhuma** escrita
+  `ator+0xE0 = DAT_80571140` nem o inverso existe fora da montaria (C).
+- **CONSEQUÊNCIA:** duplicar `DAT_80571140` **não** cria um segundo corpo visível
+  (o ator não o segue) → arquitetura "duplicar/atar Player↔Raguna" é **MORTA**.
+  Um segundo **corpo** exige um segundo **Player Object**; um segundo **ator** só
+  ganha ações/bindings (não stick).
+- **FASE B — PROJETO FECHADO (não executado):** 2ª instância de `FUN_800EB4F0` +
+  registro manual `FUN_8007B03C(&0x8046AD74,obj)` + `obj+0x15C` (H) + update pelo
+  caminho de **lista** (`FUN_8005A4F0` fase 4 / `FUN_8005A814`) sob save/restore de
+  `DAT_80571140`; correção de identidade no teardown (`FUN_800B29B0`).
+- **FASE C — FECHADA (estática), CONFIRMADO:** canal 1 = `0x803C0880`
+  (`0x803BFF2C + 1*0x954`), stick em `+0x58/+0x5C`; escopo de input =
+  `DAT_805711C8=1` + `RefreshPlayerInputPointers` + `FUN_800B00C0(p2, stick)`.
+  O jogo original só usa o canal 0 (`DAT_805711C8` só recebe 0 em `FUN_800A8424`).
+- **FASE D — FECHADO com 1 risco observável:** desenho e animação são **por
+  instância** (dados) sobre **tabelas por classe** (leitura compartilhada,
+  §43/§41); risco aberto = contador global `FUN_800EF88C` (P, não bloqueia).
+- **FASE E — critérios definidos, execução pendente:** colisão usa mapa global de
+  cena (FE); transição de área com 2 Players e destruição segura de P2 dependem da
+  correção de identidade do teardown.
+- **O QUE RESTA (só runtime, somente-leitura, exige autorização de sessão):**
+  V1 `pool[ativo]+0xE0==0` e Δposição(Player)≠Δposição(ator); V2 stick no canal 1;
+  V3 bit 31 de `Player+0x9C`. Todas usam ferramentas existentes (monitor C++,
+  `rfcoop memory`), sem criar monitor novo.
+- **DECISÃO:** Fase A/B/C/D fechadas estaticamente; **POC NÃO APROVADA** — depende de
+  V1–V3 + correção de identidade do teardown. **Próxima ação única:** executar V1
+  (1 coleta read-only de 30 s com `monitor_transicao_area.exe`).
