@@ -148,8 +148,21 @@ GPRs** nessa resposta.
    confirmar `0x80064B98`;
 7. registrar separadamente: PC divergente, resposta ausente e erro.
 
-Sanidade adicional do `g`: `r13` em `+0x34` deve valer `0x80578640`, `r2` em
-`+0x08` deve valer `0x80579E40` e `r1` em `+0x04` deve ser ≤ `0x80587D40`.
+**Referência de implementação:** tag **2609b** do Dolphin (`GDBStub.cpp`,
+`BreakPoints.cpp`, `CPU.cpp`), confirmada pelo usuário. O executável local não
+tem metadados de versão, então a correspondência binária exata não é provada.
+
+Sanidade adicional do `g`, registrada em campos separados:
+
+- `r2` em `+0x08`: esperado `0x80579E40`;
+- `r13` em `+0x34`: esperado `0x80578640`;
+- `r1` em `+0x04`: registrar o valor; o limite superior conhecido é
+  `0x80587D40`, mas o **limite inferior ainda não foi estabelecido**. Uma
+  captura **não** deve ser reprovada apenas pelo critério de pilha: sinalizar
+  apenas se `r1 > 0x80587D40`.
+
+O PC só é aceito quando coincidir **simultaneamente** com a leitura de `p40` e
+com o campo `40` da mensagem `T`.
 
 ### 5.3 Contabilização (por parada e por frame)
 
@@ -225,7 +238,7 @@ ficar parado no breakpoint ao fim da sessão.
 | Contador `0x80570FF4` = retrace | **C** |
 | Stub ativo na sessão atual | **P** (não está) |
 | Suporte a `Z1` | **C** (confirmado em 13/12; ver §10) |
-| Contagem real de chamadas por frame | **P** (não executada) |
+| Contagem real de chamadas por frame | **C** (13/12: 3 chamadas por ator por frame, 1 por lista; ver §11) |
 
 ## 10. RESULTADO DA TENTATIVA DE CALIBRAÇÃO (13/12/2026)
 
@@ -257,3 +270,31 @@ r0-r31 e **não inclui o PC**; procurá-lo em `0x100`/`0x180` era inadequado. O 
 deve ser lido de `p40` ou do campo `40:` do pacote de parada `T` (o campo `01:` é
 o SP). O procedimento foi corrigido em §5.2; a contagem por frame permanece
 **PENDENTE** e nada foi declarado sobre a segunda Eunice.
+
+## 11. MEDIÇÃO REALIZADA (13/12/2026)
+
+Sessão GDB única; `Z1` em `0x80064B98` (breakpoint interno do Dolphin). PC
+validado antes de contar:
+
+```
+T   = T0540:80064b98;01:80587b38;   (40 = PC, 01 = SP)
+p40 = 0x80064B98                    → coincide com T.40
+```
+
+Resultados (`r3`/`r4` lidos de `g`, 128 B):
+
+| Frame | Chamadas | `PC00` (`r3=0x929E48E0`) | `PC07/Raguna` (`r3=0x929EA3A0`) | Máscaras por ator |
+|---|---|---|---|---|
+| `0x3951` | 6 | 3 | 3 | `0x1`, `0x2`, `0x4` |
+| `0x3953` | 6 | 3 | 3 | `0x1`, `0x2`, `0x4` |
+| `0x3955` | 1 (corte) | 1 | 0 | `0x1` |
+
+- **Cada ator recebe 3 chamadas por frame**, uma por lista: bit 1 = `+0x78`,
+  bit 2 = `+0x80`, bit 4 = `+0x88`.
+- **A lista `+0x78` é visitada uma única vez por frame** (bit 1 aparece uma vez
+  por ator por frame).
+- `r1 = 0x80587B38` (≤ topo), `r2 = 0x80579E40`, `r13 = 0x80578640`.
+
+**Conclusão: uma visita por frame (CONFIRMADO).** Não há múltiplas travessias da
+lista PC00 no mesmo frame. Isso **não explica** a segunda Eunice: ela não é
+produzida por duplicação de chamadas de desenho do PC00.
