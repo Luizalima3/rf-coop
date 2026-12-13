@@ -24,7 +24,7 @@ import json
 import hashlib
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[3]
 EVID = ROOT / "00-comum" / "evidencias" / "spawn_pc07"
 EVID.mkdir(parents=True, exist_ok=True)
 
@@ -51,17 +51,32 @@ def u32(d, a): return struct.unpack(">I", d.read_bytes(a, 4))[0]
 def f32(d, a): return struct.unpack(">f", d.read_bytes(a, 4))[0]
 
 
+def slot_status(d):
+    """Estado do slot 5 segundo o invariante do projeto (AGENTS §6).
+
+    O word de estado é o critério: pool[5] pode ser um objeto pré-alocado e o
+    slot continuar livre. Ponteiro nulo com estado 0 é INCONSISTENTE (não se
+    presume válido).
+    """
+    p = u32(d, T + 5 * 4)
+    e = u32(d, 0x804866FC + 5 * 0x34)
+    if e == 0 and p != 0:
+        return "livre"
+    if e == 0 and p == 0:
+        return "inconsistente (pool[5] nulo com estado 0)"
+    return "ocupado (estado=0x%X)" % e
+
+
 def slot_livre(d):
-    """Critério de slot livre: pool[5] == 0 E word de estado == 0
-    (FUN_800731A8 retorna 1 apenas com estado == 0)."""
-    return u32(d, T + 5 * 4) == 0 and u32(d, 0x804866FC + 5 * 0x34) == 0
+    """Livre somente quando o estado é 0 e o objeto pré-alocado existe."""
+    return slot_status(d) == "livre"
 
 
 def cmd_check(d):
     print("=== CHECK spawn PC07 (leitura) ===")
     print("frame:", hex(u32(d, FRAME)), "hook:", hex(u32(d, H)),
           "(48314a19 = injetado)")
-    print("slot 5 livre:", slot_livre(d))
+    print("slot 5:", slot_status(d))
     print("pool[5]:", hex(u32(d, T + 5 * 4)),
           "estado:", hex(u32(d, 0x804866FC + 5 * 0x34)))
     print("classificação slot5:", d.read_bytes(CLS5, 2).hex(),
@@ -85,9 +100,9 @@ def cmd_apply(d):
         print("ABORT: core pausado (frames %s -> %s)" % (hex(f0), hex(f1)))
         return 1
     if not slot_livre(d):
-        print("ABORT: slot 5 não está livre (pool[5]=%s estado=%s)" % (
-            hex(u32(d, T + 5 * 4)), hex(u32(d, 0x804866FC + 5 * 0x34))))
-        print("Use um savestate com o slot 5 livre (T2.1/T2.2).")
+        print("ABORT: slot 5 não está livre (%s; pool[5]=%s estado=%s)" % (
+            slot_status(d), hex(u32(d, T + 5 * 4)), hex(u32(d, 0x804866FC + 5 * 0x34))))
+        print("É preciso estado==0 E objeto pré-alocado em pool[5].")
         return 1
 
     stamp = time.strftime("%Y%m%d_%H%M%S")
