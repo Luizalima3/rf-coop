@@ -1,0 +1,6 @@
+region base=0x13700AC0000 size=0x2000000 read_ok=True read=0x2000000
+  pat1 hits=0
+  pat2 hits=0
+region base=0x13702B00000 size=0x4000000 read_ok=True read=0x4000000
+  pat1 hits=0
+  pat2 hits=0

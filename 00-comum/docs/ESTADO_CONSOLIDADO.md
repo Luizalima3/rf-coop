@@ -887,3 +887,103 @@ Documento: `FECHAMENTO_FASES_A_E_ASSOCIACAO_P2.md` (consolida A–E num só luga
 - **DECISÃO:** Fase A/B/C/D fechadas estaticamente; **POC NÃO APROVADA** — depende de
   V1–V3 + correção de identidade do teardown. **Próxima ação única:** executar V1
   (1 coleta read-only de 30 s com `monitor_transicao_area.exe`).
+
+---
+
+## 41. Diagnóstico de acesso ao processo Dolphin (13/12/2026)
+
+> **Nota de contexto:** a data de ambiente na execução deste bloco foi 13/12/2026.
+> Scripts em `00-comum/ferramentas/debug/`, saídas em
+> `00-comum/evidencias/spawn_pc07_controlado/`.
+
+### 41.1 Por que o monitor antigo reportava `noEmu`
+
+O `monitor_transicao_area.exe` falhava com `status=noEmu` porque procurava a
+região de memória emulada assumindo **layout antigo do Dolphin**. O Dolphin atual
+(5.0-x64, PID dinâmico por execução) usa uma região grande reservada de forma
+diferente — o endereço base fixo não é mais válido.
+
+**Prova (evidência `diag_vq_20261213_*.json`):**
+`VirtualQueryEx` no PID 33544 reportou a região candidata:
+
+- `base=0x13707E50000 size=0x12008000 type=0x400 (MEM_MAPPED) prot=0x04 (PAGE_READWRITE)`
+- Tamanho ≈ 0x12008000 = ~288 MB — compatível com RAM emulada de Wii (24 MB MEM1 + 64 MB MEM2 + page tables).
+
+**Conclusão:** o Dolphin não nega acesso; o `OpenProcess(0x410)` funciona
+(handle aberto sem erro). O problema é só o **offset base** usado pelo monitor.
+Não é problema de privilégio, nem de antivírus, nem de arquitetura.
+
+### 41.2 Script `diag_vq_20261213.ps1`
+
+Varredura `VirtualQueryEx` completa do espaço de endereços do processo Dolphin
+(0x10000 até 0x7FF00000000), reportando regiões commit ≥ 16 MB. Read-only.
+Requer PID passado por `-ProcId` porque o PID muda a cada sessão do emulador.
+
+### 41.3 Próximo passo (mapeamento definitivo)
+
+Executar `diag_mapa_gpu_20261213.ps1` — procura, dentro da região
+`0x13707E50000`, pelos padrões literais:
+
+- `0x804863EC` (ponteiro `pool[5]` do slot 5) — LE: `EC 63 48 80`
+- `0x804863F4` (base do pool) — LE: `F4 63 48 80`
+
+Se encontrado em um offset `R`, então `RAM emulada 0x80000000 ↔ região base + (R - 0x4863EC)`.
+Esse delta é o que o monitor precisa para deixar de reportar `noEmu`.
+
+### 41.4 Correção de classificação do estado anterior
+
+Afirmado antes: "Dolphin encontrado, mas monitor reporta noEmu — acesso bloqueado".
+**Classificação correta:** acesso funciona, base estava errada. Isso é um
+**REFUTADO** parcial do bloqueio: a coleta V1 é viável assim que o delta for
+descoberto. Não há necessidade de reiniciar o Dolphin nem mudar configuração.
+
+---
+
+## 42. Reconciliação da Fase C — canal 1
+
+O documento `FECHAMENTO_FASES_A_E_ASSOCIACAO_P2.md` §4 registra canal 1 =
+`0x803C0880` como "FECHADA (estática)", com afirmação implícita de endereço
+confirmado. Auditoria anterior classificava `CHANNEL1_INPUT_CONFIRMED` como gate
+**pendente**.
+
+**Correção aplicada (preservando histórico):**
+
+| Afirmado | Revisão |
+|---|---|
+| Canal 1 em `0x803C0880` | Endereço existe na estrutura KPAD (estático, C) |
+| Stick entregue em `+0x58/+0x5C` | **FE**, não C — depende de alimentação física real |
+| `CHANNEL1_INPUT_CONFIRMED` | **continua PENDENTE** — só fecha com V2 (leitura dinâmica do stick canal 1 com controle 2 conectado e mexido) |
+
+**Regra:** manter o endereço como referência estrutural, mas nunca usar
+`0x803C0880` como fonte de input sem antes executar V2.
+
+---
+
+## 43. Estado dos verificadores V1–V3 (13/12/2026)
+
+| Verificador | Objetivo | Status | Bloqueio |
+|---|---|---|---|
+| V1 | Desacoplamento Raguna↔Player Object em runtime | aguardando delta de base RAM | precisa do resultado de `diag_mapa_gpu` |
+| V2 | Canal 1 entrega stick em `0x803C0880+0x58/0x5C` | aguardando delta de base RAM | mesma dependência |
+| V3 | Bit 31 de `Player+0x9C` no objeto da fábrica | aguardando delta de base RAM | mesma dependência |
+
+Os três são somente-leitura, usam o mesmo monitor C++ existente, e nenhum exige
+escrita em RAM/ROM/save. O único pré-requisito comum é descobrir o **delta
+entre RAM emulada e região mapeada do processo**, que é o que
+`diag_mapa_gpu_20261213.ps1` resolve.
+
+---
+
+## 44. POC-1 — conclusão atual
+
+**POC-1 continua NÃO APROVADA.** Motivos atualizados:
+
+1. Bloqueio técnico do acesso ao processo Dolphin — **parcialmente resolvido**:
+   handle funciona, base corrigida pendente de confirmação pelo mapa.
+2. Binding de movimento de Raguna — **ainda não identificado**.
+3. V1–V3 sem execução (dependem do item 1).
+
+Aprovada somente quando: delta de base confirmado → V1, V2, V3 executados com
+sucesso → binding de movimento identificado → correção de identidade do teardown
+projetada e validada.
+

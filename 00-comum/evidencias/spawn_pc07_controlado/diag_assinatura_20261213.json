@@ -1,0 +1,11 @@
+﻿{
+    "data":  "2026-12-13 00:26:36",
+    "tamanho":  "0x12008000",
+    "pid":  33544,
+    "leitura":  "somente-leitura (ReadProcessMemory)",
+    "matches":  [
+
+                ],
+    "regiao":  "0x13707E50000",
+    "assinatura_procurada":  "E08C9E92 (pool[5]=0x929E8CE0 da sessao 11/12/2026)"
+}

@@ -1,0 +1,12 @@
+﻿{
+    "regiao":  "0x13707E50000",
+    "pid":  33544,
+    "data":  "2026-12-13 00:49:36",
+    "matches":  [
+
+                ],
+    "padroes":  [
+                    "0x804863EC (pool ptr)",
+                    "0x804863F4 (pool base)"
+                ]
+}
