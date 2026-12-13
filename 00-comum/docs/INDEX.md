@@ -39,6 +39,7 @@
 ├── CONSOLIDACAO_EVIDENCIAS_RF_COOP.md                            # Consolidação: respondido × pendente (12/12)
 ├── PESQUISA_1_AUDITORIA_SLOT5_CLASSE_PC07.md                      # Slot 5 × classe PC07: auditoria registrada (13/12)
 ├── AUDITORIA_VISUAL_SLOT5_E_CORRELACAO.md                         # Composição visual do slot 5 e correlação (13/12)
+├── PROCEDIMENTO_MEDICAO_DESENHO_POR_FRAME.md                     # Procedimento de medição de desenho por frame (13/12)
 ├── AUDITORIA_MESTRE_CONTINUIDADE_RF_COOP.md                      # Auditoria mestra + matriz de evidências (12/12)
 ├── ARQUIVOS_DA_AUDITORIA_E_REPRODUCAO.md                          # Binários, hashes e reprodução (12/12)
 ├── PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md                         # Plano de implementação do 2º Player (12/12)

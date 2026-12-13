@@ -768,6 +768,14 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **PENDENTE:** por que a aparência observada difere dos dados de mesh/classe.
 - Documento: `AUDITORIA_VISUAL_SLOT5_E_CORRELACAO.md`.
 
+## 45. Procedimento de medição de desenho por frame (13/12/2026)
+
+- **CONFIRMADO:** `FUN_80064B98(r3=ator, r4=máscara)` → `FUN_800318A8(ator+0x70, máscara)`; bit 1 percorre a lista `+0x78` uma vez por travessia (`FUN_800317E0` chama o callback `+0x5C` de cada entrada).
+- **CONFIRMADO:** cadeia do slot 0: vtable `0x803500D0+0x14 = FUN_80067DCC → FUN_800F2CBC → FUN_80064B98`. O Raguna tem `+0x14 = FUN_800555DC` (setter de posição), portanto PC07 não passa por esse caminho nesse slot.
+- **CONFIRMADO:** o contador `0x80570FF4` é de retrace de vídeo (`FUN_8023F378`), podendo mudar entre leituras; a medição deve descartar amostras que cruzem mudança.
+- **PENDENTE:** stub GDB inativo na sessão atual (porta 9090 fechada); suporte a breakpoint de hardware `Z1` não confirmado; contagem por frame não executada.
+- Procedimento completo: `PROCEDIMENTO_MEDICAO_DESENHO_POR_FRAME.md`.
+
 ## 43. Caminho de animação do ator (12/12/2026)
 
 - **CONFIRMADO:** `ator+0x148` é um componente embutido da classe de vtable `0x803501E8`, inicializado por `FUN_8007021C` dentro de `FUN_800F2A1C`; `+0x10 = FUN_8007038C` (sem referências aos globais do Player/input/ações).
