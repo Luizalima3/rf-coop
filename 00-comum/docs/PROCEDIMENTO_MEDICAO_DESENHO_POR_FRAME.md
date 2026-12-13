@@ -74,11 +74,12 @@ DebugModeEnabled = True
 Ativar o stub exige **reiniciar o Dolphin** com esse perfil - fora do escopo
 desta tarefa (restrição: não reiniciar).
 
-**Breakpoint de hardware:** usar `Z1` (execute) para não escrever na RAM do jogo.
-O suporte do stub do Dolphin a `Z1` **não foi confirmado** (o stub não estava
-ativo para testar) - P. Se a resposta a `Z1,80064B98,4` não for `OK`, abortar;
-**nunca** usar `Z0` sem antes confirmar que é implementado no emulador e não
-escreve na memória do jogo.
+**Breakpoint de execução (`Z1`):** o stub aceita `Z1` (confirmado em 13/12). Na
+implementação upstream do Dolphin, `Z0` e `Z1` são tratados da mesma forma e
+adicionados ao **gerenciador interno de breakpoints do emulador** — não é um
+registrador físico de breakpoint do processador, nem uma escrita no código do
+jogo na RAM. A resposta `OK` confirma a aceitação do comando, não o uso de
+hardware. Nunca usar comandos de escrita (`P`, `G`, `M`).
 
 **Remoção:** `z1,80064B98,4` em `finally`, seguido de `c` para retomar o jogo.
 
@@ -86,22 +87,25 @@ escreve na memória do jogo.
 
 Pré-condição: Dolphin rodando **com o stub ativo** (reinício necessário).
 
-> **`Z1` NÃO FOI VALIDADO** nesta sessão (stub inativo). O primeiro passo
-> instala e remove `Z1` como teste; se a resposta não for `OK`, a medição é
-> abortada sem deixar breakpoint instalado.
+> **`Z1` foi aceito pelo stub em 13/12**, mas é um breakpoint **interno do
+> Dolphin** (gerenciador do emulador), não um registrador físico. O primeiro
+> passo instala e remove `Z1` como teste; se a resposta não for `OK`, a medição
+> é abortada sem deixar breakpoint instalado.
 
 ```
 1. conectar em localhost:9090
-2. '?'                        → status (Txx..)
+2. '?'                        → status (pacote T de parada: 40:<pc>, 01:<sp>)
 3. 'Z1,80064B98,4'            → teste; se != 'OK', abortar e encerrar
 4. 'z1,80064B98,4'            → remover o teste
 5. 'Z1,80064B98,4'            → instalar
 6. repetir até N frames distintos com hit (orçamento de paradas):
-     'c'                      → parada no breakpoint
-     'g'                      → registradores (decodificar em 5.2)
+     'c'                      → parada
+     preservar a mensagem T integral → 40:<pc> e 01:<sp>
+     'p40'                    → PC individual; deve casar com 40 da T
+     'g'                      → r0-r31 (128 B); r3=+0x0C, r4=+0x10
      'm80570ff4,4'            → contador de frame NESTA parada
-     registrar uma linha por parada (5.4)
-7. 'z1,80064B98,4' ; 'c'       → remover e retomar (SEMPRE, ver 5.3)
+     contar como hit SOMENTE se pc == 0x80064B98
+7. 'z1,80064B98,4' ; 'c'       → remover e retomar (SEMPRE, ver 5.5)
 ```
 
 ### 5.1 Conexão
@@ -109,42 +113,43 @@ Pré-condição: Dolphin rodando **com o stub ativo** (reinício necessário).
 `localhost:9090` (perfil `dolphin1`). O stub do Dolphin aceita **uma** conexão;
 fechar o socket ao final.
 
-### 5.2 Decodificação dos registradores do pacote `g`
+### 5.2 Decodificação dos registradores
 
-O `g` devolve texto hex do bloco de registradores. Para PowerPC, a ordem GDB
-começa por 32 GPRs de 4 B:
+**Pacote `g` (implementação do Dolphin):** contém **somente r0-r31** — 32 GPRs
+de 4 B = 128 B = 256 caracteres hexadecimais. **Não há FPR nem PC depois dos
+GPRs** nessa resposta.
 
 | Offset | Registrador |
 |---|---|
-| `0x00` | r0 |
-| `0x04` | r1 (stack) |
-| `0x08` | r2 (SDA2) |
-| `0x0C` | **r3** (ator) |
-| `0x10` | **r4** (máscara) |
-| `0x14` | r5 |
-| … | … até r31 em `0x7C` |
+| `+0x00` | r0 |
+| `+0x04` | r1 (SP) |
+| `+0x08` | r2 (SDA2) |
+| `+0x0C` | **r3** (ator) |
+| `+0x10` | **r4** (máscara) |
+| … | … até r31 em `+0x7C` |
 
-**Não assumir** os offsets seguintes (FPRs, `pc`, `lr`, `ctr`) de memória: o
-tamanho do FPR no stub não foi verificado nesta sessão. A validação não pode ser
-por "valor parecido": ela precisa provar que o campo é o PC **no contexto da
-parada**, com sanidade cruzada.
+**PC:** não ler do `g`. O PC é o registrador GDB número **0x40**:
 
-Verificação obrigatória no primeiro hit, para cada layout candidato
-(`0x180` = FPRs de 8 B; `0x100` = FPRs de 4 B):
+- `p40` (p minúsculo) lê o PC individualmente;
+- no pacote de parada `T`, o campo `40:<valor>` é o PC;
+- o campo `01:<valor>` é o SP/r1;
+- não confundir o pacote de parada `T` com a consulta de thread `T1`.
 
-1. **PC exato:** o campo candidato deve valer **exatamente** `0x80064B98`
-   (endereço do breakpoint) ou `0x80064B9C` (após a instrução substituída).
-   Qualquer outro valor reprova o layout.
-2. **SDA:** o campo de `r13` (offset `0x34`) deve valer exatamente
-   `0x80578640` e o de `r2` (offset `0x08`) deve valer `0x80579E40`
-   (`__init_registers`, valores confirmados do projeto).
-3. **Pilha:** o campo de `r1` (offset `0x04`) deve ser plausível: menor ou igual
-   ao topo `0x80587D40` e dentro da faixa de pilha do jogo.
-4. Só aceitar o layout se **1, 2 e 3** passarem simultaneamente.
-5. Se nenhum layout passar, **abortar** a medição (layout desconhecido),
-   registrando os valores lidos em todos os offsets candidatos.
+**Nunca** usar os comandos de escrita `P`, `G` ou `M`.
 
-`r3` e `r4` estão sempre em `0x0C` e `0x10` (comuns aos dois layouts).
+**Validação (sessão futura):**
+
+1. preservar a mensagem `T` integral;
+2. extrair o PC do campo `40`;
+3. ler `p40` e comparar com o PC da mensagem `T`;
+4. ler `g` para obter `r3` e `r4`;
+5. registrar o contador `0x80570FF4`;
+6. classificar como hit do endereço investigado **somente** quando o PC
+   confirmar `0x80064B98`;
+7. registrar separadamente: PC divergente, resposta ausente e erro.
+
+Sanidade adicional do `g`: `r13` em `+0x34` deve valer `0x80578640`, `r2` em
+`+0x08` deve valer `0x80579E40` e `r1` em `+0x04` deve ser ≤ `0x80587D40`.
 
 ### 5.3 Contabilização (por parada e por frame)
 
@@ -232,7 +237,7 @@ Execução controlada com o stub ativo (Dolphin reiniciado com o perfil
 | Conexão GDB | **OK** (porta 9090) |
 | `Z1` (breakpoint de hardware) | **CONFIRMADO**: o stub respondeu `OK` ao instalar e remover. |
 | Layout dos GPRs | **CONFIRMADO empiricamente**: base em `+0x00`; `r1` em `+0x04` (`0x80587B38` ≤ topo `0x80587D40`); `r2` em `+0x08` (`0x80579E40`); `r13` em `+0x34` (`0x80578640`). |
-| Campo `PC` no pacote `g` | **NÃO LOCALIZADO** por busca de valor exato (`0x80064B98`/`0x80064B9C`). O pacote `T` referencia PC no registrador `0x40`, mas o `g` não o expôs onde procuramos. |
+| Campo `PC` no pacote `g` | **NÃO EXISTE**: o `g` do Dolphin traz apenas r0-r31 (128 B). O PC é o registrador `0x40`, lido por `p40` ou pelo campo `40:` do pacote `T`. |
 | Paradas | 150 paradas com **contexto idêntico** (mesmos `r1/r2/r13`), sem `r3` de ator registrado: o núcleo **não atingiu** o breakpoint dentro da janela, ou o stub não atualizou o PC no `g`. |
 | Gate de PC exato | **REPROVOU** → medição abortada, `Z1` removido em `finally`, `c` enviado. |
 | Contagem por frame | **NÃO REALIZADA**. |
@@ -245,3 +250,10 @@ realmente dispara (o PC parado deve ser `0x80064B98`).
 
 Limitação: o Dolphin foi encerrado após a sessão; uma nova tentativa exige
 reiniciá-lo novamente.
+
+**Correção da causa (13/12):** o gate reprovado **não** indica layout
+desconhecido. Na implementação do Dolphin, a resposta de `g` contém apenas
+r0-r31 e **não inclui o PC**; procurá-lo em `0x100`/`0x180` era inadequado. O PC
+deve ser lido de `p40` ou do campo `40:` do pacote de parada `T` (o campo `01:` é
+o SP). O procedimento foi corrigido em §5.2; a contagem por frame permanece
+**PENDENTE** e nada foi declarado sobre a segunda Eunice.
