@@ -51,6 +51,14 @@ def u32(d, a): return struct.unpack(">I", d.read_bytes(a, 4))[0]
 def f32(d, a): return struct.unpack(">f", d.read_bytes(a, 4))[0]
 
 
+def classe(d, base):
+    """Campo de classe em base+0xAC: inteiro de 32 bits big-endian.
+
+    (Ler 1 byte devolve sempre 0 para 0x00000023/0x0000001B - falso negativo.)
+    """
+    return u32(d, base + 0xAC) if base else 0
+
+
 def slot_status(d):
     """Estado do slot 5 segundo o invariante do projeto (AGENTS §6).
 
@@ -86,7 +94,7 @@ def cmd_check(d):
     p7 = u32(d, T + 7 * 4)
     if p7:
         print("Raguna 1: pool7 =", hex(p7), "vtable =", hex(u32(d, p7)),
-              "classe +0xAC =", hex(d.read_bytes(p7 + 0xAC, 1)[0]))
+              "classe +0xAC =", hex(classe(d, p7)))
     return 0
 
 
@@ -157,7 +165,7 @@ def cmd_apply(d):
         est = u32(d, 0x804866FC + 5 * 0x34)
         print("t=%d flag=%d pool5=%s raiz=%s estado=%x classe=%02x" % (
             i, flag, hex(p5), hex(r5), est,
-            d.read_bytes(p5 + 0xAC, 1)[0] if p5 else 0))
+            classe(d, p5)))
         if flag == 0 and r5:
             break
         if i > 15 and flag != 0:
@@ -168,11 +176,11 @@ def cmd_apply(d):
     sucesso = False
     print("=== VERIFICAÇÃO ===")
     if p5:
-        classe = d.read_bytes(p5 + 0xAC, 1)[0]
+        classe_p5 = classe(d, p5)
         vtable = u32(d, p5)
         print("pool5:", hex(p5), "vtable:", hex(vtable),
-              "classe:", hex(classe))
-        sucesso = (vtable == RAGUNA_VTABLE and classe == 0x23 and r5 != 0)
+              "classe:", hex(classe_p5))
+        sucesso = (vtable == RAGUNA_VTABLE and classe_p5 == 0x23 and r5 != 0)
         if r5:
             no = u32(d, LISTA); i = 0; na_lista = False
             while no and i < 10:
@@ -194,7 +202,7 @@ def cmd_apply(d):
     # Raguna 1 intacto?
     p7 = u32(d, T + 7 * 4)
     print("Raguna 1: pool7 =", hex(p7), "vtable =", hex(u32(d, p7)),
-          "classe =", hex(d.read_bytes(p7 + 0xAC, 1)[0]))
+          "classe =", hex(classe(d, p7)))
 
     if sucesso:
         # ator permanente: limite 9 para não perder o registro
