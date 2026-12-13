@@ -295,6 +295,33 @@ Resultados (`r3`/`r4` lidos de `g`, 128 B):
   por ator por frame).
 - `r1 = 0x80587B38` (≤ topo), `r2 = 0x80579E40`, `r13 = 0x80578640`.
 
-**Conclusão: uma visita por frame (CONFIRMADO).** Não há múltiplas travessias da
-lista PC00 no mesmo frame. Isso **não explica** a segunda Eunice: ela não é
-produzida por duplicação de chamadas de desenho do PC00.
+**Ressalvas de escopo:**
+
+- `0x80570FF4` é o contador de **retrace de vídeo** (escrito por
+  `FUN_8003CC68`/`FUN_8003CE24` a partir de `FUN_8023F378`), não necessariamente o
+  número do frame lógico do jogo.
+- Só há **dois intervalos completos** (`0x3951`, `0x3953`) e uma amostra parcial
+  (`0x3955`, descartada para a conclusão).
+- A conclusão vale para os intervalos medidos: não generaliza para todos os
+  frames possíveis nem exclui outros caminhos de desenho fora de
+  `FUN_80064B98`.
+
+**Inventário das três listas** (leitura da raiz do slot 0 e do Raguna):
+
+| Lista | Slot 0 (PC00) | Raguna (slot 7) |
+|---|---|---|
+| `+0x78` (bit 1) | 10 entradas (PC00_B..PC00_W) | 8 entradas (PC07N_L etc.) |
+| `+0x80` (bit 2) | **0** | **0** |
+| `+0x88` (bit 4) | **0** | **0** |
+
+Ou seja, as chamadas com máscaras `0x2`/`0x4` não desenham nenhuma entrada; só
+`0x1` desenha.
+
+**Conclusão (nos intervalos medidos): CONFIRMADO que há uma única chamada de
+desenho da lista `+0x78` para o PC00 por intervalo observado.** Não há múltiplas
+travessias no caminho medido. Isso **não explica** a segunda Eunice: a repetição
+da travessia normal do PC00 não é sustentada pelos dados.
+
+**Nota de estado:** após a medição, o slot 5 foi observado sem raiz (`+0x70 = 0`)
+na sessão seguinte; esse estado posterior não altera os dados dos frames
+`0x3951`/`0x3953`.
