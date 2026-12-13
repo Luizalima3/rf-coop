@@ -92,3 +92,125 @@ a Eunice da captura; a interpretação das transformações pode precisar de rev
 
 Nada foi declarado sobre a origem da segunda Eunice além do que as evidências
 sustentam.
+
+---
+
+# ADENDO 13/12/2026 — PASSES GX E CONFIGURAÇÃO DE CÂMERA
+
+## A1. Funções revalidadas (chamadores literais)
+
+| Função | Chamadores encontrados | Observação |
+|---|---|---|
+| `FUN_8004CC20(modo, matriz)` | `FUN_80031620` (desenho por entrada: `param_2+0x50` ou nulo), `FUN_8004C888`, `FUN_8004D368` | Carrega matrizes (`DAT_803C6378/63A8` via `FUN_802544A0/F0` + `FUN_80254548`); não submete geometria. |
+| `FUN_8004CA7C(modo)` | `FUN_80035958` (1→0), `FUN_80036120` (1→0), `FUN_80036418` (1→0), `FUN_8003ABC0` (0), `FUN_8004EAC0` (1) | Grava `DAT_803C6300` e configura projeção/viewport do conjunto `DAT_803C6308/6348`. |
+| `FUN_802543B0` | `FUN_8004CA7C`, `FUN_8003BF74`, `FUN_800481F8` | Carrega projeção. |
+| `FUN_802539E0` | `FUN_8004CA7C`, `FUN_8004E090/E114/E22C/E310` | Viewport/scissor. |
+| `FUN_8003A22C` | (chamada por `FUN_8007C164`) | Streaming de vértices: `FUN_802544A0(param_2+i)` e `FUN_802544F0(param_3+i)` por grupo. |
+| `DAT_803C6300` | escritores: **somente** `FUN_8004CA7C` (`0` ou `param`) | Modo de projeção/câmera. |
+
+## A2. Tabela
+
+| Caminho | Função | Evidência | Frequência estática possível | Estado |
+|---|---|---|---|---|
+| Projeção | `FUN_8004CA7C` → `FUN_802543B0` | `decomp_001.c:3875-3897`; chamadores acima | 1 por configuração de câmera (há 5 chamadores) | **CONFIRMADO** o caminho; multiplicidade por frame **P** |
+| Viewport/scissor | `FUN_8004CA7C` → `FUN_802539E0`; também `FUN_8004E090..E310` | `decomp_001.c:3892, 4941-5082` | 1 por passe de câmera + usos específicos | **CONFIRMADO** o caminho; valores por passe **P** |
+| Matriz de desenho | `FUN_80031620` → `FUN_8004CC20` | `decomp_000.c:1127,1139` | 1 por entrada desenhada | **CONFIRMADO** |
+| Submissão de geometria | `FUN_8003A22C` ← `FUN_8007C164` | `decomp_000.c:8775-8808` | 1 por entrada com callback de corpo | **CONFIRMADO** |
+| Segundo passe | múltiplos chamadores de `FUN_8004CA7C` | nenhuma evidência de 2ª travessia da mesma raiz | possível, não demonstrado | **PENDENTE** |
+| Caminho alternativo PC00 | variantes de `FUN_800318A8` | nenhuma recebe `0x929FC940` nas referências encontradas | possível | **PENDENTE** |
+
+## A3. Respostas
+
+1. **Existe evidência estática de um segundo passe?**
+   **Não conclusiva.** Existem vários contextos de configuração de câmera
+   (`FUN_80035958/36120/36418/3ABC0/4EAC0`), mas nenhum foi demonstrado como
+   segundo passe sobre a **mesma** raiz. A medição anterior (3 chamadas por ator
+   por frame, só a máscara `0x1` com entradas) não mostrou segunda travessia.
+
+2. **Existe evidência de submissão repetida da mesma raiz?**
+   **Não.** Uma raiz PC00; uma travessia efetiva por frame nos intervalos
+   medidos; nenhum segundo caminho recebendo `0x929FC940`.
+
+3. **Câmera e viewport permitem distinguir passes?**
+   **Em princípio, sim** (`DAT_803C6300` e os parâmetros de `FUN_802539E0` mudam
+   por configuração), mas não foi mapeado um segundo conjunto distinto dentro do
+   mesmo ciclo. **PENDENTE.**
+
+4. **O que exigiria runtime?**
+   Contar `FUN_8004CA7C`/`FUN_802539E0` por frame e registrar `DAT_803C6300` e os
+   valores de viewport; verificar se há dois valores distintos no mesmo quadro;
+   correlacionar com a imagem.
+
+## A4. Limitações
+
+- Não foi feita a leitura integral de `FUN_8004CC20`, `FUN_8003A22C` e dos
+  escritores do FIFO `0xCC008000`; o que está acima é o fluxo de chamadores.
+- Contagens por frame não foram medidas para essas rotinas.
+- A discrepância de coordenadas do PC00 continua sem explicação.
+
+---
+
+# ADENDO 2 (13/12/2026) — RECONCILIAÇÃO DE CHAMADORES
+
+## B1. FUN_8004CC20: divergência resolvida
+
+A lista completa de chamadores diretos é:
+
+| Chamador | Contexto | Argumentos |
+|---|---|---|
+| `FUN_80031620` | desenho por entrada (corpo) | `(0, entrada+0x50)` ou `(0, NULL)` |
+| `FUN_8004C888` | configuração de matriz | `(0, NULL)` |
+| `FUN_8004D368` | configuração de matriz | `(0, NULL)` |
+| **`FUN_8007BF90`** | callback de acessório (vtable 0x5C) | matriz escolhida por tipo (`param_4+0x37`, casos 0-5) |
+
+**Correção da rodada anterior:** a varredura que não listou `FUN_8007BF90` estava **truncada**. O documento `CAMERA_DUPLA_PIPELINE_06_12.md` está correto nesse ponto (CONFIRMADO). `FUN_8007BF90` carrega matriz para o desenho do acessório; **não é projeção de câmera** nem submissão de personagem.
+
+## B2. Contextos de FUN_8004CA7C
+
+| Chamador | Chamado por | Argumento a CA7C | `DAT_803C6300` | Contexto |
+|---|---|---|---|---|
+| `FUN_80035958` | `FUN_80035BD4` (`DAT_803A3E80/8A`) | `1` e `0` | `1`/`0` | configuração/restauração de render |
+| `FUN_80036120` | `FUN_80036518` | `1` e `0` | `1`/`0` | desenho (par 1→0) |
+| `FUN_80036418` | `FUN_80036518` | `1` e `0` | `1`/`0` | desenho (par 1→0) |
+| `FUN_8003ABC0` | `FUN_8003C934`, `FUN_8003CE24` (frame), `FUN_800412E8`, `FUN_8004180C` | `0` | `0` | restauração/estado padrão, amplamente chamado |
+| `FUN_8004EAC0` | `FUN_8005AA0C` (despachante de fase) | `1` | `1` | dentro do ciclo por frame |
+
+`DAT_803C6300` só recebe `0` ou `1`: é **modo de projeção** (perspectiva/orto ou equivalente), não identificador de passe.
+
+## B3. FUN_802543B0
+
+Chamadores: `FUN_8004CA7C` (projeção do conjunto `DAT_803C6308`), `FUN_8003BF74` e `FUN_800481F8` (com `afStack_48`/`afStack_60`, seu próprio argumento de matriz). São **conjuntos de projeção distintos**, mas não foi provado que pertençam à mesma cena/ciclo; nenhuma evidência de câmera auxiliar.
+
+## B4. FUN_802539E0
+
+| Chamador | Argumentos observados | Leitura |
+|---|---|---|
+| `FUN_8004CA7C` | `(dVar1, dVar1, dVar1, dVar1, 0, local_18)` | quatro bordas iguais a um valor calculado; flags 0 |
+| `FUN_8004E090/E114/E22C/E310` | `(DAT_803C659C, DAT_803C65A0, ..., +0x38 do objeto)` | região dependente do objeto |
+
+São **regiões diferentes** em funções diferentes; se ocorrem no mesmo ciclo é **PENDENTE**.
+
+## B5. Submissão × carregamento de matriz
+
+- Submissão de geometria: `FUN_8003A22C` (chamada por `FUN_8007C164`).
+- Carregamento de matriz: `FUN_8004CC20` (`FUN_80031620`, `FUN_8004C888`, `FUN_8004D368`, `FUN_8007BF90`).
+- `FUN_8007BF90` é matriz de acessório, **não** submissão de personagem.
+
+## B6. Respostas
+
+1. **Dois contextos de projeção no mesmo ciclo?** Não demonstrado. Existem modos 0/1 alternados em vários chamadores; nenhum par foi provado dentro do mesmo ciclo de cena. **P.**
+2. **Dois conjuntos de viewport/scissor no mesmo ciclo?** **P.** Há regiões distintas em funções distintas; o agrupamento temporal é desconhecido.
+3. **Caminho alternativo de submissão para PC00?** Não encontrado até aqui. **P.** (a busca por callback não cobre todos os caminhos).
+4. **Algum caminho pode renderizar de novo a mesma raiz?** Não demonstrado; a medição mostrou uma travessia efetiva por frame nos intervalos observados.
+5. **Medição de runtime necessária:** contar `FUN_8004CA7C` e `FUN_802539E0` por frame, registrar `DAT_803C6300` e os seis parâmetros de viewport, e verificar se há dois valores distintos no mesmo quadro.
+
+## B7. Tabela final
+
+| Chamador | Função GX | Contexto | Valores/parâmetros | Relação com o render principal |
+|---|---|---|---|---|
+| `FUN_8004CA7C` | projeção/viewport | modo de câmera | `0`/`1`, bordas iguais | compartilhada; multiplicidade por frame P |
+| `FUN_8004E090/E114/E22C/E310` | viewport/scissor | por objeto | `DAT_803C659C/65A0` + objeto | região distinta; sobreposição P |
+| `FUN_80031620` | matriz de desenho | por entrada | `entrada+0x50`/NULL | parte do desenho normal |
+| `FUN_8007BF90` | matriz de acessório | acessório | matriz por tipo | parte do desenho normal |
+| `FUN_8003A22C` | submissão de vértices | corpo | geometria+índices | submissão efetiva |
+| Segundo passe | — | — | — | **não evidenciado** |
