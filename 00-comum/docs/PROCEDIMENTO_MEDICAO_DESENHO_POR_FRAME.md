@@ -219,5 +219,29 @@ ficar parado no breakpoint ao fim da sessão.
 | Raguna `+0x14` é setter, não desenho | **C** |
 | Contador `0x80570FF4` = retrace | **C** |
 | Stub ativo na sessão atual | **P** (não está) |
-| Suporte a `Z1` | **P** |
+| Suporte a `Z1` | **C** (confirmado em 13/12; ver §10) |
 | Contagem real de chamadas por frame | **P** (não executada) |
+
+## 10. RESULTADO DA TENTATIVA DE CALIBRAÇÃO (13/12/2026)
+
+Execução controlada com o stub ativo (Dolphin reiniciado com o perfil
+`dolphin1`). Nenhuma contagem foi declarada.
+
+| Item | Resultado |
+|---|---|
+| Conexão GDB | **OK** (porta 9090) |
+| `Z1` (breakpoint de hardware) | **CONFIRMADO**: o stub respondeu `OK` ao instalar e remover. |
+| Layout dos GPRs | **CONFIRMADO empiricamente**: base em `+0x00`; `r1` em `+0x04` (`0x80587B38` ≤ topo `0x80587D40`); `r2` em `+0x08` (`0x80579E40`); `r13` em `+0x34` (`0x80578640`). |
+| Campo `PC` no pacote `g` | **NÃO LOCALIZADO** por busca de valor exato (`0x80064B98`/`0x80064B9C`). O pacote `T` referencia PC no registrador `0x40`, mas o `g` não o expôs onde procuramos. |
+| Paradas | 150 paradas com **contexto idêntico** (mesmos `r1/r2/r13`), sem `r3` de ator registrado: o núcleo **não atingiu** o breakpoint dentro da janela, ou o stub não atualizou o PC no `g`. |
+| Gate de PC exato | **REPROVOU** → medição abortada, `Z1` removido em `finally`, `c` enviado. |
+| Contagem por frame | **NÃO REALIZADA**. |
+
+Conclusões desta tentativa: `Z1` funciona nesta build e a decodificação dos GPRs
+está validada empiricamente; a validação do PC (e a própria contagem) continua
+**PENDENTE**. Próxima tentativa deve resolver o PC a partir do pacote `T`
+(registrador `0x40`) em vez de procurá-lo no `g`, e verificar se o breakpoint
+realmente dispara (o PC parado deve ser `0x80064B98`).
+
+Limitação: o Dolphin foi encerrado após a sessão; uma nova tentativa exige
+reiniciá-lo novamente.
