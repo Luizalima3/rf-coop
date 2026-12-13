@@ -125,16 +125,24 @@ começa por 32 GPRs de 4 B:
 | … | … até r31 em `0x7C` |
 
 **Não assumir** os offsets seguintes (FPRs, `pc`, `lr`, `ctr`) de memória: o
-tamanho do FPR no stub não foi verificado nesta sessão. Verificação obrigatória
-antes de confiar na decodificação:
+tamanho do FPR no stub não foi verificado nesta sessão. A validação não pode ser
+por "valor parecido": ela precisa provar que o campo é o PC **no contexto da
+parada**, com sanidade cruzada.
 
-1. No primeiro hit, ler o campo candidato a `pc` no offset `0x180`
-   (32 GPRs×4 + 32 FPRs×8) e conferir se vale `0x80064B98` (endereço do `bl` de
-   entrada) ou `0x80064B9C`.
-2. Se não valer, tentar o offset alternativo `0x100`
-   (32 GPRs×4 + 32 FPRs×4) e conferir de novo.
-3. Se nenhum casar, **abortar** a medição (layout desconhecido), registrando os
-   valores lidos.
+Verificação obrigatória no primeiro hit, para cada layout candidato
+(`0x180` = FPRs de 8 B; `0x100` = FPRs de 4 B):
+
+1. **PC exato:** o campo candidato deve valer **exatamente** `0x80064B98`
+   (endereço do breakpoint) ou `0x80064B9C` (após a instrução substituída).
+   Qualquer outro valor reprova o layout.
+2. **SDA:** o campo de `r13` (offset `0x34`) deve valer exatamente
+   `0x80578640` e o de `r2` (offset `0x08`) deve valer `0x80579E40`
+   (`__init_registers`, valores confirmados do projeto).
+3. **Pilha:** o campo de `r1` (offset `0x04`) deve ser plausível: menor ou igual
+   ao topo `0x80587D40` e dentro da faixa de pilha do jogo.
+4. Só aceitar o layout se **1, 2 e 3** passarem simultaneamente.
+5. Se nenhum layout passar, **abortar** a medição (layout desconhecido),
+   registrando os valores lidos em todos os offsets candidatos.
 
 `r3` e `r4` estão sempre em `0x0C` e `0x10` (comuns aos dois layouts).
 
