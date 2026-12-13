@@ -135,6 +135,7 @@
 │
 ├── investigacao/                 # Investigações técnicas detalhadas
 │   ├── AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md # Caminho nativo de criacao de ator + controlador P2 (AppHang congelado)
+│   ├── INVENTARIO_ENTIDADES_FUN_8007BF90.md           # Callback generico nao skinned: chamadores e entidades (13/12)
 │   ├── (raiz) RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md # Análise arquitetural: cadeia do manager, gargalos G1-G3, caminhos C1-C3
 │   ├── (raiz) ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md # Análise profunda: produtor/consumidor, escopo C2, projeto híbrido, POC-1
 │   ├── (raiz) AUDITORIA_G1_G3_POC1_INPUT_P2.md # Auditoria G1+G3: consumidores, tabela 70×0x60, fila de ação, Estratégia C, POC-1

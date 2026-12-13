@@ -214,3 +214,20 @@ São **regiões diferentes** em funções diferentes; se ocorrem no mesmo ciclo 
 | `FUN_8007BF90` | matriz de acessório | acessório | matriz por tipo | parte do desenho normal |
 | `FUN_8003A22C` | submissão de vértices | corpo | geometria+índices | submissão efetiva |
 | Segundo passe | — | — | — | **não evidenciado** |
+
+## B8. Correção documental (13/12): FUN_8007BF90 não é "sistema de acessórios"
+
+A classificação de `FUN_8007BF90` como callback de acessório é **parcial** e foi
+corrigida. `FUN_8007C218` mostra que a seleção é:
+
+```
+entrada+0x38 == 0           → NULL (sem geometria)
+(entrada+0x34 & 0x100) == 0 → FUN_8007BF90  (caminho NÃO skinned)
+senão                      → FUN_8007C164  (caminho skinned)
+```
+
+`FUN_8007BF90` submete geometria por `FUN_8003A404`/`FUN_8003A8C0` e carrega
+matriz por `FUN_8004CC20`; é o caminho genérico não skinned usado por olhos,
+face, contornos, arma **e por partes de qualquer personagem** — não um
+subsistema de acessórios. Detalhe:
+`investigacao/INVENTARIO_ENTIDADES_FUN_8007BF90.md`.
