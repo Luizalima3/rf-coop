@@ -74,6 +74,24 @@ class ScannerTests(unittest.TestCase):
         self.assertEqual(hit["source_register"], 31)
         self.assertEqual(hit["effective_field_displacement"], 0x9C)
 
+    def test_oris_sets_bit31_without_constant_source(self):
+        # oris r3,r0,0x8000 ; stw r3,0x9C(r4)   (rS=0, rA=3)
+        words = [ppc_d(25, 0, 3, 0x8000), ppc_d(36, 3, 4, 0x9C)]
+        sections = parse_dol_text_sections(self.make_dol(words))
+        result = scan_sections(sections, [])
+        self.assertEqual(result["bit31_stores_provados"], 1)
+        self.assertEqual(result["direct_constant_bit31_stores"], 0)
+        self.assertTrue(result["hits"][0]["bit31_set"])
+
+    def test_rlwinm_can_clear_bit31(self):
+        # rlwinm r3,r0,0,0,30 (mascara exclui o bit 31) ; stw r3,0x9C(r4)
+        rlwinm = (21 << 26) | (0 << 21) | (3 << 16) | (0 << 11) | (0 << 6) | (30 << 1)
+        words = [rlwinm, ppc_d(36, 3, 4, 0x9C)]
+        sections = parse_dol_text_sections(self.make_dol(words))
+        result = scan_sections(sections, [])
+        self.assertFalse(result["hits"][0]["bit31_set"])
+        self.assertEqual(result["bit31_stores_provados"], 0)
+
     def test_rejects_section_outside_file(self):
         dol = bytearray(self.make_dol([ppc_d(36, 3, 4, 0x9C)]))
         struct.pack_into(">I", dol, 0x90, 0x1000)

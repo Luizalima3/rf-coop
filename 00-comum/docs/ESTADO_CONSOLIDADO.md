@@ -1,4 +1,4 @@
-# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `4f2f2af0`)
+# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `24e0a81d`)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em
 `LOG.md`; o registro de sessões antigas fica em `ESTADO_ATUAL.md` (legado).
@@ -8,7 +8,7 @@ divergência, vale a seção de número mais alto e o bloco corrente.**
 > Blocos datados de 13/12 e 14/12 são **históricos**. A reconciliação mais
 > recente está nas seções "Reconciliação documental", "Reconciliação da fase 6",
 > "Reconciliação da fase 8/9" e "Fase 10" ao final; o HEAD corrente é
-> `4f2f2af0`; a referência técnica desta auditoria é `c49e7d3c`.
+> `24e0a81d`; a referência técnica desta auditoria é `c49e7d3c`.
 > HEADs anteriores analisados continuam registrados.
 
 ---

@@ -1,5 +1,10 @@
 # Aplicação do adendo RF-Coop — profundidade 4 e `+0x9C`
 
+> **[APLICADO 14/12/2026]** Os quatro arquivos já foram integrados ao repositório
+> nos caminhos abaixo. A instrução de integração manual fica como histórico. O
+> fechamento por assembly dos três helpers está no §7.3 do adendo; o status
+> “parcial” citado neste README foi superado.
+
 Este pacote foi preparado a partir da base `main` `4f2f2af0` e contém **arquivos novos**, sem sobrescrever arquivos existentes:
 
 - `00-comum/evidencias/analise_callbacks_9c_profundidade4.json`

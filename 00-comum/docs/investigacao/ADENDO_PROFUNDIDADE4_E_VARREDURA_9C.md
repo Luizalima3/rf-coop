@@ -7,7 +7,7 @@
 
 ## 1. Resultado executivo
 
-A profundidade 4 acrescenta **13 alvos novos** a partir dos caminhos da profundidade 3. Dez possuem corpo nos dumps C e foram examinados; nenhum desses dez contém acesso literal a `+0x9C` como campo do objeto. Três helpers (`FUN_802DE9F0`, `FUN_802DE7F4`, `FUN_802DEA10`) têm símbolo e tamanho registrados, mas não têm corpo C nos dumps examinados. O status de profundidade 4 permanece **P — parcial**, não “fechada”.
+A profundidade 4 acrescenta **13 alvos novos** a partir dos caminhos da profundidade 3. Dez possuem corpo nos dumps C e foram examinados; nenhum desses dez contém acesso literal a `+0x9C` como campo do objeto. Três helpers (`FUN_802DE9F0`, `FUN_802DE7F4`, `FUN_802DEA10`) têm símbolo e tamanho registrados, mas não têm corpo C nos dumps examinados. O status de profundidade 4 permanece **P — parcial**, não “fechada”. **[SUPERADO pelo §7.3: os três helpers foram desmontados do DOL e são helpers de lista sem acesso a `+0x9C`; a profundidade 4 está fechada no escopo analisado.]**
 
 Foi encontrada uma escrita dinâmica de `+0x9C` dentro de `FUN_8011FE08`. O caminho de chamada prova, porém, que a base é `DAT_804B9DA0 + 0xE0`, um manager/array global; não é `Player+0x9C`. O Player fornece o vetor de posição em `Player+0xCF4`, mas o destino da escrita é a estrutura global.
 
@@ -117,8 +117,8 @@ Os sete testes cobrem leitura do cabeçalho DOL, store direto de `0x80000000`, c
 
 ## 6. Pendências remanescentes
 
-1. Obter/executar a ferramenta contra o `main.dol` original para gerar o manifesto real com hash e contagens atualizadas.
-2. Obter assembly/decompilação dos três helpers `0x802DE...` para fechar a profundidade 4 sem inferir apenas pelo padrão de chamada.
+1. Obter/executar a ferramenta contra o `main.dol` original para gerar o manifesto real com hash e contagens atualizadas. **[RESOLVIDO no §7: executado no DOL local; hash e contagens registrados.]**
+2. Obter assembly/decompilação dos três helpers `0x802DE...` para fechar a profundidade 4 sem inferir apenas pelo padrão de chamada. **[RESOLVIDO no §7.3: desmontados do DOL; helpers de lista sem `+0x9C`.]**
 3. Se necessário, expandir profundidade 5 dos caminhos de recursos/listas; isso não deve ser confundido com o caminho de escrita global `DAT_804B9DA0`.
 4. Continuar a busca por escritores calculados do bit 31, templates de inicialização e caminhos indiretos que tenham como destino comprovado uma instância Player.
 5. Executar V1/V2/V3 e estabilidade de P1 em runtime somente com sessão explicitamente preparada e autorizada.
@@ -223,3 +223,39 @@ OK
 ```
 
 Sem CI configurado no projeto: os números são execuções locais.
+
+---
+
+## 9. Ampliação do rastreamento do bit 31 (14/12/2026)
+
+O scanner passou a rastrear `oris`, `ori`, `or`, `and`, `andc`, `rlwinm` e
+`rlwimi` especificamente para o bit 31 (além dos stores indexados já contados).
+Dois testes novos cobrem `oris r3,r0,0x8000` (ativa o bit 31 mesmo com origem
+desconhecida) e `rlwinm` com máscara que exclui o bit 31 (limpa).
+
+Nova execução no mesmo DOL (SHA-256
+`6257218c1bd7c86c648999d0510fed5c7b5ac341f9805fade5505013c99cae11`):
+
+| Métrica | v1 | v2 |
+|---|---:|---:|
+| Stores que atingem o campo | 500 | 500 |
+| Stores com bit 31 provado | 4 | 4 |
+| Stores de constante com bit 31 | 4 | 4 |
+| Origens não resolvidas | 311 | 148 |
+| Cópias candidatas | 4 | 167 |
+| Cópias com bases diferentes | 4 | 4 |
+| Stores indexados | 1026 | 1026 |
+
+Os **4 stores de bit 31 continuam os mesmos**, todos fora do Player. O aumento
+das cópias candidatas vem da propagação por aliases (`mr`/`or`), não de novos
+objetos; as 4 com bases diferentes não mudaram. **Ampliar o rastreamento não
+revelou nenhum novo escritor do bit 31.**
+
+Artefato v2: `00-comum/evidencias/varredura_escritas_9c_reproduzida_v2.json`.
+
+Limitações mantidas: stores indexados são contados, não resolvidos; cópias por
+`memcpy`/bloco e escritas indiretas não são rastreadas; identidade de objeto
+entre bases diferentes não é provada. **Origem do bit 31: P.**
+
+Validação local: **9 testes do scanner**, **151 testes na suíte**,
+`py_compile` OK (sem CI no projeto).

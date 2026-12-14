@@ -120,11 +120,47 @@ def overlap_field(displacement: int, width: int) -> bool:
 
 
 def _const(value: int) -> dict[str, Any]:
-    return {"kind": "constant", "value": value & 0xFFFFFFFF}
+    return {
+        "kind": "constant",
+        "value": value & 0xFFFFFFFF,
+        "bit31": bool(value & 0x80000000),
+    }
 
 
 def _copy(base: int, pc: int) -> dict[str, Any]:
-    return {"kind": "load_0x9C", "load_base_register": base, "load_pc": f"0x{pc:08X}"}
+    return {
+        "kind": "load_0x9C",
+        "load_base_register": base,
+        "load_pc": f"0x{pc:08X}",
+        "bit31": None,
+    }
+
+
+def _bit31(entrada: dict[str, Any] | None) -> bool | None:
+    return None if entrada is None else entrada.get("bit31")
+
+
+def _com_bit31(entrada: dict[str, Any], bit31: bool | None) -> dict[str, Any]:
+    nova = dict(entrada)
+    nova["bit31"] = bit31
+    return nova
+
+
+def _rotacionado_inclui_bit31(sh: int, mb: int, me: int) -> bool:
+    """O bit 31 do resultado esta na mascara mb..me do rlwinm/rlwimi?"""
+    if mb <= me:
+        return mb <= 31 <= me
+    return 31 >= mb or 31 <= me
+
+
+def _bit31_rotacionado(fonte: dict[str, Any] | None, sh: int) -> bool | None:
+    """Bit 31 do resultado vem do bit (31-sh)%32 da fonte."""
+    indice = (31 - sh) % 32
+    if indice == 31:
+        return _bit31(fonte)
+    if fonte is not None and fonte["kind"] == "constant":
+        return bool(fonte["value"] & (1 << (31 - indice)))
+    return None
 
 
 def _clear_block(state: dict[int, dict[str, Any]]) -> None:
@@ -135,6 +171,7 @@ def _step_state(word: int, pc: int, state: dict[int, dict[str, Any]]) -> None:
     op = word >> 26
     rt = (word >> 21) & 31
     ra = (word >> 16) & 31
+    rb = (word >> 11) & 31
     imm = signed16(word & 0xFFFF)
     xo = (word >> 1) & 0x3FF
 
@@ -163,7 +200,7 @@ def _step_state(word: int, pc: int, state: dict[int, dict[str, Any]]) -> None:
             source = state.get(ra)
             if source and source["kind"] == "constant":
                 state[rt] = _const(source["value"] + imm)
-            elif source and source["kind"] == "load_0x9C" and imm == 0:
+            elif source and imm == 0:
                 state[rt] = dict(source)
             else:
                 state.pop(rt, None)
@@ -177,17 +214,112 @@ def _step_state(word: int, pc: int, state: dict[int, dict[str, Any]]) -> None:
             state.pop(rt, None)
         return
 
-    # Immediate logical instructions write rA. Preserve only exact no-op aliases.
+    # Immediate logical: ori/oris/xori/xoris rA,rS,imm (bits 16-20 = destino).
     if op in (24, 25, 26, 27):
-        source = state.get(rt)
-        logical_imm = (word & 0xFFFF) << (16 if op in (25, 27) else 0)
-        if source and source["kind"] == "constant":
-            value = source["value"]
-            if op in (24, 25): value |= logical_imm
-            elif op in (26, 27): value ^= logical_imm
-            state[ra] = _const(value)
-        elif source and source["kind"] == "load_0x9C" and logical_imm == 0 and op in (24, 25, 26, 27):
-            state[ra] = dict(source)
+        fonte = state.get(rt)
+        logico = (word & 0xFFFF) << (16 if op in (25, 27) else 0)
+        if fonte and fonte["kind"] == "constant":
+            valor = fonte["value"]
+            if op in (24, 25):
+                valor |= logico
+            else:
+                valor ^= logico
+            state[ra] = _const(valor)
+        elif fonte:
+            b31 = _bit31(fonte)
+            if logico & 0x80000000:
+                b31 = True if op in (24, 25) else (None if b31 is None else not b31)
+            state[ra] = _com_bit31(fonte, b31)
+        elif op in (24, 25) and (logico & 0x80000000):
+            state[ra] = {"kind": "unknown", "bit31": True}
+        else:
+            state.pop(ra, None)
+        return
+
+    # rlwinm / rlwimi rA,rS,sh,mb,me
+    if op in (20, 21):
+        fonte = state.get(rt)
+        sh = (word >> 11) & 31
+        mb = (word >> 6) & 31
+        me = (word >> 1) & 31
+        if fonte and fonte["kind"] == "constant":
+            valor = fonte["value"]
+            rot = ((valor << sh) | (valor >> (32 - sh))) & 0xFFFFFFFF if sh else valor
+            mascara = 0
+            i = mb
+            while True:
+                mascara |= 1 << (31 - i)
+                if i == me:
+                    break
+                i = (i + 1) % 32
+            if op == 21:
+                final = rot & mascara
+            else:
+                anterior = state.get(ra)
+                base = anterior["value"] if anterior and anterior["kind"] == "constant" else 0
+                final = (rot & mascara) | (base & ~mascara)
+            state[ra] = _const(final)
+        elif fonte:
+            if _rotacionado_inclui_bit31(sh, mb, me):
+                b31 = _bit31_rotacionado(fonte, sh)
+            elif op == 20:
+                b31 = _bit31(state.get(ra))
+            else:
+                b31 = False
+            state[ra] = _com_bit31(fonte, b31)
+        elif _rotacionado_inclui_bit31(sh, mb, me):
+            state.pop(ra, None)
+        elif op == 21:
+            state[ra] = {"kind": "unknown", "bit31": False}
+        elif state.get(ra) is None:
+            state.pop(ra, None)
+        # rlwimi com bit 31 fora da mascara preserva o bit 31 de rA.
+        return
+
+    # or rA,rS,rB (inclui mr)
+    if op == 31 and xo == 444:
+        esq, dir_ = state.get(rt), state.get(rb)
+        if esq and dir_ and esq["kind"] == "constant" and dir_["kind"] == "constant":
+            state[ra] = _const(esq["value"] | dir_["value"])
+            return
+        be, bd = _bit31(esq), _bit31(dir_)
+        if be is True or bd is True:
+            b31 = True
+        elif be is False and bd is False:
+            b31 = False
+        else:
+            b31 = None
+        base = esq or dir_
+        if base is not None:
+            state[ra] = _com_bit31(base, b31)
+        elif b31 is not None:
+            state[ra] = {"kind": "unknown", "bit31": b31}
+        else:
+            state.pop(ra, None)
+        return
+
+    # and / andc rA,rS,rB
+    if op in (28, 29):
+        esq, dir_ = state.get(rt), state.get(rb)
+        if esq and dir_ and esq["kind"] == "constant" and dir_["kind"] == "constant":
+            valor = esq["value"] & dir_["value"] if op == 28 else esq["value"] & ~dir_["value"]
+            state[ra] = _const(valor)
+            return
+        be, bd = _bit31(esq), _bit31(dir_)
+        if op == 28:
+            if be is False or bd is False:
+                b31 = False
+            elif be is True and bd is True:
+                b31 = True
+            else:
+                b31 = None
+        else:
+            b31 = False if bd is True else be
+        base = esq or dir_
+        if base is not None:
+            state[ra] = _com_bit31(base, b31)
+        elif b31 is not None:
+            state[ra] = {"kind": "unknown", "bit31": b31}
         else:
             state.pop(ra, None)
         return
@@ -196,7 +328,7 @@ def _step_state(word: int, pc: int, state: dict[int, dict[str, Any]]) -> None:
     # intentionally produces false negatives rather than carrying stale origins.
     if op in (7, 8, 12, 13, 32, 33, 34, 35, 40, 41, 42, 43, 46):
         state.pop(rt, None)
-    elif op in (20, 21, 23, 28, 29):
+    elif op in (23,):
         state.pop(ra, None)
     elif op == 31:
         state.pop(rt, None)
@@ -274,7 +406,9 @@ def scan_sections(sections: list[TextSection], symbols: list[tuple[int, int, str
                         record["base_registers_differ"] = source["load_base_register"] != ra
                     if source and source["kind"] == "constant":
                         record["source_constant"] = f"0x{source['value']:08X}"
-                        record["bit31_set"] = bool(source["value"] & 0x80000000)
+                    b31 = source.get("bit31") if source else None
+                    if b31 is not None:
+                        record["bit31_set"] = b31
                     hits.append(record)
 
             # Execute/track the instruction after recording any store source.
@@ -284,7 +418,8 @@ def scan_sections(sections: list[TextSection], symbols: list[tuple[int, int, str
                 state.pop(ra, None)
 
     copy_candidates = [h for h in hits if h["source_provenance"] == "load_0x9C" and h["mnemonic"] == "stw" and h["displacement"] == FIELD_OFFSET]
-    constant_bit31 = [h for h in hits if h.get("bit31_set") is True and h["mnemonic"] in ("stw", "stwu")]
+    constant_bit31 = [h for h in hits if h.get("bit31_set") is True and h["source_provenance"] == "constant" and h["mnemonic"] in ("stw", "stwu")]
+    bit31_provados = [h for h in hits if h.get("bit31_set") is True]
     different_bases = [h for h in copy_candidates if h.get("base_registers_differ") is True]
     return {
         "field_offset": "0x0000009C",
@@ -293,6 +428,7 @@ def scan_sections(sections: list[TextSection], symbols: list[tuple[int, int, str
         "copy_candidates_from_0x9C": len(copy_candidates),
         "copy_candidates_with_different_base_registers": len(different_bases),
         "direct_constant_bit31_stores": len(constant_bit31),
+        "bit31_stores_provados": len(bit31_provados),
         "stores_with_unresolved_source": sum(h["source_provenance"] == "unknown" for h in hits),
         "indexed_store_instructions_in_text": indexed_store_count,
         "hits": hits,

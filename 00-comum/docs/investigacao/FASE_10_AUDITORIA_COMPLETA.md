@@ -5,7 +5,7 @@
 **HEAD no momento da auditoria:** `eb48680cc8b064aff379faaf379c560d5c815031`
 **Commit que publicou este relatório:** `39e22b9c3a44050e2bb0ec8cca9b27cfe5e72a22` (fase 10)
 **Referência técnica desta auditoria:** `c49e7d3c`
-**HEAD atual do repositório:** `4f2f2af0de3a83dd40832ec7c2d95fe16a780c69`
+**HEAD atual do repositório:** `24e0a81d1ea380c91fff34fc70f321b051cdea2e`
 **Branch:** `main`
 **Natureza:** análise estática, testes offline e leitura read-only. Nenhuma escrita
 na RAM, nenhum spawn/hook/patch/breakpoint/savestate, nenhum commit/push.
@@ -360,6 +360,8 @@ processamento de comandos (C, bitmap global) ≠ movimento efetivo (C para P1, P
   diferentes mas **sem identidade de objeto demonstrada** (snapshot global,
   restauração e recurso gráfico); 311 origens não resolvidas; 1026 stores
   indexados. Artefatos: `00-comum/evidencias/varredura_escritas_9c_reproduzida.json`
+  (v1) e `varredura_escritas_9c_reproduzida_v2.json` (v2, com rastreamento de
+  `oris/ori/or/and/andc/rlwinm/rlwimi` para o bit 31: continua **4**, nenhum novo)
   e `00-comum/docs/investigacao/ADENDO_PROFUNDIDADE4_E_VARREDURA_9C.md`.
 - **Profundidade 4:** fechada no escopo (10 corpos C + 3 helpers por assembly,
   nenhum acessa `+0x9C`). Profundidade 5+ **P**.
