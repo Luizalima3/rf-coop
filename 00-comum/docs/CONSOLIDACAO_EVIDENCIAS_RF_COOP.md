@@ -157,7 +157,7 @@
 | # | Lacuna | Endereço/função | Por que falta |
 |---|---|---|---|
 | 1 | Associação Player Object ↔ ator Raguna | `DAT_80571140`, `0x80363E80`, `+0xE0` | nenhuma referência estática; exige runtime |
-| 2 | Origem do bit 31 de `+0x9C` | `Player+0x9C` | nenhum escritor explícito; pode vir do heap |
+| 2 | Origem do bit 31 de `+0x9C` | `Player+0x9C` | nenhum escritor explícito; ~~pode vir do heap~~ **[SUPERADO: `FUN_80061FF8` zera `+0x9C`; origem continua P por caminhos indiretos]** |
 | 3 | Alcançabilidade do slot ACTION `+0x30` NULL | `0x8036E09C+0x30`, `FUN_80169DD0` | depende de a ação `0x21` executar |
 | 4 | 25 acessos não resolvidos no grafo | resultados JSON | convenção de argumentos dos callees |
 | 5 | 3 `bctrl` não resolvidos | `0x8016B994` e outros | destino dinâmico |

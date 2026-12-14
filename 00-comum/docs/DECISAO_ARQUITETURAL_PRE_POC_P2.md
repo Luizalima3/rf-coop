@@ -104,7 +104,9 @@ FUN_8005A814 (fase +0x10)
 5. Origem do bit 31: **P**. Os construtores conhecidos apenas o preservam
    (`FUN_80061FF8`, `FUN_800AFB38`); não há escrita explícita em `text1` (C);
    há 166 cópias `lwz +0x9C → stw +0x9C` que o preservam; pode vir de memória
-   reciclada do heap (H) ou de um template (H).
+   reciclada do heap (H) ou de um template (H). **[SUPERADO 14/12: `FUN_80061FF8`
+zera os 4 bytes de `+0x9C` antes de setar o bit 28; a herança direta do heap não
+se sustenta. A origem do bit 31 continua P por caminhos indiretos.]**
 6. `vtable+0x140 = FUN_8005A80C = return *(r3+0x1A8)` (C): se o objeto tem um
    anexo em `+0x1A8`, ele é **pulado** na varredura da lista (é atualizado por
    outro caminho).

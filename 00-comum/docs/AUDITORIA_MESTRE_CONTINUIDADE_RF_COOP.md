@@ -223,7 +223,7 @@ Teardown (FUN_80074C4C): remove nó → +0x18 FUN_800B29B0
 | A lista aceita múltiplos nós | C |
 | O teardown zera o global sem identidade | C |
 | `DAT_8049E2E0` não é decrementado | C |
-| `+0x9C` bit 31: escritor explícito | **P** (nenhum em `text1`; preservado por 166 cópias; pode vir do heap) |
+| `+0x9C` bit 31: escritor explícito | **P** (nenhum em `text1`; preservado por 166 cópias; ~~pode vir do heap~~ **[SUPERADO: `FUN_80061FF8` zera `+0x9C`; origem P por caminhos indiretos]**) |
 | Segundo índice na fábrica é seguro | **P** (tamanho dos arrays desconhecido) |
 
 ---

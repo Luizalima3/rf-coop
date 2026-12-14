@@ -45,8 +45,11 @@ Player Object sem sobrescrever ou danificar o primeiro?
    `DAT_804BF068..` (`FUN_8016CFE4`, `decomp_012.c:5319-5436`), não de instâncias
    por jogador (C).
 5. O gate de update `piVar3[0x27] < 0` (`+0x9C` bit 31) do Player **não tem
-   escritor localizado**; o valor pode ser herdado de memória reciclada
-   (`FUN_80061FF8` preserva o bit). Atualização pelo sweep é **P**.
+   escritor localizado**; ~~o valor pode ser herdado de memória reciclada
+   (`FUN_80061FF8` preserva o bit)~~. **[SUPERADO 14/12: `FUN_80061FF8` primeiro
+   ZERA os 4 bytes de `+0x9C` (`FUN_8000443C`) e só depois aplica máscaras que
+   preservam o bit 31 já zerado; a herança direta do heap não se sustenta.]**
+   Atualização pelo sweep é **P**.
 6. O corpo visível de Raguna continua **não provado**: `DAT_80571140` tem modelo,
    nó e matriz próprios (FE), mas nenhuma referência estática o liga ao ator
    `0x80363E80` (C para a ausência).
@@ -154,6 +157,8 @@ alocação (FUN_800EB4F0, caso do índice de input)
   - **nenhum escritor de `0x80000000` em `+0x9C`** foi encontrado em decomp ou
     assembly (C para a varredura; P para caminhos indiretos).
   - O bit pode ser herdado da memória reciclada do heap (H).
+    **[SUPERADO 14/12: a cadeia de construtores zera `+0x9C`; a origem do bit 31
+    continua P por caminhos indiretos, não por herança direta do heap.]**
 - Se o gate estiver setado, o segundo Player seria atualizado automaticamente após
   o registro, pois o laço é genérico (FE). Se não estiver, o Player não é
   atualizado por essa varredura (P).

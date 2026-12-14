@@ -89,7 +89,7 @@ Dois caminhos (C, `decomp_001.c`):
 
 | Bloqueio | Evidência | Mitigação |
 | --- | --- | --- |
-| bit 31 de `+0x9C` (gate de update) sem escritor explícito | §38/§39 (varredura Capstone: 0 escritas) | herdar o valor do heap/template; **verificar em runtime** antes de POC |
+| bit 31 de `+0x9C` (gate de update) sem escritor explícito | §38/§39 (varredura Capstone: 0 escritas) | herdar o valor do heap/template; **verificar em runtime** antes de POC. **[SUPERADO: `FUN_80061FF8` zera `+0x9C`; herdar do heap não se sustenta.]** |
 | teardown `FUN_800B29B0` zera o global incondicionalmente | `decomp_004.c:12219` (§36) | correção de identidade `if (DAT_80571140==self) DAT_80571140=0;` (proposta, não aplicada) |
 | `DAT_8049E2E0[idx]` não decrementado | §36 (C) | aceitar vazamento na POC (1 instância) ou corrigir junto |
 | tabela de ações global `DAT_805711D4+0x128` | §35/§41 (76 métodos, 0 escritas globais em profundidade) | **FE** de que é compartilhável; risco residual nos 3 métodos com RNG/contador |
