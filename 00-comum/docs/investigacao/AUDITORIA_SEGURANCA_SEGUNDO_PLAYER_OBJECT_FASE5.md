@@ -3,6 +3,7 @@
 **Data:** 14/12/2026 (revisão da fase 6 sobre a auditoria da fase 5)
 **HEAD analisado:** `40ff9d22d61a4b361a93817ee66bf4bbb99babbd` (`main`, fase 6)
 **Commit que registra estas alterações:** `9cef200300e38cbf398817212ad4d4ec261a3c8d` (`fase t`)
+**HEAD corrente do repositório:** `bdc1842390c32496a0625056b15d1edeb49da471` (`fase 7`)
 **Natureza:** análise estática (decompilação Ghidra, assembly, `symbols.txt`).
 Nenhum spawn, escrita de RAM, hook, patch, Dolphin ou commit.
 **Legenda:** **C** = CONFIRMADO · **FE** = FORTE EVIDÊNCIA · **H** = HIPÓTESE ·

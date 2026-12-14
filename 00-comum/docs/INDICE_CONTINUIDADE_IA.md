@@ -58,7 +58,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 | `pool[0]` | primeiro slot do pool; **não** é sempre o Raguna |
 | Controlador de montaria | `0x8036F2C8`, singleton `0x1F41` (cena 7) |
 
-## FASE 6 (HEAD analisado `40ff9d22`; correções registradas em `9cef2003`) — revisão independente
+## FASE 6 (HEAD analisado `40ff9d22`; correções em `9cef2003`; HEAD atual `bdc18423`) — revisão independente
 
 - **Fábrica `FUN_800EB4F0`:** `switchdataD_80357308` tem 154 posições (129 não nulas).
   Só o índice `0` produz a classe `0x80366250` (Player). O índice `1` tem o mesmo

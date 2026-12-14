@@ -1,9 +1,13 @@
-# ESTADO CONSOLIDADO — RF-Coop (atualizado 13/12/2026)
+# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `bdc18423`)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em
 `LOG.md`; o registro de sessões antigas fica em `ESTADO_ATUAL.md` (legado).
 **As seções numeradas abaixo estão em ordem cronológica de registro; em caso de
 divergência, vale a seção de número mais alto e o bloco corrente.**
+
+> Blocos datados de 13/12 e 14/12 são **históricos**. A reconciliação mais
+> recente está nas seções "Reconciliação documental" e "Reconciliação da fase 6"
+> ao final; o HEAD corrente é `bdc18423` (fase 7).
 
 ---
 
@@ -1053,11 +1057,12 @@ a associação Player↔ator segue pendente (V1).
 
 ---
 
-## Reconciliação da fase 6 (14/12/2026) — HEAD analisado `40ff9d22`
+## Reconciliação da fase 6 (14/12/2026) — HEAD analisado `40ff9d22`, HEAD atual `bdc18423`
 
-Revisão independente do commit `40ff9d22`. As correções desta rodada foram
-registradas no commit `9cef2003` (`fase t`). Nada foi executado no Dolphin nesta
-rodada; somente análise estática e testes offline.
+Revisão independente do commit `40ff9d22`. As correções da fase 6 foram
+registradas em `9cef2003` (`fase t`); o HEAD corrente é `bdc18423` (`fase 7`).
+Nada foi executado no Dolphin nesta rodada; somente análise estática e testes
+offline.
 
 > **CI:** o repositório não tem workflow de CI para este projeto. Os resultados
 > de teste citados aqui foram executados localmente pelo agente e não têm

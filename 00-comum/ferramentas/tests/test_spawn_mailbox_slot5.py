@@ -25,6 +25,8 @@ class MemoriaEsparsa:
         self.falhar_na_escrita: int | None = None
         self.falha_parcial_na_escrita: int | None = None
         self.falhar_na_verificacao: int | None = None
+        self.falhar_sempre_em: set[int] = set()
+        self.falhar_uma_vez_em: set[int] = set()
         self._verificacao_corrompida = False
 
     def read_bytes(self, endereco: int, tamanho: int) -> bytes:
@@ -40,6 +42,11 @@ class MemoriaEsparsa:
 
     def write_bytes(self, endereco: int, dados: bytes) -> None:
         self.escritas_tentadas += 1
+        if endereco in self.falhar_sempre_em:
+            raise RuntimeError(f"falha permanente simulada em 0x{endereco:08X}")
+        if endereco in self.falhar_uma_vez_em:
+            self.falhar_uma_vez_em.discard(endereco)
+            raise RuntimeError(f"falha transitoria simulada em 0x{endereco:08X}")
         if self.falhar_na_escrita == self.escritas_tentadas:
             raise RuntimeError("falha simulada de escrita")
         if self.falha_parcial_na_escrita == self.escritas_tentadas:
@@ -196,7 +203,7 @@ def test_rollback_recusa_backup_corrompido(tmp_path: Path) -> None:
     dados["sha256"] = "0" * 64
     (tmp_path / "b.json").write_text(json.dumps(dados), encoding="utf-8")
     escritas_antes = len(memoria.escritas)
-    with pytest.raises(RuntimeError, match="corrompido"):
+    with pytest.raises(ValueError, match="corrompido"):
         spawn.rollback(memoria, tmp_path / "b.json", "ROLLBACK")
     assert len(memoria.escritas) == escritas_antes
 
@@ -220,3 +227,103 @@ def test_main_recusa_rollback_sem_confirmacao_antes_de_conectar(tmp_path: Path) 
         spawn.main(["--rollback", str(tmp_path / "b.json")])
     with pytest.raises(SystemExit):
         spawn.main(["--rollback", str(tmp_path / "b.json"), "--confirm", "WRITE"])
+
+
+# ---------- snapshot unico, validacao do backup e falha no rollback ----------
+
+def test_backup_e_rollback_usam_o_mesmo_snapshot(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    original_tabela = memoria.read_bytes(
+        spawn.TABELA_CLASSE_BASE, spawn.TABELA_CLASSE_SLOTS * spawn.TABELA_CLASSE_SLOT
+    )
+    original_mailbox = memoria.read_bytes(spawn.MAILBOX, spawn.MAILBOX_TAMANHO)
+
+    spawn.aplicar(memoria, tmp_path / "b.json", "WRITE")
+    backup = json.loads((tmp_path / "b.json").read_text(encoding="utf-8"))
+    assert backup["tabela_classe"]["hex"] == original_tabela.hex()
+    assert backup["mailbox"]["hex"] == original_mailbox.hex()
+
+    # altera a memoria depois da aplicacao: o rollback deve usar o backup,
+    # nao uma segunda leitura independente.
+    memoria.preencher(spawn.TABELA_CLASSE_BASE, b"\xAA" * len(original_tabela))
+    memoria.preencher(spawn.MAILBOX, b"\xBB" * spawn.MAILBOX_TAMANHO)
+    spawn.rollback(memoria, tmp_path / "b.json", "ROLLBACK")
+
+    assert memoria.read_bytes(spawn.TABELA_CLASSE_BASE, len(original_tabela)) == original_tabela
+    assert memoria.read_bytes(spawn.MAILBOX, spawn.MAILBOX_TAMANHO) == original_mailbox
+
+
+def _backup_aplicado(tmp_path: Path) -> tuple[MemoriaEsparsa, dict]:
+    memoria = MemoriaEsparsa()
+    spawn.aplicar(memoria, tmp_path / "b.json", "WRITE")
+    return memoria, json.loads((tmp_path / "b.json").read_text(encoding="utf-8"))
+
+
+def _alterar(backup: dict, caminho: tuple, valor) -> None:
+    atual = backup
+    for chave in caminho[:-1]:
+        atual = atual[chave]
+    atual[caminho[-1]] = valor
+
+
+@pytest.mark.parametrize(
+    ("caminho", "valor"),
+    [
+        (("tabela_classe", "base"), "0x8049B100"),
+        (("tabela_classe", "stride"), "0x40"),
+        (("tabela_classe", "slots"), 0),
+        (("tabela_classe", "slots"), 34),
+        (("tabela_classe", "hex"), "00"),
+        (("mailbox", "base"), "0x80408224"),
+        (("mailbox", "hex"), "00"),
+        (("sha256",), "0" * 64),
+    ],
+)
+def test_backup_invalido_recusa_antes_de_restaurar(
+    tmp_path: Path, caminho: tuple, valor
+) -> None:
+    memoria, backup = _backup_aplicado(tmp_path)
+    _alterar(backup, caminho, valor)
+    (tmp_path / "b.json").write_text(json.dumps(backup), encoding="utf-8")
+    escritas_antes = len(memoria.escritas)
+    with pytest.raises(ValueError):
+        spawn.rollback(memoria, tmp_path / "b.json", "ROLLBACK")
+    assert len(memoria.escritas) == escritas_antes
+
+
+def test_falha_no_rollback_automatico_grava_recuperacao(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    memoria.preencher(spawn.endereco_classe(5), b"\x08\x00")
+    original = memoria.read_bytes(
+        spawn.TABELA_CLASSE_BASE, spawn.TABELA_CLASSE_SLOTS * spawn.TABELA_CLASSE_SLOT
+    )
+    memoria.falhar_sempre_em = {spawn.MAILBOX}
+    with pytest.raises(RuntimeError, match="INCOMPLETO"):
+        spawn.aplicar(memoria, tmp_path / "b.json", "WRITE")
+    assert memoria.read_bytes(spawn.TABELA_CLASSE_BASE, len(original)) == original
+    recuperacao = json.loads((tmp_path / "b_recuperacao.json").read_text(encoding="utf-8"))
+    assert [p["regiao"] for p in recuperacao["pendentes"]] == ["mailbox_spawn"]
+
+
+def test_falha_no_rollback_manual_grava_recuperacao(tmp_path: Path) -> None:
+    memoria, _ = _backup_aplicado(tmp_path)
+    memoria.falhar_sempre_em = {spawn.MAILBOX}
+    with pytest.raises(RuntimeError, match="INCOMPLETO"):
+        spawn.rollback(memoria, tmp_path / "b.json", "ROLLBACK")
+    recuperacao = json.loads((tmp_path / "b_recuperacao.json").read_text(encoding="utf-8"))
+    assert [p["regiao"] for p in recuperacao["pendentes"]] == ["mailbox_spawn"]
+
+
+def test_retentativa_recupera_rollback_transitorio(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    original_tabela = memoria.read_bytes(
+        spawn.TABELA_CLASSE_BASE, spawn.TABELA_CLASSE_SLOTS * spawn.TABELA_CLASSE_SLOT
+    )
+    original_mailbox = memoria.read_bytes(spawn.MAILBOX, spawn.MAILBOX_TAMANHO)
+    memoria.falhar_na_escrita = 2  # 2a escrita (mailbox) falha -> dispara rollback
+    memoria.falhar_uma_vez_em = {spawn.TABELA_CLASSE_BASE}  # 1a restauracao falha; retry ok
+    with pytest.raises(RuntimeError, match="rollback automatico concluido"):
+        spawn.aplicar(memoria, tmp_path / "b.json", "WRITE")
+    assert memoria.read_bytes(spawn.TABELA_CLASSE_BASE, len(original_tabela)) == original_tabela
+    assert memoria.read_bytes(spawn.MAILBOX, spawn.MAILBOX_TAMANHO) == original_mailbox
+    assert not (tmp_path / "b_recuperacao.json").exists()
