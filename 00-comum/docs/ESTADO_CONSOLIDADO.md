@@ -1,4 +1,4 @@
-# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `bdc18423`)
+# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `60306be8`)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em
 `LOG.md`; o registro de sessões antigas fica em `ESTADO_ATUAL.md` (legado).
@@ -6,8 +6,9 @@ Documento enxuto do estado atual. O histórico cronológico completo fica em
 divergência, vale a seção de número mais alto e o bloco corrente.**
 
 > Blocos datados de 13/12 e 14/12 são **históricos**. A reconciliação mais
-> recente está nas seções "Reconciliação documental" e "Reconciliação da fase 6"
-> ao final; o HEAD corrente é `bdc18423` (fase 7).
+> recente está nas seções "Reconciliação documental", "Reconciliação da fase 6"
+> e "Reconciliação da fase 8/9" ao final; o HEAD corrente é `60306be8`
+> (fase 8). HEADs anteriores analisados continuam registrados.
 
 ---
 
@@ -1130,4 +1131,27 @@ offline.
   CI que a confirme independentemente).
 
 **POC continua NÃO APROVADA.**
+
+---
+
+## Reconciliação da fase 8/9 (14/12/2026) — HEAD `60306be8`
+
+- **A fase 8 (`60306be8`) implementou o rollback compensatório** em
+  `00-comum/ferramentas/experimentos/spawn_mailbox_slot5.py`.
+- **A fase 9 (esta rodada) endureceu o rollback:** restauração das duas regiões
+  com retentativa por região, arquivo de recuperação com endereço/região/bytes/
+  erro/backup, mensagem que preserva os bytes quando o arquivo não pode ser
+  gravado, validação estrita do backup (estrutura, tipos, endereços, stride,
+  slots, tamanhos, SHA-256) e testes de falha durante o próprio rollback.
+- **Os testes são locais:** o projeto **não tem CI configurado**; nenhum
+  workflow confirma os números. Execução desta rodada: `112 passed` (suíte
+  offline completa), sendo 55 de `test_spawn_mailbox_slot5.py`.
+- **Não houve execução no Dolphin** nesta rodada.
+- **V1, V2 e V3 continuam PENDENTES** (sem nova coleta).
+- **A fábrica ainda não demonstrou uma alternativa segura para P2:** só o índice
+  `0` produz a classe `0x80366250`; o índice `1` (`0x8035B878`) é incompatível no
+  slot `+0x1F4`.
+- **POC continua NÃO APROVADA.**
+- HEADs preservados no histórico: `40ff9d22` (fase 6), `9cef2003` (registro da
+  fase 6), `bdc18423` (fase 7), `60306be8` (fase 8).
 

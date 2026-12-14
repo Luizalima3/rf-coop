@@ -84,6 +84,24 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
   Testes offline: **77 passed** na última execução local (sem CI no projeto).
 - **POC NÃO APROVADA.**
 
+## FASE 8/9 (HEAD `60306be8`) — rollback compensatório e reconciliação
+
+- A **fase 8** (`60306be8`) implementou o **rollback compensatório** em
+  `00-comum/ferramentas/experimentos/spawn_mailbox_slot5.py`.
+- A **fase 9** (esta rodada) endureceu: retentativa por região, arquivo de
+  recuperação com endereço/região/bytes/erro/backup, preservação dos bytes na
+  mensagem quando o arquivo não pode ser gravado, validação estrita do backup e
+  testes de falha durante o próprio rollback.
+- **Testes locais:** `112 passed` na suíte offline (55 de
+  `test_spawn_mailbox_slot5.py`). O projeto **não tem CI configurado**; os números
+  não têm confirmação independente de workflow.
+- **Sem execução no Dolphin** nesta rodada. **V1, V2 e V3 continuam PENDENTES.**
+- **A fábrica não demonstrou alternativa segura para P2:** só o índice `0` dá a
+  classe `0x80366250`; o índice `1` (`0x8035B878`) é incompatível em `+0x1F4`.
+- **POC NÃO APROVADA.**
+- HEADs preservados: `40ff9d22` (fase 6), `9cef2003` (registro), `bdc18423`
+  (fase 7), `60306be8` (fase 8).
+
 ## Estado atual (13/12/2026) — HISTÓRICO
 
 > Registro da sessão de 13/12; não é a próxima ação. As pendências abaixo foram

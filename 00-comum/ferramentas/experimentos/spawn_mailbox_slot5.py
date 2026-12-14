@@ -16,10 +16,11 @@ Garantias:
 - cada gravacao e relida e verificada;
 - se uma gravacao falhar (inclusive apos escrita parcial), as DUAS regioes
   originais sao restauradas, com retentativa por regiao;
-- se o proprio rollback falhar, um arquivo de recuperacao com endereco e bytes
-  exatos e gravado e o erro e explicito;
-- `--rollback ARQUIVO --confirm ROLLBACK` valida base, stride, slots, tamanho e
-  sha256 do backup antes de restaurar.
+- se o proprio rollback falhar, um arquivo de recuperacao com endereco, regiao,
+  bytes exatos e erro e gravado; se o arquivo nao puder ser gravado, os bytes
+  originais vao na mensagem de erro;
+- `--rollback ARQUIVO --confirm ROLLBACK` valida estrutura, tipos, base, stride,
+  slots, tamanhos e sha256 do backup antes de restaurar.
 
 Executar apenas com autorizacao explicita e sessao do Dolphin preparada.
 """
@@ -29,6 +30,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
+import string
 import struct
 from dataclasses import dataclass
 from datetime import datetime
@@ -46,6 +49,43 @@ VALOR_CLASSE = b"\x02\x00"
 VALOR_MAILBOX = struct.pack(">IIfff", 1, 5, 60.0, 1.0, 323.0)
 TENTATIVAS_RESTAURACAO = 2
 RAIZ_REPO = Path(__file__).resolve().parents[3]
+
+CHAVES_BACKUP = {"quando", "tabela_classe", "mailbox", "sha256"}
+CHAVES_TABELA = {"base", "slots", "stride", "hex"}
+CHAVES_MAILBOX = {"base", "hex"}
+RE_ENDERECO = re.compile(r"0x[0-9A-Fa-f]+")
+RE_SHA256 = re.compile(r"[0-9A-Fa-f]{64}")
+
+
+def _validar_estrutura(dados, chaves: set[str], rotulo: str) -> None:
+    if not isinstance(dados, dict):
+        raise ValueError(f"{rotulo}: esperado objeto, recebido {type(dados).__name__}")
+    faltando = chaves - set(dados)
+    extras = set(dados) - chaves
+    if faltando:
+        raise ValueError(f"{rotulo}: campos ausentes {sorted(faltando)}")
+    if extras:
+        raise ValueError(f"{rotulo}: campos inesperados {sorted(extras)}")
+
+
+def _validar_endereco(valor, esperado: int, rotulo: str) -> int:
+    if not isinstance(valor, str) or RE_ENDERECO.fullmatch(valor) is None:
+        raise ValueError(f"{rotulo}: endereco invalido {valor!r} (esperado '0x...')")
+    numero = int(valor, 16)
+    if numero != esperado:
+        raise ValueError(f"{rotulo}: endereco 0x{numero:08X} != 0x{esperado:08X}")
+    return numero
+
+
+def _validar_hex(valor, tamanho: int, rotulo: str) -> bytes:
+    if not isinstance(valor, str) or len(valor) % 2 != 0:
+        raise ValueError(f"{rotulo}: hexadecimal invalido (tipo ou tamanho impar)")
+    if any(caractere not in string.hexdigits for caractere in valor):
+        raise ValueError(f"{rotulo}: hexadecimal contem caracteres invalidos")
+    dados = bytes.fromhex(valor)
+    if len(dados) != tamanho:
+        raise ValueError(f"{rotulo}: {len(dados)} bytes != esperado {tamanho}")
+    return dados
 
 
 def endereco_classe(slot: int = 5) -> int:
@@ -134,35 +174,41 @@ class Snapshot:
 
     @classmethod
     def de_backup(cls, dados: dict) -> "Snapshot":
-        """Valida todos os campos do backup antes de qualquer restauracao."""
-        try:
-            tabela_info = dados["tabela_classe"]
-            mailbox_info = dados["mailbox"]
-            slots = int(tabela_info["slots"])
-            base = int(tabela_info["base"], 16)
-            stride = int(tabela_info["stride"], 16)
-            tabela = bytes.fromhex(tabela_info["hex"])
-            mailbox_base = int(mailbox_info["base"], 16)
-            mailbox = bytes.fromhex(mailbox_info["hex"])
-            sha = dados["sha256"]
-        except (KeyError, TypeError, ValueError) as erro:
-            raise ValueError(f"backup invalido/incompleto: {erro!r}") from erro
-        if base != TABELA_CLASSE_BASE:
-            raise ValueError(f"backup com base inesperada: 0x{base:08X}")
-        if stride != TABELA_CLASSE_SLOT:
-            raise ValueError(f"backup com stride inesperado: 0x{stride:X}")
+        """Valida estrutura, tipos, valores e hash antes de qualquer restauracao."""
+        _validar_estrutura(dados, CHAVES_BACKUP, "backup")
+        _validar_estrutura(dados["tabela_classe"], CHAVES_TABELA, "backup.tabela_classe")
+        _validar_estrutura(dados["mailbox"], CHAVES_MAILBOX, "backup.mailbox")
+
+        if not isinstance(dados["quando"], str) or not dados["quando"]:
+            raise ValueError("backup.quando: esperado string nao vazia")
+
+        slots = dados["tabela_classe"]["slots"]
+        if type(slots) is not int:  # rejeita bool, float, str
+            raise ValueError(f"backup.tabela_classe.slots: esperado int, recebido {slots!r}")
         if not 1 <= slots <= TABELA_CLASSE_SLOTS:
-            raise ValueError(f"backup com slots fora de 1..{TABELA_CLASSE_SLOTS}: {slots}")
-        if len(tabela) != slots * TABELA_CLASSE_SLOT:
-            raise ValueError(
-                f"backup com tamanho de tabela inconsistente: {len(tabela)} bytes"
-            )
-        if mailbox_base != MAILBOX:
-            raise ValueError(f"backup com mailbox inesperada: 0x{mailbox_base:08X}")
-        if len(mailbox) != MAILBOX_TAMANHO:
-            raise ValueError(f"backup com mailbox de tamanho inconsistente: {len(mailbox)}")
+            raise ValueError(f"backup.tabela_classe.slots fora de 1..{TABELA_CLASSE_SLOTS}: {slots}")
+
+        _validar_endereco(dados["tabela_classe"]["base"], TABELA_CLASSE_BASE, "backup.tabela_classe.base")
+        _validar_endereco(dados["mailbox"]["base"], MAILBOX, "backup.mailbox.base")
+
+        stride = dados["tabela_classe"]["stride"]
+        if not isinstance(stride, str) or RE_ENDERECO.fullmatch(stride) is None:
+            raise ValueError(f"backup.tabela_classe.stride invalido: {stride!r}")
+        if int(stride, 16) != TABELA_CLASSE_SLOT:
+            raise ValueError(f"backup.tabela_classe.stride inesperado: {stride}")
+
+        tabela = _validar_hex(
+            dados["tabela_classe"]["hex"], slots * TABELA_CLASSE_SLOT,
+            "backup.tabela_classe.hex",
+        )
+        mailbox = _validar_hex(dados["mailbox"]["hex"], MAILBOX_TAMANHO, "backup.mailbox.hex")
+
+        sha = dados["sha256"]
+        if not isinstance(sha, str) or RE_SHA256.fullmatch(sha) is None:
+            raise ValueError(f"backup.sha256 invalido: {sha!r}")
+
         snapshot = cls(tabela=tabela, mailbox=mailbox, slots=slots)
-        if snapshot.sha256 != sha:
+        if snapshot.sha256.lower() != sha.lower():
             raise ValueError("backup corrompido: sha256 nao confere")
         return snapshot
 
@@ -237,14 +283,32 @@ def _restaurar(
         "backup": str(caminho_backup) if caminho_backup else None,
     }
     destino = None
+    erro_arquivo = None
     if caminho_backup is not None:
         destino = _caminho_recuperacao(caminho_backup)
-        with open(destino, "w", encoding="utf-8") as arquivo:
-            json.dump(recuperacao, arquivo, ensure_ascii=False, indent=2)
+        try:
+            with open(destino, "w", encoding="utf-8") as arquivo:
+                json.dump(recuperacao, arquivo, ensure_ascii=False, indent=2)
+        except Exception as erro:  # disco cheio, permissao, caminho invalido...
+            erro_arquivo = erro
+            destino = None
+
+    detalhes = "; ".join(
+        f"{p['regiao']}@0x{p['endereco']} erro={p['erro']}" for p in pendentes
+    )
+    if destino is not None:
+        raise RuntimeError(
+            f"rollback INCOMPLETO: {detalhes}; recuperacao em {destino}"
+        )
+    # Sem arquivo de recuperacao: preservar os bytes originais na mensagem.
+    bytes_pendentes = " | ".join(f"{p['regiao']}={p['hex']}" for p in pendentes)
+    motivo = (
+        f"FALHA ao gravar recuperacao ({erro_arquivo!r})"
+        if erro_arquivo is not None
+        else "sem caminho de backup para recuperacao"
+    )
     raise RuntimeError(
-        "rollback INCOMPLETO: "
-        + "; ".join(f"{p['regiao']}@0x{p['endereco']} ({p['erro']})" for p in pendentes)
-        + (f"; recuperacao em {destino}" if destino else "")
+        f"rollback INCOMPLETO: {detalhes}; {motivo}; bytes={bytes_pendentes}"
     )
 
 

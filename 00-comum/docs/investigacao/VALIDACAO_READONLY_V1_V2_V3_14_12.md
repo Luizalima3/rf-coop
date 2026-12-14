@@ -15,8 +15,9 @@
 nenhum ator criado, nenhuma escrita na RAM, nenhum hook/patch, nenhum breakpoint.
 **Dolphin:** 2609b, PID 3988, `Interpreter64`, D3D11, HLE, RUFEMV.
 **GDB stub:** ausente (portas 9090/9091 sem listener).
-**HEAD na coleta:** `40ff9d22`.
-**HEAD atual do repositório:** `bdc18423` (`fase 7`).
+**HEAD na coleta:** `40ff9d22` (fase 6).
+**HEADs posteriores (histórico):** `9cef2003` (registro da fase 6), `bdc18423`
+(fase 7), `60306be8` (fase 8, atual).
 
 **Legenda:** C = CONFIRMADO · FE = FORTE EVIDÊNCIA · H = HIPÓTESE ·
 P = PENDENTE · R = REFUTADO.

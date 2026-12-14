@@ -27,10 +27,15 @@ class MemoriaEsparsa:
         self.falhar_na_verificacao: int | None = None
         self.falhar_sempre_em: set[int] = set()
         self.falhar_uma_vez_em: set[int] = set()
+        self.falhar_verificacao_em: dict[int, int] = {}
         self._verificacao_corrompida = False
 
     def read_bytes(self, endereco: int, tamanho: int) -> bytes:
         dados = bytes(self.dados.get(endereco + i, 0) for i in range(tamanho))
+        restantes = self.falhar_verificacao_em.get(endereco, 0)
+        if restantes > 0:
+            self.falhar_verificacao_em[endereco] = restantes - 1
+            return bytes(tamanho)  # forca divergencia na verificacao
         if (
             self.falhar_na_verificacao is not None
             and self.escritas_ok >= self.falhar_na_verificacao
@@ -327,3 +332,115 @@ def test_retentativa_recupera_rollback_transitorio(tmp_path: Path) -> None:
     assert memoria.read_bytes(spawn.TABELA_CLASSE_BASE, len(original_tabela)) == original_tabela
     assert memoria.read_bytes(spawn.MAILBOX, spawn.MAILBOX_TAMANHO) == original_mailbox
     assert not (tmp_path / "b_recuperacao.json").exists()
+
+# ---------- _restaurar: matriz de falhas ----------
+
+def test_restauracao_com_escrita_parcial_na_primeira_regiao(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    snap = spawn.ler_snapshot(memoria)
+    memoria.falha_parcial_na_escrita = 1  # tabela: grava metade e levanta; retry ok
+    spawn._restaurar(memoria, snap, tmp_path / "b.json")
+    assert memoria.read_bytes(spawn.TABELA_CLASSE_BASE, len(snap.tabela)) == snap.tabela
+    assert memoria.read_bytes(spawn.MAILBOX, len(snap.mailbox)) == snap.mailbox
+
+
+def test_restauracao_com_escrita_parcial_na_segunda_regiao(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    snap = spawn.ler_snapshot(memoria)
+    memoria.falha_parcial_na_escrita = 2  # mailbox: grava metade e levanta; retry ok
+    spawn._restaurar(memoria, snap, tmp_path / "b.json")
+    assert memoria.read_bytes(spawn.TABELA_CLASSE_BASE, len(snap.tabela)) == snap.tabela
+    assert memoria.read_bytes(spawn.MAILBOX, len(snap.mailbox)) == snap.mailbox
+
+
+def test_restauracao_com_falha_de_verificacao_apos_escrita(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    snap = spawn.ler_snapshot(memoria)
+    memoria.falhar_verificacao_em = {spawn.MAILBOX: 1}  # 1a verificacao falha; retry ok
+    spawn._restaurar(memoria, snap, tmp_path / "b.json")
+    assert not (tmp_path / "b_recuperacao.json").exists()
+
+
+def test_restauracao_falha_permanente_nas_duas_regioes(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    memoria.preencher(spawn.TABELA_CLASSE_BASE, b"\xAA" * (spawn.TABELA_CLASSE_SLOTS * spawn.TABELA_CLASSE_SLOT))
+    memoria.preencher(spawn.MAILBOX, b"\xBB" * spawn.MAILBOX_TAMANHO)
+    snap = spawn.ler_snapshot(memoria)
+    memoria.falhar_sempre_em = {spawn.TABELA_CLASSE_BASE, spawn.MAILBOX}
+    with pytest.raises(RuntimeError, match="INCOMPLETO") as info:
+        spawn._restaurar(memoria, snap, tmp_path / "b.json")
+    assert "tabela_classe" in str(info.value) and "mailbox_spawn" in str(info.value)
+    recuperacao = json.loads((tmp_path / "b_recuperacao.json").read_text(encoding="utf-8"))
+    pendentes = {p["regiao"]: p for p in recuperacao["pendentes"]}
+    assert set(pendentes) == {"tabela_classe", "mailbox_spawn"}
+    assert pendentes["tabela_classe"]["hex"] == snap.tabela.hex()
+    assert pendentes["mailbox_spawn"]["hex"] == snap.mailbox.hex()
+    assert pendentes["tabela_classe"]["endereco"] == f"0x{spawn.TABELA_CLASSE_BASE:08X}"
+
+
+def test_restauracao_com_falha_ao_gravar_recuperacao_preserva_bytes(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    memoria.preencher(spawn.TABELA_CLASSE_BASE, b"\xAA" * 0x38)
+    memoria.preencher(spawn.MAILBOX, b"\xBB" * spawn.MAILBOX_TAMANHO)
+    snap = spawn.ler_snapshot(memoria)
+    memoria.falhar_sempre_em = {spawn.TABELA_CLASSE_BASE, spawn.MAILBOX}
+    caminho = tmp_path / "diretorio_inexistente" / "b.json"
+    with pytest.raises(RuntimeError) as info:
+        spawn._restaurar(memoria, snap, caminho)
+    mensagem = str(info.value)
+    assert "INCOMPLETO" in mensagem
+    assert "FALHA ao gravar recuperacao" in mensagem
+    assert snap.tabela.hex() in mensagem
+    assert snap.mailbox.hex() in mensagem
+
+
+# ---------- formato do backup (Task 2) ----------
+
+REMOVER = object()
+
+
+@pytest.mark.parametrize(
+    ("caminho", "valor"),
+    [
+        (("mailbox",), REMOVER),
+        (("quando",), REMOVER),
+        (("quando",), 123),
+        (("extra",), 1),
+        (("tabela_classe", "extra"), 1),
+        (("tabela_classe", "slots"), "33"),
+        (("tabela_classe", "slots"), 33.0),
+        (("tabela_classe", "slots"), True),
+        (("tabela_classe", "base"), 0x8049B000),
+        (("tabela_classe", "base"), "8049B000"),
+        (("tabela_classe", "base"), "0xZZ"),
+        (("tabela_classe", "stride"), 0x38),
+        (("tabela_classe", "hex"), "zz"),
+        (("tabela_classe", "hex"), "0"),
+        (("mailbox", "hex"), "00" * 0x13),
+        (("sha256",), 123),
+        (("sha256",), "abc"),
+    ],
+)
+def test_backup_malformado_recusa_sem_escrever(
+    tmp_path: Path, caminho: tuple, valor
+) -> None:
+    memoria, backup = _backup_aplicado(tmp_path)
+    atual = backup
+    for chave in caminho[:-1]:
+        atual = atual[chave]
+    if valor is REMOVER:
+        del atual[caminho[-1]]
+    else:
+        atual[caminho[-1]] = valor
+    (tmp_path / "b.json").write_text(json.dumps(backup), encoding="utf-8")
+    escritas_antes = len(memoria.escritas)
+    with pytest.raises(ValueError):
+        spawn.rollback(memoria, tmp_path / "b.json", "ROLLBACK")
+    assert len(memoria.escritas) == escritas_antes
+
+
+def test_backup_que_nao_e_objeto_e_recusado() -> None:
+    with pytest.raises(ValueError):
+        spawn.Snapshot.de_backup([])
+    with pytest.raises(ValueError):
+        spawn.Snapshot.de_backup("texto")

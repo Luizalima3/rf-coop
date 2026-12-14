@@ -459,3 +459,24 @@ inicial; P1 jogável e com posição/vtable/ação inalteradas.
 
 **Veredito:** criação e registro têm base estática; update e teardown seguro
 continuam **PENDENTES**. **POC não aprovada.**
+
+---
+
+## 12. Fase 8/9 (14/12/2026) — rollback compensatório
+
+- A **fase 8** (HEAD `60306be8`) implementou o **rollback compensatório** em
+  `spawn_mailbox_slot5.py`: se uma gravação falha, as duas regiões originais são
+  restauradas a partir do mesmo snapshot.
+- A **fase 9** (esta rodada) endureceu o mecanismo: retentativa por região,
+  arquivo `*_recuperacao.json` com endereço, região, bytes, erro e backup
+  relacionado; se o arquivo não puder ser gravado, os bytes originais vão na
+  mensagem de erro; validação estrita do backup antes de restaurar.
+- **Testes locais:** `112 passed` na suíte offline (55 de
+  `test_spawn_mailbox_slot5.py`). O projeto **não tem CI configurado**; nenhum
+  workflow confirma esses números.
+- **Não houve execução no Dolphin.** **V1, V2 e V3 continuam PENDENTES.**
+- **A fábrica ainda não demonstrou alternativa segura para P2** (§2.5–2.6).
+- **POC continua NÃO APROVADA.**
+- HEADs preservados: `40ff9d22` (fase 6, analisado), `9cef2003` (registro da fase
+  6), `bdc18423` (fase 7), `60306be8` (fase 8, atual). A análise deste documento
+  foi feita sobre `40ff9d22`; ela não foi refeita no HEAD atual.
