@@ -5,7 +5,7 @@
 **HEAD no momento da auditoria:** `eb48680cc8b064aff379faaf379c560d5c815031`
 **Commit que publicou este relatório:** `39e22b9c3a44050e2bb0ec8cca9b27cfe5e72a22` (fase 10)
 **Referência técnica desta auditoria:** `c49e7d3c`
-**HEAD atual do repositório:** `fea557dda082e3fea9418649d9a9b3a83004d589`
+**HEAD atual do repositório:** `efb90d89642bdb089162af6ca380b2fbc4976b61`
 **Branch:** `main`
 **Natureza:** análise estática, testes offline e leitura read-only. Nenhuma escrita
 na RAM, nenhum spawn/hook/patch/breakpoint/savestate, nenhum commit/push.

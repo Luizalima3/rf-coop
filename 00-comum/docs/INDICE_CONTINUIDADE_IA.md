@@ -105,7 +105,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - HEADs preservados: `40ff9d22` (fase 6), `9cef2003` (registro), `bdc18423`
   (fase 7), `60306be8` (fase 8).
 
-## FASE 10 (HEAD técnico `c49e7d3c`; HEAD atual `fea557dd`) — auditoria completa e hardening
+## FASE 10 (HEAD técnico `c49e7d3c`; HEAD atual `efb90d89`) — auditoria completa e hardening
 
 - **Backup do spawn (C):** canonicalidade exata de endereço/stride/hex,
   validação estrita de estrutura, tipos, tamanhos e SHA-256. O hash cobre só os
