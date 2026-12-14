@@ -23,6 +23,7 @@ class MemoriaEsparsa:
         self.escritas_ok = 0
         self.escritas_tentadas = 0
         self.falhar_na_escrita: int | None = None
+        self.falha_parcial_na_escrita: int | None = None
         self.falhar_na_verificacao: int | None = None
         self._verificacao_corrompida = False
 
@@ -41,6 +42,12 @@ class MemoriaEsparsa:
         self.escritas_tentadas += 1
         if self.falhar_na_escrita == self.escritas_tentadas:
             raise RuntimeError("falha simulada de escrita")
+        if self.falha_parcial_na_escrita == self.escritas_tentadas:
+            # altera parte da memoria e so depois levanta a excecao
+            parcial = dados[: max(1, len(dados) // 2)]
+            for i, byte in enumerate(parcial):
+                self.dados[endereco + i] = byte
+            raise RuntimeError("falha simulada apos escrita parcial")
         self.escritas.append((endereco, bytes(dados)))
         self.escritas_ok += 1
         for i, byte in enumerate(dados):
@@ -108,10 +115,34 @@ def test_falha_na_primeira_escrita_nao_altera_nada(tmp_path: Path) -> None:
     memoria = MemoriaEsparsa()
     memoria.falhar_na_escrita = 1
     original = memoria.read_bytes(spawn.TABELA_CLASSE_BASE, spawn.TABELA_CLASSE_SLOTS * spawn.TABELA_CLASSE_SLOT)
+    mailbox_original = memoria.read_bytes(spawn.MAILBOX, spawn.MAILBOX_TAMANHO)
     with pytest.raises(RuntimeError, match="rollback automatico"):
         spawn.aplicar(memoria, tmp_path / "b.json", "WRITE")
-    assert memoria.escritas == []
     assert memoria.read_bytes(spawn.TABELA_CLASSE_BASE, len(original)) == original
+    assert memoria.read_bytes(spawn.MAILBOX, spawn.MAILBOX_TAMANHO) == mailbox_original
+
+
+def test_escrita_parcial_com_erro_na_primeira_regiao_restaura_tudo(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    memoria.preencher(spawn.endereco_classe(5), b"\x08\x00")
+    original = memoria.read_bytes(spawn.endereco_classe(5), 2)
+    memoria.falha_parcial_na_escrita = 1  # grava 1 byte e levanta
+    with pytest.raises(RuntimeError, match="rollback automatico"):
+        spawn.aplicar(memoria, tmp_path / "b.json", "WRITE")
+    assert memoria.read_bytes(spawn.endereco_classe(5), 2) == original
+
+
+def test_escrita_parcial_com_erro_na_segunda_regiao_restaura_tudo(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    memoria.preencher(spawn.endereco_classe(5), b"\x08\x00")
+    memoria.preencher(spawn.MAILBOX, b"\x22" * spawn.MAILBOX_TAMANHO)
+    classe_original = memoria.read_bytes(spawn.endereco_classe(5), 2)
+    mailbox_original = memoria.read_bytes(spawn.MAILBOX, spawn.MAILBOX_TAMANHO)
+    memoria.falha_parcial_na_escrita = 2  # 1a escrita ok; 2a grava metade e levanta
+    with pytest.raises(RuntimeError, match="rollback automatico"):
+        spawn.aplicar(memoria, tmp_path / "b.json", "WRITE")
+    assert memoria.read_bytes(spawn.endereco_classe(5), 2) == classe_original
+    assert memoria.read_bytes(spawn.MAILBOX, spawn.MAILBOX_TAMANHO) == mailbox_original
 
 
 def test_falha_na_segunda_escrita_desfaz_a_primeira(tmp_path: Path) -> None:

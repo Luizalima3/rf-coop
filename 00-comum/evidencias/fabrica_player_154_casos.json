@@ -1,0 +1,1553 @@
+{
+  "fonte": "main.dol (01-engenharia-reversa/decomp/decomp_ruf/original/main.dol)",
+  "tabela": "0x80357308",
+  "posicoes": 154,
+  "nao_nulas": 129,
+  "alvos_distintos": 91,
+  "linhas": [
+    {
+      "indice": 0,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E3F2C",
+      "tamanho": "0x16A8",
+      "inicializador": "0x8014FB80",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80366250",
+      "vtable_final": "0x80366250",
+      "tipo_r5": 85
+    },
+    {
+      "indice": 1,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E40B8",
+      "tamanho": "0x16A8",
+      "inicializador": "0x8014FB80",
+      "vtable_override": "0x8035B878",
+      "vtable_candidata_init": "0x80366250",
+      "vtable_final": "0x8035B878",
+      "tipo_r5": 86
+    },
+    {
+      "indice": 2,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4278",
+      "tamanho": "0x1690",
+      "inicializador": "0x80165C20",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80369B68",
+      "vtable_final": "0x80369B68",
+      "tipo_r5": 87
+    },
+    {
+      "indice": 3,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4380",
+      "tamanho": "0x1690",
+      "inicializador": "0x80165C20",
+      "vtable_override": "0x8035B680",
+      "vtable_candidata_init": "0x80369B68",
+      "vtable_final": "0x8035B680",
+      "tipo_r5": 88
+    },
+    {
+      "indice": 4,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4540",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80165DD4",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80369B68",
+      "vtable_final": "0x80369B68",
+      "tipo_r5": 89
+    },
+    {
+      "indice": 5,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4648",
+      "tamanho": "0x16A4",
+      "inicializador": "0x80166384",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036A1B0",
+      "vtable_final": "0x8036A1B0",
+      "tipo_r5": 90
+    },
+    {
+      "indice": 6,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4750",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80165DD4",
+      "vtable_override": "0x8035B280",
+      "vtable_candidata_init": "0x80369B68",
+      "vtable_final": "0x8035B280",
+      "tipo_r5": 91
+    },
+    {
+      "indice": 7,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4864",
+      "tamanho": "0x1698",
+      "inicializador": "0x8016983C",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036BDC8",
+      "vtable_final": "0x8036BDC8",
+      "tipo_r5": 92
+    },
+    {
+      "indice": 8,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E496C",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150144",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80366700",
+      "vtable_final": "0x80366700",
+      "tipo_r5": 93
+    },
+    {
+      "indice": 9,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4A74",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150244",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80366AF0",
+      "vtable_final": "0x80366AF0",
+      "tipo_r5": 94
+    },
+    {
+      "indice": 10,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4B7C",
+      "tamanho": "0x1690",
+      "inicializador": "0x8018B560",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036FDD0",
+      "vtable_final": "0x8036FDD0",
+      "tipo_r5": 95
+    },
+    {
+      "indice": 11,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4C84",
+      "tamanho": "0x16A4",
+      "inicializador": "0x801694EC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036B960",
+      "vtable_final": "0x8036B960",
+      "tipo_r5": 96
+    },
+    {
+      "indice": 12,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4D8C",
+      "tamanho": "0x16A4",
+      "inicializador": "0x801694EC",
+      "vtable_override": "0x8035B088",
+      "vtable_candidata_init": "0x8036B960",
+      "vtable_final": "0x8035B088",
+      "tipo_r5": 97
+    },
+    {
+      "indice": 13,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E4F4C",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150340",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80366D18",
+      "vtable_final": "0x80366D18",
+      "tipo_r5": 98
+    },
+    {
+      "indice": 14,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E5054",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150340",
+      "vtable_override": "0x8035AE90",
+      "vtable_candidata_init": "0x80366D18",
+      "vtable_final": "0x8035AE90",
+      "tipo_r5": 99
+    },
+    {
+      "indice": 15,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E5214",
+      "tamanho": "0x1698",
+      "inicializador": "0x80150388",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80366D18",
+      "vtable_final": "0x80366D18",
+      "tipo_r5": 100
+    },
+    {
+      "indice": 16,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E531C",
+      "tamanho": "0x1698",
+      "inicializador": "0x80150388",
+      "vtable_override": "0x8035AC98",
+      "vtable_candidata_init": "0x80366D18",
+      "vtable_final": "0x8035AC98",
+      "tipo_r5": 101
+    },
+    {
+      "indice": 17,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E54DC",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80169194",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036B728",
+      "vtable_final": "0x8036B728",
+      "tipo_r5": 102
+    },
+    {
+      "indice": 18,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E55E4",
+      "tamanho": "0x1698",
+      "inicializador": "0x80169034",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036B728",
+      "vtable_final": "0x8036B728",
+      "tipo_r5": 103
+    },
+    {
+      "indice": 19,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E56EC",
+      "tamanho": "0x16BC",
+      "inicializador": "0x801504BC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80366D18",
+      "vtable_final": "0x80366D18",
+      "tipo_r5": 104
+    },
+    {
+      "indice": 20,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E57F4",
+      "tamanho": "0x16BC",
+      "inicializador": "0x801504BC",
+      "vtable_override": "0x8035AAA0",
+      "vtable_candidata_init": "0x80366D18",
+      "vtable_final": "0x8035AAA0",
+      "tipo_r5": 105
+    },
+    {
+      "indice": 21,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E59B4",
+      "tamanho": "0x16AC",
+      "inicializador": "0x80168AAC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036B288",
+      "vtable_final": "0x8036B288",
+      "tipo_r5": 106
+    },
+    {
+      "indice": 22,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E5ABC",
+      "tamanho": "0x16AC",
+      "inicializador": "0x80168AAC",
+      "vtable_override": "0x8035A8A0",
+      "vtable_candidata_init": "0x8036B288",
+      "vtable_final": "0x8035A8A0",
+      "tipo_r5": 107
+    },
+    {
+      "indice": 23,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E5C7C",
+      "tamanho": "0x16AC",
+      "inicializador": "0x80150A4C",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803671A0",
+      "vtable_final": "0x803671A0",
+      "tipo_r5": 108
+    },
+    {
+      "indice": 24,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E5D84",
+      "tamanho": "0x16AC",
+      "inicializador": "0x80150A4C",
+      "vtable_override": "0x8035A6A0",
+      "vtable_candidata_init": "0x803671A0",
+      "vtable_final": "0x8035A6A0",
+      "tipo_r5": 109
+    },
+    {
+      "indice": 25,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E5F48",
+      "tamanho": "0x1698",
+      "inicializador": "0x80150ACC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803675C8",
+      "vtable_final": "0x803675C8",
+      "tipo_r5": 110
+    },
+    {
+      "indice": 26,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E6050",
+      "tamanho": "0x1698",
+      "inicializador": "0x80150ACC",
+      "vtable_override": "0x8035A4A8",
+      "vtable_candidata_init": "0x803675C8",
+      "vtable_final": "0x8035A4A8",
+      "tipo_r5": 111
+    },
+    {
+      "indice": 27,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E6210",
+      "tamanho": "0x1690",
+      "inicializador": "0x80168A60",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036B288",
+      "vtable_final": "0x8036B288",
+      "tipo_r5": 112
+    },
+    {
+      "indice": 28,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E6318",
+      "tamanho": "0x1690",
+      "inicializador": "0x80168A60",
+      "vtable_override": "0x8035A2B0",
+      "vtable_candidata_init": "0x8036B288",
+      "vtable_final": "0x8035A2B0",
+      "tipo_r5": 113
+    },
+    {
+      "indice": 29,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E64D8",
+      "tamanho": "0x16A4",
+      "inicializador": "0x801686F8",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036AE20",
+      "vtable_final": "0x8036AE20",
+      "tipo_r5": 114
+    },
+    {
+      "indice": 30,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E65E0",
+      "tamanho": "0x16A4",
+      "inicializador": "0x801686F8",
+      "vtable_override": "0x8035A0B8",
+      "vtable_candidata_init": "0x8036AE20",
+      "vtable_final": "0x8035A0B8",
+      "tipo_r5": 115
+    },
+    {
+      "indice": 31,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E67A0",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150C38",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803677F0",
+      "vtable_final": "0x803677F0",
+      "tipo_r5": 116
+    },
+    {
+      "indice": 32,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E68A8",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150C38",
+      "vtable_override": "0x80359EC0",
+      "vtable_candidata_init": "0x803677F0",
+      "vtable_final": "0x80359EC0",
+      "tipo_r5": 117
+    },
+    {
+      "indice": 33,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E6A68",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150C38",
+      "vtable_override": "0x80359CC8",
+      "vtable_candidata_init": "0x803677F0",
+      "vtable_final": "0x80359CC8",
+      "tipo_r5": 118
+    },
+    {
+      "indice": 34,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E6B7C",
+      "tamanho": "0x1698",
+      "inicializador": "0x80150C84",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803679E8",
+      "vtable_final": "0x803679E8",
+      "tipo_r5": 119
+    },
+    {
+      "indice": 35,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E6C84",
+      "tamanho": "0x1698",
+      "inicializador": "0x80150C84",
+      "vtable_override": "0x80359AD0",
+      "vtable_candidata_init": "0x803679E8",
+      "vtable_final": "0x80359AD0",
+      "tipo_r5": 120
+    },
+    {
+      "indice": 36,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E6E44",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150DE4",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80367DD8",
+      "vtable_final": "0x80367DD8",
+      "tipo_r5": 121
+    },
+    {
+      "indice": 37,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E6F4C",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150DE4",
+      "vtable_override": "0x803598DC",
+      "vtable_candidata_init": "0x80367DD8",
+      "vtable_final": "0x803598DC",
+      "tipo_r5": 122
+    },
+    {
+      "indice": 38,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E710C",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150E2C",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80367DD8",
+      "vtable_final": "0x80367DD8",
+      "tipo_r5": 123
+    },
+    {
+      "indice": 39,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E7214",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150E2C",
+      "vtable_override": "0x803596E8",
+      "vtable_candidata_init": "0x80367DD8",
+      "vtable_final": "0x803596E8",
+      "tipo_r5": 124
+    },
+    {
+      "indice": 40,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E73D4",
+      "tamanho": "0x16F4",
+      "inicializador": "0x80167A34",
+      "vtable_override": null,
+      "vtable_candidata_init": null,
+      "vtable_final": null,
+      "tipo_r5": 125
+    },
+    {
+      "indice": 41,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E74DC",
+      "tamanho": "0x16F4",
+      "inicializador": "0x80167A34",
+      "vtable_override": "0x803594F0",
+      "vtable_candidata_init": null,
+      "vtable_final": "0x803594F0",
+      "tipo_r5": 126
+    },
+    {
+      "indice": 42,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E76AC",
+      "tamanho": "0x16B8",
+      "inicializador": "0x80166CD0",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036A880",
+      "vtable_final": "0x8036A880",
+      "tipo_r5": 127
+    },
+    {
+      "indice": 43,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E77B4",
+      "tamanho": "0x16B8",
+      "inicializador": "0x80166CD0",
+      "vtable_override": "0x803592F8",
+      "vtable_candidata_init": "0x8036A880",
+      "vtable_final": "0x803592F8",
+      "tipo_r5": 128
+    },
+    {
+      "indice": 44,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E7974",
+      "tamanho": "0x1698",
+      "inicializador": "0x80169ACC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036BFF0",
+      "vtable_final": "0x8036BFF0",
+      "tipo_r5": 129
+    },
+    {
+      "indice": 45,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E7A7C",
+      "tamanho": "0x1698",
+      "inicializador": "0x80169ACC",
+      "vtable_override": "0x80359100",
+      "vtable_candidata_init": "0x8036BFF0",
+      "vtable_final": "0x80359100",
+      "tipo_r5": 130
+    },
+    {
+      "indice": 46,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E7C3C",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150E74",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80367DD8",
+      "vtable_final": "0x80367DD8",
+      "tipo_r5": 131
+    },
+    {
+      "indice": 47,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E7D44",
+      "tamanho": "0x1690",
+      "inicializador": "0x80150F70",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80367FD0",
+      "vtable_final": "0x80367FD0",
+      "tipo_r5": 132
+    },
+    {
+      "indice": 48,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E7E4C",
+      "tamanho": "0x1690",
+      "inicializador": "0x80151070",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803683C0",
+      "vtable_final": "0x803683C0",
+      "tipo_r5": 133
+    },
+    {
+      "indice": 49,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E7F54",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80166984",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036A628",
+      "vtable_final": "0x8036A628",
+      "tipo_r5": 134
+    },
+    {
+      "indice": 50,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E805C",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80166984",
+      "vtable_override": "0x80358F08",
+      "vtable_candidata_init": "0x8036A628",
+      "vtable_final": "0x80358F08",
+      "tipo_r5": 135
+    },
+    {
+      "indice": 51,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E821C",
+      "tamanho": "0x1690",
+      "inicializador": "0x80151170",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803683C0",
+      "vtable_final": "0x803683C0",
+      "tipo_r5": 136
+    },
+    {
+      "indice": 52,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E8324",
+      "tamanho": "0x1690",
+      "inicializador": "0x80151170",
+      "vtable_override": "0x80358D10",
+      "vtable_candidata_init": "0x803683C0",
+      "vtable_final": "0x80358D10",
+      "tipo_r5": 137
+    },
+    {
+      "indice": 53,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E84E4",
+      "tamanho": "0x1690",
+      "inicializador": "0x80151170",
+      "vtable_override": "0x80358B18",
+      "vtable_candidata_init": "0x803683C0",
+      "vtable_final": "0x80358B18",
+      "tipo_r5": 138
+    },
+    {
+      "indice": 54,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E85F8",
+      "tamanho": "0x169C",
+      "inicializador": "0x801511B8",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803683C0",
+      "vtable_final": "0x803683C0",
+      "tipo_r5": 139
+    },
+    {
+      "indice": 55,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E8700",
+      "tamanho": "0x169C",
+      "inicializador": "0x801511B8",
+      "vtable_override": "0x80358920",
+      "vtable_candidata_init": "0x803683C0",
+      "vtable_final": "0x80358920",
+      "tipo_r5": 140
+    },
+    {
+      "indice": 56,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E88C0",
+      "tamanho": "0x1690",
+      "inicializador": "0x80166928",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036A628",
+      "vtable_final": "0x8036A628",
+      "tipo_r5": 141
+    },
+    {
+      "indice": 57,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E89C8",
+      "tamanho": "0x1690",
+      "inicializador": "0x80166928",
+      "vtable_override": "0x80358728",
+      "vtable_candidata_init": "0x8036A628",
+      "vtable_final": "0x80358728",
+      "tipo_r5": 142
+    },
+    {
+      "indice": 58,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E8B88",
+      "tamanho": "0x16B8",
+      "inicializador": "0x80151428",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803685E8",
+      "vtable_final": "0x803685E8",
+      "tipo_r5": 143
+    },
+    {
+      "indice": 59,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E8C90",
+      "tamanho": "0x16B8",
+      "inicializador": "0x80151428",
+      "vtable_override": "0x80358530",
+      "vtable_candidata_init": "0x803685E8",
+      "vtable_final": "0x80358530",
+      "tipo_r5": 144
+    },
+    {
+      "indice": 60,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E8E50",
+      "tamanho": "0x1A84",
+      "inicializador": "0x80151F70",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803688B0",
+      "vtable_final": "0x803688B0",
+      "tipo_r5": 145
+    },
+    {
+      "indice": 61,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E8F58",
+      "tamanho": "0x1690",
+      "inicializador": "0x8015348C",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80368AF0",
+      "vtable_final": "0x80368AF0",
+      "tipo_r5": 146
+    },
+    {
+      "indice": 62,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9060",
+      "tamanho": "0x1690",
+      "inicializador": "0x8015348C",
+      "vtable_override": "0x80358338",
+      "vtable_candidata_init": "0x80368AF0",
+      "vtable_final": "0x80358338",
+      "tipo_r5": 147
+    },
+    {
+      "indice": 63,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9220",
+      "tamanho": "0x16A8",
+      "inicializador": "0x80166518",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036A1B0",
+      "vtable_final": "0x8036A1B0",
+      "tipo_r5": 148
+    },
+    {
+      "indice": 64,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9328",
+      "tamanho": "0x16A8",
+      "inicializador": "0x80166518",
+      "vtable_override": "0x80358140",
+      "vtable_candidata_init": "0x8036A1B0",
+      "vtable_final": "0x80358140",
+      "tipo_r5": 149
+    },
+    {
+      "indice": 65,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E94E8",
+      "tamanho": "0x1690",
+      "inicializador": "0x801664D0",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x8036A1B0",
+      "vtable_final": "0x8036A1B0",
+      "tipo_r5": 150
+    },
+    {
+      "indice": 66,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E95F0",
+      "tamanho": "0x1690",
+      "inicializador": "0x801664D0",
+      "vtable_override": "0x80357F48",
+      "vtable_candidata_init": "0x8036A1B0",
+      "vtable_final": "0x80357F48",
+      "tipo_r5": 151
+    },
+    {
+      "indice": 67,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 68,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E97B0",
+      "tamanho": "0xF6C",
+      "inicializador": "0x801A10FC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80350198",
+      "vtable_final": "0x80350198",
+      "tipo_r5": 153
+    },
+    {
+      "indice": 69,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E98B8",
+      "tamanho": "0xD00",
+      "inicializador": "0x801C83E0",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80373968",
+      "vtable_final": "0x80373968",
+      "tipo_r5": 154
+    },
+    {
+      "indice": 70,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E99C0",
+      "tamanho": "0xDFC",
+      "inicializador": "0x801D738C",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803750C4",
+      "vtable_final": "0x803750C4",
+      "tipo_r5": 155
+    },
+    {
+      "indice": 71,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9AC8",
+      "tamanho": "0x3EA0",
+      "inicializador": "0x801AA478",
+      "vtable_override": null,
+      "vtable_candidata_init": null,
+      "vtable_final": null,
+      "tipo_r5": 156
+    },
+    {
+      "indice": 72,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9BD0",
+      "tamanho": "0x13F8",
+      "inicializador": "0x801AC4D4",
+      "vtable_override": null,
+      "vtable_candidata_init": null,
+      "vtable_final": null,
+      "tipo_r5": 157
+    },
+    {
+      "indice": 73,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9CD8",
+      "tamanho": "0x1690",
+      "inicializador": "0x800AF074",
+      "vtable_override": "0x80357D50",
+      "vtable_candidata_init": null,
+      "vtable_final": "0x80357D50",
+      "tipo_r5": 158
+    },
+    {
+      "indice": 74,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9DEC",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80165DD4",
+      "vtable_override": "0x80375A68",
+      "vtable_candidata_init": "0x80369B68",
+      "vtable_final": "0x80375A68",
+      "tipo_r5": 159
+    },
+    {
+      "indice": 75,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9F00",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80165DD4",
+      "vtable_override": "0x8035B480",
+      "vtable_candidata_init": "0x80369B68",
+      "vtable_final": "0x8035B480",
+      "tipo_r5": 160
+    },
+    {
+      "indice": 76,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA014",
+      "tamanho": "0x1A84",
+      "inicializador": "0x80151F70",
+      "vtable_override": "0x80375C68",
+      "vtable_candidata_init": "0x803688B0",
+      "vtable_final": "0x80375C68",
+      "tipo_r5": 161
+    },
+    {
+      "indice": 77,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA1F0",
+      "tamanho": "0x137C",
+      "inicializador": "0x801D3840",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80374798",
+      "vtable_final": "0x80374798",
+      "tipo_r5": 162
+    },
+    {
+      "indice": 78,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA2F8",
+      "tamanho": "0xD68",
+      "inicializador": "0x801E6F24",
+      "vtable_override": "0x80375568",
+      "vtable_candidata_init": "0x80375E68",
+      "vtable_final": "0x80375568",
+      "tipo_r5": 163
+    },
+    {
+      "indice": 79,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA448",
+      "tamanho": "0x16E4",
+      "inicializador": "0x801A6BB4",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80371460",
+      "vtable_final": "0x80371460",
+      "tipo_r5": 164
+    },
+    {
+      "indice": 80,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E5F48",
+      "tamanho": "0x1698",
+      "inicializador": "0x80150ACC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803675C8",
+      "vtable_final": "0x803675C8",
+      "tipo_r5": 110
+    },
+    {
+      "indice": 81,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA550",
+      "tamanho": "0x1698",
+      "inicializador": "0x8016983C",
+      "vtable_override": "0x8036BBD0",
+      "vtable_candidata_init": "0x8036BDC8",
+      "vtable_final": "0x8036BBD0",
+      "tipo_r5": 166
+    },
+    {
+      "indice": 82,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 83,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 84,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 85,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 86,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 87,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 88,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 89,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA710",
+      "tamanho": "0x1690",
+      "inicializador": "0x80206EC0",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377678",
+      "vtable_final": "0x80377678",
+      "tipo_r5": 174
+    },
+    {
+      "indice": 90,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA818",
+      "tamanho": "0x1698",
+      "inicializador": "0x80169034",
+      "vtable_override": "0x80357B58",
+      "vtable_candidata_init": "0x8036B728",
+      "vtable_final": "0x80357B58",
+      "tipo_r5": 175
+    },
+    {
+      "indice": 91,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA9D8",
+      "tamanho": "0x1698",
+      "inicializador": "0x80150C84",
+      "vtable_override": "0x80357960",
+      "vtable_candidata_init": "0x803679E8",
+      "vtable_final": "0x80357960",
+      "tipo_r5": 176
+    },
+    {
+      "indice": 92,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EAAEC",
+      "tamanho": "0x16B8",
+      "inicializador": "0x80207074",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377870",
+      "vtable_final": "0x80377870",
+      "tipo_r5": 177
+    },
+    {
+      "indice": 93,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EABF4",
+      "tamanho": "0x16F4",
+      "inicializador": "0x80207234",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377A68",
+      "vtable_final": "0x80377A68",
+      "tipo_r5": 178
+    },
+    {
+      "indice": 94,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EACFC",
+      "tamanho": "0x16D0",
+      "inicializador": "0x802073F8",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377A68",
+      "vtable_final": "0x80377A68",
+      "tipo_r5": 179
+    },
+    {
+      "indice": 95,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EAE04",
+      "tamanho": "0x1690",
+      "inicializador": "0x8015348C",
+      "vtable_override": "0x80357768",
+      "vtable_candidata_init": "0x80368AF0",
+      "vtable_final": "0x80357768",
+      "tipo_r5": 180
+    },
+    {
+      "indice": 96,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EAF18",
+      "tamanho": "0x1690",
+      "inicializador": "0x8020A6F0",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377EF8",
+      "vtable_final": "0x80377EF8",
+      "tipo_r5": 181
+    },
+    {
+      "indice": 97,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EB020",
+      "tamanho": "0x1690",
+      "inicializador": "0x8020A6F0",
+      "vtable_override": "0x80357570",
+      "vtable_candidata_init": "0x80377EF8",
+      "vtable_final": "0x80357570",
+      "tipo_r5": 182
+    },
+    {
+      "indice": 98,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9328",
+      "tamanho": "0x16A8",
+      "inicializador": "0x80166518",
+      "vtable_override": "0x80358140",
+      "vtable_candidata_init": "0x8036A1B0",
+      "vtable_final": "0x80358140",
+      "tipo_r5": 149
+    },
+    {
+      "indice": 99,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 100,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 101,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 102,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 103,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 104,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 105,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 106,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 107,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E97B0",
+      "tamanho": "0xF6C",
+      "inicializador": "0x801A10FC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80350198",
+      "vtable_final": "0x80350198",
+      "tipo_r5": 153
+    },
+    {
+      "indice": 108,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA448",
+      "tamanho": "0x16E4",
+      "inicializador": "0x801A6BB4",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80371460",
+      "vtable_final": "0x80371460",
+      "tipo_r5": 164
+    },
+    {
+      "indice": 109,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA550",
+      "tamanho": "0x1698",
+      "inicializador": "0x8016983C",
+      "vtable_override": "0x8036BBD0",
+      "vtable_candidata_init": "0x8036BDC8",
+      "vtable_final": "0x8036BBD0",
+      "tipo_r5": 166
+    },
+    {
+      "indice": 110,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E97B0",
+      "tamanho": "0xF6C",
+      "inicializador": "0x801A10FC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80350198",
+      "vtable_final": "0x80350198",
+      "tipo_r5": 153
+    },
+    {
+      "indice": 111,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA448",
+      "tamanho": "0x16E4",
+      "inicializador": "0x801A6BB4",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80371460",
+      "vtable_final": "0x80371460",
+      "tipo_r5": 164
+    },
+    {
+      "indice": 112,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA550",
+      "tamanho": "0x1698",
+      "inicializador": "0x8016983C",
+      "vtable_override": "0x8036BBD0",
+      "vtable_candidata_init": "0x8036BDC8",
+      "vtable_final": "0x8036BBD0",
+      "tipo_r5": 166
+    },
+    {
+      "indice": 113,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E98B8",
+      "tamanho": "0xD00",
+      "inicializador": "0x801C83E0",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80373968",
+      "vtable_final": "0x80373968",
+      "tipo_r5": 154
+    },
+    {
+      "indice": 114,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA710",
+      "tamanho": "0x1690",
+      "inicializador": "0x80206EC0",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377678",
+      "vtable_final": "0x80377678",
+      "tipo_r5": 174
+    },
+    {
+      "indice": 115,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EAAEC",
+      "tamanho": "0x16B8",
+      "inicializador": "0x80207074",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377870",
+      "vtable_final": "0x80377870",
+      "tipo_r5": 177
+    },
+    {
+      "indice": 116,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EABF4",
+      "tamanho": "0x16F4",
+      "inicializador": "0x80207234",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377A68",
+      "vtable_final": "0x80377A68",
+      "tipo_r5": 178
+    },
+    {
+      "indice": 117,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EACFC",
+      "tamanho": "0x16D0",
+      "inicializador": "0x802073F8",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377A68",
+      "vtable_final": "0x80377A68",
+      "tipo_r5": 179
+    },
+    {
+      "indice": 118,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E98B8",
+      "tamanho": "0xD00",
+      "inicializador": "0x801C83E0",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80373968",
+      "vtable_final": "0x80373968",
+      "tipo_r5": 154
+    },
+    {
+      "indice": 119,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA710",
+      "tamanho": "0x1690",
+      "inicializador": "0x80206EC0",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377678",
+      "vtable_final": "0x80377678",
+      "tipo_r5": 174
+    },
+    {
+      "indice": 120,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EAAEC",
+      "tamanho": "0x16B8",
+      "inicializador": "0x80207074",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377870",
+      "vtable_final": "0x80377870",
+      "tipo_r5": 177
+    },
+    {
+      "indice": 121,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EABF4",
+      "tamanho": "0x16F4",
+      "inicializador": "0x80207234",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377A68",
+      "vtable_final": "0x80377A68",
+      "tipo_r5": 178
+    },
+    {
+      "indice": 122,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EACFC",
+      "tamanho": "0x16D0",
+      "inicializador": "0x802073F8",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80377A68",
+      "vtable_final": "0x80377A68",
+      "tipo_r5": 179
+    },
+    {
+      "indice": 123,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E99C0",
+      "tamanho": "0xDFC",
+      "inicializador": "0x801D738C",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803750C4",
+      "vtable_final": "0x803750C4",
+      "tipo_r5": 155
+    },
+    {
+      "indice": 124,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E99C0",
+      "tamanho": "0xDFC",
+      "inicializador": "0x801D738C",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x803750C4",
+      "vtable_final": "0x803750C4",
+      "tipo_r5": 155
+    },
+    {
+      "indice": 125,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9AC8",
+      "tamanho": "0x3EA0",
+      "inicializador": "0x801AA478",
+      "vtable_override": null,
+      "vtable_candidata_init": null,
+      "vtable_final": null,
+      "tipo_r5": 156
+    },
+    {
+      "indice": 126,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9AC8",
+      "tamanho": "0x3EA0",
+      "inicializador": "0x801AA478",
+      "vtable_override": null,
+      "vtable_candidata_init": null,
+      "vtable_final": null,
+      "tipo_r5": 156
+    },
+    {
+      "indice": 127,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9BD0",
+      "tamanho": "0x13F8",
+      "inicializador": "0x801AC4D4",
+      "vtable_override": null,
+      "vtable_candidata_init": null,
+      "vtable_final": null,
+      "tipo_r5": 157
+    },
+    {
+      "indice": 128,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9328",
+      "tamanho": "0x16A8",
+      "inicializador": "0x80166518",
+      "vtable_override": "0x80358140",
+      "vtable_candidata_init": "0x8036A1B0",
+      "vtable_final": "0x80358140",
+      "tipo_r5": 149
+    },
+    {
+      "indice": 129,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9BD0",
+      "tamanho": "0x13F8",
+      "inicializador": "0x801AC4D4",
+      "vtable_override": null,
+      "vtable_candidata_init": null,
+      "vtable_final": null,
+      "tipo_r5": 157
+    },
+    {
+      "indice": 130,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9328",
+      "tamanho": "0x16A8",
+      "inicializador": "0x80166518",
+      "vtable_override": "0x80358140",
+      "vtable_candidata_init": "0x8036A1B0",
+      "vtable_final": "0x80358140",
+      "tipo_r5": 149
+    },
+    {
+      "indice": 131,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9DEC",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80165DD4",
+      "vtable_override": "0x80375A68",
+      "vtable_candidata_init": "0x80369B68",
+      "vtable_final": "0x80375A68",
+      "tipo_r5": 159
+    },
+    {
+      "indice": 132,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9F00",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80165DD4",
+      "vtable_override": "0x8035B480",
+      "vtable_candidata_init": "0x80369B68",
+      "vtable_final": "0x8035B480",
+      "tipo_r5": 160
+    },
+    {
+      "indice": 133,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9DEC",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80165DD4",
+      "vtable_override": "0x80375A68",
+      "vtable_candidata_init": "0x80369B68",
+      "vtable_final": "0x80375A68",
+      "tipo_r5": 159
+    },
+    {
+      "indice": 134,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E9F00",
+      "tamanho": "0x16A0",
+      "inicializador": "0x80165DD4",
+      "vtable_override": "0x8035B480",
+      "vtable_candidata_init": "0x80369B68",
+      "vtable_final": "0x8035B480",
+      "tipo_r5": 160
+    },
+    {
+      "indice": 135,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA014",
+      "tamanho": "0x1A84",
+      "inicializador": "0x80151F70",
+      "vtable_override": "0x80375C68",
+      "vtable_candidata_init": "0x803688B0",
+      "vtable_final": "0x80375C68",
+      "tipo_r5": 161
+    },
+    {
+      "indice": 136,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA014",
+      "tamanho": "0x1A84",
+      "inicializador": "0x80151F70",
+      "vtable_override": "0x80375C68",
+      "vtable_candidata_init": "0x803688B0",
+      "vtable_final": "0x80375C68",
+      "tipo_r5": 161
+    },
+    {
+      "indice": 137,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA1F0",
+      "tamanho": "0x137C",
+      "inicializador": "0x801D3840",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80374798",
+      "vtable_final": "0x80374798",
+      "tipo_r5": 162
+    },
+    {
+      "indice": 138,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA1F0",
+      "tamanho": "0x137C",
+      "inicializador": "0x801D3840",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80374798",
+      "vtable_final": "0x80374798",
+      "tipo_r5": 162
+    },
+    {
+      "indice": 139,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA2F8",
+      "tamanho": "0xD68",
+      "inicializador": "0x801E6F24",
+      "vtable_override": "0x80375568",
+      "vtable_candidata_init": "0x80375E68",
+      "vtable_final": "0x80375568",
+      "tipo_r5": 163
+    },
+    {
+      "indice": 140,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 141,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 142,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 143,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 144,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EA2F8",
+      "tamanho": "0xD68",
+      "inicializador": "0x801E6F24",
+      "vtable_override": "0x80375568",
+      "vtable_candidata_init": "0x80375E68",
+      "vtable_final": "0x80375568",
+      "tipo_r5": 163
+    },
+    {
+      "indice": 145,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 146,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 147,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 148,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    },
+    {
+      "indice": 149,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E56EC",
+      "tamanho": "0x16BC",
+      "inicializador": "0x801504BC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80366D18",
+      "vtable_final": "0x80366D18",
+      "tipo_r5": 104
+    },
+    {
+      "indice": 150,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800E56EC",
+      "tamanho": "0x16BC",
+      "inicializador": "0x801504BC",
+      "vtable_override": null,
+      "vtable_candidata_init": "0x80366D18",
+      "vtable_final": "0x80366D18",
+      "tipo_r5": 104
+    },
+    {
+      "indice": 151,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EB1E0",
+      "tamanho": "0x1690",
+      "inicializador": "0x800AF074",
+      "vtable_override": "0x80378C60",
+      "vtable_candidata_init": null,
+      "vtable_final": "0x80378C60",
+      "tipo_r5": 156
+    },
+    {
+      "indice": 152,
+      "valido_fabrica": true,
+      "alvo_switch": "0x800EB2F4",
+      "tamanho": "0x1690",
+      "inicializador": "0x800AF074",
+      "vtable_override": "0x80378A68",
+      "vtable_candidata_init": null,
+      "vtable_final": "0x80378A68",
+      "tipo_r5": 157
+    },
+    {
+      "indice": 153,
+      "alvo_switch": null,
+      "valido_fabrica": false
+    }
+  ]
+}

@@ -1053,10 +1053,15 @@ a associação Player↔ator segue pendente (V1).
 
 ---
 
-## Reconciliação da fase 6 (14/12/2026) — HEAD `40ff9d22`
+## Reconciliação da fase 6 (14/12/2026) — HEAD analisado `40ff9d22`
 
-Revisão independente do commit `40ff9d22`. Nada foi executado no Dolphin nesta
+Revisão independente do commit `40ff9d22`. As correções desta rodada foram
+registradas no commit `9cef2003` (`fase t`). Nada foi executado no Dolphin nesta
 rodada; somente análise estática e testes offline.
+
+> **CI:** o repositório não tem workflow de CI para este projeto. Os resultados
+> de teste citados aqui foram executados localmente pelo agente e não têm
+> confirmação independente de CI.
 
 ### Fábrica do Player (`FUN_800EB4F0`)
 
@@ -1080,6 +1085,19 @@ rodada; somente análise estática e testes offline.
 - **Conclusão:** não é possível escolher um índice de P2 só com evidência
   estática. `1` é o único candidato não nulo de mesmo layout, mas é subclasse,
   não a classe do Player.
+- **Artefato completo:** `00-comum/evidencias/fabrica_player_154_casos.json`
+  (154 linhas com índice, alvo do switch, tamanho, inicializador e vtable).
+- **Vtable `0x8035B878` (índice 1) vs Player:**
+  - `+0x08` destrutores equivalentes (diff = um `beq` morto; FE de no-op);
+  - `+0x1B4` getter de ID (`0x56` vs `0x55`), chamado por `FUN_801E72C0` com
+    retorno ignorado;
+  - `+0x1F4` retorna uma **tabela de ponteiros** (`0x8036BA70`) em vez da string
+    `"MS00_0_F"` (`0x803664FC`) que o Player retorna. `FUN_8014FCBC` usa esse
+    retorno como nome em `FUN_80031BE0`, então o índice 1 quebra esse caminho.
+    **FE contrária à compatibilidade; P para o comportamento final.**
+- **Vtable `0x80358140` (64/98/128/130):** difere em `+0x08` (destrutor),
+  `+0x74` (update), `+0x1B4` (ID `0x95`), `+0x1EC` (init) e `+0x1F4`. É outra
+  classe; não é candidata a segundo Player. `128/130` estão fora dos contadores.
 
 ### Evidência V1/V2/V3
 
@@ -1102,7 +1120,9 @@ rodada; somente análise estática e testes offline.
 - `spawn_mailbox_slot5.py`: `1 <= slots <= 33`, `slots >= slot+1`, backup que cobre
   a região alterada, `--apply --confirm WRITE`, `--rollback ... --confirm
   ROLLBACK`, verificação por gravação e rollback automático em falha.
-- Testes offline: `75 passed` em `00-comum/ferramentas/tests`.
+- Testes offline: `77 passed` na última execução local em
+  `00-comum/ferramentas/tests` (execução do agente; o projeto não tem workflow de
+  CI que a confirme independentemente).
 
 **POC continua NÃO APROVADA.**
 

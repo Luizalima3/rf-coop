@@ -143,17 +143,20 @@ def aplicar(
 
     backup = criar_backup(memoria, caminho_backup, slots)
 
-    aplicadas: list[tuple[int, bytes, str]] = []
     try:
         memoria.write_bytes(endereco, VALOR_CLASSE)
-        aplicadas.append((endereco, classe_atual, "tabela_classe"))
         _verificar(memoria, endereco, VALOR_CLASSE, "tabela_classe")
         memoria.write_bytes(MAILBOX, VALOR_MAILBOX)
-        aplicadas.append((MAILBOX, mailbox, "mailbox_spawn"))
         _verificar(memoria, MAILBOX, VALOR_MAILBOX, "mailbox_spawn")
     except Exception as erro:
+        # Uma escrita pode alterar parte da memoria e ainda assim levantar
+        # excecao. Por isso restauramos SEMPRE as duas regioes originais,
+        # independentemente de qual chamada retornou.
         falhas = []
-        for end, original, rotulo in reversed(aplicadas):
+        for end, original, rotulo in (
+            (MAILBOX, mailbox, "mailbox_spawn"),
+            (endereco, classe_atual, "tabela_classe"),
+        ):
             try:
                 memoria.write_bytes(end, original)
                 _verificar(memoria, end, original, rotulo + "(rollback automatico)")

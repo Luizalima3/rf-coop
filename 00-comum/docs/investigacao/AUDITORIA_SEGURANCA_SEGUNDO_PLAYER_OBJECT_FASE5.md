@@ -1,7 +1,8 @@
 # Auditoria de segurança do segundo Player Object (fase 5)
 
 **Data:** 14/12/2026 (revisão da fase 6 sobre a auditoria da fase 5)
-**HEAD de referência:** `40ff9d22d61a4b361a93817ee66bf4bbb99babbd` (`main`, fase 6)
+**HEAD analisado:** `40ff9d22d61a4b361a93817ee66bf4bbb99babbd` (`main`, fase 6)
+**Commit que registra estas alterações:** `9cef200300e38cbf398817212ad4d4ec261a3c8d` (`fase t`)
 **Natureza:** análise estática (decompilação Ghidra, assembly, `symbols.txt`).
 Nenhum spawn, escrita de RAM, hook, patch, Dolphin ou commit.
 **Legenda:** **C** = CONFIRMADO · **FE** = FORTE EVIDÊNCIA · **H** = HIPÓTESE ·
@@ -95,12 +96,16 @@ A tabela de registro de input tem 70 entradas (`0..0x45`), documentada em
 | `DAT_8049E2E0`/`DAT_8049E470` (u32[100]) | `0..99` → 91 índices válidos da fábrica |
 | Tabela de 70 registros de input | **a associação com `+0x54` NÃO foi provada** (ver §2.5); se valesse, `0..0x45` → 69 índices |
 | P1 já ocupa | `0` |
-| **Interseção demonstrada para P2** | **`1..99`** com entrada de switch não nula; `1..0x45` só se a associação de input for provada |
+| **Índices dentro dos limites da fábrica e dos contadores** | **`1..99`** com entrada de switch não nula. **Isto NÃO é uma faixa válida para P2**: são apenas índices que não saem dos arrays; a maioria cria classes com tamanho/vtable diferentes do Player |
 
 **Não existe escolha única demonstrada estaticamente.** O índice `1` é o único
 candidato não nulo que compartilha a classe-base do Player (mesmo inicializador e
 tamanho `0x16A8`), mas sua vtable final é `0x8035B878`, não `0x80366250`.
 A ocupação efetiva das entradas é estado de runtime (P).
+
+O mapeamento completo dos 154 casos (índice, alvo do switch, tamanho,
+inicializador, vtable) está em
+`00-comum/evidencias/fabrica_player_154_casos.json`.
 
 ### 2.5 Fábrica `FUN_800EB4F0`: classes por índice
 
@@ -139,6 +144,49 @@ indexação por `+0x54`. A associação anterior era **presumida** (P).
 métodos diferentes. Não é possível escolher um índice de P2 apenas com as
 evidências atuais; a ocupação das entradas e o comportamento da subclasse exigem
 runtime.
+
+### 2.6 Diferenças de vtable entre os candidatos
+
+#### `0x8035B878` (índice 1) × `0x80366250` (índice 0)
+
+| Slot | Player `0x80366250` | Índice 1 `0x8035B878` | O que é |
+|---|---|---|---|
+| `+0x08` | `0x800E41CC` | `0x800EB900` | destrutor |
+| `+0x1B4` | `0x80150124` | `0x800EB8EC` | getter de ID (retorna `0x55`/`0x56`) |
+| `+0x1F4` | `0x8014FD18` | `0x800EB8F4` | getter de ponteiro estático |
+
+- **`+0x08` (destruição):** os dois destrutores têm o mesmo corpo decompilado.
+  O diff de instruções mostra uma única diferença: um `beq` morto em
+  `0x800EB924` que testa o mesmo `cr0` já consumido em `0x800EB920`. Ambos
+  chamam `FUN_800AF8A0` e devolvem o bloco ao heap. **Diferença no-op
+  semântico (FE).**
+- **`+0x1B4`:** `li r3,0x55; blr` × `li r3,0x56; blr`. É um getter de ID (o mesmo
+  valor passado em `r5` na construção: `0x55` no índice 0, `0x56` no índice 1).
+  O único chamador via vtable é `FUN_801E72C0` (`0x801E7500`), que **ignora o
+  retorno**. Não participa de criação, update, render ou destruição. **C.**
+- **`+0x1F4`:** no Player retorna `0x803664FC` = string **`"MS00_0_F"`**; no
+  índice 1 retorna `0x8036BA70` = **tabela de ponteiros** (não é string).
+  `FUN_8014FCBC` (chamador em `0x8014FCD4`) trata o retorno como `char *` e
+  passa a `FUN_80031BE0` (busca de filho por nome). No índice 1 esse uso recebe
+  uma tabela de ponteiros em vez de um nome. **Incompatibilidade semântica
+  (FE)**, não diferença cosmética.
+
+**Conclusão:** o índice 1 tem o mesmo layout, mas **não é substituto do
+Player**. A compatibilidade funcional é **P** (runtime), com **FE contrária**.
+
+#### `0x80358140` (índices 64/98/128/130) × `0x80366250`
+
+| Slot | Player | `0x80358140` | Observação |
+|---|---|---|---|
+| `+0x08` | `0x800E41CC` | `0x800ECC4C` | destrutor equivalente (mesmo corpo, outro endereço) |
+| `+0x74` | `0x8014FDD4` | `0x80166648` | update: o do Player trata efeito/entidade; o variante trata estados de ação 7/8 e yaw |
+| `+0x1B4` | `0x80150124` | `0x800EB75C` | ID `0x55` → `0x95` |
+| `+0x1EC` | `0x8014FC74` | `0x8016660C` | init chamado no construtor; o variante inicializa `+0x1690/+0x169C` |
+| `+0x1F4` | `0x8014FD18` | `0x800EB754` | retorna `3` em vez do nome `"MS00_0_F"` |
+
+**Conclusão:** 64/98/128/130 são **outra classe**, com update e init diferentes;
+não são candidatos a segundo Player. `128/130` ainda estão fora dos contadores
+(índice `>= 100`).
 
 ---
 
@@ -406,6 +454,7 @@ inicial; P1 jogável e com posição/vtable/ação inalteradas.
 | A13 | Duas instâncias coexistem funcionalmente | **P** |
 | A14 | Registrar manualmente (`FUN_8007B03C` + `+0x15C`) é suficiente | **FE** (mecânica) / **P** (efeitos) |
 | A15 | Teardown corrigido por identidade preserva P1 | **FE** (a especificação); runtime **P** |
+| A16 | Índice 1 pode substituir diretamente o Player | **R** (slot `+0x1F4` devolve tabela de ponteiros, não o nome `"MS00_0_F"`); comportamento final **P** |
 
 **Veredito:** criação e registro têm base estática; update e teardown seguro
 continuam **PENDENTES**. **POC não aprovada.**
