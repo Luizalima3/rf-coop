@@ -328,6 +328,12 @@ processamento de comandos (C, bitmap global) ≠ movimento efetivo (C para P1, P
   escreve `+0x9C`** (inventário de escritas literais em todo o decomp). Ele grava
   `+0x1A8`/`+0x2BC` e chama `FUN_8011940C`, `FUN_8014C15C`, `FUN_800B31A0`.
   A ativação do gate continua **não localizada (P)**.
+- **Ações (scan desta rodada):** os 76 métodos de ação foram varridos no
+  assembly por acessos a `0x9C(rX)`: 14 sítios de leitura/modificação/escrita em
+  5 métodos (`0x8016A2C8`, `0x8016A7C8`, `0x8016ADD4`, `0x8016AE88`,
+  `0x8016C478`, `0x8016D7C0`, `0x8016D878`). Nenhum grava `0x80000000`; os bits
+  setados são `0x04000000/0x08000000/0x20000000` (26/27/29) ou `0x400/0x800/0x2000`,
+  e alguns são limpos por `rlwinm`. **Nenhum escritor do bit 31 nas ações (C).**
 - Valor em runtime: **P**.
 
 ---
