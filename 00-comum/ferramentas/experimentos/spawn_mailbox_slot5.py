@@ -14,13 +14,24 @@ Garantias:
   quanto pelo rollback (nao ha segunda leitura independente);
 - o backup cobre toda a regiao alterada da tabela e da mailbox;
 - cada gravacao e relida e verificada;
-- se uma gravacao falhar (inclusive apos escrita parcial), as DUAS regioes
-  originais sao restauradas, com retentativa por regiao;
+- o rollback e LOCALIZADO: so toca no campo de classe do slot e na mailbox,
+  nunca em slots nao relacionados;
+- antes de restaurar, o estado atual e comparado com o original e com o
+  esperado pos-operacao; estado inesperado vira CONFLITO e nao e sobrescrito;
+- se uma gravacao falhar (inclusive apos escrita parcial), as regioes
+  alteradas sao restauradas, com retentativa por regiao;
 - se o proprio rollback falhar, um arquivo de recuperacao com endereco, regiao,
-  bytes exatos e erro e gravado; se o arquivo nao puder ser gravado, os bytes
-  originais vao na mensagem de erro;
+  bytes originais/atuais/esperados, erro, tentativas e backup de referencia e
+  gravado; se o arquivo nao puder ser gravado, esses bytes vao na mensagem;
 - `--rollback ARQUIVO --confirm ROLLBACK` valida estrutura, tipos, base, stride,
   slots, tamanhos e sha256 do backup antes de restaurar.
+
+O SHA-256 do backup protege apenas os BYTES da tabela e da mailbox; ele NAO
+autentica metadados (base, stride, slots, quando) nem a origem do backup.
+
+Isto NAO e uma transacao atomica: e um rollback compensatorio com recuperacao.
+Se a comunicacao com o Dolphin cair durante a restauracao, as regioes ficam
+pendentes e o arquivo de recuperacao guarda os bytes a reescrever.
 
 Executar apenas com autorizacao explicita e sessao do Dolphin preparada.
 """
@@ -31,7 +42,6 @@ import argparse
 import hashlib
 import json
 import re
-import string
 import struct
 from dataclasses import dataclass
 from datetime import datetime
@@ -53,7 +63,6 @@ RAIZ_REPO = Path(__file__).resolve().parents[3]
 CHAVES_BACKUP = {"quando", "tabela_classe", "mailbox", "sha256"}
 CHAVES_TABELA = {"base", "slots", "stride", "hex"}
 CHAVES_MAILBOX = {"base", "hex"}
-RE_ENDERECO = re.compile(r"0x[0-9A-Fa-f]+")
 RE_SHA256 = re.compile(r"[0-9A-Fa-f]{64}")
 
 
@@ -69,19 +78,20 @@ def _validar_estrutura(dados, chaves: set[str], rotulo: str) -> None:
 
 
 def _validar_endereco(valor, esperado: int, rotulo: str) -> int:
-    if not isinstance(valor, str) or RE_ENDERECO.fullmatch(valor) is None:
-        raise ValueError(f"{rotulo}: endereco invalido {valor!r} (esperado '0x...')")
-    numero = int(valor, 16)
-    if numero != esperado:
-        raise ValueError(f"{rotulo}: endereco 0x{numero:08X} != 0x{esperado:08X}")
-    return numero
+    """Aceita SOMENTE a forma canonica emitida pelo backup: '0x' + 8 hex MAIUSCULAS."""
+    canonico = f"0x{esperado:08X}"
+    if not isinstance(valor, str) or valor != canonico:
+        raise ValueError(f"{rotulo}: esperado exatamente {canonico!r}, recebido {valor!r}")
+    return esperado
 
 
 def _validar_hex(valor, tamanho: int, rotulo: str) -> bytes:
     if not isinstance(valor, str) or len(valor) % 2 != 0:
         raise ValueError(f"{rotulo}: hexadecimal invalido (tipo ou tamanho impar)")
-    if any(caractere not in string.hexdigits for caractere in valor):
-        raise ValueError(f"{rotulo}: hexadecimal contem caracteres invalidos")
+    if any(caractere not in "0123456789abcdef" for caractere in valor):
+        raise ValueError(
+            f"{rotulo}: hexadecimal deve ser minusculo e sem separadores"
+        )
     dados = bytes.fromhex(valor)
     if len(dados) != tamanho:
         raise ValueError(f"{rotulo}: {len(dados)} bytes != esperado {tamanho}")
@@ -144,6 +154,12 @@ def _verificar(memoria, endereco: int, esperado: bytes, rotulo: str) -> None:
 
 
 def _hash(tabela: bytes, mailbox: bytes) -> str:
+    """SHA-256 de tabela+mailbox.
+
+    Protege apenas os BYTES dessas duas regioes. NAO autentica metadados
+    (base, stride, slots, quando) nem a origem do backup: esses campos sao
+    validados estruturalmente, nao criptograficamente.
+    """
     return hashlib.sha256(tabela + mailbox).hexdigest()
 
 
@@ -192,10 +208,12 @@ class Snapshot:
         _validar_endereco(dados["mailbox"]["base"], MAILBOX, "backup.mailbox.base")
 
         stride = dados["tabela_classe"]["stride"]
-        if not isinstance(stride, str) or RE_ENDERECO.fullmatch(stride) is None:
-            raise ValueError(f"backup.tabela_classe.stride invalido: {stride!r}")
-        if int(stride, 16) != TABELA_CLASSE_SLOT:
-            raise ValueError(f"backup.tabela_classe.stride inesperado: {stride}")
+        stride_canonico = f"0x{TABELA_CLASSE_SLOT:X}"
+        if stride != stride_canonico:
+            raise ValueError(
+                f"backup.tabela_classe.stride: esperado exatamente {stride_canonico!r}, "
+                f"recebido {stride!r}"
+            )
 
         tabela = _validar_hex(
             dados["tabela_classe"]["hex"], slots * TABELA_CLASSE_SLOT,
@@ -237,50 +255,119 @@ def _caminho_recuperacao(caminho_backup: Path) -> Path:
     return caminho_backup.parent / f"{caminho_backup.stem}_recuperacao.json"
 
 
+def _regioes_operacao(snapshot: Snapshot, slot: int) -> tuple[dict, ...]:
+    """As duas unicas regioes que a operacao altera, com original e esperado."""
+    endereco = endereco_classe(slot)
+    offset = endereco - TABELA_CLASSE_BASE
+    return (
+        {
+            "regiao": "tabela_classe",
+            "endereco": endereco,
+            "original": snapshot.tabela[offset:offset + len(VALOR_CLASSE)],
+            "esperado": VALOR_CLASSE,
+        },
+        {
+            "regiao": "mailbox_spawn",
+            "endereco": MAILBOX,
+            "original": snapshot.mailbox,
+            "esperado": VALOR_MAILBOX,
+        },
+    )
+
+
 def _restaurar(
     memoria,
     snapshot: Snapshot,
     caminho_backup: Path | None = None,
+    slot: int = 5,
     tentativas: int = TENTATIVAS_RESTAURACAO,
 ) -> None:
-    """Tenta restaurar as DUAS regioes, mesmo se uma delas falhar.
+    """Restauracao LOCALIZADA e compensatoria, com deteccao de conflito.
 
-    Cada regiao tem `tentativas` chances. Se alguma continuar pendente, grava um
-    arquivo de recuperacao com endereco e bytes exatos e levanta erro.
+    So toca nos bytes que a operacao altera (campo de classe do slot e mailbox);
+    slots nao relacionados nunca sao reescritos. Antes de restaurar, compara o
+    estado atual com o original e com o esperado pos-operacao:
+
+    - atual == original  -> nada a fazer;
+    - atual == esperado  -> restaura o original (com retentativa);
+    - qualquer outro     -> CONFLITO: nao sobrescreve; registra os bytes atuais.
+
+    Nao e uma transacao atomica: e rollback compensatorio com recuperacao.
+    Se a comunicacao com o Dolphin cair, as regioes ficam pendentes e o arquivo
+    de recuperacao guarda os bytes que o operador deve reescrever.
     """
-    pendentes = []
-    for endereco, dados, rotulo in (
-        (TABELA_CLASSE_BASE, snapshot.tabela, "tabela_classe"),
-        (MAILBOX, snapshot.mailbox, "mailbox_spawn"),
-    ):
+    estados = []
+    for regiao in _regioes_operacao(snapshot, slot):
+        item = {
+            "regiao": regiao["regiao"],
+            "endereco": f"0x{regiao['endereco']:08X}",
+            "original_hex": regiao["original"].hex(),
+            "esperado_hex": regiao["esperado"].hex(),
+            "atual_hex": None,
+            "erro": None,
+            "tentativas": 0,
+            "status": None,
+            "motivo": None,
+        }
+        try:
+            atual = _ler(memoria, regiao["endereco"], len(regiao["original"]))
+        except Exception as erro:
+            item["status"] = "pendente"
+            item["motivo"] = "falha ao ler o estado atual"
+            item["erro"] = repr(erro)
+            estados.append(item)
+            continue
+        item["atual_hex"] = atual.hex()
+        if atual == regiao["original"]:
+            item["status"] = "ja_original"
+            estados.append(item)
+            continue
+        if atual != regiao["esperado"]:
+            item["status"] = "conflito"
+            item["motivo"] = "estado inesperado (alteracao externa ou escrita parcial)"
+            estados.append(item)
+            continue
+
         ultimo_erro = None
-        for _ in range(max(1, tentativas)):
+        for tentativa in range(1, max(1, tentativas) + 1):
+            item["tentativas"] = tentativa
             try:
-                memoria.write_bytes(endereco, dados)
-                _verificar(memoria, endereco, dados, rotulo + "(rollback)")
+                memoria.write_bytes(regiao["endereco"], regiao["original"])
+                _verificar(
+                    memoria, regiao["endereco"], regiao["original"],
+                    regiao["regiao"] + "(rollback)",
+                )
                 ultimo_erro = None
                 break
             except Exception as erro:
                 ultimo_erro = erro
-        if ultimo_erro is not None:
-            pendentes.append(
-                {
-                    "regiao": rotulo,
-                    "endereco": f"0x{endereco:08X}",
-                    "hex": dados.hex(),
-                    "erro": repr(ultimo_erro),
-                }
-            )
-    if not pendentes:
+        if ultimo_erro is None:
+            item["status"] = "restaurado"
+        else:
+            item["status"] = "pendente"
+            item["motivo"] = "falha ao restaurar"
+            item["erro"] = repr(ultimo_erro)
+        estados.append(item)
+
+    problemas = [e for e in estados if e["status"] in ("pendente", "conflito")]
+    if not problemas:
         return
+
     recuperacao = {
         "quando": datetime.now().isoformat(timespec="seconds"),
-        "instrucao": (
-            "regiao(oes) nao restaurada(s): reescrever os bytes de 'hex' no "
-            "endereco indicado (somente leitura/escrita autorizada) e verificar"
-        ),
-        "pendentes": pendentes,
+        "slot": slot,
         "backup": str(caminho_backup) if caminho_backup else None,
+        "instrucao": (
+            "regiao(oes) nao restaurada(s): conferir 'atual_hex' e reescrever "
+            "'original_hex' no endereco indicado (somente com autorizacao) e verificar"
+        ),
+        "resumo": {
+            "restauradas": [e["regiao"] for e in estados if e["status"] == "restaurado"],
+            "ja_originais": [e["regiao"] for e in estados if e["status"] == "ja_original"],
+            "pendentes": [e["regiao"] for e in estados if e["status"] == "pendente"],
+            "conflitos": [e["regiao"] for e in estados if e["status"] == "conflito"],
+        },
+        "regioes": estados,
     }
     destino = None
     erro_arquivo = None
@@ -294,14 +381,20 @@ def _restaurar(
             destino = None
 
     detalhes = "; ".join(
-        f"{p['regiao']}@0x{p['endereco']} erro={p['erro']}" for p in pendentes
+        f"{p['regiao']}@0x{p['endereco']} status={p['status']} "
+        f"erro={p['erro']} motivo={p['motivo']}"
+        for p in problemas
     )
     if destino is not None:
         raise RuntimeError(
             f"rollback INCOMPLETO: {detalhes}; recuperacao em {destino}"
         )
-    # Sem arquivo de recuperacao: preservar os bytes originais na mensagem.
-    bytes_pendentes = " | ".join(f"{p['regiao']}={p['hex']}" for p in pendentes)
+    # Sem arquivo de recuperacao: preservar original/atual/esperado na mensagem.
+    bytes_pendentes = " | ".join(
+        f"{p['regiao']}@0x{p['endereco']} original={p['original_hex']} "
+        f"atual={p['atual_hex']} esperado={p['esperado_hex']}"
+        for p in problemas
+    )
     motivo = (
         f"FALHA ao gravar recuperacao ({erro_arquivo!r})"
         if erro_arquivo is not None
@@ -341,21 +434,27 @@ def aplicar(
         # Uma escrita pode alterar parte da memoria e ainda assim levantar
         # excecao. Restauramos as duas regioes a partir do MESMO snapshot.
         try:
-            _restaurar(memoria, snapshot, caminho_backup)
+            _restaurar(memoria, snapshot, caminho_backup, slot)
         except Exception as erro_rollback:
             raise RuntimeError(f"falha {erro!r}; {erro_rollback}") from erro
         raise RuntimeError(f"falha {erro!r}; rollback automatico concluido") from erro
     return backup
 
 
-def rollback(memoria, caminho_backup: Path, confirmacao: str | None) -> None:
-    """Restaura a partir do backup validado, tentando as duas regioes."""
+def rollback(
+    memoria, caminho_backup: Path, confirmacao: str | None, slot: int = 5
+) -> None:
+    """Restaura LOCALMENTE a partir do backup validado, detectando conflitos."""
     if confirmacao != CONFIRMACAO_ROLLBACK:
         raise ValueError(f"confirmacao obrigatoria: --confirm {CONFIRMACAO_ROLLBACK}")
     with open(caminho_backup, encoding="utf-8") as arquivo:
         dados = json.load(arquivo)
     snapshot = Snapshot.de_backup(dados)
-    _restaurar(memoria, snapshot, caminho_backup)
+    if not 0 <= slot < snapshot.slots:
+        raise ValueError(
+            f"slot {slot} nao coberto pelo backup (slots={snapshot.slots})"
+        )
+    _restaurar(memoria, snapshot, caminho_backup, slot)
 
 
 def _conectar():
@@ -396,7 +495,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.confirm != CONFIRMACAO_ROLLBACK:
             parser.error(f"--rollback exige --confirm {CONFIRMACAO_ROLLBACK}")
         memoria = _conectar()
-        rollback(memoria, args.rollback, args.confirm)
+        rollback(memoria, args.rollback, args.confirm, args.slot)
         print("rollback concluido e verificado:", args.rollback)
         return 0
 

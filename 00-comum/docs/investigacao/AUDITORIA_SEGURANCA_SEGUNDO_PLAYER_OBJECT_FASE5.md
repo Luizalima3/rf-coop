@@ -134,11 +134,12 @@ Pontos confirmados:
   `+0x1F4` (`0x8014FD18 → 0x800EB8F4`).
 - `0x80358140` difere em 5 slots (`+0x08`, `+0x74`, `+0x1B4`, `+0x1EC`, `+0x1F4`).
 
-**`+0x54` indexa a tabela de 70 registros de input?** Não há evidência. O único
-uso comprovado de `+0x54` é como índice de `DAT_8049E2E0`/`DAT_8049E470`
-(`decomp_004.c:10067-10072`). A tabela de `0x1A40` bytes (`0x8049C500`) é
-salva/restaurada em bloco por `FUN_800C841C/83DC` (`decomp_005.c:3012-3028`), sem
-indexação por `+0x54`. A associação anterior era **presumida** (P).
+**`+0x54` indexa a tabela de 70 registros de input?** Não há evidência. Os usos
+comprovados são `DAT_8049E2E0`/`DAT_8049E470` (u32[100]) em
+`FUN_800AFB38` e `DAT_8048645C` (u8[172]) em `FUN_8007DF64`. A tabela de
+`0x1A40` bytes (`0x8049C500`) é salva/restaurada em bloco por
+`FUN_800C841C/83DC` (`decomp_005.c:3012-3028`), sem indexação por `+0x54`.
+A associação anterior era **presumida** (P/R).
 
 **Conclusão da fase 6:** nenhum índice diferente de `0` produz a classe
 `0x80366250`. O índice `1` produz uma subclasse de mesmo tamanho/layout com 3
@@ -478,5 +479,21 @@ continuam **PENDENTES**. **POC não aprovada.**
 - **A fábrica ainda não demonstrou alternativa segura para P2** (§2.5–2.6).
 - **POC continua NÃO APROVADA.**
 - HEADs preservados: `40ff9d22` (fase 6, analisado), `9cef2003` (registro da fase
-  6), `bdc18423` (fase 7), `60306be8` (fase 8, atual). A análise deste documento
-  foi feita sobre `40ff9d22`; ela não foi refeita no HEAD atual.
+  6), `bdc18423` (fase 7), `60306be8` (fase 8), `eb48680c` (fase 9). A análise
+  deste documento foi feita sobre `40ff9d22`; ela não foi refeita no HEAD atual.
+
+---
+
+## 13. Fase 10 (14/12/2026) — canonicalidade e rollback localizado
+
+- A validação do backup passou a exigir a **forma canônica exata** (endereço
+  `0x` + 8 hex maiúsculos, stride `0x38`, hex minúsculo) e valida estrutura,
+  tipos, tamanhos e SHA-256.
+- O rollback passou a ser **localizado** (campo de classe do slot + mailbox),
+  com detecção de conflito: não sobrescreve alteração externa; registra bytes
+  originais/atuais/esperados em `*_recuperacao.json`.
+- É **rollback compensatório**, não transação atômica.
+- Testes offline locais: `138 passed` (o projeto **não tem CI**).
+- Nenhuma execução no Dolphin nesta rodada; V1/V2/V3 continuam **PENDENTES**.
+- **POC continua NÃO APROVADA.**
+- Relatório completo: `FASE_10_AUDITORIA_COMPLETA.md`.

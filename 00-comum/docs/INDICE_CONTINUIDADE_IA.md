@@ -102,6 +102,23 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - HEADs preservados: `40ff9d22` (fase 6), `9cef2003` (registro), `bdc18423`
   (fase 7), `60306be8` (fase 8).
 
+## FASE 10 (HEAD `eb48680c`, fase 9) — auditoria completa e hardening
+
+- **Backup do spawn (C):** canonicalidade exata de endereço/stride/hex,
+  validação estrita de estrutura, tipos, tamanhos e SHA-256. O hash cobre só os
+  bytes da tabela/mailbox; não autentica metadados nem origem.
+- **Rollback localizado (C):** restaura só o campo de classe do slot e a
+  mailbox, detecta conflito e não sobrescreve alteração externa; arquivo de
+  recuperação com bytes originais/atuais/esperados. É compensatório, não atômico.
+- **Testes offline:** `138 passed` na suíte e `81 passed` no spawn (execução
+  local; **sem CI configurado**).
+- **Fábrica:** nenhuma alternativa segura para P2. Só o índice `0` dá
+  `0x80366250`; o `1` (`0x8035B878`) é incompatível em `+0x1F4`.
+- **V1/V2/V3/P1:** PENDENTES (sessão Dolphin sem jogo acessível, sem GDB stub,
+  sem controles). Nada foi inventado.
+- **POC NÃO APROVADA.**
+- Relatório: `investigacao/FASE_10_AUDITORIA_COMPLETA.md`.
+
 ## Estado atual (13/12/2026) — HISTÓRICO
 
 > Registro da sessão de 13/12; não é a próxima ação. As pendências abaixo foram

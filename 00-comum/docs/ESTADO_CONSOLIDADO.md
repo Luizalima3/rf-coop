@@ -1,4 +1,4 @@
-# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `60306be8`)
+# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `eb48680c`)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em
 `LOG.md`; o registro de sessões antigas fica em `ESTADO_ATUAL.md` (legado).
@@ -6,9 +6,10 @@ Documento enxuto do estado atual. O histórico cronológico completo fica em
 divergência, vale a seção de número mais alto e o bloco corrente.**
 
 > Blocos datados de 13/12 e 14/12 são **históricos**. A reconciliação mais
-> recente está nas seções "Reconciliação documental", "Reconciliação da fase 6"
-> e "Reconciliação da fase 8/9" ao final; o HEAD corrente é `60306be8`
-> (fase 8). HEADs anteriores analisados continuam registrados.
+> recente está nas seções "Reconciliação documental", "Reconciliação da fase 6",
+> "Reconciliação da fase 8/9" e "Fase 10" ao final; o HEAD corrente é
+> `eb48680c` (fase 9) e o trabalho da fase 10 está **não commitado**.
+> HEADs anteriores analisados continuam registrados.
 
 ---
 
@@ -1154,4 +1155,33 @@ offline.
 - **POC continua NÃO APROVADA.**
 - HEADs preservados no histórico: `40ff9d22` (fase 6), `9cef2003` (registro da
   fase 6), `bdc18423` (fase 7), `60306be8` (fase 8).
+
+---
+
+## Fase 10 (14/12/2026) — auditoria completa e hardening
+
+**HEAD real:** `eb48680c` (fase 9). O trabalho da fase 10 está **não commitado**.
+Histórico preservado: `40ff9d22` (fase 6), `9cef2003` (registro), `bdc18423`
+(fase 7), `60306be8` (fase 8), `eb48680c` (fase 9).
+
+- **Backup do spawn endurecido (C):** forma canônica única (`0x` + 8 hex
+  maiúsculos; stride `0x38`; hex minúsculo), validação estrita de estrutura,
+  tipos, tamanhos e SHA-256. O hash protege somente os bytes da tabela/mailbox;
+  não autentica metadados nem origem.
+- **Rollback localizado (C):** restaura só o campo de classe do slot e a
+  mailbox; compara o estado atual com original/esperado e **não sobrescreve**
+  conflitos; registra recuperação com bytes originais/atuais/esperados.
+  É rollback compensatório, **não** transação atômica.
+- **Testes offline (locais, sem CI):** `138 passed` na suíte;
+  `81 passed` em `test_spawn_mailbox_slot5.py`; `py_compile` OK.
+- **Fábrica (C/FE):** artefato `00-comum/evidencias/fabrica_player_154_casos.json`
+  com 154 casos, 129 válidos, 91 alvos distintos. Só o índice `0` produz
+  `0x80366250`; o índice `1` (`0x8035B878`) difere em `+0x08/+0x1B4/+0x1F4` e o
+  `+0x1F4` devolve tabela de ponteiros em vez do nome `"MS00_0_F"`.
+  **Nenhuma alternativa segura demonstrada.**
+- **V1/V2/V3 e estabilidade de P1:** **PENDENTES** nesta rodada (Dolphin aberto
+  sem jogo acessível ao DME, sem GDB stub e sem controles). Nenhum dado foi
+  inventado.
+- **POC continua NÃO APROVADA.**
+- Relatório completo: `investigacao/FASE_10_AUDITORIA_COMPLETA.md`.
 

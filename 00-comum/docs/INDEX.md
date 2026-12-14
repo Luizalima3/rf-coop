@@ -230,7 +230,8 @@
 | Fábrica/índice do Player | `investigacao/AUDITORIA_SEGURANCA_SEGUNDO_PLAYER_OBJECT_FASE5.md` §2.5–2.6 + `evidencias/fabrica_player_154_casos.json` | notas antigas de H1/H2 |
 | Pool de cena / B1A8 | `investigacao/REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md` | `POOLS_DECISAO_06_12.md`, `CAMINHO_DESENHO_DECOMP_06_12.md` |
 | Entidades × assets | `investigacao/CORRELACAO_ENTIDADES_CENA_ASSETS.md` | `MAPA_POOL_ESQUELETO.md` |
-| Síntese do estado | `ESTADO_CONSOLIDADO.md` (§28, “Reconciliação documental” e “Reconciliação da fase 6”) | blocos antigos preservados |
+| Síntese do estado | `ESTADO_CONSOLIDADO.md` (§28, “Reconciliação documental”, “Reconciliação da fase 6”, “Reconciliação da fase 8/9” e “Fase 10”) | blocos antigos preservados |
+| Fase 10 (auditoria completa) | `investigacao/FASE_10_AUDITORIA_COMPLETA.md` | relatórios por assunto acima |
 
 **POC do segundo Player Object: NÃO APROVADA.**
 
@@ -281,7 +282,7 @@
 |---------|-------|
 | Investigação estática | ✅ Completa (13.232 funções Ghidra analisadas) |
 | Documentação técnica | ✅ 50+ relatórios gerados |
-| Testes CLI (mock/offline) | ✅ 82/82 PASS |
+| Testes CLI (mock/offline) | ✅ 141/141 PASS (execução local, sem CI) |
 | Validação dinâmica (Dolphin) | ⚠️ sessões registradas; nenhum gate oficial confirmado |
 | Gates oficiais | **Todos False** |
 | Progresso funcional oficial | **32%** |
