@@ -1,4 +1,4 @@
-# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `5e35a0eb`)
+# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `c49e7d3c`)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em
 `LOG.md`; o registro de sessões antigas fica em `ESTADO_ATUAL.md` (legado).
@@ -8,7 +8,7 @@ divergência, vale a seção de número mais alto e o bloco corrente.**
 > Blocos datados de 13/12 e 14/12 são **históricos**. A reconciliação mais
 > recente está nas seções "Reconciliação documental", "Reconciliação da fase 6",
 > "Reconciliação da fase 8/9" e "Fase 10" ao final; o HEAD corrente é
-> `5e35a0eb` (fase 11). HEADs anteriores analisados continuam registrados.
+> `c49e7d3c` (fase 10 contínua). HEADs anteriores analisados continuam registrados.
 
 ---
 
@@ -33,7 +33,8 @@ divergência, vale a seção de número mais alto e o bloco corrente.**
 - **Alternância de `DAT_80571140`:** **hipótese incompleta**.
 - **Tabela global de ações (`DAT_805711D4+0x128`):** precisa ser isolada ou
   contextualizada.
-- **Teardown:** `FUN_800B29B0` zera `DAT_80571140` incondicionalmente e não
+- **Teardown:** `FUN_800B29B0` zera `DAT_80571140` **quando `+0x140() != 0`** (não em
+  todos os caminhos) e não
   decrementa `DAT_8049E2E0` (risco e vazamento, C).
 - **Nenhuma POC aprovada.**
 - Referências atuais: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`,
@@ -727,7 +728,8 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   unicidade (`FUN_8007AEDC/B03C/AFCC`). O nó do Player fica em `+0x15C`.
 - **CONFIRMADO:** o teardown é `FUN_80074C4C`: remove o nó da lista
   (`FUN_8007AFF0`) e depois chama `vtable+0x18 = FUN_800B29B0`, que **zera
-  `DAT_80571140` incondicionalmente** (`decomp_004.c:12219`), e por fim
+  `DAT_80571140` incondicionalmente** (`decomp_004.c:12219`) **[SUPERADO: a zeragem
+ocorre dentro de `if (+0x140() != 0)`]**, e por fim
   `vtable+0x08 = FUN_800E41CC → FUN_800AF8A0`.
 - **CONFIRMADO (risco):** destruir P2 enquanto o global aponta para P1 apagaria
   o ponteiro de P1. `DAT_8049E470[idx]` é decrementado, mas `DAT_8049E2E0[idx]`
@@ -813,7 +815,8 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
   `DAT_80571140`; escrevem apenas no Player (`param_2`). ~24 métodos não
   decompilados permanecem P.
 - **CONFIRMADO (teardown):** `FUN_800B29B0` zera `DAT_80571140`
-  incondicionalmente e não decrementa `DAT_8049E2E0`. Correção mínima proposta
+  incondicionalmente e não decrementa `DAT_8049E2E0`. **[SUPERADO: a zeragem ocorre
+dentro de `if (+0x140() != 0)`]** Correção mínima proposta
   (não executada): `if (DAT_80571140 == param_1) DAT_80571140 = 0;` preserva o
   comportamento com 1 jogador.
 - **Arquitetura escolhida (FE):** C — Player original + segundo personagem com
@@ -826,7 +829,7 @@ retomar core → spawn PC07 → verificar. Depois: CTRL2/CH1 e D4-D10.
 - **CONFIRMADO:** `FUN_80075094` sempre sobrescreve `DAT_80571140` e registra na lista; não existe caminho pronto de registro sem substituir o global. Registro manual (`FUN_8007B03C` + `objeto+0x15C`) é estruturalmente possível (H).
 - **CONFIRMADO:** update do Player tem dois caminhos: direto em `FUN_8005A4F0/A814` (fase 2, gate `+0x9C < 0`) e pela lista `0x8046AD74` (gate `+0x9C < 0` **e** `+0x140() == 0`, onde `+0x140 = FUN_8005A80C` retorna `+0x1A8`).
 - **CONFIRMADO:** `+0x9C` bit 31 é preservado pelos construtores e por 166 cópias `lwz/stw +0x9C`; nenhuma escrita explícita do bit foi encontrada em `text1`. Origem: P (heap/template).
-- **CONFIRMADO:** teardown `FUN_80074C4C → FUN_800B29B0` (com `FUN_8006D7CC` podendo chamar `FUN_800C4F2C`, que lê o global) zera `DAT_80571140` incondicionalmente e não decrementa `DAT_8049E2E0`.
+- **CONFIRMADO:** teardown `FUN_80074C4C → FUN_800B29B0` (com `FUN_8006D7CC` podendo chamar `FUN_800C4F2C`, que lê o global) zera `DAT_80571140` incondicionalmente e não decrementa `DAT_8049E2E0`. **[SUPERADO: a zeragem ocorre dentro de `if (+0x140() != 0)`]**
 - **PARCIAL:** tabela de ações: 36 ações, **76 métodos**; 0 escritas diretas no objeto de ação/globais; callbacks separados por objeto (65 Player em 24 métodos, 2 ACTION, 1 não resolvido); profundidade dos callbacks P.
 - **Correção de plano:** o primeiro marco deve ser A (segundo Player Object), não a arquitetura final C; nenhuma POC aprovada.
 - Documento: `DECISAO_ARQUITETURAL_PRE_POC_P2.md`.

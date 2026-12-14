@@ -7,7 +7,10 @@
 **RF-Coop** (`Luizalima3/rf-coop`): coop local verdadeiro em *Rune Factory: Frontier* (RUFEMV, NTSC-U)
 no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles independentes.
 
-## ESTADO CORRENTE (12/12/2026) — LEIA PRIMEIRO
+## ESTADO CORRENTE (12/12/2026) - LEIA PRIMEIRO
+
+> **HISTÓRICO:** este bloco é de 12/12. O estado mais recente está nos blocos
+> FASE 6/8/9/10 abaixo e no `ESTADO_CONSOLIDADO.md`; leia-o primeiro.
 
 - **KPAD:** 4 canais confirmados estaticamente (`ReadAllControllerChannels`,
   `0x80043290`; blocos `0x954` B; input do jogador em `+0x844`).
