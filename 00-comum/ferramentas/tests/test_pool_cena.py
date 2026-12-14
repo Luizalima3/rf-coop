@@ -231,3 +231,20 @@ def test_avaliacao_marca_indeterminado_quando_faltam_dados() -> None:
         not camada["callback_elegivel"]
         for camada in dados["avaliacao_por_camada"].values()
     )
+
+
+def test_avaliacao_sem_janela_aprova_tempo_sem_tabela() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "debug"))
+    import inspecao_pool_cena as inspecao
+
+    cena = pool_cena.cena_endereco(0)
+    registro = pool_cena.RegistroDesenho.de_bytes(
+        0, cena, struct.pack(">IIIfII", 0x92A020C0, 0x92A05990, 2, 1.0, 0, 0)
+    )
+    memoria = MemoriaFalsa(pool_cena.CENA_BASE, 0x10000)
+    dados = inspecao._avaliar_registro(
+        memoria, registro, tabela=None, indice_tempo=None, valor_tempo=None,
+        limite_global=None,
+    )
+    assert dados["filtro_tempo"]["resultado"] is True
+    assert dados["filtro_tempo"]["limites"] is None

@@ -229,7 +229,7 @@
 | Fechamento A–E / V1–V3 / POC | `FECHAMENTO_FASES_A_E_ASSOCIACAO_P2.md` | `DECISAO_ARQUITETURAL_PRE_POC_P2.md` |
 | Pool de cena / B1A8 | `investigacao/REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md` | `POOLS_DECISAO_06_12.md`, `CAMINHO_DESENHO_DECOMP_06_12.md` |
 | Entidades × assets | `investigacao/CORRELACAO_ENTIDADES_CENA_ASSETS.md` | `MAPA_POOL_ESQUELETO.md` |
-| Síntese do estado | `ESTADO_CONSOLIDADO.md` (§28 e “Reconciliação documental”) | blocos antigos preservados |
+| Síntese do estado | `ESTADO_CONSOLIDADO.md` (§28, “Reconciliação documental” e “Reconciliação da fase 6”) | blocos antigos preservados |
 
 **POC do segundo Player Object: NÃO APROVADA.**
 

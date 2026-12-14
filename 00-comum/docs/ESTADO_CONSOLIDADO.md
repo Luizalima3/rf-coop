@@ -1051,3 +1051,58 @@ e qual foi superada, com o documento e a seção de origem. Fontes técnicas atu
 **POC continua NÃO APROVADA.** O segundo Player Object não tem validação funcional;
 a associação Player↔ator segue pendente (V1).
 
+---
+
+## Reconciliação da fase 6 (14/12/2026) — HEAD `40ff9d22`
+
+Revisão independente do commit `40ff9d22`. Nada foi executado no Dolphin nesta
+rodada; somente análise estática e testes offline.
+
+### Fábrica do Player (`FUN_800EB4F0`)
+
+- `switchdataD_80357308` tem **154 posições** (`0x268` B), **129 não nulas**
+  (`symbols.txt` + leitura do DOL). Zeros: `67, 82-88, 99, 100-106, 140-143,
+  145-148, 153`.
+- A fábrica exige `índice < 0x9A` **e** `switchdataD_80357308[índice] != 0`
+  (`decomp_006.c:11053`).
+- **`0` é o único índice que produz a classe `0x80366250`** (Player original):
+  `FUN_8014FB80` grava essa vtable e `0` não a sobrescreve.
+- `1` usa o mesmo inicializador e tamanho `0x16A8`, mas sobrescreve a vtable para
+  `0x8035B878` (difere em 3 slots: `+0x08`, `+0x1B4`, `+0x1F4`).
+- `63`/`64` têm tamanho `0x16A8`, mas inicializador diferente (`FUN_80166518`);
+  `64` sobrescreve para `0x80358140` (5 slots diferentes) e compartilha o alvo
+  com `98/128/130`; `128/130` estão fora dos contadores (`>=100`).
+- `DAT_8049E2E0`/`DAT_8049E470` = **u32[100]** (`0x190` cada), então índices
+  `>=100` corrompem memória vizinha.
+- **`+0x54` não indexa a tabela de 70 registros de input** por evidência: o único
+  uso comprovado é nos contadores. A tabela `0x1A40` B é salva/restaurada em bloco
+  por `FUN_800C841C/83DC`. A associação anterior era **presumida**.
+- **Conclusão:** não é possível escolher um índice de P2 só com evidência
+  estática. `1` é o único candidato não nulo de mesmo layout, mas é subclasse,
+  não a classe do Player.
+
+### Evidência V1/V2/V3
+
+- `00-comum/evidencias/validacao_v1_v2_v3_20261214.json` contém **5 leituras
+  idênticas** (`retrace 0xF191`), sem timestamps: é **snapshot repetido**, não 5
+  amostras temporais.
+- Os retraces `0xF0C3/0xF0C5/0xF0C7` citados antes **não existem** no arquivo bruto.
+- O stick do bloco KPAD foi lido em `base+0x840+0x58/0x5C`; o input começa em
+  `base+0x844` (`+0x840` é a contagem de amostras). Esses valores foram
+  **descartados** como leitura de stick.
+- Correção registrada em `investigacao/VALIDACAO_READONLY_V1_V2_V3_14_12.md`.
+
+### Ferramentas
+
+- `achar_pool_cena.py`/`experimento_pool_esqueleto.py`: breakpoint de software
+  `Z0` removido (pode alterar código); `Z1` sem suporte confirmado; agora só
+  polling `read_bytes`.
+- `inspecao_pool_cena.py`: sem janela temporal, filtro aprovado sem tabela; com
+  janela e dados ausentes, `indeterminado`; máscaras 1/2/4 separadas.
+- `spawn_mailbox_slot5.py`: `1 <= slots <= 33`, `slots >= slot+1`, backup que cobre
+  a região alterada, `--apply --confirm WRITE`, `--rollback ... --confirm
+  ROLLBACK`, verificação por gravação e rollback automático em falha.
+- Testes offline: `75 passed` em `00-comum/ferramentas/tests`.
+
+**POC continua NÃO APROVADA.**
+

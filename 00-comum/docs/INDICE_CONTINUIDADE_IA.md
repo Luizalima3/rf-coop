@@ -58,6 +58,26 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 | `pool[0]` | primeiro slot do pool; **não** é sempre o Raguna |
 | Controlador de montaria | `0x8036F2C8`, singleton `0x1F41` (cena 7) |
 
+## FASE 6 (HEAD `40ff9d22`) — revisão independente
+
+- **Fábrica `FUN_800EB4F0`:** `switchdataD_80357308` tem 154 posições (129 não nulas).
+  Só o índice `0` produz a classe `0x80366250` (Player). O índice `1` tem o mesmo
+  layout `0x16A8` e inicializador, mas vtable `0x8035B878` (3 slots diferentes).
+  `63/64` têm `0x16A8` com outro inicializador; `64` = vtable `0x80358140`.
+- **Contadores:** `DAT_8049E2E0`/`DAT_8049E470` = **u32[100]**; índices `>=100`
+  corrompem memória vizinha.
+- **`+0x54`:** indexa os contadores (C). A associação com a tabela de 70 registros
+  de input **não foi provada** (a tabela é salva/restaurada em bloco).
+- **Sem escolha de índice por conveniência:** nenhum índice de P2 pode ser
+  escolhido só com evidência estática; ocupação é runtime.
+- **V1/V2/V3:** `validacao_v1_v2_v3_20261214.json` é **snapshot repetido**
+  (`retrace 0xF191` em 5 leituras iguais, sem timestamps); a leitura de stick do
+  bloco KPAD usou `+0x840` em vez de `+0x844` e foi descartada.
+- **Ferramentas:** `Z0` removido (polling read-only), filtro temporal corrigido,
+  máscaras separadas, script de escrita com backup/verificação/rollback.
+  Testes offline: **75 passed**.
+- **POC NÃO APROVADA.**
+
 ## Estado atual (13/12/2026) — HISTÓRICO
 
 > Registro da sessão de 13/12; não é a próxima ação. As pendências abaixo foram

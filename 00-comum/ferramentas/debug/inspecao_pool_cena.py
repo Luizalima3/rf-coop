@@ -101,9 +101,13 @@ def _avaliar_registro(
         "resultado": visibilidade,
     }
 
-    # (3) filtro de horario: indeterminado quando faltar dado
-    if tabela is None or indice_tempo is None or valor_tempo is None:
-        tempo: object = "indeterminado"
+    # (3) filtro de horario: sem janela, aprovado sem precisar da tabela;
+    #     com janela e sem dados, indeterminado (nunca "passa")
+    if pool_cena.janela_tempo(registro.flags_tempo) is None:
+        tempo: object = True
+        motivo_tempo = None
+    elif tabela is None or indice_tempo is None or valor_tempo is None:
+        tempo = "indeterminado"
         motivo_tempo = "tabela ou variaveis de tempo nao lidas"
     else:
         try:
@@ -122,6 +126,7 @@ def _avaliar_registro(
         "limites": (
             pool_cena.limites_tempo(registro.flags_tempo, tabela, indice_tempo)
             if tabela is not None and indice_tempo is not None
+            and pool_cena.janela_tempo(registro.flags_tempo) is not None
             else None
         ),
     }

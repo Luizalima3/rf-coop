@@ -1,7 +1,7 @@
 # Auditoria de segurança do segundo Player Object (fase 5)
 
-**Data:** 14/12/2026
-**HEAD de referência:** `3f1e4ea3aa925b841ebaa88eff89292f9f8988ef` (`main`, fase 5)
+**Data:** 14/12/2026 (revisão da fase 6 sobre a auditoria da fase 5)
+**HEAD de referência:** `40ff9d22d61a4b361a93817ee66bf4bbb99babbd` (`main`, fase 6)
 **Natureza:** análise estática (decompilação Ghidra, assembly, `symbols.txt`).
 Nenhum spawn, escrita de RAM, hook, patch, Dolphin ou commit.
 **Legenda:** **C** = CONFIRMADO · **FE** = FORTE EVIDÊNCIA · **H** = HIPÓTESE ·
@@ -35,8 +35,11 @@ destruída sem comprometer P1?
 1. `DAT_8049E2E0` e `DAT_8049E470` têm **0x190 bytes cada** (`symbols.txt`), ou
    seja **100 u32**. A fábrica aceita índice até `0x99` (153): índices
    `100..153` escrevem **fora** dos arrays (no array seguinte e adiante). **C.**
-2. O índice de P2 precisa estar em `1..0x45` (fábrica, contadores e tabela de
-   registro de input de 70 entradas), não em `0..0x99`. **C** para os limites.
+2. O índice de P2 não pode ser escolhido por faixa numérica: a fábrica aceita até
+   `0x99`, os contadores só `0..99` e a associação com a tabela de 70 registros de
+   input **não foi provada**. O índice `0` é o único que produz a classe
+   `0x80366250`; o `1` produz a subclasse `0x8035B878`. **C** para os limites;
+   escolha do índice **P**.
 3. `FUN_800AFB38` só escreve globais nos **contadores indexados**; o resto é
    por instância (`piVar1`). `FUN_800AF074` e `FUN_8014BE08` também operam na
    instância, mas usam o heap global e tabelas de callbacks compartilhadas.
@@ -84,20 +87,58 @@ A tabela de registro de input tem 70 entradas (`0..0x45`), documentada em
 `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md` e
 `REVISAO_DESENHO_CICLO_VIDA_P2.md` §2.1.
 
-### 2.4 Índice de P2
+### 2.4 Índice de P2 (CORRIGIDO na fase 6)
 
-| Restrição | Faixa válida |
+| Restrição | Faixa / estado |
 |---|---|
-| Fábrica | `0..0x99` |
-| `DAT_8049E2E0`/`DAT_8049E470` (u32[100]) | `0..99` |
-| Registro de input (70 entradas) | `0..0x45` |
+| Fábrica: `switchdataD_80357308` (154 posições, 129 não nulas) | índices com entrada não nula; zeros em `67, 82-88, 99, 100-106, 140-143, 145-148, 153` |
+| `DAT_8049E2E0`/`DAT_8049E470` (u32[100]) | `0..99` → 91 índices válidos da fábrica |
+| Tabela de 70 registros de input | **a associação com `+0x54` NÃO foi provada** (ver §2.5); se valesse, `0..0x45` → 69 índices |
 | P1 já ocupa | `0` |
-| **Interseção para P2** | **`1..0x45`** |
+| **Interseção demonstrada para P2** | **`1..99`** com entrada de switch não nula; `1..0x45` só se a associação de input for provada |
 
-Não existe escolha única demonstrada estaticamente. O menor candidato é `1`;
-a ocupação da entrada `1` da tabela de 70 registros e dos contadores só pode ser
-verificada em runtime (P). **Não escolher índice por conveniência:** a regra é
-`1..0x45` e a escolha final exige a leitura de ocupação.
+**Não existe escolha única demonstrada estaticamente.** O índice `1` é o único
+candidato não nulo que compartilha a classe-base do Player (mesmo inicializador e
+tamanho `0x16A8`), mas sua vtable final é `0x8035B878`, não `0x80366250`.
+A ocupação efetiva das entradas é estado de runtime (P).
+
+### 2.5 Fábrica `FUN_800EB4F0`: classes por índice
+
+`FUN_800EB4F0` valida `param_1 < 0x9A` **e** `switchdataD_80357308[param_1] != 0`
+(`decomp_006.c:11053`). A tabela de saltos tem 154 posições de 4 bytes
+(`lbl_80357308`, `symbols.txt`, `0x268` bytes), com 129 alvos não nulos.
+
+| Índice | Inicializador | Tamanho | Vtable final | Compatibilidade com o Player |
+|---|---|---|---|---|
+| `0` | `FUN_8014FB80` | `0x16A8` | **`0x80366250`** | **classe original** |
+| `1` | `FUN_8014FB80` | `0x16A8` | `0x8035B878` (override) | mesmo layout/base; 3 slots diferentes (`+0x08`, `+0x1B4`, `+0x1F4`) |
+| `63` | `FUN_80166518` | `0x16A8` | definida por `FUN_80166518` | tamanho igual; layout **não provado** |
+| `64` | `FUN_80166518` | `0x16A8` | `0x80358140` (override) | tamanho igual; 5 slots diferentes; layout **não provado** |
+| `98`, `128`, `130` | mesmo alvo de `64` | `0x16A8` | `0x80358140` | `128`/`130` estão fora de `DAT_8049E2E0` (>=100) |
+| demais válidos | vários (`FUN_80150c38`, `FUN_80151170`, ...) | `0x1690`..`0x1A84` | várias | **não** compatíveis por tamanho |
+
+Pontos confirmados:
+
+- `FUN_8014FB80` grava `*param_1 = &DAT_80366250` (`decomp_011.c:1458-1470`);
+  `FUN_8007E210` grava `param_1[0x54] = param_2` e chama `+0xC0`
+  (`decomp_002.c:19152-19161`).
+- A vtable `0x80366250` e as alternativas têm `0x1F8` bytes (`symbols.txt`).
+- `0x8035B878` difere de `0x80366250` em apenas 3 slots:
+  `+0x08` (`0x800E41CC → 0x800EB900`), `+0x1B4` (`0x80150124 → 0x800EB8EC`) e
+  `+0x1F4` (`0x8014FD18 → 0x800EB8F4`).
+- `0x80358140` difere em 5 slots (`+0x08`, `+0x74`, `+0x1B4`, `+0x1EC`, `+0x1F4`).
+
+**`+0x54` indexa a tabela de 70 registros de input?** Não há evidência. O único
+uso comprovado de `+0x54` é como índice de `DAT_8049E2E0`/`DAT_8049E470`
+(`decomp_004.c:10067-10072`). A tabela de `0x1A40` bytes (`0x8049C500`) é
+salva/restaurada em bloco por `FUN_800C841C/83DC` (`decomp_005.c:3012-3028`), sem
+indexação por `+0x54`. A associação anterior era **presumida** (P).
+
+**Conclusão da fase 6:** nenhum índice diferente de `0` produz a classe
+`0x80366250`. O índice `1` produz uma subclasse de mesmo tamanho/layout com 3
+métodos diferentes. Não é possível escolher um índice de P2 apenas com as
+evidências atuais; a ocupação das entradas e o comportamento da subclasse exigem
+runtime.
 
 ---
 
@@ -352,7 +393,7 @@ inicial; P1 jogável e com posição/vtable/ação inalteradas.
 |---|---|---|
 | A1 | `DAT_8049E2E0` e `DAT_8049E470` são u32[100] (0x190 cada) | **C** |
 | A2 | Índices `100..153` da fábrica saem dos arrays | **C** |
-| A3 | Faixa válida de índice para P2 = `1..0x45` | **C** (limites); índice exato **P** |
+| A3 | Faixa válida de índice para P2: `1..99` com entrada de switch não nula (`1..0x45` só se a associação de input for provada) | **C** (limites); índice exato **P** |
 | A4 | `FUN_800AFB38` só escreve globais nos contadores | **C** |
 | A5 | `FUN_800AF074` inicializa a instância | **C** |
 | A6 | `FUN_8014BE08` usa heap/tabela de callbacks global | **C** |

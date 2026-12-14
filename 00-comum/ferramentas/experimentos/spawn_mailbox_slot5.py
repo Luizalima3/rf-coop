@@ -34,6 +34,7 @@ OFFSET_CLASSE = 0x35
 MAILBOX = 0x80408220
 MAILBOX_TAMANHO = 0x14
 CONFIRMACAO = "WRITE"
+CONFIRMACAO_ROLLBACK = "ROLLBACK"
 VALOR_CLASSE = b"\x02\x00"
 VALOR_MAILBOX = struct.pack(">IIfff", 1, 5, 60.0, 1.0, 323.0)
 RAIZ_REPO = Path(__file__).resolve().parents[3]
@@ -45,8 +46,23 @@ def endereco_classe(slot: int = 5) -> int:
     return TABELA_CLASSE_BASE + slot * TABELA_CLASSE_SLOT + OFFSET_CLASSE
 
 
-def plano(slot: int = 5) -> list[dict]:
+def validar_limites(slot: int, slots: int) -> None:
+    """Garante que o backup cobre a regiao da tabela que sera alterada."""
+    if not 1 <= slots <= TABELA_CLASSE_SLOTS:
+        raise ValueError(f"slots deve estar em 1..{TABELA_CLASSE_SLOTS}: {slots}")
+    if slots < slot + 1:
+        raise ValueError(f"slots ({slots}) nao cobre o slot {slot}")
+    endereco = endereco_classe(slot)
+    if not (
+        TABELA_CLASSE_BASE <= endereco
+        and endereco + len(VALOR_CLASSE) <= TABELA_CLASSE_BASE + slots * TABELA_CLASSE_SLOT
+    ):
+        raise ValueError("backup nao cobre a regiao alterada da tabela de classe")
+
+
+def plano(slot: int = 5, slots: int = TABELA_CLASSE_SLOTS) -> list[dict]:
     """Descreve as gravacoes sem tocar em memoria."""
+    validar_limites(slot, slots)
     return [
         {
             "regiao": "tabela_classe",
@@ -85,6 +101,8 @@ def _hash(tabela: bytes, mailbox: bytes) -> str:
 
 def criar_backup(memoria, caminho: Path, slots: int = TABELA_CLASSE_SLOTS) -> dict:
     """Le e grava em disco a tabela inteira e a mailbox. Nao escreve RAM."""
+    if not 1 <= slots <= TABELA_CLASSE_SLOTS:
+        raise ValueError(f"slots deve estar em 1..{TABELA_CLASSE_SLOTS}: {slots}")
     tabela = _ler(memoria, TABELA_CLASSE_BASE, slots * TABELA_CLASSE_SLOT)
     mailbox = _ler(memoria, MAILBOX, MAILBOX_TAMANHO)
     backup = {
@@ -111,9 +129,10 @@ def aplicar(
     slot: int = 5,
     slots: int = TABELA_CLASSE_SLOTS,
 ) -> dict:
-    """Aplica as duas gravacoes com backup e verificacao. Exige confirmacao."""
+    """Aplica as duas gravacoes com backup, verificacao e rollback automatico."""
     if confirmacao != CONFIRMACAO:
         raise ValueError(f"confirmacao obrigatoria: --confirm {CONFIRMACAO}")
+    validar_limites(slot, slots)
     endereco = endereco_classe(slot)
     tabela = _ler(memoria, TABELA_CLASSE_BASE, slots * TABELA_CLASSE_SLOT)
     mailbox = _ler(memoria, MAILBOX, MAILBOX_TAMANHO)
@@ -124,15 +143,34 @@ def aplicar(
 
     backup = criar_backup(memoria, caminho_backup, slots)
 
-    memoria.write_bytes(endereco, VALOR_CLASSE)
-    _verificar(memoria, endereco, VALOR_CLASSE, "tabela_classe")
-    memoria.write_bytes(MAILBOX, VALOR_MAILBOX)
-    _verificar(memoria, MAILBOX, VALOR_MAILBOX, "mailbox_spawn")
+    aplicadas: list[tuple[int, bytes, str]] = []
+    try:
+        memoria.write_bytes(endereco, VALOR_CLASSE)
+        aplicadas.append((endereco, classe_atual, "tabela_classe"))
+        _verificar(memoria, endereco, VALOR_CLASSE, "tabela_classe")
+        memoria.write_bytes(MAILBOX, VALOR_MAILBOX)
+        aplicadas.append((MAILBOX, mailbox, "mailbox_spawn"))
+        _verificar(memoria, MAILBOX, VALOR_MAILBOX, "mailbox_spawn")
+    except Exception as erro:
+        falhas = []
+        for end, original, rotulo in reversed(aplicadas):
+            try:
+                memoria.write_bytes(end, original)
+                _verificar(memoria, end, original, rotulo + "(rollback automatico)")
+            except Exception as erro_rollback:
+                falhas.append(f"{rotulo}: {erro_rollback!r}")
+        if falhas:
+            raise RuntimeError(
+                f"falha {erro!r}; rollback automatico INCOMPLETO: {falhas}"
+            ) from erro
+        raise RuntimeError(f"falha {erro!r}; rollback automatico concluido") from erro
     return backup
 
 
-def rollback(memoria, caminho_backup: Path) -> None:
+def rollback(memoria, caminho_backup: Path, confirmacao: str | None) -> None:
     """Restaura a tabela e a mailbox do backup, verificando cada regiao."""
+    if confirmacao != CONFIRMACAO_ROLLBACK:
+        raise ValueError(f"confirmacao obrigatoria: --confirm {CONFIRMACAO_ROLLBACK}")
     with open(caminho_backup, encoding="utf-8") as arquivo:
         backup = json.load(arquivo)
     tabela = bytes.fromhex(backup["tabela_classe"]["hex"])
@@ -167,20 +205,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--backup", type=Path, default=None)
     args = parser.parse_args(argv)
 
+    if not args.rollback:
+        try:
+            validar_limites(args.slot, args.slots)
+        except ValueError as erro:
+            parser.error(str(erro))
+
     backup_path = args.backup or (
         RAIZ_REPO / "00-comum" / "evidencias"
         / f"spawn_mailbox_slot5_backup_{datetime.now():%Y%m%d_%H%M%S}.json"
     )
 
     if args.rollback:
+        if args.confirm != CONFIRMACAO_ROLLBACK:
+            parser.error(f"--rollback exige --confirm {CONFIRMACAO_ROLLBACK}")
         memoria = _conectar()
-        rollback(memoria, args.rollback)
+        rollback(memoria, args.rollback, args.confirm)
         print("rollback concluido e verificado:", args.rollback)
         return 0
 
     if not args.apply:
         print("PLANO (nada foi gravado):")
-        for item in plano(args.slot):
+        for item in plano(args.slot, args.slots):
             print("  ", item)
         print(f"Para executar: --apply --confirm {CONFIRMACAO}")
         return 0
@@ -192,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     backup = aplicar(memoria, backup_path, args.confirm, args.slot, args.slots)
     print("gravacao aplicada e verificada.")
     print("backup:", backup_path, "sha256:", backup["sha256"])
-    print("rollback:", f"--rollback {backup_path}")
+    print("rollback:", f"--rollback {backup_path} --confirm {CONFIRMACAO_ROLLBACK}")
     return 0
 
 
