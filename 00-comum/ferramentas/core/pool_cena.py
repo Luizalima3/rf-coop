@@ -65,6 +65,12 @@ FLAG_TEMPO_JANELA_1 = 0x1000
 TABELA_TEMPO = 0x8034FD78
 TABELA_TEMPO_PASSO = 5
 
+# Limite global de desenho consultado por FUN_800450E8 (DAT_803C1C90).
+LIMITE_DESENHO = 0x803C1C90
+
+# Mascaras de camada realmente usadas pelo chamador (1, 2 e 4).
+CAMADAS = (1, 2, 4)
+
 
 class LeitorMemoria(Protocol):
     """Interface minima: apenas leitura."""
@@ -137,6 +143,20 @@ def janela_tempo(flags: int) -> int | None:
     if flags & FLAG_TEMPO_JANELA_1:
         return 1
     return 0
+
+
+def teste_visibilidade(flags: int, limite_global: int) -> bool:
+    """Reproduz FUN_80031774: flags 0x3010 e, se houver limite, flag 0x2."""
+    if (flags & 0x3010) != 0x3010:
+        return False
+    if limite_global == 0:
+        return True
+    return bool(flags & 0x2)
+
+
+def camadas_que_passam(mascara_registro: int, camadas: tuple[int, ...] = CAMADAS) -> tuple[int, ...]:
+    """Camadas reais (1/2/4) cujo bit esta presente. Nao e a uniao das mascaras."""
+    return tuple(camada for camada in camadas if mascara_registro & camada)
 
 
 def limites_tempo(flags: int, tabela: bytes, indice: int) -> tuple[int, int] | None:

@@ -168,12 +168,19 @@ Detalhe completo: `AUDITORIA_FINAL_CONSUMO_INPUT_ISOLAMENTO_P2.md`.
   virtual: nunca localizado.
 - **DESCOBERTA (fechamento G7):** o leitor de comando dentro do ator é
   **`FUN_8014D9A4(id)` → `FUN_800a3168(mgr,id)` → `FUN_800a3130` (decodifica
-  bit/idx/canal) → `FUN_800a6adc` (consulta o BINDING corrente do ctrl selecionado)** —
+  bit/idx/canal) → `FUN_800a6adc`** —
   chamado por `FUN_8013DD20` (vtable+0x0C) com id `0x36` (`decomp_010.c:2034, 2065`).
-  A leitura respeita `manager+0x3314` a cada acesso → C2-B válido no ponto de leitura.
-- **CORRIGIDO:** o consumidor usa o **binding** (bytecode `ctrl+0x10`), não o buffer
+  ~~A leitura respeita `manager+0x3314` a cada acesso → C2-B válido no ponto de leitura.~~
+  **SUPERADO (14/12/2026):** `FUN_800A6ADC`/`FUN_800A6A24` leem o **bitmap global fixo
+  `0x8049287E`**; não consultam o binding do ctrl nem `+0x3314`. Ver §28 e
+  `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md` §2.
+- ~~**CORRIGIDO:** o consumidor usa o **binding** (bytecode `ctrl+0x10`), não o buffer
   `+0x28` — buffer é interface produtor/script; `FUN_8009BF34` tem só 3 sítios, nenhum
-  no ator.
+  no ator.~~
+  **SUPERADO (14/12/2026):** o leitor `FUN_800A6A24` não usa `ctrl+0x10`; lê o bitmap
+  global. `ctrl+0x10` recebe o ponteiro do bytecode em `FUN_8009BE04`, mas não é o que
+  o consumidor do ator consulta. A parte “`FUN_8009BF34` tem 3 sítios, nenhum no ator”
+  continua válida para o buffer `+0x28`.
 - **CORRIGIDO (escopo):** `FUN_8013DD20` (+0x0C) roda ANTES de `FUN_800938DC` (+0x10) —
   o hook de alternância deve cobrir o **nó inteiro de `FUN_80074EB8`** (3 chamadas
   virtuais), não só `FUN_800938DC`.
@@ -1004,4 +1011,43 @@ entre RAM emulada e região mapeada do processo**, que é o que
 Aprovada somente quando: delta de base confirmado → V1, V2, V3 executados com
 sucesso → binding de movimento identificado → correção de identidade do teardown
 projetada e validada.
+
+---
+
+## Reconciliação documental (14/12/2026) — HEAD `3f1e4ea3`
+
+Esta seção não substitui evidência antiga: registra qual afirmação continua válida
+e qual foi superada, com o documento e a seção de origem. Fontes técnicas atuais:
+`AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`,
+`AUDITORIA_DEFINITIVA_CAMINHO_MOVIMENTO_RAGUNA.md`,
+`AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`,
+`FECHAMENTO_FASES_A_E_ASSOCIACAO_P2.md`,
+`investigacao/REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md`,
+`investigacao/CORRELACAO_ENTIDADES_CENA_ASSETS.md`.
+
+### Afirmações corrigidas / superadas
+
+| Documento | Seção | Afirmação | Estado novo | Evidência |
+|---|---|---|---|---|
+| `ESTADO_CONSOLIDADO.md` | §1d | `FUN_8014D9A4(0x36)` consulta o binding do ctrl e respeita `+0x3314` | **SUPERADA** | `FUN_800A6ADC`→`FUN_800A6A24` lê `0x8049287E`; §28 e auditoria definitiva §2 |
+| `ESTADO_CONSOLIDADO.md` | §1d | consumidor usa o binding `ctrl+0x10` | **SUPERADA** (o leitor não usa `ctrl+0x10`) | idem |
+| `AUDITORIA_FINAL_CONSUMO_INPUT_ISOLAMENTO_P2.md` | §4.1 | leitura consulta o binding corrente e depende de `+0x3314` | **SUPERADA** (banner já no topo do documento) | auditoria definitiva §2 |
+| `INDICE_CONTINUIDADE_IA.md` | “Auditoria FINAL (14/12)” | mesma conclusão de binding/`+0x3314` | **SUPERADA** (anotação já presente) | idem |
+| `ESTADO_CONSOLIDADO.md` | §1d | `FUN_8006E668` não consome input | **VÁLIDA** | auditoria final §3.1 |
+| `ESTADO_CONSOLIDADO.md` | §1d | consumidor no ator = `FUN_8013DD20` → `FUN_8014D9A4(0x36)` | **VÁLIDA** | `decomp_010.c:2034, 2065` |
+| `ESTADO_CONSOLIDADO.md` | §1d | POC-1 não aprovada | **VÁLIDA** | falta binding de movimento |
+| `investigacao/CORRELACAO_ENTIDADES_CENA_ASSETS.md` | §13 | artefatos de `pool_cena_20261213` “não versionados” | **CORRIGIDA** | estão no commit `3f1e4ea3` (fase 5) |
+| `ESTADO_CONSOLIDADO.md` | §1d/§28 | pool de cena = elo dos personagens | **PENDENTE** (ver revisão do pool) | `REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md` |
+
+### Quatro conceitos distintos
+
+| Conceito | Identificador | O que é | Não confundir com |
+|---|---|---|---|
+| Ator humanoide do pool | `0x804863D8[slot]`, vtable `0x80363E80` | objeto de ator; raiz visual em `+0x70`; corpo skinned C164 | Player Object, `pool[0]` fixo |
+| Player Object | `DAT_80571140`, classe `0x80366250`, 0x16A8 B | objeto do jogador criado por `FUN_800EB4F0`, registrado em `0x8046AD74`; dono da física/stick | ator do pool |
+| `pool[0]` | `0x804863D8[0]` | primeiro slot do pool de atores; vtable varia (`0x803500D0` no ride) | “é sempre o Raguna/jogador” (REFUTADO) |
+| Controlador de montaria | `0x8036F2C8`, singleton id `0x1F41` (cena 7) | objeto de cena que lê stick só com `+0xAC==1` via scripts de montaria | controlador de caminhada |
+
+**POC continua NÃO APROVADA.** O segundo Player Object não tem validação funcional;
+a associação Player↔ator segue pendente (V1).
 

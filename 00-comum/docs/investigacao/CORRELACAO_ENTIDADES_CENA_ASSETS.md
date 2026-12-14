@@ -320,7 +320,8 @@ Ferramentas do repositório usadas: `inspecao_pool_cena.py`,
 
 ## 13. Artefatos
 
-Em `00-comum/evidencias/pool_cena_20261213/` (não versionados):
+Em `00-comum/evidencias/pool_cena_20261213/` (versionados no commit
+`3f1e4ea3`, fase 5):
 
 - `pool_cena_snapshot.json` / `.txt`
 - `comparacao_3_capturas.json`

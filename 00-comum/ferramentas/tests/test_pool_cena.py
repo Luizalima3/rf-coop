@@ -170,3 +170,64 @@ def test_le_cena_recusa_cena_fora_da_ram() -> None:
     memoria = MemoriaFalsa(pool_cena.CENA_BASE, 0x5000)
     with pytest.raises(ValueError, match="fora das regioes"):
         pool_cena.ler_cena(memoria, indice_cena=0x500)
+
+
+# ---------- gates de visibilidade e camadas ----------
+
+@pytest.mark.parametrize(
+    ("flags", "limite", "esperado"),
+    [
+        (0x3036, 0, True),    # 0x3010 presente; sem limite global
+        (0x3036, 1, True),    # limite ativo, mas bit 0x2 (cull off) presente
+        (0x3034, 1, False),   # limite ativo e bit 0x2 ausente
+        (0x3034, 0, True),    # sem limite global, 0x2 nao importa
+        (0x2036, 0, False),   # falta 0x1000
+        (0x1036, 0, False),   # falta 0x2000
+        (0x3006, 0, False),   # falta 0x10
+    ],
+)
+def test_teste_visibilidade(flags: int, limite: int, esperado: bool) -> None:
+    assert pool_cena.teste_visibilidade(flags, limite) is esperado
+
+
+@pytest.mark.parametrize(
+    ("mascara", "esperado"),
+    [
+        (0, ()),
+        (1, (1,)),
+        (2, (2,)),
+        (4, (4,)),
+        (6, (2, 4)),
+        (7, (1, 2, 4)),
+    ],
+)
+def test_camadas_nao_sao_unidas(mascara: int, esperado: tuple) -> None:
+    assert pool_cena.camadas_que_passam(mascara) == esperado
+
+
+def test_tempo_indeterminado_nao_vira_passa() -> None:
+    with pytest.raises(ValueError):
+        pool_cena.passa_filtro_tempo(0x800, b"", 0, 0)
+    with pytest.raises(ValueError):
+        pool_cena.limites_tempo(0x800, b"\0" * 5, 1)
+
+
+def test_avaliacao_marca_indeterminado_quando_faltam_dados() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "debug"))
+    import inspecao_pool_cena as inspecao
+
+    cena = pool_cena.cena_endereco(0)
+    registro = pool_cena.RegistroDesenho.de_bytes(
+        0, cena, struct.pack(">IIIfII", 0x92A020C0, 0x92A05990, 2, 1.0, 0, 0x800)
+    )
+    memoria = MemoriaFalsa(pool_cena.CENA_BASE, 0x10000)
+    dados = inspecao._avaliar_registro(
+        memoria, registro, tabela=None, indice_tempo=None, valor_tempo=None,
+        limite_global=None,
+    )
+    assert dados["filtro_tempo"]["resultado"] == "indeterminado"
+    assert dados["visibilidade"]["resultado"] == "indeterminado"
+    assert all(
+        not camada["callback_elegivel"]
+        for camada in dados["avaliacao_por_camada"].values()
+    )

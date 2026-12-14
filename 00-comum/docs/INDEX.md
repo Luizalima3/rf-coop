@@ -1,8 +1,8 @@
 # Documentação RF-Coop — Índice Oficial
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-13  
-> **Versão:** 2.0  
+> **Última atualização:** 2026-12-14  
+> **Versão:** 2.1  
 > **Projeto:** RF-Coop — Cooperação local em Rune Factory Frontier NTSC-U  
 > **Arquitetura ativa:** Dolphin + PowerPC (Linha A) — ModernGekko não suporta hooks no estado atual
 
@@ -50,6 +50,10 @@
 ├── AUDITORIA_COMPLETA_PROXIMA_ETAPA_RF_COOP.md                   # Tipos de cena e montaria 0x1F41 (12/12)
 ├── AUDITORIA_IDENTIDADE_CONTROLADOR_MOVIMENTO_RAGUNA.md          # Identidade do controlador 0x8036F2C8 (12/12)
 ├── PLANO_DESTRAVAMENTO_MOVIMENTO_COOP.md                         # Plano consolidado de movimento (12/12)
+├── AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md  # Bitmap global 0x8049287E, IDs e deslocamento (12/12)
+├── AUDITORIA_DEFINITIVA_CAMINHO_MOVIMENTO_RAGUNA.md              # Caminho de movimento do Player Object (12/12)
+├── FECHAMENTO_FASES_A_E_ASSOCIACAO_P2.md                         # Fases A–E, V1–V3, POC não aprovada (13/12)
+├── INDICE_CONTINUIDADE_IA.md                                     # Índice curto para retomar o trabalho
 │
 ├── mapas/                        # Mapas de memória e estruturas
 │   ├── mapas.md                  # Índice dos mapas
@@ -147,6 +151,8 @@
 │   ├── CAMINHO_DESENHO_REAL_06_12.md
 │   ├── REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md # Revisão do pool 0x8C: ABI, registro +0x730, B1A8 = desenho (13/12)
 │   ├── CORRELACAO_ENTIDADES_CENA_ASSETS.md       # Correlação entidades Dolphin × HXMB/HXHB locais (13/12)
+│   ├── AUDITORIA_SEGURANCA_SEGUNDO_PLAYER_OBJECT_FASE5.md # Arrays, índice, construtores, teardown e ledger do P2 (14/12)
+│   ├── VALIDACAO_READONLY_V1_V2_V3_14_12.md      # V1/V2/V3 no Dolphin: bloqueios e leituras (14/12)
 │   ├── CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md
 │   ├── COOP_LOCAL_IMPLEMENTACAO_06_12.md
 │   ├── DESENHO_RESOLVIDO_06_12.md
@@ -210,6 +216,25 @@
 
 ---
 
+## 🎯 Fontes Técnicas Atuais (14/12/2026)
+
+> Em caso de divergência, vale o documento mais recente desta lista. Os antigos
+> permanecem como histórico, com anotação de SUPERADO quando contraditórios.
+
+| Assunto | Fonte atual | Documentos históricos superados |
+|---|---|---|
+| Bitmap/IDs de input | `AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md` | `AUDITORIA_FINAL_CONSUMO_INPUT_ISOLAMENTO_P2.md` (trechos de binding/`+0x3314`) |
+| Movimento do Player | `AUDITORIA_DEFINITIVA_CAMINHO_MOVIMENTO_RAGUNA.md` | `PLANO_DESTRAVAMENTO_MOVIMENTO_COOP.md` |
+| Ciclo de vida/duplicação do Player | `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md` | notas antigas de H1/H2 |
+| Fechamento A–E / V1–V3 / POC | `FECHAMENTO_FASES_A_E_ASSOCIACAO_P2.md` | `DECISAO_ARQUITETURAL_PRE_POC_P2.md` |
+| Pool de cena / B1A8 | `investigacao/REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md` | `POOLS_DECISAO_06_12.md`, `CAMINHO_DESENHO_DECOMP_06_12.md` |
+| Entidades × assets | `investigacao/CORRELACAO_ENTIDADES_CENA_ASSETS.md` | `MAPA_POOL_ESQUELETO.md` |
+| Síntese do estado | `ESTADO_CONSOLIDADO.md` (§28 e “Reconciliação documental”) | blocos antigos preservados |
+
+**POC do segundo Player Object: NÃO APROVADA.**
+
+---
+
 ## 🚀 Próximos Passos (Prioridade P0) — HISTÓRICO, NÃO APROVADO
 
 > Esta tabela é anterior às auditorias de 12/12 e não representa a próxima ação
@@ -256,12 +281,12 @@
 | Investigação estática | ✅ Completa (13.232 funções Ghidra analisadas) |
 | Documentação técnica | ✅ 50+ relatórios gerados |
 | Testes CLI (mock/offline) | ✅ 82/82 PASS |
-| Validação dinâmica (Dolphin) | ❌ **ZERO** — nenhum teste com jogo rodando |
+| Validação dinâmica (Dolphin) | ⚠️ sessões registradas; nenhum gate oficial confirmado |
 | Gates oficiais | **Todos False** |
 | Progresso funcional oficial | **32%** |
 
 ---
 
-> **Última atualização:** 2026-12-13  
+> **Última atualização:** 2026-12-14  
 > **CLI:** `rfcoop-cli` v0.2.0 — 82 testes passando  
 > **Repositório:** `https://github.com/Luizalima3/rf-coop`

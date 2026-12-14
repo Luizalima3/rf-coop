@@ -22,6 +22,42 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - **Corpo visível de Raguna:** PENDENTE. **Nenhuma POC aprovada.**
 - Referência principal: `AUDITORIA_DEFINITIVA_IDENTIDADE_E_DUPLICACAO_PLAYER_OBJECT.md`.
 
+## FASE 5 (HEAD `3f1e4ea3`) e correções de 14/12/2026
+
+### Render / pool de cena
+- `FUN_80255A04/50` são `_savegpr_25/_restgpr_25` (spill de r25–r31): **não** são
+  getters de cena e não existe “struct de retorno de 64 bits”. `FUN_80089454(cena,
+  máscara)` recebe cena em `r3` e máscara em `r4`.
+- `FUN_8007B1A8` é **despachante de desenho** (`FUN_80031774(ent)` → `ent+0x5C` →
+  `FUN_80040278`), **não** callback de animação. `FUN_8007B16C` alterna o bit
+  **0x10** de `ent+0x34` (não 0x1000).
+- Registro de cena = `cena+0x730+i*0x8C` (campos `+0x74..+0x88` = `+0x7A4..+0x7B8`),
+  capacidade 50; populador `FUN_80086DE8` reconstrói por frame.
+- O pool da sessão auditada é **geometria de mapa** (`MPR08`, `ROOF_*`, `R_+030_*`,
+  `LIGHT01`) correlacionada a `Map/MAP12/MAP12.bin`, **não** personagens. As duas
+  figuras femininas da captura **não foram identificadas** (a sessão da captura
+  tinha `pool[5]` vivo; a auditada não).
+- Docs: `investigacao/REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md`,
+  `investigacao/CORRELACAO_ENTIDADES_CENA_ASSETS.md`.
+
+### Input (correções definitivas)
+- Bitmap de input é **global e fixo** em `0x8049287E` (0x1800 bits).
+- `FUN_800A6ADC`/`FUN_800A6A24` **não** consultam `ctrl+0x10` nem `manager+0x3314`.
+  A anotação anterior que dizia o contrário está **SUPERADA**
+  (`AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md` §2).
+- `FUN_8006E668` é rotina de som/direção: **REFUTADA** como consumidora de input.
+- No ciclo do ator só há leitura de `0x36` (efeito/interação) e `0x35` (animação):
+  **nenhum ID de movimento comprovado**.
+- **POC NÃO APROVADA.** O segundo Player Object segue sem validação funcional.
+
+### Quatro conceitos que não se confundem
+| Conceito | Identificador |
+|---|---|
+| Ator humanoide do pool | `0x804863D8[slot]`, vtable `0x80363E80` |
+| Player Object | `DAT_80571140`, classe `0x80366250` |
+| `pool[0]` | primeiro slot do pool; **não** é sempre o Raguna |
+| Controlador de montaria | `0x8036F2C8`, singleton `0x1F41` (cena 7) |
+
 ## Estado atual (13/12/2026) — HISTÓRICO
 
 > Registro da sessão de 13/12; não é a próxima ação. As pendências abaixo foram
