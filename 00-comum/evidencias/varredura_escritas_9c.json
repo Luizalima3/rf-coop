@@ -1,0 +1,691 @@
+{
+  "dol": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\decomp\\decomp_ruf\\original\\main.dol",
+  "total_escritas_0x9C_com_origem": 62,
+  "resumo": {
+    "copia_0x9C": 62
+  },
+  "hits": [
+    {
+      "pc": "0x8004D4D4",
+      "funcao": "fn_8004D368",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r5",
+      "base_origem": "r30",
+      "instrucoes": [
+        "0x8004D4CC: lwz r0,0x9C(r30)"
+      ]
+    },
+    {
+      "pc": "0x8004D7EC",
+      "funcao": "fn_8004D6A8",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x8004D7E4: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x8005C9C4",
+      "funcao": "fn_8005C900",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8005C9BC: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x8005D098",
+      "funcao": "fn_8005CC54",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8005D090: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x8005F0A8",
+      "funcao": "fn_8005EDC0",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8005F0A0: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x8005FB14",
+      "funcao": "fn_8005F748",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x8005FB0C: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x8005FC84",
+      "funcao": "fn_8005FB58",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8005FC7C: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x8005FFB4",
+      "funcao": "fn_8005FB58",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8005FFAC: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x8006022C",
+      "funcao": "fn_800600F8",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x80060224: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x800625B0",
+      "funcao": "fn_800625A8",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x800625A8: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x80067120",
+      "funcao": "fn_80066FAC",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r28",
+      "base_origem": "r28",
+      "instrucoes": [
+        "0x800670E4: lwz r4,0x9C(r28)"
+      ]
+    },
+    {
+      "pc": "0x80072A20",
+      "funcao": "fn_800716F4",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x80072A18: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x80075074",
+      "funcao": "fn_80074FD4",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8007506C: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x800A7DD0",
+      "funcao": "fn_800A7C60",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x800A7DC8: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x800AC1C0",
+      "funcao": "fn_800AC144",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x800AC1B8: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x800AEAD8",
+      "funcao": "fn_800AEA44",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x800AEAD0: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x800C6588",
+      "funcao": "fn_800C6440",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x800C6580: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x800EDA8C",
+      "funcao": "fn_800ED694",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x800EDA84: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x8013E08C",
+      "funcao": "fn_8013DF88",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8013E07C: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x80145F74",
+      "funcao": "fn_80145EDC",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r30",
+      "base_origem": "r30",
+      "instrucoes": [
+        "0x80145F6C: lwz r0,0x9C(r30)"
+      ]
+    },
+    {
+      "pc": "0x80146448",
+      "funcao": "fn_801462D8",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x80146440: lwz r0,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801466A8",
+      "funcao": "fn_8014660C",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x80146690: lwz r0,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801517E0",
+      "funcao": "fn_80151790",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801517C4: lwz r0,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x8015194C",
+      "funcao": "fn_801518B8",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r30",
+      "base_origem": "r30",
+      "instrucoes": [
+        "0x8015193C: lwz r4,0x9C(r30)"
+      ]
+    },
+    {
+      "pc": "0x80151984",
+      "funcao": "fn_8015196C",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x80151970: lwz r5,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x80166FEC",
+      "funcao": "fn_80166FCC",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x80166FE4: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x8016738C",
+      "funcao": "fn_80167350",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x80167378: lwz r0,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x80168A48",
+      "funcao": "fn_80168A28",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x80168A30: lwz r3,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x8016AEB8",
+      "funcao": "fn_8016AE88",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x8016AEA4: lwz r0,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x8016D7C8",
+      "funcao": "fn_8016D7C0",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x8016D7C0: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x8018BD38",
+      "funcao": "fn_8018BCBC",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8018BD30: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x8018BD48",
+      "funcao": "fn_8018BCBC",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8018BD40: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x8018C21C",
+      "funcao": "fn_8018C1EC",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x8018C214: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x8018DE40",
+      "funcao": "fn_8018DDC0",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r5",
+      "base_origem": "r5",
+      "instrucoes": [
+        "0x8018DE38: lwz r0,0x9C(r5)"
+      ]
+    },
+    {
+      "pc": "0x8018DE7C",
+      "funcao": "fn_8018DDC0",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8018DE74: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x8018E774",
+      "funcao": "fn_8018E6BC",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r8",
+      "base_origem": "r8",
+      "instrucoes": [
+        "0x8018E76C: lwz r0,0x9C(r8)"
+      ]
+    },
+    {
+      "pc": "0x8018E94C",
+      "funcao": "fn_8018E8B8",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r5",
+      "base_origem": "r5",
+      "instrucoes": [
+        "0x8018E944: lwz r4,0x9C(r5)"
+      ]
+    },
+    {
+      "pc": "0x8018EBE4",
+      "funcao": "fn_8018EBD0",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x8018EBDC: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x8018F79C",
+      "funcao": "fn_8018F750",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x8018F794: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x801A1438",
+      "funcao": "fn_801A136C",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801A1420: lwz r3,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801A1574",
+      "funcao": "fn_801A136C",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801A155C: lwz r3,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801A1864",
+      "funcao": "fn_801A17E0",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801A185C: lwz r0,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801A1884",
+      "funcao": "fn_801A17E0",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x801A186C: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x801A5524",
+      "funcao": "fn_801A54F4",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x801A5510: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x801A5EFC",
+      "funcao": "fn_801A5EC4",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x801A5EE8: lwz r6,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x801A7614",
+      "funcao": "fn_801A754C",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801A7604: lwz r3,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801AE31C",
+      "funcao": "fn_801AE2C4",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801AE300: lwz r5,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801C2A9C",
+      "funcao": "fn_801C2A64",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r30",
+      "base_origem": "r30",
+      "instrucoes": [
+        "0x801C2A94: lwz r0,0x9C(r30)"
+      ]
+    },
+    {
+      "pc": "0x801C44A4",
+      "funcao": "fn_801C4470",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801C4490: lwz r3,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801C6FB0",
+      "funcao": "fn_801C6F90",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x801C6FA8: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x801C9FF0",
+      "funcao": "fn_801C9ED8",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x801C9FD4: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x801D7864",
+      "funcao": "fn_801D76CC",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801D784C: lwz r3,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801D9DFC",
+      "funcao": "fn_801D9C60",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r3",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x801D9DF4: lwz r0,0x9C(r3)"
+      ]
+    },
+    {
+      "pc": "0x801DA70C",
+      "funcao": "fn_801DA3A8",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801DA704: lwz r0,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801E15A0",
+      "funcao": "fn_801E1540",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x801E1598: lwz r3,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x801E15B0",
+      "funcao": "fn_801E1540",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x801E15A8: lwz r3,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x801E720C",
+      "funcao": "fn_801E7148",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801E7200: lwz r0,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x801E754C",
+      "funcao": "fn_801E72C0",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x801E7544: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x801E75BC",
+      "funcao": "fn_801E72C0",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x801E75B4: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x801E77B4",
+      "funcao": "fn_801E7614",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r4",
+      "instrucoes": [
+        "0x801E77AC: lwz r0,0x9C(r4)"
+      ]
+    },
+    {
+      "pc": "0x801E77DC",
+      "funcao": "fn_801E7614",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r31",
+      "base_origem": "r31",
+      "instrucoes": [
+        "0x801E77D4: lwz r0,0x9C(r31)"
+      ]
+    },
+    {
+      "pc": "0x802CE1FC",
+      "funcao": "fn_802CD8CC",
+      "loja": "stw",
+      "origem": "copia_0x9C",
+      "base_destino": "r4",
+      "base_origem": "r3",
+      "instrucoes": [
+        "0x802CE1F0: lwz r7,0x9C(r3)"
+      ]
+    }
+  ]
+}

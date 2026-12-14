@@ -351,7 +351,15 @@ processamento de comandos (C, bitmap global) ≠ movimento efetivo (C para P1, P
   `FUN_803111F8(FUN_80321010(...))` — um **emissor de som NW4R**, não o Player.
   Artefato reproduzível com os 23 alvos e caminhos:
   `00-comum/evidencias/analise_callbacks_9c_profundidade2.json`.
-- **Profundidade 3+:** **P**. Origem do bit 31: **P**.
+- **Profundidade 3 (fechada no escopo analisado):** 22 alvos novos, nenhum acessa
+  `+0x9C`. Artefato: `00-comum/evidencias/analise_callbacks_9c_profundidade3.json`.
+- **Varredura de TODO o `.text` do DOL (nova):** nenhuma instrução que ative o bit
+  31 em uma escrita de `+0x9C`; 62 escritas classificadas como **cópia** de outro
+  `+0x9C`; apenas **3 cópias entre objetos distintos**, nenhuma na família do
+  Player (`0x800B`/`0x8014`). Artefato:
+  `00-comum/evidencias/varredura_escritas_9c.json`. Escritas com valor calculado
+  não rastreado e profundidade 4+ continuam **P**.
+- **Profundidade 3+:** **P** para 4+. Origem do bit 31: **P**.
 
 | Profundidade 2 | Função | Chamado por | Acessa `+0x9C`? |
 |---|---|---|---|
