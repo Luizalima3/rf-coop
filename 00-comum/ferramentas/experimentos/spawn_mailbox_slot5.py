@@ -153,6 +153,16 @@ def _verificar(memoria, endereco: int, esperado: bytes, rotulo: str) -> None:
         )
 
 
+def _revalidar(memoria, endereco: int, esperado: bytes, rotulo: str) -> None:
+    """Rele imediatamente antes da gravacao (reduz, mas NAO elimina, a corrida)."""
+    atual = _ler(memoria, endereco, len(esperado))
+    if atual != esperado:
+        raise RuntimeError(
+            f"conflito antes de gravar {rotulo} (0x{endereco:08X}): "
+            f"esperado {esperado.hex()}, atual {atual.hex()}"
+        )
+
+
 def _hash(tabela: bytes, mailbox: bytes) -> str:
     """SHA-256 de tabela+mailbox.
 
@@ -329,20 +339,37 @@ def _restaurar(
             continue
 
         ultimo_erro = None
+        conflito = False
+        resultado = None
         for tentativa in range(1, max(1, tentativas) + 1):
             item["tentativas"] = tentativa
             try:
+                atual = _ler(memoria, regiao["endereco"], len(regiao["original"]))
+                item["atual_hex"] = atual.hex()
+                if atual == regiao["original"]:
+                    resultado = "ja_original"
+                    break
+                if atual != regiao["esperado"]:
+                    conflito = True
+                    raise RuntimeError(
+                        f"conflito: esperado {regiao['esperado'].hex()}, atual {atual.hex()}"
+                    )
                 memoria.write_bytes(regiao["endereco"], regiao["original"])
                 _verificar(
                     memoria, regiao["endereco"], regiao["original"],
                     regiao["regiao"] + "(rollback)",
                 )
                 ultimo_erro = None
+                resultado = "restaurado"
                 break
             except Exception as erro:
                 ultimo_erro = erro
-        if ultimo_erro is None:
-            item["status"] = "restaurado"
+        if resultado is not None:
+            item["status"] = resultado
+        elif conflito:
+            item["status"] = "conflito"
+            item["motivo"] = "estado mudou durante a restauracao"
+            item["erro"] = repr(ultimo_erro)
         else:
             item["status"] = "pendente"
             item["motivo"] = "falha ao restaurar"
@@ -426,8 +453,10 @@ def aplicar(
     backup = criar_backup(snapshot, caminho_backup)
 
     try:
+        _revalidar(memoria, endereco, classe_atual, "tabela_classe")
         memoria.write_bytes(endereco, VALOR_CLASSE)
         _verificar(memoria, endereco, VALOR_CLASSE, "tabela_classe")
+        _revalidar(memoria, MAILBOX, snapshot.mailbox, "mailbox_spawn")
         memoria.write_bytes(MAILBOX, VALOR_MAILBOX)
         _verificar(memoria, MAILBOX, VALOR_MAILBOX, "mailbox_spawn")
     except Exception as erro:

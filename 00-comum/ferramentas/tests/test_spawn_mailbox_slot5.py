@@ -30,9 +30,16 @@ class MemoriaEsparsa:
         self.falhar_verificacao_em: dict[int, int] = {}
         self.corromper_leitura_apos_escrita_em: dict[int, int] = {}
         self.escritas_por_endereco: dict[int, int] = {}
+        self.leituras = 0
+        self.mutacoes_por_leitura: dict[int, tuple[int, bytes]] = {}
         self._verificacao_corrompida = False
 
     def read_bytes(self, endereco: int, tamanho: int) -> bytes:
+        self.leituras += 1
+        if self.leituras in self.mutacoes_por_leitura:
+            alvo, dados = self.mutacoes_por_leitura.pop(self.leituras)
+            for i, byte in enumerate(dados):
+                self.dados[alvo + i] = byte
         dados = bytes(self.dados.get(endereco + i, 0) for i in range(tamanho))
         restantes = self.falhar_verificacao_em.get(endereco, 0)
         if restantes > 0:
@@ -390,13 +397,18 @@ def test_restauracao_com_escrita_parcial_na_primeira_regiao(tmp_path: Path) -> N
     assert not (tmp_path / "b_recuperacao.json").exists()
 
 
-def test_restauracao_com_escrita_parcial_na_segunda_regiao(tmp_path: Path) -> None:
+def test_restauracao_com_escrita_parcial_na_segunda_regiao_vira_conflito(tmp_path: Path) -> None:
     memoria = MemoriaEsparsa()
     snap = _snapshot_com_estado_esperado(memoria)
-    memoria.falha_parcial_na_escrita = 2  # mailbox: grava metade e levanta; retry ok
-    spawn._restaurar(memoria, snap, tmp_path / "b.json", 5)
-    assert memoria.read_bytes(spawn.endereco_classe(5), 2) == snap.tabela[5 * 0x38 + 0x35:5 * 0x38 + 0x37]
-    assert memoria.read_bytes(spawn.MAILBOX, len(snap.mailbox)) == snap.mailbox
+    memoria.falha_parcial_na_escrita = 2  # mailbox: grava metade e levanta
+    with pytest.raises(RuntimeError, match="INCOMPLETO"):
+        spawn._restaurar(memoria, snap, tmp_path / "b.json", 5)
+    # estado ambiguo nao e sobrescrito as cegas; recuperacao registra os bytes
+    recuperacao = json.loads((tmp_path / "b_recuperacao.json").read_text(encoding="utf-8"))
+    conflitos = [e for e in recuperacao["regioes"] if e["status"] == "conflito"]
+    assert [e["regiao"] for e in conflitos] == ["mailbox_spawn"]
+    assert conflitos[0]["atual_hex"] != conflitos[0]["original_hex"]
+    assert conflitos[0]["esperado_hex"] == spawn.VALOR_MAILBOX.hex()
 
 
 def test_restauracao_com_falha_de_verificacao_apos_escrita(tmp_path: Path) -> None:
@@ -548,3 +560,27 @@ def test_arquivo_de_backup_invalido_recusa_sem_escrever(
     with pytest.raises(ValueError):
         spawn.rollback(memoria, caminho, "ROLLBACK")
     assert memoria.escritas == []
+
+# ---------- concorrencia: alteracao externa entre snapshot e gravacao ----------
+
+def test_alteracao_externa_no_campo_antes_da_gravacao_nao_e_sobrescrita(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    alvo = spawn.endereco_classe(5)
+    # leitura 3 = revalidacao do campo de classe, antes de qualquer escrita
+    memoria.mutacoes_por_leitura[3] = (alvo, b"\x77\x88")
+    with pytest.raises(RuntimeError, match="INCOMPLETO"):
+        spawn.aplicar(memoria, tmp_path / "b.json", "WRITE")
+    assert memoria.escritas == []  # nada foi gravado
+    assert memoria.read_bytes(alvo, 2) == b"\x77\x88"  # alteracao externa preservada
+
+
+def test_alteracao_externa_na_mailbox_apos_a_primeira_escrita(tmp_path: Path) -> None:
+    memoria = MemoriaEsparsa()
+    alvo = spawn.endereco_classe(5)
+    original = memoria.read_bytes(alvo, 2)
+    # leitura 5 = revalidacao da mailbox, depois da escrita da classe
+    memoria.mutacoes_por_leitura[5] = (spawn.MAILBOX, b"\x11\x22\x33\x44")
+    with pytest.raises(RuntimeError, match="INCOMPLETO"):
+        spawn.aplicar(memoria, tmp_path / "b.json", "WRITE")
+    assert memoria.read_bytes(alvo, 2) == original  # classe restaurada
+    assert memoria.read_bytes(spawn.MAILBOX, 4) == b"\x11\x22\x33\x44"  # externo preservado

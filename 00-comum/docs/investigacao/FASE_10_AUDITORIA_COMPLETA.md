@@ -3,6 +3,7 @@
 **Data da análise:** 14/12/2026
 **HEAD de referência inicial:** `eb48680cc8b064aff379faaf379c560d5c815031` (fase 9)
 **HEAD no momento da auditoria:** `eb48680cc8b064aff379faaf379c560d5c815031`
+**Commit que publicou este relatório:** `39e22b9c3a44050e2bb0ec8cca9b27cfe5e72a22` (fase 10)
 **Branch:** `main`
 **Natureza:** análise estática, testes offline e leitura read-only. Nenhuma escrita
 na RAM, nenhum spawn/hook/patch/breakpoint/savestate, nenhum commit/push.
@@ -82,6 +83,11 @@ apagar alterações em outros slots.
 - O arquivo `*_recuperacao.json` registra por região: endereço, região, bytes
   originais, atuais e esperados, erro, tentativas, status, motivo, backup de
   referência e horário.
+- **Limitação (C):** a sequência ler → comparar → gravar **não é atômica**. A
+  revalidação imediatamente antes de cada gravação reduz, mas **não elimina**, a
+  janela de corrida (TOCTOU). A descrição correta é *rollback localizado,
+  compensatório e com detecção de conflitos observados* — não uma garantia de
+  concorrência sem corrida.
 - Se o arquivo de recuperação não puder ser gravado, os bytes originais/atuais/
   esperados vão na mensagem de erro, sem ocultar a falha original.
 
@@ -135,9 +141,14 @@ não relacionado, falha ao gravar recuperação.
 | 63 | outra classe | `0x8036A1B0` | **NÃO demonstrada** | init `FUN_80166518` (não Player) | layout P |
 | 64, 98, 128, 130 | outra classe | `0x80358140` | **NÃO** | `+0x74`/`+0x1EC`/`+0x1F4` diferentes; `128/130` fora dos contadores (`>=100`) | — |
 
-**Varredura de todas as vtables finais:** 75 vtables distintas, todas estruturalmente
-plausíveis (126/126 entradas). Nenhuma é idêntica à do Player. A menor diferença é
-a do índice 1 (**3 slots**); a família seguinte difere em 5 slots.
+**Varredura de todas as vtables finais:** 78 vtables distintas no artefato final
+(129/129 resolvidas). 77 têm todas as 126 entradas iguais a 0 ou dentro de
+`.text`; `0x8036FDD0` (índice 10) tem 32 entradas `0xFFFFFFFF` (sentinela), o que
+a torna plausível com ressalva, não uma vtable puramente de código.
+Nenhuma é idêntica à do Player. A menor diferença é a do índice 1 (**3 slots**);
+a família seguinte difere em 5 slots. A contagem anterior de 75 era de uma
+execução antes de todas as vtables serem resolvidas.
+Verificador reproduzível: `00-comum/ferramentas/diagnostico/verificar_fabrica_154_dol.py`.
 
 **Índice 1 × Player (revalidado):**
 
@@ -191,9 +202,12 @@ TEARDOWN
 **Detalhe do caminho de teardown (C):** `FUN_8006D7CC(pool[0])` só chama
 `FUN_800C4F2C` quando `pool[0]+0x290` ∈ {`0x18`,`0x19`,`0x1A`}. `FUN_800C4F2C`
 **lê e escreve** `DAT_80571140` (`+0x24/+0x25/+0x26` e métodos virtuais,
-`decomp_005.c:837-848`). Portanto a correção mínima de identidade **não basta**:
-é preciso escopar `DAT_80571140 = param_1` em torno do `FUN_8006D7CC` e restaurar
-P1 depois (a semântica pretendida desse reposicionamento é **H/P**).
+`decomp_005.c:837-848`). O `+0x144(obj,0)` do teardown é `FUN_800B2508` e não
+ativa o bit 31. A limpeza `DAT_80571140 = 0` está **dentro** de
+`if (+0x140() != 0)`, não em todos os caminhos. Portanto a correção mínima de
+identidade **não basta**: é preciso escopar `DAT_80571140 = param_1` em torno do
+`FUN_8006D7CC` e restaurar P1 depois (a semântica pretendida desse
+reposicionamento é **H/P**).
 
 **Por instância (C):** bloco de `0x16A8`, `+0x04..+0x0C` posição, `+0xCF4..` posição integrada, `+0xD30..` intenção, `+0xDA4` ação corrente, `+0x1668` nó, `+0x166C` animação, `+0x59A` modelo, `+0x59B` efeito.
 **Compartilhado (C):** `DAT_80571140`, stick `DAT_805711CC`, bitmap `0x8049287E`, tabela de ações `DAT_805711D4+0x128`, recursos L1/L2/L3, `pool[0]`, câmera.
@@ -295,11 +309,20 @@ processamento de comandos (C, bitmap global) ≠ movimento efetivo (C para P1, P
 **Análise estática de `+0x9C` (Tarefa 12A):**
 - Leitores no Player: `FUN_80074EB8` (gate das duas listas), `FUN_8005A4F0` (fase 2 direta e fase 4), `FUN_8005A814`; outros acessos ao offset pertencem a structs diferentes (C).
 - Escritores no Player: `FUN_80061FF8` (`(+0x9C & ~0x20000000) | 0x10000000`) e `FUN_800AFB38` (`(+0x9C & ~0x10000000) | 0x08000000`) — ambos **preservam** o bit 31 (C).
-- **Nenhum escritor explícito do bit 31** foi encontrado (C para a varredura; origem pode ser heap reciclado, H).
-- **Alocador não zera o bloco (C):** `FUN_80040CD8/DB8` → `FUN_8003AFB4` → `FUN_8003AD30/ADA0`
-  apenas separam um bloco livre e o devolvem; não há memset do tamanho solicitado.
-  Logo, `+0x9C` pode conter lixo de alocação anterior (**H**), e os construtores
-  preservam o bit 31.
+- **Nenhum escritor explícito do bit 31** foi encontrado (C para a varredura).
+- **CORRIGIDO (14/12/2026, revisão independente):** `FUN_80061FF8` (chamada por
+  `FUN_8007DDE4` no início de `FUN_800AF074`) executa
+  `FUN_8000443C(param_1 + 0x27, 0, 4)`, que **zera os 4 bytes de `+0x9C`**; em
+  seguida grava `& 0xDFFFFFFF | 0x10000000` (limpa bit 29, seta bit 28).
+  `FUN_800AFB38` depois grava `& 0xEFFFFFFF | 0x08000000` (seta bit 27),
+  preservando o bit 31 que **já é 0**.
+- O alocador não zera o bloco, mas a hipótese “bit 31 herdado do heap” **não é
+  sustentada** por essa cadeia: `+0x9C` é zerado explicitamente depois da
+  alocação. **H retirada**; origem do bit 31 = **P**.
+- `+0x144` = `FUN_800B2508`, chamado com `1` em `FUN_80075094` (`:12658`), **não
+  escreve `+0x9C`** (inventário de escritas literais em todo o decomp). Ele grava
+  `+0x1A8`/`+0x2BC` e chama `FUN_8011940C`, `FUN_8014C15C`, `FUN_800B31A0`.
+  A ativação do gate continua **não localizada (P)**.
 - Valor em runtime: **P**.
 
 ---

@@ -102,7 +102,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - HEADs preservados: `40ff9d22` (fase 6), `9cef2003` (registro), `bdc18423`
   (fase 7), `60306be8` (fase 8).
 
-## FASE 10 (HEAD `eb48680c`, fase 9) — auditoria completa e hardening
+## FASE 10 (HEAD analisado `eb48680c`; HEAD atual `39e22b9c`, fase 10) — auditoria completa e hardening
 
 - **Backup do spawn (C):** canonicalidade exata de endereço/stride/hex,
   validação estrita de estrutura, tipos, tamanhos e SHA-256. O hash cobre só os
@@ -110,10 +110,19 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - **Rollback localizado (C):** restaura só o campo de classe do slot e a
   mailbox, detecta conflito e não sobrescreve alteração externa; arquivo de
   recuperação com bytes originais/atuais/esperados. É compensatório, não atômico.
-- **Testes offline:** `138 passed` na suíte e `81 passed` no spawn (execução
+- **Testes offline:** `140 passed` na suíte e `83 passed` no spawn (execução
   local; **sem CI configurado**).
 - **Fábrica:** nenhuma alternativa segura para P2. Só o índice `0` dá
-  `0x80366250`; o `1` (`0x8035B878`) é incompatível em `+0x1F4`.
+  `0x80366250`; o `1` (`0x8035B878`) é incompatível em `+0x1F4`. O artefato tem
+  78 vtables distintas (129/129 resolvidas); verificador reproduzível em
+  `ferramentas/diagnostico/verificar_fabrica_154_dol.py`.
+- **Gate `+0x9C` (CORRIGIDO):** `FUN_80061FF8` zera os 4 bytes de `+0x9C` e seta o
+  bit 28; `FUN_800AFB38` seta o bit 27. A hipótese de bit 31 herdado do heap não
+  é sustentada. `+0x144` (`FUN_800B2508`) não escreve `+0x9C`. Origem do bit 31:
+  **P**.
+- **Teardown:** `DAT_80571140 = 0` ocorre dentro de `if (+0x140() != 0)`; o
+  caminho `FUN_8006D7CC → FUN_800C4F2C` lê/escreve o global. Correção exige
+  escopo, não só guarda de identidade.
 - **V1/V2/V3/P1:** PENDENTES (sessão Dolphin sem jogo acessível, sem GDB stub,
   sem controles). Nada foi inventado.
 - **POC NÃO APROVADA.**

@@ -17,7 +17,7 @@ nenhum ator criado, nenhuma escrita na RAM, nenhum hook/patch, nenhum breakpoint
 **GDB stub:** ausente (portas 9090/9091 sem listener).
 **HEAD na coleta:** `40ff9d22` (fase 6).
 **HEADs posteriores (histórico):** `9cef2003` (registro da fase 6), `bdc18423`
-(fase 7), `60306be8` (fase 8), `eb48680c` (fase 9, atual).
+(fase 7), `60306be8` (fase 8), `eb48680c` (fase 9), `39e22b9c` (fase 10, atual).
 
 > **Fase 10 (14/12/2026):** a sessão Dolphin não tinha jogo acessível ao DME, GDB
 > stub ou controles físicos. V1, V2 e V3 **continuam PENDENTES**; nenhum dado novo
