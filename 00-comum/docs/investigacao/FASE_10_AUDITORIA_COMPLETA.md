@@ -5,7 +5,7 @@
 **HEAD no momento da auditoria:** `eb48680cc8b064aff379faaf379c560d5c815031`
 **Commit que publicou este relatório:** `39e22b9c3a44050e2bb0ec8cca9b27cfe5e72a22` (fase 10)
 **Referência técnica desta auditoria:** `c49e7d3c`
-**HEAD atual do repositório:** `890a81b4` (documentação)
+**HEAD atual do repositório:** `fea557dda082e3fea9418649d9a9b3a83004d589`
 **Branch:** `main`
 **Natureza:** análise estática, testes offline e leitura read-only. Nenhuma escrita
 na RAM, nenhum spawn/hook/patch/breakpoint/savestate, nenhum commit/push.
@@ -338,11 +338,46 @@ processamento de comandos (C, bitmap global) ≠ movimento efetivo (C para P1, P
   Ressalva: essas funções contêm `bctrl` para métodos virtuais do Player; os
   efeitos **indiretos** desses callbacks não estão fechados (**P**), portanto
   isso não prova que nenhum caminho indireto ative o bit.
-- **Callbacks indiretos, profundidade 1:** nos 7 métodos acima, os slots
-  chamados são `+0x1BC`, `+0x54`, `+0x50`, `+0x1C0`, `+0x58`, `+0x1E4` e os
+- **Callbacks indiretos, profundidade 1 (fechada):** nos 7 métodos acima, os
+  slots chamados são `+0x1BC`, `+0x54`, `+0x50`, `+0x1C0`, `+0x58`, `+0x1E4` e os
   destinos diretos `FUN_800D7768/FUN_800B516C/FUN_800B510C/FUN_800B2E68/FUN_80064F9C`.
-  Nenhum dos alvos decompilados acessa `+0x9C`; o slot `+0x58 = 0x800B3FD8` está
-  fora do dump (**P**). Profundidade 2+ continua **P**.
+  Nenhum dos 11 alvos acessa `+0x9C`. O último pendente, `+0x58 = FUN_800B3FD8`,
+  foi desmontado (`0x800B3FD8-0x800B400F`): grava somente `+0xE80..+0xE88`,
+  `+0xEBC` e `+0xEBD`; **não toca `+0x9C`**.
+- **Callbacks indiretos, profundidade 2 (fechada no escopo analisado):** 23 alvos
+  distintos, todos presentes no decomp versionado. Só um acessa `+0x9C`:
+  `FUN_800D8144` (`decomp_005.c:16081`, cabeçalho em minúsculas). O acesso é
+  `decomp_005.c:16176: *(float *)(iVar9 + 0x9c) = local_2c;`, onde `iVar9` vem de
+  `FUN_803111F8(FUN_80321010(...))` — um **emissor de som NW4R**, não o Player.
+  Artefato reproduzível com os 23 alvos e caminhos:
+  `00-comum/evidencias/analise_callbacks_9c_profundidade2.json`.
+- **Profundidade 3+:** **P**. Origem do bit 31: **P**.
+
+| Profundidade 2 | Função | Chamado por | Acessa `+0x9C`? |
+|---|---|---|---|
+| `0x80064C6C` | `FUN_80064c6c` | `0x800B50CC` | não |
+| `0x800ACAF8` | `FUN_800acaf8` | `0x800B52D8` | não |
+| `0x800AEF78` | `FUN_800aef78` | `0x800B52D8` | não |
+| `0x800B1048` | `FUN_800b1048` | `0x800B5018` | não |
+| `0x800B2FDC` | `FUN_800b2fdc` | `0x800B52D8` | não |
+| `0x800D8144` | `FUN_800d8144` | `0x800D7768` | **SIM (emissor de som)** |
+| `0x8014969C` | `FUN_8014969c` | `0x800B0500`, `0x800B053C` | não |
+| `0x80149708` | `FUN_80149708` | `0x800B52D8` | não |
+| `0x80149720` | `FUN_80149720` | `0x800B52D8` | não |
+| `0x80149738` | `FUN_80149738` | `0x800B52D8` | não |
+| `0x80149750` | `FUN_80149750` | `0x800B52D8` | não |
+| `0x80149768` | `FUN_80149768` | `0x800B52D8` | não |
+| `0x80149788` | `FUN_80149788` | `0x800B52D8` | não |
+| `0x801497A8` | `FUN_801497a8` | `0x800B52D8` | não |
+| `0x801497C0` | `FUN_801497c0` | `0x800B52D8` | não |
+| `0x80149914` | `FUN_80149914` | `0x800B52D8` | não |
+| `0x8014992C` | `FUN_8014992c` | `0x800B52D8` | não |
+| `0x80149944` | `FUN_80149944` | `0x800B52D8` | não |
+| `0x801581CC` | `FUN_801581cc` | `0x800D7768` | não |
+| `0x801582B4` | `FUN_801582b4` | `0x800D7768` | não |
+| `0x80234440` | `FUN_80234440` | `0x800B52D8` | não |
+| `0x80255A08` | `FUN_80255a08` | `0x800B52D8` | não |
+| `0x80255A54` | `FUN_80255a54` | `0x800B52D8` | não |
 - Valor em runtime: **P**.
 
 ---

@@ -1,0 +1,349 @@
+{
+  "fonte": "decomp_*.c versionado (main.dol/ghidra_dump)",
+  "acoes_que_tocam_0x9C": [
+    "0x8016A2C8",
+    "0x8016A7C8",
+    "0x8016ADD4",
+    "0x8016AE88",
+    "0x8016C478",
+    "0x8016D7C0",
+    "0x8016D878"
+  ],
+  "profundidade1": [
+    {
+      "endereco": "0x80064F9C",
+      "nome": "FUN_80064f9c",
+      "origem": [
+        "bl direto"
+      ],
+      "decomp": "decomp_002.c:2206",
+      "acessa_0x9C": false
+    },
+    {
+      "endereco": "0x800B0500",
+      "nome": "FUN_800b0500",
+      "origem": [
+        "vtable+0x1BC"
+      ],
+      "decomp": "decomp_004.c:10410",
+      "acessa_0x9C": false
+    },
+    {
+      "endereco": "0x800B053C",
+      "nome": "FUN_800b053c",
+      "origem": [
+        "vtable+0x1C0"
+      ],
+      "decomp": "decomp_004.c:10424",
+      "acessa_0x9C": false
+    },
+    {
+      "endereco": "0x800B2E68",
+      "nome": "FUN_800b2e68",
+      "origem": [
+        "bl direto"
+      ],
+      "decomp": "decomp_004.c:12469",
+      "acessa_0x9C": false
+    },
+    {
+      "endereco": "0x800B3FD8",
+      "nome": null,
+      "origem": [
+        "vtable+0x58"
+      ],
+      "decomp": null,
+      "acessa_0x9C": false
+    },
+    {
+      "endereco": "0x800B5018",
+      "nome": "FUN_800b5018",
+      "origem": [
+        "vtable+0x50"
+      ],
+      "decomp": "decomp_004.c:14077",
+      "acessa_0x9C": false
+    },
+    {
+      "endereco": "0x800B50CC",
+      "nome": "FUN_800b50cc",
+      "origem": [
+        "vtable+0x54"
+      ],
+      "decomp": "decomp_004.c:14109",
+      "acessa_0x9C": false
+    },
+    {
+      "endereco": "0x800B510C",
+      "nome": "FUN_800b510c",
+      "origem": [
+        "bl direto"
+      ],
+      "decomp": "decomp_004.c:14124",
+      "acessa_0x9C": false
+    },
+    {
+      "endereco": "0x800B516C",
+      "nome": "FUN_800b516c",
+      "origem": [
+        "bl direto"
+      ],
+      "decomp": "decomp_004.c:14149",
+      "acessa_0x9C": false
+    },
+    {
+      "endereco": "0x800B52D8",
+      "nome": "FUN_800b52d8",
+      "origem": [
+        "vtable+0x1E4"
+      ],
+      "decomp": "decomp_004.c:14275",
+      "acessa_0x9C": false
+    },
+    {
+      "endereco": "0x800D7768",
+      "nome": "FUN_800d7768",
+      "origem": [
+        "bl direto"
+      ],
+      "decomp": "decomp_005.c:15592",
+      "acessa_0x9C": false
+    }
+  ],
+  "profundidade2": [
+    {
+      "endereco": "0x80064C6C",
+      "nome": "FUN_80064c6c",
+      "decomp": "decomp_002.c:2090",
+      "chamado_por": [
+        "0x800B50CC"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x800ACAF8",
+      "nome": "FUN_800acaf8",
+      "decomp": "decomp_004.c:7452",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x800AEF78",
+      "nome": "FUN_800aef78",
+      "decomp": "decomp_004.c:9312",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x800B1048",
+      "nome": "FUN_800b1048",
+      "decomp": "decomp_004.c:11168",
+      "chamado_por": [
+        "0x800B5018"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x800B2FDC",
+      "nome": "FUN_800b2fdc",
+      "decomp": "decomp_004.c:12547",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x800D8144",
+      "nome": "FUN_800d8144",
+      "decomp": "decomp_005.c:16081",
+      "chamado_por": [
+        "0x800D7768"
+      ],
+      "acessos_0x9C": [
+        {
+          "linha_relativa": 95,
+          "texto": "*(float *)(iVar9 + 0x9c) = local_2c;"
+        }
+      ]
+    },
+    {
+      "endereco": "0x8014969C",
+      "nome": "FUN_8014969c",
+      "decomp": "decomp_010.c:10164",
+      "chamado_por": [
+        "0x800B0500",
+        "0x800B053C"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80149708",
+      "nome": "FUN_80149708",
+      "decomp": "decomp_010.c:10204",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80149720",
+      "nome": "FUN_80149720",
+      "decomp": "decomp_010.c:10214",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80149738",
+      "nome": "FUN_80149738",
+      "decomp": "decomp_010.c:10224",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80149750",
+      "nome": "FUN_80149750",
+      "decomp": "decomp_010.c:10234",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80149768",
+      "nome": "FUN_80149768",
+      "decomp": "decomp_010.c:10244",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80149788",
+      "nome": "FUN_80149788",
+      "decomp": "decomp_010.c:10254",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x801497A8",
+      "nome": "FUN_801497a8",
+      "decomp": "decomp_010.c:10264",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x801497C0",
+      "nome": "FUN_801497c0",
+      "decomp": "decomp_010.c:10274",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80149914",
+      "nome": "FUN_80149914",
+      "decomp": "decomp_010.c:10414",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x8014992C",
+      "nome": "FUN_8014992c",
+      "decomp": "decomp_010.c:10424",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80149944",
+      "nome": "FUN_80149944",
+      "decomp": "decomp_010.c:10434",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x801581CC",
+      "nome": "FUN_801581cc",
+      "decomp": "decomp_011.c:7591",
+      "chamado_por": [
+        "0x800D7768"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x801582B4",
+      "nome": "FUN_801582b4",
+      "decomp": "decomp_011.c:7641",
+      "chamado_por": [
+        "0x800D7768"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80234440",
+      "nome": "FUN_80234440",
+      "decomp": "decomp_019.c:11547",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80255A08",
+      "nome": "FUN_80255a08",
+      "decomp": "decomp_020.c:12333",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    },
+    {
+      "endereco": "0x80255A54",
+      "nome": "FUN_80255a54",
+      "decomp": "decomp_020.c:12499",
+      "chamado_por": [
+        "0x800B52D8"
+      ],
+      "acessos_0x9C": []
+    }
+  ],
+  "fun_800b3fd8": {
+    "endereco": "0x800B3FD8",
+    "slot": "vtable+0x58",
+    "acessa_0x9C": false,
+    "campos_escritos": [
+      "+0xE80",
+      "+0xE84",
+      "+0xE88",
+      "+0xEBC",
+      "+0xEBD"
+    ],
+    "evidencia": "desmontagem do main.dol 0x800B3FD8-0x800B400F"
+  },
+  "fun_800d8144": {
+    "endereco": "0x800D8144",
+    "decomp": "decomp_005.c:16081 (cabecalho em minusculas: '800d8144')",
+    "acesso_0x9C": "decomp_005.c:16176: *(float *)(iVar9 + 0x9c) = local_2c;",
+    "objeto": "iVar9 vem de FUN_803111F8(FUN_80321010(...)) - objeto do sistema de som NW4R (emissor), nao o Player",
+    "contexto": "FUN_800D8144 manipula emissores NW4R (s_res_emitter_ac_h_803568fc)",
+    "pertence_ao_player": false
+  }
+}

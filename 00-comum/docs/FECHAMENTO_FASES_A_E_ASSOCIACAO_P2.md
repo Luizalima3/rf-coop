@@ -47,7 +47,7 @@ Classificação: **C para as chamadas literais; FE para a conclusão arquitetura
 
 | Arquitetura | Status |
 | --- | --- |
-| Duplicar `DAT_80571140` para "ganhar" um segundo Raguna | **MORTA** — 34 funções/163 sítios no global; teardown `FUN_800B29B0` zera o global incondicionalmente (§36/§38); e não move o ator |
+| Duplicar `DAT_80571140` para "ganhar" um segundo Raguna | **MORTA** - 34 funções/163 sítios no global; teardown `FUN_800B29B0` zera o global incondicionalmente **[SUPERADO: a zeragem ocorre dentro de `if (+0x140() != 0)`]** (§36/§38); e não move o ator |
 | Ancorar o ator Raguna ao Player Object (`+0xE0`) | **MORTA** — elo inexistente fora de montaria (C) |
 | **Segundo Player Object** (2ª instância da fábrica) com escopo de canal | **VIVA** — FE (§34/§39/§40) |
 | Ator P2 comandado por `ctrl[1]` + alternância `+0x3314` | **VIVA só para ações/bindings** (não para stick) — §28/§37 |
@@ -90,7 +90,7 @@ Dois caminhos (C, `decomp_001.c`):
 | Bloqueio | Evidência | Mitigação |
 | --- | --- | --- |
 | bit 31 de `+0x9C` (gate de update) sem escritor explícito | §38/§39 (varredura Capstone: 0 escritas) | herdar o valor do heap/template; **verificar em runtime** antes de POC. **[SUPERADO: `FUN_80061FF8` zera `+0x9C`; herdar do heap não se sustenta.]** |
-| teardown `FUN_800B29B0` zera o global incondicionalmente | `decomp_004.c:12219` (§36) | correção de identidade `if (DAT_80571140==self) DAT_80571140=0;` (proposta, não aplicada) |
+| teardown `FUN_800B29B0` zera o global incondicionalmente **[SUPERADO: só dentro de `if (+0x140() != 0)`]** | `decomp_004.c:12219` (§36) | correção de identidade `if (DAT_80571140==self) DAT_80571140=0;` (proposta, não aplicada) |
 | `DAT_8049E2E0[idx]` não decrementado | §36 (C) | aceitar vazamento na POC (1 instância) ou corrigir junto |
 | tabela de ações global `DAT_805711D4+0x128` | §35/§41 (76 métodos, 0 escritas globais em profundidade) | **FE** de que é compartilhável; risco residual nos 3 métodos com RNG/contador |
 | registro de render do nó | P (§36) | validar por leitura de `+0x1668` e do nó |
