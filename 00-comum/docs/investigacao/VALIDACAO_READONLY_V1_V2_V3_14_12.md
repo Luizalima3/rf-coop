@@ -19,7 +19,7 @@ nenhum ator criado, nenhuma escrita na RAM, nenhum hook/patch, nenhum breakpoint
 **HEADs posteriores (histórico):** `9cef2003` (registro da fase 6), `bdc18423`
 (fase 7), `60306be8` (fase 8), `eb48680c` (fase 9), `39e22b9c` (fase 10),
 `5e35a0eb` (fase 11), `9c2848a4`, `c49e7d3c` (referência técnica),
-`890a81b4`, `fea557dd`, `efb90d89` (HEAD atual).
+`890a81b4`, `fea557dd`, `efb90d89`, `4f2f2af0` (HEAD atual).
 
 > **Fase 10 (14/12/2026):** a sessão Dolphin não tinha jogo acessível ao DME, GDB
 > stub ou controles físicos. V1, V2 e V3 **continuam PENDENTES**; nenhum dado novo

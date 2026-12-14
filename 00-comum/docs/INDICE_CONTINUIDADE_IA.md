@@ -105,7 +105,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - HEADs preservados: `40ff9d22` (fase 6), `9cef2003` (registro), `bdc18423`
   (fase 7), `60306be8` (fase 8).
 
-## FASE 10 (HEAD técnico `c49e7d3c`; HEAD atual `efb90d89`) — auditoria completa e hardening
+## FASE 10 (HEAD técnico `c49e7d3c`; HEAD atual `4f2f2af0`) — auditoria completa e hardening
 
 - **Backup do spawn (C):** canonicalidade exata de endereço/stride/hex,
   validação estrita de estrutura, tipos, tamanhos e SHA-256. O hash cobre só os
@@ -126,6 +126,13 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - **Teardown:** `DAT_80571140 = 0` ocorre dentro de `if (+0x140() != 0)`; o
   caminho `FUN_8006D7CC → FUN_800C4F2C` lê/escreve o global. Correção exige
   escopo, não só guarda de identidade.
+- **Profundidade 4 (14/12):** fechada no escopo (10 corpos C + 3 helpers por
+  assembly, nenhum acessa `+0x9C`). A varredura reproduzível no DOL encontrou
+  **4 stores de constante com bit 31, todos fora do Player** (2 na pilha, 1 init
+  de array, 1 descritor de imagem) e **4 cópias candidatas** de `+0x9C` sem
+  identidade de objeto demonstrada. A escrita dinâmica de `FUN_8011FE08` tem
+  destino `DAT_804B9DA0+0xE0+slot*0x80+0x9C`, não o Player.
+  Adendo: `investigacao/ADENDO_PROFUNDIDADE4_E_VARREDURA_9C.md`.
 - **V1/V2/V3/P1:** PENDENTES (sessão Dolphin sem jogo acessível, sem GDB stub,
   sem controles). Nada foi inventado.
 - **POC NÃO APROVADA.**

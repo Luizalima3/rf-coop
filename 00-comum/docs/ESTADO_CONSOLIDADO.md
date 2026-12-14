@@ -1,4 +1,4 @@
-# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `efb90d89`)
+# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `4f2f2af0`)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em
 `LOG.md`; o registro de sessões antigas fica em `ESTADO_ATUAL.md` (legado).
@@ -8,7 +8,7 @@ divergência, vale a seção de número mais alto e o bloco corrente.**
 > Blocos datados de 13/12 e 14/12 são **históricos**. A reconciliação mais
 > recente está nas seções "Reconciliação documental", "Reconciliação da fase 6",
 > "Reconciliação da fase 8/9" e "Fase 10" ao final; o HEAD corrente é
-> `efb90d89`; a referência técnica desta auditoria é `c49e7d3c`.
+> `4f2f2af0`; a referência técnica desta auditoria é `c49e7d3c`.
 > HEADs anteriores analisados continuam registrados.
 
 ---
@@ -1196,6 +1196,12 @@ offline.
   `if (+0x140() != 0)`; `FUN_8006D7CC(pool[0])` pode chamar `FUN_800C4F2C`, que
   lê e escreve o global. Correção exige escopo do global, não só guarda de
   identidade.
+- **Profundidade 4 e varredura de `+0x9C` (14/12):** fechada no escopo (10
+  corpos C + 3 helpers de lista por assembly, nenhum acessa `+0x9C`). A varredura
+  reproduzível no DOL encontrou 4 stores de constante com bit 31, **todos fora
+  do Player** (2 na pilha, 1 init de array, 1 descritor de imagem) e 4 cópias
+  candidatas sem identidade de objeto demonstrada. Adendo:
+  `investigacao/ADENDO_PROFUNDIDADE4_E_VARREDURA_9C.md`.
 - **V1/V2/V3 e estabilidade de P1:** **PENDENTES** (Dolphin aberto sem jogo
   acessível ao DME, sem GDB stub e sem controles). Nenhum dado foi inventado.
 - **POC continua NÃO APROVADA.**

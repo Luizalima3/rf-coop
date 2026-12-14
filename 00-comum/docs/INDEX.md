@@ -153,6 +153,7 @@
 │   ├── CORRELACAO_ENTIDADES_CENA_ASSETS.md       # Correlação entidades Dolphin × HXMB/HXHB locais (13/12)
 │   ├── AUDITORIA_SEGURANCA_SEGUNDO_PLAYER_OBJECT_FASE5.md # Arrays, índice, construtores, teardown e ledger do P2 (14/12)
 │   ├── VALIDACAO_READONLY_V1_V2_V3_14_12.md      # V1/V2/V3 no Dolphin: bloqueios e leituras (14/12)
+│   ├── ADENDO_PROFUNDIDADE4_E_VARREDURA_9C.md    # Profundidade 4, cópias de +0x9C e scanner reproduzível (14/12)
 │   ├── CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md
 │   ├── COOP_LOCAL_IMPLEMENTACAO_06_12.md
 │   ├── DESENHO_RESOLVIDO_06_12.md

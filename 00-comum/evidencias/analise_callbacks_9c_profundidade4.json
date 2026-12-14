@@ -1,0 +1,131 @@
+{
+  "base_commit_analisado": "4f2f2af0de3a83dd40832ec7c2d95fe16a780c69",
+  "profundidade_origem": 3,
+  "profundidade_resultante": 4,
+  "total_alvos_novos": 13,
+  "resumo": {
+    "alvos_com_corpo_decompilado": 10,
+    "corpos_decompilados_sem_acesso_literal_0x9c": 10,
+    "alvos_sem_corpo_nos_dumps_c": 3,
+    "rotulos_abi_excluidos_da_contagem": 2,
+    "acessos_literais_0x9c_nos_10_corpos": 0,
+    "escrita_dinamica_0x9c_identificada": 1,
+    "escrita_dinamica_0x9c_pertence_ao_player": false,
+    "status_da_profundidade_4": "P (parcial; tres helpers sem corpo decompilado)",
+    "origem_bit31_do_player": "P"
+  },
+  "alvos": [
+    {
+      "endereco": "0x80042818", "nome": "FUN_80042818", "pais": ["0x80035740"],
+      "decomp": "decomp_000.c:15386", "corpo_disponivel": true,
+      "chamadas_diretas": [], "acessos_literais_0x9c": [],
+      "classificacao": "corpo analisado; folha no decompilado"
+    },
+    {
+      "endereco": "0x80320FE4", "nome": "FUN_80320fe4", "pais": ["0x800D7C88"],
+      "decomp": "decomp_026.c:10739", "corpo_disponivel": true, "tamanho_simbolo": "0x2C",
+      "chamadas_diretas": [], "acessos_literais_0x9c": [],
+      "classificacao": "corpo analisado; folha no decompilado"
+    },
+    {
+      "endereco": "0x80320FD0", "nome": "FUN_80320fd0", "pais": ["0x800D83C0"],
+      "decomp": "decomp_026.c:10724", "corpo_disponivel": true, "tamanho_simbolo": "0x14",
+      "chamadas_diretas": [], "acessos_literais_0x9c": [],
+      "classificacao": "corpo analisado; folha no decompilado"
+    },
+    {
+      "endereco": "0x8010B43C", "nome": "FUN_8010b43c", "pais": ["0x800D83C0", "0x8010A794"],
+      "decomp": "decomp_008.c:1904", "corpo_disponivel": true, "tamanho_simbolo": "0x1B8",
+      "chamadas_diretas": ["0x8010B760"], "acessos_literais_0x9c": [],
+      "classificacao": "corpo analisado; resolve indice/slot do manager"
+    },
+    {
+      "endereco": "0x8011FE08", "nome": "FUN_8011fe08", "pais": ["0x8010A794"],
+      "decomp": "decomp_008.c:18393", "corpo_disponivel": true, "tamanho_simbolo": "0x158",
+      "chamadas_diretas": ["0x803014E4", "0x8012019C", "0x801202F8", "0x80120C00", "0x80120D70", "0x80120F70", "0x8012108C", "0x80120AE4", "0x802F5FD8"],
+      "acessos_literais_0x9c": [],
+      "acesso_dinamico": {
+        "expressao": "param_1[iVar3 * 0x20 + 0x27]",
+        "byte_offset_relativo_a_param_1": "0x9C + iVar3 * 0x80",
+        "base_real": "DAT_804B9DA0 + 0xE0",
+        "origem_base": "FUN_800AEF6C() retorna &DAT_804B9DA0; FUN_800AEF78 chama FUN_8010A794(base, indice, Player+0xCF4); FUN_8010A794 passa base+0xE0 para FUN_8011FE08",
+        "campos_vizinhos": ["+0x94 (X)", "+0x98 (Y)", "+0x9C (Z)"],
+        "objeto_player": false
+      },
+      "classificacao": "escrita dinamica confirmada em array global/manager; nao e Player+0x9C"
+    },
+    {
+      "endereco": "0x802E40BC", "nome": "FUN_802e40bc", "pais": ["0x802E41C0"],
+      "decomp": "decomp_024.c:9517", "corpo_disponivel": true, "tamanho_simbolo": "0x104",
+      "chamadas_diretas": ["0x80255A08", "0x8022C2B0", "0x8022EFF0", "0x8023D8D0", "0x8023D914", "0x802E4010", "0x80228554", "0x802E3EA4", "0x802E3F0C", "0x802250A8", "0x80255A54"],
+      "acessos_literais_0x9c": [], "classificacao": "corpo analisado; expande para profundidade 5"
+    },
+    {
+      "endereco": "0x802250A8", "nome": "FUN_802250a8", "pais": ["0x802E41C0", "0x802E40BC"],
+      "decomp": "decomp_018.c:19548", "corpo_disponivel": true,
+      "chamadas_diretas": [], "acessos_literais_0x9c": [],
+      "classificacao": "corpo analisado; folha no decompilado"
+    },
+    {
+      "endereco": "0x802DE9F0", "nome": "FUN_802de9f0", "pais": ["0x80311200", "0x80311368", "0x80313CEC", "0x80313E44"],
+      "decomp": null, "corpo_disponivel": false, "tamanho_simbolo": "0x20",
+      "uso_observado": "iterador de lista: chamado com (cabeca, 0) para primeiro item e (cabeca, item) para proximo",
+      "acessos_literais_0x9c": null,
+      "classificacao": "P quanto ao corpo; padrao de uso e iteracao de listas, sem evidencia de Player"
+    },
+    {
+      "endereco": "0x80313E44", "nome": "FUN_80313e44", "pais": ["0x80311200"],
+      "decomp": "decomp_026.c:1615", "corpo_disponivel": true, "tamanho_simbolo": "0xE4",
+      "chamadas_diretas": ["0x80255A00", "0x802DE9F0", "0x80311290", "0x80255A4C"],
+      "acessos_literais_0x9c": [],
+      "classificacao": "corpo analisado; percorre listas por 0x802DE9F0"
+    },
+    {
+      "endereco": "0x8023376C", "nome": "FUN_8023376c", "pais": ["0x80311368"],
+      "decomp": "decomp_019.c:10360", "corpo_disponivel": true,
+      "chamadas_diretas": [], "acessos_literais_0x9c": [],
+      "classificacao": "corpo analisado; folha no decompilado"
+    },
+    {
+      "endereco": "0x802DE7F4", "nome": "FUN_802de7f4", "pais": ["0x80311714"],
+      "decomp": null, "corpo_disponivel": false, "tamanho_simbolo": "0x70",
+      "uso_observado": "insercao/associacao de item em listas: chamado com cabeca ou slot e objeto; chamadores atualizam contador e estado do item",
+      "acessos_literais_0x9c": null,
+      "classificacao": "P quanto ao corpo; padrao de uso e manipulacao de listas, sem evidencia de Player"
+    },
+    {
+      "endereco": "0x802DEA10", "nome": "FUN_802dea10", "pais": ["0x8031FACC"],
+      "decomp": null, "corpo_disponivel": false, "tamanho_simbolo": "0x1C",
+      "uso_observado": "iterador de lista em loop (parametro, item atual), usado por FUN_8031FACC",
+      "acessos_literais_0x9c": null,
+      "classificacao": "P quanto ao corpo; padrao de uso e iteracao de listas, sem evidencia de Player"
+    },
+    {
+      "endereco": "0x8031F7C0", "nome": "FUN_8031f7c0", "pais": ["0x8031FACC"],
+      "decomp": "decomp_026.c:9292", "corpo_disponivel": true, "tamanho_simbolo": "0xB8",
+      "chamadas_diretas": ["0x80255A08", "0x8025BEB0", "0x80255A54"],
+      "acessos_literais_0x9c": [],
+      "classificacao": "corpo analisado; helper de consulta em cadeia de listas"
+    }
+  ],
+  "rotulos_abi_nao_contados_como_funcoes": [
+    {"endereco": "0x80255A04", "simbolo": "_savegpr_25", "tipo": "label"},
+    {"endereco": "0x80255A50", "simbolo": "_restgpr_25", "tipo": "label"}
+  ],
+  "correcao_da_varredura": {
+    "afirmacao_anterior": "3 copias entre objetos distintos",
+    "formulacao_comprovada": "3 ocorrencias em que registradores-base da leitura e escrita sao diferentes",
+    "motivo": "registradores-base diferentes nao provam objetos diferentes; aliasing do mesmo objeto e possivel",
+    "identidade_dos_tres_casos": {
+      "0x8004D368": "copia param_1[0x27] (offset +0x9C) para DAT_803C64A4, parte do snapshot global de estrutura/configuracao",
+      "0x8004D6A8": "copia DAT_803C64A4 de volta para param_1[0x27], operacao inversa de restauracao",
+      "0x802CD8CC": "rotina de construcao de recurso grafico; FUN_802D194C coloca o resultado em param_9[10] e a rotina consulta tag 'timg'"
+    }
+  },
+  "nota_metodologica": [
+    "Dez corpos C foram examinados; nenhum contem acesso literal a +0x9C como campo do proprio objeto.",
+    "A escrita indexada de FUN_8011FE08 e real, mas o chamador passa a base global DAT_804B9DA0+0xE0, nao Player.",
+    "Tres helpers 0x802DE... continuam sem corpo C e nao sao declarados limpos; seus chamadores mostram padroes de iteracao/insercao de listas.",
+    "O grafo expande chamadas diretas visiveis. Chamadas indiretas e os caminhos de profundidade 5 ainda nao estao fechados."
+  ]
+}

@@ -1,0 +1,225 @@
+# Adendo — profundidade 4, cópias de `+0x9C` e varredura reproduzível
+
+**Data:** 14/12/2026  
+**Base auditada:** `main` em `4f2f2af0de3a83dd40832ec7c2d95fe16a780c69`  
+**Escopo:** análise estática dos dumps C e dos artefatos versionados.  
+**Não executado:** Dolphin, GDB, DME, leitura/escrita de RAM, hooks, patches ou savestates.
+
+## 1. Resultado executivo
+
+A profundidade 4 acrescenta **13 alvos novos** a partir dos caminhos da profundidade 3. Dez possuem corpo nos dumps C e foram examinados; nenhum desses dez contém acesso literal a `+0x9C` como campo do objeto. Três helpers (`FUN_802DE9F0`, `FUN_802DE7F4`, `FUN_802DEA10`) têm símbolo e tamanho registrados, mas não têm corpo C nos dumps examinados. O status de profundidade 4 permanece **P — parcial**, não “fechada”.
+
+Foi encontrada uma escrita dinâmica de `+0x9C` dentro de `FUN_8011FE08`. O caminho de chamada prova, porém, que a base é `DAT_804B9DA0 + 0xE0`, um manager/array global; não é `Player+0x9C`. O Player fornece o vetor de posição em `Player+0xCF4`, mas o destino da escrita é a estrutura global.
+
+A revisão dos três casos classificados anteriormente como “cópias entre objetos distintos” corrigiu a linguagem: são **três ocorrências em que os registradores-base da leitura e da escrita diferem**. Registradores diferentes não provam objetos diferentes, pois podem apontar para o mesmo objeto. A análise semântica dos corpos indica que os casos não são escritores de `Player+0x9C`:
+
+- `FUN_8004D368`: copia o campo `param_1[0x27]` (byte offset `+0x9C`) para `DAT_803C64A4`, dentro de um snapshot global de estrutura/configuração.
+- `FUN_8004D6A8`: faz o caminho inverso, copiando o valor global para `param_1[0x27]`.
+- `FUN_802CD8CC`: constrói um recurso gráfico. `FUN_802D194C` coloca o resultado em `param_9[10]`; a rotina consulta a tag `timg` no provedor de recursos.
+
+**Conclusão sobre o gate:** a origem do bit 31 de `Player+0x9C` permanece **P**. Nenhum escritor direto do bit 31 no Player foi identificado nesta rodada, mas escritas calculadas/indiretas, templates e runtime ainda não estão totalmente fechados. A POC continua **NÃO APROVADA**.
+
+## 2. Revisão dos três casos com registradores-base diferentes
+
+### `FUN_8004D368` — snapshot para globais
+
+No decompilado (`decomp_001.c`, a partir da linha 4325), a rotina copia diversos campos de `param_1` para variáveis globais `DAT_803C6408...`. O campo de índice `0x27` equivale a `param_1 + 0x9C` e alimenta `DAT_803C64A4`. A rotina não escreve em um Player identificado; o destino é o bloco global de snapshot.
+
+Chamadores visíveis incluem `FUN_80052648`, que usa `&DAT_803CB950` e percorre `DAT_803CB934`, e `FUN_80054BC8`, que prepara campos de uma estrutura antes de chamar o snapshot.
+
+### `FUN_8004D6A8` — restauração do snapshot
+
+O corpo em `decomp_001.c`, a partir da linha 4442, percorre `DAT_803C6408...` e preenche `param_1`. O campo global `DAT_803C64A4` volta para `param_1[0x27]`. É o caminho inverso do snapshot anterior, não uma transferência demonstrada entre duas instâncias Player.
+
+### `FUN_802CD8CC` — construção de recurso gráfico
+
+O corpo em `decomp_023.c`, a partir da linha 25067, prepara um descritor/objeto de recurso e consulta o provedor por meio da tag `timg`. Um chamador identificado, `FUN_802D194C`, armazena o resultado em `param_9[10]`. A semântica observada é de recurso gráfico/textura, não de Player.
+
+> Correção metodológica: o fato de `base_origem != base_destino` em registradores não autoriza concluir que os objetos são distintos. A nova documentação usa “bases de registradores diferentes” e só afirma a identidade quando o fluxo de dados permite demonstrá-la.
+
+## 3. Profundidade 4 e escrita indexada
+
+O artefato estruturado está em `00-comum/evidencias/analise_callbacks_9c_profundidade4.json`.
+
+### Escrita dinâmica em `FUN_8011FE08`
+
+A expressão decompilada é:
+
+```c
+param_1[iVar3 * 0x20 + 0x27] = (int)fVar2;
+```
+
+Como `param_1` é `int *`, o deslocamento em bytes é `iVar3 * 0x80 + 0x9C`. O caminho completo observado:
+
+```text
+FUN_800B52D8
+  -> FUN_800AEF78(Player, índice)
+     -> FUN_800AEF6C() = &DAT_804B9DA0
+     -> FUN_8010A794(&DAT_804B9DA0, índice, Player+0xCF4)
+        -> FUN_8011FE08(&DAT_804B9DA0+0xE0, slot, vetor)
+```
+
+`FUN_8011FE08` atualiza os componentes X/Y/Z nos deslocamentos `+0x94`, `+0x98` e `+0x9C` do registro selecionado. Logo, existe uma escrita dinâmica em um campo de registro cujo offset relativo é `+0x9C`, mas o destino real é:
+
+```text
+DAT_804B9DA0 + 0xE0 + slot * 0x80 + 0x9C
+```
+
+Não é `Player+0x9C`. O valor de origem vem do vetor do Player em `+0xCF4`; isso não transforma o destino global em memória do Player.
+
+### Três helpers sem corpo C
+
+- `FUN_802DE9F0` (`.text`, tamanho `0x20`): os chamadores usam `(cabeça, 0)` para obter o primeiro item e `(cabeça, item)` para obter o próximo. Padrão de iterador de lista.
+- `FUN_802DE7F4` (`.text`, tamanho `0x70`): os chamadores o usam para associar/inserir itens em listas e em seguida atualizam contadores/estado de nós. Padrão de manipulação de lista.
+- `FUN_802DEA10` (`.text`, tamanho `0x1C`): usado em loop com `(parâmetro, item atual)`, padrão de iteração de lista.
+
+Esses padrões não apontam para o Player, mas os corpos não estão disponíveis; por isso continuam pendentes em vez de serem declarados sem acesso a `+0x9C`.
+
+Dois alvos auxiliares encontrados na expansão são rótulos ABI, não funções independentes: `0x80255A04` (`_savegpr_25`) e `0x80255A50` (`_restgpr_25`). Foram excluídos da contagem dos 13 alvos.
+
+## 4. Scanner reproduzível adicionado ao pacote
+
+O arquivo `00-comum/ferramentas/diagnostico/varrer_escritas_9c.py` foi preparado para ler o cabeçalho DOL e varrer todas as seções de texto declaradas no DOL. Também aceita uma seção `.text` bruta com endereço-base informado.
+
+O JSON produzido registra:
+
+- SHA-256 e tamanho do arquivo de entrada;
+- seções de texto, offsets e endereços virtuais;
+- stores D-form que atingem qualquer byte do campo `[+0x9C, +0xA0)` (incluindo stores parciais e `stmw`);
+- casos de cópia candidata reconhecidos por `lwz` em `+0x9C` seguido de store `stw` no mesmo bloco linear;
+- constantes que provam a ativação direta do bit 31;
+- stores indexados encontrados, que precisam de análise adicional porque o endereço depende de registrador;
+- limitações explícitas da propagação de dados.
+
+Comando para execução local no binário do projeto:
+
+```bash
+python 00-comum/ferramentas/diagnostico/varrer_escritas_9c.py \
+  --dol 01-engenharia-reversa/executavel/sys/main.dol \
+  --symbols 01-engenharia-reversa/decomp/decomp_ruf/config/symbols.txt \
+  --out 00-comum/evidencias/varredura_escritas_9c_reproduzida.json
+```
+
+A ferramenta **não foi executada no `main.dol` original nesta rodada**, pois o binário proprietário não está versionado no repositório e não foi disponibilizado no ambiente desta execução. Portanto, os 62 registros do JSON anterior não foram alegados como reproduzidos. O scanner foi validado com seis testes unitários sintéticos e `py_compile`.
+
+Limitações do scanner: a propagação de registradores é linear e conservadora; registradores-base diferentes não estabelecem identidade de objetos; stores indexados são contados, mas não resolvidos; rotinas de cópia (`memcpy`) e escritas indiretas precisam de rastreamento próprio. O resultado é um inventário reproduzível de candidatos, não uma prova absoluta de ausência de qualquer escritor indireto.
+
+## 5. Validação local desta ferramenta
+
+```text
+python -m unittest -v
+Ran 7 tests — OK
+python -m py_compile varrer_escritas_9c.py test_varrer_escritas_9c.py
+OK
+```
+
+Os sete testes cobrem leitura do cabeçalho DOL, store direto de `0x80000000`, cópia candidata de `+0x9C`, store parcial que sobrepõe o campo, `stmw`, quebra de proveniência em branch e rejeição de seção fora do arquivo. São testes sintéticos da ferramenta, não testes da ROM.
+
+## 6. Pendências remanescentes
+
+1. Obter/executar a ferramenta contra o `main.dol` original para gerar o manifesto real com hash e contagens atualizadas.
+2. Obter assembly/decompilação dos três helpers `0x802DE...` para fechar a profundidade 4 sem inferir apenas pelo padrão de chamada.
+3. Se necessário, expandir profundidade 5 dos caminhos de recursos/listas; isso não deve ser confundido com o caminho de escrita global `DAT_804B9DA0`.
+4. Continuar a busca por escritores calculados do bit 31, templates de inicialização e caminhos indiretos que tenham como destino comprovado uma instância Player.
+5. Executar V1/V2/V3 e estabilidade de P1 em runtime somente com sessão explicitamente preparada e autorizada.
+
+**Estado final:** profundidade 4 parcial; origem do bit 31 do Player pendente; runtime pendente; POC **NÃO APROVADA**.
+
+---
+
+## 7. Execução local no `main.dol` do projeto (continuação, 14/12/2026)
+
+O binário original **está disponível localmente** em
+`01-engenharia-reversa/decomp/decomp_ruf/original/main.dol`, então o scanner
+foi executado de verdade:
+
+```bash
+python 00-comum/ferramentas/diagnostico/varrer_escritas_9c.py \
+  --dol 01-engenharia-reversa/decomp/decomp_ruf/original/main.dol \
+  --symbols 01-engenharia-reversa/decomp/decomp_ruf/config/symbols.txt \
+  --out 00-comum/evidencias/varredura_escritas_9c_reproduzida.json
+```
+
+**Entrada:** 3.803.104 bytes, SHA-256
+`6257218c1bd7c86c648999d0510fed5c7b5ac341f9805fade5505013c99cae11`,
+15.402 símbolos, 793.904 instruções.
+
+| Métrica | Resultado |
+|---|---:|
+| Stores que atingem `[+0x9C, +0xA0)` | 500 |
+| Cópias candidatas de `+0x9C` | 4 |
+| Cópias com registradores-base diferentes | 4 |
+| Stores de constante com bit 31 | 4 |
+| Stores com origem não resolvida | 311 |
+| Stores indexados no texto | 1026 |
+
+### 7.1 Os quatro stores de constante com bit 31 não são o Player
+
+| PC | Função | Base | Constante | Interpretação |
+|---|---|---|---|---|
+| `0x800BEADC` | `FUN_800BEA2C` | `r3` | `0xFFFFFFFF` | inicialização em massa de registros de 0x20 B (padrão `0,0,0,-1`) em um array; não é o Player |
+| `0x8018D90C` | `FUN_8018D8E8` | `r3` | `0xFFFFFFFF` | inicialização de estrutura cujos campos `+0x88/+0x8C/+0x90` são usados como dimensões; não é o Player |
+| `0x801A51AC` | `FUN_801A4E50` | `r1` | `0x80000000` | **pilha**, não objeto do jogo |
+| `0x80269744` | `FUN_802695C4` | `r1` | `0x80830000` | **pilha**, não objeto do jogo |
+
+Classificação: **C** para os valores lidos; **FE** para “não é o Player” nos dois
+primeiros (identidade do objeto por contexto de código, não por runtime).
+
+### 7.2 Cópias candidatas: 4, não 3
+
+Além das três já discutidas, a varredura real encontrou
+`0x80095564` em `FUN_80095014`, uma cópia de bloco dos campos `+0x8C..+0xCC`
+(`lwz` de `r4` → `stw` em `r3`). A identidade dos objetos **não** é demonstrada
+por registradores-base diferentes; por contexto é uma cópia de estrutura, não
+uma evidência de escrita em `Player+0x9C`.
+
+### 7.3 Os três helpers `0x802DE...` fechados por assembly
+
+Desmontados do DOL local:
+
+| Função | Tamanho | Instruções-chave | Acessa `+0x9C`? |
+|---|---:|---|---|
+| `FUN_802DE9F0` | 0x20 | lê `r3+0`, `r3+0xA`, `r4+4` | **não** |
+| `FUN_802DE7F4` | 0x70 | escreve `r3+0/+4/+8/+0xA`, `r5+0/+4` | **não** |
+| `FUN_802DEA10` | 0x1C | lê `r3+4`, `r3+0xA`, `r4` | **não** |
+
+São helpers de lista (iteração/inserção), como o padrão de chamada sugeria.
+**Profundidade 4 fechada no escopo:** 10 corpos C examinados + 3 helpers por
+assembly, nenhum acesso a `+0x9C`. Profundidade 5+ continua **P**.
+
+### 7.4 `FUN_8011FE08`: destino confirmado
+
+Cadeia relida no decomp versionado:
+
+```text
+FUN_800AEF78(Player, idx)  decomp_004.c:9312
+  -> FUN_800AEF6C() = &DAT_804B9DA0        decomp_004.c:9302
+  -> FUN_8010A794(base, idx, Player+0xCF4) decomp_008.c:1345
+     -> FUN_8011FE08(base + 0xE0, slot, vetor)
+        param_1[iVar3*0x20 + 0x27] = ...    decomp_008.c:18422
+```
+
+O destino é `DAT_804B9DA0 + 0xE0 + slot*0x80 + 0x9C` (registro de 0x80 B de um
+manager global), **não `Player+0x9C`**. **C.**
+
+### 7.5 Conclusão após a execução real
+
+- 0 stores de constante que ativem o bit 31 em uma instância Player identificada;
+- 4 stores de constante com bit 31 no DOL inteiro, todos fora do Player;
+- 4 cópias candidatas de `+0x9C`, sem identidade de objeto demonstrada;
+- escrita dinâmica em `+0x9C` pertence a um array global;
+- **origem do bit 31 do Player: P**; profundidade 5+: **P**; runtime V1/V2/V3: **P**;
+- **POC NÃO APROVADA.**
+
+## 8. Validação local desta rodada
+
+```text
+python -m pytest 00-comum/ferramentas/tests/test_varrer_escritas_9c.py -q
+7 passed
+python -m pytest 00-comum/ferramentas/tests -q
+149 passed
+python -m py_compile varrer_escritas_9c.py
+OK
+```
+
+Sem CI configurado no projeto: os números são execuções locais.

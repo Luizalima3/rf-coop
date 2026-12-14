@@ -5,7 +5,7 @@
 **HEAD no momento da auditoria:** `eb48680cc8b064aff379faaf379c560d5c815031`
 **Commit que publicou este relatório:** `39e22b9c3a44050e2bb0ec8cca9b27cfe5e72a22` (fase 10)
 **Referência técnica desta auditoria:** `c49e7d3c`
-**HEAD atual do repositório:** `efb90d89642bdb089162af6ca380b2fbc4976b61`
+**HEAD atual do repositório:** `4f2f2af0de3a83dd40832ec7c2d95fe16a780c69`
 **Branch:** `main`
 **Natureza:** análise estática, testes offline e leitura read-only. Nenhuma escrita
 na RAM, nenhum spawn/hook/patch/breakpoint/savestate, nenhum commit/push.
@@ -353,13 +353,17 @@ processamento de comandos (C, bitmap global) ≠ movimento efetivo (C para P1, P
   `00-comum/evidencias/analise_callbacks_9c_profundidade2.json`.
 - **Profundidade 3 (fechada no escopo analisado):** 22 alvos novos, nenhum acessa
   `+0x9C`. Artefato: `00-comum/evidencias/analise_callbacks_9c_profundidade3.json`.
-- **Varredura de TODO o `.text` do DOL (nova):** nenhuma instrução que ative o bit
-  31 em uma escrita de `+0x9C`; 62 escritas classificadas como **cópia** de outro
-  `+0x9C`; apenas **3 cópias entre objetos distintos**, nenhuma na família do
-  Player (`0x800B`/`0x8014`). Artefato:
-  `00-comum/evidencias/varredura_escritas_9c.json`. Escritas com valor calculado
-  não rastreado e profundidade 4+ continuam **P**.
-- **Profundidade 3+:** **P** para 4+. Origem do bit 31: **P**.
+- **Varredura reproduzível de TODO o `.text` (scanner versionado):** 793.904
+  instruções; 500 stores atingindo `[+0x9C,+0xA0)`; **4 stores de constante com
+  bit 31, todos fora do Player** (2 na pilha, 1 init de array, 1 descritor de
+  imagem); **4 cópias candidatas** de `+0x9C`, com bases de registrador
+  diferentes mas **sem identidade de objeto demonstrada** (snapshot global,
+  restauração e recurso gráfico); 311 origens não resolvidas; 1026 stores
+  indexados. Artefatos: `00-comum/evidencias/varredura_escritas_9c_reproduzida.json`
+  e `00-comum/docs/investigacao/ADENDO_PROFUNDIDADE4_E_VARREDURA_9C.md`.
+- **Profundidade 4:** fechada no escopo (10 corpos C + 3 helpers por assembly,
+  nenhum acessa `+0x9C`). Profundidade 5+ **P**.
+- **Origem do bit 31:** **P**.
 
 | Profundidade 2 | Função | Chamado por | Acessa `+0x9C`? |
 |---|---|---|---|
