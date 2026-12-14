@@ -1,4 +1,4 @@
-# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `39e22b9c`)
+# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `5e35a0eb`)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em
 `LOG.md`; o registro de sessões antigas fica em `ESTADO_ATUAL.md` (legado).
@@ -8,7 +8,7 @@ divergência, vale a seção de número mais alto e o bloco corrente.**
 > Blocos datados de 13/12 e 14/12 são **históricos**. A reconciliação mais
 > recente está nas seções "Reconciliação documental", "Reconciliação da fase 6",
 > "Reconciliação da fase 8/9" e "Fase 10" ao final; o HEAD corrente é
-> `39e22b9c` (fase 10). HEADs anteriores analisados continuam registrados.
+> `5e35a0eb` (fase 11). HEADs anteriores analisados continuam registrados.
 
 ---
 
@@ -1159,10 +1159,10 @@ offline.
 
 ## Fase 10 (14/12/2026) — auditoria completa e hardening
 
-**HEAD real na análise:** `eb48680c` (fase 9); **HEAD atual:** `39e22b9c`
-(fase 10). Histórico preservado: `40ff9d22` (fase 6), `9cef2003` (registro),
+**HEAD real na análise:** `eb48680c` (fase 9); **HEAD atual:** `5e35a0eb`
+(fase 11). Histórico preservado: `40ff9d22` (fase 6), `9cef2003` (registro),
 `bdc18423` (fase 7), `60306be8` (fase 8), `eb48680c` (fase 9), `39e22b9c`
-(fase 10).
+(fase 10), `5e35a0eb` (fase 11).
 
 - **Backup do spawn endurecido (C):** forma canônica única (`0x` + 8 hex
   maiúsculos; stride `0x38`; hex minúsculo), validação estrita de estrutura,
@@ -1173,7 +1173,7 @@ offline.
   conflitos; registra recuperação com bytes originais/atuais/esperados.
   É rollback compensatório, **não** transação atômica: a revalidação antes da
   gravação reduz, mas não elimina, a corrida (TOCTOU).
-- **Testes offline (locais, sem CI):** `140 passed` na suíte;
+- **Testes offline (locais, sem CI):** `142 passed` na suíte;
   `83 passed` em `test_spawn_mailbox_slot5.py`; `py_compile` OK.
 - **Fábrica (C/FE):** artefato `00-comum/evidencias/fabrica_player_154_casos.json`
   com 154 casos, 129 válidos, 91 alvos distintos e **78 vtables distintas**

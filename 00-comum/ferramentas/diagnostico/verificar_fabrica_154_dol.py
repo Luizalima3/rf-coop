@@ -4,9 +4,10 @@ Reproduz, a partir dos dados versionados (JSON) e do DOL local:
   - 154 indices unicos;
   - alvo do switch igual ao da tabela 0x80357308;
   - casos nulos exatamente onde a tabela e nula;
-  - vtables finais estruturalmente plausiveis (126 entradas, cada uma 0 ou
-    dentro de .text);
-  - contagem de vtables distintas.
+  - TODAS as 129 linhas validas com vtable final resolvida;
+  - vtables finais estruturalmente plausiveis (126 entradas, cada uma 0,
+    0xFFFFFFFF ou dentro de UMA secao .text individual);
+  - exatamente 78 vtables distintas, com a vtable do Player presente.
 
 Uso:
     python 00-comum/ferramentas/diagnostico/verificar_fabrica_154_dol.py \
@@ -26,6 +27,7 @@ TABELA = 0x80357308
 POSICOES = 154
 TAMANHO_VTABLE = 0x1F8
 PLAYER_VTABLE = 0x80366250
+VTABLES_ESPERADAS = 78
 
 
 class Dol:
@@ -37,16 +39,23 @@ class Dol:
         dados_addr = struct.unpack(">11I", self.dados[0x64:0x90])
         texto_size = struct.unpack(">7I", self.dados[0x90:0xAC])
         dados_size = struct.unpack(">11I", self.dados[0xAC:0xD8])
+        # .text e .data ficam SEPARADOS: um ponteiro de funcao so vale em .text.
+        self.secoes_texto = [
+            (a, a + s)
+            for a, s in zip(texto_addr, texto_size)
+            if s
+        ]
+        self.secoes_dados = [
+            (a, a + s, o)
+            for o, a, s in zip(dados_off, dados_addr, dados_size)
+            if s
+        ]
         self.secoes = [
             (a, a + s, o)
             for o, a, s in list(zip(texto_off, texto_addr, texto_size))
             + list(zip(dados_off, dados_addr, dados_size))
             if s
         ]
-        self.texto = (
-            min(a for a, _, _ in self.secoes),
-            max(f for _, f, _ in self.secoes),
-        )
 
     def ler(self, endereco: int, tamanho: int) -> bytes:
         for inicio, fim, offset in self.secoes:
@@ -57,6 +66,10 @@ class Dol:
 
     def u32(self, endereco: int) -> int:
         return struct.unpack(">I", self.ler(endereco, 4))[0]
+
+    def em_texto(self, valor: int) -> bool:
+        """True se o valor cai em UMA secao .text individual (sem lacunas)."""
+        return any(inicio <= valor < fim for inicio, fim in self.secoes_texto)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -88,7 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     vtables: dict[int, int] = {}
     com_sentinelas: dict[int, int] = {}
     for linha in linhas:
-        if not linha.get("valido_fabrica") or not linha.get("vtable_final"):
+        if not linha.get("valido_fabrica"):
+            continue
+        if not linha.get("vtable_final"):
+            erros.append(f"indice {linha['indice']}: linha valida sem vtable_final")
             continue
         end = int(linha["vtable_final"], 16)
         if end in vtables:
@@ -101,14 +117,19 @@ def main(argv: list[str] | None = None) -> int:
             continue
         invalidas = [
             w for w in palavras
-            if w not in (0, 0xFFFFFFFF) and not (dol.texto[0] <= w < dol.texto[1])
+            if w not in (0, 0xFFFFFFFF) and not dol.em_texto(w)
         ]
         if invalidas:
-            erros.append(f"vtable 0x{end:08X}: {len(invalidas)} entradas invalidas")
+            erros.append(f"vtable 0x{end:08X}: {len(invalidas)} entradas fora de .text")
         sentinelas = sum(1 for w in palavras if w == 0xFFFFFFFF)
         if sentinelas:
             com_sentinelas[end] = sentinelas
         vtables[end] = 1
+
+    if len(vtables) != VTABLES_ESPERADAS:
+        erros.append(f"vtables distintas: {len(vtables)} != {VTABLES_ESPERADAS}")
+    if PLAYER_VTABLE not in vtables:
+        erros.append(f"vtable do Player 0x{PLAYER_VTABLE:08X} ausente")
 
     print(f"artefato: {args.artefato.name}")
     print(f"casos: {len(linhas)}  validos: {sum(1 for x in linhas if x.get('valido_fabrica'))}")

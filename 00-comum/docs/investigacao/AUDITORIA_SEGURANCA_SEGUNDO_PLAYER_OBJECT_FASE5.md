@@ -479,7 +479,8 @@ continuam **PENDENTES**. **POC não aprovada.**
 - **A fábrica ainda não demonstrou alternativa segura para P2** (§2.5–2.6).
 - **POC continua NÃO APROVADA.**
 - HEADs preservados: `40ff9d22` (fase 6, analisado), `9cef2003` (registro da fase
-  6), `bdc18423` (fase 7), `60306be8` (fase 8), `eb48680c` (fase 9). A análise
+  6), `bdc18423` (fase 7), `60306be8` (fase 8), `eb48680c` (fase 9),
+  `39e22b9c` (fase 10), `5e35a0eb` (fase 11, atual). A análise
   deste documento foi feita sobre `40ff9d22`; ela não foi refeita no HEAD atual.
 
 ---

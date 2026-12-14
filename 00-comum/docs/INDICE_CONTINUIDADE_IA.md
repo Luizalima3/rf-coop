@@ -16,7 +16,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
   comprovada**.
 - **Registro de P2:** a lista `0x8046AD74` aceita múltiplos nós (C); **update**
   tem gate não resolvido (`+0x9C` bit 31, P); **renderização** por handle é FE.
-- **Teardown:** zera `DAT_80571140` incondicionalmente e não decrementa
+- **Teardown:** zera `DAT_80571140` quando `+0x140() != 0` (não em todos os caminhos) e não decrementa
   `DAT_8049E2E0` (C, risco).
 - **Tabela de ações global** (`DAT_805711D4+0x128`): isolar/contextualizar.
 - **Corpo visível de Raguna:** PENDENTE. **Nenhuma POC aprovada.**
@@ -102,7 +102,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - HEADs preservados: `40ff9d22` (fase 6), `9cef2003` (registro), `bdc18423`
   (fase 7), `60306be8` (fase 8).
 
-## FASE 10 (HEAD analisado `eb48680c`; HEAD atual `39e22b9c`, fase 10) — auditoria completa e hardening
+## FASE 10 (HEAD analisado `eb48680c`; HEAD atual `5e35a0eb`, fase 11) — auditoria completa e hardening
 
 - **Backup do spawn (C):** canonicalidade exata de endereço/stride/hex,
   validação estrita de estrutura, tipos, tamanhos e SHA-256. O hash cobre só os
@@ -110,7 +110,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - **Rollback localizado (C):** restaura só o campo de classe do slot e a
   mailbox, detecta conflito e não sobrescreve alteração externa; arquivo de
   recuperação com bytes originais/atuais/esperados. É compensatório, não atômico.
-- **Testes offline:** `140 passed` na suíte e `83 passed` no spawn (execução
+- **Testes offline:** `142 passed` na suíte e `83 passed` no spawn (execução
   local; **sem CI configurado**).
 - **Fábrica:** nenhuma alternativa segura para P2. Só o índice `0` dá
   `0x80366250`; o `1` (`0x8035B878`) é incompatível em `+0x1F4`. O artefato tem

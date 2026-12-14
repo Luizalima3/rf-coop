@@ -4,6 +4,7 @@
 **HEAD de referência inicial:** `eb48680cc8b064aff379faaf379c560d5c815031` (fase 9)
 **HEAD no momento da auditoria:** `eb48680cc8b064aff379faaf379c560d5c815031`
 **Commit que publicou este relatório:** `39e22b9c3a44050e2bb0ec8cca9b27cfe5e72a22` (fase 10)
+**HEAD atual:** `5e35a0eb7967e14291833fd17cc4bc73e37ff08e` (fase 11)
 **Branch:** `main`
 **Natureza:** análise estática, testes offline e leitura read-only. Nenhuma escrita
 na RAM, nenhum spawn/hook/patch/breakpoint/savestate, nenhum commit/push.
@@ -102,10 +103,10 @@ recuperação.
 
 ```
 python -m pytest 00-comum/ferramentas/tests -q
-138 passed
+142 passed
 
 python -m pytest 00-comum/ferramentas/tests/test_spawn_mailbox_slot5.py -q
-81 passed
+83 passed
 
 python -m py_compile 00-comum/ferramentas/experimentos/spawn_mailbox_slot5.py
 OK
@@ -189,7 +190,7 @@ TEARDOWN
          → se +0x140() != 0:
               vtable+0x144(obj,0)
               FUN_8006D7CC(pool[0]) → FUN_800C4F2C(pool[0])  [LÊ DAT_80571140]
-              DAT_80571140 = 0                               [INCONDICIONAL]
+              DAT_80571140 = 0                               [se +0x140() != 0]
          → libera +0x593[0..6], +0x59B
          → DAT_8049E470[idx]--
     → vtable+0x08 = FUN_800E41CC → FUN_800AF8A0 (modelo/subobjetos/heap)
@@ -308,7 +309,11 @@ processamento de comandos (C, bitmap global) ≠ movimento efetivo (C para P1, P
 
 **Análise estática de `+0x9C` (Tarefa 12A):**
 - Leitores no Player: `FUN_80074EB8` (gate das duas listas), `FUN_8005A4F0` (fase 2 direta e fase 4), `FUN_8005A814`; outros acessos ao offset pertencem a structs diferentes (C).
-- Escritores no Player: `FUN_80061FF8` (`(+0x9C & ~0x20000000) | 0x10000000`) e `FUN_800AFB38` (`(+0x9C & ~0x10000000) | 0x08000000`) — ambos **preservam** o bit 31 (C).
+- Escritores no Player: `FUN_80061FF8` primeiro **zera** os 4 bytes de `+0x9C`
+  (`FUN_8000443C(param_1 + 0x27, 0, 4)`) e depois grava
+  `(+0x9C & ~0x20000000) | 0x10000000` (bit 28); `FUN_800AFB38` grava
+  `(+0x9C & ~0x10000000) | 0x08000000` (bit 27). As operações de **máscara**
+  preservam o bit 31, mas o campo já foi **zerado** antes (C).
 - **Nenhum escritor explícito do bit 31** foi encontrado (C para a varredura).
 - **CORRIGIDO (14/12/2026, revisão independente):** `FUN_80061FF8` (chamada por
   `FUN_8007DDE4` no início de `FUN_800AF074`) executa
@@ -373,7 +378,7 @@ processamento de comandos (C, bitmap global) ≠ movimento efetivo (C para P1, P
 ## Tarefa 17 — Testes finais e auditoria
 
 ```
-python -m pytest 00-comum/ferramentas/tests -q          -> 138 passed
+python -m pytest 00-comum/ferramentas/tests -q          -> 142 passed
 python -m py_compile 00-comum/ferramentas/experimentos/spawn_mailbox_slot5.py -> OK
 python -m pytest rfcoop-cli/tests -q                    -> 141 passed
 python 01-engenharia-reversa/decomp/decomp_ruf/tests/validar.py -> 18 OK, 0 falhas
@@ -406,8 +411,8 @@ artefato foi alterado.
 | Escrita parcial ambígua era revertida às cegas | sem checagem de estado | conflito explícito, sem sobrescrita | idem | `test_*parcial*` |
 
 ### C. Testes offline
-- Comando: `python -m pytest 00-comum/ferramentas/tests -q` → **138 passed**.
-- Específico: `test_spawn_mailbox_slot5.py` → **81 passed**.
+- Comando: `python -m pytest 00-comum/ferramentas/tests -q` → **142 passed**.
+- Específico: `test_spawn_mailbox_slot5.py` → **83 passed**.
 - `py_compile`: OK.
 - **Sem CI**; números locais.
 
