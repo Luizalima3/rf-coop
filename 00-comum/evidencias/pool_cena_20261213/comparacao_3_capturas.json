@@ -1,0 +1,18 @@
+{
+  "capturas": [
+    "2026-12-13 18:35:04",
+    "2026-12-13 18:35:06",
+    "2026-12-13 18:35:08"
+  ],
+  "retrace_por_captura": [
+    "0x00006799",
+    "0x0000679B",
+    "0x0000679D"
+  ],
+  "retrace_muda": true,
+  "registros_e_atores_identicos_entre_capturas": true,
+  "cena": "0x8046D8C8",
+  "indice_cena": 0,
+  "contagem": 14,
+  "observacao": "Somente o marcador de retrace mudou; ponteiros, flags, matrizes e callbacks ficaram estaveis nas tres leituras."
+}

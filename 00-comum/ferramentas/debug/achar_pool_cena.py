@@ -1,13 +1,30 @@
-"""Acha o pool de cena via GDB: breakpoint em FUN_80089454+0x50 (a instrução
-após lwz do contador) para capturar iVar3 (raiz do pool) — único método
-confiável, já que varreduras por refs não acham o pool."""
+"""Acha a cena atual via GDB e inspeciona os registros do pool.
+
+Breakpoint em 0x80089470 (prologo de FUN_80089454, antes de _savegpr_25):
+nesse ponto r3 = ponteiro da cena (0x8046D8C8 + indice*0x4150) e r4 = mascara
+de camada. O script apenas para o core, le registradores/memoria e retoma.
+
+Somente leitura: nao escreve na memoria do jogo (o breakpoint e um recurso de
+depuracao do GDB stub, removido ao final).
+"""
 import socket
 import struct
+import sys
+from pathlib import Path
+
 import dolphin_memory_engine as d
 
-d.hook()
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-def checksum(dd): return sum(dd.encode()) & 0xFF
+from core import pool_cena
+
+if not d.is_hooked():
+    d.hook()
+
+
+def checksum(dd):
+    return sum(dd.encode()) & 0xFF
+
 
 def enviar(sock, cmd, timeout=60.0):
     sock.settimeout(timeout)
@@ -42,53 +59,63 @@ def ler_regs(sock):
     return regs
 
 
-s = socket.create_connection(("localhost", 9090), timeout=15)
-print("status:", enviar(s, "?", 5)[:80])
-# instala breakpoint em 0x80089470 (FUN_80089454 + 0x1C: após o lwz do
-# contador em +0x2288 — r3 deve conter a raiz do pool)
-BP = 0x80089470
-print("bp:", enviar(s, "Z0,%x,4" % BP))
-for n in range(3):
-    enviar(s, "c", 120)
-    r = ler_regs(s)
-    raiz = r["r3"]
-    print("hit %d: r3(raiz?)=%08x r31=%08x pc=%08x" % (n, raiz, r["r31"], r["pc"]))
-    # lê o contador +0x2288 via DME (paralelo ao halt)
-    try:
-        n_cont = struct.unpack(">i", d.read_bytes(raiz + 0x2288, 4))[0]
-        print("   *(raiz+0x2288) =", n_cont)
-        # procura entrada com +0x7a8 == entidade do Raguna original
-        alvo = 0x92A05990
-        ach = []
-        for i in range(min(n_cont, 800)):
-            base = raiz + i * 0x8C
-            ent = struct.unpack(">I", d.read_bytes(base + 0x7a8, 4))[0]
-            if ent == alvo:
-                ach.append(i)
-                if len(ach) >= 3:
-                    break
-        print("   índices do pool com ent=0x92A05990:", ach)
-        # e para o Raguna 2
-        alvo2 = 0x92A0B318
-        ach2 = []
-        for i in range(min(n_cont, 800)):
-            base = raiz + i * 0x8C
-            ent = struct.unpack(">I", d.read_bytes(base + 0x7a8, 4))[0]
-            if ent == alvo2:
-                ach2.append(i)
-                break
-        print("   índices com ent=0x92A0B318 (Raguna 2):", ach2)
-        if ach:
-            base = raiz + ach[0] * 0x8C
-            print("   campos da entrada do Raguna 1: +0x7a4=%08x +0x7ac=%08x "
-                  "+0x7b0=%f +0x7b4=%d +0x7b8=%08x" % (
-                      struct.unpack(">I", d.read_bytes(base + 0x7a4, 4))[0],
-                      struct.unpack(">I", d.read_bytes(base + 0x7ac, 4))[0],
-                      struct.unpack(">f", d.read_bytes(base + 0x7b0, 4))[0],
-                      struct.unpack(">I", d.read_bytes(base + 0x7b4, 4))[0],
-                      struct.unpack(">I", d.read_bytes(base + 0x7b8, 4))[0]))
-    except RuntimeError as e:
-        print("   (falha leitura DME em halt:", e, ")")
-print("removendo bp:", enviar(s, "z0,%x,4" % BP))
-enviar(s, "c", 2)
-s.close()
+def u32(endereco):
+    return struct.unpack(">I", d.read_bytes(endereco, 4))[0]
+
+
+def main():
+    s = socket.create_connection(("localhost", 9090), timeout=15)
+    print("status:", enviar(s, "?", 5)[:80])
+    # 0x80089470: prologo; r3 = cena, r4 = mascara (ainda nao salvos por _savegpr_25)
+    BP = 0x80089470
+    print("bp:", enviar(s, "Z0,%x,4" % BP))
+    for n in range(3):
+        enviar(s, "c", 120)
+        r = ler_regs(s)
+        cena = r["r3"]
+        mascara = r["r4"]
+        print("hit %d: r3(cena)=%08x r4(mascara)=%08x pc=%08x" % (n, cena, mascara, r["pc"]))
+        try:
+            contagem = pool_cena.validar_contagem(
+                struct.unpack(">i", d.read_bytes(cena + pool_cena.DRAW_COUNT, 4))[0]
+            )
+            print("   contagem *(cena+0x2288) =", contagem)
+            for i in range(contagem):
+                registro = pool_cena.RegistroDesenho.de_bytes(
+                    i,
+                    cena,
+                    d.read_bytes(
+                        pool_cena.registro_endereco(cena, i) + pool_cena.CAMPO_NODE_A,
+                        pool_cena.DRAW_CAMPOS,
+                    ),
+                )
+                marca = ""
+                if pool_cena.ponteiro_plausivel(registro.node_a):
+                    marca += " nodeA+0x70=%08x" % u32(registro.node_a + 0x70)
+                if pool_cena.ponteiro_plausivel(registro.entidade):
+                    marca += " ent+0x34=%04x ent+0x5c=%08x" % (
+                        struct.unpack(">H", d.read_bytes(registro.entidade + 0x34, 2))[0],
+                        u32(registro.entidade + 0x5C),
+                    )
+                print(
+                    "   idx %2d nodeA=%08x ent=%08x mask=%08x limiar=%f ativo=%d tempo=%08x%s"
+                    % (
+                        i,
+                        registro.node_a,
+                        registro.entidade,
+                        registro.mascara,
+                        registro.limiar,
+                        registro.ativo,
+                        registro.flags_tempo,
+                        marca,
+                    )
+                )
+        except (ValueError, RuntimeError) as e:
+            print("   (falha leitura/validacao:", e, ")")
+    print("removendo bp:", enviar(s, "z0,%x,4" % BP))
+    enviar(s, "c", 2)
+    s.close()
+
+
+if __name__ == "__main__":
+    main()

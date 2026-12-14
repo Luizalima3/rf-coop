@@ -1,0 +1,376 @@
+{
+  "retrace": "0x00006999",
+  "cena": "0x8046D8C8",
+  "contagem": 14,
+  "por_registro": [
+    {
+      "indice": 0,
+      "entidade": "0x91DBE328",
+      "node_a": "0x91DBB480",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91CF9480",
+        "id_0x74": "0x000003E4",
+        "strings": [
+          "HXMB",
+          "XMPR08",
+          "MPR08",
+          "MPR08_1",
+          "MPR08_1",
+          "MATERIAL #2066",
+          "MATE"
+        ]
+      },
+      "holder": "0x91CFC4D4",
+      "holder_strings": [
+        "TO_00",
+        "TO_01",
+        "TO_02"
+      ],
+      "modelo": "0x91CFE5E8",
+      "modelo_strings": []
+    },
+    {
+      "indice": 1,
+      "entidade": "0x91DBE3F0",
+      "node_a": "0x91DBB480",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91CF9480",
+        "id_0x74": "0x000003E4",
+        "strings": [
+          "HXMB",
+          "XMPR08",
+          "MPR08",
+          "MPR08_1",
+          "MPR08_1",
+          "MATERIAL #2066",
+          "MATE"
+        ]
+      },
+      "holder": "0x91CFC4F8",
+      "holder_strings": [
+        "TO_01",
+        "TO_02"
+      ],
+      "modelo": "0x91CFE680",
+      "modelo_strings": []
+    },
+    {
+      "indice": 2,
+      "entidade": "0x91DBE4B8",
+      "node_a": "0x91DBB480",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91CF9480",
+        "id_0x74": "0x000003E4",
+        "strings": [
+          "HXMB",
+          "XMPR08",
+          "MPR08",
+          "MPR08_1",
+          "MPR08_1",
+          "MATERIAL #2066",
+          "MATE"
+        ]
+      },
+      "holder": "0x91CFC51C",
+      "holder_strings": [
+        "TO_02"
+      ],
+      "modelo": "0x91CFE718",
+      "modelo_strings": []
+    },
+    {
+      "indice": 3,
+      "entidade": "0x91DC13D8",
+      "node_a": "0x91DC1280",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D76DC0",
+        "id_0x74": "0x000003EB",
+        "strings": [
+          "HXMB",
+          "o MPR08",
+          "MPR08_1",
+          "MPR08_R0",
+          "HXHB",
+          ")}Cq",
+          "ROOF_03",
+          ")}Cq"
+        ]
+      },
+      "holder": "0x91D77118",
+      "holder_strings": [
+        "R_+030_00",
+        ")}Cq"
+      ],
+      "modelo": "0x91D7713C",
+      "modelo_strings": [
+        ")}Cq"
+      ]
+    },
+    {
+      "indice": 4,
+      "entidade": "0x91DC1718",
+      "node_a": "0x91DC15C0",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D796C0",
+        "id_0x74": "0x000003EC",
+        "strings": [
+          "HXMB",
+          " MPR08",
+          "MPR08_1",
+          "MPR08_R1",
+          "HXHB",
+          "-KCZD",
+          "ROOF_04",
+          "-KCZD"
+        ]
+      },
+      "holder": "0x91D79A18",
+      "holder_strings": [
+        "R_+030_02",
+        "-KCZD"
+      ],
+      "modelo": "0x91D79A3C",
+      "modelo_strings": [
+        "-KCZD"
+      ]
+    },
+    {
+      "indice": 5,
+      "entidade": "0x91DC1A58",
+      "node_a": "0x91DC1900",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D7B680",
+        "id_0x74": "0x000003ED",
+        "strings": [
+          "HXMB",
+          "HMPR08",
+          "MPR08_R2",
+          "HXHB",
+          "ROOF_05",
+          "R_+030_01"
+        ]
+      },
+      "holder": "0x91D7B938",
+      "holder_strings": [
+        "R_+030_01"
+      ],
+      "modelo": "0x91D7B95C",
+      "modelo_strings": []
+    },
+    {
+      "indice": 6,
+      "entidade": "0x91DC1D98",
+      "node_a": "0x91DC1C40",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D7C080",
+        "id_0x74": "0x000003EE",
+        "strings": [
+          "HXMB",
+          "MPR08",
+          "MPR08_1",
+          "MPR08_R3",
+          "HXHB",
+          "ROOF_06"
+        ]
+      },
+      "holder": "0x91D7C3D8",
+      "holder_strings": [
+        "R_+030_04"
+      ],
+      "modelo": "0x91D7C3FC",
+      "modelo_strings": []
+    },
+    {
+      "indice": 7,
+      "entidade": "0x91DC20D8",
+      "node_a": "0x91DC1F80",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D7E620",
+        "id_0x74": "0x000003EF",
+        "strings": [
+          "HXMB",
+          "MPR08",
+          "MPR08_R4",
+          "HXHB",
+          "ROOF_07",
+          "R_+030_03"
+        ]
+      },
+      "holder": "0x91D7E8D8",
+      "holder_strings": [
+        "R_+030_03"
+      ],
+      "modelo": "0x91D7E8FC",
+      "modelo_strings": []
+    },
+    {
+      "indice": 8,
+      "entidade": "0x91DC2418",
+      "node_a": "0x91DC22C0",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D7F020",
+        "id_0x74": "0x000003F0",
+        "strings": [
+          "HXMB",
+          "LIGHT01_00",
+          "LIGHT01_01",
+          "MPR08_R5",
+          "HXHB"
+        ]
+      },
+      "holder": "0x91D7F4D8",
+      "holder_strings": [
+        "R_+030_02",
+        "R_+030_00",
+        "R_+030_01"
+      ],
+      "modelo": "0x91D7F544",
+      "modelo_strings": []
+    },
+    {
+      "indice": 9,
+      "entidade": "0x91DC24E0",
+      "node_a": "0x91DC22C0",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D7F020",
+        "id_0x74": "0x000003F0",
+        "strings": [
+          "HXMB",
+          "LIGHT01_00",
+          "LIGHT01_01",
+          "MPR08_R5",
+          "HXHB"
+        ]
+      },
+      "holder": "0x91D7F4FC",
+      "holder_strings": [
+        "R_+030_00",
+        "R_+030_01"
+      ],
+      "modelo": "0x91D7F5DC",
+      "modelo_strings": []
+    },
+    {
+      "indice": 10,
+      "entidade": "0x91DC25A8",
+      "node_a": "0x91DC22C0",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D7F020",
+        "id_0x74": "0x000003F0",
+        "strings": [
+          "HXMB",
+          "LIGHT01_00",
+          "LIGHT01_01",
+          "MPR08_R5",
+          "HXHB"
+        ]
+      },
+      "holder": "0x91D7F520",
+      "holder_strings": [
+        "R_+030_01"
+      ],
+      "modelo": "0x91D7F674",
+      "modelo_strings": []
+    },
+    {
+      "indice": 11,
+      "entidade": "0x91DC28F8",
+      "node_a": "0x91DC27A0",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D7F960",
+        "id_0x74": "0x000003F1",
+        "strings": [
+          "HXMB",
+          "LIGHT01_00",
+          "LIGHT01_01",
+          "MPR08_R6",
+          "HXHB"
+        ]
+      },
+      "holder": "0x91D7FE18",
+      "holder_strings": [
+        "R_+030_00",
+        "R_+030_01",
+        "R_+030_02"
+      ],
+      "modelo": "0x91D7FE84",
+      "modelo_strings": []
+    },
+    {
+      "indice": 12,
+      "entidade": "0x91DC29C0",
+      "node_a": "0x91DC27A0",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D7F960",
+        "id_0x74": "0x000003F1",
+        "strings": [
+          "HXMB",
+          "LIGHT01_00",
+          "LIGHT01_01",
+          "MPR08_R6",
+          "HXHB"
+        ]
+      },
+      "holder": "0x91D7FE3C",
+      "holder_strings": [
+        "R_+030_01",
+        "R_+030_02"
+      ],
+      "modelo": "0x91D7FF1C",
+      "modelo_strings": []
+    },
+    {
+      "indice": 13,
+      "entidade": "0x91DC2A88",
+      "node_a": "0x91DC27A0",
+      "node_a_hxmb": {
+        "recurso_0x70": "0x91D7F960",
+        "id_0x74": "0x000003F1",
+        "strings": [
+          "HXMB",
+          "LIGHT01_00",
+          "LIGHT01_01",
+          "MPR08_R6",
+          "HXHB"
+        ]
+      },
+      "holder": "0x91D7FE60",
+      "holder_strings": [
+        "R_+030_02"
+      ],
+      "modelo": "0x91D7FFB4",
+      "modelo_strings": []
+    }
+  ],
+  "raizes_atores": {
+    "slot0": {
+      "raiz": "0x929FC940",
+      "hxmb": {
+        "recurso_0x70": "0x919216E0",
+        "id_0x74": "0x0000044F",
+        "strings": [
+          "HXMB",
+          "PC00N_1",
+          "PC00N_2",
+          "PC00N",
+          "HXHB"
+        ]
+      }
+    },
+    "slot7_raguna": {
+      "raiz": "0x92A020C0",
+      "hxmb": {
+        "recurso_0x70": "0x91934780",
+        "id_0x74": "0x000003FB",
+        "strings": [
+          "HXMB",
+          "02 - DEFAULT",
+          "NPC_GOODS_01",
+          "NPC_GOODS_02",
+          "PC07N_L_01",
+          "PC07N_L_02"
+        ]
+      }
+    }
+  }
+}

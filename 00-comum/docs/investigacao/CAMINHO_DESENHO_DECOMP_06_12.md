@@ -1,5 +1,10 @@
 # Caminho de desenho do personagem — análise decomp_ruf (06/12/2026)
 
+> **CORREÇÃO 13/12/2026:** `FUN_80255A04` é `_savegpr_25` (spill de r25-r31), não
+> getter da raiz da cena; `FUN_8007B1A8` é despachante de desenho, não callback de
+> animação; `FUN_8007B16C` seta/limpa o bit **0x10**, não 0x1000. Ver
+> `REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md`. O texto abaixo é histórico.
+
 **Status:** CONFIRMADO ESTATICAMENTE via `decomp_ruf/functions/`.
 **Objetivo:** esclarecer H1 vs H2 do bloqueio de render do Raguna 2 (slot 5),
 documentado em `SESSAO_05_12_SPAWN_SLOT5.md`.

@@ -1,5 +1,10 @@
 # Mapa do Pool de Esqueleto
 
+> **CORREÇÃO 13/12/2026:** `+0x7B4` não é flag estática de "ativo": é estado de
+> fade reescrito por `FUN_80089654` (0 quando o peso +0x7B0 satura em 1.0). A
+> exclusão do Raguna do pool é **PENDENTE** (varredura antiga na região errada).
+> Ver `investigacao/REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md`.
+
 **Data:** 02/12/2026 · Evidência: assembly + RAM (sessões anteriores documentadas em `LOG.md`).
 
 ---

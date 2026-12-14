@@ -1,0 +1,1602 @@
+{
+  "pc00_motion.bin": {
+    "blocos": 128,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14592
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 85.0,
+        "tamanho": 40928
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 40.0,
+        "tamanho": 13088
+      }
+    ]
+  },
+  "pc00_motion_D.bin": {
+    "blocos": 128,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14592
+      },
+      {
+        "n_bones_cabecalho": 63,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 1.0,
+        "tamanho": 5888
+      },
+      {
+        "n_bones_cabecalho": 63,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 1.0,
+        "tamanho": 5888
+      }
+    ]
+  },
+  "pc00_motion_R.bin": {
+    "blocos": 128,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14592
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 85.0,
+        "tamanho": 40928
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 40.0,
+        "tamanho": 13088
+      }
+    ]
+  },
+  "pc00_motion_W.bin": {
+    "blocos": 128,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 10656
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 85.0,
+        "tamanho": 40928
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 40.0,
+        "tamanho": 13088
+      }
+    ]
+  },
+  "pc01_motion.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 77,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14976
+      },
+      {
+        "n_bones_cabecalho": 77,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13856
+      },
+      {
+        "n_bones_cabecalho": 58,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 10816
+      }
+    ]
+  },
+  "pc01_motionW.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 79,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15520
+      },
+      {
+        "n_bones_cabecalho": 77,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13856
+      },
+      {
+        "n_bones_cabecalho": 58,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 10816
+      }
+    ]
+  },
+  "pc02_motion.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13376
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12736
+      },
+      {
+        "n_bones_cabecalho": 68,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 290.0,
+        "tamanho": 67968
+      }
+    ]
+  },
+  "pc02_motionW.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 87,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 16256
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12736
+      },
+      {
+        "n_bones_cabecalho": 68,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 290.0,
+        "tamanho": 67968
+      }
+    ]
+  },
+  "pc03_motion.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12704
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12064
+      },
+      {
+        "n_bones_cabecalho": 66,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 100.0,
+        "tamanho": 30368
+      }
+    ]
+  },
+  "pc03_motionW.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 84,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15968
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12064
+      },
+      {
+        "n_bones_cabecalho": 66,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 100.0,
+        "tamanho": 30368
+      }
+    ]
+  },
+  "pc04_motion.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 58,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12640
+      },
+      {
+        "n_bones_cabecalho": 58,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 120.0,
+        "tamanho": 12832
+      },
+      {
+        "n_bones_cabecalho": 67,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 20.0,
+        "tamanho": 17376
+      }
+    ]
+  },
+  "pc04_motionW.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 79,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15520
+      },
+      {
+        "n_bones_cabecalho": 58,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 120.0,
+        "tamanho": 12832
+      },
+      {
+        "n_bones_cabecalho": 67,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 20.0,
+        "tamanho": 17376
+      }
+    ]
+  },
+  "pc05_motion.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14432
+      },
+      {
+        "n_bones_cabecalho": 55,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 10752
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 180.0,
+        "tamanho": 49888
+      }
+    ]
+  },
+  "pc05_motionW.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 83,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15904
+      },
+      {
+        "n_bones_cabecalho": 55,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 10752
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 180.0,
+        "tamanho": 49888
+      }
+    ]
+  },
+  "pc06_motion.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 74,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13568
+      },
+      {
+        "n_bones_cabecalho": 74,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12800
+      },
+      {
+        "n_bones_cabecalho": 75,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 40.0,
+        "tamanho": 22240
+      }
+    ]
+  },
+  "pc06_motionW.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 83,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15904
+      },
+      {
+        "n_bones_cabecalho": 74,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12800
+      },
+      {
+        "n_bones_cabecalho": 75,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 40.0,
+        "tamanho": 22240
+      }
+    ]
+  },
+  "pc07_motionL.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 73,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15776
+      },
+      {
+        "n_bones_cabecalho": 73,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13504
+      },
+      {
+        "n_bones_cabecalho": 83,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 220.0,
+        "tamanho": 40448
+      }
+    ]
+  },
+  "pc07_motionLW.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 83,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15904
+      },
+      {
+        "n_bones_cabecalho": 73,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13504
+      },
+      {
+        "n_bones_cabecalho": 83,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 220.0,
+        "tamanho": 40448
+      }
+    ]
+  },
+  "pc07_motionM.bin": {
+    "blocos": 21,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 72,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15424
+      },
+      {
+        "n_bones_cabecalho": 72,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12576
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 220.0,
+        "tamanho": 36928
+      }
+    ]
+  },
+  "pc07_motionS.bin": {
+    "blocos": 24,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 72,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 16032
+      },
+      {
+        "n_bones_cabecalho": 72,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13696
+      },
+      {
+        "n_bones_cabecalho": 72,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 220.0,
+        "tamanho": 36992
+      }
+    ]
+  },
+  "pc07_motionSW.bin": {
+    "blocos": 24,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 83,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15904
+      },
+      {
+        "n_bones_cabecalho": 72,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13696
+      },
+      {
+        "n_bones_cabecalho": 72,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 220.0,
+        "tamanho": 36992
+      }
+    ]
+  },
+  "pc08_motion.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 16224
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14912
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 100.0,
+        "tamanho": 27072
+      }
+    ]
+  },
+  "pc08_motionW.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 83,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15904
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14912
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 100.0,
+        "tamanho": 27072
+      }
+    ]
+  },
+  "pc09_motion.bin": {
+    "blocos": 31,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 62,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14016
+      },
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14784
+      },
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13536
+      }
+    ]
+  },
+  "pc09_motionW.bin": {
+    "blocos": 31,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 80,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15616
+      },
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14784
+      },
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13536
+      }
+    ]
+  },
+  "pc10_motion.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14816
+      },
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 80.0,
+        "tamanho": 17376
+      },
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 230.0,
+        "tamanho": 24064
+      }
+    ]
+  },
+  "pc10_motionW.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 86,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 16160
+      },
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 80.0,
+        "tamanho": 17376
+      },
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 230.0,
+        "tamanho": 24064
+      }
+    ]
+  },
+  "pc11_motion.bin": {
+    "blocos": 33,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 16416
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 16512
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 17152
+      }
+    ]
+  },
+  "pc11_motionW.bin": {
+    "blocos": 33,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 80,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15616
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 16512
+      },
+      {
+        "n_bones_cabecalho": 71,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 17152
+      }
+    ]
+  },
+  "pc12_motion.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 78,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 19680
+      },
+      {
+        "n_bones_cabecalho": 78,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 17216
+      },
+      {
+        "n_bones_cabecalho": 78,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 17632
+      }
+    ]
+  },
+  "pc12_motionW.bin": {
+    "blocos": 26,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 83,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15904
+      },
+      {
+        "n_bones_cabecalho": 78,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 17216
+      },
+      {
+        "n_bones_cabecalho": 78,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 17632
+      }
+    ]
+  },
+  "pc13_motion.bin": {
+    "blocos": 32,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 77,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 19648
+      },
+      {
+        "n_bones_cabecalho": 77,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 18144
+      },
+      {
+        "n_bones_cabecalho": 77,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 18272
+      }
+    ]
+  },
+  "pc13_motionW.bin": {
+    "blocos": 32,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 89,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 16448
+      },
+      {
+        "n_bones_cabecalho": 77,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 18144
+      },
+      {
+        "n_bones_cabecalho": 77,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 18272
+      }
+    ]
+  },
+  "pc14_motion.bin": {
+    "blocos": 9,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 44,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 65.0,
+        "tamanho": 12192
+      },
+      {
+        "n_bones_cabecalho": 44,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 190.0,
+        "tamanho": 25088
+      },
+      {
+        "n_bones_cabecalho": 45,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 65.0,
+        "tamanho": 12160
+      }
+    ]
+  },
+  "pc15_motion.bin": {
+    "blocos": 6,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 67,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15808
+      },
+      {
+        "n_bones_cabecalho": 67,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 350.0,
+        "tamanho": 35328
+      },
+      {
+        "n_bones_cabecalho": 67,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 32.0,
+        "tamanho": 17536
+      }
+    ]
+  },
+  "pc16_motion.bin": {
+    "blocos": 6,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 46,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12192
+      },
+      {
+        "n_bones_cabecalho": 46,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 620.0,
+        "tamanho": 130272
+      },
+      {
+        "n_bones_cabecalho": 46,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 32.0,
+        "tamanho": 15872
+      }
+    ]
+  },
+  "pc17_motion.bin": {
+    "blocos": 7,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 50,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12576
+      },
+      {
+        "n_bones_cabecalho": 50,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 150.0,
+        "tamanho": 15552
+      },
+      {
+        "n_bones_cabecalho": 50,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 11968
+      }
+    ]
+  },
+  "pc18_motion.bin": {
+    "blocos": 10,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 67,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 16800
+      },
+      {
+        "n_bones_cabecalho": 67,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 24896
+      },
+      {
+        "n_bones_cabecalho": 67,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 32.0,
+        "tamanho": 22848
+      }
+    ]
+  },
+  "pc19_motion.bin": {
+    "blocos": 7,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 60,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14912
+      },
+      {
+        "n_bones_cabecalho": 60,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 170.0,
+        "tamanho": 24640
+      },
+      {
+        "n_bones_cabecalho": 60,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 180.0,
+        "tamanho": 23936
+      }
+    ]
+  },
+  "pc20_motion.bin": {
+    "blocos": 7,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 52,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12736
+      },
+      {
+        "n_bones_cabecalho": 48,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 397.0,
+        "tamanho": 101984
+      },
+      {
+        "n_bones_cabecalho": 52,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 32.0,
+        "tamanho": 17696
+      }
+    ]
+  },
+  "pc21_motion.bin": {
+    "blocos": 8,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 48,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 48.0,
+        "tamanho": 10048
+      },
+      {
+        "n_bones_cabecalho": 46,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 288.0,
+        "tamanho": 28928
+      },
+      {
+        "n_bones_cabecalho": 48,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 32.0,
+        "tamanho": 13536
+      }
+    ]
+  },
+  "pc22_motion.bin": {
+    "blocos": 7,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 46,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12672
+      },
+      {
+        "n_bones_cabecalho": 46,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12736
+      },
+      {
+        "n_bones_cabecalho": 46,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 240.0,
+        "tamanho": 38624
+      }
+    ]
+  },
+  "pc23_motion.bin": {
+    "blocos": 7,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 75,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 18880
+      },
+      {
+        "n_bones_cabecalho": 78,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15296
+      },
+      {
+        "n_bones_cabecalho": 75,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 350.0,
+        "tamanho": 61728
+      }
+    ]
+  },
+  "pc24_motion.bin": {
+    "blocos": 4,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 30,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 7104
+      },
+      {
+        "n_bones_cabecalho": 29,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 85.0,
+        "tamanho": 16480
+      },
+      {
+        "n_bones_cabecalho": 29,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 25.0,
+        "tamanho": 6848
+      }
+    ]
+  },
+  "pc25_motion.bin": {
+    "blocos": 9,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 63,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14816
+      },
+      {
+        "n_bones_cabecalho": 67,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 32704
+      },
+      {
+        "n_bones_cabecalho": 63,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 32.0,
+        "tamanho": 21728
+      }
+    ]
+  },
+  "pc26_motion.bin": {
+    "blocos": 10,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 41,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 9472
+      },
+      {
+        "n_bones_cabecalho": 50,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 620.0,
+        "tamanho": 126720
+      },
+      {
+        "n_bones_cabecalho": 50,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 48.0,
+        "tamanho": 19488
+      }
+    ]
+  },
+  "pc27_motion.bin": {
+    "blocos": 14,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 61,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 15712
+      },
+      {
+        "n_bones_cabecalho": 61,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 48.0,
+        "tamanho": 16128
+      },
+      {
+        "n_bones_cabecalho": 61,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13184
+      }
+    ]
+  },
+  "pc28_motion.bin": {
+    "blocos": 5,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 94,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 17024
+      },
+      {
+        "n_bones_cabecalho": 94,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 32.0,
+        "tamanho": 22464
+      },
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13632
+      }
+    ]
+  },
+  "pc29_motion.bin": {
+    "blocos": 5,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 62,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14624
+      },
+      {
+        "n_bones_cabecalho": 62,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 32.0,
+        "tamanho": 19808
+      },
+      {
+        "n_bones_cabecalho": 64,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 58.0,
+        "tamanho": 30400
+      }
+    ]
+  },
+  "pc30_motionL.bin": {
+    "blocos": 7,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 51,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 288.0,
+        "tamanho": 33600
+      },
+      {
+        "n_bones_cabecalho": 51,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 11680
+      },
+      {
+        "n_bones_cabecalho": 51,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 30.0,
+        "tamanho": 16384
+      }
+    ]
+  },
+  "pc30_motionM.bin": {
+    "blocos": 3,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 51,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 144.0,
+        "tamanho": 19584
+      },
+      {
+        "n_bones_cabecalho": 51,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13024
+      },
+      {
+        "n_bones_cabecalho": 51,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 21184
+      }
+    ]
+  },
+  "pc30_motionS.bin": {
+    "blocos": 2,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 53,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 10208
+      },
+      {
+        "n_bones_cabecalho": 53,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 13664
+      }
+    ]
+  },
+  "pc31_motionL.bin": {
+    "blocos": 9,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 72.0,
+        "tamanho": 18464
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 14592
+      },
+      {
+        "n_bones_cabecalho": 65,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 30.0,
+        "tamanho": 21376
+      }
+    ]
+  },
+  "pc31_motionM.bin": {
+    "blocos": 3,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 51,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 240.0,
+        "tamanho": 22304
+      },
+      {
+        "n_bones_cabecalho": 51,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12032
+      },
+      {
+        "n_bones_cabecalho": 51,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 20864
+      }
+    ]
+  },
+  "pc31_motionS.bin": {
+    "blocos": 2,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 53,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 10208
+      },
+      {
+        "n_bones_cabecalho": 53,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 12256
+      }
+    ]
+  },
+  "pc35_motion.bin": {
+    "blocos": 2,
+    "primeiros": [
+      {
+        "n_bones_cabecalho": 62,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 60.0,
+        "tamanho": 10976
+      },
+      {
+        "n_bones_cabecalho": 62,
+        "registros": 0,
+        "id_min": null,
+        "id_max": null,
+        "duracao_float_0x18": 32.0,
+        "tamanho": 12928
+      }
+    ]
+  }
+}

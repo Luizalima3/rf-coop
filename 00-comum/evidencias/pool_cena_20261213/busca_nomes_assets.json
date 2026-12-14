@@ -1,0 +1,198 @@
+{
+  "MPR08": [
+    {
+      "arquivo": "Map\\MAP12\\MAP12.bin",
+      "offset_aprox": 243564444
+    },
+    {
+      "arquivo": "Map\\MAP12\\MAP12.bin",
+      "offset_aprox": 244078820
+    },
+    {
+      "arquivo": "Map\\MAP12\\MAP12_TexPack.bin",
+      "offset_aprox": 244325676
+    },
+    {
+      "arquivo": "Map\\MAP12\\MAP12_TexPack.bin",
+      "offset_aprox": 245373908
+    }
+  ],
+  "LIGHT01": [
+    {
+      "arquivo": "Map\\MAP01\\MAP01_AU.bin",
+      "offset_aprox": 121732312
+    },
+    {
+      "arquivo": "Map\\MAP01\\MAP01_SP.bin",
+      "offset_aprox": 124816664
+    },
+    {
+      "arquivo": "Map\\MAP01\\MAP01_SU.bin",
+      "offset_aprox": 127891224
+    },
+    {
+      "arquivo": "Map\\MAP01\\MAP01_WI.bin",
+      "offset_aprox": 131617816
+    },
+    {
+      "arquivo": "Map\\MAP03\\MAP03_AU.bin",
+      "offset_aprox": 150898820
+    },
+    {
+      "arquivo": "Map\\MAP03\\MAP03_SP.bin",
+      "offset_aprox": 155513956
+    },
+    {
+      "arquivo": "Map\\MAP03\\MAP03_SU.bin",
+      "offset_aprox": 159864644
+    },
+    {
+      "arquivo": "Map\\MAP03\\MAP03_WI.bin",
+      "offset_aprox": 163892836
+    },
+    {
+      "arquivo": "Map\\MAP09\\MAP09.bin",
+      "offset_aprox": 238728864
+    },
+    {
+      "arquivo": "Map\\MAP10\\MAP10.bin",
+      "offset_aprox": 239699412
+    },
+    {
+      "arquivo": "Map\\MAP10\\MAP10.bin",
+      "offset_aprox": 241163460
+    },
+    {
+      "arquivo": "Map\\MAP11\\MAP11.bin",
+      "offset_aprox": 242797628
+    },
+    {
+      "arquivo": "Map\\MAP12\\MAP12.bin",
+      "offset_aprox": 243358040
+    },
+    {
+      "arquivo": "Map\\MAP12\\MAP12.bin",
+      "offset_aprox": 244112196
+    },
+    {
+      "arquivo": "Map\\MAP13\\MAP13.bin",
+      "offset_aprox": 245568440
+    },
+    {
+      "arquivo": "Map\\MAP14\\MAP14.bin",
+      "offset_aprox": 246824408
+    },
+    {
+      "arquivo": "Map\\MAP15\\MAP15.bin",
+      "offset_aprox": 247859512
+    },
+    {
+      "arquivo": "Map\\MAP16\\MAP16.bin",
+      "offset_aprox": 249300988
+    },
+    {
+      "arquivo": "Map\\MAP17\\MAP17.bin",
+      "offset_aprox": 250745144
+    },
+    {
+      "arquivo": "Map\\MAP18\\MAP18.bin",
+      "offset_aprox": 251183832
+    },
+    {
+      "arquivo": "Map\\MAP19\\MAP19.bin",
+      "offset_aprox": 252689208
+    },
+    {
+      "arquivo": "Map\\MAP19\\MAP19.bin",
+      "offset_aprox": 253755800
+    },
+    {
+      "arquivo": "Map\\MAP20\\MAP20.bin",
+      "offset_aprox": 256256280
+    },
+    {
+      "arquivo": "Map\\MAP21\\MAP21.bin",
+      "offset_aprox": 257358396
+    },
+    {
+      "arquivo": "Map\\MAP22\\MAP22.bin",
+      "offset_aprox": 259456720
+    },
+    {
+      "arquivo": "Map\\MAP23\\MAP23.bin",
+      "offset_aprox": 261528388
+    },
+    {
+      "arquivo": "Map\\MAP23\\MAP23_TexPack.bin",
+      "offset_aprox": 261579026
+    }
+  ],
+  "ROOF_05": [
+    {
+      "arquivo": "Map\\MAP05\\MAP05_AU.bin",
+      "offset_aprox": 177999708
+    },
+    {
+      "arquivo": "Map\\MAP05\\MAP05_SP.bin",
+      "offset_aprox": 182689292
+    },
+    {
+      "arquivo": "Map\\MAP05\\MAP05_SU.bin",
+      "offset_aprox": 187517540
+    },
+    {
+      "arquivo": "Map\\MAP05\\MAP05_WI.bin",
+      "offset_aprox": 192291900
+    },
+    {
+      "arquivo": "Map\\MAP09\\MAP09.bin",
+      "offset_aprox": 238751060
+    },
+    {
+      "arquivo": "Map\\MAP12\\MAP12.bin",
+      "offset_aprox": 244097692
+    },
+    {
+      "arquivo": "Map\\MAP19\\MAP19.bin",
+      "offset_aprox": 252718140
+    },
+    {
+      "arquivo": "Map\\MAP21\\MAP21.bin",
+      "offset_aprox": 257364500
+    },
+    {
+      "arquivo": "Map\\MAP36\\MAP36.bin",
+      "offset_aprox": 348898540
+    },
+    {
+      "arquivo": "Map\\MAP49\\MAP49.bin",
+      "offset_aprox": 374917740
+    },
+    {
+      "arquivo": "Map\\MAP51\\MAP51.bin",
+      "offset_aprox": 381458516
+    }
+  ],
+  "R_+030": [
+    {
+      "arquivo": "Map\\MAP12\\MAP12.bin",
+      "offset_aprox": 244079348
+    }
+  ],
+  "PC00N_1": [
+    {
+      "arquivo": "Chara\\PC00N_model.bin",
+      "offset_aprox": 1037424
+    }
+  ],
+  "PC07N_L_01": [
+    {
+      "arquivo": "Chara\\PC07N_L_model.bin",
+      "offset_aprox": 22685156
+    },
+    {
+      "arquivo": "Map\\MAP54\\MAP54.bin",
+      "offset_aprox": 389056408
+    }
+  ]
+}

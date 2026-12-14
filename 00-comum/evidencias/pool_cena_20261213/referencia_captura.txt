@@ -1,0 +1,6 @@
+Captura de tela de referencia usada para a correlacao visual:
+00-comum/evidencias/correlacao_slot5_20261213b.png (13/12/2026 04:52)
+Copia reduzida: 00-comum/evidencias/correlacao_slot5_20261213b_1600.jpg
+Contexto documentado em 00-comum/docs/AUDITORIA_VISUAL_SLOT5_E_CORRELACAO.md:
+a sessao da captura tinha pool[5] vivo em (72,1,323), a 20 unidades do
+Raguna em (52,1,323). A sessao atual NAO tem pool[5] vivo.

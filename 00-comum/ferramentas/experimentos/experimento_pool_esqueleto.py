@@ -1,15 +1,28 @@
-"""Experimento do pool de esqueleto (bp 0x80089470): captura r3 (raiz) e
-r3+iVar6 (entrada) para cada i do laço, no exato momento. Compara com o
-Raguna 1 e o Raguna 2."""
+"""Experimento do pool de esqueleto (bp 0x80089470), SOMENTE LEITURA.
+
+Captura r3 (cena) e r4 (mascara) no prologo de FUN_80089454, valida a
+contagem em cena+0x2288 e salva os registros de 0x8C bytes em hexadecimal.
+
+Nao escreve na memoria do jogo. O codigo de escrita na tabela de classe e na
+mailbox de spawn foi separado em `spawn_mailbox_slot5.py`.
+"""
 import socket
 import struct
+import sys
 import time
+from pathlib import Path
+
 import dolphin_memory_engine as d
 
-d.hook()
-u = lambda a: struct.unpack(">I", d.read_bytes(a, 4))[0]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-OUT = r"C:\Users\JAN\rf coop\00-comum\docs\experimento_pool_resultado.txt"
+from core import pool_cena
+
+if not d.is_hooked():
+    d.hook()
+
+RAIZ_REPO = Path(__file__).resolve().parents[3]
+OUT = RAIZ_REPO / "00-comum" / "evidencias" / "experimento_pool_leitura.txt"
 log_lines = []
 
 
@@ -58,58 +71,62 @@ def ler_regs(sock):
     return regs
 
 
-try:
-    s = socket.create_connection(("localhost", 9090), timeout=15)
-    log("status: " + enviar(s, "?", 5)[:60])
-    log("frame antes: %08x" % u(0x80570FF4))
-    # garantir Raguna 2 ativo (spawn via mailbox antes do core rodar)
+def main():
     try:
-        B = 0x8049B035 + 5 * 0x38
-        bak = d.read_bytes(B, 2)
-        d.write_bytes(B, b"\x02\x00")
-        d.write_bytes(0x80408220, struct.pack(">IIfff", 1, 5, 60.0, 1.0, 323.0))
-        log("mailbox escrita (Raguna 2 slot 5)")
-    except RuntimeError as e:
-        log("spawn falhou: %r" % e)
+        s = socket.create_connection(("localhost", 9090), timeout=15)
+        log("status: " + enviar(s, "?", 5)[:60])
+        log("frame antes: %08x" % struct.unpack(">I", d.read_bytes(0x80570FF4, 4))[0])
 
-    BP = 0x80089470   # laço de FUN_80089454 (após lwz do contador)
-    log("bp: " + enviar(s, "Z0,%x,4" % BP))
-    for n in range(3):
-        try:
-            enviar(s, "c", 30)
-        except (TimeoutError, socket.timeout):
-            pass
-        time.sleep(0.05)
-        r = ler_regs(s)
-        raiz = r["r3"]
-        log("hit %d: r3(raiz?)=%08x r31=%08x r4=%08x" % (n, raiz, r["r31"], r["r4"]))
-        # lê o contador +0x2288 da raiz
-        try:
-            n_cont = struct.unpack(">i", d.read_bytes(raiz + 0x2288, 4))[0]
-            log("   contador *(raiz+0x2288): %d" % n_cont)
-            ents = {0x92A05990: "Raguna1-ent", 0x92A0B318: "Raguna2-ent",
-                    0x92A020C0: "Raguna1-raiz", 0x92A07FC0: "Raguna2-raiz"}
-            # varre todas as offsets de todas as entradas (stride 0x8C)
-            ach = []
-            for i in range(min(n_cont, 900)):
-                base = raiz + i * 0x8C
-                try:
-                    bloco = d.read_bytes(base, 0x8C)
-                except RuntimeError:
-                    break
-                for off in range(0, 0x8C, 4):
-                    w = struct.unpack(">I", bloco[off:off + 4])[0]
-                    if w in ents:
-                        ach.append((i, hex(off), ents[w]))
-            log("   refs às entidades/raízes: %s" % ach)
-        except RuntimeError as e:
-            log("   (falha leitura): %r" % e)
-    log("removendo bp: " + enviar(s, "z0,%x,4" % BP))
-    enviar(s, "c", 2)
-    s.close()
-except Exception as e:
-    log("ERRO: %r" % (e,))
-finally:
-    with open(OUT, "w", encoding="utf-8") as f:
-        f.write("\n".join(log_lines))
-    print("SALVO:", OUT, flush=True)
+        BP = 0x80089470  # prologo: r3 = cena, r4 = mascara
+        log("bp: " + enviar(s, "Z0,%x,4" % BP))
+        for n in range(3):
+            try:
+                enviar(s, "c", 30)
+            except (TimeoutError, socket.timeout):
+                pass
+            time.sleep(0.05)
+            r = ler_regs(s)
+            cena = r["r3"]
+            log("hit %d: r3(cena)=%08x r4(mascara)=%08x pc=%08x" % (n, cena, r["r4"], r["pc"]))
+            try:
+                contagem = pool_cena.validar_contagem(
+                    struct.unpack(">i", d.read_bytes(cena + pool_cena.DRAW_COUNT, 4))[0]
+                )
+                log("   contagem *(cena+0x2288): %d" % contagem)
+                for i in range(contagem):
+                    inicio = pool_cena.registro_endereco(cena, i)
+                    bloco = d.read_bytes(inicio, pool_cena.DRAW_STRIDE)
+                    registro = pool_cena.RegistroDesenho.de_bytes(
+                        i, cena, bloco[pool_cena.CAMPO_NODE_A:pool_cena.DRAW_CAMPOS + pool_cena.CAMPO_NODE_A]
+                    )
+                    log(
+                        "   idx %2d reg=%08x nodeA=%08x ent=%08x mask=%08x limiar=%f "
+                        "ativo=%d tempo=%08x"
+                        % (
+                            i,
+                            inicio,
+                            registro.node_a,
+                            registro.entidade,
+                            registro.mascara,
+                            registro.limiar,
+                            registro.ativo,
+                            registro.flags_tempo,
+                        )
+                    )
+                    log("        bruto: " + bloco.hex())
+            except (ValueError, RuntimeError) as e:
+                log("   (falha leitura/validacao): %r" % (e,))
+        log("removendo bp: " + enviar(s, "z0,%x,4" % BP))
+        enviar(s, "c", 2)
+        s.close()
+    except Exception as e:
+        log("ERRO: %r" % (e,))
+    finally:
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        with open(OUT, "w", encoding="utf-8") as f:
+            f.write("\n".join(log_lines))
+        print("SALVO:", OUT, flush=True)
+
+
+if __name__ == "__main__":
+    main()

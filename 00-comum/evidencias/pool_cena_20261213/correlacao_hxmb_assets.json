@@ -1,0 +1,145 @@
+{
+  "MPR08": [],
+  "LIGHT01_00": [],
+  "PC00N_1": [
+    [
+      "Chara\\PC00N_model.bin",
+      [
+        "PC00N_1",
+        "PC00N_2"
+      ]
+    ]
+  ],
+  "02 - DEFAULT": [
+    [
+      "Chara\\PC07N_L_model.bin",
+      [
+        "02 - DEFAULT",
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC07N_L_01",
+        "PC07N_L_02"
+      ]
+    ],
+    [
+      "Chara\\PC07N_S_model.bin",
+      [
+        "02 - DEFAULT",
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC07N_S_01",
+        "PC07N_S_02"
+      ]
+    ]
+  ],
+  "NPC_GOODS_01": [
+    [
+      "Chara\\PC01N_model.bin",
+      [
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC00_D",
+        "PC00_D1",
+        "PC00_D2",
+        "PC00_S"
+      ]
+    ],
+    [
+      "Chara\\PC02N_model.bin",
+      [
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC02N_01",
+        "PC02N_02"
+      ]
+    ],
+    [
+      "Chara\\PC03N_model.bin",
+      [
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC07N_01",
+        "PC07N_02"
+      ]
+    ],
+    [
+      "Chara\\PC04N_model.bin",
+      [
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC04N_01",
+        "PC04N_02"
+      ]
+    ],
+    [
+      "Chara\\PC06N_model.bin",
+      [
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC06N",
+        "PC06N_00",
+        "PC06N_01"
+      ]
+    ],
+    [
+      "Chara\\PC07N_L_model.bin",
+      [
+        "02 - DEFAULT",
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC07N_L_01",
+        "PC07N_L_02"
+      ]
+    ],
+    [
+      "Chara\\PC07N_M_model.bin",
+      [
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC07N_M_01",
+        "PC07N_M_02"
+      ]
+    ],
+    [
+      "Chara\\PC07N_S_model.bin",
+      [
+        "02 - DEFAULT",
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC07N_S_01",
+        "PC07N_S_02"
+      ]
+    ],
+    [
+      "Chara\\PC08N_model.bin",
+      [
+        "NPC_GOODS_01",
+        "PC08N_01",
+        "PC08N_02"
+      ]
+    ],
+    [
+      "Chara\\PC11N_model.bin",
+      [
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC11N_A",
+        "PC11N_B"
+      ]
+    ]
+  ],
+  "PC07N_L_01": [
+    [
+      "Chara\\PC07N_L_model.bin",
+      [
+        "02 - DEFAULT",
+        "NPC_GOODS_01",
+        "NPC_GOODS_02",
+        "PC07N_L_01",
+        "PC07N_L_02"
+      ]
+    ]
+  ],
+  "ROOF_05": [],
+  "R_+030_00": []
+}

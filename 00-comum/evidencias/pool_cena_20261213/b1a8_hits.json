@@ -1,0 +1,9 @@
+{
+  "capturado": false,
+  "hits": [],
+  "motivo": "GDB stub nao esta escutando (portas 9090/9091 fechadas) no Dolphin 2609b PID 3988; breakpoint interno em FUN_8007B1A8 indisponivel.",
+  "necessario": "habilitar o GDB stub no Dolphin (acao do usuario) ou usar sessao com stub ativo",
+  "alternativa_somente_leitura": "campos +0x34 (flags) e +0x5C (callback) lidos de cada entidade do pool",
+  "candidatos_por_filtro_estatico": [],
+  "observacao": "Nesta sessao todas as 14 entradas tem +0x7B4 == 0, entao o laco de FUN_80089454 nao chamaria FUN_8007B1A8 para nenhuma delas."
+}

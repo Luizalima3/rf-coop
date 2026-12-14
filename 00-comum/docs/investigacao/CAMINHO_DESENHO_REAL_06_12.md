@@ -1,5 +1,10 @@
 # Caminho real de desenho dos personagens — 06/12/2026
 
+> **CORREÇÃO 13/12/2026:** a conclusão de que o pool de cena não contém os
+> personagens é **PENDENTE**: a varredura usou a região errada (campos em
+> cena+0x7A4+i*0x8C). As demais observações de runtime continuam válidas. Ver
+> `REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md`. O texto abaixo é histórico.
+
 **Status:** modelo anterior (H1/H2 sobre `FUN_800318A8`) SUPERADO.
 **Evidências:** `experimento_h1h2_resultado.txt` (40 hits, GDB),
 leitura de RAM das camadas da raiz visual.

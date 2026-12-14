@@ -1,7 +1,7 @@
 # Documentação RF-Coop — Índice Oficial
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-12  
+> **Última atualização:** 2026-12-13  
 > **Versão:** 2.0  
 > **Projeto:** RF-Coop — Cooperação local em Rune Factory Frontier NTSC-U  
 > **Arquitetura ativa:** Dolphin + PowerPC (Linha A) — ModernGekko não suporta hooks no estado atual
@@ -145,6 +145,8 @@
 │   ├── LAYOUT_BLOCO_ESTADO_SLOT5_VERIFICADO_10_12.md # Endereços do slot 5 verificados
 │   ├── CORRECOES_CONTROLLER_DISPATCHER_10_12.md      # 3 correções v3 (r3, dispatcher, --init-ctrl)
 │   ├── CAMINHO_DESENHO_REAL_06_12.md
+│   ├── REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md # Revisão do pool 0x8C: ABI, registro +0x730, B1A8 = desenho (13/12)
+│   ├── CORRELACAO_ENTIDADES_CENA_ASSETS.md       # Correlação entidades Dolphin × HXMB/HXHB locais (13/12)
 │   ├── CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md
 │   ├── COOP_LOCAL_IMPLEMENTACAO_06_12.md
 │   ├── DESENHO_RESOLVIDO_06_12.md
@@ -260,6 +262,6 @@
 
 ---
 
-> **Última atualização:** 2026-12-12  
+> **Última atualização:** 2026-12-13  
 > **CLI:** `rfcoop-cli` v0.2.0 — 82 testes passando  
 > **Repositório:** `https://github.com/Luizalima3/rf-coop`

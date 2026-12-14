@@ -1,5 +1,10 @@
 # Decisão sobre o pool de cena — 06/12/2026
 
+> **CORREÇÃO 13/12/2026:** a varredura de "todas as offsets 0..0x8C" das entradas
+> usou a região errada (os campos ficam em cena+0x7A4+i*0x8C). A exclusão dos
+> personagens do pool é **PENDENTE**, não confirmada. Ver
+> `REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md`. O texto abaixo é histórico.
+
 **Status:** H1 CONFIRMADO; pool de cena `0x8046D8C8` REFUTADO como elo dos
 personagens.
 **Evidências:** `experimento_h1h2_resultado.txt` e

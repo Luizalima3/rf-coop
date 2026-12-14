@@ -1,5 +1,9 @@
 # Auditoria da Animação Independente — 06/12/2026
 
+> **CORREÇÃO 13/12/2026:** `FUN_8007B1A8` **não** é callback de animação; é
+> despachante de desenho (`FUN_80031774` → `ent+0x5C` → `FUN_80040278`). Ver
+> `investigacao/REVISAO_POOL_CENA_0x8C_E_CALLBACK_B1A8.md`.
+
 **Modo:** leitura estática (decomp) + leitura de RAM. Nenhuma escrita.
 
 ---

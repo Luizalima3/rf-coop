@@ -69,22 +69,28 @@ typedef struct PlayerActor {
 
 /* ---------- AREA 2: GERENCIAMENTO DE ENTIDADES ---------- */
 
-/* Entidade desenhavel (MEM2 heap) */
+/* Entidade desenhavel (MEM2 heap).
+   CORRECAO 13/12/2026: +0x34 e flags u16 comprovado no assembly; mtx[16]
+   se sobreporia a ele. Ficam 12 floats de transformacao 3x4 (indices 0..11
+   lidos por FUN_8007B204) + 4 bytes nao atribuidos em +0x30..0x33. */
 typedef struct RenderEntity {
-    f32   mtx[16];      /* +0x00 matriz 4x4; translacao [3],[7],[11] */
-    u8    _pad34[2];
-    u16   flags;        /* +0x34; bit 0x100 -> FUN_8007C164 */
+    f32   mtx[12];      /* +0x00..0x2F: transformacao 3x4; translacao [3],[7],[11] */
+    u8    _unk30[4];    /* +0x30..0x33: NAO INVESTIGADO */
+    u16   flags;        /* +0x34: 0x10, 0x100, 0x1000, 0x2000, 0x2; filtro 0x3010 */
+    u8    _unk36;       /* +0x36: NAO INVESTIGADO */
     u8    mode;         /* +0x37; 0..5 transformacao */
     void *modelHolder;  /* +0x38; modelo em *(holder+0x1C) */
+    void *skeleton;     /* +0x3C; no de esqueleto; *(skeleton+0x61) = camada */
     void *sub;          /* +0x40 */
     u32   flags2;       /* +0x44 */
-    void *_unk48;
-    void *model;        /* +0x4C */
+    void *_unk48;       /* +0x48: NAO INVESTIGADO */
+    void *model;        /* +0x4C: NAO VERIFICADO nesta revisao */
     f32  *matrixPtr;    /* +0x50 */
     f32  *animMatrix;   /* +0x54 */
     void *updateCb;     /* +0x58 */
     void *drawCb;       /* +0x5C */
 } RenderEntity;
+/* Tamanho conhecido ate drawCb: 0x60; passo do array de filhos: 0xC8 (FE). */
 
 #define POOL_ENTIDADES  ((u32*)0x804863D8)   /* 33 ponteiros */
 #define ESTADO_SLOT(i)  (*(volatile u32*)(0x804866FC + (i)*0xD))
@@ -104,12 +110,12 @@ typedef struct RenderEntity {
 /* ---------- AREA 5: RENDERIZACAO / ANIMACAO ---------- */
 
 typedef struct DrawEntry {
-    u32          ctx;
-    RenderEntity *ent;
-    u32          mask;
-    f32          dist;
-    u32          valido;
-    u32          flags;
+    u32          node_a;    /* +0x00: (cena+0x7A4) passado a FUN_8007B194/FUN_8007B1A8 */
+    u32          entity;    /* +0x04: (cena+0x7A8) entidade; callback em +0x5C */
+    u32          mask;      /* +0x08: (cena+0x7AC) AND com a mascara de camada */
+    f32          value_7b0; /* +0x0C: (cena+0x7B0) comparado com 0.0 */
+    u32          flag_7b4;  /* +0x10: (cena+0x7B4) escrito por FUN_80089654 */
+    u32          flags_7b8; /* +0x14: (cena+0x7B8) filtro de horario */
 } DrawEntry;
 
 #define CENA_BASE    ((u32)0x8046D8C8)
