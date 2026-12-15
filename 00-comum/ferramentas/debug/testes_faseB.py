@@ -13,7 +13,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 from camada_leitura import (SessaoLeitura, FRAMECNT, POOL, POS_GLOBAL,  # noqa: E402
-                            VT_PLAYER_REF, KPAD0)
+                            VT_PLAYER_REF, KPAD0, avaliar_prontidao)
 import coleta_movimento as cm  # noqa: E402
 
 FALHAS = []
@@ -37,8 +37,13 @@ class MemoriaSimulada:
     """Memória simulada big-endian para os testes (bytes por endereço base)."""
 
     def __init__(self, dados):
-        self.blocos = [(base, bytes(bloco)) for base, bloco in dados.items()
-                       if isinstance(bloco, (bytes, bytearray))]
+        self.blocos = []
+        for base, bloco in dados.items():
+            if not isinstance(bloco, (bytes, bytearray)):
+                raise TypeError(
+                    f"bloco em 0x{base:X} deve ser bytes, recebido {type(bloco).__name__}"
+                )
+            self.blocos.append((base, bytes(bloco)))
         self.falhas = set()
         self.pid = 1
         self.mem1 = 0x1000
@@ -47,14 +52,15 @@ class MemoriaSimulada:
         if addr in self.falhas:
             return None
         out = bytearray(n)
-        ok = False
+        coberto = bytearray(n)
         for base, bloco in self.blocos:
             ini = max(addr, base)
             fim = min(addr + n, base + len(bloco))
             if ini < fim:
-                ok = True
                 out[ini - addr:fim - addr] = bloco[ini - base:fim - base]
-        return bytes(out) if ok else None
+                coberto[ini - addr:fim - addr] = b"\x01" * (fim - ini)
+        # leitura PARCIAL nao vira dado falso: exige cobertura integral
+        return bytes(out) if all(coberto) else None
 
     def u32(self, a):
         r = self.ler(a, 4)
@@ -84,11 +90,7 @@ class MemoriaSimulada:
                 "mem1_base": "0x1000", "mem2_base": "0x2000"}
 
     def pronto_para_coleta(self, m=None):
-        m = m or self.marcadores()
-        ok = (m["frame_counter"] and m["player_obj_plausivel"]
-              and m["player_obj_vtable"] == VT_PLAYER_REF
-              and m["pool0_plausivel"] and m["pool0_vtable"])
-        return (ok, "jogável" if ok else "esperando")
+        return avaliar_prontidao(m or self.marcadores())
 
     def kpad_estado(self):
         return {"btn_0x843": 7, "stick_x_0x60": 0.0, "stick_y_0x64": 0.0}
@@ -180,6 +182,9 @@ check("snap pids (mock) retorna lista", cl._snap_pids() == [12345])
 cl._snap_pids = orig
 
 # --- 9. coletar_amostra contra memória simulada ---
+kpad_sim = bytearray(0x900)
+kpad_sim[0x843] = 7
+kpad_sim[0x60:0x68] = struct.pack(">ff", 0.5, -0.5)
 mem_coleta = MemoriaSimulada({
     POOL: u4(POOL0_SIM),
     POOL0_SIM: u4(0x80363E80),
@@ -187,8 +192,8 @@ mem_coleta = MemoriaSimulada({
     0x80571140: u4(0x929E4C00),
     0x929E4C00: u4(VT_PLAYER_REF),
     POS_GLOBAL: f4(10.0, 20.0, 30.0),
-    cand: f4(42.5, 1.5, -7.25),
-    KPAD0 + 0x843: 7,
+    cand - 0x10: b"\x00" * 0x10 + f4(42.5, 1.5, -7.25) + b"\x00" * 8,
+    KPAD0: bytes(kpad_sim),
 })
 r = cm.coletar_amostra(mem_coleta, "sim", 0)
 check("amostra: pool0 lido", (r["pool0"] or "").lower() == hex(POOL0_SIM))
@@ -205,6 +210,27 @@ mem_ruim2 = MemoriaSimulada({POOL: b"\x00\x00\x00\x00", FRAMECNT: u4(1)})
 r2 = cm.coletar_amostra(mem_ruim2, "sim", 0)
 check("amostra: pool0 zerado -> candidato None/inválido",
       r2["candidato"] is None and r2["candidato_valido"] is False)
+
+# --- 10. leitura parcial NÃO vira dado falso ---
+mem_parcial = MemoriaSimulada({0x1000: b"\x01\x02"})
+check("leitura parcial -> None", mem_parcial.ler(0x1000, 4) is None)
+check("leitura integral -> bytes", mem_parcial.ler(0x1000, 2) == b"\x01\x02")
+
+# --- 11. vtable plausível mas desconhecida não aprova prontidão ---
+m_desc = {"frame_counter": 1, "player_obj_ptr": 0x929E4C00,
+          "player_obj_plausivel": True, "player_obj_vtable": VT_PLAYER_REF,
+          "pool0": 0x929E4100, "pool0_plausivel": True,
+          "pool0_vtable": 0x81234567}
+ok, _motivo = avaliar_prontidao(m_desc)
+check("vtable desconhecida não é tratada como objeto válido", not ok)
+
+# --- 12. o mock rejeita valores que não sejam bytes ---
+try:
+    MemoriaSimulada({0x1000: 7})
+    aceitou = True
+except TypeError:
+    aceitou = False
+check("mock rejeita int no lugar de bytes", not aceitou)
 
 print()
 if FALHAS:

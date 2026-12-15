@@ -1,0 +1,161 @@
+# Relatório Lincitation × auditoria RF-Coop
+
+**Data:** 15/12/2026
+**Branch:** `integracao-lincitation-auditoria` (criada a partir de `main` `24e0a81d`)
+**HEAD de referência:** `24e0a81d1ea380c91fff34fc70f321b051cdea2e`
+**Natureza:** configuração de ambiente + auditoria estática manual + testes offline.
+**Dolphin:** não utilizado nesta tarefa.
+
+> **A integração do Lincitation NÃO está funcional nesta máquina.** Não houve
+> diagnóstico gerado pela ferramenta. As correções abaixo vêm de revisão manual
+> usando as mesmas regras que seriam dadas ao Lincitation. A POC do segundo
+> jogador continua **NÃO APROVADA**.
+
+---
+
+## 1. O que é o Lincitation (investigado no fonte oficial)
+
+- Servidor LSP em Rust (tower-lsp), comunicação por STDIO.
+- Não gera diagnósticos sozinho: envia o documento indexado (`palavra[id]`), o
+  prompt de sistema e o prompt do usuário para um **servidor de inferência
+  compatível com OpenAI** (chat completions com JSON schema estrito).
+- Prompt de sistema padrão embutido; um `./prompts/system_prompt.txt` relativo ao
+  **diretório de trabalho do processo** substitui o padrão e é relido a cada
+  requisição.
+- Prompt do usuário via `experimental/didChangePrompt` (comando `:PromptLSP` no
+  cliente Neovim).
+- Diagnósticos são *pull* (`textDocument/diagnostic`); não usa
+  `publishDiagnostics`. Antes de novo prompt é preciso cancelar a requisição
+  pendente com `$/cancelRequest`.
+- Capacidades: `textDocumentSync = Full`, `diagnosticProvider` sem dependência
+  entre arquivos, `experimental.didChangePrompt = true`.
+- Requer `OPENAI_API_KEY` no ambiente (enviado como bearer) quando o servidor de
+  inferência exige autenticação.
+- Cliente oficial: `lincitation-nvim` (Neovim >= 0.11), registrado via
+  `vim.lsp.config`; `:PromptLSP` envia o prompt.
+- MSRV: Rust 1.91.1.
+
+Fonte clonada em `C:\Tools\rf-coop\lincitation`, HEAD `5eafcfc`
+(`5eafcfc03106c7ae6d488c552e8b7dd56950be3f`).
+
+---
+
+## 2. Configuração realizada
+
+| Item | Resultado |
+|---|---|
+| Rustup | instalado via winget (Rustup 1.29.3) |
+| Toolchain | `stable-x86_64-pc-windows-msvc`, **rustc 1.100.1** (>= MSRV 1.91.1) |
+| Lincitation | código-fonte clonado em `C:\Tools\rf-coop\lincitation` (fora do Git do RF-Coop) |
+| Build | **FALHOU** (ver §3) |
+| Neovim | **AUSENTE**; configuração do cliente preparada, não executada |
+| Servidor de inferência | **AUSENTE**; nenhum modelo/chave configurado |
+| Prompt RF-Coop | `00-comum/ferramentas/lincitation_rfcoop/system_prompt.txt` |
+| Cliente Neovim | `00-comum/ferramentas/lincitation_rfcoop/lincitation_nvim.lua` |
+| Instruções | `00-comum/ferramentas/lincitation_rfcoop/README.md` |
+
+---
+
+## 3. Impedimento exato do build
+
+`cargo build --release` falha na etapa de link:
+
+- o único `link.exe` no PATH é `C:\devkitPro\msys2\usr\bin\link.exe` (linker
+  estilo Unix), que responde “extra operand”;
+- **não há** linker MSVC (`link.exe` da Visual Studio) nem Windows SDK instalados;
+- **não há** gcc/ld nativos (mingw) nem NASM para tentar o alvo
+  `x86_64-pc-windows-gnu` (`aws-lc-rs` exige ferramentas de build no Windows).
+
+Não instalei uma cadeia MSVC completa nem um toolchain mingw: seria uma alteração
+grande de ambiente sem necessidade demonstrada, e mesmo com o binário pronto a
+validação continuaria bloqueada por falta de servidor de inferência.
+
+---
+
+## 4. Arquivos auditados
+
+- `00-comum/ferramentas/debug/carga_final2.py`
+- `00-comum/ferramentas/debug/camada_leitura.py`
+- `00-comum/ferramentas/debug/coleta_movimento.py`
+- `00-comum/ferramentas/debugger_dolphin/coletar_posicao_pool0.py`
+- `00-comum/ferramentas/debug/testes_faseB.py` (testes da Fase B)
+- `00-comum/docs/relatorios/RELATORIO_SESSAO_20261215_FASE_B.md` (documentação da Fase B)
+
+---
+
+## 5. Diagnósticos
+
+**Diagnósticos gerados pelo Lincitation: NENHUM** (a ferramenta não foi executada
+nem compilada). A tabela abaixo é da **revisão manual** com as regras preparadas
+para ele. Não é saída de IA.
+
+### Problemas confirmados e corrigidos
+
+| # | Arquivo:linha | Problema | Gravidade | Correção |
+|---|---|---|---|---|
+| 1 | `camada_leitura.py` `_verificar_acesso` | MEM2 nunca era validada; um mapeamento errado passaria | ALTA | lê a vtable de `pool[0]` em MEM2 e exige sucesso |
+| 2 | `camada_leitura.py` `_conectar` | handle vazava em erro após `OpenProcess` | MÉDIA | `CloseHandle` em todos os caminhos |
+| 3 | `camada_leitura.py` `_conectar` | erro genérico escondia “OpenProcess falhou” × “MEM1 inválida” | BAIXA | mensagens por PID e motivo |
+| 4 | `camada_leitura.py` `ler` | `n` não validado; leitura podia cruzar o fim de MEM1/MEM2 | MÉDIA | exige janela inteira dentro de uma região |
+| 5 | `camada_leitura.py` `pronto_para_coleta` | vtable apenas plausível era aceita como objeto válido (viola a regra do projeto) | ALTA | `avaliar_prontidao` exige vtable conhecida; função pura testável |
+| 6 | `camada_leitura.py` constantes `VT_RAGUNA_*` | nomes/comentários afirmavam identidade não provada | MÉDIA | valores preservados; comentário explica que a identidade é histórica/não provada |
+| 7 | `carga_final2.py` `focar` | escolhia a primeira janela Dolphin, sem relação com o PID conectado | ALTA | filtra a janela pelo PID de `SessaoLeitura` |
+| 8 | `carga_final2.py` `main` | gravava em `EV` antes de criar o diretório | MÉDIA | `EV.mkdir` antes da escrita |
+| 9 | `carga_final2.py` `foto` | retorno de `PrintWindow` ignorado; recursos GDI não liberados | MÉDIA | valida `GetWindowRect`, avisa se `PrintWindow != 1`, libera bitmap/DC |
+| 10 | `coleta_movimento.py` `main` | handle vazava em exceção | MÉDIA | `try/finally: sess.fechar()` |
+| 11 | `coleta_movimento.py` `main` | argv inválido derrubava com traceback | BAIXA | validação com mensagem |
+| 12 | `coletar_posicao_pool0.py` | validava 4 bytes mas lia uma janela de 0x24 | MÉDIA | valida a janela inteira; erros de leitura explícitos |
+| 13 | `testes_faseB.py` `MemoSimulada.ler` | leitura parcial virava sucesso com zeros (dado falso) | ALTA | exige cobertura integral, senão `None` |
+| 14 | `testes_faseB.py` KPAD | valor `int` era descartado em silêncio e o teste passava por valores fixos do mock | ALTA | mock rejeita não-bytes; KPAD fornecido como bloco real de 0x900 |
+| 15 | `testes_faseB.py` prontidão | o mock reimplementava a lógica e o teste não exercitava a produção | ALTA | delega a `avaliar_prontidao` real |
+
+### Falsos positivos / alegações não sustentadas
+
+- `hex(pool0 + 0x28CEC) == "0x92a0d5cc"` é só aritmética com um valor histórico;
+  não prova que esse endereço seja a posição do jogador.
+- `VT_RAGUNA_REF`/`VT_RAGUNA_POOL0` não provam identidade de personagem; os nomes
+  foram mantidos por compatibilidade e os comentários corrigidos.
+- `ponteiro_plausivel` continua sendo apenas um teste de faixa/alinhamento, não
+  prova de objeto válido.
+
+---
+
+## 6. Testes executados (resultados reais, locais)
+
+```text
+python 00-comum/ferramentas/debug/testes_faseB.py
+30 OK, 0 FALHA
+"TODOS OS TESTES PASSARAM (dados simulados, sem conexão ao jogo)"
+
+python -m pytest 00-comum/ferramentas/tests -q
+185 passed
+
+python -m py_compile <5 arquivos alterados>
+OK
+```
+
+Sem CI configurado no projeto: são execuções locais.
+
+---
+
+## 7. Limitações
+
+- Lincitation **não compilado** (linker MSVC/Windows SDK ausentes) e **não executado**.
+- Sem servidor de inferência compatível com OpenAI, sem modelo e sem chave.
+- Neovim ausente; configuração do cliente não validada.
+- Nenhum diagnóstico de IA foi produzido; as correções são de revisão manual.
+- Nenhuma validação no Dolphin nesta tarefa (sem sessão de jogo).
+
+---
+
+## 8. Próximos passos
+
+1. Instalar Visual Studio Build Tools (workload C++) ou um toolchain mingw + NASM e
+   compilar o Lincitation.
+2. Subir um servidor de inferência compatível com OpenAI (local ou remoto) e
+   definir `OPENAI_API_KEY` no ambiente (nunca no repositório).
+3. Instalar Neovim >= 0.11 + `lincitation-nvim` e copiar o prompt para
+   `prompts/system_prompt.txt` do diretório de trabalho.
+4. Rodar a auditoria assistida nos mesmos arquivos e comparar com a tabela do §5.
+5. Manter a POC do segundo jogador **NÃO APROVADA** até V1/V2/V3 e a coexistência
+   real serem demonstradas.

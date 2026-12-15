@@ -26,9 +26,13 @@ FRAMECNT = 0x80570FF4          # contador de frames (retrace)
 POOL = 0x804863D8              # pool de 33 slots de atores
 POS_GLOBAL = 0x804B9F14        # vetor de posição global (3 floats BE) — NÃO é critério de prontidão
 PLAYER_OBJ = 0x80571140        # ponteiro do Player Object
-VT_PLAYER_REF = 0x80366250     # vtable de referência do Player Object
-VT_RAGUNA_REF = 0x803500D0     # vtable de referência do ator Raguna (pool slot 7: 0x804863F4)
-VT_RAGUNA_POOL0 = 0x80363E80   # vtable observada em pool[0] (objeto histórico/ator vivo)
+VT_PLAYER_REF = 0x80366250     # vtable do Player Object (classe própria)
+# Nomes históricos mantidos por compatibilidade; a identidade dos objetos
+# abaixo NÃO está provada. 0x80363E80 é a vtable do ator humanoide do pool;
+# 0x803500D0 foi observada em pool[0] em uma sessão (classe não identificada).
+VT_RAGUNA_REF = 0x803500D0
+VT_RAGUNA_POOL0 = 0x80363E80
+VT_CONHECIDAS = {VT_RAGUNA_REF, VT_RAGUNA_POOL0}
 KPAD0 = 0x803BF6E8             # buffer KPADStatus canal 0 (+0x843 bit0 = A; stick +0x60/+0x64)
 
 MEM1_START, MEM1_END = 0x80000000, 0x81800000
@@ -102,6 +106,27 @@ class ErroLeitura(Exception):
     pass
 
 
+def avaliar_prontidao(m):
+    """Prontidão combinada (função pura, testável sem Dolphin).
+
+    Regra: ponteiro plausível NÃO é prova de objeto válido; a vtable de pool[0]
+    precisa ser uma das conhecidas. 0x804B9F14 não participa da decisão.
+    """
+    if not m.get("frame_counter"):
+        return False, "sem frame counter"
+    vtp = m.get("player_obj_vtable")
+    vtr = m.get("pool0_vtable")
+    if not m.get("player_obj_plausivel") or vtp != VT_PLAYER_REF:
+        return False, ("Player Object inválido: ptr=%s vtable=%s"
+                       % (hex(m.get("player_obj_ptr") or 0), hex(vtp or 0)))
+    if not m.get("pool0_plausivel"):
+        return False, "pool[0] inválido: %s" % hex(m.get("pool0") or 0)
+    if vtr not in VT_CONHECIDAS:
+        return False, ("pool[0] vtable não reconhecida: %s (não tratar plausível como válido)"
+                       % hex(vtr or 0))
+    return True, "jogável"
+
+
 class SessaoLeitura:
     """Sessão somente leitura contra um Dolphin vivo, com MEM1/MEM2 validados."""
 
@@ -118,22 +143,32 @@ class SessaoLeitura:
         pids = [self.pid] if self.pid else _snap_pids()
         if not pids:
             raise ErroLeitura("nenhum processo Dolphin.exe encontrado")
+        erros = []
         for pid in pids:
             h = kernel32.OpenProcess(PROCESS_ACCESS_READ, False, pid)
             if not h:
+                erros.append(f"pid {pid}: OpenProcess falhou")
                 continue
-            regs = _regioes(h)
-            mem1 = self._achar_mem1(h, regs)
-            if mem1:
+            try:
+                regs = _regioes(h)
+                mem1 = self._achar_mem1(h, regs)
+                if not mem1:
+                    erros.append(f"pid {pid}: MEM1 válida não identificada (frame counter não avança)")
+                    ctypes.windll.kernel32.CloseHandle(h)
+                    continue
                 self.pid, self.handle = pid, h
                 self.regioes = regs
                 self.mem1 = mem1
                 self.mem2 = self._achar_mem2(regs)
                 self._verificar_acesso()
                 return
-            ctypes.windll.kernel32.CloseHandle(h)
-        raise ErroLeitura("Dolphin encontrado, mas MEM1 válida não identificada "
-                          "(frame counter não avançando — jogo rodando?)")
+            except Exception:
+                ctypes.windll.kernel32.CloseHandle(h)
+                raise
+        raise ErroLeitura(
+            "Dolphin encontrado, mas nenhuma instância válida: " + "; ".join(erros)
+            + " (jogo rodando?)"
+        )
 
     @staticmethod
     def _frame_cnt(handle, mem1, espera=1.2):
@@ -168,22 +203,29 @@ class SessaoLeitura:
         return None
 
     def _verificar_acesso(self):
-        """Verificação independente: leitura direta dos endereços Wii ancorados."""
+        """Verificação independente: frame counter, pool e MEM2 ancorados."""
         fr = self.u32(FRAMECNT)
         if fr is None:
             raise ErroLeitura("frame counter 0x%08X ilegível após conexão" % FRAMECNT)
         p0 = self.u32(POOL)
         if p0 is None:
             raise ErroLeitura("pool 0x%08X ilegível após conexão" % POOL)
+        if self.ponteiro_plausivel(p0):
+            # pool[0] está em MEM2: a leitura da vtable prova que MEM2 está certa.
+            if self.u32(p0) is None:
+                raise ErroLeitura(
+                    "MEM2 não validada: pool[0]=0x%08X ilegível na região MEM2" % p0)
+        elif p0 != 0:
+            raise ErroLeitura("pool[0]=0x%08X não é ponteiro plausível para MEM1/MEM2" % p0)
 
     # --- leituras ---
     def ler(self, addr_wii, n=4):
         """Lê n bytes de um endereço Wii (MEM1 ou MEM2). None em falha."""
-        if addr_wii is None:
+        if addr_wii is None or not isinstance(n, int) or n <= 0:
             return None
-        if MEM1_START <= addr_wii < MEM1_END and self.mem1:
+        if self.mem1 and MEM1_START <= addr_wii and addr_wii + n <= MEM1_END:
             host = self.mem1 + (addr_wii - MEM1_START)
-        elif MEM2_START <= addr_wii < MEM2_END and self.mem2:
+        elif self.mem2 and MEM2_START <= addr_wii and addr_wii + n <= MEM2_END:
             host = self.mem2 + (addr_wii - MEM2_START)
         else:
             return None
@@ -236,19 +278,7 @@ class SessaoLeitura:
 
     def pronto_para_coleta(self, marcadores=None):
         """Prontidão combinada (NÃO usa 0x804B9F14 != 0 como critério)."""
-        m = marcadores or self.marcadores()
-        if not m["frame_counter"]:
-            return False, "sem frame counter"
-        vtp = m["player_obj_vtable"]
-        vtr = m["pool0_vtable"]
-        ok = (m["player_obj_plausivel"] and vtp == VT_PLAYER_REF
-              and m["pool0_plausivel"] and vtr is not None
-              and (vtr in (VT_RAGUNA_POOL0, VT_RAGUNA_REF) or self.ponteiro_plausivel(vtr)))
-        if not ok:
-            return False, ("esperando: player_obj=%s vt=%s pool0=%s vt=%s"
-                           % (hex(m["player_obj_ptr"] or 0), hex(vtp or 0),
-                              hex(m["pool0"] or 0), hex(vtr or 0)))
-        return True, "jogável"
+        return avaliar_prontidao(marcadores or self.marcadores())
 
     def kpad_estado(self):
         """Estado de input KPAD canal 0 (fatos: +0x843 bit0=A; stick +0x60/+0x64)."""

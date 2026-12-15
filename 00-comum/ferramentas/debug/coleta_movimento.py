@@ -127,30 +127,37 @@ def exportar(registros, cond, stamp):
 
 def main():
     cond = sys.argv[1] if len(sys.argv) > 1 else "manual"
-    n = int(sys.argv[2]) if len(sys.argv) > 2 else 12
-    intervalo = float(sys.argv[3]) if len(sys.argv) > 3 else 0.5
+    try:
+        n = int(sys.argv[2]) if len(sys.argv) > 2 else 12
+        intervalo = float(sys.argv[3]) if len(sys.argv) > 3 else 0.5
+    except ValueError as exc:
+        raise SystemExit(f"argumentos invalidos: {exc}") from exc
+    if n < 0 or intervalo < 0:
+        raise SystemExit("n_amostras e intervalo devem ser >= 0")
     try:
         sess = SessaoLeitura()
     except Exception as exc:
         raise SystemExit(f"FALHA DE CONEXÃO: {exc}")
-    ok, motivo = sess.pronto_para_coleta()
-    if not ok:
-        raise SystemExit(f"JOGO NÃO ESTÁ JOGÁVEL ({motivo}) — rode carga_final2.py primeiro")
-    print(f"PID={sess.pid} MEM1={hex(sess.mem1)} — coletando {n} amostras de '{cond}'",
-          flush=True)
-    registros = [coletar_amostra(sess, cond, i) for i in range(n)]
-    for r in registros:
-        print(f"[{r['n']:2d}] frame={hex(r['frame_counter'] or 0)} "
-              f"pool0={r['pool0']} cand={r['candidato']} "
-              f"xyz={[round(v, 3) if v is not None else None for v in (r.get('candidato_xyz') or [])]} "
-              f"valido={r.get('candidato_valido')} kpad={r.get('kpad')}", flush=True)
-        if r["n"] + 1 < n:
-            import time
-            time.sleep(intervalo)
-    base = exportar(registros, cond, datetime.now().strftime("%Y%m%d_%H%M%S"))
-    sess.fechar()
-    print("SALVO:", base.with_suffix(".json"), "e", base.with_suffix(".csv"))
-    return 0
+    try:
+        ok, motivo = sess.pronto_para_coleta()
+        if not ok:
+            raise SystemExit(f"JOGO NÃO ESTÁ JOGÁVEL ({motivo}) — rode carga_final2.py primeiro")
+        print(f"PID={sess.pid} MEM1={hex(sess.mem1)} — coletando {n} amostras de '{cond}'",
+              flush=True)
+        registros = [coletar_amostra(sess, cond, i) for i in range(n)]
+        for r in registros:
+            print(f"[{r['n']:2d}] frame={hex(r['frame_counter'] or 0)} "
+                  f"pool0={r['pool0']} cand={r['candidato']} "
+                  f"xyz={[round(v, 3) if v is not None else None for v in (r.get('candidato_xyz') or [])]} "
+                  f"valido={r.get('candidato_valido')} kpad={r.get('kpad')}", flush=True)
+            if r["n"] + 1 < n:
+                import time
+                time.sleep(intervalo)
+        base = exportar(registros, cond, datetime.now().strftime("%Y%m%d_%H%M%S"))
+        print("SALVO:", base.with_suffix(".json"), "e", base.with_suffix(".csv"))
+        return 0
+    finally:
+        sess.fechar()
 
 
 if __name__ == "__main__":

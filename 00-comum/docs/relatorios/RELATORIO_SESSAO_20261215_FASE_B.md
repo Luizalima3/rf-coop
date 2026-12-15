@@ -42,7 +42,8 @@
 
 - `camada_leitura.py`: sessão de leitura (PID/mem1 dinâmicos, u32/float
   big-endian, candidato `pool0+0x28CEC`, KPAD0, validação de ponteiros).
-- `testes_faseB.py`: **26/26 OK** (executado nesta sessão) — big-endian,
+- `testes_faseB.py`: **26/26 OK** (executado nesta sessão; após o hardening de
+  15/12 são **30 OK**) — big-endian,
   âncora histórica `0x92A0D5CC = pool0+0x28CEC`, rejeição de NaN/Inf/não
   alinhado/MEM1 fora de faixa, geração JSON/CSV com KPAD, snap de PIDs (mock).
 - `coleta_movimento.py` e `carga_final2.py` atualizados para usar a camada
@@ -57,7 +58,7 @@
 ## 2. Conclusões (estritas)
 
 - **Confirmado:** carga do save via teclado funciona; KPAD recebe input;
-  camada de leitura validada por 26 testes.
+  camada de leitura validada por 26 testes (30 após o hardening).
 - **Não confirmado:** nenhum teste de spawn/posição com o jogo em estado
   jogável nesta sessão — `pronto=false` em todas as amostras registradas.
 - **Bloqueio:** janela entre fim da cutscene e "jogo pronto" precisa de espera

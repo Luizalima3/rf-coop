@@ -70,8 +70,14 @@ def main(argv: list[str] | None = None) -> int:
         if not pool_cena.ponteiro_plausivel(pool0):
             raise SystemExit(f"pool[0] invalido: {hx(pool0)}")
         candidato = pool0 + OFFSET_CANDIDATO
-        if not pool_cena.endereco_ram_plausivel(candidato, 4):
-            raise SystemExit(f"candidato fora da RAM: {hx(candidato)}")
+        # valida a JANELA INTEIRA (não só o primeiro word)
+        if not pool_cena.endereco_ram_plausivel(candidato + min(VIZINHOS),
+                                                max(VIZINHOS) - min(VIZINHOS) + 4):
+            raise SystemExit(f"janela do candidato fora da RAM: {hx(candidato)}")
+        try:
+            floats = {f"{off:+#x}": f32(candidato + off) for off in VIZINHOS}
+        except Exception as erro:
+            raise SystemExit(f"falha de leitura em {hx(candidato)}: {erro!r}") from erro
         registro = {
             "n": n,
             "timestamp": datetime.now().isoformat(timespec="milliseconds"),
@@ -81,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
             "pool0_vtable": hx(u32(pool0)),
             "pool0_pos": [f32(pool0 + 4), f32(pool0 + 8), f32(pool0 + 0x0C)],
             "candidato": hx(candidato),
-            "floats": {f"{off:+#x}": f32(candidato + off) for off in VIZINHOS},
+            "floats": floats,
         }
         registros.append(registro)
         if n + 1 < args.amostras:

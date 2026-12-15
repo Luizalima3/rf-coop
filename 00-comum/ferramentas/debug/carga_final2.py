@@ -27,6 +27,7 @@ from pathlib import Path
 
 import win32con
 import win32gui
+import win32process
 import win32ui
 from PIL import Image
 
@@ -39,13 +40,20 @@ TIMEOUT_S = 12 * 60
 PERIODO_S = 8.0
 
 
-def focar():
+def focar(pid):
+    """Foca a janela do Dolphin QUE PERTENCE ao PID conectado."""
     hs = []
-    win32gui.EnumWindows(lambda h, _: hs.append(h) or True
-                         if "Dolphin" in win32gui.GetWindowText(h)
-                         and win32gui.IsWindowVisible(h) else True, None)
+
+    def callback(h, _):
+        if win32gui.IsWindowVisible(h) and "Dolphin" in win32gui.GetWindowText(h):
+            _, dono = win32process.GetWindowThreadProcessId(h)
+            if dono == pid:
+                hs.append(h)
+        return True
+
+    win32gui.EnumWindows(callback, None)
     if not hs:
-        raise SystemExit("janela do Dolphin não encontrada")
+        raise SystemExit(f"janela do Dolphin não encontrada para o PID {pid}")
     hh = hs[0]
     win32gui.ShowWindow(hh, win32con.SW_RESTORE)
     time.sleep(0.6)
@@ -56,18 +64,28 @@ def focar():
 
 def foto(hh, nome):
     l, tp, r, b = win32gui.GetWindowRect(hh)
+    if r <= l or b <= tp:
+        raise RuntimeError(f"GetWindowRect inválido para hwnd=0x{hh:X}: {(l, tp, r, b)}")
     hwndDC = win32gui.GetWindowDC(hh)
     mfcDC = win32ui.CreateDCFromHandle(hwndDC)
     saveDC = mfcDC.CreateCompatibleDC()
     bmp = win32ui.CreateBitmap()
     bmp.CreateCompatibleBitmap(mfcDC, r - l, b - tp)
     saveDC.SelectObject(bmp)
-    ctypes.windll.user32.PrintWindow(hh, saveDC.GetSafeHdc(), 2)
+    ok = ctypes.windll.user32.PrintWindow(hh, saveDC.GetSafeHdc(), 2)
     img = Image.frombuffer("RGB", (r - l, b - tp), bmp.GetBitmapBits(True),
                            "raw", "BGRX", 0, 1)
     EV.mkdir(parents=True, exist_ok=True)
-    img.save(EV / f"{nome}.png")
-    return EV / f"{nome}.png"
+    destino = EV / f"{nome}.png"
+    img.save(destino)
+    if ok != 1:
+        print(f"AVISO: PrintWindow retornou {ok} para hwnd=0x{hh:X} (imagem salva mesmo assim)",
+              flush=True)
+    win32gui.DeleteObject(bmp.GetHandle())
+    saveDC.DeleteDC()
+    mfcDC.DeleteDC()
+    win32gui.ReleaseDC(hh, hwndDC)
+    return destino
 
 
 def key(tecla, ms=220):
@@ -86,13 +104,14 @@ def main():
                          "Confirme: Dolphin aberto, JIT, velocidade normal, jogo rodando.")
     print(f"PID={sess.pid} MEM1={hex(sess.mem1)} MEM2="
           f"{hex(sess.mem2) if sess.mem2 else 'N/A'}", flush=True)
+    EV.mkdir(parents=True, exist_ok=True)
     (EV / "identificacao_processo.txt").write_text(
         f"pid={sess.pid}\nmem1={hex(sess.mem1)}\nmem2="
         f"{hex(sess.mem2) if sess.mem2 else 'N/A'}\n"
         f"regioes={[(hex(b), hex(s)) for b, s in sess.regioes]}\n",
         encoding="utf-8")
 
-    hh = focar()
+    hh = focar(sess.pid)
     kb = ctypes.windll.user32
     kb.SetCursorPos(200, 200)  # tira o mouse de cima da janela
 
