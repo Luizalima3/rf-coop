@@ -1237,8 +1237,13 @@ offline.
   profundidade 5 não iniciada (nenhum caminho concreto a seguir).
 - **POC:** objetivo real documentado = spawn/renderização do 2º ator (PC07) via
   caminho nativo (`spawn_mailbox_slot5.py` + savestate controlado).
-  **Classificação desta sessão: BLOQUEADO para execução automática** —
-  exige Dolphin com jogo rodando e autorização explícita de escrita em RAM;
-  nenhuma execução no Dolphin foi realizada nesta rodada; a análise estática
-  de `+0x9C` não altera a hipótese do POC (relação não demonstrada por código).
+  **Execução real 15/12/2026 (Dolphin Interpreter64 SC, PID 23424):** hook
+  instalado (backup em `poc_pc07/hook_backup_exec.json`), mailbox consumida,
+  **ator PC07 CRIADO E VIVO** (`pool[5]=0x929E8CE0`, estado 02, `+0x260=1`,
+  classe `0x23` aplicada, estável >60 s). **Renderização visível NÃO ocorrida**
+  (pos runtime do ator não localizada; teleportes sobrescritos pelo motor).
+  **REPROVADO nesta sessão** para o critério completo criado+renderizado;
+  bloqueio preciso = offset de posição runtime. Evidências em
+  `00-comum/evidencias/poc_pc07/`; detalhe no adendo de execução do
+  `ADENDO_PROFUNDIDADE4_E_VARREDURA_9C.md`.
 

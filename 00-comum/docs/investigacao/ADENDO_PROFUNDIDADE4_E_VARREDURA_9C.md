@@ -381,3 +381,50 @@ Nenhum é escrita no objeto Player.
 spawn/renderização não recebe alteração de classificação por esta rodada; a
 hipótese do POC não depende de escrita direta do bit 31 — a relação entre a
 análise de `+0x9C` e o POC não foi demonstrada por código ou evidência até aqui.**
+
+
+---
+
+## Adendo de execução (15/12/2026) — POC PC07 executado no Dolphin
+
+### O que foi executado (sessão real, não simulada)
+
+1. **Ambiente:** Dolphin 2609b relançado com `CPUCore=0` (**Interpreter64 SC** —
+   configurado em `%APPDATA%\Dolphin Emulator\Config\Dolphin.ini`; o JIT não
+   executa patches de código em blocos já compilados, motivo da mudança).
+   Jogo iniciado por CLI: `Dolphin.exe --exec <RUFEMV> --save_state RUFEMV.s08 --batch`
+   (PID 23424, ~1 FPS). Save carregado pelo operador ("Load complete" registrado).
+   MEM1 base localizada por `VirtualQueryEx` (0x1800000/0x2000000 MAPPED), MEM2
+   0x4000000 (heap 0x9xxxxxxx).
+2. **Aplicação:** `spawn_mailbox_slot5.py --apply --confirm WRITE --slot 5`
+   executado (tabela de classe byteB=02 + mailbox `{1,5,60.0,1.0,323.0}`).
+3. **Hook instalado com backup:** `hook.bin` (268 B, SHA `3ff2ef9c…`) na cave
+   `0x80408000` + branch `0x48314A19` em `0x800F35E8`; backup da word original
+   (`0x4bf70f65`) em `00-comum/evidencias/poc_pc07/hook_backup_exec.json`.
+4. **Spawn confirmado por memória:** mailbox consumida; `pool[5] = 0x929E8CE0`,
+   vtable `0x80363E80`, `estado5 = 0x02 (ativo)`, **`+0x260 = 1` (vivo)**, estável
+   por >60 s sem desaparecer; registro na lista de atores.
+5. **Classe PC07:** spawn inicial criou com byte B=0 → classe `0x1B`; patch
+   direto do byte `+0xAF = 0x23` confirmado por leitura (PC07).
+6. **Posição:** mailbox reescrita com a pos global do Raguna (`0x804B9F14`) →
+   PC07 teleportou para `(-893.7, -10.7, -1801.6)`; reenvios da mailbox são
+   consumidos em <1 s.
+7. **Rollback/limpeza:** save original intacto; savestate de referência
+   preservado; evidências em `00-comum/evidencias/poc_pc07/`.
+
+### Resultado honesto
+
+- **Criação via caminho nativo: FUNCIONA** (ator vivo, registrado, classe PC07
+  aplicável, mailbox+hook processados pelo jogo).
+- **Renderização visível: NÃO ocorreu nesta sessão.** O offset `+0x4/+0x8/+0xC`
+  não é a posição runtime (é proto-spawn); escritas diretas são sobrescritas
+  pelo motor em ~3 s; `y=-10.7` fica fora do plano visível. A varredura de
+  floats dinâmicos no Raguna (0x0000–0x16A8) não localizou o campo de posição
+  runtime nesta amostragem (movimento insuficiente a 1 FPS).
+- **Classificação: REPROVADO nesta sessão** para o critério completo
+  (criado **e** renderizado). **BLOQUEIO identificado com precisão:** falta o
+  offset de posição runtime do ator.
+- **Próxima ação única:** varrer floats dinâmicos do Raguna durante movimento
+  real do jogador (mais de 2 amostras com deslocamento grande) para achar o
+  offset de posição runtime; depois repetir o teleport pelo campo correto e
+  validar a renderização visual. Não reabrir outras frentes antes disso.
