@@ -43,3 +43,18 @@ O novo relatório é um adendo separado para preservar o histórico. Ao integrá
 - origem do bit 31 de Player ainda **P**; V1/V2/V3 e estabilidade de P1 pendentes; POC **NÃO APROVADA**.
 
 O commit `4f2f2af0` é a **base auditada**, não o HEAD depois de eventual integração. Não atualize o HEAD com um hash presumido.
+
+---
+
+> **[ATUALIZAÇÃO 14/12/2026 — V3]** Scanner corrigido para a versão **3.0**
+> (semântica PowerPC auditada: `and`/`andc` X-form, `andi.`/`andis.` com
+> imediato, máscaras `rlwinm`/`rlwimi` na numeração PowerPC, separação entre
+> cópia exata, linhagem derivada e constante integral). Nova evidência:
+> `00-comum/evidencias/varredura_escritas_9c_reproduzida_v3.json` (mesmo DOL,
+> SHA `6257218c…cae11`). Resultado: 4 cópias exatas, 156 linhagens derivadas,
+> 4 stores com bit 31 comprovado (todos não-Player: 2 globais, 2 pilha),
+> 57 com bit 31 provado desligado, 439 desconhecidos, 155 fontes não
+> resolvidas. Origem do bit 31 em `Player+0x9C` continua **P**; POC de
+> spawn/renderização **NÃO APROVADO / BLOQUEADO para execução automática**
+> (requer ambiente Dolphin com save controlado). Detalhes no §8 do adendo.
+> HEAD real desta alteração: `ca68db11` (branch `auditoria-scanner-9c-v3`).
