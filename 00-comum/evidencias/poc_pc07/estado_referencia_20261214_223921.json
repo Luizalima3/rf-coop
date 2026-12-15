@@ -1,0 +1,24 @@
+{
+  "data_hora": "2026-12-14T22:39:21",
+  "frame_counter": "0x3d617",
+  "pool": {
+    "slot0": "0x929e48e0",
+    "slot1": "0x929e5f60",
+    "slot2": "0x929e6ac0",
+    "slot3": "0x929e7620",
+    "slot4": "0x929e8180",
+    "slot5": "0x929e8ce0",
+    "slot6": "0x929e9840",
+    "slot7": "0x929ea3a0"
+  },
+  "pool_ptr_addr": "0x804863FC (slot5 = 0x804863EC+4)",
+  "bloco_slot5_52B": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "lista_count": "0x0",
+  "classe_slot5_byteAB": "0000",
+  "raguna_slot0": {
+    "ptr": "0x929e48e0",
+    "vtable": "0x803500d0",
+    "field_9C": "0x88000000",
+    "bit31_set": true
+  }
+}

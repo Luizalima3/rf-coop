@@ -1,0 +1,94 @@
+{
+  "exec": "2_respawn_classe_PC07",
+  "hora": "2026-12-14T23:43:18",
+  "pos_raguna": [
+    -893.73681640625,
+    99.5308837890625,
+    -1801.6080322265625
+  ],
+  "mailbox_escrita": "0000000100000005c45f6f2842c70fd0c4e13375",
+  "t0": {
+    "i": 0,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1aea"
+  },
+  "t1": {
+    "i": 1,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1af0"
+  },
+  "t2": {
+    "i": 2,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1af8"
+  },
+  "t3": {
+    "i": 3,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1afe"
+  },
+  "t4": {
+    "i": 4,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1b04"
+  },
+  "t5": {
+    "i": 5,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1b0c"
+  },
+  "t6": {
+    "i": 6,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1b12"
+  },
+  "t7": {
+    "i": 7,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1b18"
+  },
+  "t8": {
+    "i": 8,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1b1e"
+  },
+  "t9": {
+    "i": 9,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1b26"
+  },
+  "t10": {
+    "i": 10,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1b2c"
+  },
+  "t11": {
+    "i": 11,
+    "pool5": "0x929e8ce0",
+    "classe_AC": "0000001b",
+    "vivo": "0x1",
+    "frame": "0x1b32"
+  }
+}

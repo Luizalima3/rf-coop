@@ -1,0 +1,33 @@
+{
+  "poc": "PC07 spawn + renderizacao via caminho nativo (mailbox 0x80408220 + hook 0x800F35E8)",
+  "data": "2026-12-15",
+  "ambiente": {
+    "dolphin": "2609b, Interpreter64 SC (CPUCore=0), Direct3D 11",
+    "jogo": "Rune Factory: Frontier (RUFEMV, NTSC-U)",
+    "launch": "Dolphin.exe --exec <rom> --save_state RUFEMV.s08 --batch",
+    "dol_sha256": "6257218c1bd7c86c648999d0510fed5c7b5ac341f9805fade5505013c99cae11",
+    "pid": 23424,
+    "fps": 1
+  },
+  "procedimento": [
+    "1. Dolphin relancado com Interpreter (JIT nao executa patches de codigo ja compilados)",
+    "2. Jogo iniciado via CLI com savestate; save carregado manualmente pelo operador (Load complete)",
+    "3. spawn_mailbox_slot5.py --apply --confirm WRITE --slot 5: tabela classe byteB=02 + mailbox {1,5,60.0,1.0,323.0}",
+    "4. hook.bin (268 B, sha 3ff2ef9c...) instalado: cave 0x80408000 + branch 0x48314A19 em 0x800F35E8 (backup hook_backup_exec.json)",
+    "5. Mailbox consumida pelo hook: pool5=0x929E8CE0, vivo=1, estado5=02",
+    "6. Classe byte +0xAF do ator = 0x1B (spawn usa byteB no momento da criacao; patch posterior = 0x23 confirmado por leitura)",
+    "7. Mailbox reescrita com pos global do Raguna (0x804B9F14): PC07 teleportou para (-893.7, -10.7, -1801.6)",
+    "8. y=-10.7 persiste: offset +0x4/+0x8/+0xC nao e a posicao runtime; escritas diretas sao sobrescritas pelo motor em ~3 s"
+  ],
+  "resultados": {
+    "ator_criado": true,
+    "pool5_vivo": "0x1 (estavel por >60 s, nao desaparece)",
+    "estado5": "0x02 (ativo)",
+    "classe_0x23": "confirmada por leitura apos patch direto (mas spawn inicial veio 0x1B)",
+    "def_25C": "0x5 (referencia antiga era 0x7)",
+    "renderizado_visivel": false,
+    "posicao": "(-893.7, -10.7, -1801.6) — abaixo do plano visivel; offset de posicao runtime do ator nao localizado nesta sessao"
+  },
+  "conclusao": "REPROVADO nesta sessao para o criterio completo (criado E renderizado visivel). O caminho nativo de CRIACAO via mailbox+hook funciona (ator vivo, registrado, classe PC07 aplicavel). A RENDERIZACAO visivel nao ocorreu: a posicao de spawn fica fora do plano visivel (y=-10.7) e o offset de posicao runtime do ator nao foi identificado para reposicionamento persistente. Proxima acao unica: localizar o offset de posicao runtime do ator (varredura de floats dinamicos entre Raguna e PC07 durante movimento do jogador) e repetir o teleport com o campo correto.",
+  "rollback": "save original intacto; hook patch documentado em hook_backup_exec.json (origem 0x4bf70f65); Dolphin descartavel encerrado apos a sessao"
+}
