@@ -202,6 +202,9 @@
 │   ├── PLANO_MESTRE_TESTES.md            # Plano mestre de testes (M01-M11)
 │   └── MATRIZ_DE_EXPERIMENTOS.md         # Matriz de experimentos (E01-E18)
 │
+├── ferramentas/                  # Documentação de ferramentas externas de investigação
+│   └── AMBIENTE_DEBUG_DOLPHIN.md  # DME, debugger MCP, GDB stub, perfil read-only, coleta (15/12)
+│
 └── controles/                    # Documentação de controles e input
     └── (reservado para futuros docs de input)
 
