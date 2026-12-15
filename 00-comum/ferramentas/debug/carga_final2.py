@@ -1,102 +1,143 @@
 # -*- coding: utf-8 -*-
-"""Carga FINAL: 2x A + 2x Start com contagem exata, depois ZERO input ate o jogo carregar."""
+"""Carga FINAL (2x A + 2x Start), depois ZERO input até o estado jogável.
+
+Fase B: sem PID/MEM1 fixos. A conexão é resolvida dinamicamente
+(camada_leitura.SessaoLeitura): PID por enumeração de processos, MEM1 pelo
+frame counter avançando, MEM2 por região MAPPED de 64 MiB.
+
+Critério de prontidão (COMBINADO, não 0x804B9F14 != 0):
+  - frame counter avançando;
+  - ponteiro 0x80571140 não nulo e plausível;
+  - vtable do Player Object == 0x80366250 (referência conhecida);
+  - pool[0] não nulo e plausível;
+  - vtable do pool[0] plausível / vtable Raguna 0x803500D0;
+  - PrintWindow comprovando tela jogável.
+
+0x804B9F14 continua sendo lido como vetor de posição global (3 floats BE),
+apenas registrado — nunca como condição de saída.
+
+Timeout: 12 min, relatório periódico, sem comandos de teclado após a sequência
+inicial (evita reiniciar ao título).
+"""
 import ctypes
-import struct
 import sys
 import time
+from datetime import datetime
+from pathlib import Path
 
 import win32con
 import win32gui
 import win32ui
 from PIL import Image
 
-PID = 17400
-MEM1 = 0x1882A5B0000
-k32 = ctypes.windll.kernel32
-h = k32.OpenProcess(0x438, False, PID)
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI))
+from camada_leitura import SessaoLeitura, VT_PLAYER_REF, VT_RAGUNA_REF  # noqa: E402
 
-hs = []
-def cb(hh, _):
-    if "Dolphin" in win32gui.GetWindowText(hh) and win32gui.IsWindowVisible(hh):
-        hs.append(hh)
-    return True
-win32gui.EnumWindows(cb, None)
-HH = hs[0]
-win32gui.ShowWindow(HH, win32con.SW_RESTORE)
-time.sleep(0.6)
-win32gui.SetForegroundWindow(HH)
-time.sleep(0.6)
-l, tp, r, b = win32gui.GetWindowRect(HH)
-user32 = ctypes.windll.user32
-user32.SetCursorPos((l + r) // 2, (tp + b) // 2)
-user32.mouse_event(2, 0, 0, 0, 0)
-user32.mouse_event(4, 0, 0, 0, 0)
-time.sleep(0.5)
-kb = ctypes.windll.user32
+EV = AQUI.parents[1] / "evidencias" / "poc_pc07" / "execucao_2" / "fase_B"
+TIMEOUT_S = 12 * 60
+PERIODO_S = 8.0
 
 
-def A(ms=220):
-    kb.keybd_event(0x46, 0, 0, 0)
-    time.sleep(ms / 1000.0)
-    kb.keybd_event(0x46, 0, 2, 0)
+def focar():
+    hs = []
+    win32gui.EnumWindows(lambda h, _: hs.append(h) or True
+                         if "Dolphin" in win32gui.GetWindowText(h)
+                         and win32gui.IsWindowVisible(h) else True, None)
+    if not hs:
+        raise SystemExit("janela do Dolphin não encontrada")
+    hh = hs[0]
+    win32gui.ShowWindow(hh, win32con.SW_RESTORE)
+    time.sleep(0.6)
+    win32gui.SetForegroundWindow(hh)
+    time.sleep(0.6)
+    return hh
 
 
-def ST(ms=220):
-    kb.keybd_event(0x4E, 0, 0, 0)
-    time.sleep(ms / 1000.0)
-    kb.keybd_event(0x4E, 0, 2, 0)
-
-
-def foto(nome):
-    win32gui.SetForegroundWindow(HH)
-    time.sleep(0.3)
-    hwndDC = win32gui.GetWindowDC(HH)
+def foto(hh, nome):
+    l, tp, r, b = win32gui.GetWindowRect(hh)
+    hwndDC = win32gui.GetWindowDC(hh)
     mfcDC = win32ui.CreateDCFromHandle(hwndDC)
     saveDC = mfcDC.CreateCompatibleDC()
     bmp = win32ui.CreateBitmap()
     bmp.CreateCompatibleBitmap(mfcDC, r - l, b - tp)
     saveDC.SelectObject(bmp)
-    ctypes.windll.user32.PrintWindow(HH, saveDC.GetSafeHdc(), 2)
-    data = bmp.GetBitmapBits(True)
-    img = Image.frombuffer("RGB", (r - l, b - tp), data, "raw", "BGRX", 0, 1)
-    img.save(rf"C:\Users\JAN\rf coop\00-comum\evidencias\poc_pc07\execucao_2\{nome}.png")
+    ctypes.windll.user32.PrintWindow(hh, saveDC.GetSafeHdc(), 2)
+    img = Image.frombuffer("RGB", (r - l, b - tp), bmp.GetBitmapBits(True),
+                           "raw", "BGRX", 0, 1)
+    EV.mkdir(parents=True, exist_ok=True)
+    img.save(EV / f"{nome}.png")
+    return EV / f"{nome}.png"
 
 
-def rd(a, n=4):
-    bb = ctypes.create_string_buffer(n)
-    ok = k32.ReadProcessMemory(h, ctypes.c_void_p(MEM1 + (a - 0x80000000)), bb, n, None)
-    return bb.raw if ok else None
+def key(tecla, ms=220):
+    kb = ctypes.windll.user32
+    kb.keybd_event(tecla, 0, 0, 0)
+    time.sleep(ms / 1000.0)
+    kb.keybd_event(tecla, 0, 2, 0)
 
 
-def u32(a):
-    return struct.unpack(">I", rd(a))[0]
+def main():
+    # 1. conexão dinâmica — aborta se inválida
+    try:
+        sess = SessaoLeitura()
+    except Exception as exc:
+        raise SystemExit(f"FALHA DE CONEXÃO: {exc}\n"
+                         "Confirme: Dolphin aberto, JIT, velocidade normal, jogo rodando.")
+    print(f"PID={sess.pid} MEM1={hex(sess.mem1)} MEM2="
+          f"{hex(sess.mem2) if sess.mem2 else 'N/A'}", flush=True)
+    (EV / "identificacao_processo.txt").write_text(
+        f"pid={sess.pid}\nmem1={hex(sess.mem1)}\nmem2="
+        f"{hex(sess.mem2) if sess.mem2 else 'N/A'}\n"
+        f"regioes={[(hex(b), hex(s)) for b, s in sess.regioes]}\n",
+        encoding="utf-8")
+
+    hh = focar()
+    kb = ctypes.windll.user32
+    kb.SetCursorPos(200, 200)  # tira o mouse de cima da janela
+
+    # 2. sequência inicial JÁ COMPROVADA na Fase A — nada depois dela
+    def A(ms=220): key(0x46, ms)
+    def ST(ms=220): key(0x4E, ms)
+
+    A(); time.sleep(4);    foto(hh, "fB1_pos_menu")
+    A(); time.sleep(6);    foto(hh, "fB2_pos_slot")
+    ST(); time.sleep(6);   foto(hh, "fB3_pos_confirm")
+    ST(); time.sleep(10);  foto(hh, "fB4_cutscene")
+
+    # 3. monitor sem input até o estado jogável (timeout 12 min)
+    print("aguardando estado jogável (sem input)...", flush=True)
+    log, t0 = [], time.time()
+    while time.time() - t0 < TIMEOUT_S:
+        m = sess.marcadores()
+        fr_antes = m["frame_counter"]
+        time.sleep(2.0)
+        m["frame_counter_avancando"] = (
+            sess.u32(0x80570FF4) or 0) > (fr_antes or 0)
+        ok, motivo = sess.pronto_para_coleta(m)
+        linha = {**m, "pronto": ok, "motivo": motivo}
+        log.append(linha)
+        elapsed = int(time.time() - t0)
+        print(f"[{elapsed:4d}s] pronto={ok} {motivo} "
+              f"frame={hex(m['frame_counter'] or 0)} "
+              f"pool0={hex(m['pool0'] or 0)} "
+              f"pobj={hex(m['player_obj_ptr'] or 0)} "
+              f"pos_global={m['pos_global']}", flush=True)
+        if ok:
+            caminho = foto(hh, "fB5_jogavel")
+            (EV / "carga_faseB.json").write_text(
+                __import__("json").dumps(log, indent=2, default=str),
+                encoding="utf-8")
+            print(f"ESTADO JOGÁVEL — screenshot {caminho}", flush=True)
+            return 0
+        time.sleep(PERIODO_S - 2.0)
+
+    foto(hh, "fB5_timeout")
+    (EV / "carga_faseB_timeout.json").write_text(
+        __import__("json").dumps(log, indent=2, default=str), encoding="utf-8")
+    print("TIMEOUT após 12 min — marcadores registrados no JSON", flush=True)
+    return 1
 
 
-# 1. A no menu do titulo (abre o menu se necessario, confirma CONTINUE)
-A(); time.sleep(4)
-foto("f1_pos_menu")
-# 2. A em CONTINUE
-A(); time.sleep(6)
-foto("f2_pos_slot")
-# 3. Start no slot (confirma "Load")
-ST(); time.sleep(6)
-foto("f3_pos_confirm")
-# 4. Start em "Play / Continue from here?"
-ST(); time.sleep(10)
-foto("f4_cutscene")
-
-# 5. NENHUM input a partir daqui. Monitor apenas.
-print("aguardando cutscene terminar (sem input)...")
-for i in range(90):
-    time.sleep(8)
-    pg = u32(0x804B9F14)
-    fr = u32(0x80570FF4)
-    if i % 5 == 0:
-        print(f"{i}: pos={hex(pg)} frame={hex(fr)}", flush=True)
-    if pg:
-        print("SAVE CARREGADO — estado jogavel")
-        foto("f5_jogavel")
-        break
-else:
-    foto("f5_timeout")
-    print("timeout apos 12 min")
+if __name__ == "__main__":
+    raise SystemExit(main())

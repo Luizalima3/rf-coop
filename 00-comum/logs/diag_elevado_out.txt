@@ -1,10 +1,7 @@
-=== ELEVADO: admin=1 ===
-PID 39156: OpenProcess OK
-  MEM1=NAO MEM2=NAO
+=== ELEVADO: admin=0 ===
+PID 39156: OpenProcess FALHOU (erro 87)
 
-PID 41352: OpenProcess OK
-  MEM2 @ 0x14AA74B0000 (0x4000000) type=0x40000
-  MEM1=NAO MEM2=SIM
+PID 41352: OpenProcess FALHOU (erro 5)
 
 === DME hook ===
 is_hooked: False

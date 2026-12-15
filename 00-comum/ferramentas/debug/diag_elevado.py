@@ -4,7 +4,7 @@ import ctypes.wintypes as wt
 import struct
 import sys
 
-OUT = r"C:\Users\JAN\rf coop\diag_elevado_out.txt"
+OUT = r"C:\Users\JAN\rf coop\00-comum\logs\diag_elevado_out.txt"
 lines = []
 def log(msg=""):
     print(msg)

@@ -1,0 +1,95 @@
+[
+  {
+    "n": 0,
+    "cond": "sim",
+    "timestamp": "t0",
+    "frame_counter": 100,
+    "pid": 1,
+    "mem1_base": "0x1000",
+    "pool0": "0x929e48e0",
+    "pool0_vtable": "0x80363E80",
+    "candidato": "0x92a0d5cc",
+    "candidato_xyz": [
+      1.0,
+      NaN,
+      3.0
+    ],
+    "candidato_valido": false,
+    "candidato_vizinhos_bytes": "00000000000000000000000000000000",
+    "vizinhos_floats": {},
+    "pos_global_0x804B9F14": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "player_obj_ptr": "0x929E48E0",
+    "player_obj_vtable": "0x80366250",
+    "kpad": {
+      "btn_0x843": 7,
+      "stick_x_0x60": 0.0,
+      "stick_y_0x64": 0.0
+    }
+  },
+  {
+    "n": 1,
+    "cond": "sim",
+    "timestamp": "t1",
+    "frame_counter": 101,
+    "pid": 1,
+    "mem1_base": "0x1000",
+    "pool0": "0x929e48e0",
+    "pool0_vtable": "0x80363E80",
+    "candidato": "0x92a0d5cc",
+    "candidato_xyz": [
+      2.0,
+      NaN,
+      3.0
+    ],
+    "candidato_valido": false,
+    "candidato_vizinhos_bytes": "00000000000000000000000000000000",
+    "vizinhos_floats": {},
+    "pos_global_0x804B9F14": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "player_obj_ptr": "0x929E48E0",
+    "player_obj_vtable": "0x80366250",
+    "kpad": {
+      "btn_0x843": 7,
+      "stick_x_0x60": 0.0,
+      "stick_y_0x64": 0.0
+    }
+  },
+  {
+    "n": 2,
+    "cond": "sim",
+    "timestamp": "t2",
+    "frame_counter": 102,
+    "pid": 1,
+    "mem1_base": "0x1000",
+    "pool0": "0x929e48e0",
+    "pool0_vtable": "0x80363E80",
+    "candidato": "0x92a0d5cc",
+    "candidato_xyz": [
+      3.0,
+      NaN,
+      3.0
+    ],
+    "candidato_valido": false,
+    "candidato_vizinhos_bytes": "00000000000000000000000000000000",
+    "vizinhos_floats": {},
+    "pos_global_0x804B9F14": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "player_obj_ptr": "0x929E48E0",
+    "player_obj_vtable": "0x80366250",
+    "kpad": {
+      "btn_0x843": 7,
+      "stick_x_0x60": 0.0,
+      "stick_y_0x64": 0.0
+    }
+  }
+]

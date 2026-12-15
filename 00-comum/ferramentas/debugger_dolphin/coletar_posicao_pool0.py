@@ -24,7 +24,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-SHIM = Path(r"C:\Users\JAN\rf coop\00-comum\ferramentas\dme_shim")
+RAIZ = Path(__file__).resolve().parents[3]
+SHIM = RAIZ / "00-comum" / "ferramentas" / "dme_shim"
 FERRAMENTAS = SHIM.parent
 sys.path.insert(0, str(SHIM))
 sys.path.insert(0, str(FERRAMENTAS))
@@ -36,7 +37,6 @@ POOL = 0x804863D8
 OFFSET_CANDIDATO = 0x28CEC
 FRAME = 0x80570FF4
 VIZINHOS = (-0x10, -0xC, -8, -4, 0, 4, 8, 0xC, 0x10)
-RAIZ = Path(__file__).resolve().parents[3]
 
 
 def u32(end: int) -> int:

@@ -1,7 +1,7 @@
 # Documentação RF-Coop — Índice Oficial
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-14  
+> **Última atualização:** 2026-12-15  
 > **Versão:** 2.1  
 > **Projeto:** RF-Coop — Cooperação local em Rune Factory Frontier NTSC-U  
 > **Arquitetura ativa:** Dolphin + PowerPC (Linha A) — ModernGekko não suporta hooks no estado atual
@@ -136,6 +136,7 @@
 │   ├── TESTES_UNICORN_CAVE_V4_03_12.md
 │   ├── TESTES_UNICORN_CAVE_V2_02_12.md
 │   └── TESTES_UNICORN_CAVE_RECONCILIADA.md
+│   ├── RELATORIO_SESSAO_20261215_FASE_B.md  # Execução 2 fase B: carga por teclado OK, jogo não chegou ao estado jogável (15/12)
 │
 ├── investigacao/                 # Investigações técnicas detalhadas
 │   ├── AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md # Caminho nativo de criacao de ator + controlador P2 (AppHang congelado)
@@ -293,6 +294,6 @@
 
 ---
 
-> **Última atualização:** 2026-12-14  
+> **Última atualização:** 2026-12-15  
 > **CLI:** `rfcoop-cli` v0.2.0 — 82 testes passando  
 > **Repositório:** `https://github.com/Luizalima3/rf-coop`
