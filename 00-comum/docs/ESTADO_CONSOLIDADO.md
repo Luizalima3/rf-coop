@@ -1207,3 +1207,38 @@ offline.
 - **POC continua NÃO APROVADA.**
 - Relatório completo: `investigacao/FASE_10_AUDITORIA_COMPLETA.md`.
 
+---
+
+## Auditoria do scanner `+0x9C` e evidência V3 (14/12/2026) — branch `auditoria-scanner-9c-v3`, HEAD `ca68db11`
+
+**Histórico:** scanner V2 do commit `9c397a03` (referência preservada); V2
+(`varredura_escritas_9c_reproduzida_v2.json`) mantida intacta como comparação.
+
+- **Defeitos corrigidos no scanner (v3.0, com testes):** `and`/`andc` X-form
+  (opcode 31, XO 28/60) não decodificados; `andi.`/`andis.` liam RB em vez do
+  imediato; máscara de `rlwinm`/`rlwimi` numerada na ordem numérica em vez da
+  PowerPC (bit 0 = 0x80000000); `rlwimi` tratava bits preservados do destino
+  como zero; `ori` com bit 15 ligado marcava bit31=True (não altera o bit 31);
+  `or` genérico contado como cópia exata (167 "cópia" da V2 incluíam derivados);
+  valor parcialmente conhecido tratado como constante integral.
+- **Testes executados:** scanner `43 passed`; suíte de ferramentas
+  `185 passed`; `py_compile` OK. Execuções reais registradas nesta sessão.
+- **V3 (`varredura_escritas_9c_reproduzida_v3.json`), mesmo DOL
+  (SHA `6257218c…cae11`) e mesmos 15.402 símbolos:** 500 stores tocando `+0x9C`;  **4 cópias exatas** (V2 reportava 167 rotuladas como cópia — eram cópias +
+  derivados misturados); **156 linhagens derivadas** com cadeia;
+  **59 constantes**; bit 31: **4 ligados** (os mesmos da V2 — 2 pilha
+  `0x801A51AC`/`0x80269744`, 1 init de array `0x800BEADC`, 1 descritor de
+  imagem `0x8018D90C`), **57 desligados comprovados**, **439 desconhecidos**;
+  155 fontes não resolvidas; 1.026 stores indexados; identidade de objeto
+  não comprovada em 156.
+- **Nenhum escritor do bit 31 no objeto Player** identificado pela varredura
+  corrigida. A origem do bit 31 continua **P** (parcial/inconclusiva).
+- **Não reaberto:** profundidade 4 (fechada no escopo na rodada anterior);
+  profundidade 5 não iniciada (nenhum caminho concreto a seguir).
+- **POC:** objetivo real documentado = spawn/renderização do 2º ator (PC07) via
+  caminho nativo (`spawn_mailbox_slot5.py` + savestate controlado).
+  **Classificação desta sessão: BLOQUEADO para execução automática** —
+  exige Dolphin com jogo rodando e autorização explícita de escrita em RAM;
+  nenhuma execução no Dolphin foi realizada nesta rodada; a análise estática
+  de `+0x9C` não altera a hipótese do POC (relação não demonstrada por código).
+

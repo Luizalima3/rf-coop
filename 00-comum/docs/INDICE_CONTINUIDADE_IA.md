@@ -7,6 +7,27 @@
 **RF-Coop** (`Luizalima3/rf-coop`): coop local verdadeiro em *Rune Factory: Frontier* (RUFEMV, NTSC-U)
 no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles independentes.
 
+## Auditoria do scanner +0x9C (14/12/2026) — LEIA PRIMEIRO
+
+- **Branch `auditoria-scanner-9c-v3`, HEAD `ca68db11`** (a partir de `9c397a03`).
+- Scanner `varrer_escritas_9c.py` corrigido para **v3.0**: semântica PowerPC
+  corrigida (`and`/`andc` X-form, `andi.`/`andis.` com imediato, máscaras
+  `rlwinm`/`rlwimi` na numeração PowerPC, `ori` não altera bit 31, `or` genérico
+  ≠ cópia), estados separados de cópia exata / linhagem derivada / constante
+  integral / desconhecido, com cadeia de transformações.
+- Testes: **43 passed** (scanner), **185 passed** (suíte de ferramentas),
+  `py_compile` OK.
+- **V3:** `00-comum/evidencias/varredura_escritas_9c_reproduzida_v3.json` —
+  mesmo DOL (SHA `6257218c…cae11`), 15.402 símbolos. 4 cópias exatas,
+  156 derivadas, 59 constantes, bit 31 ligado em 4 (todos **não-Player**),
+  desligado em 57, desconhecido em 439, 155 fontes não resolvidas,
+  1.026 stores indexados, identidade de objeto não comprovada em 156.
+- **Origem do bit 31 de `Player+0x9C`: continua P (inconclusiva).**
+- **POC de spawn/renderização: BLOQUEADO** nesta sessão (exige Dolphin com jogo
+  rodando + autorização explícita de escrita; sem relação demonstrada com a
+  análise de `+0x9C`). Detalhes: §8 do
+  `investigacao/ADENDO_PROFUNDIDADE4_E_VARREDURA_9C.md`.
+
 ## ESTADO CORRENTE (12/12/2026) - LEIA PRIMEIRO
 
 > **HISTÓRICO:** este bloco é de 12/12. O estado mais recente está nos blocos

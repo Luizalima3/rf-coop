@@ -259,3 +259,125 @@ entre bases diferentes não é provada. **Origem do bit 31: P.**
 
 Validação local: **9 testes do scanner**, **151 testes na suíte**,
 `py_compile` OK (sem CI no projeto).
+
+
+---
+
+## 8. Correção do scanner e evidência V3 (14/12/2026)
+
+### 8.1 Defeitos encontrados na V2 (implementação do commit `9c397a03`)
+
+Auditoria do `varrer_escritas_9c.py` da V2 identificou os seguintes defeitos
+reais, cada um com efeito demonstrado em teste:
+
+1. **`and`/`andc` X-form não implementados.** O código tratava os opcodes
+   primários 28/29 como se fossem `andi.`/`andis.`; os X-forms reais
+   (opcode 31, XO 28 e XO 60) caiam no bloco de invalidação genérico.
+   Efeito: falso negativo (operacões AND reais não rastreadas).
+2. **`andi.`/`andis.` liam o campo RB como registrador-fonte.** A semântica
+   real usa imediato de 16 bits. Efeito: falsos negativos/positivos na
+   avaliação do bit 31.
+3. **Máscara de `rlwinm`/`rlwimi` numerada errada.** `_rotacionado_inclui_bit31`
+   usava `mb <= 31 <= me` na numeração numérica; a numeração PowerPC inverte
+   a ordem dos bits (bit PowerPC 0 = bit numérico 31). Efeito: máscara
+   `rlwinm r3,r0,0,0,30` era considerada eliminadora do bit 31 quando na
+   verdade o preserva. Efeito: falso negativo e falso positivo conforme o caso.
+4. **`rlwimi` assumia bits preservados como zero.** Quando o destino não é
+   constante conhecida, os bits fora da máscara são desconhecidos; o código
+   antigo os tratava como 0. Efeito: falso positivo de "constante integral".
+5. **`ori` com bit 15 ligado marcava bit31=True.** `ori` atinge apenas a
+   metade baixa; nunca altera o bit 31. Efeito: falso positivo.
+6. **`or` genérico classificado como cópia.** Qualquer `or rA,rS,rB` herdava a
+   proveniência da fonte como se fosse `mr`. Efeito: candidatos derivados
+   contados como cópias exatas (os 167 da V2 incluíam esses casos).
+7. **Valores parcialmente conhecidos tratados como constantes integrais.**
+   Um valor com apenas o bit 31 conhecido herdava `kind="constant"`.
+   Efeito: relatórios indicavam constante onde só havia um bit provado.
+
+### 8.2 Correções aplicadas (scanner 3.0)
+
+- Estados separados: `constant` (integral), `load_0x9C` (cópia exata),
+  `derived` (linhagem transformada, com cadeia), `unknown`.
+- `or` X-form: `mr` (`rD,rS,rS`) preserva cópia; `or` genérico vira `derived`.
+- Immediatos zero (`ori/oris/xori/xoris`, `addi`, `andi.`, `andis.`)
+  preservam a cópia exata.
+- `rlwinm`: bit 31 do resultado = bit (31−SH) da origem se a máscara o
+  inclui (MB==0 em MB≤ME, ou máscara circular MB>ME); senão 0.
+- `rlwimi`: bit 31 da origem rotacionada se a máscara o inclui; senão
+  preservado do destino (três estados).
+- `and`/`andc` X-form com lógica trivalente (bit 31 comprovável ou `None`).
+- Cadeia de transformações registrada (`transform_chain`) e identidade de
+  objeto marcada explicitamente como não comprovada (`object_identity_unproven`).
+
+### 8.3 Testes executados
+
+| Comando | Resultado |
+|---|---|
+| `python -m pytest 00-comum/ferramentas/tests/test_varrer_escritas_9c.py -q` | **43 passed** |
+| `python -m pytest 00-comum/ferramentas/tests -q` (suíte completa) | **185 passed** |
+| `python -m py_compile varrer_escritas_9c.py test_varrer_escritas_9c.py` | OK |
+
+Casos de regressão incluídos: máscara MB=1..ME=31 elimina bit 31; MB=0..ME=30
+preserva; rotação traz bit para a posição de sinal; origem desconhecida não
+inventa resultado; `andi.` zera bit 31; `andis.` depende do bit 15 do imediato;
+`and`/`andc` decodificados pelo XO correto; `andc` trivalente; `rlwimi`
+preserva bit 31 do destino fora da máscara; `or` genérico ≠ cópia; `mr` = cópia;
+`ori` zero preserva cópia; `ori` não-zero deriva; `or` com constante zero não
+marca constante integral; bit único conhecido ≠ constante integral;
+reatribuição de GPR não prova identidade de objeto; store derivado mantém
+linhagem identificável.
+
+### 8.4 Varredura V3
+
+- **DOL:** `01-engenharia-reversa/decomp/decomp_ruf/original/main.dol`
+- **SHA-256:** `6257218c1bd7c86c648999d0510fed5c7b5ac341f9805fade5505013c99cae11` (idêntico à V2)
+- **Símbolos:** 15.402 (mesmo `symbols.txt` da V2)
+- **Saída:** `00-comum/evidencias/varredura_escritas_9c_reproduzida_v3.json`
+- **Scanner:** versão 3.0
+
+| Métrica | V2 | V3 |
+|---|---:|---:|
+| Instruções analisadas | 793.904 | 793.904 |
+| Stores tocando `+0x9C` | 500 | 500 |
+| Cópias exatas de `+0x9C` (stw @0x9C) | 167 (rotulado "copy candidates") | **4** |
+| Stores derivados (linhagem `+0x9C` transformada) | — | **156** |
+| Stores com fonte constante | — | **59** |
+| Stores com bases de registrador diferentes | 4 | 4 |
+| Bit 31 comprovado ligado | 4 | 4 |
+| Bit 31 comprovado desligado | — | **57** |
+| Bit 31 desconhecido | — | **439** |
+| Fonte não resolvida | 148 | 155 |
+| Identidade de objeto não comprovada | — | **156** |
+| Stores indexados no texto | 1.026 | 1.026 |
+
+### 8.5 Revisão dos quatro stores com bit 31 provado (V3 = V2)
+
+| PC | Função | Constante | Base | Veredito |
+|---|---|---|---|---|
+| `0x800BEADC` | `FUN_800BEA2C` (decomp_004.c:20399) | `0xFFFFFFFF` | r3 | Inicialização em massa de registros em array global (padrão `0,0,0,-1`); não é Player |
+| `0x8018D90C` | `FUN_8018D8E8` (decomp_013.c:8601) | `0xFFFFFFFF` | r3 | Descritor de imagem: `+0x88/+0x8C/+0x90` = dimensões, `+0x94..+0xB8` inicializados com `-1`; não é Player |
+| `0x801A51AC` | `FUN_801A4E50` (decomp_014.c:3976) | `0x80000000` | r1 | **Pilha** (`local_10c` em r1); funções de matriz/rotação; não é objeto do jogo |
+| `0x80269744` | `FUN_802695C4` (decomp_021.c) | `0x80830000` | r1 | **Pilha**: stubs de código dinâmico (`0x7C98E2A6`, `0x90830000`, `0x4E800020`) montados em `aiStack`/`local_*` de r1; não é objeto do jogo |
+
+Os quatro são os únicos com bit 31 comprovado na varredura integral corrigida.
+Nenhum é escrita no objeto Player.
+
+### 8.6 Conclusão consolidada
+
+- **Cópia exata de `Player+0x9C` para outro `+0x9C`:** 4 candidatos na V3
+  (na V2 os 167 incluíam derivados rotulados como cópia). Os 4 têm
+  `object_identity_unproven` — registradores iguais/diferentes não provam o
+  mesmo objeto.
+- **Linhagem derivada de `+0x9C`:** 156 stores; todos com `transform_chain`
+  registrada; nenhum com bit 31 comprovado como ligado.
+- **Bit 31:** nenhuma escrita no objeto Player com bit 31 comprovado. As 4
+  escritas provadas pertencem a inicialização de estruturas globais e à pilha.
+- **Inconclusivos permanecem:** 155 stores com fonte não resolvida,
+  1.026 stores indexados (deslocamento dinâmico) e a identidade de objeto dos
+  156 candidatos derivados. Estes limites estão registrados no campo
+  `limitations` do JSON e **não foram fechados por conveniência**.
+
+**Status do gate `Player+0x9C` / bit 31: continua P (parcial). A POC de
+spawn/renderização não recebe alteração de classificação por esta rodada; a
+hipótese do POC não depende de escrita direta do bit 31 — a relação entre a
+análise de `+0x9C` e o POC não foi demonstrada por código ou evidência até aqui.**

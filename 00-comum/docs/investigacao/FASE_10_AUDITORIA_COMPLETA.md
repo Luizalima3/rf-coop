@@ -501,3 +501,10 @@ Nenhum índice de fábrica seguro demonstrado; teardown e gate são bloqueadores
 3. Encontrar/demonstrar classe de fábrica compatível para P2.
 4. Fechar a tabela de ações (stateless ou por instância).
 5. Somente então planejar a POC.
+
+
+---
+
+## Adendo (14/12/2026) — auditoria do scanner +0x9C e evidência V3
+
+Branch `auditoria-scanner-9c-v3`, HEAD `ca68db11`. Scanner corrigido para a versão 3.0 (semântica PowerPC: `and`/`andc` X-form, `andi.`/`andis.`, máscaras `rlwinm`/`rlwimi` na numeração PowerPC, `ori`/`oris`, separação entre cópia exata, linhagem derivada e constante integral). Testes: **43 passed** (scanner) e **185 passed** (suíte de ferramentas), `py_compile` OK. Evidência V3: `00-comum/evidencias/varredura_escritas_9c_reproduzida_v3.json` (mesmo DOL SHA `6257218c…cae11`, 15.402 símbolos): 4 cópias exatas, 156 derivadas, 59 constantes, bit 31 ligado em 4 (todos não-Player), desligado em 57, desconhecido em 439, 155 fontes não resolvidas, 1.026 stores indexados, identidade de objeto não comprovada em 156. Origem do bit 31 de `Player+0x9C` continua **P**. POC: **BLOQUEADO** para execução nesta sessão (exige Dolphin com jogo rodando e autorização explícita de escrita). Detalhes no §8 do `ADENDO_PROFUNDIDADE4_E_VARREDURA_9C.md`.
