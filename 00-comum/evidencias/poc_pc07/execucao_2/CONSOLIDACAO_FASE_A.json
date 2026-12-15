@@ -1,0 +1,28 @@
+{
+  "etapa": "Execução 2 — preparação (fase A: ambiente e carga)",
+  "data": "2026-12-15",
+  "branch": "auditoria-scanner-9c-v3",
+  "HEAD_base": "9d667b12",
+  "ambiente": {
+    "dolphin": "2609b, JIT64 SC (CPUCore=1) para varredura em velocidade normal",
+    "wiimote": "Source=1 (Emulated) — corrigido nesta sessão; antes Source=2 (Real, sem dispositivo → input morto)",
+    "pid": 17400,
+    "MEM1_base": "0x1882A5B0000 (região mapped 0x3800000, identificada por frame counter avançando)",
+    "janela": "input de teclado somente com foco real (SetForegroundWindow após SW_RESTORE; teste de leitura KPAD 0x803BF6E8+0x843 muda 0x07→0x06 com A)"
+  },
+  "descobertas_metal": [
+    "Carga do save controlada por teclado funciona (A=F, Start=N; KPAD confirma recepção)",
+    "Cortesias do fluxo: título → menu (A) → CONTINUE (A) → slot (Start) → Play (Start) → cutscene (~5-6 min) → jogo",
+    "Um Start/A excedente após a cutscene REINICIA o jogo ao título (observado 2x)",
+    "Marcadores de estado: pool 0x804863D8 zerado fora do jogo; Player Object 0x80571140 = 0x0 fora do jogo",
+    "Captura visual via PrintWindow funciona; ImageGrab não captura o render (GPU)"
+  ],
+  "estado_final_da_sessao": {
+    "jogo": "cutscene/intro (frame 0x39CD6 avançando), pool ainda zerado, Player Object não criado",
+    "save_original": "intacto",
+    "dolphin": "aberto, PID 17400",
+    "hooks_instalados": "nenhum (sessão somente-leitura conforme escopo)"
+  },
+  "bloqueio_atual": "A cutscene de introdução do save é longa (~6 min) e o fluxo de teclas programa excedente reinicia o jogo. A próxima execução deve: (1) carregar o save, (2) aguardar a cutscene terminar SEM NENHUM INPUT (monitorando pool 0x804863D8 / Player Object 0x80571140), (3) só então iniciar o protocolo de movimento (A-D) com 10+ amostras por condição.",
+  "proximo_passo_unico": "Executar carga_final2.py (já validado) e aguardar o Player Object ativar antes de qualquer coleta de movimento; então rodar coleta_movimento.py nas 4 condições."
+}
