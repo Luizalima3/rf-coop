@@ -94,3 +94,23 @@ Hipóteses sustentadas (nenhuma provada):
 - **P**: o ator não foi inserido nas listas de camada visual ou o holder/modelo não estava válido.
 - **H**: o objeto não é o corpo visível; a renderização vem de outra estrutura.
 - **C**: ter ponteiro, classe e registro **não** prova funcionalidade.
+
+---
+
+## 6. Ponte ator ↔ controle (auditoria de 16/12)
+
+| Função | Fato comprovado | Classe |
+|---|---|---|
+| `FUN_8007E64C` (`0x8007E64C`) | chama `FUN_8006454C` (matriz visual) e itera os filhos em `+0x324` (contagem `+0x328`), chamando `vtable+0x10` de cada filho com `+0x9C < 0`. É update visual da subárvore, **não** associa controle. | **C / R** para a hipótese de associação |
+| `FUN_800651D4` (`0x800651D4`) | grava `+0xE0` (pai), `+0xE4` (nó), `+0xE8/+0xEC/+0xF0` (offset), `+0xF4` e `+0x9C |= 0x04000000`. É **anexação hierárquica**. | **C** |
+| `FUN_800555B4` | getter de posição: se `+0xE0 != 0`, delega ao pai; anexar **muda a fonte da posição**. | **C** |
+| Chamadores de `FUN_800651D4` | `FUN_800731EC` (slot `0x18`), `FUN_800C5518` (montaria), `FUN_800802F8` (subobjetos). | **C** |
+| `FUN_800731EC` slot `0x18` | se `FUN_80074E90(0xB) != 0`, anexa `pool[0x18]` a `DAT_80486404` (= `pool[11]`) no nó `0x7C` e seta `+0x9C` bits `0x20000000/0x04000000`. | **C** |
+| `FUN_80075094` | cria o Player Object pela fábrica usando o índice do registro (`uRam80571144 < 0x46`), grava `DAT_80571140`, registra em `0x8046AD74` e chama `+0x144(obj,1)`. | **C** |
+| `FUN_800EB4F0` | fábrica por caso; só o caso `0` produz a vtable `0x80366250`. | **C** |
+
+**Conclusão:** a única ponte comprovada entre um ator e outro objeto é a **anexação**
+(`+0xE0`), não um vínculo de controle. `FUN_8007E64C` foi refutada como elo. O
+caminho de controle continua não localizado: o próximo trecho a auditar é
+`FUN_800938DC → FUN_800F35D4 → vtable+0x148+0x10` (leitor de comandos do ator) e o
+dispatcher `+0x98` que nunca foi localizado.
