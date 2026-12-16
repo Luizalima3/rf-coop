@@ -11,6 +11,10 @@
 > usando as mesmas regras que seriam dadas ao Lincitation. A POC do segundo
 > jogador continua **NÃO APROVADA**.
 
+> **[ATUALIZAÇÃO 15/12/2026]** A integração foi posteriormente compilada e
+> executada com Ollama. Ver §9. O texto acima descreve a primeira tentativa e
+> fica como histórico.
+
 ---
 
 ## 1. O que é o Lincitation (investigado no fonte oficial)
@@ -159,3 +163,41 @@ Sem CI configurado no projeto: são execuções locais.
 4. Rodar a auditoria assistida nos mesmos arquivos e comparar com a tabela do §5.
 5. Manter a POC do segundo jogador **NÃO APROVADA** até V1/V2/V3 e a coexistência
    real serem demonstradas.
+
+---
+
+## 9. Execução real com Ollama (15/12/2026)
+
+O bloqueio de build foi resolvido sem MSVC: instalado o toolchain Rust
+`stable-x86_64-pc-windows-gnu` + WinLibs (gcc/ld/nasm). O binário
+`lincitation.exe` (19.711.674 B) foi compilado com sucesso.
+
+| Item | Versão/estado |
+|---|---|
+| Rust | 1.100.1 (`stable-x86_64-pc-windows-gnu`) |
+| WinLibs | 16.2.0 (POSIX/UCRT, com NASM) |
+| Ollama | 0.40.19 |
+| Modelos | `qwen2.5-coder:7b`, `qwen3:8b`, `llama3.1:8b` |
+| Neovim | 0.13.0 em `C:\Tools\rf-coop\nvim-win64` |
+| lincitation-nvim | clone em `C:\Tools\rf-coop\lincitation-nvim` |
+| Harness LSP | `00-comum/ferramentas/lincitation_rfcoop/testar_lincitation_lsp.py` |
+
+**Compatibilidade Ollama ↔ Lincitation:** testado `POST /v1/chat/completions`
+com `response_format = {"type":"json_schema","strict":true,...}` no formato exato
+do Lincitation. O Ollama aceitou e devolveu JSON válido conforme o schema
+(latência ~30 s num prompt curto).
+
+**Diagnósticos reais produzidos:**
+
+| Arquivo | Prompt | Resultado |
+|---|---|---|
+| `exemplo_com_bug.py` (sintético) | “Sinalize leitura/escrita insegura, falta de validação de ponteiro e ausência de backup.” | **3 diagnósticos** (linhas 4-5, 8-9, 12-13), severidade 1 |
+| `coletar_posicao_pool0.py` | prompt padrão do projeto | 0 diagnósticos |
+| `camada_leitura.py` | prompt padrão do projeto | 0 diagnósticos |
+| `coleta_movimento.py` | prompt dirigido aos problemas da auditoria | ver observação abaixo |
+
+**Limitações:** o modelo local 7B é conservador e lento em arquivos longos; 0
+diagnósticos **não** significa código correto (falso negativo). Cada diagnóstico
+precisa de verificação manual, como na tabela do §5. A integração está funcional
+no que foi testado: cliente → servidor Lincitation → inferência Ollama →
+diagnósticos LSP.
