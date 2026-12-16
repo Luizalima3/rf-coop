@@ -194,13 +194,21 @@ do Lincitation. O Ollama aceitou e devolveu JSON válido conforme o schema
 | `exemplo_com_bug.py` (sintético) | “Sinalize leitura/escrita insegura, falta de validação de ponteiro e ausência de backup.” | **3 diagnósticos** (linhas 4-5, 8-9, 12-13), severidade 1 |
 | `coletar_posicao_pool0.py` | prompt padrão do projeto | 0 diagnósticos |
 | `camada_leitura.py` | prompt padrão do projeto | 0 diagnósticos |
-| `coleta_movimento.py` | prompt dirigido aos problemas da auditoria | ver observação abaixo |
+| `coleta_movimento.py` (arquivo inteiro, 157 linhas) | prompt dirigido aos problemas da auditoria | **ERRO LSP `-32603` “Inference diagnostic has no range”** após **1041 s**; VRAM 5671–5885 MiB; `llama-server` ~836 MB; RAM livre ~4,5 GB; `ollama ps` 100% GPU |
+| `coleta_movimento.py` (60 linhas) | mesmo prompt, temperatura 0,2 | **diagnósticos válidos em 6,8 s** (endereço absoluto hardcoded; ponteiro plausível sem validação) |
+| `coleta_movimento.py` (60 linhas) | mesmo prompt, temperatura 0,8 | erro `-32603` “Inference server returned unknown word ID: 347” |
 
 **Limitações:** o modelo local 7B é conservador e lento em arquivos longos; 0
 diagnósticos **não** significa código correto (falso negativo). Cada diagnóstico
 precisa de verificação manual, como na tabela do §5. A integração está funcional
 no que foi testado: cliente → servidor Lincitation → inferência Ollama →
 diagnósticos LSP.
+
+**Limite observado em arquivos longos:** o arquivo inteiro de 157 linhas gerou
+17 min de geração e terminou em erro de range; o mesmo código em fatias de 60
+linhas, com temperatura 0,2, produziu diagnósticos válidos em ~7 s. Temperatura
+0,8 no trecho produziu um ID de palavra inexistente. Recomendação: auditar por
+fatias, temperatura baixa, um arquivo por vez.
 
 ---
 

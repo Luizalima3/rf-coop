@@ -1,0 +1,66 @@
+{
+  "jsonrpc": "2.0",
+  "error": {
+    "code": -32603,
+    "message": "Inference server returned unknown word ID: 347"
+  },
+  "id": 2,
+  "medicoes": {
+    "duracao_s": 6.91,
+    "resumo": {
+      "amostras": 5,
+      "vram_usada_mb_min": 5678,
+      "vram_usada_mb_max": 5755,
+      "processador_ollama_ps": [
+        "GB 100% GPU"
+      ]
+    },
+    "amostras": [
+      {
+        "t": 1797382074.5,
+        "nvidia_smi": "5755, 8192, 11",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "838742016",
+        "ram_livre_mb": 4122
+      },
+      {
+        "t": 1797382076.06,
+        "nvidia_smi": "5739, 8192, 64",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "832192512",
+        "ram_livre_mb": 4125
+      },
+      {
+        "t": 1797382077.61,
+        "nvidia_smi": "5728, 8192, 78",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "832479232",
+        "ram_livre_mb": 4118
+      },
+      {
+        "t": 1797382079.17,
+        "nvidia_smi": "5735, 8192, 96",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "832479232",
+        "ram_livre_mb": 4137
+      },
+      {
+        "t": 1797382080.75,
+        "nvidia_smi": "5678, 8192, 97",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "832479232",
+        "ram_livre_mb": 4141
+      }
+    ]
+  }
+}

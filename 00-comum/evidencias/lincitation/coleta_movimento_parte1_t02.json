@@ -1,0 +1,137 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "items": [
+      {
+        "message": "Uso de endereço absoluto hardcoded",
+        "range": {
+          "end": {
+            "character": 81,
+            "line": 4
+          },
+          "start": {
+            "character": 73,
+            "line": 4
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Lêitura de ponteiro plausível sem validação",
+        "range": {
+          "end": {
+            "character": 34,
+            "line": 49
+          },
+          "start": {
+            "character": 17,
+            "line": 49
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Lêitura de ponteiro plausível sem validação",
+        "range": {
+          "end": {
+            "character": 16,
+            "line": 56
+          },
+          "start": {
+            "character": 8,
+            "line": 56
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Lêitura de ponteiro plausível sem validação",
+        "range": {
+          "end": {
+            "character": 23,
+            "line": 57
+          },
+          "start": {
+            "character": 8,
+            "line": 57
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Lêitura de ponteiro plausível sem validação",
+        "range": {
+          "end": {
+            "character": 20,
+            "line": 58
+          },
+          "start": {
+            "character": 8,
+            "line": 58
+          }
+        },
+        "severity": 2
+      }
+    ],
+    "kind": "full"
+  },
+  "id": 2,
+  "medicoes": {
+    "duracao_s": 6.81,
+    "resumo": {
+      "amostras": 5,
+      "vram_usada_mb_min": 5690,
+      "vram_usada_mb_max": 5724,
+      "processador_ollama_ps": [
+        "GB 100% GPU"
+      ]
+    },
+    "amostras": [
+      {
+        "t": 1797382113.17,
+        "nvidia_smi": "5718, 8192, 10",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "840196096",
+        "ram_livre_mb": 4271
+      },
+      {
+        "t": 1797382114.74,
+        "nvidia_smi": "5724, 8192, 76",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "832630784",
+        "ram_livre_mb": 4270
+      },
+      {
+        "t": 1797382116.29,
+        "nvidia_smi": "5711, 8192, 97",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "832630784",
+        "ram_livre_mb": 4272
+      },
+      {
+        "t": 1797382117.84,
+        "nvidia_smi": "5702, 8192, 96",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "832630784",
+        "ram_livre_mb": 4274
+      },
+      {
+        "t": 1797382119.4,
+        "nvidia_smi": "5690, 8192, 97",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "832630784",
+        "ram_livre_mb": 4281
+      }
+    ]
+  }
+}
