@@ -67,6 +67,14 @@ ao parar).
   movimento e congela ao parar. **Forte evidência** de transformação do jogador.
 - **Não provado:** qual objeto é dono dessa região (câmera? personagem?) e qual
   offset é a posição.
+- **Refinamento nos artefatos (16/12):** não é uma região única. Vários vetores
+  **idênticos** aparecem replicados em endereços diferentes
+  (`[0.92,-0.392,-6.867]` em `0x805DB2A0`, `0x8067CFE8`, `0x8067D648`), além de
+  `0x804E03B8/D0`, `0x805B8E30`, `0x8062DFC0`, `0x812103B8`, `0x8121074C`,
+  `0x81211118`, `0x812124A4`, `0x81212AE4`, `0x812396B4`, `0x81239798`,
+  `0x81238D5C`. Padrão típico de uma transformação compartilhada copiada para
+  vários nós (câmera/Player), o que **reforça** a necessidade do watchpoint para
+  identificar o escritor.
 
 ## 6. Watchpoints (GDB stub)
 
@@ -80,6 +88,12 @@ ao parar).
   8 bytes.
 - A sessão foi encerrada antes da retentativa; o INI foi **restaurado e
   verificado**.
+- **Ferramenta corrigida (16/12):** `capturar_watchpoint.py` agora cobre blocos de
+  8 bytes `0x81210740/48` e `0x8121110C/14` e faz **calibração real**: arma um
+  `Z2` no contador de frame (`0x80570FF4`) e exige um disparo em até 10 s antes de
+  armar os candidatos. Se a calibração não disparar, aborta com “Z2 NÃO
+  FUNCIONAL” em vez de assumir que o comando aceito foi instalado.
+  `py_compile` OK.
 
 ## 7. Alterações no ambiente
 
@@ -107,3 +121,46 @@ dono da região para provar se é o Raguna controlado.
   (`Z2`, aceito e removido ao encerrar).
 - Savestate: **não**.
 - Commit/push: **não**.
+
+---
+
+## 10. Continuação 16/12/2026
+
+- **Depurador nativo:** `Dolphin.exe` contém as strings `memcheck` e
+  `Memory Breakpoint` → a build 2609b tem suporte a memchecks (**C** pelas
+  strings; comportamento de UI ainda **P**).
+- **Watchpoints via GDB:** `Z2` disparou numa sessão (calibração em
+  `FUN_8003CE24+0x94`, **C naquela sessão**). Em sessões seguintes:
+  `halt` OK, mas `Z2` de calibração recusado com resposta vazia
+  (**falha de instalação**, intermitente). Endereços fixos não disparam porque
+  mudam a cada sessão (heap dinâmico) → o cliente passou a descobrir na própria
+  sessão.
+- **Agrupamento dos 171 candidatos:** 62 grupos por valor final; o maior é
+  `(0,0,0)` ×55 (buffers zerados ao andar). Os demais são vetores normalizados
+  (`0,92/-0,392`) e offsets pequenos, compatíveis com rotações/ossos, não com
+  posição de mundo.
+- **Conclusão:** a transformação móvel está localizada em MEM1, mas a
+  identidade do objeto e a função escritora continuam **P**.
+
+---
+
+## 11. Memcheck nativo no endereço estável da câmera (16/12/2026)
+
+- Endereço `0x803D1AB8` (região fixa de dados da câmera) identificado como o
+  único candidato de translação estável da sessão; memcheck de escrita inserido
+  pelo usuário na janela Breakpoints.
+- **Parada capturada:** PC = **`0x80056088`** = `FUN_80055E28+0x260`,
+  instrução `stfs f0, 0x01F0(r29)` com `r29 = 0x803D18C8` → grava exatamente
+  `0x803D1AB8`. **C.**
+- `FUN_80055E28` lê `objeto+0x1B4` e chama `vtable+0x28` (getter de posição).
+- `decomp_001.c:10776` grava `param_1+0x1B4 = DAT_804863D8` → **`pool[0]`**.
+  Portanto a câmera usa `pool[0]` como alvo/âncora no caminho de fallback. **C.**
+- `FUN_800555B4` (getter `vtable+0x28`): se `objeto+0xE0 != 0` delega ao pai;
+  senão retorna `objeto+4`. **C** (assembly).
+- No estado atual, `pool[0]` = `0x929E48E0`, `+0xE0 = 0`,
+  posição `(-176.9, 0.28, 46.8)` **estável** durante a amostragem → `pool[0]`
+  não é o personagem que anda neste estado; é a âncora de câmera. **FE.**
+- Próximo elo a auditar: `FUN_8008B844` (alvo real quando existe correspondência)
+  e quem escreve `câmera+0x1B4`.
+
+

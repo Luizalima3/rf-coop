@@ -1,0 +1,32 @@
+{
+  "status": "FALHA_INESPERADA",
+  "quando": "2026-12-16T03:14:39",
+  "erro": "RSPError(\"add breakpoint type 2 @0x80570ff4 failed: ''\")",
+  "log": [
+    {
+      "etapa": "conectado",
+      "t": "2026-12-16T03:15:10.499",
+      "halt_reason": "T0f40:8000403c;01:816ffff0;"
+    },
+    {
+      "etapa": "gatilho",
+      "t": "2026-12-16T03:19:02.639"
+    },
+    {
+      "etapa": "descoberta",
+      "t": "2026-12-16T03:19:32.793",
+      "enderecos": [
+        "0x80593D80",
+        "0x805E5794",
+        "0x80637DA8",
+        "0x8061C334"
+      ]
+    },
+    {
+      "etapa": "halt",
+      "t": "2026-12-16T03:19:32.853",
+      "tentativa": 1,
+      "resposta": "T0540:8022f45c;01:80550fd8;"
+    }
+  ]
+}

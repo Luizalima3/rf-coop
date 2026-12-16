@@ -17,6 +17,7 @@ import math
 import struct
 import sys
 import time
+from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -68,6 +69,22 @@ def snapshot() -> dict[str, bytes]:
     return {nome: d.read_bytes(base, tamanho) for nome, (base, tamanho) in REGIOES.items()}
 
 
+def ranquear(candidatos: list[dict]) -> list[dict]:
+    """Descarta buffers que zeram ao andar e prioriza vetores replicados.
+
+    Um vetor de transformacao real costuma aparecer replicado em varias
+    estruturas; valores que simplesmente vao para zero sao ruido de buffer.
+    """
+    validos = [c for c in candidatos if max(abs(v) for v in c["b"]) > 0.001]
+    grupos = defaultdict(list)
+    for candidato in validos:
+        grupos[tuple(round(v, 3) for v in candidato["b"])].append(candidato)
+    for candidato in validos:
+        candidato["replicas"] = len(grupos[tuple(round(v, 3) for v in candidato["b"])])
+    validos.sort(key=lambda c: (-c["replicas"], -c["norma_andando"]))
+    return validos
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--saida", type=Path,
@@ -75,7 +92,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout-condicao", type=float, default=90.0)
     parser.add_argument("--min-delta", type=float, default=0.2)
     parser.add_argument("--max-delta", type=float, default=30.0)
+    parser.add_argument("--reanalisar", type=Path, default=None,
+                        help="reordena um JSON ja coletado, sem acessar o Dolphin")
     args = parser.parse_args(argv)
+
+    if args.reanalisar:
+        dados = json.loads(args.reanalisar.read_text(encoding="utf-8"))
+        reduzidos = ranquear(dados.get("candidatos", []))
+        print(f"{len(dados.get('candidatos', []))} -> {len(reduzidos)} candidatos apos filtro")
+        for c in reduzidos[:15]:
+            print(f"  {c['endereco']} replicas={c['replicas']} a={c['a']} b={c['b']} "
+                  f"andando={c['delta_andando']}")
+        return 0
 
     if not d.is_hooked():
         d.hook()
@@ -132,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
                 "dist_pool0": abs(endereco - pool0) if pool0 else None,
             })
     candidatos.sort(key=lambda x: -x["norma_andando"])
+    candidatos = ranquear(candidatos)
     resultado = {
         "quando": datetime.now().isoformat(timespec="seconds"),
         "pool0": f"0x{pool0:08X}" if pool0 else None,
