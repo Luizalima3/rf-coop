@@ -242,3 +242,24 @@ fatias, temperatura baixa, um arquivo por vez.
   precisa ser capturada para saber onde o `range` se perde.
 - A GPU é usada de forma **automática** (sem forçar GPU exclusiva); CPU/RAM
   continuam disponíveis se o modelo não couber na VRAM.
+
+---
+
+## 11. Correções da integração A–E (15/12/2026)
+
+| # | Problema | Correção |
+|---|---|---|
+| A | harness podia sair com código 0 mesmo com diagnóstico inválido | `return 0 if resposta["status"] == "OK" else 1` |
+| B | validação LSP incompleta e deslocamento antes de validar | `lsp_validacao.validar_diagnosticos`: `range.start/end`, `line/character` inteiros ≥ 0, `bool` rejeitado, limite de linhas, `end >= start`; o harness valida antes de deslocar |
+| C | JSON inválido/truncado interrompia o lote | leitura protegida por `try/except (OSError, JSONDecodeError)` → status ERRO e o lote continua |
+| D | contagem parcial confundia 32 diagnósticos com sucesso total | `RESUMO.md` mostra `32 (3/4 fatias)` e lista as fatias que falharam |
+| E | comando OpenCode mandava usar o diretório padrão, mas passava `$ARGUMENTS` vazio | comando reescrito com os dois casos; `--alvos` vazio agora usa `debugger_dolphin` por padrão (testado) |
+
+**Testes:** `00-comum/ferramentas/tests/test_validacao_lsp.py` (21 testes) cobre
+diagnóstico válido, cada campo malformado, `bool`/float/negativo, linha fora do
+documento, `end < start`, resposta com `error`/sem `result`, fatiamento com
+sobreposição e comando sem argumentos. Suíte completa: **206 passed** (execução
+local; o projeto não tem CI).
+
+Os 32 diagnósticos de `coleta_movimento.py` continuam **não revisados** um a um:
+são saída do modelo, não problemas confirmados.

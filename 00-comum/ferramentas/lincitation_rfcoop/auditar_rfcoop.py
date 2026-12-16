@@ -23,6 +23,8 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
+from lsp_validacao import validar_diagnosticos
+
 RAIZ = Path(__file__).resolve().parents[3]
 HARNESS = Path(__file__).resolve().parent / "testar_lincitation_lsp.py"
 BINARIO = Path(r"C:\Tools\rf-coop\lincitation\target\release\lincitation.exe")
@@ -84,7 +86,7 @@ def caminho_relativo(arquivo: Path) -> Path:
         return Path(*arquivo.resolve().parts[1:])
 
 
-def validar_resposta(resposta: dict) -> tuple[str, str | None, list[dict]]:
+def validar_resposta(resposta: dict, max_linha: int | None = None) -> tuple[str, str | None, list[dict]]:
     """Retorna (status, erro, diagnosticos). Nunca trata erro como zero."""
     if not isinstance(resposta, dict):
         return "ERRO", "resposta nao e objeto", []
@@ -94,15 +96,16 @@ def validar_resposta(resposta: dict) -> tuple[str, str | None, list[dict]]:
     if "result" not in resposta:
         return "ERRO", "resposta sem result", []
     itens = resposta["result"].get("items", [])
-    for item in itens:
-        if not isinstance(item.get("range"), dict) or not isinstance(item.get("message"), str):
-            return "ERRO", "diagnostico sem range/message", []
+    status, erro = validar_diagnosticos(itens, max_linha)
+    if status != "OK":
+        return "ERRO", erro, []
     return "OK", None, itens
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--alvos", nargs="+", type=Path, required=True)
+    parser.add_argument("--alvos", nargs="*", type=Path, default=None,
+                        help="arquivos/diretorios; vazio usa 00-comum/ferramentas/debugger_dolphin")
     parser.add_argument("--limite-bytes", type=int, default=400_000)
     parser.add_argument("--tamanho-fatia", type=int, default=60)
     parser.add_argument("--sobreposicao", type=int, default=10)
@@ -113,7 +116,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
 
-    aceitos, ignorados = listar_alvos(args.alvos, args.limite_bytes)
+    aceitos, ignorados = listar_alvos(
+        args.alvos or [RAIZ / "00-comum" / "ferramentas" / "debugger_dolphin"],
+        args.limite_bytes,
+    )
     if not aceitos:
         print("nenhum arquivo .py elegivel")
         return 2
@@ -147,6 +153,7 @@ def main(argv: list[str] | None = None) -> int:
         item = {
             "arquivo": str(arquivo), "relativo": str(rel), "linhas": len(linhas),
             "fatias": len(fatias), "status": "OK", "diagnosticos": 0,
+            "fatias_ok": 0, "fatias_erro": 0,
             "erros": [], "timeouts": [], "duracao_s": 0.0,
             "prompt_sistema": None,
         }
@@ -177,25 +184,36 @@ def main(argv: list[str] | None = None) -> int:
                 codigo = processo.returncode
             except subprocess.TimeoutExpired:
                 item["timeouts"].append(f"parte {n:03d}")
+                item["fatias_erro"] += 1
                 item["status"] = "TIMEOUT"
                 continue
             except Exception as erro:  # noqa: BLE001
                 item["erros"].append(f"parte {n:03d}: {erro!r}")
+                item["fatias_erro"] += 1
                 item["status"] = "ERRO"
                 continue
             finally:
                 item["duracao_s"] += round(time.time() - t0, 2)
             if not destino.exists():
                 item["erros"].append(f"parte {n:03d}: sem JSON de saida (codigo {codigo})")
+                item["fatias_erro"] += 1
                 item["status"] = "ERRO"
                 continue
-            resposta = json.loads(destino.read_text(encoding="utf-8"))
+            try:
+                resposta = json.loads(destino.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as erro:
+                item["erros"].append(f"parte {n:03d}: JSON invalido ({erro!r})")
+                item["fatias_erro"] += 1
+                item["status"] = "ERRO"
+                continue
             item["prompt_sistema"] = resposta.get("prompt_sistema")
-            status, erro, diagnosticos = validar_resposta(resposta)
+            status, erro, diagnosticos = validar_resposta(resposta, max_linha=len(linhas))
             if status != "OK":
                 item["erros"].append(f"parte {n:03d}: {erro}")
+                item["fatias_erro"] += 1
                 item["status"] = "ERRO"
                 continue
+            item["fatias_ok"] += 1
             for diag in diagnosticos:
                 chave = (diag.get("message"), diag["range"]["start"]["line"])
                 if chave not in vistos:
@@ -210,13 +228,14 @@ def main(argv: list[str] | None = None) -> int:
         f"Modelo: {args.modelo} | Inferencia: {args.endereco}",
         f"Fatia: {args.tamanho_fatia} linhas | Sobreposicao: {args.sobreposicao}",
         "",
-        "| Arquivo | Fatias | Status | Diagnósticos | Duração (s) |",
+        "| Arquivo | Fatias | Status | Diagnósticos (fatias OK) | Duração (s) |",
         "|---|---:|---|---:|---:|",
     ]
     for item in resultados:
         linhas_md.append(
             f"| {item['relativo']} | {item['fatias']} | {item['status']} | "
-            f"{item['diagnosticos']} | {item['duracao_s']} |"
+            f"{item['diagnosticos']} ({item['fatias_ok']}/{item['fatias']}) | "
+            f"{item['duracao_s']} |"
         )
     if ignorados:
         linhas_md += ["", "## Ignorados por tamanho", ""]

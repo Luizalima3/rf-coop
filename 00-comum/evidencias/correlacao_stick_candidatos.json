@@ -1,0 +1,135 @@
+{
+  "quando": "2026-12-15T23:16:14",
+  "amostras": 199,
+  "hz": 10.0,
+  "correlacao": [
+    {
+      "endereco": "0x929FE864",
+      "correlacao_stick_velocidade": 0.2955,
+      "velocidade_media": 11.2366,
+      "velocidade_max": 134.7616,
+      "posicao_inicial": [
+        312.389,
+        0.054,
+        -0.947
+      ],
+      "posicao_final": [
+        2.634,
+        -0.318,
+        0.947
+      ]
+    },
+    {
+      "endereco": "0x811D7104",
+      "correlacao_stick_velocidade": null,
+      "velocidade_media": 0.0,
+      "velocidade_max": 0.0,
+      "posicao_inicial": [
+        -23.979,
+        -29.517,
+        -15.76
+      ],
+      "posicao_final": [
+        -23.979,
+        -29.517,
+        -15.76
+      ]
+    },
+    {
+      "endereco": "0x811D50F4",
+      "correlacao_stick_velocidade": null,
+      "velocidade_media": 0.0,
+      "velocidade_max": 0.0,
+      "posicao_inicial": [
+        -11.685,
+        -41.81,
+        41.416
+      ],
+      "posicao_final": [
+        -11.685,
+        -41.81,
+        41.416
+      ]
+    },
+    {
+      "endereco": "0x811D681C",
+      "correlacao_stick_velocidade": null,
+      "velocidade_media": 0.0,
+      "velocidade_max": 0.0,
+      "posicao_inicial": [
+        -1.397,
+        30.134,
+        40.802
+      ],
+      "posicao_final": [
+        -1.397,
+        30.134,
+        40.802
+      ]
+    },
+    {
+      "endereco": "0x811D6570",
+      "correlacao_stick_velocidade": null,
+      "velocidade_media": 0.0,
+      "velocidade_max": 0.0,
+      "posicao_inicial": [
+        -14.678,
+        52.611,
+        24.831
+      ],
+      "posicao_final": [
+        -14.678,
+        52.611,
+        24.831
+      ]
+    },
+    {
+      "endereco": "0x811D6738",
+      "correlacao_stick_velocidade": null,
+      "velocidade_media": 0.0,
+      "velocidade_max": 0.0,
+      "posicao_inicial": [
+        52.702,
+        11.288,
+        20.826
+      ],
+      "posicao_final": [
+        52.702,
+        11.288,
+        20.826
+      ]
+    },
+    {
+      "endereco": "0x811D52BC",
+      "correlacao_stick_velocidade": null,
+      "velocidade_media": 0.0,
+      "velocidade_max": 0.0,
+      "posicao_inicial": [
+        27.28,
+        -11.982,
+        28.396
+      ],
+      "posicao_final": [
+        27.28,
+        -11.982,
+        28.396
+      ]
+    },
+    {
+      "endereco": "0x811D456C",
+      "correlacao_stick_velocidade": null,
+      "velocidade_media": 0.0,
+      "velocidade_max": 0.0,
+      "posicao_inicial": [
+        19.817,
+        -46.631,
+        32.137
+      ],
+      "posicao_final": [
+        19.817,
+        -46.631,
+        32.137
+      ]
+    }
+  ]
+}

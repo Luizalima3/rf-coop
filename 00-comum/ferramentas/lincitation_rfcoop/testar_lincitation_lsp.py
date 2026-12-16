@@ -21,6 +21,8 @@ import threading
 import time
 from pathlib import Path
 
+from lsp_validacao import validar_diagnosticos
+
 RAIZ = Path(__file__).resolve().parents[3]
 PROMPT_PADRAO = (
     "Aponte problemas concretos de memoria/ponteiros, PowerPC big-endian, "
@@ -258,19 +260,18 @@ def main(argv: list[str] | None = None) -> int:
     resposta["prompt_sistema"] = info_prompt
     resposta["linha_base"] = args.linha_base
     resposta["status"] = "OK" if "result" in resposta else "ERRO"
-    if args.linha_base and "result" in resposta:
-        for item in resposta["result"].get("items", []):
-            for chave in ("start", "end"):
-                item["range"][chave]["line"] += args.linha_base
     if resposta["status"] == "OK":
-        invalidos = [
-            item for item in resposta["result"].get("items", [])
-            if not isinstance(item.get("range"), dict)
-            or not isinstance(item.get("message"), str)
-        ]
-        if invalidos:
+        status, erro = validar_diagnosticos(
+            resposta["result"].get("items", []),
+            max_linha=len(texto.splitlines()),
+        )
+        if status != "OK":
             resposta["status"] = "ERRO"
-            resposta["erro_validacao"] = f"{len(invalidos)} diagnostico(s) sem range/message"
+            resposta["erro_validacao"] = erro
+        elif args.linha_base:
+            for item in resposta["result"].get("items", []):
+                for chave in ("start", "end"):
+                    item["range"][chave]["line"] += args.linha_base
 
     try:
         erro = lsp.proc.stderr.read().decode("utf-8", "replace")
@@ -284,7 +285,7 @@ def main(argv: list[str] | None = None) -> int:
         args.saida.parent.mkdir(parents=True, exist_ok=True)
         args.saida.write_text(json.dumps(resposta, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(resposta, ensure_ascii=False, indent=2))
-    return 0 if "result" in resposta else 1
+    return 0 if resposta.get("status") == "OK" else 1
 
 
 if __name__ == "__main__":

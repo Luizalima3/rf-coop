@@ -222,3 +222,25 @@ MCP: 15.416 símbolos, 0 units; tools/list only read-only; write_memory bloquead
 ```
 
 A falha é esperada e reversível: `GDBPort` só é aplicado durante a sessão de debug.
+
+---
+
+## 11. Resultados de runtime (15/12/2026, sessão local)
+
+- **Input (canal 0):** CONFIRMADO. O stick do KPAD0 percorreu as 8 direções (±1 e ±0,707) durante o movimento do jogador.
+- **Input (canal 1):** NÃO CONFIRMADO. Permanente em `0/0`.
+- **Player Object (`0x80571140`):** nulo em toda a sessão; **V3 pendente** (não há `+0x9C` do Player a ler).
+- **V1:** não confirmado. Nenhum slot humanoide do pool se moveu; o slot 0 varia com saltos implausíveis.
+- **Candidato histórico `pool[0]+0x28CEC`:** REFUTADO nesta sessão (os 3 snapshots leem `[-7.1e-40, 0, 0]`).
+- **Varredura condicionada ao stick (parado→andando→parado):** duas execuções encontraram vetores de float em MEM1 na região `0x81210xxx-0x81211xxx` que se movem ao andar e congelam ao parar. Endereços exatos variam entre execuções (`0x81211118`, depois `0x8121074C...`), então a identidade do objeto ainda NÃO está provada.
+- **Próximo passo decisivo:** watchpoint de escrita nessa região com o GDB stub habilitado, para capturar a instrução PowerPC que atualiza a coordenada e rastrear o objeto dono.
+
+Artefatos: `00-comum/evidencias/v1_monitor_movimento.json`,
+`varredura_coordenadas_2.json`, `varredura_condicionada_stick.json`,
+`varredura_condicionada_stick_2.json`.
+
+- **Watchpoint (15/12):** o stub (temporário, `GDBPort=2159`) **aceitou `Z2`** em
+  `0x81210740`/`0x8121110C`, mas não disparou no movimento. Causa provável: os
+  campos móveis observados ficam em `0x8121074C`/`0x81211118`, fora dos 4 bytes
+  armados. A sessão foi encerrada e o `Dolphin.ini` **restaurado e verificado**.
+  Detalhe: `relatorios/RELATORIO_DEBUG_RUNTIME_20261215.md`.

@@ -40,6 +40,29 @@ TIMEOUT_S = 12 * 60
 PERIODO_S = 8.0
 
 
+def _trazer_para_frente(hh):
+    """Contorna a restricao de foreground do Windows para um processo em segundo plano."""
+    frente = win32gui.GetForegroundWindow()
+    thread_frente = win32process.GetWindowThreadProcessId(frente)[0]
+    thread_alvo = win32process.GetWindowThreadProcessId(hh)[0]
+    preso = thread_frente != thread_alvo
+    if preso:
+        win32process.AttachThreadInput(thread_frente, thread_alvo, True)
+    try:
+        win32gui.ShowWindow(hh, win32con.SW_RESTORE)
+        try:
+            win32gui.BringWindowToTop(hh)
+            win32gui.SetForegroundWindow(hh)
+        except Exception:
+            ctypes.windll.user32.SwitchToThisWindow(hh, True)
+    finally:
+        if preso:
+            win32process.AttachThreadInput(thread_frente, thread_alvo, False)
+    if win32gui.GetForegroundWindow() != hh:
+        print(f"AVISO: janela 0x{hh:X} nao ficou em primeiro plano; "
+              "as teclas podem nao chegar ao jogo", flush=True)
+
+
 def focar(pid):
     """Foca a janela do Dolphin QUE PERTENCE ao PID conectado."""
     hs = []
@@ -55,9 +78,7 @@ def focar(pid):
     if not hs:
         raise SystemExit(f"janela do Dolphin não encontrada para o PID {pid}")
     hh = hs[0]
-    win32gui.ShowWindow(hh, win32con.SW_RESTORE)
-    time.sleep(0.6)
-    win32gui.SetForegroundWindow(hh)
+    _trazer_para_frente(hh)
     time.sleep(0.6)
     return hh
 

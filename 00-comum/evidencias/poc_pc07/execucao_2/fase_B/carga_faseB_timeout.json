@@ -1,7 +1,7 @@
 [
   {
-    "timestamp": "2026-12-15T03:33:39.668",
-    "frame_counter": 149789,
+    "timestamp": "2026-12-15T22:14:10.125",
+    "frame_counter": 11535,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -13,16 +13,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:33:47.669",
-    "frame_counter": 150267,
+    "timestamp": "2026-12-15T22:14:18.127",
+    "frame_counter": 12015,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -34,16 +34,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:33:55.669",
-    "frame_counter": 150747,
+    "timestamp": "2026-12-15T22:14:26.129",
+    "frame_counter": 12493,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -55,16 +55,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:34:03.670",
-    "frame_counter": 151227,
+    "timestamp": "2026-12-15T22:14:34.129",
+    "frame_counter": 12973,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -76,16 +76,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:34:11.672",
-    "frame_counter": 151707,
+    "timestamp": "2026-12-15T22:14:42.130",
+    "frame_counter": 13453,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -97,16 +97,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:34:19.674",
-    "frame_counter": 152187,
+    "timestamp": "2026-12-15T22:14:50.131",
+    "frame_counter": 13933,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -118,16 +118,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:34:27.675",
-    "frame_counter": 152665,
+    "timestamp": "2026-12-15T22:14:58.132",
+    "frame_counter": 14413,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -139,16 +139,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:34:35.676",
-    "frame_counter": 153145,
+    "timestamp": "2026-12-15T22:15:06.133",
+    "frame_counter": 14891,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -160,16 +160,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:34:43.677",
-    "frame_counter": 153625,
+    "timestamp": "2026-12-15T22:15:14.134",
+    "frame_counter": 15371,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -181,16 +181,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:34:51.678",
-    "frame_counter": 154097,
+    "timestamp": "2026-12-15T22:15:22.135",
+    "frame_counter": 15851,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -202,16 +202,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:34:59.680",
-    "frame_counter": 154584,
+    "timestamp": "2026-12-15T22:15:30.135",
+    "frame_counter": 16331,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -223,16 +223,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:35:07.681",
-    "frame_counter": 155064,
+    "timestamp": "2026-12-15T22:15:38.137",
+    "frame_counter": 16811,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -244,16 +244,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:35:15.682",
-    "frame_counter": 155544,
+    "timestamp": "2026-12-15T22:15:46.138",
+    "frame_counter": 17289,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -265,16 +265,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:35:23.684",
-    "frame_counter": 156022,
+    "timestamp": "2026-12-15T22:15:54.139",
+    "frame_counter": 17769,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -286,16 +286,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:35:31.684",
-    "frame_counter": 156502,
+    "timestamp": "2026-12-15T22:16:02.140",
+    "frame_counter": 18249,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -307,16 +307,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:35:39.685",
-    "frame_counter": 156982,
+    "timestamp": "2026-12-15T22:16:10.140",
+    "frame_counter": 18729,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -328,16 +328,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:35:47.686",
-    "frame_counter": 157462,
+    "timestamp": "2026-12-15T22:16:18.141",
+    "frame_counter": 19179,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -349,16 +349,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:35:55.687",
-    "frame_counter": 157942,
+    "timestamp": "2026-12-15T22:16:26.142",
+    "frame_counter": 19688,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -370,16 +370,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:36:03.688",
-    "frame_counter": 158420,
+    "timestamp": "2026-12-15T22:16:34.144",
+    "frame_counter": 20168,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -391,16 +391,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:36:11.690",
-    "frame_counter": 158900,
+    "timestamp": "2026-12-15T22:16:42.145",
+    "frame_counter": 20646,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -412,16 +412,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:36:19.690",
-    "frame_counter": 159380,
+    "timestamp": "2026-12-15T22:16:50.146",
+    "frame_counter": 21126,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -433,16 +433,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:36:27.691",
-    "frame_counter": 159860,
+    "timestamp": "2026-12-15T22:16:58.147",
+    "frame_counter": 21606,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -454,16 +454,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:36:35.692",
-    "frame_counter": 160340,
+    "timestamp": "2026-12-15T22:17:06.148",
+    "frame_counter": 22086,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -475,16 +475,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:36:43.693",
-    "frame_counter": 160818,
+    "timestamp": "2026-12-15T22:17:14.150",
+    "frame_counter": 22566,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -496,16 +496,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:36:51.694",
-    "frame_counter": 161298,
+    "timestamp": "2026-12-15T22:17:22.150",
+    "frame_counter": 23044,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -517,16 +517,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:36:59.695",
-    "frame_counter": 161778,
+    "timestamp": "2026-12-15T22:17:30.152",
+    "frame_counter": 23524,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -538,16 +538,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:37:07.696",
-    "frame_counter": 162258,
+    "timestamp": "2026-12-15T22:17:38.153",
+    "frame_counter": 24004,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -559,16 +559,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:37:15.696",
-    "frame_counter": 162736,
+    "timestamp": "2026-12-15T22:17:46.153",
+    "frame_counter": 24484,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -580,16 +580,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:37:23.698",
-    "frame_counter": 163216,
+    "timestamp": "2026-12-15T22:17:54.154",
+    "frame_counter": 24964,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -601,16 +601,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:37:31.699",
-    "frame_counter": 163696,
+    "timestamp": "2026-12-15T22:18:02.155",
+    "frame_counter": 25442,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -622,16 +622,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:37:39.700",
-    "frame_counter": 164175,
+    "timestamp": "2026-12-15T22:18:10.156",
+    "frame_counter": 25922,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -643,16 +643,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:37:47.701",
-    "frame_counter": 164655,
+    "timestamp": "2026-12-15T22:18:18.157",
+    "frame_counter": 26402,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -664,16 +664,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:37:55.702",
-    "frame_counter": 165135,
+    "timestamp": "2026-12-15T22:18:26.158",
+    "frame_counter": 26882,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -685,16 +685,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:38:03.703",
-    "frame_counter": 165615,
+    "timestamp": "2026-12-15T22:18:34.159",
+    "frame_counter": 27360,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -706,16 +706,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:38:11.704",
-    "frame_counter": 166093,
+    "timestamp": "2026-12-15T22:18:42.161",
+    "frame_counter": 27840,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -727,16 +727,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:38:19.705",
-    "frame_counter": 166573,
+    "timestamp": "2026-12-15T22:18:50.162",
+    "frame_counter": 28320,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -748,16 +748,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:38:27.706",
-    "frame_counter": 167053,
+    "timestamp": "2026-12-15T22:18:58.162",
+    "frame_counter": 28800,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -769,16 +769,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:38:35.708",
-    "frame_counter": 167533,
+    "timestamp": "2026-12-15T22:19:06.163",
+    "frame_counter": 29279,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -790,16 +790,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:38:43.709",
-    "frame_counter": 168009,
+    "timestamp": "2026-12-15T22:19:14.164",
+    "frame_counter": 29759,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -811,16 +811,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:38:51.710",
-    "frame_counter": 168489,
+    "timestamp": "2026-12-15T22:19:22.165",
+    "frame_counter": 30239,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -832,16 +832,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:38:59.711",
-    "frame_counter": 168959,
+    "timestamp": "2026-12-15T22:19:30.166",
+    "frame_counter": 30717,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -853,16 +853,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:39:07.712",
-    "frame_counter": 169439,
+    "timestamp": "2026-12-15T22:19:38.167",
+    "frame_counter": 31197,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -874,16 +874,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:39:15.713",
-    "frame_counter": 169917,
+    "timestamp": "2026-12-15T22:19:46.168",
+    "frame_counter": 31677,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -895,16 +895,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:39:23.714",
-    "frame_counter": 170397,
+    "timestamp": "2026-12-15T22:19:54.169",
+    "frame_counter": 32157,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -916,16 +916,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:39:31.715",
-    "frame_counter": 170869,
+    "timestamp": "2026-12-15T22:20:02.170",
+    "frame_counter": 32637,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -937,16 +937,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:39:39.716",
-    "frame_counter": 171349,
+    "timestamp": "2026-12-15T22:20:10.171",
+    "frame_counter": 33115,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -958,16 +958,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:39:47.718",
-    "frame_counter": 171829,
+    "timestamp": "2026-12-15T22:20:18.172",
+    "frame_counter": 33595,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -979,16 +979,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:39:55.720",
-    "frame_counter": 172309,
+    "timestamp": "2026-12-15T22:20:26.172",
+    "frame_counter": 34075,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1000,16 +1000,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:40:03.722",
-    "frame_counter": 172789,
+    "timestamp": "2026-12-15T22:20:34.173",
+    "frame_counter": 34555,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1021,16 +1021,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:40:11.722",
-    "frame_counter": 173267,
+    "timestamp": "2026-12-15T22:20:42.175",
+    "frame_counter": 35035,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1042,16 +1042,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:40:19.723",
-    "frame_counter": 173748,
+    "timestamp": "2026-12-15T22:20:50.176",
+    "frame_counter": 35513,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1063,16 +1063,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:40:27.725",
-    "frame_counter": 174226,
+    "timestamp": "2026-12-15T22:20:58.177",
+    "frame_counter": 35993,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1084,16 +1084,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:40:35.725",
-    "frame_counter": 174706,
+    "timestamp": "2026-12-15T22:21:06.178",
+    "frame_counter": 36473,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1105,16 +1105,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:40:43.727",
-    "frame_counter": 175186,
+    "timestamp": "2026-12-15T22:21:14.179",
+    "frame_counter": 36953,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1126,16 +1126,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:40:51.728",
-    "frame_counter": 175666,
+    "timestamp": "2026-12-15T22:21:22.181",
+    "frame_counter": 37433,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1147,16 +1147,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:40:59.728",
-    "frame_counter": 176146,
+    "timestamp": "2026-12-15T22:21:30.182",
+    "frame_counter": 37911,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1168,16 +1168,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:41:07.730",
-    "frame_counter": 176624,
+    "timestamp": "2026-12-15T22:21:38.184",
+    "frame_counter": 38391,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1189,16 +1189,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:41:15.731",
-    "frame_counter": 177104,
+    "timestamp": "2026-12-15T22:21:46.185",
+    "frame_counter": 38870,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1210,16 +1210,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:41:23.732",
-    "frame_counter": 177584,
+    "timestamp": "2026-12-15T22:21:54.187",
+    "frame_counter": 39350,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1231,16 +1231,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:41:31.733",
-    "frame_counter": 178064,
+    "timestamp": "2026-12-15T22:22:02.188",
+    "frame_counter": 39830,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1252,16 +1252,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:41:39.734",
-    "frame_counter": 178542,
+    "timestamp": "2026-12-15T22:22:10.189",
+    "frame_counter": 40310,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1273,16 +1273,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:41:47.734",
-    "frame_counter": 179022,
+    "timestamp": "2026-12-15T22:22:18.190",
+    "frame_counter": 40790,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1294,16 +1294,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:41:55.735",
-    "frame_counter": 179502,
+    "timestamp": "2026-12-15T22:22:26.190",
+    "frame_counter": 41268,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1315,16 +1315,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:42:03.736",
-    "frame_counter": 179982,
+    "timestamp": "2026-12-15T22:22:34.191",
+    "frame_counter": 41748,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1336,16 +1336,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:42:11.737",
-    "frame_counter": 180462,
+    "timestamp": "2026-12-15T22:22:42.192",
+    "frame_counter": 42228,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1357,16 +1357,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:42:19.738",
-    "frame_counter": 180940,
+    "timestamp": "2026-12-15T22:22:50.193",
+    "frame_counter": 42708,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1378,16 +1378,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:42:27.740",
-    "frame_counter": 181420,
+    "timestamp": "2026-12-15T22:22:58.194",
+    "frame_counter": 43188,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1399,16 +1399,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:42:35.740",
-    "frame_counter": 181900,
+    "timestamp": "2026-12-15T22:23:06.194",
+    "frame_counter": 43666,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1420,16 +1420,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:42:43.742",
-    "frame_counter": 182380,
+    "timestamp": "2026-12-15T22:23:14.195",
+    "frame_counter": 44146,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1441,16 +1441,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:42:51.742",
-    "frame_counter": 182860,
+    "timestamp": "2026-12-15T22:23:22.196",
+    "frame_counter": 44626,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1462,16 +1462,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:42:59.744",
-    "frame_counter": 183339,
+    "timestamp": "2026-12-15T22:23:30.197",
+    "frame_counter": 45106,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1483,16 +1483,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:43:07.745",
-    "frame_counter": 183819,
+    "timestamp": "2026-12-15T22:23:38.198",
+    "frame_counter": 45586,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1504,16 +1504,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:43:15.746",
-    "frame_counter": 184297,
+    "timestamp": "2026-12-15T22:23:46.200",
+    "frame_counter": 46064,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1525,16 +1525,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:43:23.746",
-    "frame_counter": 184777,
+    "timestamp": "2026-12-15T22:23:54.200",
+    "frame_counter": 46544,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1546,16 +1546,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:43:31.747",
-    "frame_counter": 185257,
+    "timestamp": "2026-12-15T22:24:02.201",
+    "frame_counter": 47024,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1567,16 +1567,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:43:39.749",
-    "frame_counter": 185737,
+    "timestamp": "2026-12-15T22:24:10.202",
+    "frame_counter": 47504,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1588,16 +1588,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:43:47.749",
-    "frame_counter": 186217,
+    "timestamp": "2026-12-15T22:24:18.203",
+    "frame_counter": 47982,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1609,16 +1609,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:43:55.751",
-    "frame_counter": 186695,
+    "timestamp": "2026-12-15T22:24:26.203",
+    "frame_counter": 48463,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1630,16 +1630,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:44:03.752",
-    "frame_counter": 187175,
+    "timestamp": "2026-12-15T22:24:34.204",
+    "frame_counter": 48941,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1651,16 +1651,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:44:11.753",
-    "frame_counter": 187655,
+    "timestamp": "2026-12-15T22:24:42.205",
+    "frame_counter": 49421,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1672,16 +1672,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:44:19.754",
-    "frame_counter": 188135,
+    "timestamp": "2026-12-15T22:24:50.207",
+    "frame_counter": 49901,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1693,16 +1693,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:44:27.755",
-    "frame_counter": 188615,
+    "timestamp": "2026-12-15T22:24:58.208",
+    "frame_counter": 50381,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1714,16 +1714,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:44:35.756",
-    "frame_counter": 189093,
+    "timestamp": "2026-12-15T22:25:06.209",
+    "frame_counter": 50861,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1735,16 +1735,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:44:43.757",
-    "frame_counter": 189573,
+    "timestamp": "2026-12-15T22:25:14.210",
+    "frame_counter": 51339,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1756,16 +1756,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:44:51.759",
-    "frame_counter": 190053,
+    "timestamp": "2026-12-15T22:25:22.211",
+    "frame_counter": 51819,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1777,16 +1777,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:44:59.760",
-    "frame_counter": 190533,
+    "timestamp": "2026-12-15T22:25:30.213",
+    "frame_counter": 52299,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1798,16 +1798,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:45:07.761",
-    "frame_counter": 191013,
+    "timestamp": "2026-12-15T22:25:38.214",
+    "frame_counter": 52779,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1819,16 +1819,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:45:15.761",
-    "frame_counter": 191491,
+    "timestamp": "2026-12-15T22:25:46.215",
+    "frame_counter": 53259,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1840,16 +1840,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:45:23.762",
-    "frame_counter": 191971,
+    "timestamp": "2026-12-15T22:25:54.216",
+    "frame_counter": 53737,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1861,16 +1861,16 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   },
   {
-    "timestamp": "2026-12-15T03:45:31.764",
-    "frame_counter": 192451,
+    "timestamp": "2026-12-15T22:26:02.218",
+    "frame_counter": 54217,
     "player_obj_ptr": 0,
     "player_obj_plausivel": false,
     "player_obj_vtable": null,
@@ -1882,11 +1882,11 @@
       0.0,
       0.0
     ],
-    "pid": 26620,
-    "mem1_base": "0x159bc2e0000",
-    "mem2_base": "0x159be320000",
+    "pid": 14368,
+    "mem1_base": "0x27b81c40000",
+    "mem2_base": "0x27b83c80000",
     "frame_counter_avancando": true,
     "pronto": false,
-    "motivo": "esperando: player_obj=0x0 vt=0x0 pool0=0x0 vt=0x0"
+    "motivo": "Player Object inv\u00e1lido: ptr=0x0 vtable=0x0"
   }
 ]
