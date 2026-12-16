@@ -11,6 +11,7 @@ Uso:
 from __future__ import annotations
 
 import argparse
+import ctypes
 import json
 import os
 import subprocess
@@ -25,6 +26,84 @@ PROMPT_PADRAO = (
     "Dolphin/processos, seguranca experimental e evidencias nao sustentadas. "
     "Se nao houver problema sustentado, retorne diagnostics vazio."
 )
+
+
+class MemoriaSistema(ctypes.Structure):
+    _fields_ = [
+        ("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+        ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+        ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+        ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+    ]
+
+
+def ram_livre_mb() -> int:
+    status = MemoriaSistema()
+    status.dwLength = ctypes.sizeof(status)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status))
+    return round(status.ullAvailPhys / (1024 * 1024))
+
+
+class Amostrador(threading.Thread):
+    """Amostra VRAM (nvidia-smi), `ollama ps` e RAM durante a inferencia."""
+
+    def __init__(self) -> None:
+        super().__init__(daemon=True)
+        self.parar = threading.Event()
+        self.amostras: list[dict] = []
+
+    def run(self) -> None:
+        ollama = r"C:\Users\JAN\AppData\Local\Programs\Ollama\ollama.exe"
+        while not self.parar.is_set():
+            try:
+                smi = subprocess.run(
+                    ["nvidia-smi", "--query-gpu=memory.used,memory.total,utilization.gpu",
+                     "--format=csv,noheader,nounits"],
+                    capture_output=True, text=True, timeout=10,
+                ).stdout.strip()
+            except Exception as erro:
+                smi = f"erro: {erro!r}"
+            try:
+                ps = subprocess.run([ollama, "ps"], capture_output=True, text=True, timeout=15).stdout
+                linhas = [l for l in ps.splitlines()[1:] if l.strip()]
+            except Exception as erro:
+                linhas = [f"erro: {erro!r}"]
+            try:
+                ram = subprocess.run(
+                    ["powershell", "-NoProfile", "-Command",
+                     "(Get-Process llama-server -ErrorAction SilentlyContinue | "
+                     "Measure-Object WorkingSet64 -Sum).Sum"],
+                    capture_output=True, text=True, timeout=15,
+                ).stdout.strip()
+            except Exception:
+                ram = None
+            self.amostras.append({
+                "t": round(time.time(), 2),
+                "nvidia_smi": smi,
+                "ollama_ps": linhas,
+                "ram_llama_server_mb": ram,
+                "ram_livre_mb": ram_livre_mb(),
+            })
+            self.parar.wait(1.0)
+
+    def resumo(self) -> dict:
+        vram = []
+        for a in self.amostras:
+            try:
+                vram.append(int(a["nvidia_smi"].split(",")[0]))
+            except (ValueError, IndexError):
+                pass
+        processadores = sorted({
+            " ".join(l.split()[3:6]) for a in self.amostras for l in a["ollama_ps"]
+            if len(l.split()) > 5
+        })
+        return {
+            "amostras": len(self.amostras),
+            "vram_usada_mb_min": min(vram) if vram else None,
+            "vram_usada_mb_max": max(vram) if vram else None,
+            "processador_ollama_ps": processadores,
+        }
 
 
 class LSP:
@@ -101,6 +180,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--temperatura", default="0.2")
     parser.add_argument("--prompt", default=PROMPT_PADRAO)
     parser.add_argument("--timeout", type=float, default=600.0)
+    parser.add_argument("--medir", action="store_true",
+                        help="amostra VRAM/RAM/ollama ps durante a inferencia")
     parser.add_argument("--saida", type=Path, default=None)
     args = parser.parse_args(argv)
 
@@ -137,9 +218,27 @@ def main(argv: list[str] | None = None) -> int:
             "identifier": "lincitation",
             "textDocument": {"uri": uri},
         })
-        resposta = lsp.esperar(id_diag, args.timeout)
+        amostrador = Amostrador() if args.medir else None
+        if amostrador:
+            amostrador.start()
+        t0 = time.time()
+        try:
+            resposta = lsp.esperar(id_diag, args.timeout)
+        finally:
+            duracao = time.time() - t0
+            if amostrador:
+                amostrador.parar.set()
+                amostrador.join(timeout=10)
     finally:
         lsp.encerrar()
+
+    if amostrador:
+        resposta["medicoes"] = {
+            "duracao_s": round(duracao, 2),
+            "resumo": amostrador.resumo(),
+            "amostras": amostrador.amostras,
+        }
+        print("duracao_s:", round(duracao, 2), "resumo:", amostrador.resumo())
 
     try:
         erro = lsp.proc.stderr.read().decode("utf-8", "replace")

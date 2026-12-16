@@ -201,3 +201,23 @@ diagnósticos **não** significa código correto (falso negativo). Cada diagnós
 precisa de verificação manual, como na tabela do §5. A integração está funcional
 no que foi testado: cliente → servidor Lincitation → inferência Ollama →
 diagnósticos LSP.
+
+---
+
+## 10. GPU e fluxo OpenCode (15/12/2026)
+
+- Ollama reparado (instalação CUDA incompleta) e agora detecta
+  `library=CUDA`, RTX 2060 SUPER, 8 GiB (`inference compute ... compute=7.5`).
+- Configuração: `OLLAMA_MAX_LOADED_MODELS=1`, `OLLAMA_NUM_PARALLEL=1`,
+  `OLLAMA_CONTEXT_LENGTH=4096`, `OLLAMA_FLASH_ATTENTION=1`,
+  `OLLAMA_KV_CACHE_TYPE=q8_0`; launcher `C:\Tools\rf-coop\iniciar_ollama_gpu.ps1`.
+- Medição real com `qwen2.5-coder:7b`: `ollama ps` = **100% GPU**, contexto 4096;
+  VRAM ~5,7 GB; tempo do teste sintético caiu para **12 s** (antes ~165 s em CPU).
+- Novas ferramentas do projeto:
+  - `00-comum/ferramentas/lincitation_rfcoop/testar_lincitation_lsp.py`
+    (harness LSP; `--medir` registra VRAM/RAM/`ollama ps`);
+  - `00-comum/ferramentas/lincitation_rfcoop/auditar_rfcoop.py`
+    (lote sequencial, um modelo por vez, limite de tamanho, `RESUMO.md`);
+  - `.opencode/commands/auditar-lincitation.md` (comando `/auditar-lincitation`).
+- A GPU é usada de forma **automática** (sem forçar GPU exclusiva); CPU/RAM
+  continuam disponíveis se o modelo não couber na VRAM.

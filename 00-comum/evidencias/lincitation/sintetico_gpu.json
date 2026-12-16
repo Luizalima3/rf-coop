@@ -1,0 +1,128 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "items": [
+      {
+        "message": "Leitura de floats sem validar o ponteiro nem o tamanho",
+        "range": {
+          "end": {
+            "character": 56,
+            "line": 5
+          },
+          "start": {
+            "character": 4,
+            "line": 4
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Escrita sem backup nem rollback",
+        "range": {
+          "end": {
+            "character": 64,
+            "line": 9
+          },
+          "start": {
+            "character": 4,
+            "line": 8
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Cópia sem confere o tamanho de origem",
+        "range": {
+          "end": {
+            "character": 60,
+            "line": 13
+          },
+          "start": {
+            "character": 0,
+            "line": 12
+          }
+        },
+        "severity": 2
+      }
+    ],
+    "kind": "full"
+  },
+  "id": 2,
+  "medicoes": {
+    "duracao_s": 12.01,
+    "resumo": {
+      "amostras": 8,
+      "vram_usada_mb_min": 1183,
+      "vram_usada_mb_max": 5739,
+      "processador_ollama_ps": [
+        "GB 100% GPU"
+      ]
+    },
+    "amostras": [
+      {
+        "t": 1797380952.82,
+        "nvidia_smi": "1183, 8192, 11",
+        "ollama_ps": [],
+        "ram_llama_server_mb": "266457088",
+        "ram_livre_mb": 4968
+      },
+      {
+        "t": 1797380954.4,
+        "nvidia_smi": "1204, 8192, 12",
+        "ollama_ps": [],
+        "ram_llama_server_mb": "315568128",
+        "ram_livre_mb": 4925
+      },
+      {
+        "t": 1797380956.1,
+        "nvidia_smi": "5435, 8192, 23",
+        "ollama_ps": [],
+        "ram_llama_server_mb": "660746240",
+        "ram_livre_mb": 4583
+      },
+      {
+        "t": 1797380957.71,
+        "nvidia_smi": "5431, 8192, 22",
+        "ollama_ps": [],
+        "ram_llama_server_mb": "656650240",
+        "ram_livre_mb": 4443
+      },
+      {
+        "t": 1797380959.35,
+        "nvidia_smi": "5723, 8192, 18",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "794697728",
+        "ram_livre_mb": 4585
+      },
+      {
+        "t": 1797380961.05,
+        "nvidia_smi": "5731, 8192, 86",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "814391296",
+        "ram_livre_mb": 4535
+      },
+      {
+        "t": 1797380962.62,
+        "nvidia_smi": "5731, 8192, 84",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "803934208",
+        "ram_livre_mb": 4580
+      },
+      {
+        "t": 1797380964.2,
+        "nvidia_smi": "5739, 8192, 97",
+        "ollama_ps": [
+          "qwen2.5-coder:7b    dae161e27b0e    4.6 GB    100% GPU     4096       llamacpp    4 minutes from now    "
+        ],
+        "ram_llama_server_mb": "803954688",
+        "ram_livre_mb": 4574
+      }
+    ]
+  }
+}
