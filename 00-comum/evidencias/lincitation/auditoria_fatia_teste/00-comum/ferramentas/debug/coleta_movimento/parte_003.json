@@ -1,0 +1,15 @@
+{
+  "jsonrpc": "2.0",
+  "error": {
+    "code": -32603,
+    "message": "Inference server returned unknown word ID: 151"
+  },
+  "id": 2,
+  "prompt_sistema": {
+    "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+    "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+    "prompt_usuario_sha256": "fbe6d4c0405c8ca7ed8f97e433ba17116c07f85a7d8c8e5f28d2a22dab0e5269"
+  },
+  "linha_base": 150,
+  "status": "ERRO"
+}

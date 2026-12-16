@@ -1,0 +1,72 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "items": [
+      {
+        "message": "Linha 10: A função ler_posicao não valida o ponteiro nem o tamanho do buffer antes de ler. Isso pode resultar em leitura de memória inválida.",
+        "range": {
+          "end": {
+            "character": 44,
+            "line": 4
+          },
+          "start": {
+            "character": 18,
+            "line": 4
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Linha 17: A função ler_posicao não valida o ponteiro nem o tamanho do buffer antes de ler. Isso pode resultar em leitura de memória inválida.",
+        "range": {
+          "end": {
+            "character": 56,
+            "line": 5
+          },
+          "start": {
+            "character": 4,
+            "line": 5
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Linha 25: A função escrever não valida o ponteiro nem o tamanho do buffer antes de escrever. Isso pode resultar em escrita de memória inválida.",
+        "range": {
+          "end": {
+            "character": 64,
+            "line": 9
+          },
+          "start": {
+            "character": 4,
+            "line": 9
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Linha 38: A função copiar não confere o tamanho de origem antes de copiar. Isso pode resultar em cópia de memória inválida.",
+        "range": {
+          "end": {
+            "character": 60,
+            "line": 13
+          },
+          "start": {
+            "character": 4,
+            "line": 13
+          }
+        },
+        "severity": 1
+      }
+    ],
+    "kind": "full"
+  },
+  "id": 2,
+  "prompt_sistema": {
+    "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+    "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+    "prompt_usuario_sha256": "1210ee4076dc07447d90c1457e4bc78e832507c4818f025b5feda43dfe93550d"
+  },
+  "linha_base": 0,
+  "status": "OK"
+}

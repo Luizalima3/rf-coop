@@ -1,0 +1,198 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "items": [
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 22,
+            "line": 128
+          },
+          "start": {
+            "character": 9,
+            "line": 128
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 28,
+            "line": 130
+          },
+          "start": {
+            "character": 10,
+            "line": 130
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 38,
+            "line": 131
+          },
+          "start": {
+            "character": 18,
+            "line": 131
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 56,
+            "line": 133
+          },
+          "start": {
+            "character": 38,
+            "line": 133
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 61,
+            "line": 135
+          },
+          "start": {
+            "character": 55,
+            "line": 135
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 44,
+            "line": 139
+          },
+          "start": {
+            "character": 33,
+            "line": 139
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 63,
+            "line": 148
+          },
+          "start": {
+            "character": 12,
+            "line": 148
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 34,
+            "line": 150
+          },
+          "start": {
+            "character": 61,
+            "line": 149
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 59,
+            "line": 150
+          },
+          "start": {
+            "character": 50,
+            "line": 150
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 97,
+            "line": 150
+          },
+          "start": {
+            "character": 71,
+            "line": 150
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 100,
+            "line": 150
+          },
+          "start": {
+            "character": 74,
+            "line": 150
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 21,
+            "line": 152
+          },
+          "start": {
+            "character": 12,
+            "line": 152
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de um valor hardcoded como argumento de uma função sem validação.",
+        "range": {
+          "end": {
+            "character": 27,
+            "line": 152
+          },
+          "start": {
+            "character": 24,
+            "line": 152
+          }
+        },
+        "severity": 1
+      }
+    ],
+    "kind": "full"
+  },
+  "id": 2,
+  "prompt_sistema": {
+    "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+    "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+    "prompt_usuario_sha256": "02dbbeb68dab3d9da91cdbb93bcf226c5efb33d3a08887f87e8017da0071da03"
+  },
+  "linha_base": 100,
+  "status": "OK"
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "arquivo": "00-comum\\ferramentas\\debug\\coleta_movimento.py",
+    "relativo": "00-comum\\ferramentas\\debug\\coleta_movimento",
+    "linhas": 164,
+    "fatias": 4,
+    "status": "ERRO",
+    "diagnosticos": 32,
+    "erros": [
+      "parte 003: -32603: Inference server returned unknown word ID: 151"
+    ],
+    "timeouts": [],
+    "duracao_s": 102.69,
+    "prompt_sistema": {
+      "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+      "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+      "prompt_usuario_sha256": "fbe6d4c0405c8ca7ed8f97e433ba17116c07f85a7d8c8e5f28d2a22dab0e5269"
+    }
+  },
+  {
+    "arquivo": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\exemplo_com_bug.py",
+    "relativo": "Tools\\rf-coop\\lincitation-rfcoop\\exemplo_com_bug",
+    "linhas": 14,
+    "fatias": 1,
+    "status": "OK",
+    "diagnosticos": 4,
+    "erros": [],
+    "timeouts": [],
+    "duracao_s": 17.76,
+    "prompt_sistema": {
+      "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+      "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+      "prompt_usuario_sha256": "1210ee4076dc07447d90c1457e4bc78e832507c4818f025b5feda43dfe93550d"
+    }
+  },
+  {
+    "arquivo": "00-comum\\ferramentas\\debugger_dolphin\\coletar_posicao_pool0.py",
+    "relativo": "00-comum\\ferramentas\\debugger_dolphin\\coletar_posicao_pool0",
+    "linhas": 121,
+    "fatias": 3,
+    "status": "OK",
+    "diagnosticos": 32,
+    "erros": [],
+    "timeouts": [],
+    "duracao_s": 87.95,
+    "prompt_sistema": {
+      "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+      "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+      "prompt_usuario_sha256": "1071a30ebbf711103fb77f499e3df4b237a1f3a26e6a01dc7d06512416851568"
+    }
+  }
+]

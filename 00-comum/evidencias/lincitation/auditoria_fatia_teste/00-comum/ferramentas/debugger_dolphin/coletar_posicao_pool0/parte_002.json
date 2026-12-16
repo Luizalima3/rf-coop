@@ -1,0 +1,128 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "items": [
+      {
+        "message": "Uso de ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 35,
+            "line": 107
+          },
+          "start": {
+            "character": 12,
+            "line": 107
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 64,
+            "line": 108
+          },
+          "start": {
+            "character": 30,
+            "line": 108
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 26,
+            "line": 109
+          },
+          "start": {
+            "character": 16,
+            "line": 109
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 39,
+            "line": 110
+          },
+          "start": {
+            "character": 16,
+            "line": 110
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 19,
+            "line": 113
+          },
+          "start": {
+            "character": 23,
+            "line": 112
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 26,
+            "line": 114
+          },
+          "start": {
+            "character": 4,
+            "line": 114
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 77,
+            "line": 115
+          },
+          "start": {
+            "character": 47,
+            "line": 115
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Uso de ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 14,
+            "line": 119
+          },
+          "start": {
+            "character": 3,
+            "line": 119
+          }
+        },
+        "severity": 1
+      }
+    ],
+    "kind": "full"
+  },
+  "id": 2,
+  "prompt_sistema": {
+    "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+    "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+    "prompt_usuario_sha256": "1071a30ebbf711103fb77f499e3df4b237a1f3a26e6a01dc7d06512416851568"
+  },
+  "linha_base": 100,
+  "status": "OK"
+}

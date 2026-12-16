@@ -1,0 +1,338 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "items": [
+      {
+        "message": "Uso de `return[1] f\"0x{v:08X}\"[2]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `def[3] main(argv:[4] list[str][5] |[6] None[7] =[8] None)[9] ->[10] int:[11]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `parser[12] =[13] argparse.ArgumentParser(description=__doc__.splitlines()[0])[14]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `parser.add_argument(\"--rotulo\",[15] default=\"sem_rotulo\")`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `parser.add_argument(\"--amostras\",[17] type=int,[18] default=20)`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `parser.add_argument(\"--intervalo\",[20] type=float,[21] default=0.1)`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `parser.add_argument(\"--saida\",[23] type=Path,[24] default=RAIZ[25] /[26] \"00-comum\"[27] /[28] \"evidencias\"[29] /[30] \"posicao_pool0\")`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `args[32] =[33] parser.parse_args(argv)[34]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `if[35] not[36] d.is_hooked():[37]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `if[39] not[40] d.is_hooked():[41]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `registros[46] =[47] [][48]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `for[49] n[50] in[51] range(args.amostras):[52]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `pool0[53] =[54] u32(POOL)[55]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `if[56] not[57] pool_cena.ponteiro_plausivel(pool0):[58]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `candidato[63] =[64] pool0[65] +[66] OFFSET_CANDIDATO[67]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `if[78] not[79] pool_cena.endereco_ram_plausivel(candidato[80] +[81] min(VIZINHOS),[82] max(VIZINHOS)[83] -[84] min(VIZINHOS)[85] +[86] 4):[87]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `try:[96]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `except[107] Exception[108] as[109] erro:[110]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `args.saida.mkdir(parents=True,[158] exist_ok=True)[159]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `carimbo[160] =[161] datetime.now().strftime(\"%Y%m%d_%H%M%S\")[162]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `base[163] =[164] args.saida[165] /[166] f\"{args.rotulo}_{carimbo}\"[167]`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `with[168] open(base.with_suffix(\".json\"),[169] \"w\",[170] encoding=\"utf-8\") as[172] arquivo:`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Uso de `with[196] open(base.with_suffix(\".csv\"),[197] \"w\",[198] newline=\"\",[199] encoding=\"utf-8\") as[201] arquivo:`",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 78
+          },
+          "start": {
+            "character": 10,
+            "line": 67
+          }
+        },
+        "severity": 2
+      }
+    ],
+    "kind": "full"
+  },
+  "id": 2,
+  "prompt_sistema": {
+    "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+    "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+    "prompt_usuario_sha256": "89e18881a3fa304bc6eaf9fb82c2a1be4b79c7dc4d782de0f5f9da429061b4c3"
+  },
+  "linha_base": 50,
+  "status": "OK"
+}

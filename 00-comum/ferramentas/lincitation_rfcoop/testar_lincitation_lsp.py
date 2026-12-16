@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import hashlib
 import json
 import os
 import subprocess
@@ -182,12 +183,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=600.0)
     parser.add_argument("--medir", action="store_true",
                         help="amostra VRAM/RAM/ollama ps durante a inferencia")
+    parser.add_argument("--linha-base", type=int, default=0,
+                        help="deslocamento do trecho no arquivo original (converte linhas locais)")
+    parser.add_argument("--cwd", type=Path,
+                        default=Path(r"C:\Tools\rf-coop\lincitation-rfcoop"),
+                        help="diretorio de trabalho do servidor (onde fica prompts/system_prompt.txt)")
     parser.add_argument("--saida", type=Path, default=None)
     args = parser.parse_args(argv)
 
     if not args.binario.is_file():
         print(f"ERRO: binario nao encontrado: {args.binario}")
         return 2
+    prompt_sistema = args.cwd / "prompts" / "system_prompt.txt"
+    if not prompt_sistema.is_file():
+        print(f"ERRO: system_prompt.txt ausente em {prompt_sistema}")
+        return 2
+    info_prompt = {
+        "caminho": str(prompt_sistema),
+        "sha256": hashlib.sha256(prompt_sistema.read_bytes()).hexdigest(),
+        "prompt_usuario_sha256": hashlib.sha256(args.prompt.encode("utf-8")).hexdigest(),
+    }
     texto = args.arquivo.read_text(encoding="utf-8", errors="replace")
     uri = args.arquivo.resolve().as_uri()
 
@@ -200,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
         "--temperature", args.temperatura,
     ]
     # o prompt de sistema e lido de ./prompts/system_prompt.txt relativo ao CWD
-    cwd = Path(r"C:\Tools\rf-coop\lincitation-rfcoop")
+    cwd = args.cwd
     lsp = LSP(comando, cwd, env)
     try:
         id_init = lsp.requisitar("initialize", {
@@ -239,6 +254,23 @@ def main(argv: list[str] | None = None) -> int:
             "amostras": amostrador.amostras,
         }
         print("duracao_s:", round(duracao, 2), "resumo:", amostrador.resumo())
+
+    resposta["prompt_sistema"] = info_prompt
+    resposta["linha_base"] = args.linha_base
+    resposta["status"] = "OK" if "result" in resposta else "ERRO"
+    if args.linha_base and "result" in resposta:
+        for item in resposta["result"].get("items", []):
+            for chave in ("start", "end"):
+                item["range"][chave]["line"] += args.linha_base
+    if resposta["status"] == "OK":
+        invalidos = [
+            item for item in resposta["result"].get("items", [])
+            if not isinstance(item.get("range"), dict)
+            or not isinstance(item.get("message"), str)
+        ]
+        if invalidos:
+            resposta["status"] = "ERRO"
+            resposta["erro_validacao"] = f"{len(invalidos)} diagnostico(s) sem range/message"
 
     try:
         erro = lsp.proc.stderr.read().decode("utf-8", "replace")

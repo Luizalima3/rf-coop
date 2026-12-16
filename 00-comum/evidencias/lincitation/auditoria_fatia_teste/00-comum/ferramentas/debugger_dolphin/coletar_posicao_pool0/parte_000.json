@@ -1,0 +1,30 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "items": [
+      {
+        "message": "Uso de endereço absoluto hardcoded",
+        "range": {
+          "end": {
+            "character": 17,
+            "line": 35
+          },
+          "start": {
+            "character": 0,
+            "line": 35
+          }
+        },
+        "severity": 2
+      }
+    ],
+    "kind": "full"
+  },
+  "id": 2,
+  "prompt_sistema": {
+    "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+    "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+    "prompt_usuario_sha256": "467cb1274722ea7477013db3e5e348b8e1a6111100720f0f6cff2769c2358ebe"
+  },
+  "linha_base": 0,
+  "status": "OK"
+}

@@ -1,0 +1,72 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "items": [
+      {
+        "message": "Uso de endereço absoluto hardcoded",
+        "range": {
+          "end": {
+            "character": 81,
+            "line": 4
+          },
+          "start": {
+            "character": 55,
+            "line": 4
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Lendo ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 70,
+            "line": 49
+          },
+          "start": {
+            "character": 17,
+            "line": 49
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Lendo ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 51,
+            "line": 57
+          },
+          "start": {
+            "character": 24,
+            "line": 57
+          }
+        },
+        "severity": 2
+      },
+      {
+        "message": "Lendo ponteiros sem validação",
+        "range": {
+          "end": {
+            "character": 32,
+            "line": 59
+          },
+          "start": {
+            "character": 8,
+            "line": 58
+          }
+        },
+        "severity": 2
+      }
+    ],
+    "kind": "full"
+  },
+  "id": 2,
+  "prompt_sistema": {
+    "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+    "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+    "prompt_usuario_sha256": "34a43a1321bd24be7d1f0cffd88ece8ffc97ba9c1cde49f8c6e654112c8e2c96"
+  },
+  "linha_base": 0,
+  "status": "OK"
+}

@@ -223,9 +223,22 @@ fatias, temperatura baixa, um arquivo por vez.
   VRAM ~5,7 GB; tempo do teste sintético caiu para **12 s** (antes ~165 s em CPU).
 - Novas ferramentas do projeto:
   - `00-comum/ferramentas/lincitation_rfcoop/testar_lincitation_lsp.py`
-    (harness LSP; `--medir` registra VRAM/RAM/`ollama ps`);
+    (harness LSP; `--medir` registra VRAM/RAM/`ollama ps`; `--linha-base`
+    converte linhas de trecho para o arquivo original; valida e registra o
+    `system_prompt.txt` por caminho + SHA-256);
   - `00-comum/ferramentas/lincitation_rfcoop/auditar_rfcoop.py`
-    (lote sequencial, um modelo por vez, limite de tamanho, `RESUMO.md`);
+    (lote sequencial, fatiamento com sobreposição, validação de resposta,
+    caminhos relativos sem colisão, `RESUMO.md` com falhas/ignorados/timeouts);
   - `.opencode/commands/auditar-lincitation.md` (comando `/auditar-lincitation`).
+- **Execução em lote (14/12, fatia 60, sobreposição 10):**
+  `coleta_movimento.py` → 4 fatias, 32 diagnósticos, **status ERRO** (parte 003:
+  `unknown word ID: 151`) em 102,7 s; `exemplo_com_bug.py` → 4 diagnósticos, OK,
+  17,8 s; `coletar_posicao_pool0.py` → 3 fatias, 32 diagnósticos, OK, 88,0 s.
+  O prompt de sistema usado foi
+  `C:\Tools\rf-coop\lincitation-rfcoop\prompts\system_prompt.txt`
+  (SHA-256 `5e407c85…fdbef597`).
+- **Causa do erro LSP:** ainda não provada. A falha por fatia (uma de quatro)
+  mostra que não é simplesmente “arquivo longo”; a resposta bruta da inferência
+  precisa ser capturada para saber onde o `range` se perde.
 - A GPU é usada de forma **automática** (sem forçar GPU exclusiva); CPU/RAM
   continuam disponíveis se o modelo não couber na VRAM.

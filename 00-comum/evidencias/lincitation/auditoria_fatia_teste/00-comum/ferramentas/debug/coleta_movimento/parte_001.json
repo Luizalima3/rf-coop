@@ -1,0 +1,310 @@
+{
+  "jsonrpc": "2.0",
+  "result": {
+    "items": [
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 40,
+            "line": 69
+          },
+          "start": {
+            "character": 14,
+            "line": 69
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 68,
+            "line": 71
+          },
+          "start": {
+            "character": 12,
+            "line": 71
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 45,
+            "line": 84
+          },
+          "start": {
+            "character": 36,
+            "line": 84
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 87,
+            "line": 85
+          },
+          "start": {
+            "character": 50,
+            "line": 85
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 28,
+            "line": 87
+          },
+          "start": {
+            "character": 88,
+            "line": 85
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 33,
+            "line": 88
+          },
+          "start": {
+            "character": 31,
+            "line": 87
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 41,
+            "line": 89
+          },
+          "start": {
+            "character": 34,
+            "line": 88
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 37,
+            "line": 90
+          },
+          "start": {
+            "character": 8,
+            "line": 90
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 38,
+            "line": 92
+          },
+          "start": {
+            "character": 4,
+            "line": 91
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 52,
+            "line": 93
+          },
+          "start": {
+            "character": 39,
+            "line": 92
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 43,
+            "line": 94
+          },
+          "start": {
+            "character": 47,
+            "line": 93
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 10,
+            "line": 96
+          },
+          "start": {
+            "character": 16,
+            "line": 95
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 29,
+            "line": 99
+          },
+          "start": {
+            "character": 0,
+            "line": 99
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 8,
+            "line": 101
+          },
+          "start": {
+            "character": 4,
+            "line": 100
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 43,
+            "line": 102
+          },
+          "start": {
+            "character": 14,
+            "line": 101
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 71,
+            "line": 103
+          },
+          "start": {
+            "character": 30,
+            "line": 103
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 8,
+            "line": 108
+          },
+          "start": {
+            "character": 65,
+            "line": 107
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 74,
+            "line": 108
+          },
+          "start": {
+            "character": 40,
+            "line": 108
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 81,
+            "line": 108
+          },
+          "start": {
+            "character": 57,
+            "line": 108
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 30,
+            "line": 109
+          },
+          "start": {
+            "character": 8,
+            "line": 109
+          }
+        },
+        "severity": 1
+      },
+      {
+        "message": "Leitura fora dos limites",
+        "range": {
+          "end": {
+            "character": 49,
+            "line": 109
+          },
+          "start": {
+            "character": 10,
+            "line": 109
+          }
+        },
+        "severity": 1
+      }
+    ],
+    "kind": "full"
+  },
+  "id": 2,
+  "prompt_sistema": {
+    "caminho": "C:\\Tools\\rf-coop\\lincitation-rfcoop\\prompts\\system_prompt.txt",
+    "sha256": "5e407c8534604f04ed8767419d1164a1fb1bd7e0198d854d44692a1ffdbef597",
+    "prompt_usuario_sha256": "e1095251bf2fa60183c4a69102a10aeea396855a9208563919682e91a43c8377"
+  },
+  "linha_base": 50,
+  "status": "OK"
+}
