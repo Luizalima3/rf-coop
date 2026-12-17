@@ -1,0 +1,1055 @@
+{
+ "vt0": "0x80366250",
+ "sha0": "162388979561eee22827fb32a840b72224d96f4814d581d55bd8ff68ec860c75",
+ "vt1": "0x8035b878",
+ "sha1": "db83cdd9bdf0e192a60566ca5ad6938d2771cf1869574bde51433cf94e5b7679",
+ "n_diffs": 3,
+ "diffs": [
+  {
+   "offset": "0x008",
+   "idx0": "0x800E41CC",
+   "idx1": "0x800EB900",
+   "igual": false,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1B4",
+   "idx0": "0x80150124",
+   "idx1": "0x800EB8EC",
+   "igual": false,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1F4",
+   "idx0": "0x8014FD18",
+   "idx1": "0x800EB8F4",
+   "igual": false,
+   "valido0": true,
+   "valido1": true
+  }
+ ],
+ "resolucao_1F4": {
+  "idx0": {
+   "funcao": "0x8014fd18",
+   "retorno": "0x803664fc",
+   "string": "MS00_0_F"
+  },
+  "idx1": {
+   "funcao": "0x800eb8f4",
+   "retorno": "0x8034ba70",
+   "string": "?m"
+  }
+ },
+ "entradas": [
+  {
+   "offset": "0x000",
+   "idx0": "0x00000000",
+   "idx1": "0x00000000",
+   "igual": true,
+   "valido0": false,
+   "valido1": false
+  },
+  {
+   "offset": "0x004",
+   "idx0": "0x00000000",
+   "idx1": "0x00000000",
+   "igual": true,
+   "valido0": false,
+   "valido1": false
+  },
+  {
+   "offset": "0x008",
+   "idx0": "0x800E41CC",
+   "idx1": "0x800EB900",
+   "igual": false,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x00C",
+   "idx0": "0x800B3C44",
+   "idx1": "0x800B3C44",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x010",
+   "idx0": "0x800B5F28",
+   "idx1": "0x800B5F28",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x014",
+   "idx0": "0x800B62F8",
+   "idx1": "0x800B62F8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x018",
+   "idx0": "0x800B29B0",
+   "idx1": "0x800B29B0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x01C",
+   "idx0": "0x800661E8",
+   "idx1": "0x800661E8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x020",
+   "idx0": "0x800555DC",
+   "idx1": "0x800555DC",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x024",
+   "idx0": "0x800B5010",
+   "idx1": "0x800B5010",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x028",
+   "idx0": "0x800555B4",
+   "idx1": "0x800555B4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x02C",
+   "idx0": "0x800B0000",
+   "idx1": "0x800B0000",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x030",
+   "idx0": "0x80055B48",
+   "idx1": "0x80055B48",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x034",
+   "idx0": "0x80070D58",
+   "idx1": "0x80070D58",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x038",
+   "idx0": "0x80070E18",
+   "idx1": "0x80070E18",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x03C",
+   "idx0": "0x80071134",
+   "idx1": "0x80071134",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x040",
+   "idx0": "0x80071038",
+   "idx1": "0x80071038",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x044",
+   "idx0": "0x80070ED8",
+   "idx1": "0x80070ED8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x048",
+   "idx0": "0x8007DF64",
+   "idx1": "0x8007DF64",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x04C",
+   "idx0": "0x800B62F4",
+   "idx1": "0x800B62F4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x050",
+   "idx0": "0x800B5018",
+   "idx1": "0x800B5018",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x054",
+   "idx0": "0x800B50CC",
+   "idx1": "0x800B50CC",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x058",
+   "idx0": "0x800B3FD8",
+   "idx1": "0x800B3FD8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x05C",
+   "idx0": "0x80062984",
+   "idx1": "0x80062984",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x060",
+   "idx0": "0x8006298C",
+   "idx1": "0x8006298C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x064",
+   "idx0": "0x800B0008",
+   "idx1": "0x800B0008",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x068",
+   "idx0": "0x800AEA44",
+   "idx1": "0x800AEA44",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x06C",
+   "idx0": "0x800B24B0",
+   "idx1": "0x800B24B0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x070",
+   "idx0": "0x8005BDF8",
+   "idx1": "0x8005BDF8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x074",
+   "idx0": "0x8014FDD4",
+   "idx1": "0x8014FDD4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x078",
+   "idx0": "0x800AFAB0",
+   "idx1": "0x800AFAB0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x07C",
+   "idx0": "0x800B366C",
+   "idx1": "0x800B366C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x080",
+   "idx0": "0x80064F98",
+   "idx1": "0x80064F98",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x084",
+   "idx0": "0x800661E4",
+   "idx1": "0x800661E4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x088",
+   "idx0": "0x80080250",
+   "idx1": "0x80080250",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x08C",
+   "idx0": "0x80064D84",
+   "idx1": "0x80064D84",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x090",
+   "idx0": "0x80065070",
+   "idx1": "0x80065070",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x094",
+   "idx0": "0x800661DC",
+   "idx1": "0x800661DC",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x098",
+   "idx0": "0x800661D8",
+   "idx1": "0x800661D8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x09C",
+   "idx0": "0x8006513C",
+   "idx1": "0x8006513C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0A0",
+   "idx0": "0x800661D4",
+   "idx1": "0x800661D4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0A4",
+   "idx0": "0x800661CC",
+   "idx1": "0x800661CC",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0A8",
+   "idx0": "0x800661C8",
+   "idx1": "0x800661C8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0AC",
+   "idx0": "0x800661C0",
+   "idx1": "0x800661C0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0B0",
+   "idx0": "0x80065140",
+   "idx1": "0x80065140",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0B4",
+   "idx0": "0x8007F164",
+   "idx1": "0x8007F164",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0B8",
+   "idx0": "0x800B2674",
+   "idx1": "0x800B2674",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0BC",
+   "idx0": "0x8007F21C",
+   "idx1": "0x8007F21C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0C0",
+   "idx0": "0x800AFB38",
+   "idx1": "0x800AFB38",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0C4",
+   "idx0": "0x8007E210",
+   "idx1": "0x8007E210",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0C8",
+   "idx0": "0x800B03B8",
+   "idx1": "0x800B03B8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0CC",
+   "idx0": "0x800B6610",
+   "idx1": "0x800B6610",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0D0",
+   "idx0": "0x800B65F4",
+   "idx1": "0x800B65F4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0D4",
+   "idx0": "0x80075428",
+   "idx1": "0x80075428",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0D8",
+   "idx0": "0x8008047C",
+   "idx1": "0x8008047C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0DC",
+   "idx0": "0x800B65BC",
+   "idx1": "0x800B65BC",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0E0",
+   "idx0": "0x800B6584",
+   "idx1": "0x800B6584",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0E4",
+   "idx0": "0x8007F6C0",
+   "idx1": "0x8007F6C0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0E8",
+   "idx0": "0x8007F6F0",
+   "idx1": "0x8007F6F0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0EC",
+   "idx0": "0x800B42DC",
+   "idx1": "0x800B42DC",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0F0",
+   "idx0": "0x800B657C",
+   "idx1": "0x800B657C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0F4",
+   "idx0": "0x800B6574",
+   "idx1": "0x800B6574",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0F8",
+   "idx0": "0x800B656C",
+   "idx1": "0x800B656C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x0FC",
+   "idx0": "0x800B6564",
+   "idx1": "0x800B6564",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x100",
+   "idx0": "0x800B13C4",
+   "idx1": "0x800B13C4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x104",
+   "idx0": "0x800B6548",
+   "idx1": "0x800B6548",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x108",
+   "idx0": "0x800B13E0",
+   "idx1": "0x800B13E0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x10C",
+   "idx0": "0x800B652C",
+   "idx1": "0x800B652C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x110",
+   "idx0": "0x800B13FC",
+   "idx1": "0x800B13FC",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x114",
+   "idx0": "0x800B6510",
+   "idx1": "0x800B6510",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x118",
+   "idx0": "0x800B1418",
+   "idx1": "0x800B1418",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x11C",
+   "idx0": "0x800B64F4",
+   "idx1": "0x800B64F4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x120",
+   "idx0": "0x800B13A8",
+   "idx1": "0x800B13A8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x124",
+   "idx0": "0x800B64D8",
+   "idx1": "0x800B64D8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x128",
+   "idx0": "0x800B138C",
+   "idx1": "0x800B138C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x12C",
+   "idx0": "0x800B3AEC",
+   "idx1": "0x800B3AEC",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x130",
+   "idx0": "0x800B3A9C",
+   "idx1": "0x800B3A9C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x134",
+   "idx0": "0x800B3B3C",
+   "idx1": "0x800B3B3C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x138",
+   "idx0": "0x800B0264",
+   "idx1": "0x800B0264",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x13C",
+   "idx0": "0x800B64D0",
+   "idx1": "0x800B64D0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x140",
+   "idx0": "0x8005A80C",
+   "idx1": "0x8005A80C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x144",
+   "idx0": "0x800B2508",
+   "idx1": "0x800B2508",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x148",
+   "idx0": "0x800B2724",
+   "idx1": "0x800B2724",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x14C",
+   "idx0": "0x800B647C",
+   "idx1": "0x800B647C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x150",
+   "idx0": "0x800B6478",
+   "idx1": "0x800B6478",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x154",
+   "idx0": "0x800B3E64",
+   "idx1": "0x800B3E64",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x158",
+   "idx0": "0x800B6480",
+   "idx1": "0x800B6480",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x15C",
+   "idx0": "0x8007F8D4",
+   "idx1": "0x8007F8D4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x160",
+   "idx0": "0x8007F96C",
+   "idx1": "0x8007F96C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x164",
+   "idx0": "0x800B2FF4",
+   "idx1": "0x800B2FF4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x168",
+   "idx0": "0x8007FA00",
+   "idx1": "0x8007FA00",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x16C",
+   "idx0": "0x8007F964",
+   "idx1": "0x8007F964",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x170",
+   "idx0": "0x800B4428",
+   "idx1": "0x800B4428",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x174",
+   "idx0": "0x8007F70C",
+   "idx1": "0x8007F70C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x178",
+   "idx0": "0x800B2638",
+   "idx1": "0x800B2638",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x17C",
+   "idx0": "0x800B2634",
+   "idx1": "0x800B2634",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x180",
+   "idx0": "0x800803A4",
+   "idx1": "0x800803A4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x184",
+   "idx0": "0x8007FF6C",
+   "idx1": "0x8007FF6C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x188",
+   "idx0": "0x8007FFF0",
+   "idx1": "0x8007FFF0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x18C",
+   "idx0": "0x80080018",
+   "idx1": "0x80080018",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x190",
+   "idx0": "0x800B3F68",
+   "idx1": "0x800B3F68",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x194",
+   "idx0": "0x800B6640",
+   "idx1": "0x800B6640",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x198",
+   "idx0": "0x800B662C",
+   "idx1": "0x800B662C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x19C",
+   "idx0": "0x800AFFF8",
+   "idx1": "0x800AFFF8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1A0",
+   "idx0": "0x800B25BC",
+   "idx1": "0x800B25BC",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1A4",
+   "idx0": "0x800AF9C8",
+   "idx1": "0x800AF9C8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1A8",
+   "idx0": "0x800AFA44",
+   "idx1": "0x800AFA44",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1AC",
+   "idx0": "0x800AFAAC",
+   "idx1": "0x800AFAAC",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1B0",
+   "idx0": "0x800B2484",
+   "idx1": "0x800B2484",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1B4",
+   "idx0": "0x80150124",
+   "idx1": "0x800EB8EC",
+   "igual": false,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1B8",
+   "idx0": "0x800B04C4",
+   "idx1": "0x800B04C4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1BC",
+   "idx0": "0x800B0500",
+   "idx1": "0x800B0500",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1C0",
+   "idx0": "0x800B053C",
+   "idx1": "0x800B053C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1C4",
+   "idx0": "0x800B0578",
+   "idx1": "0x800B0578",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1C8",
+   "idx0": "0x800B05B4",
+   "idx1": "0x800B05B4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1CC",
+   "idx0": "0x800B05F0",
+   "idx1": "0x800B05F0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1D0",
+   "idx0": "0x800B062C",
+   "idx1": "0x800B062C",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1D4",
+   "idx0": "0x800B0668",
+   "idx1": "0x800B0668",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1D8",
+   "idx0": "0x800B06A4",
+   "idx1": "0x800B06A4",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1DC",
+   "idx0": "0x800B06E0",
+   "idx1": "0x800B06E0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1E0",
+   "idx0": "0x800B64C8",
+   "idx1": "0x800B64C8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1E4",
+   "idx0": "0x800B52D8",
+   "idx1": "0x800B52D8",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1E8",
+   "idx0": "0x800B3664",
+   "idx1": "0x800B3664",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1EC",
+   "idx0": "0x8014FC74",
+   "idx1": "0x8014FC74",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1F0",
+   "idx0": "0x800B64C0",
+   "idx1": "0x800B64C0",
+   "igual": true,
+   "valido0": true,
+   "valido1": true
+  },
+  {
+   "offset": "0x1F4",
+   "idx0": "0x8014FD18",
+   "idx1": "0x800EB8F4",
+   "igual": false,
+   "valido0": true,
+   "valido1": true
+  }
+ ]
+}
