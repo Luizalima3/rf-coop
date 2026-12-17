@@ -1,0 +1,118 @@
+# Auditoria das vtables dos casos 0 e 1 do Player (17/12/2026)
+
+**Fonte reproduzível:** `00-comum/ferramentas/debugger_dolphin/auditar_vtables_p2.py`
+**Artefato novo:** `00-comum/evidencias/p2_auditoria/vtables_idx0_idx1_reproduzido.json`
+**Artefato anterior:** `vtables_idx0_idx1_20261217_005650.json`
+**DOL:** SHA-256 `6257218c1bd7c86c648999d0510fed5c7b5ac341f9805fade5505013c99cae11`
+
+---
+
+## 1. Captura única (bytes + hashes + estruturas)
+
+| Vtable | Endereço | SHA-256 dos 0x1F8 bytes |
+|---|---|---|
+| caso 0 | `0x80366250` | `162388979561eee22827fb32a840b72224d96f4814d581d55bd8ff68ec860c75` |
+| caso 1 | `0x8035B878` | `db83cdd9bdf0e192a60566ca5ad6938d2771cf1869574bde51433cf94e5b7679` |
+
+**Diferenças (3):** `+0x008`, `+0x1B4`, `+0x1F4`.
+
+### Resolução do +0x1F4 (corrigida)
+
+| Caso | Função | `r3` retornado | Estrutura (40 B) | SHA-256 | String |
+|---|---|---|---|---|---|
+| 0 | `0x8014FD18` | `0x803664FC` | `0x803664FC` | `dbb1e74d…` | `MS00_0_F` |
+| 1 | `0x800EB8F4` | **`0x8035BA70`** | `0x8035BA70` | `c51ce6b9…` | **`MS00_1_F`** |
+
+O assembly `lis r3,0x8036; addi r3,r3,-0x4590` dá `0x8035BA70`. O JSON anterior
+registrava `0x8034BA70` (errado em `0x10000`) e por isso exibia texto inválido.
+Os hashes do JSON anterior **conferem**; os do relatório anterior
+(`46a3b833…`, `0d170ee8…`) **não** conferem com os bytes do DOL.
+
+**Correção principal:** `MS00_1_F` **existe** em `0x8035BA70`. A premissa de
+“ausência do recurso” está **REFUTADA** para o caso 1.
+
+## 2. Os 40 bytes e os cinco callbacks
+
+Caso 0 (`0x803664FC`):
+```
++0x00 "MS00_0_F"  +0x10 0
++0x14 0x80150198  +0x18 0x800B3C44 (m0C)  +0x1C 0x800B5F28 (m10)
++0x20 0x800B62F8  +0x24 0x800B29B0 (teardown)
+```
+Caso 1 (`0x8035BA70`):
+```
++0x00 "MS00_1_F"  +0x10 0
++0x14 0x00000000  +0x18 0x800ED694  +0x1C 0x800EEEC0
++0x20 0x800AE628  +0x24 0x800EF9B8
+```
+
+**Consumidores dos campos:** `FUN_8014FCBC` e `FUN_8014FD24` usam o ponteiro
+somente como string (`FUN_80031BE0`). `FUN_801C5998` e `FUN_801C64CC` passam o
+ponteiro para `vtable+0x54`, mas **não chamam** `+0x14..+0x24` diretamente.
+Nenhum consumidor dos cinco callbacks foi localizado → **P**.
+
+## 3. Índice da fábrica × ID de recurso
+
+- `FUN_800EB4F0` caso 1: `FUN_8007E210(obj, 1, 0x56, ...)`.
+- `FUN_8007E210`: `param_1[0x54] = param_2` → `Player+0x54 = 1`.
+- `0x56` é **ID de recurso** repassado em outro argumento; `vtable+0x1B4`
+  (`FUN_800EB8EC`) retorna `0x56`.
+- `FUN_800AFB38`: `idx = piVar1[0x54]`; incrementa `DAT_8049E2E0[1]` e
+  `DAT_8049E470[1]`, grava `+0x3C1 = E2E0[1]+1` e `+0x368 = 1`.
+
+**Correção:** os contadores são `[1]`, **não** `[0x56]`. `E2E0` só incrementa
+(vazamento conhecido) e é copiado em `+0x3C1`; `E470` incrementa e decrementa
+(instâncias ativas). Sem consumidores localizados dos dois arrays e de `+0x3C1`,
+**não** se deve chamar a dessincronização de corrupção.
+
+## 4. A busca de MS00_1_F pode fazer a fábrica falhar?
+
+Não demonstrado.
+- `FUN_8014FCBC` trata retorno nulo normalmente (`if (iVar3 == 0) uVar2 = 0; else ...`).
+- `FUN_8014FDD4` só usa esse valor num bloco condicional e continua até
+  `FUN_800B4010`.
+- `FUN_8014FD24` retorna zero quando a busca falha.
+- Falta provar que essa busca participa da cadeia de inicialização `+0xC4` e que
+  seu resultado zero chega ao teste de falha de `FUN_800EB4F0` → **P**.
+- Para o caso 1 a questão é moot: `MS00_1_F` existe.
+
+## 5. Destruição sem escrever +0x1A8 diretamente
+
+`FUN_800B2508` (vtable `+0x144`), chamada por `FUN_800B29B0`:
+```c
+param_1[0xAF] = param_2;      /* +0x2BC */
+param_1[0x6A] = param_2;      /* +0x1A8 */
+FUN_8011940C(param_1 + 0x3C3, ...);
+if ((**(code **)(*param_1 + 0x140))(param_1) != 0) { ... }
+```
+Zerar `+0x1A8` antes do destrutor faz a condição externa de `FUN_800B29B0`
+(`+0x140() != 0`) deixar de ser verdadeira e **pula** toda a sequência,
+inclusive `FUN_8006D7CC(pool[0])` e a desativação normal. **Não é procedimento
+seguro**; o caminho correto precisa ser reconstruído a partir de
+`FUN_800B29B0` → `FUN_800B2508(param, 0)` e do consumidor de `+0x140`.
+
+## 6. Estado consolidado
+
+| Frente | Resultado |
+|---|---|
+| Índice 1: mesmo construtor e tamanho | **C** |
+| Três diferenças entre vtables | **C** |
+| Integridade dos hashes | **C** (reproduzidos; relatório antigo errado) |
+| Endereço da estrutura +0x1F4 | **C** (`0x8035BA70`) |
+| `MS00_1_F` existe no DOL | **C** |
+| Contadores indexados por `+0x54 = 1` | **C** |
+| Contrato dos cinco callbacks | **P** |
+| Destruição segura de P2 | **P** |
+| Dois corpos controláveis simultaneamente | **P** |
+
+**Veredito: INCONCLUSIVO** mantido. O índice 1 é uma variante de Player com
+callbacks de ciclo de vida diferentes (inclusive teardown), mas não há prova de
+que seja uma segunda instância jogável com visual próprio e ciclo de vida seguro.
+A POC continua bloqueada.
+
+## 7. Próximo passo mínimo
+
+1. Encontrar todos os leitores dos campos `+0x14..+0x24` da estrutura retornada
+   por `+0x1F4` (buscar chamadas indiretas após o retorno em todos os 27 dumps).
+2. Reconstituir a desativação normal em `FUN_800B29B0` → `FUN_800B2508(param,0)`.
+3. Confirmar em runtime o valor de `Player+0x9C` bit 31 nos casos 0 e 1.
