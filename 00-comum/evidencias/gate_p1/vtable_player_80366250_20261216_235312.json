@@ -1,0 +1,902 @@
+{
+ "vtable": "0x80366250",
+ "tamanho": "0x1f8",
+ "fonte": "dolphin_memory_engine read_bytes (RAM viva, read-only)",
+ "slots_init": [
+  "0x02C",
+  "0x038",
+  "0x048",
+  "0x054",
+  "0x0C0",
+  "0x0C4",
+  "0x140",
+  "0x144",
+  "0x19C",
+  "0x1B8",
+  "0x1EC"
+ ],
+ "entradas": [
+  {
+   "offset": "0x000",
+   "entrada_hex": "0x80366250",
+   "destino": "0x00000000",
+   "nome": null,
+   "codigo_valido": false
+  },
+  {
+   "offset": "0x004",
+   "entrada_hex": "0x80366254",
+   "destino": "0x00000000",
+   "nome": null,
+   "codigo_valido": false
+  },
+  {
+   "offset": "0x008",
+   "entrada_hex": "0x80366258",
+   "destino": "0x800E41CC",
+   "nome": "FUN_800E41CC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x00C",
+   "entrada_hex": "0x8036625C",
+   "destino": "0x800B3C44",
+   "nome": "FUN_800B3C44",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x010",
+   "entrada_hex": "0x80366260",
+   "destino": "0x800B5F28",
+   "nome": "FUN_800B5F28",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x014",
+   "entrada_hex": "0x80366264",
+   "destino": "0x800B62F8",
+   "nome": "FUN_800B62F8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x018",
+   "entrada_hex": "0x80366268",
+   "destino": "0x800B29B0",
+   "nome": "FUN_800B29B0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x01C",
+   "entrada_hex": "0x8036626C",
+   "destino": "0x800661E8",
+   "nome": "FUN_800661E8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x020",
+   "entrada_hex": "0x80366270",
+   "destino": "0x800555DC",
+   "nome": "FUN_800555DC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x024",
+   "entrada_hex": "0x80366274",
+   "destino": "0x800B5010",
+   "nome": "FUN_800B5010",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x028",
+   "entrada_hex": "0x80366278",
+   "destino": "0x800555B4",
+   "nome": "FUN_800555B4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x02C",
+   "entrada_hex": "0x8036627C",
+   "destino": "0x800B0000",
+   "nome": "FUN_800B0000",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x030",
+   "entrada_hex": "0x80366280",
+   "destino": "0x80055B48",
+   "nome": "FUN_80055B48",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x034",
+   "entrada_hex": "0x80366284",
+   "destino": "0x80070D58",
+   "nome": "FUN_80070D58",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x038",
+   "entrada_hex": "0x80366288",
+   "destino": "0x80070E18",
+   "nome": "FUN_80070E18",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x03C",
+   "entrada_hex": "0x8036628C",
+   "destino": "0x80071134",
+   "nome": "FUN_80071134",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x040",
+   "entrada_hex": "0x80366290",
+   "destino": "0x80071038",
+   "nome": "FUN_80071038",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x044",
+   "entrada_hex": "0x80366294",
+   "destino": "0x80070ED8",
+   "nome": "FUN_80070ED8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x048",
+   "entrada_hex": "0x80366298",
+   "destino": "0x8007DF64",
+   "nome": "FUN_8007DF64",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x04C",
+   "entrada_hex": "0x8036629C",
+   "destino": "0x800B62F4",
+   "nome": "FUN_800B62F4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x050",
+   "entrada_hex": "0x803662A0",
+   "destino": "0x800B5018",
+   "nome": "FUN_800B5018",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x054",
+   "entrada_hex": "0x803662A4",
+   "destino": "0x800B50CC",
+   "nome": "FUN_800B50CC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x058",
+   "entrada_hex": "0x803662A8",
+   "destino": "0x800B3FD8",
+   "nome": "FUN_800B3FD8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x05C",
+   "entrada_hex": "0x803662AC",
+   "destino": "0x80062984",
+   "nome": "FUN_80062984",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x060",
+   "entrada_hex": "0x803662B0",
+   "destino": "0x8006298C",
+   "nome": "FUN_8006298C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x064",
+   "entrada_hex": "0x803662B4",
+   "destino": "0x800B0008",
+   "nome": "FUN_800B0008",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x068",
+   "entrada_hex": "0x803662B8",
+   "destino": "0x800AEA44",
+   "nome": "FUN_800AEA44",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x06C",
+   "entrada_hex": "0x803662BC",
+   "destino": "0x800B24B0",
+   "nome": "FUN_800B24B0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x070",
+   "entrada_hex": "0x803662C0",
+   "destino": "0x8005BDF8",
+   "nome": "FUN_8005BDF8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x074",
+   "entrada_hex": "0x803662C4",
+   "destino": "0x8014FDD4",
+   "nome": "FUN_8014FDD4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x078",
+   "entrada_hex": "0x803662C8",
+   "destino": "0x800AFAB0",
+   "nome": "FUN_800AFAB0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x07C",
+   "entrada_hex": "0x803662CC",
+   "destino": "0x800B366C",
+   "nome": "FUN_800B366C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x080",
+   "entrada_hex": "0x803662D0",
+   "destino": "0x80064F98",
+   "nome": "FUN_80064F98",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x084",
+   "entrada_hex": "0x803662D4",
+   "destino": "0x800661E4",
+   "nome": "FUN_800661E4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x088",
+   "entrada_hex": "0x803662D8",
+   "destino": "0x80080250",
+   "nome": "FUN_80080250",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x08C",
+   "entrada_hex": "0x803662DC",
+   "destino": "0x80064D84",
+   "nome": "FUN_80064D84",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x090",
+   "entrada_hex": "0x803662E0",
+   "destino": "0x80065070",
+   "nome": "FUN_80065070",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x094",
+   "entrada_hex": "0x803662E4",
+   "destino": "0x800661DC",
+   "nome": "FUN_800661DC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x098",
+   "entrada_hex": "0x803662E8",
+   "destino": "0x800661D8",
+   "nome": "FUN_800661D8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x09C",
+   "entrada_hex": "0x803662EC",
+   "destino": "0x8006513C",
+   "nome": "FUN_8006513C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0A0",
+   "entrada_hex": "0x803662F0",
+   "destino": "0x800661D4",
+   "nome": "FUN_800661D4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0A4",
+   "entrada_hex": "0x803662F4",
+   "destino": "0x800661CC",
+   "nome": "FUN_800661CC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0A8",
+   "entrada_hex": "0x803662F8",
+   "destino": "0x800661C8",
+   "nome": "FUN_800661C8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0AC",
+   "entrada_hex": "0x803662FC",
+   "destino": "0x800661C0",
+   "nome": "FUN_800661C0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0B0",
+   "entrada_hex": "0x80366300",
+   "destino": "0x80065140",
+   "nome": "FUN_80065140",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0B4",
+   "entrada_hex": "0x80366304",
+   "destino": "0x8007F164",
+   "nome": "FUN_8007F164",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0B8",
+   "entrada_hex": "0x80366308",
+   "destino": "0x800B2674",
+   "nome": "FUN_800B2674",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0BC",
+   "entrada_hex": "0x8036630C",
+   "destino": "0x8007F21C",
+   "nome": "FUN_8007F21C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0C0",
+   "entrada_hex": "0x80366310",
+   "destino": "0x800AFB38",
+   "nome": "FUN_800AFB38",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0C4",
+   "entrada_hex": "0x80366314",
+   "destino": "0x8007E210",
+   "nome": "FUN_8007E210",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0C8",
+   "entrada_hex": "0x80366318",
+   "destino": "0x800B03B8",
+   "nome": "FUN_800B03B8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0CC",
+   "entrada_hex": "0x8036631C",
+   "destino": "0x800B6610",
+   "nome": "FUN_800B6610",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0D0",
+   "entrada_hex": "0x80366320",
+   "destino": "0x800B65F4",
+   "nome": "FUN_800B65F4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0D4",
+   "entrada_hex": "0x80366324",
+   "destino": "0x80075428",
+   "nome": "FUN_80075428",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0D8",
+   "entrada_hex": "0x80366328",
+   "destino": "0x8008047C",
+   "nome": "FUN_8008047C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0DC",
+   "entrada_hex": "0x8036632C",
+   "destino": "0x800B65BC",
+   "nome": "FUN_800B65BC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0E0",
+   "entrada_hex": "0x80366330",
+   "destino": "0x800B6584",
+   "nome": "FUN_800B6584",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0E4",
+   "entrada_hex": "0x80366334",
+   "destino": "0x8007F6C0",
+   "nome": "FUN_8007F6C0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0E8",
+   "entrada_hex": "0x80366338",
+   "destino": "0x8007F6F0",
+   "nome": "FUN_8007F6F0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0EC",
+   "entrada_hex": "0x8036633C",
+   "destino": "0x800B42DC",
+   "nome": "FUN_800B42DC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0F0",
+   "entrada_hex": "0x80366340",
+   "destino": "0x800B657C",
+   "nome": "FUN_800B657C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0F4",
+   "entrada_hex": "0x80366344",
+   "destino": "0x800B6574",
+   "nome": "FUN_800B6574",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0F8",
+   "entrada_hex": "0x80366348",
+   "destino": "0x800B656C",
+   "nome": "FUN_800B656C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x0FC",
+   "entrada_hex": "0x8036634C",
+   "destino": "0x800B6564",
+   "nome": "FUN_800B6564",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x100",
+   "entrada_hex": "0x80366350",
+   "destino": "0x800B13C4",
+   "nome": "FUN_800B13C4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x104",
+   "entrada_hex": "0x80366354",
+   "destino": "0x800B6548",
+   "nome": "FUN_800B6548",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x108",
+   "entrada_hex": "0x80366358",
+   "destino": "0x800B13E0",
+   "nome": "FUN_800B13E0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x10C",
+   "entrada_hex": "0x8036635C",
+   "destino": "0x800B652C",
+   "nome": "FUN_800B652C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x110",
+   "entrada_hex": "0x80366360",
+   "destino": "0x800B13FC",
+   "nome": "FUN_800B13FC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x114",
+   "entrada_hex": "0x80366364",
+   "destino": "0x800B6510",
+   "nome": "FUN_800B6510",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x118",
+   "entrada_hex": "0x80366368",
+   "destino": "0x800B1418",
+   "nome": "FUN_800B1418",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x11C",
+   "entrada_hex": "0x8036636C",
+   "destino": "0x800B64F4",
+   "nome": "FUN_800B64F4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x120",
+   "entrada_hex": "0x80366370",
+   "destino": "0x800B13A8",
+   "nome": "FUN_800B13A8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x124",
+   "entrada_hex": "0x80366374",
+   "destino": "0x800B64D8",
+   "nome": "FUN_800B64D8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x128",
+   "entrada_hex": "0x80366378",
+   "destino": "0x800B138C",
+   "nome": "FUN_800B138C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x12C",
+   "entrada_hex": "0x8036637C",
+   "destino": "0x800B3AEC",
+   "nome": "FUN_800B3AEC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x130",
+   "entrada_hex": "0x80366380",
+   "destino": "0x800B3A9C",
+   "nome": "FUN_800B3A9C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x134",
+   "entrada_hex": "0x80366384",
+   "destino": "0x800B3B3C",
+   "nome": "FUN_800B3B3C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x138",
+   "entrada_hex": "0x80366388",
+   "destino": "0x800B0264",
+   "nome": "FUN_800B0264",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x13C",
+   "entrada_hex": "0x8036638C",
+   "destino": "0x800B64D0",
+   "nome": "FUN_800B64D0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x140",
+   "entrada_hex": "0x80366390",
+   "destino": "0x8005A80C",
+   "nome": "FUN_8005A80C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x144",
+   "entrada_hex": "0x80366394",
+   "destino": "0x800B2508",
+   "nome": "FUN_800B2508",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x148",
+   "entrada_hex": "0x80366398",
+   "destino": "0x800B2724",
+   "nome": "FUN_800B2724",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x14C",
+   "entrada_hex": "0x8036639C",
+   "destino": "0x800B647C",
+   "nome": "FUN_800B647C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x150",
+   "entrada_hex": "0x803663A0",
+   "destino": "0x800B6478",
+   "nome": "FUN_800B6478",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x154",
+   "entrada_hex": "0x803663A4",
+   "destino": "0x800B3E64",
+   "nome": "FUN_800B3E64",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x158",
+   "entrada_hex": "0x803663A8",
+   "destino": "0x800B6480",
+   "nome": "FUN_800B6480",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x15C",
+   "entrada_hex": "0x803663AC",
+   "destino": "0x8007F8D4",
+   "nome": "FUN_8007F8D4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x160",
+   "entrada_hex": "0x803663B0",
+   "destino": "0x8007F96C",
+   "nome": "FUN_8007F96C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x164",
+   "entrada_hex": "0x803663B4",
+   "destino": "0x800B2FF4",
+   "nome": "FUN_800B2FF4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x168",
+   "entrada_hex": "0x803663B8",
+   "destino": "0x8007FA00",
+   "nome": "FUN_8007FA00",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x16C",
+   "entrada_hex": "0x803663BC",
+   "destino": "0x8007F964",
+   "nome": "FUN_8007F964",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x170",
+   "entrada_hex": "0x803663C0",
+   "destino": "0x800B4428",
+   "nome": "FUN_800B4428",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x174",
+   "entrada_hex": "0x803663C4",
+   "destino": "0x8007F70C",
+   "nome": "FUN_8007F70C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x178",
+   "entrada_hex": "0x803663C8",
+   "destino": "0x800B2638",
+   "nome": "FUN_800B2638",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x17C",
+   "entrada_hex": "0x803663CC",
+   "destino": "0x800B2634",
+   "nome": "FUN_800B2634",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x180",
+   "entrada_hex": "0x803663D0",
+   "destino": "0x800803A4",
+   "nome": "FUN_800803A4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x184",
+   "entrada_hex": "0x803663D4",
+   "destino": "0x8007FF6C",
+   "nome": "FUN_8007FF6C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x188",
+   "entrada_hex": "0x803663D8",
+   "destino": "0x8007FFF0",
+   "nome": "FUN_8007FFF0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x18C",
+   "entrada_hex": "0x803663DC",
+   "destino": "0x80080018",
+   "nome": "FUN_80080018",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x190",
+   "entrada_hex": "0x803663E0",
+   "destino": "0x800B3F68",
+   "nome": "FUN_800B3F68",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x194",
+   "entrada_hex": "0x803663E4",
+   "destino": "0x800B6640",
+   "nome": "FUN_800B6640",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x198",
+   "entrada_hex": "0x803663E8",
+   "destino": "0x800B662C",
+   "nome": "FUN_800B662C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x19C",
+   "entrada_hex": "0x803663EC",
+   "destino": "0x800AFFF8",
+   "nome": "FUN_800AFFF8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1A0",
+   "entrada_hex": "0x803663F0",
+   "destino": "0x800B25BC",
+   "nome": "FUN_800B25BC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1A4",
+   "entrada_hex": "0x803663F4",
+   "destino": "0x800AF9C8",
+   "nome": "FUN_800AF9C8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1A8",
+   "entrada_hex": "0x803663F8",
+   "destino": "0x800AFA44",
+   "nome": "FUN_800AFA44",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1AC",
+   "entrada_hex": "0x803663FC",
+   "destino": "0x800AFAAC",
+   "nome": "FUN_800AFAAC",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1B0",
+   "entrada_hex": "0x80366400",
+   "destino": "0x800B2484",
+   "nome": "FUN_800B2484",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1B4",
+   "entrada_hex": "0x80366404",
+   "destino": "0x80150124",
+   "nome": "FUN_80150124",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1B8",
+   "entrada_hex": "0x80366408",
+   "destino": "0x800B04C4",
+   "nome": "FUN_800B04C4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1BC",
+   "entrada_hex": "0x8036640C",
+   "destino": "0x800B0500",
+   "nome": "FUN_800B0500",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1C0",
+   "entrada_hex": "0x80366410",
+   "destino": "0x800B053C",
+   "nome": "FUN_800B053C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1C4",
+   "entrada_hex": "0x80366414",
+   "destino": "0x800B0578",
+   "nome": "FUN_800B0578",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1C8",
+   "entrada_hex": "0x80366418",
+   "destino": "0x800B05B4",
+   "nome": "FUN_800B05B4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1CC",
+   "entrada_hex": "0x8036641C",
+   "destino": "0x800B05F0",
+   "nome": "FUN_800B05F0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1D0",
+   "entrada_hex": "0x80366420",
+   "destino": "0x800B062C",
+   "nome": "FUN_800B062C",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1D4",
+   "entrada_hex": "0x80366424",
+   "destino": "0x800B0668",
+   "nome": "FUN_800B0668",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1D8",
+   "entrada_hex": "0x80366428",
+   "destino": "0x800B06A4",
+   "nome": "FUN_800B06A4",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1DC",
+   "entrada_hex": "0x8036642C",
+   "destino": "0x800B06E0",
+   "nome": "FUN_800B06E0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1E0",
+   "entrada_hex": "0x80366430",
+   "destino": "0x800B64C8",
+   "nome": "FUN_800B64C8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1E4",
+   "entrada_hex": "0x80366434",
+   "destino": "0x800B52D8",
+   "nome": "FUN_800B52D8",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1E8",
+   "entrada_hex": "0x80366438",
+   "destino": "0x800B3664",
+   "nome": "FUN_800B3664",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1EC",
+   "entrada_hex": "0x8036643C",
+   "destino": "0x8014FC74",
+   "nome": "FUN_8014FC74",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1F0",
+   "entrada_hex": "0x80366440",
+   "destino": "0x800B64C0",
+   "nome": "FUN_800B64C0",
+   "codigo_valido": true
+  },
+  {
+   "offset": "0x1F4",
+   "entrada_hex": "0x80366444",
+   "destino": "0x8014FD18",
+   "nome": "FUN_8014FD18",
+   "codigo_valido": true
+  }
+ ]
+}
