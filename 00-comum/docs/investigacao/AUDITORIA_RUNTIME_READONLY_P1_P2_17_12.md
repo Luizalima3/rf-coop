@@ -53,6 +53,22 @@ Leituras relevantes:
   chamada `+0x10` de `FUN_800F35D4` é pulada.
 - O array de filhos está vazio neste estado.
 
+### 2.2 Segundo boot independente (D)
+
+Após reiniciar o jogo do zero (`Stop → Play`) e recarregar o save:
+
+```
+registro 0x80571144 = 70 (0x46)  já em frame 3290
+Player   0x80571140 = 0         em 959 amostras / 480 s
+lista POs 0x8046AD80 = 0
+7 mudanças de cena, nenhuma mudança do registro
+```
+
+O `0x46` é gravado na sequência de boot/título antes de o save ser carregável e
+não volta atrás. **Conclusão: `DAT_80571140` não é instanciado no gameplay normal
+de campo**; pertence a um modo especial. A investigação do Player Object como
+corpo visível está encerrada por evidência (dois boots).
+
 ## 3. Respostas aos seis critérios
 
 | # | Pergunta | Resposta | Classe |
