@@ -70,88 +70,145 @@ def descrever_alvo(sessao, bc, pool):
     return detalhe
 
 
-def localizar_controladores(sessao):
-    """Espelha FUN_801B0C80: busca na lista de objetos da cena registrada."""
+def _caminhar_lista(sessao):
+    """Cena atual e TODOS os objetos da lista. Levanta ValueError se o índice falhar."""
     cena = u32(sessao, DAT_CENA)
-    base = {"cena_0x805706E8": cena, "instancias_validadas": [], "detalhes": []}
     if cena != 7:
-        base["motivo"] = "DAT_805706E8 != 7 (controlador pertence a cena 7)"
-        return base
-    indice = u32(sessao, 0x80471A18) or 0
+        return cena, []
+    indice = u32(sessao, 0x80471A18)
+    if indice is None:
+        raise ValueError("leitura de DAT_80471A18 falhou")
+    objetos = []
     no = u32(sessao, 0x8046D8D0 + indice * 0x4150)
     visitados = 0
     while no and visitados < 512:
         objeto = u32(sessao, no + 0x08)
         if objeto:
-            identificacao = u32(sessao, objeto + 0x84)
-            tipo = u32(sessao, objeto + 0x88)
-            base["detalhes"].append({
-                "no": f"0x{no:08X}", "objeto": f"0x{objeto:08X}",
-                "id_0x84": identificacao, "tipo_0x88": tipo,
-            })
-            if identificacao == ID_ESPERADO and tipo == TIPO_ESPERADO:
-                base["instancias_validadas"].append({
-                    "endereco": objeto,
-                    "no": no,
-                    "id_0x84": identificacao,
-                    "tipo_0x88": tipo,
-                    "flags_descritor_0x90": f"0x{(u32(sessao, objeto + 0x90) or 0):08X}",
-                })
-                return base
+            objetos.append(objeto)
         no = u32(sessao, no)
         visitados += 1
-    base["motivo"] = "objeto 0x1F41/tipo 1 nao encontrado na lista da cena"
+    return cena, objetos
+
+
+def pertence_a_lista(sessao, objeto):
+    """True/False; None quando não foi possível ler a lista."""
+    try:
+        cena, objetos = _caminhar_lista(sessao)
+    except ValueError:
+        return None
+    return cena == 7 and objeto in objetos
+
+
+def localizar_controladores(sessao):
+    """Espelha FUN_801B0C80, percorrendo a lista INTEIRA (detecta duplicatas)."""
+    base = {"cena_0x805706E8": None, "instancias_validadas": [], "detalhes": []}
+    try:
+        cena, objetos = _caminhar_lista(sessao)
+    except ValueError as erro:
+        base["erro"] = str(erro)
+        return base
+    base["cena_0x805706E8"] = cena
+    if cena != 7:
+        base["motivo"] = "DAT_805706E8 != 7 (controlador pertence a cena 7)"
+        return base
+    for objeto in objetos:
+        identificacao = u32(sessao, objeto + 0x84)
+        tipo = u32(sessao, objeto + 0x88)
+        base["detalhes"].append({
+            "objeto": f"0x{objeto:08X}",
+            "id_0x84": identificacao, "tipo_0x88": tipo,
+        })
+        if identificacao == ID_ESPERADO and tipo == TIPO_ESPERADO:
+            base["instancias_validadas"].append({
+                "endereco": objeto,
+                "id_0x84": identificacao,
+                "tipo_0x88": tipo,
+                "flags_descritor_0x90": f"0x{(u32(sessao, objeto + 0x90) or 0):08X}",
+            })
+    if not base["instancias_validadas"]:
+        base["motivo"] = "objeto 0x1F41/tipo 1 nao encontrado na lista da cena"
     return base
 
 
 def capturar_amostra(sessao, obj, fase):
+    # 1. frame inicial
+    frame_ini = u32(sessao, FRAME)
+    # 2. coleta de todos os campos
+    cena = u32(sessao, DAT_CENA)
+    gate_script = u32(sessao, DAT_GATE_SCRIPT)
+    modo = u32(sessao, DAT_MODO)
+    estado = u32(sessao, DAT_ESTADO)
+    vtable = u32(sessao, obj)
+    identificacao = u32(sessao, obj + 0x84)
+    tipo = u32(sessao, obj + 0x88)
+    flags = u32(sessao, obj + 0x90)
+    ac = u32(sessao, obj + 0xAC)
+    bc = u32(sessao, obj + 0xBC)
+    posicao = [f32(sessao, obj + off) for off in (0x04, 0x08, 0x0C)]
+    yaw = f32(sessao, obj + 0x14)
+    # param_1[0x30]/[0x31] e [0x57..0x59] são índices de u32*, logo offset = índice*4
+    campo_30 = u32(sessao, obj + 0x30 * 4)
+    campo_31 = u32(sessao, obj + 0x31 * 4)
+    camera = [f32(sessao, obj + i * 4) for i in (0x57, 0x58, 0x59)]
+    pool = [u32(sessao, POOL + s * 4) for s in range(SLOTS_POOL)]
+    alvo_detalhe = descrever_alvo(sessao, bc, pool)
+
+    # 3. revalida a associação com a cena (presença na lista)
+    registrado = pertence_a_lista(sessao, obj)
+    # 4. relê os campos voláteis e a cena
+    bc_releitura = u32(sessao, obj + 0xBC)
+    ac_releitura = u32(sessao, obj + 0xAC)
+    cena_releitura = u32(sessao, DAT_CENA)
+    # 5. frame final por ÚLTIMO
+    frame_fim = u32(sessao, FRAME)
+
     amostra = {
         "timestamp": datetime.now().isoformat(timespec="milliseconds"),
         "fase": fase,
-        "frame_ini": u32(sessao, FRAME),
-        "gate_script_bit_3_ativo": bool((u32(sessao, DAT_GATE_SCRIPT) or 0) & 0x8),
-        "gate_script_scene_7": u32(sessao, DAT_CENA) == 7,
-        "cena_0x805706E8": u32(sessao, DAT_CENA),
-        "gate_script_0x8057118C": f"0x{(u32(sessao, DAT_GATE_SCRIPT) or 0):08X}",
-        "modo_0x805706E0": u32(sessao, DAT_MODO),
-        "estado_0x805711EC": u32(sessao, DAT_ESTADO),
+        "frame_ini": frame_ini,
+        "frame_fim": frame_fim,
+        "gate_script_bit_3_ativo": bool((gate_script or 0) & 0x8),
+        "gate_script_scene_7": cena_releitura == 7,
+        "cena_0x805706E8": cena_releitura,
+        "cena_ini": cena,
+        "gate_script_0x8057118C": f"0x{(gate_script or 0):08X}",
+        "modo_0x805706E0": modo,
+        "estado_0x805711EC": estado,
         "controlador": {
             "endereco": f"0x{obj:08X}",
-            "vtable": f"0x{u32(sessao, obj):08X}" if u32(sessao, obj) is not None else None,
-            "id_0x84": u32(sessao, obj + 0x84),
-            "tipo_0x88": u32(sessao, obj + 0x88),
-            "flags_descritor_0x90": f"0x{(u32(sessao, obj + 0x90) or 0):08X}",
-            "modo_montaria_0xAC": u32(sessao, obj + 0xAC),
-            "alvo_0xBC": None if (bc := u32(sessao, obj + 0xBC)) is None else f"0x{bc:08X}",
-            "posicao_mais_04_08_0C": [f32(sessao, obj + off) for off in (0x04, 0x08, 0x0C)],
-            "yaw_mais_14": f32(sessao, obj + 0x14),
-            # param_1[0x30]/[0x31] e [0x57..0x59] são índices de u32*,
-            # portanto os offsets de bytes são ×4.
-            "campo_indice_0x30": u32(sessao, obj + 0x30 * 4),
-            "campo_indice_0x31": u32(sessao, obj + 0x31 * 4),
-            "camera_57_59": [f32(sessao, obj + i * 4) for i in (0x57, 0x58, 0x59)],
+            "vtable": f"0x{vtable:08X}" if vtable is not None else None,
+            "id_0x84": identificacao,
+            "tipo_0x88": tipo,
+            "flags_descritor_0x90": f"0x{(flags or 0):08X}",
+            "modo_montaria_0xAC": ac,
+            "alvo_0xBC": None if bc is None else f"0x{bc:08X}",
+            "posicao_mais_04_08_0C": posicao,
+            "yaw_mais_14": yaw,
+            "campo_indice_0x30": campo_30,
+            "campo_indice_0x31": campo_31,
+            "camera_57_59": camera,
         },
-        "alvo_0xBC_detalhe": descrever_alvo(sessao, bc, [u32(sessao, POOL + s * 4) for s in range(SLOTS_POOL)]),
+        "alvo_0xBC_detalhe": alvo_detalhe,
+        "registrado_na_lista": registrado,
+        "alvo_0xBC_releitura": None if bc_releitura is None else f"0x{bc_releitura:08X}",
+        "modo_0xAC_releitura": ac_releitura,
     }
-    frame_fim = u32(sessao, FRAME)
-    bc_releitura = u32(sessao, obj + 0xBC)
-    ac_releitura = u32(sessao, obj + 0xAC)
-    amostra["frame_fim"] = frame_fim
-    amostra["alvo_0xBC_releitura"] = None if bc_releitura is None else f"0x{bc_releitura:08X}"
-    amostra["modo_0xAC_releitura"] = ac_releitura
     amostra["identidade_ainda_valida"] = (
-        u32(sessao, obj) == VT_CONTROLADOR
-        and u32(sessao, obj + 0x84) == ID_ESPERADO
-        and u32(sessao, obj + 0x88) == TIPO_ESPERADO
+        vtable == VT_CONTROLADOR
+        and identificacao == ID_ESPERADO
+        and tipo == TIPO_ESPERADO
+        and registrado is True
+        and cena_releitura == 7
     )
     amostra["amostra_coerente"] = (
-        amostra["frame_ini"] is not None and amostra["frame_ini"] == frame_fim
+        frame_ini is not None and frame_ini == frame_fim
         and bc is not None and bc == bc_releitura
-        and amostra["controlador"]["modo_montaria_0xAC"] == ac_releitura
+        and ac == ac_releitura
     )
     return amostra
 
 def resumo_amostras(amostras: list[dict]) -> dict:
+    total = len(amostras)
     # So considera amostras coerentes (frame estavel) e com identidade revalidada.
     amostras = [
         a for a in amostras
@@ -166,6 +223,7 @@ def resumo_amostras(amostras: list[dict]) -> dict:
     })
     return {
         "quantidade_amostras": len(amostras),
+        "amostras_descartadas": total - len(amostras),
         "amostras_coerentes": sum(bool(a.get("amostra_coerente")) for a in amostras),
         "amostras_com_gate_script_aberto": sum(
             bool(a.get("gate_script_bit_3_ativo") and a.get("gate_script_scene_7")) for a in amostras
