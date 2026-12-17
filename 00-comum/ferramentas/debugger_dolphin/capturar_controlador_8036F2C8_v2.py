@@ -71,34 +71,37 @@ def descrever_alvo(sessao, bc, pool):
 
 
 def localizar_controladores(sessao):
-    """Procura instâncias cujo primeiro word é a vtable 0x8036F2C8."""
-    ocorrencias = []
-    padrao = struct.pack(">I", VT_CONTROLADOR)
-    for nome, (base, tamanho) in REGIOES.items():
-        dados = sessao.ler(base, tamanho)
-        if dados is None:
-            continue
-        posicao = dados.find(padrao)
-        while posicao != -1:
-            if posicao % 4 == 0:
-                endereco = base + posicao
-                identificacao = u32(sessao, endereco + 0x84)
-                tipo = u32(sessao, endereco + 0x88)
-                flags = u32(sessao, endereco + 0x90)
-                ocorrencias.append({
-                    "endereco": endereco,
-                    "regiao": nome,
+    """Espelha FUN_801B0C80: busca na lista de objetos da cena registrada."""
+    cena = u32(sessao, DAT_CENA)
+    base = {"cena_0x805706E8": cena, "instancias_validadas": [], "detalhes": []}
+    if cena != 7:
+        base["motivo"] = "DAT_805706E8 != 7 (controlador pertence a cena 7)"
+        return base
+    indice = u32(sessao, 0x80471A18) or 0
+    no = u32(sessao, 0x8046D8D0 + indice * 0x4150)
+    visitados = 0
+    while no and visitados < 512:
+        objeto = u32(sessao, no + 0x08)
+        if objeto:
+            identificacao = u32(sessao, objeto + 0x84)
+            tipo = u32(sessao, objeto + 0x88)
+            base["detalhes"].append({
+                "no": f"0x{no:08X}", "objeto": f"0x{objeto:08X}",
+                "id_0x84": identificacao, "tipo_0x88": tipo,
+            })
+            if identificacao == ID_ESPERADO and tipo == TIPO_ESPERADO:
+                base["instancias_validadas"].append({
+                    "endereco": objeto,
+                    "no": no,
                     "id_0x84": identificacao,
                     "tipo_0x88": tipo,
-                    "flags_descritor_0x90": f"0x{(flags or 0):08X}",
-                    "valida": identificacao == ID_ESPERADO and tipo == TIPO_ESPERADO,
+                    "flags_descritor_0x90": f"0x{(u32(sessao, objeto + 0x90) or 0):08X}",
                 })
-            posicao = dados.find(padrao, posicao + 1)
-    return {
-        "ocorrencias": len(ocorrencias),
-        "detalhes": ocorrencias,
-        "instancias_validadas": [o for o in ocorrencias if o["valida"]],
-    }
+                return base
+        no = u32(sessao, no)
+        visitados += 1
+    base["motivo"] = "objeto 0x1F41/tipo 1 nao encontrado na lista da cena"
+    return base
 
 
 def capturar_amostra(sessao, obj, fase):
@@ -136,6 +139,11 @@ def capturar_amostra(sessao, obj, fase):
     amostra["frame_fim"] = frame_fim
     amostra["alvo_0xBC_releitura"] = None if bc_releitura is None else f"0x{bc_releitura:08X}"
     amostra["modo_0xAC_releitura"] = ac_releitura
+    amostra["identidade_ainda_valida"] = (
+        u32(sessao, obj) == VT_CONTROLADOR
+        and u32(sessao, obj + 0x84) == ID_ESPERADO
+        and u32(sessao, obj + 0x88) == TIPO_ESPERADO
+    )
     amostra["amostra_coerente"] = (
         amostra["frame_ini"] is not None and amostra["frame_ini"] == frame_fim
         and bc is not None and bc == bc_releitura
@@ -144,6 +152,11 @@ def capturar_amostra(sessao, obj, fase):
     return amostra
 
 def resumo_amostras(amostras: list[dict]) -> dict:
+    # So considera amostras coerentes (frame estavel) e com identidade revalidada.
+    amostras = [
+        a for a in amostras
+        if a.get("amostra_coerente") and a.get("identidade_ainda_valida")
+    ]
     ac_ativo = [a for a in amostras if a["controlador"].get("modo_montaria_0xAC") == 1]
     bc_ativo = [a for a in amostras if a["controlador"].get("alvo_0xBC") not in (None, "0x00000000")]
     destinos = sorted({a["controlador"]["alvo_0xBC"] for a in bc_ativo})
@@ -201,7 +214,11 @@ def main() -> int:
             inicio = time.monotonic()
             proxima = inicio
             while time.monotonic() - inicio < args.duracao:
-                amostras.append(capturar_amostra(sessao, obj, args.fase))
+                amostra = capturar_amostra(sessao, obj, args.fase)
+                amostras.append(amostra)
+                if not amostra.get("identidade_ainda_valida"):
+                    resultado_parada = "identidade invalidada (transicao/destruicao)"
+                    break
                 proxima += args.intervalo
                 espera = proxima - time.monotonic()
                 if espera > 0:
@@ -212,6 +229,7 @@ def main() -> int:
                 "mem1_base": f"0x{sessao.mem1:X}" if sessao.mem1 else None,
                 "mem2_base": f"0x{sessao.mem2:X}" if sessao.mem2 else None,
                 "busca_controlador": busca,
+                "motivo_parada": locals().get("resultado_parada", "duracao concluida"),
                 "resumo": resumo_amostras(amostras),
                 "amostras": amostras,
             }
