@@ -1,4 +1,4 @@
-# ESTADO CONSOLIDADO - RF-Coop (atualizado 14/12/2026, HEAD `24e0a81d`)
+# ESTADO CONSOLIDADO - RF-Coop (atualizado 16/12/2026, HEAD `79cd40ef`)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em
 `LOG.md`; o registro de sessões antigas fica em `ESTADO_ATUAL.md` (legado).
@@ -1246,4 +1246,19 @@ offline.
   bloqueio preciso = offset de posição runtime. Evidências em
   `00-comum/evidencias/poc_pc07/`; detalhe no adendo de execução do
   `ADENDO_PROFUNDIDADE4_E_VARREDURA_9C.md`.
+
+---
+
+## Correção 16/12/2026 - dependências do ciclo do Player
+
+- `FUN_800B3C44` é **mista**: além do núcleo por instância, `FUN_800B38AC` lê
+  `DAT_80570738` e `FUN_800B3880` lê `DAT_80499214`.
+- `FUN_800B4428` é **mista**: integração/posição/yaw por instância, mas a colisão
+  consulta a cena global `DAT_8046D8C8 + DAT_80471A18*0x4150` via `FUN_800B42E4`.
+- `FUN_800B5F28` é **mista (pendente)**: `FUN_800AE9B4` → `FUN_80040728` não auditada.
+- `FUN_8007E314`: slots `+0x154/+0x178` alcançam a tabela de ações global
+  `DAT_805711D4`; `+0x140/+0x17C/+0x15C` não estão totalmente fechados.
+- Conclusão: o ciclo `m0C/m10` **não está demonstrado independente** do estado
+  global. A arquitetura P2 permanece **PROVÁVEL**, não provada.
+- Detalhe: `analises/TABELA_DEPENDENCIAS_CICLO_PLAYER.md`.
 
