@@ -125,3 +125,63 @@ Identidade nó↔Player estática mantida (`FUN_80075094:12656-12657`).
 3. **Verificar `FUN_800ab3f4`/`FUN_800ab38c`** (cópias de bloco de 0x1A8 bytes
    a partir de +0x20) como possível restauração de estado que carrega o bit 31.
 4. Só depois de 1–3: discutir a POC de P2 (continua **não aprovada**).
+
+---
+
+## 9. RODADA 3 — semântica e chamadores de FUN_800AEA44 (C)
+
+### 9.1 Semântica corrigida (pelos bytes)
+
+`0x800AEAD4 = rlwimi r0, r4, 31, 0, 0` usa o **r4 original** (não o
+normalizado) para o bit 31, com máscara de 1 bit:
+
+```c
+p->flags_9c = (p->flags_9c & 0x7FFFFFFF) | ((r4 & 1) << 31);
+// filhos (+0x34 de 8 ponteiros +0x164C..+0x166C): flag invertida (r4==0)?1:0
+```
+
+| r4 | bit 31 Player | flag filhos |
+|---|---|---|
+| 0 | 0 | 1 |
+| 1 | 1 | 0 |
+| 2 | 0 | 0 |
+| -1 | 1 | 0 |
+
+Só `r4 & 1 == 1` liga o gate.
+
+### 9.2 Chamadores de +0x68 (seta 1) no decomp (C)
+
+| Chamador | Destino | Contexto |
+|---|---|---|
+| **`FUN_800622F8` (`decomp_002.c:242`)** | objeto sendo montado, arg **constante 1** | **PRIMEIRA ATIVAÇÃO — durante a criação** |
+| `FUN_801173D4` (`decomp_008.c:12099`) | `DAT_80571140` | opcode evento **0x2D** (re-habilitação runtime) |
+| `FUN_80109BD8` (`decomp_008.c:1154`) | busca por +0x154 | opcode **0x187** (runtime) |
+| `FUN_800AE1E4`, `FUN_801E7CB8/E04` | save/desabilita/restaura | suspensão temporária |
+| `FUN_800a4490` (`decomp_004.c:250`), `FUN_801e7cb8` (`decomp_016.c:13249`) | arg **0** | teardown |
+
+### 9.3 Conclusão da origem do bit 31 (C — fecha a questão)
+
+`FUN_8007DF64` (slot **+0x48** do Player) → `FUN_800622F8` →
+`decomp_002.c:242`: `(**(piVar5 + 0x68))(piVar5, 1)` com **constante 1**.
+
+Cadeia completa: `FUN_800EB4F0 → FUN_800AFB38 → +0x48 FUN_8007DF64 →
+FUN_800622F8 → vtable+0x68 FUN_800AEA44(p, 1)` — **ativação pré-registro**, antes
+da publicação em DAT_80571140. Coerente com os objetos de pool observados com
+bit 31 = 1.
+
+### 9.4 Respostas finais
+
+1. **Primeira ativação:** o próprio construtor visual `FUN_800622F8` com
+   constante **1** — não é evento.
+2. **Opcodes 0x2D/0x187:** caminhos de re-habilitação/suspensão em runtime.
+3. **r4:** constante **1** na criação.
+4. **Momento:** dentro de `FUN_800EB4F0`, antes de `FUN_80075094` publicar o
+   ponteiro e registrar na lista.
+5. **Prova do destino:** `piVar5` = `param_1` da `FUN_800622F8` = `param_9` de
+   `FUN_8007DF64` = o objeto em construção com vtable 0x80366250.
+
+**Implicação para o P2:** uma segunda instância criada pela mesma fábrica
+recebe o bit 31 = 1 automaticamente pelo construtor — **não é preciso replicar
+o comando de evento**. O bloqueio real do P2 volta a ser o já mapeado no
+ciclo de vida (singleton `DAT_80571140`, tabelas de input por índice), não o
+bit 31.

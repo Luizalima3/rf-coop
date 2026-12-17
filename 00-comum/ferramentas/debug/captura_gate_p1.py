@@ -82,6 +82,8 @@ def main():
             "decomp_002.c:16420 FUN_8007AEDC (objeto em no+8)",
             "decomp_002.c:12496 FUN_80074EB8 (gate piVar3[0x27] < 0)",
             "decomp_002.c:62 FUN_80061FF8 (zera +0x9C da instancia)",
+            "decomp_002.c:242 FUN_800622F8 (vtable+0x68 p,1) = PRIMEIRA ATIVACAO",
+            "asm_FUN_800AEA44: rlwimi r0,r4,31,0,0 = seta bit31 se (r4&1)",
         ],
         "vtable_player_esperada": hex(VT_PLAYER_REF),
         "resumo": resumo,
