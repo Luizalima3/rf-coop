@@ -1,0 +1,15 @@
+{
+  "quando": "2026-12-17T02:51:56",
+  "pid": 27852,
+  "mem1": "0x28900B80000",
+  "mem2": "0x28902BC0000",
+  "frame": "0x0000F1C7",
+  "DAT_805706E0": "0x00000004",
+  "DAT_805711EC": "0x00000000",
+  "pool7": "0x929EA3A0",
+  "assinaturas_vtable": [
+    "0x8036F2C8"
+  ],
+  "ocorrencias": 0,
+  "registros": []
+}
