@@ -185,3 +185,86 @@ Classificação: **H** (hipótese arquitetural fundamentada). O que falta provar
 **Isto é mais promissor do que escrever diretamente em `+0x1A8`**, mas não é uma
 sequência validada em execução. O veredito do documento permanece
 **INCONCLUSIVO**, com a POC bloqueada.
+
+---
+
+## 9. Caminhos indiretos do teardown (auditoria 17/12)
+
+### 9.1 `FUN_800B3DC0` (`decomp_004.c:13355`)
+
+Se `+0xE88` bit 31 estiver setado e `+0xDA4 != 0`:
+```c
+(*(action->vtable + 0x10))(action, player);
+(*(action->vtable + 0x1C))(action, player);
+player[0xDAC + action[1]]++;   /* contador por acao */
+player[0xDA8] = player[0xDA4];
+player[0xEB4] = player[0xCEC];
+player[0xDA4] = 0;
+```
+Os dois callbacks são métodos do **objeto de ação** (tabela global estática) e
+recebem o Player. A auditoria das 36 ações já mostrou: 0 escritas diretas no
+objeto/globais em profundidade 1; profundidade 2 alcança RNG/contadores em 3
+métodos. **Classificação: P** para comprometer P1; os dois métodos específicos
+da ação corrente só podem ser identificados em runtime.
+
+### 9.2 `FUN_800B2E68` (`decomp_004.c:12469`)
+
+```c
+uVar1 = *(int *)(param_1 + 0xf18);
+(*(*(int *)(param_1 + 0xf0c) + 0x40))(param_1 + 0xf0c);
+return uVar1;
+```
+Escritores de `+0xF0C` no DOL:
+
+| Local | Valor |
+|---|---|
+| `decomp_017.c:647` | `0` |
+| `decomp_017.c:650` | `param_1 + 0xF08` (subobjeto embutido) |
+| `decomp_003.c:6953` | `puVar4[0x16]` |
+
+O objeto chamado é `*(Player+0xF0C)`; o slot `+0x40` e a propriedade dos recursos
+liberados por ele **não estão identificados** → **P**.
+
+### 9.3 `FUN_8007E848` (`decomp_002.c:19391`)
+
+Percorre `+0x324/+0x328`; para cada filho:
+`FUN_800A24D4(filho+0x27C)`, `filho->vtable+0x18`, `filho->vtable+0x08(filho,1)`,
+zera a entrada. Depois libera o array no heap e zera `+0x324/+0x328`; ao final
+`FUN_800A24D4(+0x27C)` e `FUN_80062284`.
+
+O array de filhos é **por instância (C)**. Se os filhos compartilham recursos
+L1/L2/L3 com P1 é questão de **refcount** → **P** (ledger).
+
+### 9.4 `FUN_800AF8A0` (ledger de liberação, `decomp_004.c:9891`)
+
+| Recurso | Liberação observada |
+|---|---|
+| handle de modelo `+0x59A` | `FUN_80058638(&DAT_80469958, ...)` |
+| `+0x3CC` | `FUN_800CFCE4(+0x3CC, -1)` |
+| `+0x3C3` | `FUN_800CE518(+0x3C3, 0)` |
+| `+0x4AC` | `FUN_800DC60C(+0x4AC, -1)` |
+| `+0x428` | `FUN_8014BBB0(+0x428, -1)` |
+| `+0x36C` | `FUN_80153F04(+0x36C, -1)` |
+| `+0x1FC`, `+0x27C`, visual | `FUN_8007DE94(param, 0)` |
+| bloco do Player | devolvido ao heap se `param_2 > 0` |
+
+**Lacuna:** as liberações de L1/L2 do personagem (`FUN_80057C10`,
+`FUN_80058468`) **não aparecem** nesse corpo. Podem estar dentro de
+`FUN_80058638` ou da limpeza visual → **P**.
+
+### 9.5 `Player+0x1604/+0x1608` e a tabela de callbacks adiados
+
+- Únicos escritores no DOL descompilado: `decomp_014.c:1080-81`, com
+  `DAT_804890C8/CC` (zero).
+- `FUN_800B2AF0` registra `(param_1, param_2)` no primeiro slot livre de 10 de
+  `DAT_8049F178`/`DAT_8049F150` (`decomp_004.c:12259-12271`).
+- `FUN_800B5BF0` percorre, executa e zera os ponteiros.
+- Como `+0x1604/+0x1608` só são zerados no DOL, o caminho tende a não ser
+  ativado para instância nova. **Módulos REL não foram analisados** → **P**.
+
+### 9.6 Veredito desta camada
+
+A sequência de desativação/destruição continua **HIPÓTESE** bem fundamentada:
+o singleton é contornado sem perder o decremento de `DAT_8049E470[1]`, mas os
+três caminhos indiretos (ação, `+0xF0C`, filhos) e o ledger L1/L2/L3 **não estão
+fechados**. **POC bloqueada.**
