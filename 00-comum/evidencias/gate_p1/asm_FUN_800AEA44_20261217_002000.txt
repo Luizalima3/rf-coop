@@ -1,0 +1,47 @@
+FUN_800AEA44 (vtable+0x68) — dump read-only Dolphin
+SHA256: db1b216daae3b832354e5c64b32b21ce9a94e19569ddd51f3893c9b968bb103f
+Tamanho: 156 bytes
+Slot+0x68 = 0x800AEA44
+
+0x800AEA44: 80 C3 16 4C  lwz        r6, 0x164c(r3)
+0x800AEA48: 7C 80 00 34  cntlzw     r0, r4
+0x800AEA4C: 54 00 D9 7E  srwi       r0, r0, 5
+0x800AEA50: 2C 06 00 00  cmpwi      r6, 0
+0x800AEA54: 41 82 00 08  beq        0x800aea5c
+0x800AEA58: 90 06 00 34  stw        r0, 0x34(r6)
+0x800AEA5C: 80 C3 16 50  lwz        r6, 0x1650(r3)
+0x800AEA60: 2C 06 00 00  cmpwi      r6, 0
+0x800AEA64: 41 82 00 08  beq        0x800aea6c
+0x800AEA68: 90 06 00 34  stw        r0, 0x34(r6)
+0x800AEA6C: 80 C3 16 54  lwz        r6, 0x1654(r3)
+0x800AEA70: 38 A3 00 08  addi       r5, r3, 8
+0x800AEA74: 2C 06 00 00  cmpwi      r6, 0
+0x800AEA78: 41 82 00 08  beq        0x800aea80
+0x800AEA7C: 90 06 00 34  stw        r0, 0x34(r6)
+0x800AEA80: 80 C5 16 50  lwz        r6, 0x1650(r5)
+0x800AEA84: 2C 06 00 00  cmpwi      r6, 0
+0x800AEA88: 41 82 00 08  beq        0x800aea90
+0x800AEA8C: 90 06 00 34  stw        r0, 0x34(r6)
+0x800AEA90: 80 C5 16 54  lwz        r6, 0x1654(r5)
+0x800AEA94: 2C 06 00 00  cmpwi      r6, 0
+0x800AEA98: 41 82 00 08  beq        0x800aeaa0
+0x800AEA9C: 90 06 00 34  stw        r0, 0x34(r6)
+0x800AEAA0: 80 C5 16 58  lwz        r6, 0x1658(r5)
+0x800AEAA4: 2C 06 00 00  cmpwi      r6, 0
+0x800AEAA8: 41 82 00 08  beq        0x800aeab0
+0x800AEAAC: 90 06 00 34  stw        r0, 0x34(r6)
+0x800AEAB0: 80 C5 16 5C  lwz        r6, 0x165c(r5)
+0x800AEAB4: 2C 06 00 00  cmpwi      r6, 0
+0x800AEAB8: 41 82 00 08  beq        0x800aeac0
+0x800AEABC: 90 06 00 34  stw        r0, 0x34(r6)
+0x800AEAC0: 80 A3 16 6C  lwz        r5, 0x166c(r3)
+0x800AEAC4: 2C 05 00 00  cmpwi      r5, 0
+0x800AEAC8: 41 82 00 08  beq        0x800aead0
+0x800AEACC: 90 05 00 34  stw        r0, 0x34(r5)
+0x800AEAD0: 80 03 00 9C  lwz        r0, 0x9c(r3)
+0x800AEAD4: 50 80 F8 00  rlwimi     r0, r4, 0x1f, 0, 0
+0x800AEAD8: 90 03 00 9C  stw        r0, 0x9c(r3)
+0x800AEADC: 4E 80 00 20  blr        
+
+JANELA AD0-ADF: 80 03 00 9C 50 80 F8 00 90 03 00 9C 4E 80 00 20
+Instrucao AD4 word: 0x5080F800
