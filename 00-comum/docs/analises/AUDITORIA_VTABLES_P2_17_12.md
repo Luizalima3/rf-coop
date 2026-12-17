@@ -116,3 +116,72 @@ A POC continua bloqueada.
    por `+0x1F4` (buscar chamadas indiretas após o retorno em todos os 27 dumps).
 2. Reconstituir a desativação normal em `FUN_800B29B0` → `FUN_800B2508(param,0)`.
 3. Confirmar em runtime o valor de `Player+0x9C` bit 31 nos casos 0 e 1.
+
+---
+
+## 8. Desativação antecipada e destruição (auditoria 17/12)
+
+### 8.1 Mecanismo do `+0x140`
+
+`FUN_8005A80C` (slot `+0x140`), desmontada do DOL:
+
+```asm
+8005A80C: lwz r3, 0x1a8(r3)
+8005A810: blr
+```
+
+Isto é, `+0x140()` retorna **`objeto+0x1A8`**. **C.**
+
+`FUN_800B2508(param, 0)` (slot `+0x144`) grava `+0x1A8 = 0` e `+0x2BC = 0`,
+chama `FUN_8011940C` e `FUN_8014C15C`. Depois disso, `+0x140()` retorna **0**.
+**C.**
+
+### 8.2 Consequência em FUN_800B29B0
+
+`DAT_80571140` só aparece dentro de `if (vtable_140(param_1) != 0)`, junto de
+`FUN_8006D7CC(pool[0])`. Com a desativação antecipada, o bloco é **pulado**.
+
+Verificação de profundidade 1 nos demais calleos de `FUN_800B29B0`
+(`FUN_800B2E68`, `FUN_800B3DC0`, `FUN_800B516C`, `FUN_8014C23C`, `FUN_80157E6C`,
+`FUN_80157F30`, `FUN_8007E848`, `FUN_800B2AF0`): **nenhum** referencia
+`DAT_80571140`, `DAT_804863D8`, a lista de atores ou a de Player Objects.
+**C** pela busca textual; chamadas indiretas **P**.
+
+`FUN_8006D7CC → FUN_800C4F2C` acessa o singleton em profundidade 2, mas só é
+alcançado **dentro** do bloco pulado. **C.**
+
+### 8.3 Destrutor do caso 1
+
+`FUN_800EB900` (`vtable+0x08` do caso 1) chama `FUN_800AF8A0` (limpeza de
+recursos do Player) e devolve o bloco ao heap. Nenhum acesso ao singleton ou às
+listas em profundidade 1. **C.** Os refcounts L1/L2/L3 continuam no ledger
+conhecido (**P**).
+
+### 8.4 Callbacks da estrutura MS00_1_F
+
+| Campo | Valor | Assembly | Classe |
+|---|---|---|---|
+| `+0x14` | `0` | ponteiro nulo | C |
+| `+0x18` | `0x800ED694` | não auditado em detalhe | P |
+| `+0x1C` | `0x800EEEC0` | não auditado em detalhe | P |
+| `+0x20` | `0x800AE628` | `blr` (função vazia) | **C** |
+| `+0x24` | `0x800EF9B8` | `li r3,0; blr` (retorna 0) | **C** |
+
+### 8.5 Sequência proposta
+
+```
+P2->vtable+0x144(P2, 0)      # desativa antes; +0x1A8 = 0
+remover P2 de 0x8046AD74     # FUN_8007AFF0 com P2+0x15C
+FUN_800B29B0(P2)            # +0x140() == 0 -> pula o bloco do singleton
+FUN_800EB900(P2, 1)         # destrutor do caso 1
+```
+
+Classificação: **H** (hipótese arquitetural fundamentada). O que falta provar:
+- efeitos de runtime das liberações pós-bloco (`FUN_800B2E68`, `FUN_800B3DC0`,
+  `FUN_8007E848`, refcounts L1/L2/L3);
+- se algum consumidor ainda usa `+0x24` da estrutura MS00_1_F;
+- se o contador `DAT_8049E2E0[1]` fica documentado (vazamento conhecido).
+
+**Isto é mais promissor do que escrever diretamente em `+0x1A8`**, mas não é uma
+sequência validada em execução. O veredito do documento permanece
+**INCONCLUSIVO**, com a POC bloqueada.
