@@ -1,0 +1,132 @@
+[
+ {
+  "iter": 0,
+  "ts": "2026-12-16T23:32:02",
+  "frame_80570FF4": 14671,
+  "player_DAT_80571140": 0,
+  "pool0": 2459846880,
+  "lista0_8046AD74": {
+   "head": 0,
+   "tail": 0,
+   "count": 0
+  },
+  "listaB_8046B7E4": {
+   "count": 1
+  },
+  "slots": [],
+  "lista0_nos": [],
+  "listaB_nos": [
+   {
+    "no": "0x80489664",
+    "obj": "0x929ea3a0",
+    "vtable": "0x80363e80",
+    "obj_9c": "0xa8000000",
+    "obj_9c_bit31": true
+   }
+  ]
+ },
+ {
+  "iter": 1,
+  "ts": "2026-12-16T23:32:03",
+  "frame_80570FF4": 14671,
+  "player_DAT_80571140": 0,
+  "pool0": 2459846880,
+  "lista0_8046AD74": {
+   "head": 0,
+   "tail": 0,
+   "count": 0
+  },
+  "listaB_8046B7E4": {
+   "count": 1
+  },
+  "slots": [],
+  "lista0_nos": [],
+  "listaB_nos": [
+   {
+    "no": "0x80489664",
+    "obj": "0x929ea3a0",
+    "vtable": "0x80363e80",
+    "obj_9c": "0xa8000000",
+    "obj_9c_bit31": true
+   }
+  ]
+ },
+ {
+  "iter": 2,
+  "ts": "2026-12-16T23:32:04",
+  "frame_80570FF4": 14671,
+  "player_DAT_80571140": 0,
+  "pool0": 2459846880,
+  "lista0_8046AD74": {
+   "head": 0,
+   "tail": 0,
+   "count": 0
+  },
+  "listaB_8046B7E4": {
+   "count": 1
+  },
+  "slots": [],
+  "lista0_nos": [],
+  "listaB_nos": [
+   {
+    "no": "0x80489664",
+    "obj": "0x929ea3a0",
+    "vtable": "0x80363e80",
+    "obj_9c": "0xa8000000",
+    "obj_9c_bit31": true
+   }
+  ]
+ },
+ {
+  "iter": 3,
+  "ts": "2026-12-16T23:32:05",
+  "frame_80570FF4": 14671,
+  "player_DAT_80571140": 0,
+  "pool0": 2459846880,
+  "lista0_8046AD74": {
+   "head": 0,
+   "tail": 0,
+   "count": 0
+  },
+  "listaB_8046B7E4": {
+   "count": 1
+  },
+  "slots": [],
+  "lista0_nos": [],
+  "listaB_nos": [
+   {
+    "no": "0x80489664",
+    "obj": "0x929ea3a0",
+    "vtable": "0x80363e80",
+    "obj_9c": "0xa8000000",
+    "obj_9c_bit31": true
+   }
+  ]
+ },
+ {
+  "iter": 4,
+  "ts": "2026-12-16T23:32:06",
+  "frame_80570FF4": 14671,
+  "player_DAT_80571140": 0,
+  "pool0": 2459846880,
+  "lista0_8046AD74": {
+   "head": 0,
+   "tail": 0,
+   "count": 0
+  },
+  "listaB_8046B7E4": {
+   "count": 1
+  },
+  "slots": [],
+  "lista0_nos": [],
+  "listaB_nos": [
+   {
+    "no": "0x80489664",
+    "obj": "0x929ea3a0",
+    "vtable": "0x80363e80",
+    "obj_9c": "0xa8000000",
+    "obj_9c_bit31": true
+   }
+  ]
+ }
+]

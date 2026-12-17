@@ -1,0 +1,189 @@
+{
+  "ferramenta": "captura_gate_p1.py",
+  "modo": "read-only (ReadProcessMemory, sem GDB stub)",
+  "hipotese_testada": "o objeto em no+8 da lista 0x8046AD74 e o gate bit31 de P+0x9C durante a inicializacao e em jogo",
+  "referencias_estaticas": [
+    "decomp_004.c FUN_80075094 (cria, registra, grava no em +0x15C)",
+    "decomp_002.c:16420 FUN_8007AEDC (objeto em no+8)",
+    "decomp_002.c:12496 FUN_80074EB8 (gate piVar3[0x27] < 0)",
+    "decomp_002.c:62 FUN_80061FF8 (zera +0x9C da instancia)"
+  ],
+  "vtable_player_esperada": "0x80366250",
+  "resumo": {
+    "n_amostras": 15,
+    "n_coerentes": 0,
+    "identidade_confirmada_em_todas": true,
+    "bit31_observado": [],
+    "bit31_mudou_durante_captura": false,
+    "vtable_player_ok_em_todas": false,
+    "bit31_em_coerentes": [],
+    "transicao_bit31_em_coerentes": false
+  },
+  "amostras": [
+    {
+      "timestamp": "2026-12-16T23:33:19.316",
+      "frame_inicio": 15677,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 15677,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:19.917",
+      "frame_inicio": 15713,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 15713,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:20.518",
+      "frame_inicio": 15749,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 15749,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:21.119",
+      "frame_inicio": 15785,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 15785,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:21.720",
+      "frame_inicio": 15821,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 15821,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:22.320",
+      "frame_inicio": 15857,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 15857,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:22.921",
+      "frame_inicio": 15893,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 15893,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:23.522",
+      "frame_inicio": 15929,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 15929,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:24.123",
+      "frame_inicio": 15965,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 15965,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:24.723",
+      "frame_inicio": 16001,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 16001,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:25.324",
+      "frame_inicio": 16037,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 16037,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:25.925",
+      "frame_inicio": 16073,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 16073,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:26.525",
+      "frame_inicio": 16109,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 16109,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:27.125",
+      "frame_inicio": 16145,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 16145,
+      "amostra_coerente": false
+    },
+    {
+      "timestamp": "2026-12-16T23:33:27.726",
+      "frame_inicio": 16181,
+      "player_ptr": 0,
+      "player_plausivel": false,
+      "list_head": 2152115572,
+      "list_count": 0,
+      "erro": "DAT_80571140 não é ponteiro plausível",
+      "frame_fim": 16181,
+      "amostra_coerente": false
+    }
+  ]
+}

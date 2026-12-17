@@ -34,6 +34,10 @@ VT_RAGUNA_REF = 0x803500D0
 VT_RAGUNA_POOL0 = 0x80363E80
 VT_CONHECIDAS = {VT_RAGUNA_REF, VT_RAGUNA_POOL0}
 KPAD0 = 0x803BF6E8             # buffer KPADStatus canal 0 (+0x843 bit0 = A; stick +0x60/+0x64)
+LISTA_ACOES = 0x8046AD74       # cabeça da lista de objetos atualizados (FUN_80074EB8)
+NODE_OBJ_OFF = 0x08            # nó+8 = objeto (FUN_8007AEDC: [0]=next,[1]=prev,[2]=obj)
+NODE_PTR_OFF = 0x15C           # Player+0x15C = nó da lista (FUN_80075094)
+FLAGS_9C_OFF = 0x9C           # Player+0x9C = flags; bit 31 = gate de atualização
 
 MEM1_START, MEM1_END = 0x80000000, 0x81800000
 MEM2_START, MEM2_END = 0x90000000, 0x94000000
@@ -291,7 +295,95 @@ class SessaoLeitura:
             "stick_y_0x64": struct.unpack(">f", raw[0x64:0x68])[0],
         }
 
+    def captura_gate_p1(self):
+        """Captura read-only da identidade do gate da lista 0x8046AD74.
+
+        Prova dinâmica do encadeamento estático (FUN_80075094 → FUN_8007AEDC →
+        FUN_80074EB8): o objeto no nó+8 da lista é o mesmo ponteiro em
+        DAT_80571140, e registra o valor completo de P+0x9C para localizar o
+        momento em que o bit 31 é ligado. Nenhuma escrita.
+
+        Coerência temporal (ReadProcessMemory NÃO é atômica): frame counter é
+        lido antes e depois, e P/N/N+8 são relidos ao final. A amostra só é
+        conclusiva se amostra_coerente == true.
+        """
+        fr_ini = self.u32(FRAMECNT)
+        p = self.u32(PLAYER_OBJ)
+        capt = {
+            "timestamp": datetime.now().isoformat(timespec="milliseconds"),
+            "frame_inicio": fr_ini,
+            "player_ptr": p,
+            "player_plausivel": self.ponteiro_plausivel(p),
+            "list_head": LISTA_ACOES,
+            "list_count": self.u32(LISTA_ACOES + 8),
+        }
+        if not capt["player_plausivel"]:
+            capt["erro"] = "DAT_80571140 não é ponteiro plausível"
+            capt["frame_fim"] = self.u32(FRAMECNT)
+            capt["amostra_coerente"] = False
+            return capt
+        capt["player_vtable"] = self.u32(p)
+        capt["vtable_esperada_ok"] = capt["player_vtable"] == VT_PLAYER_REF
+        capt["flags_9c"] = self.u32(p + FLAGS_9C_OFF)
+        capt["flags_9c_bit31"] = (
+            None if capt["flags_9c"] is None else bool(capt["flags_9c"] >> 31))
+        capt["flags_9c_hex"] = (
+            None if capt["flags_9c"] is None else "0x%08X" % capt["flags_9c"])
+        capt["player_plus_1a8"] = self.u32(p + 0x1A8)
+        n = self.u32(p + NODE_PTR_OFF)
+        capt["node_ptr"] = n
+        capt["node_plausivel"] = self.ponteiro_plausivel(n)
+        if capt["node_plausivel"]:
+            capt["node_obj"] = self.u32(n + NODE_OBJ_OFF)
+            capt["identidade_no_igual_player"] = capt["node_obj"] == p
+            capt["node_obj_vtable"] = self.u32(capt["node_obj"])
+        else:
+            capt["erro_node"] = "P+0x15C não é ponteiro plausível"
+        # --- releitura para coerência temporal ---
+        capt["player_ptr_releitura"] = self.u32(PLAYER_OBJ)
+        capt["node_ptr_releitura"] = (
+            None if capt["player_ptr_releitura"] is None
+            else self.u32(capt["player_ptr_releitura"] + NODE_PTR_OFF))
+        capt["node_obj_releitura"] = (
+            None if not self.ponteiro_plausivel(capt["node_ptr_releitura"])
+            else self.u32(capt["node_ptr_releitura"] + NODE_OBJ_OFF))
+        capt["frame_fim"] = self.u32(FRAMECNT)
+        return self.avaliar_coerencia_temporal(capt)
+
     def fechar(self):
         if self.handle:
             kernel32.CloseHandle(self.handle)
             self.handle = None
+
+    @staticmethod
+    def avaliar_coerencia_temporal(cap):
+        """Regra pura de coerência temporal de uma amostra (testável sem Dolphin).
+
+        Uma amostra só é evidência conclusiva sobre o bit 31 se os campos lidos
+        pertencem ao mesmo estado do jogo (frame counter não mudou, P e N
+        estáveis, identidade nó→Player mantida na releitura).
+        """
+        ok = True
+        # frame estável: lido antes e depois dentro da própria captura
+        fr_a, fr_b = cap.get("frame_inicio"), cap.get("frame_fim")
+        frame_estavel = (fr_a is not None and fr_a == fr_b)
+        cap["frame_estavel"] = frame_estavel
+        ok = ok and frame_estavel
+        # ponteiros estáveis entre captura e releitura
+        p_ini, p_fim = cap.get("player_ptr"), cap.get("player_ptr_releitura")
+        cap["player_ptr_estavel"] = (p_ini is not None and p_ini == p_fim)
+        ok = ok and cap["player_ptr_estavel"]
+        n_ini, n_fim = cap.get("node_ptr"), cap.get("node_ptr_releitura")
+        cap["no_estavel"] = (n_ini is not None and n_ini == n_fim)
+        ok = ok and cap["no_estavel"]
+        # identidade mantida na releitura
+        p_rel = cap.get("player_ptr_releitura")
+        nobj_rel = cap.get("node_obj_releitura")
+        if p_rel is not None and nobj_rel is not None:
+            cap["identidade_estavel"] = (nobj_rel == p_rel)
+            ok = ok and cap["identidade_estavel"]
+        else:
+            cap["identidade_estavel"] = False
+            ok = False
+        cap["amostra_coerente"] = ok
+        return cap
