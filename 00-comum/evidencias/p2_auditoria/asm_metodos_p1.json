@@ -1,0 +1,170 @@
+{
+  "quando": "2026-12-17T02:07:26",
+  "dol": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\decomp\\decomp_ruf\\original\\main.dol",
+  "dol_sha256": "6257218c1bd7c86c648999d0510fed5c7b5ac341f9805fade5505013c99cae11",
+  "metodos": [
+    {
+      "endereco": "0x8007E848",
+      "tamanho": "0x128",
+      "origem": "DOL/main.dol",
+      "sha256": "d06ed5cf4504a06ae1e9c6a4bed71ef28d68a29f2eaee1198fc6e8d473de79ef",
+      "bytes_iniciais": "9421ffe07c0802a690010024bf61000c7c7b1b78800303282c000000418200e83ba000003bc000003be0000048000060807b03247f83f02e2c1c000041820048",
+      "papel": "destroi filhos de +0x324/+0x328 e libera o array",
+      "chamadas": [
+        "FUN_800A24D4",
+        "FUN_80062284"
+      ],
+      "globais": [],
+      "classe": "C (array por instancia) / P (refcounts)"
+    },
+    {
+      "endereco": "0x800908C8",
+      "tamanho": "0x1FC",
+      "origem": "DOL/main.dol",
+      "sha256": "9da3731389c62e7f40aa38626698d523b04f212ef5845780ec5516eebc64e2d6",
+      "bytes_iniciais": "9421fff07c0802a69001001493e1000c93c100087c7e1b784bfc3d053880037238a0000038c0000038e0ffff4bfc04e17c7f1b78386000014bfc02157fe3fb78",
+      "papel": "copia bloco para o Player (+0xEC4..+0xF38, inclui +0xF0C/+0xF18)",
+      "chamadas": [],
+      "globais": [],
+      "classe": "C (copia) / P (origem de puVar4)"
+    },
+    {
+      "endereco": "0x800AF8A0",
+      "tamanho": "0x128",
+      "origem": "DOL/main.dol",
+      "sha256": "1db3a5656b304307cf5177c8d8d4b5a30c05ceb6d40a6df04a37bda734e15503",
+      "bytes_iniciais": "9421fff07c0802a62c0300009001001493e1000c7c9f237893c100087c7e1b78418200ec800316683c808035388442ac2c000000908300004182001c4bfa4d09",
+      "papel": "limpeza de recursos do Player",
+      "chamadas": [
+        "FUN_80058638",
+        "FUN_800CFCE4",
+        "FUN_800CE518",
+        "FUN_800DC60C",
+        "FUN_8014BBB0",
+        "FUN_80153F04",
+        "FUN_8007DE94"
+      ],
+      "globais": [],
+      "classe": "C (liberacoes listadas) / P (L1/L2 ausentes)"
+    },
+    {
+      "endereco": "0x800B2508",
+      "tamanho": "0xB4",
+      "origem": "DOL/main.dol",
+      "sha256": "f53d7a73d7100f7bc150ea000ef4539c8a5f51db6cff1dad6eba02e07164f403",
+      "bytes_iniciais": "9421fff07c0802a62c0400009001001493e1000c93c100087c7e1b784182001038000001900302bc4800000c38000000900302bc7c0400d0908301a87c002378",
+      "papel": "vtable+0x144: ativa/desativa (+0x1A8, +0x2BC)",
+      "chamadas": [
+        "FUN_800B31A0",
+        "FUN_8011940C",
+        "FUN_8014C15C"
+      ],
+      "globais": [],
+      "classe": "C"
+    },
+    {
+      "endereco": "0x800B29B0",
+      "tamanho": "0x140",
+      "origem": "DOL/main.dol",
+      "sha256": "7eb335c8a2277b595648151f3d5893dc1b9436381b1a086b9a7c686f27d2137c",
+      "bytes_iniciais": "9421ffe07c0802a69001002493e1001c93c1001893a100147c7d1b7881830000818c01407d8903a64e8004212c0300004182003c819d00007fa3eb7838800000",
+      "papel": "teardown do Player (vtable+0x18)",
+      "chamadas": [
+        "FUN_8006D7CC",
+        "FUN_8007E848",
+        "FUN_800B2AF0",
+        "FUN_800B2E68",
+        "FUN_800B3DC0",
+        "FUN_800B516C",
+        "FUN_8014C23C",
+        "FUN_80157E6C",
+        "FUN_80157F30"
+      ],
+      "globais": [
+        "DAT_80571140 (bloco if +0x140 != 0)",
+        "DAT_804863D8 via FUN_8006D7CC->FUN_800C4F2C",
+        "DAT_8049E470[idx]-- (fora do bloco)"
+      ],
+      "classe": "C"
+    },
+    {
+      "endereco": "0x800B2AF0",
+      "tamanho": "0x50",
+      "origem": "DOL/main.dol",
+      "sha256": "602b6b9c81f7dbd4d10e97a5c232d952ab6b001ef5eccb0f04c9481e764ec0fb",
+      "bytes_iniciais": "3ca0804a3800000a38a5f17838e000007c0903a6800500002c000000408200243cc0804a3ca0804a54e0103a38c6f17838a5f1507c66012e7c85012e4e800020",
+      "papel": "registra callback adiado em DAT_8049F178/F150 (10 slots)",
+      "chamadas": [],
+      "globais": [
+        "DAT_8049F178",
+        "DAT_8049F150"
+      ],
+      "classe": "C"
+    },
+    {
+      "endereco": "0x800B2E68",
+      "tamanho": "0x40",
+      "origem": "DOL/main.dol",
+      "sha256": "55c98d0a3391fa2a04c523b419451ca4abec7196c34d8c78e9949e462d919aaa",
+      "bytes_iniciais": "9421fff07c0802a69001001493e1000c81830f0c83e30f18818c00407d8903a638630f0c4e8004217fe3fb7883e1000c800100147c0803a6382100104e800020",
+      "papel": "chama (*(Player+0xF0C))+0x40",
+      "chamadas": [],
+      "globais": [
+        "Player+0xF0C (subobjeto)"
+      ],
+      "classe": "C (chamada) / P (destino)"
+    },
+    {
+      "endereco": "0x800B3DC0",
+      "tamanho": "0xA0",
+      "origem": "DOL/main.dol",
+      "sha256": "3462052497eab184dd66c475e81a3fe1ef1afba523409d8ff9125edb1a4f07d5",
+      "bytes_iniciais": "9421fff07c0802a69001001493e1000c7c7f1b7880030e88540000014182007080630da42c03000041820064818300007fe4fb78818c00107d8903a64e800421",
+      "papel": "encerra a acao atual (+0xDA4) chamando action vtable +0x10/+0x1C",
+      "chamadas": [],
+      "globais": [
+        "objeto de acao da tabela global (via +0xDA4)"
+      ],
+      "classe": "C (fluxo) / P (metodos da acao)"
+    },
+    {
+      "endereco": "0x800B5BF0",
+      "tamanho": "0x88",
+      "origem": "DOL/main.dol",
+      "sha256": "e6bb021908ae86bca4832a2a109f40e80a0c62bf1e91fb03954db9a1b0af9c2b",
+      "bytes_iniciais": "9421ffe07c0802a69001002493e1001c3be0000093c100183fc0804a3bdef17893a100143fa0804a3bbdf150938100103b800000819e00002c0c000041820014",
+      "papel": "executa e zera a fila de callbacks adiados",
+      "chamadas": [],
+      "globais": [
+        "DAT_8049F178",
+        "DAT_8049F150"
+      ],
+      "classe": "C"
+    },
+    {
+      "endereco": "0x800EB900",
+      "tamanho": "0xB0",
+      "origem": "DOL/main.dol",
+      "sha256": "bdb2a4871b32fb07a1877a0a087a1973ab9a5cc3a4b1d6fff986d34946ff0890",
+      "bytes_iniciais": "9421fff07c0802a62c0300009001001493e1000c7c9f237893c100087c7e1b78418200744182000c388000004bfc3f752c1f0000408100604bf68cad80030010",
+      "papel": "destrutor do caso 1 (vtable+0x08)",
+      "chamadas": [
+        "FUN_800AF8A0"
+      ],
+      "globais": [],
+      "classe": "C"
+    },
+    {
+      "endereco": "0x801F308C",
+      "tamanho": "0x84",
+      "origem": "DOL/main.dol",
+      "sha256": "247fc96bcd7ceda2fc8ac9c444ae064332f217ccaad59f04bbda625d923bc605",
+      "bytes_iniciais": "9421fff07c0802a63c80801f3ca0801f900100143884311038a5313038c0000c93e1000c7c7f1b7838e000f0386303c448062569388000003800ffff909f0f08",
+      "papel": "inicializa +0xF08/+0xF0C como auto-referencia",
+      "chamadas": [],
+      "globais": [],
+      "classe": "C"
+    }
+  ],
+  "nota": "destinos dos callbacks da acao e do slot +0x40 de +0xF0C dependem de leitura em runtime; nao foram inventados"
+}
