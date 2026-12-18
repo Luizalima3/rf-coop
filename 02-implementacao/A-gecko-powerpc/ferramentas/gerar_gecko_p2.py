@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -42,10 +43,13 @@ ADDR_B = 0x8040C200
 MAILBOX = 0x8040C800
 PATCH_A_ADDR, PATCH_A_WORD = 0x800A86F0, 0x48363910
 PATCH_B_ADDR, PATCH_B_WORD = 0x8018150C, 0x4828ACF4
+RET_A = 0x800A86F4
+RET_B = 0x80181510
 
 NOME_CODE = "$RF-Coop P2 input cave (auto)"
-MARCA_INI = "# == RF-Coop gecko block == "
-MARCA_FIM = "# == fim RF-Coop gecko block == "
+SECAO_GECKO = "[Gecko]"
+SECAO_ENABLED = "[Gecko_Enabled]"
+# (marcas removidas: o bloco e identificado pela stanza $RF-Coop ... em [Gecko])
 
 
 def _linhas_bin(addr: int, data: bytes) -> list[str]:
@@ -78,71 +82,78 @@ def _ini_path() -> Path:
     return Path(os.environ["APPDATA"]) / "Dolphin Emulator" / "GameSettings" / "RUFEMV.ini"
 
 
-def gestor_bloco(ini: Path) -> dict:
-    """Insere as linhas do nosso code DENTRO da secao [Gecko] e liga em [Gecko_Enabled].
+def _sem_stanza(texto: str) -> str:
+    """Remove a stanza antiga do code (linha $nome + linhas 04 seguintes) e
+    qualquer mencao ao nome em [Gecko_Enabled]."""
+    saida, secao, pular = [], "", False
+    for linha in texto.splitlines():
+        s = linha.strip()
+        if s.startswith("["):
+            pular, secao = False, s
+        elif secao == SECAO_GECKO and s == NOME_CODE:
+            pular = True
+            continue
+        elif pular and s.startswith("04"):
+            continue
+        elif secao == SECAO_ENABLED and s == NOME_CODE:
+            continue
+        else:
+            pular = False
+        saida.append(linha)
+    return "\n".join(saida)
 
-    O Dolphin so aplica codes que (a) estejam na secao [Gecko] e (b) estejam
-    listados na secao [Gecko_Enabled]. O bloco antigo deste gerador ia parar no
-    fim do arquivo, FORA da secao, e por isso nao era aplicado.
-    """
-    return {}
+
+def _inserir_stanza(texto: str, linhas: list[str]) -> str:
+    """Insere as linhas no FIM da secao [Gecko] (antes da proxima secao)."""
+    if SECAO_GECKO not in texto:
+        texto = texto.rstrip("\n") + f"\n{SECAO_GECKO}\n"
+    i = texto.index(SECAO_GECKO) + len(SECAO_GECKO)
+    m = re.search(r"(?m)^\[", texto[i:])
+    nxt = i + m.start() if m else len(texto)
+    bloco = "\n" + "\n".join(linhas) + "\n"
+    return texto[:nxt].rstrip("\n") + bloco + ("\n" if nxt < len(texto) else "") + texto[nxt:]
+
+
+def _habilitar(texto: str) -> str:
+    """Garante NOME_CODE em [Gecko_Enabled] (uma vez)."""
+    if SECAO_ENABLED not in texto:
+        return texto.rstrip("\n") + f"\n\n{SECAO_ENABLED}\n{NOME_CODE}\n"
+    i = texto.index(SECAO_ENABLED) + len(SECAO_ENABLED)
+    return texto[:i] + "\n" + NOME_CODE + texto[i:]
+
+
+def aplicar_em_texto(texto: str, linhas: list[str]) -> str:
+    """Funcao pura: troca a stanza antiga pela nova e liga em Enabled."""
+    return _habilitar(_inserir_stanza(_sem_stanza(texto), linhas))
 
 
 def instalar() -> int:
     ini = _ini_path()
-    texto = ini.read_text(encoding="utf-8", errors="ignore") if ini.exists() else ""
-    # tira o bloco anterior (onde quer que esteja)
-    if MARCA_INI in texto:
-        a = texto.index(MARCA_INI)
-        b = texto.index(MARCA_FIM) + len(MARCA_FIM)
-        texto = texto[:a] + texto[b:]
-    # tira a linha do nome em Gecko_Enabled (re-insere depois)
-    linhas = [l for l in texto.splitlines() if l.strip() != NOME_CODE]
-    texto = "\n".join(linhas)
-
     ini.parent.mkdir(parents=True, exist_ok=True)
     if ini.exists():
         bak = ini.with_suffix(ini.suffix + f".bak_{datetime.now():%Y%m%d_%H%M%S}")
         shutil.copy2(ini, bak)
         print("backup:", bak)
-
-    code_lines = gerar_linhas()
-
-    # 1) inserir o code DENTRO de [Gecko] (no fim da secao, antes da proxima secao)
-    if "[Gecko]" not in texto:
-        texto = texto.rstrip("\n") + "\n[Gecko]\n"
-    idx = texto.index("[Gecko]") + len("[Gecko]")
-    # acha o fim da secao: proximo "[" numa linha
-    nxt = len(texto)
-    for i in range(idx, len(texto)):
-        if texto[i] == "[" and (i == 0 or texto[i - 1] == "\n"):
-            nxt = i
-            break
-    bloco = "\n" + "\n".join(code_lines) + "\n"
-    texto = texto[:nxt].rstrip("\n") + bloco + ("\n" if nxt < len(texto) else "") + texto[nxt:]
-
-    # 2) habilitar em [Gecko_Enabled]
-    if "[Gecko_Enabled]" not in texto:
-        texto = texto.rstrip("\n") + "\n\n[Gecko_Enabled]\n" + NOME_CODE + "\n"
-    else:
-        gi = texto.index("[Gecko_Enabled]") + len("[Gecko_Enabled]")
-        texto = texto[:gi] + "\n" + NOME_CODE + texto[gi:]
-
-    ini.write_text(texto, encoding="utf-8")
+    texto = ini.read_text(encoding="utf-8", errors="ignore") if ini.exists() else ""
+    ini.write_text(aplicar_em_texto(texto, gerar_linhas()), encoding="utf-8")
     print("gravado em", ini)
     return 0
 
 
 def remover() -> int:
     ini = _ini_path()
-    if not ini.exists() or MARCA_INI not in ini.read_text(encoding="utf-8", errors="ignore"):
+    if not ini.exists():
         print("nada a remover")
         return 0
     texto = ini.read_text(encoding="utf-8", errors="ignore")
-    a = texto.index(MARCA_INI)
-    b = texto.index(MARCA_FIM) + len(MARCA_FIM)
-    ini.write_text(texto[:a] + texto[b:], encoding="utf-8")
-    print("bloco removido de", ini)
+    novo = _sem_stanza(texto)
+    if novo == texto:
+        print("nada a remover")
+        return 0
+    bak = ini.with_suffix(ini.suffix + f".bak_{datetime.now():%Y%m%d_%H%M%S}")
+    shutil.copy2(ini, bak)
+    ini.write_text(novo, encoding="utf-8")
+    print("bloco removido de", ini, "| backup:", bak)
     return 0
 
 

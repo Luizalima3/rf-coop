@@ -1,0 +1,13 @@
+{
+  "quando": "2026-12-18T18:45:28",
+  "slot": 5,
+  "pool": "0x929E8CE0",
+  "campo": "world",
+  "regioes": [
+    {
+      "endereco": "0x929E8CE4",
+      "hex": "427000003e91237b43a18000",
+      "sha256": "321ccc87f241e267580a2d7d59456842250a896270abeb61d6dd8c55feaab4d0"
+    }
+  ]
+}
