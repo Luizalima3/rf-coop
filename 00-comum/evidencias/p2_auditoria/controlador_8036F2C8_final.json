@@ -1,0 +1,14 @@
+{
+  "quando": "2026-12-18T00:05:19",
+  "pid": 27408,
+  "mem1_base": "0x25E8A0E0000",
+  "mem2_base": "0x25E8C120000",
+  "busca_controlador": {
+    "cena_0x805706E8": 9,
+    "instancias_validadas": [],
+    "detalhes": [],
+    "motivo": "DAT_805706E8 != 7 (controlador pertence a cena 7)"
+  },
+  "erro": "Nenhuma instância validada",
+  "observacao": "Verifique DAT_805706E8==7 e a execução do mapa que contém o descritor 0x1F41."
+}
