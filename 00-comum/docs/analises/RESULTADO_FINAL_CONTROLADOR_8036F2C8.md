@@ -63,3 +63,23 @@ jogo e gravou o JSON).
 3. Se o objetivo for o segundo jogador, a pergunta central continua sendo como
    entregar um segundo fluxo de input a um segundo ator controlável, não a
    identidade do alvo de montaria.
+
+---
+
+## 6. Esclarecimento sobre a "cena 7" (18/12/2026)
+
+- `DAT_805706E8 = 7` é um **identificador interno de cena**, não o nome de um lugar.
+- Conforme a auditoria registrada no repositório: existe **um único descritor**
+  com ID `0x1F41` na cena 7, com posição **(2500, -220, 3330)**; ele instancia o
+  controlador `0x8036F2C8`; os comandos `0x11D/0x11E/0x11F` operam o sistema de
+  montaria/anexação.
+- **Não sabemos** qual mapa, ambiente ou evento corresponde à cena 7; os recursos
+  para mapear os tipos de cena estão fora do repositório.
+- **Linha ESTACIONADA.** Se for retomada, a ordem é:
+  1. mapear índice de cena → nome do mapa;
+  2. procurar `0x11D/0x11E/0x11F` nos arquivos de eventos;
+  3. identificar o evento que os executa;
+  4. só então decidir por outra captura no Dolphin.
+
+O objetivo principal do RF-Coop (movimento independente de dois personagens)
+não depende desta linha.
