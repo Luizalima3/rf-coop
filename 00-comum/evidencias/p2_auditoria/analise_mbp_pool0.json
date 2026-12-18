@@ -1,0 +1,11 @@
+{
+  "log": "C:\\Users\\JAN\\AppData\\Roaming\\Dolphin Emulator\\Logs\\dolphin.log",
+  "intervalos": [
+    "0x929E48E4-0x929E48EF"
+  ],
+  "registros_mbp": 0,
+  "linhas_mbp_invalidas": 0,
+  "registros_no_intervalo": 0,
+  "pcs_distintos": 0,
+  "grupos": []
+}

@@ -52,8 +52,11 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 linha["slots"][str(slot)] = {
                     "ptr": ponteiro,
-                    "pos": sessao.floats(ponteiro + 4),
+                    "pos_cache_0x04": sessao.floats(ponteiro + 4),
+                    "pos_local_0x10": sessao.floats(ponteiro + 0x10),
+                    "pos_autoritativa_0x84": sessao.floats(ponteiro + 0x84),
                     "estado": sessao.u32(ponteiro + 0x254),
+                    "definicao": sessao.u32(ponteiro + 0x25C),
                     "vivo": sessao.u32(ponteiro + 0x260),
                     "vtable": sessao.u32(ponteiro),
                 }
@@ -66,44 +69,60 @@ def main(argv: list[str] | None = None) -> int:
     resultados = []
     for slot in range(33):
         chave = str(slot)
-        posicoes, estavel, ultimo_ptr = [], True, None
+        series = {"pos_cache_0x04": [], "pos_local_0x10": [], "pos_autoritativa_0x84": []}
+        estavel, ultimo_ptr = True, None
         for a in amostras:
             item = a["slots"].get(chave)
             if item is None:
                 estavel = False
-                posicoes.append(None)
+                for serie in series.values():
+                    serie.append(None)
                 continue
             if ultimo_ptr is not None and item["ptr"] != ultimo_ptr:
                 estavel = False
             ultimo_ptr = item["ptr"]
-            posicoes.append(item["pos"])
-        velocidades = []
-        for anterior, atual in zip(posicoes, posicoes[1:]):
-            if anterior and atual:
-                velocidades.append(float(np.linalg.norm(np.array(atual) - np.array(anterior))))
-            else:
-                velocidades.append(np.nan)
-        vetor = np.array(velocidades)
-        validos = ~np.isnan(vetor)
-        corr = None
-        if validos.sum() > 10 and np.std(vetor[validos]) > 0 and np.std(stick[1:][validos]) > 0:
-            corr = float(np.corrcoef(stick[1:][validos], vetor[validos])[0, 1])
+            for nome in series:
+                series[nome].append(item[nome])
+
+        def correlacionar(posicoes):
+            velocidades = []
+            for anterior, atual in zip(posicoes, posicoes[1:]):
+                if anterior and atual:
+                    velocidades.append(float(np.linalg.norm(np.array(atual) - np.array(anterior))))
+                else:
+                    velocidades.append(np.nan)
+            vetor = np.array(velocidades)
+            validos = ~np.isnan(vetor)
+            if validos.sum() > 10 and np.std(vetor[validos]) > 0 and np.std(stick[1:][validos]) > 0:
+                return (float(np.corrcoef(stick[1:][validos], vetor[validos])[0, 1]),
+                        float(np.nansum(vetor)))
+            return None, float(np.nansum(vetor))
+
+        correlacoes = {}
+        deslocamentos = {}
+        for nome, posicoes in series.items():
+            corr, desloc = correlacionar(posicoes)
+            correlacoes[nome] = round(corr, 4) if corr is not None else None
+            deslocamentos[nome] = round(desloc, 3)
+        melhor = max(
+            (c for c in correlacoes.values() if c is not None), default=None
+        )
         ultima = amostras[-1]["slots"].get(chave) or {}
         resultados.append({
             "slot": slot,
             "vtable": f"0x{ultima.get('vtable', 0):08X}" if ultima else None,
             "estado": ultima.get("estado"),
+            "definicao": ultima.get("definicao"),
             "vivo": ultima.get("vivo"),
             "ponteiro_estavel": estavel,
-            "amostras_com_dado": int(validos.sum()),
-            "deslocamento_total": round(float(np.nansum(vetor)), 3),
-            "velocidade_media": round(float(np.nanmean(vetor)), 4) if validos.any() else 0.0,
-            "correlacao_stick_velocidade": round(corr, 4) if corr is not None else None,
+            "correlacoes": correlacoes,
+            "deslocamentos": deslocamentos,
+            "melhor_correlacao": melhor,
         })
     resultados.sort(
-        key=lambda r: (r["correlacao_stick_velocidade"] is not None,
-                       r["correlacao_stick_velocidade"] or -2,
-                       r["deslocamento_total"]),
+        key=lambda r: (r["melhor_correlacao"] is not None,
+                       r["melhor_correlacao"] or -2,
+                       max(r["deslocamentos"].values())),
         reverse=True,
     )
     saida = {
@@ -116,11 +135,11 @@ def main(argv: list[str] | None = None) -> int:
     args.saida.write_text(json.dumps(saida, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"amostras={len(amostras)} stick_max={saida['stick_max']}")
     for r in resultados[:10]:
-        if r["deslocamento_total"] == 0 and r["correlacao_stick_velocidade"] is None:
+        if r["melhor_correlacao"] is None and max(r["deslocamentos"].values()) == 0:
             continue
-        print(f"  slot {r['slot']:>2} vt={r['vtable']} estado={r['estado']} vivo={r['vivo']} "
-              f"estavel={r['ponteiro_estavel']} desloc={r['deslocamento_total']} "
-              f"vel={r['velocidade_media']} corr={r['correlacao_stick_velocidade']}")
+        print(f"  slot {r['slot']:>2} vt={r['vtable']} estado={r['estado']} "
+              f"def={r['definicao']} vivo={r['vivo']} estavel={r['ponteiro_estavel']} "
+              f"corr={r['correlacoes']} desloc={r['deslocamentos']}")
     print("SALVO:", args.saida)
     return 0
 
