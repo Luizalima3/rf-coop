@@ -1,0 +1,17 @@
+{
+  "quando": "2026-12-18T04:17:26",
+  "amostras": 300,
+  "stick_max": 1.0,
+  "ctr_inicio": 0,
+  "ctr_fim": 0,
+  "c8_visto": [],
+  "cenas": [
+    0
+  ],
+  "estados_vistos": [
+    1
+  ],
+  "estados_com_stick": [
+    1
+  ]
+}

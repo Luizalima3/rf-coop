@@ -1,0 +1,34 @@
+{
+  "quando": "2026-12-18T02:42:08",
+  "hook_instalado": true,
+  "x": 1.0,
+  "y": 0.0,
+  "segundos": 1.5,
+  "pool0": "0x929E48E0",
+  "pos_antes": [
+    -433.495,
+    0.281,
+    70.304
+  ],
+  "pos_depois": [
+    -433.495,
+    0.281,
+    70.304
+  ],
+  "delta": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "cave_contador_antes": 0,
+  "cave_contador_depois": 0,
+  "cave_executou": false,
+  "mascaras_vistas": [
+    "0x0",
+    "0x4"
+  ],
+  "ch0_stick_fim": [
+    0.0,
+    0.0
+  ]
+}

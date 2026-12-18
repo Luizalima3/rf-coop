@@ -1,0 +1,62 @@
+{
+  "quando": "2026-12-18T02:08:56",
+  "backup": "C:\\Users\\JAN\\rf coop\\00-comum\\evidencias\\poc1\\backup_canal1_20261218_020856.json",
+  "escrito": [
+    "0x803C097C = 01",
+    "0x803C08D8 = -1.0",
+    "0x803C08DC = 0.0"
+  ],
+  "amostras": [
+    {
+      "x": -1.0,
+      "y": 0.0,
+      "devtype": 1
+    },
+    {
+      "x": -1.0,
+      "y": 0.0,
+      "devtype": 1
+    },
+    {
+      "x": -1.0,
+      "y": 0.0,
+      "devtype": 1
+    },
+    {
+      "x": -1.0,
+      "y": 0.0,
+      "devtype": 1
+    },
+    {
+      "x": -1.0,
+      "y": 0.0,
+      "devtype": 1
+    }
+  ],
+  "rollback": "automatico no finally",
+  "pool0_pos_antes": [
+    -29.558446884155273,
+    1.5654497146606445,
+    -44.43755340576172
+  ],
+  "escritas": 194,
+  "escritas_confirmadas": 191,
+  "ok": true,
+  "p1_ch0_stick": [
+    0.0,
+    0.0
+  ],
+  "player_apos": "0x00000000",
+  "pool0_apos": "0x929E48E0",
+  "pool0_pos_depois": [
+    -29.558446884155273,
+    1.5654497146606445,
+    -44.43755340576172
+  ],
+  "pool0_delta": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "restaurado": true
+}

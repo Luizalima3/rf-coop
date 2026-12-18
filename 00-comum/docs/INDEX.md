@@ -81,6 +81,7 @@
 │   ├── ANALISE_MAILBOX_V3.md
 │   ├── ANALISE_HOOK_800F35E8.md
 │   ├── ANALISE_ASSETS_DAT.md
+│   ├── CONSOLIDADO_SESSAO_15_18_12.md   # Consolidado da sessão 15–18/12 (Lincitation, runtime, Gecko, sondas)
 │   ├── achados_estaticos.md
 │   ├── INVESTIGACAO_FUN_800A4500.md
 │   ├── INVESTIGACAO_FUN_80074E90.md
@@ -140,6 +141,10 @@
 │
 ├── investigacao/                 # Investigações técnicas detalhadas
 │   ├── AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md # Caminho nativo de criacao de ator + controlador P2 (AppHang congelado)
+│   ├── POC1_INPUT_ARENA_18_12.md                      # POC-1 executada 18/12: escrita ch1 OK; estrategia C negativa (gate um bit 0x20)
+│   ├── POC1_ESCOPO_PROVADO_18_12.md                   # (RETRATADO) tentativa de prova do escopo — ver rodada final
+│   ├── POC1_RODADA_FINAL_18_12.md                      # POC-1 rodada final: escopo desvia ch0 mas struct e reescrita por frame (P: hook intra-frame ou Wiimote 2)
+│   ├── SESSAO_18_12_TENTATIVA_COLETA_READONLY.md      # Sessao 18/12: estado de cena 9 = gameplay (corrige premissa de titulo)
 │   ├── INVENTARIO_ENTIDADES_FUN_8007BF90.md           # Callback generico nao skinned: chamadores e entidades (13/12)
 │   ├── (raiz) RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md # Análise arquitetural: cadeia do manager, gargalos G1-G3, caminhos C1-C3
 │   ├── (raiz) ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md # Análise profunda: produtor/consumidor, escopo C2, projeto híbrido, POC-1

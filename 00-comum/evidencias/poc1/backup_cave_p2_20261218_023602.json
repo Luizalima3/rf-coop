@@ -1,0 +1,9 @@
+{
+  "quando": "2026-12-18T02:36:02",
+  "hook_addr": "0x800A86F0",
+  "hook_orig": "9421fff0",
+  "cave_addr": "0x8040C000",
+  "cave_len": 176,
+  "mailbox": "0x8040C800",
+  "cave_sha256": "4db9de1bc724edf98914f0bce4d734f9225106f765cc660f13cd900e16e61e9f"
+}

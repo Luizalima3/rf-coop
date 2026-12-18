@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
                     "pos_cache_0x04": sessao.floats(ponteiro + 4),
                     "pos_local_0x10": sessao.floats(ponteiro + 0x10),
                     "pos_autoritativa_0x84": sessao.floats(ponteiro + 0x84),
+                    "deslocamento_0x90": sessao.floats(ponteiro + 0x90),
                     "estado": sessao.u32(ponteiro + 0x254),
                     "definicao": sessao.u32(ponteiro + 0x25C),
                     "vivo": sessao.u32(ponteiro + 0x260),
@@ -69,7 +70,7 @@ def main(argv: list[str] | None = None) -> int:
     resultados = []
     for slot in range(33):
         chave = str(slot)
-        series = {"pos_cache_0x04": [], "pos_local_0x10": [], "pos_autoritativa_0x84": []}
+        series = {"pos_cache_0x04": [], "pos_local_0x10": [], "pos_autoritativa_0x84": [], "deslocamento_0x90": []}
         estavel, ultimo_ptr = True, None
         for a in amostras:
             item = a["slots"].get(chave)
