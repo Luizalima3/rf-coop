@@ -1,0 +1,53 @@
+80094864  stwu       r1, -0x20(r1)
+80094868  mflr       r0
+8009486C  lis        r7, -0x7fb6
+80094870  stw        r0, 0x24(r1)
+80094874  addi       r0, r4, -0x287
+80094878  slwi       r0, r0, 4
+8009487C  addi       r7, r7, -0xe50
+80094880  stw        r31, 0x1c(r1)
+80094884  stw        r30, 0x18(r1)
+80094888  mr         r30, r5
+8009488C  stw        r29, 0x14(r1)
+80094890  mr         r29, r4
+80094894  add        r4, r7, r0
+80094898  mr         r7, r6
+8009489C  stw        r28, 0x10(r1)
+800948A0  mr         r28, r3
+800948A4  mr         r5, r29
+800948A8  mr         r6, r30
+800948AC  lbz        r31, 6(r4)
+800948B0  mulli      r0, r31, 0xac
+800948B4  add        r4, r3, r0
+800948B8  addi       r4, r4, 0x26c
+800948BC  bl         0x800f31d8
+800948C0  cmpwi      r3, 0
+800948C4  beq        0x80094914
+800948C8  lwz        r5, 0x25c(r28)
+800948CC  lis        r4, -0x7fb6
+800948D0  addi       r4, r4, -0x5020
+800948D4  slwi       r0, r31, 2
+800948D8  mulli      r3, r5, 0x38
+800948DC  cmplwi     r5, 0x1e
+800948E0  add        r4, r4, r3
+800948E4  add        r3, r4, r0
+800948E8  stw        r29, 0x24(r3)
+800948EC  stb        r30, 0x54(r4)
+800948F0  beq        0x800948fc
+800948F4  cmplwi     r5, 0x1f
+800948F8  bne        0x8009490c
+800948FC  lis        r3, -0x7fb6
+80094900  addi       r3, r3, -0x6fa0
+80094904  add        r3, r3, r31
+80094908  stb        r30, 0x1b8(r3)
+8009490C  li         r3, 1
+80094910  b          0x80094918
+80094914  li         r3, 0
+80094918  lwz        r0, 0x24(r1)
+8009491C  lwz        r31, 0x1c(r1)
+80094920  lwz        r30, 0x18(r1)
+80094924  lwz        r29, 0x14(r1)
+80094928  lwz        r28, 0x10(r1)
+8009492C  mtlr       r0
+80094930  addi       r1, r1, 0x20
+80094934  blr        

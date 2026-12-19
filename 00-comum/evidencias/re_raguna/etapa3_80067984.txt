@@ -1,0 +1,55 @@
+80067984  stwu       r1, -0x30(r1)
+80067988  mflr       r0
+8006798C  stw        r0, 0x34(r1)
+80067990  stw        r31, 0x2c(r1)
+80067994  mr         r31, r3
+80067998  stw        r30, 0x28(r1)
+8006799C  stw        r29, 0x24(r1)
+800679A0  bl         0x800816b0
+800679A4  mr         r3, r31
+800679A8  bl         0x801a0bac
+800679AC  lwz        r0, 0xa64(r31)
+800679B0  cmpwi      r0, 0
+800679B4  ble        0x800679cc
+800679B8  addic.     r0, r0, -1
+800679BC  stw        r0, 0xa64(r31)
+800679C0  bne        0x800679cc
+800679C4  li         r0, 1
+800679C8  stw        r0, 0xa5c(r31)
+800679CC  mr         r3, r31
+800679D0  bl         0x800c4830
+800679D4  cmpwi      r3, 0
+800679D8  beq        0x80067a74
+800679DC  lwz        r3, 0xa80(r31)
+800679E0  cmpwi      r3, 0
+800679E4  beq        0x80067a7c
+800679E8  lwz        r0, 0x9c(r3)
+800679EC  srawi.     r0, r0, 0x1f
+800679F0  bne        0x80067a00
+800679F4  li         r0, 0
+800679F8  stw        r0, 0xa80(r31)
+800679FC  b          0x80067a7c
+80067A00  lwz        r12, 0(r3)
+80067A04  lwz        r12, 0x28(r12)
+80067A08  mtctr      r12
+80067A0C  bctrl      
+80067A10  lwz        r12, 0(r31)
+80067A14  mr         r30, r3
+80067A18  mr         r3, r31
+80067A1C  lwz        r12, 0x28(r12)
+80067A20  mtctr      r12
+80067A24  bctrl      
+80067A28  lwz        r6, 0(r3)
+80067A2C  addi       r29, r1, 0x14
+80067A30  lwz        r0, 4(r3)
+80067A34  mr         r4, r30
+80067A38  mr         r5, r29
+80067A3C  stw        r6, 0x14(r1)
+80067A40  stw        r0, 0x18(r1)
+80067A44  lwz        r0, 8(r3)
+80067A48  mr         r3, r29
+80067A4C  stw        r0, 0x1c(r1)
+80067A50  bl         0x802343a4
+80067A54  mr         r3, r29
+80067A58  bl         0x80234428
+80067A5C  lfs        f0, -0x7850(r2)

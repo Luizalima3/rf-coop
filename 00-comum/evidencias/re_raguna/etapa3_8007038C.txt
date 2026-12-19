@@ -1,0 +1,245 @@
+8007038C  stwu       r1, -0x160(r1)
+80070390  mflr       r0
+80070394  stw        r0, 0x164(r1)
+80070398  stw        r31, 0x15c(r1)
+8007039C  mr         r31, r3
+800703A0  stw        r30, 0x158(r1)
+800703A4  lwz        r0, 0x70(r3)
+800703A8  cmpwi      r0, 0
+800703AC  beq        0x80070748
+800703B0  lwz        r4, 0x7c(r3)
+800703B4  cmpwi      r4, 0
+800703B8  beq        0x80070744
+800703BC  lwz        r3, 0x70(r4)
+800703C0  lwz        r4, 0x80(r31)
+800703C4  bl         0x80031cf8
+800703C8  cmpwi      r3, 0
+800703CC  mr         r30, r3
+800703D0  beq        0x80070738
+800703D4  lwz        r6, 0x9c(r31)
+800703D8  cmpwi      r6, 0
+800703DC  beq        0x80070424
+800703E0  lwz        r4, 0x7c(r31)
+800703E4  mr         r3, r31
+800703E8  lwz        r5, 0xa4(r31)
+800703EC  lwz        r4, 0x70(r4)
+800703F0  bl         0x80070760
+800703F4  lwz        r6, 0xa0(r31)
+800703F8  cmpwi      r6, 0
+800703FC  beq        0x80070414
+80070400  lwz        r4, 0x7c(r31)
+80070404  mr         r3, r31
+80070408  lwz        r5, 0xa8(r31)
+8007040C  lwz        r4, 0x70(r4)
+80070410  bl         0x80070760
+80070414  lwz        r3, 0x70(r31)
+80070418  addi       r4, r31, 0x40
+8007041C  bl         0x800315c0
+80070420  b          0x80070748
+80070424  lfs        f0, -0x7734(r2)
+80070428  addi       r4, r31, 0x40
+8007042C  lfs        f1, -0x7738(r2)
+80070430  mr         r5, r4
+80070434  stfs       f0, 0x50(r31)
+80070438  addi       r3, r1, 0xc8
+8007043C  stfs       f1, 0x40(r31)
+80070440  stfs       f0, 0x60(r31)
+80070444  stfs       f0, 0x44(r31)
+80070448  stfs       f1, 0x54(r31)
+8007044C  stfs       f0, 0x64(r31)
+80070450  stfs       f0, 0x48(r31)
+80070454  stfs       f0, 0x58(r31)
+80070458  stfs       f1, 0x68(r31)
+8007045C  stfs       f0, 0x4c(r31)
+80070460  stfs       f0, 0x5c(r31)
+80070464  stfs       f0, 0x6c(r31)
+80070468  stfs       f1, 0xc8(r1)
+8007046C  stfs       f0, 0xd8(r1)
+80070470  stfs       f0, 0xe8(r1)
+80070474  stfs       f0, 0xcc(r1)
+80070478  stfs       f1, 0xdc(r1)
+8007047C  stfs       f0, 0xec(r1)
+80070480  stfs       f0, 0xd0(r1)
+80070484  stfs       f0, 0xe0(r1)
+80070488  stfs       f1, 0xf0(r1)
+8007048C  stfs       f0, 0xd4(r1)
+80070490  stfs       f0, 0xe4(r1)
+80070494  stfs       f0, 0xf4(r1)
+80070498  lfs        f0, 0x1c(r31)
+8007049C  stfs       f0, 0xc8(r1)
+800704A0  lfs        f0, 0x20(r31)
+800704A4  stfs       f0, 0xdc(r1)
+800704A8  lfs        f0, 0x24(r31)
+800704AC  stfs       f0, 0xf0(r1)
+800704B0  bl         0x802337a0
+800704B4  lwz        r0, 0x98(r31)
+800704B8  cmpwi      r0, 0
+800704BC  beq        0x800705b0
+800704C0  lfs        f0, -0x7734(r2)
+800704C4  addi       r3, r1, 0x128
+800704C8  lfs        f1, -0x7738(r2)
+800704CC  addi       r4, r31, 0x88
+800704D0  stfs       f0, 0x138(r1)
+800704D4  stfs       f1, 0x128(r1)
+800704D8  stfs       f0, 0x148(r1)
+800704DC  stfs       f0, 0x12c(r1)
+800704E0  stfs       f1, 0x13c(r1)
+800704E4  stfs       f0, 0x14c(r1)
+800704E8  stfs       f0, 0x130(r1)
+800704EC  stfs       f0, 0x140(r1)
+800704F0  stfs       f1, 0x150(r1)
+800704F4  stfs       f0, 0x134(r1)
+800704F8  stfs       f0, 0x144(r1)
+800704FC  stfs       f0, 0x154(r1)
+80070500  bl         0x80233d84
+80070504  lfs        f0, -0x7734(r2)
+80070508  addi       r3, r1, 0x128
+8007050C  lfs        f1, -0x7738(r2)
+80070510  addi       r4, r31, 0x40
+80070514  stfs       f0, 0x108(r1)
+80070518  addi       r5, r1, 0xf8
+8007051C  stfs       f1, 0xf8(r1)
+80070520  stfs       f0, 0x118(r1)
+80070524  stfs       f0, 0xfc(r1)
+80070528  stfs       f1, 0x10c(r1)
+8007052C  stfs       f0, 0x11c(r1)
+80070530  stfs       f0, 0x100(r1)
+80070534  stfs       f0, 0x110(r1)
+80070538  stfs       f1, 0x120(r1)
+8007053C  stfs       f0, 0x104(r1)
+80070540  stfs       f0, 0x114(r1)
+80070544  stfs       f0, 0x124(r1)
+80070548  bl         0x802337a0
+8007054C  lwz        r3, 0xf8(r1)
+80070550  lwz        r0, 0xfc(r1)
+80070554  stw        r3, 0x40(r31)
+80070558  stw        r0, 0x44(r31)
+8007055C  lwz        r3, 0x100(r1)
+80070560  lwz        r0, 0x104(r1)
+80070564  stw        r3, 0x48(r31)
+80070568  stw        r0, 0x4c(r31)
+8007056C  lwz        r3, 0x108(r1)
+80070570  lwz        r0, 0x10c(r1)
+80070574  stw        r3, 0x50(r31)
+80070578  stw        r0, 0x54(r31)
+8007057C  lwz        r3, 0x110(r1)
+80070580  lwz        r0, 0x114(r1)
+80070584  stw        r3, 0x58(r31)
+80070588  stw        r0, 0x5c(r31)
+8007058C  lwz        r3, 0x118(r1)
+80070590  lwz        r0, 0x11c(r1)
+80070594  stw        r3, 0x60(r31)
+80070598  stw        r0, 0x64(r31)
+8007059C  lwz        r3, 0x120(r1)
+800705A0  lwz        r0, 0x124(r1)
+800705A4  stw        r3, 0x68(r31)
+800705A8  stw        r0, 0x6c(r31)
+800705AC  b          0x800706b8
+800705B0  lfs        f1, 0x10(r31)
+800705B4  addi       r3, r1, 0x38
+800705B8  lfs        f0, -0x7734(r2)
+800705BC  li         r4, 0x78
+800705C0  lfs        f2, -0x7738(r2)
+800705C4  stfs       f0, 0x48(r1)
+800705C8  stfs       f2, 0x38(r1)
+800705CC  stfs       f0, 0x58(r1)
+800705D0  stfs       f0, 0x3c(r1)
+800705D4  stfs       f2, 0x4c(r1)
+800705D8  stfs       f0, 0x5c(r1)
+800705DC  stfs       f0, 0x40(r1)
+800705E0  stfs       f0, 0x50(r1)
+800705E4  stfs       f2, 0x60(r1)
+800705E8  stfs       f0, 0x44(r1)
+800705EC  stfs       f0, 0x54(r1)
+800705F0  stfs       f0, 0x64(r1)
+800705F4  bl         0x80233a2c
+800705F8  addi       r4, r31, 0x40
+800705FC  addi       r3, r1, 0x38
+80070600  mr         r5, r4
+80070604  bl         0x802337a0
+80070608  lfs        f1, 0x14(r31)
+8007060C  addi       r3, r1, 0x68
+80070610  lfs        f0, -0x7734(r2)
+80070614  li         r4, 0x79
+80070618  lfs        f2, -0x7738(r2)
+8007061C  stfs       f0, 0x78(r1)
+80070620  stfs       f2, 0x68(r1)
+80070624  stfs       f0, 0x88(r1)
+80070628  stfs       f0, 0x6c(r1)
+8007062C  stfs       f2, 0x7c(r1)
+80070630  stfs       f0, 0x8c(r1)
+80070634  stfs       f0, 0x70(r1)
+80070638  stfs       f0, 0x80(r1)
+8007063C  stfs       f2, 0x90(r1)
+80070640  stfs       f0, 0x74(r1)
+80070644  stfs       f0, 0x84(r1)
+80070648  stfs       f0, 0x94(r1)
+8007064C  bl         0x80233a2c
+80070650  addi       r4, r31, 0x40
+80070654  addi       r3, r1, 0x68
+80070658  mr         r5, r4
+8007065C  bl         0x802337a0
+80070660  lfs        f1, 0x18(r31)
+80070664  addi       r3, r1, 0x98
+80070668  lfs        f0, -0x7734(r2)
+8007066C  li         r4, 0x7a
+80070670  lfs        f2, -0x7738(r2)
+80070674  stfs       f0, 0xa8(r1)
+80070678  stfs       f2, 0x98(r1)
+8007067C  stfs       f0, 0xb8(r1)
+80070680  stfs       f0, 0x9c(r1)
+80070684  stfs       f2, 0xac(r1)
+80070688  stfs       f0, 0xbc(r1)
+8007068C  stfs       f0, 0xa0(r1)
+80070690  stfs       f0, 0xb0(r1)
+80070694  stfs       f2, 0xc0(r1)
+80070698  stfs       f0, 0xa4(r1)
+8007069C  stfs       f0, 0xb4(r1)
+800706A0  stfs       f0, 0xc4(r1)
+800706A4  bl         0x80233a2c
+800706A8  addi       r4, r31, 0x40
+800706AC  addi       r3, r1, 0x98
+800706B0  mr         r5, r4
+800706B4  bl         0x802337a0
+800706B8  lfs        f0, -0x7734(r2)
+800706BC  addi       r4, r31, 0x40
+800706C0  lfs        f1, -0x7738(r2)
+800706C4  mr         r5, r4
+800706C8  stfs       f0, 0x18(r1)
+800706CC  addi       r3, r1, 8
+800706D0  stfs       f1, 8(r1)
+800706D4  stfs       f0, 0x28(r1)
+800706D8  stfs       f0, 0xc(r1)
+800706DC  stfs       f1, 0x1c(r1)
+800706E0  stfs       f0, 0x2c(r1)
+800706E4  stfs       f0, 0x10(r1)
+800706E8  stfs       f0, 0x20(r1)
+800706EC  stfs       f1, 0x30(r1)
+800706F0  stfs       f0, 0x14(r1)
+800706F4  stfs       f0, 0x24(r1)
+800706F8  stfs       f0, 0x34(r1)
+800706FC  lfs        f0, 4(r31)
+80070700  stfs       f0, 0x14(r1)
+80070704  lfs        f0, 8(r31)
+80070708  stfs       f0, 0x24(r1)
+8007070C  lfs        f0, 0xc(r31)
+80070710  stfs       f0, 0x34(r1)
+80070714  bl         0x802337a0
+80070718  addi       r4, r31, 0x40
+8007071C  lwz        r3, 0x50(r30)
+80070720  mr         r5, r4
+80070724  bl         0x802337a0
+80070728  lwz        r3, 0x70(r31)
+8007072C  addi       r4, r31, 0x40
+80070730  bl         0x800315c0
+80070734  b          0x80070748
+80070738  mr         r3, r31
+8007073C  bl         0x8007091c
+80070740  b          0x80070748
+80070744  bl         0x8007091c
+80070748  lwz        r0, 0x164(r1)
+8007074C  lwz        r31, 0x15c(r1)
+80070750  lwz        r30, 0x158(r1)
+80070754  mtlr       r0
+80070758  addi       r1, r1, 0x160
+8007075C  blr        

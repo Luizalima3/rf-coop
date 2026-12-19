@@ -1,0 +1,17 @@
+80070D58  stwu       r1, -0x40(r1)
+80070D5C  mflr       r0
+80070D60  stw        r0, 0x44(r1)
+80070D64  stw        r31, 0x3c(r1)
+80070D68  mr         r31, r6
+80070D6C  stw        r30, 0x38(r1)
+80070D70  mr         r30, r4
+80070D74  lwz        r3, 0x70(r3)
+80070D78  cmpwi      r3, 0
+80070D7C  bne        0x80070d88
+80070D80  li         r3, 0
+80070D84  b          0x80070e00
+80070D88  mr         r4, r5
+80070D8C  bl         0x80031cf8
+80070D90  cmpwi      r3, 0
+80070D94  beq        0x80070dfc
+80070D98  lwz        r3, 0x50(r3)

@@ -1,0 +1,28 @@
+800F2A1C  stwu       r1, -0x10(r1)
+800F2A20  mflr       r0
+800F2A24  stw        r0, 0x14(r1)
+800F2A28  stw        r31, 0xc(r1)
+800F2A2C  mr         r31, r3
+800F2A30  bl         0x80061ff8
+800F2A34  lis        r4, -0x7fca
+800F2A38  addi       r3, r31, 0x148
+800F2A3C  addi       r4, r4, -0x42d8
+800F2A40  stw        r4, 0(r31)
+800F2A44  bl         0x8007021c
+800F2A48  lfs        f0, -0x62e0(r2)
+800F2A4C  addi       r3, r31, 0x210
+800F2A50  stfs       f0, 0x200(r31)
+800F2A54  stfs       f0, 0x1fc(r31)
+800F2A58  stfs       f0, 0x1f8(r31)
+800F2A5C  bl         0x800dbb20
+800F2A60  li         r0, 0
+800F2A64  mr         r3, r31
+800F2A68  stw        r0, 0x208(r31)
+800F2A6C  stw        r0, 0x1f4(r31)
+800F2A70  stb        r0, 0x204(r31)
+800F2A74  stb        r0, 0x205(r31)
+800F2A78  lwz        r31, 0xc(r1)
+800F2A7C  lwz        r0, 0x14(r1)
+800F2A80  mtlr       r0
+800F2A84  addi       r1, r1, 0x10
+800F2A88  blr        

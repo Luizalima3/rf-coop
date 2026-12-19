@@ -1,0 +1,55 @@
+800816B0  lis        r3, -0x7fb6
+800816B4  addi       r3, r3, -0x6fa0
+800816B8  lbz        r0, 0x39(r3)
+800816BC  cmplwi     r0, 0x3e7
+800816C0  bge        0x800816c8
+800816C4  b          0x800816cc
+800816C8  li         r0, 0x3e7
+800816CC  lis        r3, -0x7fb6
+800816D0  addi       r3, r3, -0x6fa0
+800816D4  lbz        r4, 0x3a(r3)
+800816D8  sth        r0, 0x22(r3)
+800816DC  cmplwi     r4, 0x3e7
+800816E0  bge        0x800816e8
+800816E4  b          0x800816ec
+800816E8  li         r4, 0x3e7
+800816EC  lis        r3, -0x7fb6
+800816F0  addi       r3, r3, -0x6fa0
+800816F4  lbz        r6, 0x3b(r3)
+800816F8  sth        r4, 0x24(r3)
+800816FC  cmplwi     r6, 0x3e7
+80081700  bge        0x80081708
+80081704  b          0x8008170c
+80081708  li         r6, 0x3e7
+8008170C  lis        r5, -0x7fb6
+80081710  addi       r5, r5, -0x6fa0
+80081714  lbz        r4, 0x3c(r5)
+80081718  lbz        r7, 0x40(r5)
+8008171C  slwi       r0, r4, 2
+80081720  lbz        r3, 0x38(r5)
+80081724  subf       r0, r4, r0
+80081728  lbz        r4, 0x41(r5)
+8008172C  add        r3, r3, r0
+80081730  lbz        r8, 0x42(r5)
+80081734  addi       r0, r3, 0x45
+80081738  lbz        r3, 0x43(r5)
+8008173C  mulli      r0, r0, 0x64
+80081740  sth        r6, 0x26(r5)
+80081744  stb        r7, 0x44(r5)
+80081748  clrlwi     r0, r0, 0x10
+8008174C  cmplwi     r0, 0xffff
+80081750  stb        r4, 0x45(r5)
+80081754  stb        r8, 0x46(r5)
+80081758  stb        r3, 0x47(r5)
+8008175C  stb        r7, 0x48(r5)
+80081760  stb        r4, 0x49(r5)
+80081764  stb        r8, 0x4a(r5)
+80081768  stb        r3, 0x4b(r5)
+8008176C  bge        0x80081774
+80081770  b          0x8008177c
+80081774  lis        r3, 1
+80081778  addi       r0, r3, -1
+8008177C  lis        r3, -0x7fb6
+80081780  addi       r3, r3, -0x6fa0
+80081784  sth        r0, 0x28(r3)
+80081788  blr        

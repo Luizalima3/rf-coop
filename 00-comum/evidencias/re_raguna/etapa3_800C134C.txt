@@ -1,0 +1,124 @@
+800C134C  stwu       r1, -0x10(r1)
+800C1350  mflr       r0
+800C1354  stw        r0, 0x14(r1)
+800C1358  stw        r31, 0xc(r1)
+800C135C  li         r31, 0x11
+800C1360  stw        r30, 8(r1)
+800C1364  mr         r30, r3
+800C1368  lwz        r0, 0x110(r3)
+800C136C  cmpwi      r0, 0
+800C1370  bne        0x800c137c
+800C1374  cmpwi      r4, 0
+800C1378  beq        0x800c1520
+800C137C  lhz        r0, 0xa4c(r3)
+800C1380  cmplwi     r0, 0x2e8
+800C1384  beq        0x800c13bc
+800C1388  li         r31, 0x12
+800C138C  stw        r31, 0xa58(r3)
+800C1390  mr         r3, r30
+800C1394  bl         0x800bff48
+800C1398  lwz        r0, 0xa60(r30)
+800C139C  cmpwi      r0, 0
+800C13A0  beq        0x800c13b0
+800C13A4  lwz        r0, 0xa5c(r30)
+800C13A8  cmpwi      r0, 0
+800C13AC  bne        0x800c1520
+800C13B0  li         r0, 0
+800C13B4  stw        r0, 0xa60(r30)
+800C13B8  b          0x800c1520
+800C13BC  lhz        r4, 0xa50(r3)
+800C13C0  cmplwi     r4, 0x2e8
+800C13C4  beq        0x800c1494
+800C13C8  li         r31, 0x12
+800C13CC  cmpwi      r4, 0x20e
+800C13D0  stw        r31, 0xa58(r3)
+800C13D4  li         r0, 0
+800C13D8  blt        0x800c13e4
+800C13DC  cmpwi      r4, 0x223
+800C13E0  ble        0x800c1424
+800C13E4  cmpwi      r4, 0x23a
+800C13E8  blt        0x800c13f4
+800C13EC  cmpwi      r4, 0x24f
+800C13F0  ble        0x800c1424
+800C13F4  cmpwi      r4, 0x250
+800C13F8  blt        0x800c1404
+800C13FC  cmpwi      r4, 0x265
+800C1400  ble        0x800c1424
+800C1404  cmpwi      r4, 0x27b
+800C1408  blt        0x800c1414
+800C140C  cmpwi      r4, 0x27f
+800C1410  ble        0x800c1424
+800C1414  cmpwi      r4, 0x280
+800C1418  blt        0x800c1428
+800C141C  cmpwi      r4, 0x284
+800C1420  bgt        0x800c1428
+800C1424  li         r0, 1
+800C1428  cmpwi      r0, 0
+800C142C  beq        0x800c143c
+800C1430  mr         r3, r30
+800C1434  bl         0x800c0008
+800C1438  b          0x800c1470
+800C143C  cmpwi      r4, 0x1f8
+800C1440  li         r0, 0
+800C1444  blt        0x800c1454
+800C1448  cmpwi      r4, 0x286
+800C144C  bgt        0x800c1454
+800C1450  li         r0, 1
+800C1454  cmpwi      r0, 0
+800C1458  beq        0x800c1468
+800C145C  mr         r3, r30
+800C1460  bl         0x800bff88
+800C1464  b          0x800c1470
+800C1468  mr         r3, r30
+800C146C  bl         0x800bff48
+800C1470  lwz        r0, 0xa60(r30)
+800C1474  cmpwi      r0, 0
+800C1478  beq        0x800c1488
+800C147C  lwz        r0, 0xa5c(r30)
+800C1480  cmpwi      r0, 0
+800C1484  bne        0x800c1520
+800C1488  li         r0, 0
+800C148C  stw        r0, 0xa5c(r30)
+800C1490  b          0x800c1520
+800C1494  lfs        f1, -0x6f98(r2)
+800C1498  mr         r3, r30
+800C149C  li         r31, 0
+800C14A0  li         r4, 1
+800C14A4  li         r5, 0
+800C14A8  bl         0x800bf1d4
+800C14AC  mr         r3, r30
+800C14B0  bl         0x8006c418
+800C14B4  lwz        r12, 0(r30)
+800C14B8  mr         r3, r30
+800C14BC  lwz        r12, 0x4c(r12)
+800C14C0  mtctr      r12
+800C14C4  bctrl      
+800C14C8  lwz        r12, 0(r30)
+800C14CC  mr         r3, r30
+800C14D0  lwz        r12, 0x4c(r12)
+800C14D4  mtctr      r12
+800C14D8  bctrl      
+800C14DC  lwz        r12, 0(r30)
+800C14E0  mr         r3, r30
+800C14E4  lwz        r12, 0x4c(r12)
+800C14E8  mtctr      r12
+800C14EC  bctrl      
+800C14F0  lwz        r12, 0(r30)
+800C14F4  mr         r3, r30
+800C14F8  lwz        r12, 0x10(r12)
+800C14FC  mtctr      r12
+800C1500  bctrl      
+800C1504  lwz        r12, 0x54c(r30)
+800C1508  addi       r3, r30, 0x54c
+800C150C  lwz        r12, 0x10(r12)
+800C1510  mtctr      r12
+800C1514  bctrl      
+800C1518  li         r0, 1
+800C151C  stw        r0, 0xa5c(r30)
+800C1520  mr         r3, r31
+800C1524  lwz        r31, 0xc(r1)
+800C1528  lwz        r30, 8(r1)
+800C152C  lwz        r0, 0x14(r1)
+800C1530  mtlr       r0
+800C1534  addi       r1, r1, 0x10
+800C1538  blr        

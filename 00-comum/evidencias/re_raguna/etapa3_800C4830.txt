@@ -1,0 +1,9 @@
+800C4830  lwz        r4, 0x290(r3)
+800C4834  li         r3, 1
+800C4838  addi       r4, r4, -0x15
+800C483C  subfic     r0, r4, 1
+800C4840  orc        r3, r3, r4
+800C4844  srwi       r0, r0, 1
+800C4848  subf       r0, r0, r3
+800C484C  srwi       r3, r0, 0x1f
+800C4850  blr        

@@ -1,0 +1,8 @@
+800707E4  lwz        r0, 0x70(r3)
+800707E8  cmpwi      r0, 0
+800707EC  beqlr      
+800707F0  lwz        r0, 0x84(r3)
+800707F4  cmpwi      r0, 0
+800707F8  beqlr      
+800707FC  b          0x80070954
+80070800  blr        

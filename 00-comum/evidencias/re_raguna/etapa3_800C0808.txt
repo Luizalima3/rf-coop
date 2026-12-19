@@ -1,0 +1,112 @@
+800C0808  stwu       r1, -0x10(r1)
+800C080C  mflr       r0
+800C0810  stw        r0, 0x14(r1)
+800C0814  stw        r31, 0xc(r1)
+800C0818  mr         r31, r3
+800C081C  lwz        r0, 0x290(r3)
+800C0820  cmplwi     r0, 0x1f
+800C0824  bgt        0x800c09b4
+800C0828  lis        r4, -0x7fcb
+800C082C  slwi       r0, r0, 2
+800C0830  addi       r4, r4, 0x54a8
+800C0834  lwzx       r4, r4, r0
+800C0838  mtctr      r4
+800C083C  bctr       
+800C0840  bl         0x800c22dc
+800C0844  stw        r3, 0x290(r31)
+800C0848  b          0x800c09b4
+800C084C  bl         0x800c2314
+800C0850  stw        r3, 0x290(r31)
+800C0854  b          0x800c09b4
+800C0858  bl         0x800c1858
+800C085C  stw        r3, 0x290(r31)
+800C0860  b          0x800c09b4
+800C0864  bl         0x800c1948
+800C0868  stw        r3, 0x290(r31)
+800C086C  b          0x800c09b4
+800C0870  bl         0x800c1994
+800C0874  stw        r3, 0x290(r31)
+800C0878  b          0x800c09b4
+800C087C  bl         0x800c1254
+800C0880  stw        r3, 0x290(r31)
+800C0884  b          0x800c09b4
+800C0888  bl         0x800c18d0
+800C088C  stw        r3, 0x290(r31)
+800C0890  b          0x800c09b4
+800C0894  bl         0x800c153c
+800C0898  stw        r3, 0x290(r31)
+800C089C  b          0x800c09b4
+800C08A0  bl         0x800c1b58
+800C08A4  stw        r3, 0x290(r31)
+800C08A8  b          0x800c09b4
+800C08AC  bl         0x800c21e4
+800C08B0  stw        r3, 0x290(r31)
+800C08B4  b          0x800c09b4
+800C08B8  bl         0x800c1704
+800C08BC  stw        r3, 0x290(r31)
+800C08C0  b          0x800c09b4
+800C08C4  bl         0x800c1820
+800C08C8  stw        r3, 0x290(r31)
+800C08CC  b          0x800c09b4
+800C08D0  bl         0x800c1838
+800C08D4  stw        r3, 0x290(r31)
+800C08D8  b          0x800c09b4
+800C08DC  bl         0x800c16b8
+800C08E0  stw        r3, 0x290(r31)
+800C08E4  b          0x800c09b4
+800C08E8  bl         0x800c166c
+800C08EC  stw        r3, 0x290(r31)
+800C08F0  b          0x800c09b4
+800C08F4  bl         0x800c1604
+800C08F8  stw        r3, 0x290(r31)
+800C08FC  b          0x800c09b4
+800C0900  bl         0x800c15a4
+800C0904  stw        r3, 0x290(r31)
+800C0908  b          0x800c09b4
+800C090C  bl         0x800c1544
+800C0910  stw        r3, 0x290(r31)
+800C0914  b          0x800c09b4
+800C0918  bl         0x800c17a8
+800C091C  stw        r3, 0x290(r31)
+800C0920  b          0x800c09b4
+800C0924  li         r4, 0
+800C0928  bl         0x800c134c
+800C092C  stw        r3, 0x290(r31)
+800C0930  b          0x800c09b4
+800C0934  bl         0x800c12e8
+800C0938  stw        r3, 0x290(r31)
+800C093C  b          0x800c09b4
+800C0940  bl         0x800c1850
+800C0944  stw        r3, 0x290(r31)
+800C0948  b          0x800c09b4
+800C094C  bl         0x800c2914
+800C0950  stw        r3, 0x290(r31)
+800C0954  b          0x800c09b4
+800C0958  bl         0x800c12d4
+800C095C  stw        r3, 0x290(r31)
+800C0960  b          0x800c09b4
+800C0964  bl         0x800c0fdc
+800C0968  stw        r3, 0x290(r31)
+800C096C  b          0x800c09b4
+800C0970  bl         0x800c0f50
+800C0974  stw        r3, 0x290(r31)
+800C0978  b          0x800c09b4
+800C097C  bl         0x800c0f04
+800C0980  stw        r3, 0x290(r31)
+800C0984  b          0x800c09b4
+800C0988  bl         0x800c0b1c
+800C098C  stw        r3, 0x290(r31)
+800C0990  b          0x800c09b4
+800C0994  bl         0x800c0ac0
+800C0998  stw        r3, 0x290(r31)
+800C099C  b          0x800c09b4
+800C09A0  bl         0x800c0a3c
+800C09A4  stw        r3, 0x290(r31)
+800C09A8  b          0x800c09b4
+800C09AC  bl         0x800c09c8
+800C09B0  stw        r3, 0x290(r31)
+800C09B4  lwz        r0, 0x14(r1)
+800C09B8  lwz        r31, 0xc(r1)
+800C09BC  mtlr       r0
+800C09C0  addi       r1, r1, 0x10
+800C09C4  blr        

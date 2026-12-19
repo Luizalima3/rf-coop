@@ -1,0 +1,114 @@
+800F31D8  stwu       r1, -0x50(r1)
+800F31DC  mflr       r0
+800F31E0  stw        r0, 0x54(r1)
+800F31E4  addi       r11, r1, 0x50
+800F31E8  bl         0x80255a0c
+800F31EC  lwz        r0, 0x70(r4)
+800F31F0  mr         r27, r3
+800F31F4  mr         r28, r4
+800F31F8  mr         r29, r5
+800F31FC  cmpwi      r0, 0
+800F3200  mr         r30, r6
+800F3204  mr         r31, r7
+800F3208  beq        0x800f3220
+800F320C  lwz        r12, 0(r28)
+800F3210  mr         r3, r28
+800F3214  lwz        r12, 0x18(r12)
+800F3218  mtctr      r12
+800F321C  bctrl      
+800F3220  lwz        r12, 0(r28)
+800F3224  lis        r5, -0x7fb7
+800F3228  addi       r5, r5, -0x6f38
+800F322C  mr         r3, r28
+800F3230  lwz        r12, 0x48(r12)
+800F3234  mr         r4, r29
+800F3238  mr         r7, r30
+800F323C  mr         r6, r5
+800F3240  mr         r8, r31
+800F3244  mtctr      r12
+800F3248  bctrl      
+800F324C  lwz        r0, 0x144(r27)
+800F3250  cmpwi      r0, 0
+800F3254  beq        0x800f3270
+800F3258  mr         r3, r28
+800F325C  mr         r4, r27
+800F3260  li         r5, 0
+800F3264  bl         0x80070380
+800F3268  li         r3, 1
+800F326C  b          0x800f3388
+800F3270  lwz        r0, 0x70(r28)
+800F3274  cmpwi      r0, 0
+800F3278  beq        0x800f3384
+800F327C  lfs        f0, -0x62e0(r2)
+800F3280  li         r31, 0
+800F3284  stw        r31, 8(r1)
+800F3288  mr         r3, r27
+800F328C  addi       r5, r28, 0x9c
+800F3290  addi       r6, r28, 0xa4
+800F3294  stfs       f0, 0x34(r1)
+800F3298  addi       r7, r1, 8
+800F329C  stfs       f0, 0x30(r1)
+800F32A0  stfs       f0, 0x2c(r1)
+800F32A4  stfs       f0, 0x28(r1)
+800F32A8  stfs       f0, 0x24(r1)
+800F32AC  stfs       f0, 0x20(r1)
+800F32B0  stw        r31, 0xa0(r28)
+800F32B4  lwz        r4, 0x70(r28)
+800F32B8  stw        r31, 0x9c(r28)
+800F32BC  bl         0x800f3044
+800F32C0  cmpwi      r3, 0
+800F32C4  bne        0x800f336c
+800F32C8  lwz        r4, 0x70(r28)
+800F32CC  mr         r3, r27
+800F32D0  addi       r5, r1, 0x2c
+800F32D4  addi       r6, r1, 0x10
+800F32D8  addi       r7, r1, 0x20
+800F32DC  addi       r8, r1, 8
+800F32E0  bl         0x800f2e7c
+800F32E4  cmpwi      r3, 0
+800F32E8  beq        0x800f3358
+800F32EC  li         r0, 1
+800F32F0  mr         r3, r28
+800F32F4  stw        r0, 0x98(r28)
+800F32F8  addi       r4, r1, 0x2c
+800F32FC  lfs        f0, 0x10(r1)
+800F3300  stfs       f0, 0x88(r28)
+800F3304  lfs        f0, 0x14(r1)
+800F3308  stfs       f0, 0x8c(r28)
+800F330C  lfs        f0, 0x18(r1)
+800F3310  stfs       f0, 0x90(r28)
+800F3314  lfs        f0, 0x1c(r1)
+800F3318  stfs       f0, 0x94(r28)
+800F331C  lwz        r12, 0(r28)
+800F3320  lwz        r12, 0x1c(r12)
+800F3324  mtctr      r12
+800F3328  bctrl      
+800F332C  lfs        f0, 0x20(r1)
+800F3330  stfs       f0, 0x1c(r28)
+800F3334  lfs        f0, 0x24(r1)
+800F3338  stfs       f0, 0x20(r28)
+800F333C  lfs        f0, 0x28(r1)
+800F3340  stfs       f0, 0x24(r28)
+800F3344  stw        r31, 0xa0(r28)
+800F3348  stw        r31, 0x9c(r28)
+800F334C  stw        r31, 0xa8(r28)
+800F3350  stw        r31, 0xa4(r28)
+800F3354  b          0x800f336c
+800F3358  stw        r31, 0x98(r28)
+800F335C  stw        r31, 0xa0(r28)
+800F3360  stw        r31, 0x9c(r28)
+800F3364  stw        r31, 0xa8(r28)
+800F3368  stw        r31, 0xa4(r28)
+800F336C  lwz        r5, 8(r1)
+800F3370  mr         r3, r28
+800F3374  mr         r4, r27
+800F3378  bl         0x80070380
+800F337C  li         r3, 1
+800F3380  b          0x800f3388
+800F3384  li         r3, 0
+800F3388  addi       r11, r1, 0x50
+800F338C  bl         0x80255a58
+800F3390  lwz        r0, 0x54(r1)
+800F3394  mtlr       r0
+800F3398  addi       r1, r1, 0x50
+800F339C  blr        

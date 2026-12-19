@@ -1,0 +1,51 @@
+80058D20  stwu       r1, -0x20(r1)
+80058D24  mflr       r0
+80058D28  stw        r0, 0x24(r1)
+80058D2C  mulli      r0, r4, 0x14
+80058D30  stw        r31, 0x1c(r1)
+80058D34  stw        r30, 0x18(r1)
+80058D38  add        r30, r3, r0
+80058D3C  stw        r29, 0x14(r1)
+80058D40  mr         r29, r4
+80058D44  stw        r28, 0x10(r1)
+80058D48  mr         r28, r3
+80058D4C  lwz        r3, 0xc(r30)
+80058D50  addi       r0, r3, 1
+80058D54  cmpwi      r0, 1
+80058D58  stw        r0, 0xc(r30)
+80058D5C  ble        0x80058d68
+80058D60  li         r3, 1
+80058D64  b          0x80058dcc
+80058D68  lwz        r0, 4(r30)
+80058D6C  cmpwi      r0, 0
+80058D70  beq        0x80058d94
+80058D74  lwz        r0, 0x10(r30)
+80058D78  cmpw       r5, r0
+80058D7C  beq        0x80058d8c
+80058D80  cmpwi      r5, 0
+80058D84  bne        0x80058d8c
+80058D88  stw        r5, 0x10(r30)
+80058D8C  li         r3, 1
+80058D90  b          0x80058dcc
+80058D94  mr         r3, r29
+80058D98  bl         0x800ce4c0
+80058D9C  mr         r31, r3
+80058DA0  bl         0x8005885c
+80058DA4  lwz        r4, 0(r31)
+80058DA8  li         r5, 1
+80058DAC  li         r6, 0
+80058DB0  li         r7, -1
+80058DB4  bl         0x80050dd4
+80058DB8  stw        r3, 0(r30)
+80058DBC  mr         r4, r3
+80058DC0  mr         r3, r28
+80058DC4  mr         r5, r29
+80058DC8  bl         0x80058e84
+80058DCC  lwz        r0, 0x24(r1)
+80058DD0  lwz        r31, 0x1c(r1)
+80058DD4  lwz        r30, 0x18(r1)
+80058DD8  lwz        r29, 0x14(r1)
+80058DDC  lwz        r28, 0x10(r1)
+80058DE0  mtlr       r0
+80058DE4  addi       r1, r1, 0x20
+80058DE8  blr        
