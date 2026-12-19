@@ -51,6 +51,7 @@ from conexao_segura import conectar  # noqa: E402
 from sincronizar_puppet import (  # noqa: E402
     IdentificacaoErro, LeitorDME, identificar_jogador, ler_coerente, validar_slot,
 )
+from maquina_puppet import MaquinaPuppet  # noqa: E402
 
 CENA = 0x805706E8
 MAPA = 0x8049912A
@@ -162,6 +163,10 @@ def main(argv=None) -> int:
     p.add_argument("--sem-correlacao", action="store_true",
                    help="exige --slot e pula a identificacao por correlacao")
     p.add_argument("--saida", type=Path, default=None, help="JSONL de evidencia por amostra")
+    p.add_argument("--limiar-pausa", type=float, default=0.5,
+                   help="segundos de contadores parados para confirmar pausa")
+    p.add_argument("--suavizar-retomada", type=float, default=0.0,
+                   help="unidades/s no maximo por atualizacao na retomada (0 = desligado)")
     a = p.parse_args(argv)
 
     if a.sessao_id:
@@ -209,10 +214,10 @@ def main(argv=None) -> int:
 
         # identidade inicial do puppet: o ator NAO pode ser substituído no meio
         identidade = {"ptr": int(info_puppet["ptr"], 16), "vtable": VT_PUPPET}
-        ultimo_frame = None
-        ultimo_hits = ultimo_total = None
-        stall_desde: float | None = None
-        falhas = {"puppet_invalido": 0, "dispatcher_parado": 0}
+        maquina = MaquinaPuppet(limiar_pausa_s=a.limiar_pausa,
+                                suavizar_u_s=a.suavizar_retomada)
+        ultimo_real = None
+        falhas = {"puppet_invalido": 0}
         seq = 0
         t0 = time.time()
         ultimo_log = 0.0
@@ -243,6 +248,9 @@ def main(argv=None) -> int:
             vt = struct.unpack(">I", da.read_bytes(p5, 4))[0] if p5 else 0
             vivo = struct.unpack(">I", da.read_bytes(p5 + L.ATOR_VIVO, 4))[0] if p5 else 0
             raiz = struct.unpack(">I", da.read_bytes(p5 + L.ATOR_RAIZ, 4))[0] if p5 else 0
+            estado_ator = struct.unpack(
+                ">I", da.read_bytes(L.ATOR_ESTADO_BLOCO + L.SLOT_PUPPET
+                                    * L.ATOR_ESTADO_STRIDE + L.ATOR_ESTADO_OFF, 4))[0]
             identidade_ok = (p5 == identidade["ptr"] and vt == identidade["vtable"]
                              and vivo == 1 and raiz != 0)
             falha = None
@@ -252,28 +260,35 @@ def main(argv=None) -> int:
                          else "puppet_invalido")
                 da.write_bytes(L.MAILBOX2, struct.pack(">I", 0))
 
-            hit_atual = struct.unpack(">I", da.read_bytes(
-                L.endereco_contador(L.CONTADOR_HITS), 4))[0]
-            total_atual = struct.unpack(">I", da.read_bytes(
-                L.endereco_contador(L.CONTADOR_TOTAL), 4))[0]
-            frame_atual = sl.u32(FRAME) or 0
-            # stagnacao dos contadores enquanto o frame avanca = dispatcher parado
-            if (ultimo_frame is not None and frame_atual != ultimo_frame
-                    and hit_atual == ultimo_hits and total_atual == ultimo_total):
-                stall_desde = stall_desde or agora
-            elif hit_atual != ultimo_hits or total_atual != ultimo_total:
-                stall_desde = None
-            stall_s = round(agora - stall_desde, 2) if stall_desde else 0.0
-            dispatcher_parado = stall_desde is not None
-            if dispatcher_parado:
-                falhas["dispatcher_parado"] += 1
-            ultimo_frame, ultimo_hits, ultimo_total = frame_atual, hit_atual, total_atual
+            # contadores e frame em leitura coerente (frame antes/depois)
+            def _ler_contadores():
+                return (struct.unpack(">I", da.read_bytes(FRAME, 4))[0],
+                        struct.unpack(">I", da.read_bytes(
+                            L.endereco_contador(L.CONTADOR_HITS), 4))[0],
+                        struct.unpack(">I", da.read_bytes(
+                            L.endereco_contador(L.CONTADOR_TOTAL), 4))[0])
 
-            aplicar, motivo = decidir_aplicacao(remoto, cena, mapa)
+            (frame_atual, hit_atual, total_atual), meta_ctr = ler_coerente(
+                LeitorDME(da), _ler_contadores)
+
+            decisao = maquina.atualizar(
+                agora=agora, frame=frame_atual, hits=hit_atual, total=total_atual,
+                identidade_ok=identidade_ok,
+                remoto=tuple(remoto.xyz) if remoto else None,
+                real=tuple(ultimo_real) if ultimo_real else None)
+            if decisao.transicao:
+                print(f"  [{decisao.estado}] {decisao.transicao}", flush=True)
+
+            cena_ok, motivo_cena = decidir_aplicacao(remoto, cena, mapa)
+            aplicar = decisao.aplicar and cena_ok
+            motivo = decisao.motivo
+            if decisao.aplicar and not cena_ok:
+                motivo = motivo_cena
             if not identidade_ok:
                 motivo = falha
-            elif aplicar:
-                da.write_bytes(L.MAILBOX2 + L.MAILBOX2_XYZ, struct.pack(">fff", *remoto.xyz))
+            if aplicar:
+                alvo = decisao.alvo or remoto.xyz
+                da.write_bytes(L.MAILBOX2 + L.MAILBOX2_XYZ, struct.pack(">fff", *alvo))
                 da.write_bytes(L.MAILBOX2, struct.pack(">I", 1))
                 metricas.registrar_mailbox(remoto.seq)
             else:
@@ -324,13 +339,21 @@ def main(argv=None) -> int:
                 "total": total_atual,
                 "motivo": motivo,
                 "identidade_ok": identidade_ok,
-                "dispatcher_parado": dispatcher_parado,
-                "stall_s": stall_s,
+                "puppet": {
+                    "ptr": f"0x{p5:08X}", "vtable": f"0x{vt:08X}", "vivo": vivo,
+                    "raiz": f"0x{raiz:08X}", "estado": estado_ator,
+                    "identidade_esperada": f"0x{identidade['ptr']:08X}",
+                },
+                "estado_maquina": decisao.estado,
+                "transicao": decisao.transicao,
+                "contadores_coerentes": meta_ctr["coerente"],
+                "salto_remoto": round(decisao.salto, 2) if decisao.salto is not None else None,
                 "falha": falha,
                 "leitura_local_coerente": meta_pos["coerente"],
                 "leitura_real_coerente": meta_real["coerente"],
                 "tempo_desde_ultimo_pacote_s": metricas.tempo_desde_ultimo(agora),
             }, ensure_ascii=False) + "\n")
+            ultimo_real = real
 
             agora = time.time()
             if agora - ultimo_log >= 5:
@@ -350,6 +373,9 @@ def main(argv=None) -> int:
     resumo = {"quando": datetime.now().isoformat(timespec="seconds"),
               "jogador": a.jogador, "pid": a.pid, "slot": slot,
               "sessao_id": sessao_id, "saida": str(saida),
+              "falhas": falhas,
+              "estado_final_maquina": maquina.estado,
+              "transicoes_maquina": maquina.transicoes,
               **metricas.resumo(time.time())}
     destino = SAIDA / f"endpoint_{a.jogador}_{a.pid}_{datetime.now():%Y%m%d_%H%M%S}.json"
     destino.write_text(json.dumps(resumo, ensure_ascii=False, indent=2), encoding="utf-8")

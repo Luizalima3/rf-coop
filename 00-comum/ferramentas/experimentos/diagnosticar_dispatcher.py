@@ -36,10 +36,20 @@ def _f3(s, a):
 
 def amostra(s, pid: int) -> dict:
     p5 = s.u32(L.ENDERECO_PUPPET) or 0
+    cena = s.u32(0x805706E8)
+    mapa = (s.u32(0x8049912A) or 0) & 0xFF
+    p0 = s.u32(L.POOL) or 0
+    local = s.floats(p0 + L.ATOR_POS_AUTH, 3) if p0 else None
     return {
         "hora": datetime.now().isoformat(timespec="milliseconds"),
         "pid": pid,
         "frame": s.u32(FRAME),
+        "cena": cena,
+        "mapa": mapa,
+        "jogador_local": {
+            "ptr": f"0x{p0:08X}",
+            "pos_auth": [round(float(v), 2) for v in local] if local else None,
+        },
         "instrucao_hook_800F35E8": f"0x{s.u32(L.HOOK):08X}",
         "cave_80408000": f"0x{s.u32(L.CAVE):08X}",
         "dispatcher_80408140": f"0x{s.u32(L.DISPATCHER):08X}",
