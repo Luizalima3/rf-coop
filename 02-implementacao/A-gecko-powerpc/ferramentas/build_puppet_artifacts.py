@@ -57,11 +57,39 @@ def montar(bin_dir: Path) -> None:
                     str(elf), str(BIN)], check=True)
 
 
+def montar_hook(bin_dir: Path) -> None:
+    """Reconstroi hook.bin dos fontes (hook_trampoline.s + hook_main.c + link_hook.ld)."""
+    tramp_o = HOOKS / "hook_trampoline.o"
+    main_o = HOOKS / "hook_main.o"
+    elf = HOOKS / "hook_reconstruido.elf"
+    saida = HOOKS / "hook_reconstruido.bin"
+    subprocess.run([str(bin_dir / "powerpc-eabi-as.exe"), "-mregnames",
+                    "-o", str(tramp_o), str(HOOKS / "hook_trampoline.s")], check=True)
+    subprocess.run([str(bin_dir / "powerpc-eabi-gcc.exe"), "-c", "-O2", "-m32",
+                    "-mcpu=750", "-meabi", "-msdata=none", "-fno-builtin", "-nostdlib",
+                    str(HOOKS / "hook_main.c"), "-o", str(main_o)], check=True)
+    subprocess.run([str(bin_dir / "powerpc-eabi-ld.exe"), "-T", str(HOOKS / "link_hook.ld"),
+                    "--defsym", "FUN_8006454C=0x8006454C",
+                    "--defsym", "FUN_800A4260=0x800A4260",
+                    "--defsym", "dispatcher_cave=0x80409100",
+                    "-o", str(elf), str(tramp_o), str(main_o)], check=True,
+                   capture_output=True)
+    subprocess.run([str(bin_dir / "powerpc-eabi-objcopy.exe"), "-O", "binary",
+                    str(elf), str(saida)], check=True)
+    if saida.read_bytes() != HOOK_BIN.read_bytes():
+        raise SystemExit("hook reconstruido diverge do hook.bin preservado")
+    print("hook.bin reconstruido dos fontes: identico")
+    for f in (tramp_o, main_o, elf, saida):
+        f.unlink(missing_ok=True)
+
+
 def manifesto() -> dict:
     dados = {
         "hook.bin": {
             "sha256": sha256(HOOK_BIN),
-            "origem": "artefato preservado da sessao de 15/12; sem fonte no repositorio",
+            "origem": ("reconstruivel de hooks/hook_trampoline.s + hooks/hook_main.c "
+                       "+ hooks/link_hook.ld (ld com --defsym FUN_8006454C, "
+                       "FUN_800A4260, dispatcher_cave=0x80409100)"),
         },
         "p2_puppet_dispatch.bin": {
             "sha256": sha256(BIN),
@@ -97,6 +125,7 @@ def main(argv=None) -> int:
         print("devkitPPC ausente; nao foi possivel remontar o dispatcher")
         return 2
     montar(bin_dir)
+    montar_hook(bin_dir)
     MANIFESTO.write_text(json.dumps(manifesto(), indent=2), encoding="utf-8")
     print("manifesto:", MANIFESTO)
     return verificar()

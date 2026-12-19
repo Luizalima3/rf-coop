@@ -116,6 +116,39 @@ O ator é criado, mas ainda não foi provado visível na tela nem dirigível.
 - contadores do dispatcher subindo durante todo o teste (`hits 17957→18252`).
 - Evidência: `00-comum/evidencias/puppet/sync_puppet_20261219_013627.json`.
 
+### 4.3 Instrumentação e origem do deslocamento residual (19/12)
+
+- **Alvo fixo** (`medir_deriva_puppet.py`, 40 s, 200 amostras): erro final `0,000`
+  em X/Y/Z; nenhum movimento autônomo do NPC parado. Contadores do dispatcher
+  crescendo (`hits 12037→13151`), último `r3 = 0x929E8CE0`.
+- **Degraus de 50 unidades** (`teste_degraus_puppet.py`): cada degrau é
+  corrigido em `<= 0,1 s` (primeira amostra já no alvo); sem erro residual.
+  Portanto o offset de ~88 unidades da execução de sincronização anterior foi
+  **transitório no primeiro salto grande**, não deriva contínua (H sobre a causa
+  exata; refutado "AI empurra o puppet").
+- **Componentes do puppet** (leitura runtime): os 12 componentes em `+0x26C`
+  são da classe `0x803501E8` com update `FUN_8007038C` - componente
+  **visual/animação** (monta matriz do nó a partir de `+0x10..+0x1C` e chama
+  `FUN_800315C0`); não move o ator.
+- **`FUN_8006454C`** escreve `+0x04` e `+0x84` iguais à translação da matriz
+  **somente no ramo com pai (`+0xE0 != 0`)**; o ramo sem pai não reescreve `+0x04`.
+- `sincronizar_puppet.py` reescrito: identificação por correlação com aborto em
+  baixa confiança, validação de ponteiro/vtable/posição/cena/mapa e registro por
+  amostra (PIDs, frames das duas instâncias, desejado, real, erro X/Y/Z,
+  contadores, último r3, horário). Testes offline: `test_sincronizar_puppet.py`.
+- **Execução ao vivo (19/12, 150 s, evidência `sync_puppet_20261219_020016.json`):**
+  jogador de B identificado no slot 0 (vtable `0x803500D0`, correlação `0,806`,
+  cena 9); após a convergência inicial (erro máximo 179,99 na 1ª amostra), o erro
+  típico ficou em ~0,01 e o máximo ficou em transientes de 1-2 frames (até ~8) nos
+  teleportes de B; Y com picos pontuais de 0,99/0,13. Contadores subiram de
+  27468 para 31914 (dispatcher sempre executando). O erro não cresce com o tempo.
+- **Reprodutibilidade do `hook.bin` resolvida:** ele NÃO é um blob órfão - é
+  reconstruído de `hooks/hook_trampoline.s` + `hooks/hook_main.c` +
+  `hooks/link_hook.ld` (ld com `--defsym FUN_8006454C`, `FUN_800A4260`,
+  `dispatcher_cave=0x80409100`). A reconstrução com o devkitPPC atual gera
+  sha256 idêntico (`3ff2ef9c...`); `build_puppet_artifacts.py` remonta e verifica
+  os dois artefatos.
+
 ## 5. Descobertas sobre a memória e o Gecko (D)
 
 - O Dolphin **reaplica os Gecko codes continuamente** (a cada frame): valores
