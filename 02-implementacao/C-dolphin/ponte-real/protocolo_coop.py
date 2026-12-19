@@ -2,7 +2,7 @@
 
 Formato do datagrama (56 bytes, big-endian):
 
-    ">4sB16sBIQIH3x3f"
+    ">4sB16sBIQIHB3x3f"
 
     magic     4s   b"RFCP"
     versao    B    VERSION (1)
@@ -13,6 +13,7 @@ Formato do datagrama (56 bytes, big-endian):
     frame     I    frame counter da instancia remetente
     cena      H    cena do remetente
     mapa      B    mapa do remetente
+    (3 bytes de alinhamento)
     x,y,z     3f   posicao autoritativa do jogador remoto
 
 Rejeicoes: magic/versao errados, sessao diferente, jogador igual ao local,

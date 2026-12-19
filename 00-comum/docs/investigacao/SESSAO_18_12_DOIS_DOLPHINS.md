@@ -173,6 +173,42 @@ B-host: PID 15340; ambas com puppet vivo no slot 5):
   sha256 idêntico (`3ff2ef9c...`); `build_puppet_artifacts.py` remonta e verifica
   os dois artefatos.
 
+
+### 4.5 Endpoints UDP - validação de 180 s (D, 19/12)
+
+Dois processos `endpoint_coop.py` simultâneos (sessão `udp-20261219`), cada um
+escrevendo SOMENTE a mailbox2 da própria instância:
+
+| Endpoint | PID | Enviados | Recebidos | Únicos aceitos | Seq. aplicadas | Ciclos mailbox | Rejeitados |
+|---|---|---|---|---|---|---|---|
+| jogador 0 | 28160 | 3474 | 3470 | 3470 | 3470 | 3470 | 0 |
+| jogador 1 | 15340 | 3473 | 3471 | 3471 | 3471 | 3472 | 0 |
+
+- Nenhuma rejeição (origem, sessão, jogador, ordem, atraso) em 180 s.
+- Métricas separadas: `ciclos_mailbox` (3472) mostra 1 escrita a mais que
+  `sequencias_aplicadas` (3471) no endpoint 1 - evidência de que contar ciclos
+  como pacotes inflaria o número.
+- **Interrupção (D):** endpoint sozinho por 15 s, sem par - `ciclos_mailbox = 0`
+  e nenhum estado remoto aplicado; a mailbox permanece desativada.
+- Evidências: `evidencias/ponte/endpoint_0_28160_20261219_024215.json`,
+  `endpoint_1_15340_20261219_024215.json` e os JSONL por amostra citados neles.
+
+### 4.6 Prova de controles com janelas exclusivas limpas (D, 19/12)
+
+O teste antigo somava todos os slots e o puppet (slot 5), movido pela
+sincronização, contaminava a janela da outra instância. Corrigido para avaliar
+apenas os slots dos jogadores; reanálise do bruto já gravado
+(`independencia_input_20261219_024216_bruto.json`):
+
+| Janela | Amostras | Jogador A andou | Jogador B andou | Puppet A | Puppet B | Resultado |
+|---|---|---|---|---|---|---|
+| só stick de A | 407 | 10543 | 24 | 24 | 7786 | **A PASS** |
+| só stick de B | 336 | 2,8 | 16415 | 15914 | 3 | **B PASS** |
+
+- Controles exclusivos: cada jogador só moves o próprio personagem.
+- Ao mesmo tempo, prova a sincronização nos dois sentidos: o puppet de A
+  acompanhou B e o de B acompanhou A.
+
 ## 5. Descobertas sobre a memória e o Gecko (D)
 
 - O Dolphin **reaplica os Gecko codes continuamente** (a cada frame): valores

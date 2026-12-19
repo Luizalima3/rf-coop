@@ -1,0 +1,22 @@
+{
+  "quando": "2026-12-19T02:46:17",
+  "jogador": 0,
+  "pid": 28160,
+  "slot": 0,
+  "sessao_id": "udp-interrupcao",
+  "saida": "C:\\Users\\JAN\\rf coop\\00-comum\\evidencias\\ponte\\endpoint_0_28160_20261219_024602.jsonl",
+  "enviados": 291,
+  "recebidos": 0,
+  "unicos_aceitos": 0,
+  "sequencias_aplicadas": 0,
+  "ciclos_mailbox": 0,
+  "rejeitados": {
+    "origem": 0,
+    "sessao": 0,
+    "proprio": 0,
+    "ordem": 0,
+    "atrasado": 0,
+    "outro": 0
+  },
+  "tempo_desde_ultimo_pacote_s": null
+}

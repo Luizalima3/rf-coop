@@ -1,0 +1,34 @@
+{
+  "pid_a": 28160,
+  "pid_b": 15340,
+  "frames": {
+    "a": [
+      88264,
+      99058
+    ],
+    "b": [
+      88292,
+      99086
+    ]
+  },
+  "instancias_vivas": true,
+  "janelas": {
+    "EXCLUSIVO_A": {
+      "n": 407,
+      "moveram_a": 10567.31,
+      "moveram_b": 7809.9
+    },
+    "EXCLUSIVO_B": {
+      "n": 336,
+      "moveram_a": 15916.39,
+      "moveram_b": 16417.5
+    },
+    "SOBREPOSICAO": {
+      "n": 0,
+      "moveram_a": 0.0,
+      "moveram_b": 0.0
+    }
+  },
+  "resultado_a": "FAIL",
+  "resultado_b": "FAIL"
+}

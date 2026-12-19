@@ -37,8 +37,13 @@ jogo local e dirigido pela bridge), nao um segundo Player Object nativo.
   transientes de 1-2 frames; jogador local NAO e deslocado (0,0 medido).
 - sincronizacao bidirecional simultanea por 180 s (dois `sincronizar_puppet.py`,
   um por instancia): ambos os sentidos acompanharam, com 0 leituras incoerentes.
-- ponte UDP completa em loopback (`endpoint_coop.py` + `protocolo_coop.py`):
-  3396 pacotes por ponta, ~3395 aplicados, 0 rejeitados, 180 s.
+- ponte UDP completa em loopback (`endpoint_coop.py` + `protocolo_coop.py`),
+  180 s com os dois endpoints: ~3470 pacotes recebidos e aplicados por ponta,
+  0 rejeitados, 0 leituras incoerentes de origem/sessao/ordem; sem o par, a
+  mailbox permanece desativada (0 ciclos).
+- controles exclusivos com janelas limpas: A andou 10543 com B parado (24);
+  B andou 16415 com A parado (2,8) - PASS nos dois; os puppets acompanharam
+  (7786 e 15914).
 - Ainda NAO e multiplayer jogavel: e uma POC de puppet com posicao XYZ.
   Rotacao, animacao, mundo compartilhado e interface continuam pendentes.
   Ver `investigacao/SESSAO_18_12_DOIS_DOLPHINS.md`.

@@ -17,7 +17,13 @@ O RF-Coop é um projeto de modding e engenharia reversa para **Rune Factory: Fro
 > com seu diretório de usuário e save) conectadas por uma bridge, com o jogador
 > remoto representado por um **puppet** (ator criado no jogo local). A
 > investigação anterior de dois Player Objects numa única instância permanece
-> como histórico. Estado e evidências em `00-comum/docs/ESTADO_CONSOLIDADO.md`
+> como histórico.
+
+> **Atualização 19/12/2026:** a frente atual é de dois Dolphins independentes com puppet local
+> (posição XYZ sincronizada por UDP). O texto abaixo sobre "uma única instância" descreve a
+> frente histórica de dois Player Objects, preservada como histórico. Ainda **não** é
+> multiplayer jogável: rotação, animação, mundo compartilhado e interface continuam pendentes.
+ Estado e evidências em `00-comum/docs/ESTADO_CONSOLIDADO.md`
 > (bloco corrente) e `00-comum/docs/relatorios/CONSOLIDADO_SESSAO_15_18_12.md`.
 
 
@@ -62,9 +68,9 @@ A câmera dupla e a interface para dois jogadores ainda não têm solução defi
 | Identidade do corpo visível de Raguna | 🔍 Em investigação |
 | Associação Player Object ↔ ator do mundo | 🔍 Em investigação |
 | Plano técnico de implementação | ✅ Concluído |
-| Implementação de um segundo Player | ⬜ Não iniciada |
-| Segundo controle funcional em runtime | ⏳ Pendente |
-| Validação dinâmica do coop | ⏳ Pendente |
+| Implementação de um segundo Player | 🟡 Substituída na frente principal por puppet (ator remoto) em dois Dolphins; a duplicação de Player Object segue histórica |
+| Segundo controle funcional em runtime | ✅ POC: dois Dolphins independentes, controles exclusivos medidos (19/12) |
+| Validação dinâmica do coop | 🟡 POC de puppet: sincronização XYZ bidirecional (direta e UDP) validada por 180 s; não é multiplayer jogável |
 
 **O que já está estabelecido (evidência estática):**
 

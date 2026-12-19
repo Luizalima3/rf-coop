@@ -5,7 +5,8 @@
 > A investigacao abaixo (dois Player Objects numa instancia) e historico.
 > Comece por `investigacao/SESSAO_18_12_DOIS_DOLPHINS.md` e pelo bloco corrente
 > do `ESTADO_CONSOLIDADO.md`. Layout canonico do puppet:
-> `00-comum/ferramentas/core/puppet_layout.py`.
+> `00-comum/ferramentas/core/puppet_layout.py`. UDP validado em 19/12
+> (sincronizacao XYZ bidirecional); ainda e uma POC de puppet, nao multiplayer.
 
 
 ## Projeto

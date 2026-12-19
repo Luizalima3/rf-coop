@@ -85,8 +85,13 @@ def coletar(pid_a: int, pid_b: int, segundos: float, hz: float) -> dict:
             "frames": {"a": [frame_a0, frame_a1], "b": [frame_b0, frame_b1]}}
 
 
-def analisar(dados: dict, pid_a: int, pid_b: int) -> dict:
+def analisar(dados: dict, pid_a: int, pid_b: int, slot_a: int = 0,
+             slot_b: int = 0, slot_puppet: int = 5) -> dict:
     amostras = dados["amostras"]
+    for amostra in amostras:
+        for chave in ("pos_a", "pos_b"):
+            if amostra.get(chave):
+                amostra[chave] = {int(k): v for k, v in amostra[chave].items()}
     janelas = {k: {"n": 0, "moveram_a": 0.0, "moveram_b": 0.0}
                for k in ("EXCLUSIVO_A", "EXCLUSIVO_B", "SOBREPOSICAO")}
     for i in range(1, len(amostras)):
@@ -97,13 +102,18 @@ def analisar(dados: dict, pid_a: int, pid_b: int) -> dict:
                   else "EXCLUSIVO_B" if sb else None)
         if not classe:
             continue
-        janelas[classe]["moveram_a"] += sum(
-            _dist(a0["pos_a"].get(slot), a1["pos_a"].get(slot)) for slot in a0["pos_a"])
-        janelas[classe]["moveram_b"] += sum(
-            _dist(a0["pos_b"].get(slot), a1["pos_b"].get(slot)) for slot in a0["pos_b"])
+        janelas[classe]["moveram_a"] += _dist(a0["pos_a"].get(slot_a), a1["pos_a"].get(slot_a))
+        janelas[classe]["moveram_b"] += _dist(a0["pos_b"].get(slot_b), a1["pos_b"].get(slot_b))
+        janelas[classe].setdefault("puppet_a", 0.0)
+        janelas[classe].setdefault("puppet_b", 0.0)
+        janelas[classe]["puppet_a"] += _dist(a0["pos_a"].get(slot_puppet),
+                                            a1["pos_a"].get(slot_puppet))
+        janelas[classe]["puppet_b"] += _dist(a0["pos_b"].get(slot_puppet),
+                                            a1["pos_b"].get(slot_puppet))
         janelas[classe]["n"] += 1
 
-    res = {"pid_a": pid_a, "pid_b": pid_b, "frames": dados["frames"],
+    res = {"pid_a": pid_a, "pid_b": pid_b, "slot_a": slot_a, "slot_b": slot_b,
+           "frames": dados["frames"],
            "instancias_vivas": (dados["frames"]["a"][1] != dados["frames"]["a"][0]
                                 and dados["frames"]["b"][1] != dados["frames"]["b"][0]),
            "janelas": {k: {kk: round(vv, 2) for kk, vv in v.items()}
@@ -137,9 +147,11 @@ def main(argv=None) -> int:
     p.add_argument("--pid-b", type=int, required=True)
     p.add_argument("--segundos", type=float, default=180)
     p.add_argument("--hz", type=float, default=10)
+    p.add_argument("--slot-a", type=int, default=0)
+    p.add_argument("--slot-b", type=int, default=0)
     a = p.parse_args(argv)
     dados = coletar(a.pid_a, a.pid_b, a.segundos, a.hz)
-    res = analisar(dados, a.pid_a, a.pid_b)
+    res = analisar(dados, a.pid_a, a.pid_b, a.slot_a, a.slot_b)
     SAIDA.mkdir(parents=True, exist_ok=True)
     marca = datetime.now().strftime("%Y%m%d_%H%M%S")
     caminho = SAIDA / f"independencia_input_{marca}.json"
