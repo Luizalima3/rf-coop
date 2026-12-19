@@ -144,6 +144,7 @@
 │   ├── POC1_INPUT_ARENA_18_12.md                      # POC-1 executada 18/12: escrita ch1 OK; estrategia C negativa (gate um bit 0x20)
 │   ├── POC1_ESCOPO_PROVADO_18_12.md                   # (RETRATADO) tentativa de prova do escopo — ver rodada final
 │   ├── POC1_RODADA_FINAL_18_12.md                      # POC-1 rodada final: escopo desvia ch0 mas struct e reescrita por frame (P: hook intra-frame ou Wiimote 2)
+│   ├── FRENTE_RE_CRIACAO_RAGUNA.md                     # NOVA FRENTE 19/12: RE do ciclo de criação do Raguna original (pool[0], vtable 0x803500D0, ctor FUN_80066204)
 │   ├── SESSAO_18_12_TENTATIVA_COLETA_READONLY.md      # Sessao 18/12: estado de cena 9 = gameplay (corrige premissa de titulo)
 │   ├── INVENTARIO_ENTIDADES_FUN_8007BF90.md           # Callback generico nao skinned: chamadores e entidades (13/12)
 │   ├── (raiz) RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md # Análise arquitetural: cadeia do manager, gargalos G1-G3, caminhos C1-C3
