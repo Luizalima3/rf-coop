@@ -1,0 +1,14 @@
+{
+  "jogador": 0,
+  "pid": 28160,
+  "slot": 0,
+  "enviados": 3484,
+  "aplicados": 3483,
+  "rejeitados": {
+    "sessao": 0,
+    "proprio": 0,
+    "ordem": 0,
+    "atrasado": 0,
+    "outro": 0
+  }
+}

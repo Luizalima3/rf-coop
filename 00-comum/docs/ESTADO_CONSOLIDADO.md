@@ -29,9 +29,19 @@ jogo local e dirigido pela bridge), nao um segundo Player Object nativo.
 - Layout canonico do puppet: `00-comum/ferramentas/core/puppet_layout.py`
   (dispatcher `0x80408140`, mailbox2 `0x80408240`, contadores `0x80408260`).
 
-**Pendente na frente:** provar que o dispatcher executa (contadores) e que a
-posicao do puppet e atualizada pela mailbox2; depois animacao e mundo
-compartilhado. Ver `investigacao/SESSAO_18_12_DOIS_DOLPHINS.md`.
+**Resultados de 19/12 (D):**
+
+- dispatcher v4 executando e comprovado (`hits`/`total` crescendo; ultimo
+  `r3 = pool[5]`); mailbox2 controla a posicao do puppet (+0x04/+0x84).
+- sincronizacao direta entre processos B->A estavel: erro tipico ~0,01,
+  transientes de 1-2 frames; jogador local NAO e deslocado (0,0 medido).
+- sincronizacao bidirecional simultanea por 180 s (dois `sincronizar_puppet.py`,
+  um por instancia): ambos os sentidos acompanharam, com 0 leituras incoerentes.
+- ponte UDP completa em loopback (`endpoint_coop.py` + `protocolo_coop.py`):
+  3396 pacotes por ponta, ~3395 aplicados, 0 rejeitados, 180 s.
+- Ainda NAO e multiplayer jogavel: e uma POC de puppet com posicao XYZ.
+  Rotacao, animacao, mundo compartilhado e interface continuam pendentes.
+  Ver `investigacao/SESSAO_18_12_DOIS_DOLPHINS.md`.
 
 ---
 

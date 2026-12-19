@@ -1,0 +1,111 @@
+"""Testes offline do protocolo da ponte coop (sem Dolphin, sem rede)."""
+from __future__ import annotations
+
+import math
+import struct
+import sys
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(RAIZ / "02-implementacao/C-dolphin/ponte-real"))
+import protocolo_coop as pc  # noqa: E402
+
+SESSAO = b"rfcoop-sessao-01"
+
+
+def _pacote(**kw):
+    base = dict(sessao=SESSAO, jogador=1, seq=1, frame=100, cena=9, mapa=3,
+                xyz=(1.5, 2.5, 3.5), timestamp_ms=1_000_000)
+    base.update(kw)
+    return pc.empacotar(**base)
+
+
+def test_roundtrip():
+    msg = pc.desempacotar(_pacote())
+    assert msg.sessao == SESSAO and msg.jogador == 1 and msg.seq == 1
+    assert msg.frame == 100 and msg.cena == 9 and msg.mapa == 3
+    assert msg.xyz == (1.5, 2.5, 3.5)
+    assert len(_pacote()) == pc.TAMANHO == 56
+
+
+def test_rejeita_magic_versao_e_truncado():
+    dados = bytearray(_pacote())
+    dados[0:4] = b"XXXX"
+    with pytest.raises(pc.ProtocoloErro, match="magic"):
+        pc.desempacotar(bytes(dados))
+    with pytest.raises(pc.ProtocoloErro, match="tamanho"):
+        pc.desempacotar(_pacote()[:-1])
+    with pytest.raises(pc.ProtocoloErro, match="versao"):
+        pc.desempacotar(struct.pack(pc.FORMATO, pc.MAGIC, 99, SESSAO, 1, 1, 0, 0, 0, 0, 0, 0, 0))
+
+
+def test_rejeita_posicao_nao_finita():
+    with pytest.raises(pc.ProtocoloErro, match="finita"):
+        pc.empacotar(sessao=SESSAO, jogador=1, seq=1, frame=0, cena=0, mapa=0,
+                     xyz=(math.nan, 0.0, 0.0))
+
+
+def test_receptor_aceita_so_a_sessao_e_o_outro_jogador():
+    r = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: 1000.0)
+    assert r.aceitar(_pacote(sessao=b"outra-sessao-007")) is None
+    assert r.aceitar(_pacote(jogador=0)) is None
+    assert r.aceitar(_pacote(jogador=1, seq=1)) is not None
+    assert r.rejeitados["sessao"] == 1 and r.rejeitados["proprio"] == 1
+
+
+def test_receptor_rejeita_duplicado_e_fora_de_ordem():
+    r = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: 1000.0)
+    assert r.aceitar(_pacote(seq=5)) is not None
+    assert r.aceitar(_pacote(seq=5)) is None
+    assert r.aceitar(_pacote(seq=4)) is None
+    assert r.rejeitados["ordem"] == 2
+    assert r.aceitar(_pacote(seq=6)) is not None
+
+
+def test_receptor_rejeita_atrasado():
+    r = pc.Receptor(SESSAO, jogador_local=0, max_idade_ms=500,
+                    relogio=lambda: 1000.0)
+    assert r.aceitar(_pacote(timestamp_ms=1000_000 - 900)) is None
+    assert r.rejeitados["atrasado"] == 1
+    assert r.aceitar(_pacote(timestamp_ms=1000_000 - 100, seq=2)) is not None
+
+
+def test_remoto_expira_sem_pacotes():
+    agora = [1000.0]
+    r = pc.Receptor(SESSAO, jogador_local=0, max_idade_ms=500,
+                    relogio=lambda: agora[0])
+    assert r.aceitar(_pacote(timestamp_ms=1_000_000)) is not None
+    assert r.remoto() is not None
+    agora[0] += 0.6
+    assert r.remoto() is None  # nao aplicar posicao antiga
+    agora[0] += 10
+    assert r.aceitar(_pacote(seq=2, timestamp_ms=1_000_000 + 10600)) is not None
+    assert r.remoto() is not None
+
+
+def test_receptor_com_pacote_corrompido_nao_quebra():
+    r = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: 1000.0)
+    assert r.aceitar(b"\x00" * 10) is None
+    assert r.aceitar(b"\xff" * pc.TAMANHO) is None
+    assert r.rejeitados["outro"] == 2
+    assert r.aceitar(_pacote()) is not None
+
+
+def test_decidir_aplicacao():
+    import endpoint_coop as ep
+    remoto = pc.desempacotar(_pacote(cena=9, mapa=3))
+    assert ep.decidir_aplicacao(None, 9, 3) == (False, "sem_pacote_recente")
+    assert ep.decidir_aplicacao(remoto, 9, 3) == (True, "ok")
+    ok, motivo = ep.decidir_aplicacao(remoto, 7, 3)
+    assert not ok and "cena_divergente" in motivo
+    ok, motivo = ep.decidir_aplicacao(remoto, 9, 1)
+    assert not ok and "mapa_divergente" in motivo
+
+
+def test_sessao_derivada_e_estavel():
+    import endpoint_coop as ep
+    a = ep.sessao_de("rf-coop")
+    assert a == ep.sessao_de("rf-coop") and len(a) == 16
+    assert a != ep.sessao_de("outra")

@@ -59,6 +59,21 @@ Durante `--enable 1`, verificar que os campos do ator seguem a mailbox2
 janela A (`PrintWindow`) com o puppet ao lado do jogador.
 Rollback imediato: `--enable 0` e `--restaurar` dos backups JSON.
 
+## Etapa 6 - ponte UDP (endpoint_coop.py)
+
+Pré-requisito: protocolo validado offline (`tests/test_protocolo_coop.py`).
+Cada endpoint roda em um processo, conectado a UMA instância por PID, e escreve
+SOMENTE a mailbox2 da própria instância:
+
+```powershell
+python 02-implementacao/C-dolphin/ponte-real/endpoint_coop.py --pid <A> --jogador 0 --slot 0 --port 9001 --peer-port 9002 --segundos 180
+python 02-implementacao/C-dolphin/ponte-real/endpoint_coop.py --pid <B> --jogador 1 --slot 0 --port 9002 --peer-port 9001 --segundos 180
+```
+
+Critérios: pacotes enviados/recebidos contínuos; sem aplicar posição antiga após a
+outra ponta parar (o receptor expira em 2 s e desativa a mailbox2); cena/mapa
+divergentes não são aplicados; teste de 180 s.
+
 ## Reversão
 
 - mailbox2: `definir_mailbox2.py --pid <A> --enable 0`

@@ -105,6 +105,30 @@ O ator é criado, mas ainda não foi provado visível na tela nem dirigível.
 - O campo `+0x10` não deve ser usado como posição: no objeto do jogador ele é
   `(0, y, 0)`; no puppet, x/z espelhavam escritas nossas e não o mundo.
 
+### 4.4 Sincronização bidirecional simultânea (D, 19/12)
+
+Duas execuções de `sincronizar_puppet.py` em paralelo por 180 s, cada uma
+escrevendo SOMENTE a mailbox2 da própria instância (A-host: PID 28160;
+B-host: PID 15340; ambas com puppet vivo no slot 5):
+
+| Sentido | Amostras | Leituras incoerentes | Erro médio (acompanhamento) | Erro máx. | hits |
+|---|---|---|---|---|---|
+| A recebe B | 175 | 0 | 1,4865 | 83,157 | 3646→9023 |
+| B recebe A | 175 | 0 | 3,0514 | 39,069 | 3642→9018 |
+
+- Identificação nas duas instâncias antes da sincronização: slot 0 nas duas,
+  correlações 0,772/0,806 (A-host) e 0,834/0,751 (B-host), vtable `0x803500D0`,
+  cena 9, mapa 0.
+- O erro máximo ocorre quando o jogador remoto muda de posição bruscamente entre
+  amostras de 1 s; o erro volta a ~0 nas amostras seguintes (defasagem de 1-2
+  frames, não acúmulo).
+- **Jogador local não é deslocado pela sincronização (D):** com o alvo do puppet
+  forçado a 80 unidades de distância (mailbox2), a posição do jogador local
+  permaneceu idêntica (deslocamento medido 0,0) enquanto o puppet ia ao alvo.
+- Falha registrada: os dois processos gravaram o JSON no mesmo segundo e um
+  sobrescreveu o outro; nome do arquivo corrigido para incluir o PID. Os resumos
+  de ambos os sentidos foram preservados nos logs de console.
+
 ### 4.2 Sincronização de posição A←B (D, 19/12)
 
 `00-comum/ferramentas/experimentos/sincronizar_puppet.py --relativo` (90 s):
