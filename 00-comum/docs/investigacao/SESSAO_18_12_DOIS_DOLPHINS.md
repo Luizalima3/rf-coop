@@ -209,6 +209,65 @@ apenas os slots dos jogadores; reanálise do bruto já gravado
 - Ao mesmo tempo, prova a sincronização nos dois sentidos: o puppet de A
   acompanhou B e o de B acompanhou A.
 
+### 4.7 Interrupção do dispatcher durante UDP (D, 19/12) - causa
+
+Análise de `endpoint_1_15340_20261219_023915.jsonl`, intervalo 02:39:49-02:40:00:
+
+- `total` (contador de TODAS as entidades) congelado em 42725 e `hits` em
+  20247, enquanto `frame_local` continuava avançando (~2 por amostra a 20 Hz).
+- A posição do jogador local ficou congelada em `[-12.58, 6.31, -109.32]`.
+- `desejado` continuava mudando (jogador remoto andando em A) e `real` ficou
+  fixo em `[579.38, 1.28, -24.37]`; erro máximo 1213,534.
+- Às 02:40:01 os contadores voltaram a subir e o puppet alcançou o alvo.
+
+**Causa (D): o loop de update do mundo da instância B estava pausado** (diálogo/
+menu aberto). O contador de frame é de retrace de vídeo e continua avançando
+mesmo com a lógica pausada; como `total` congela (não só `hits`), o hook não é
+chamado para NENHUMA entidade. Não é falha do dispatcher nem da rede - os
+pacotes continuavam chegando e sendo aceitos.
+
+Consequência: ao despausar, o puppet salta para o alvo (transiente grande, não
+corrupção). O `endpoint_coop.py` agora detecta o stall (`dispatcher_parado`,
+`stall_s`), valida a identidade do puppet a cada ciclo e desativa a mailbox se o
+puppet for substituído/invalidado.
+
+### 4.8 Erro de posição no endpoint A (D) - causa
+
+`endpoint_0_28160...jsonl`: mediana 0, P95 38,963, máx 42,62. Nas amostras com
+erro ~39: `desejado` e `real` se deslocam com diferença CONSTANTE de ~39 em X
+enquanto o jogador remoto corre a ~585 unidades/s; quando ele para, o erro vai
+a 0.
+
+**Causa: atraso de pipeline** (leitura de B -> UDP -> escrita da mailbox ->
+próximo frame do jogo) de ~4-6 frames (~67 ms), proporcional à velocidade
+remota. Não é sobrescrita nativa, transformação de pai nem bug do dispatcher.
+Mitigação possível (não implementada): aumentar `--hz` ou interpolar/estimar.
+
+### 4.9 Teste de fechamento UDP endurecido - 180 s (D, 19/12)
+
+Dois endpoints com identidade por ciclo, stall e métricas separadas (sessão
+`udp-fechamento`):
+
+| Endpoint | Amostras | Seq. aplicadas | Rejeitados | Identidade falhou | Erro mediana | P95 | Máx |
+|---|---|---|---|---|---|---|---|
+| A (28160) | 3465 | 3463 | 0 | 0 | 0 | 26,98 | 42,69 |
+| B (15340) | 3466 | 3464 | 0 | 0 | 0,17 | 129,37 | 395,07 |
+
+- Nenhuma falha de identidade do puppet e nenhum rejeitado em 180 s.
+- `dispatcher_parado` foi marcado em amostras de A e B; os episódios longos
+  (14,4 s em A; 18,9 s em B) coincidem com a **pausa do loop de update da lista
+  de atores** (diálogo/menu): o objeto do jogador continua sendo atualizado pelo
+  caminho direto da fase 2 e se move, mas o puppet (ator da lista) não recebe o
+  hook enquanto a lista não roda; `hits`/`total` só avançam ~8,5/s nesse estado
+  (contra ~30/s normal) e voltam ao normal depois.
+- Os erros grandes (B máx 395) ocorrem exatamente durante/depois dessas pausas,
+  quando o jogador remoto andou enquanto o puppet estava congelado; ao retomar,
+  o puppet salta para a posição mais nova (sem aplicar posição antiga).
+- Evidência visual pendente de novo teste; JSONL:
+  `evidencias/ponte/endpoint_0_28160_20261219_025718.jsonl` e
+  `endpoint_1_15340_20261219_025718.jsonl`; resumos
+  `endpoint_*_20261219_030018.json`.
+
 ## 5. Descobertas sobre a memória e o Gecko (D)
 
 - O Dolphin **reaplica os Gecko codes continuamente** (a cada frame): valores

@@ -207,6 +207,12 @@ def main(argv=None) -> int:
         print(f"endpoint jogador={a.jogador} pid={a.pid} bind={a.bind}:{a.port} "
               f"peer={a.peer}:{a.peer_port} sessao={sessao_id} evid={saida}", flush=True)
 
+        # identidade inicial do puppet: o ator NAO pode ser substituído no meio
+        identidade = {"ptr": int(info_puppet["ptr"], 16), "vtable": VT_PUPPET}
+        ultimo_frame = None
+        ultimo_hits = ultimo_total = None
+        stall_desde: float | None = None
+        falhas = {"puppet_invalido": 0, "dispatcher_parado": 0}
         seq = 0
         t0 = time.time()
         ultimo_log = 0.0
@@ -231,8 +237,42 @@ def main(argv=None) -> int:
             remoto = receptor.remoto()
             cena = struct.unpack(">I", da.read_bytes(CENA, 4))[0]
             mapa = da.read_bytes(MAPA, 1)[0]
+
+            # identidade e continuidade do puppet a cada ciclo
+            p5 = struct.unpack(">I", da.read_bytes(L.ENDERECO_PUPPET, 4))[0]
+            vt = struct.unpack(">I", da.read_bytes(p5, 4))[0] if p5 else 0
+            vivo = struct.unpack(">I", da.read_bytes(p5 + L.ATOR_VIVO, 4))[0] if p5 else 0
+            raiz = struct.unpack(">I", da.read_bytes(p5 + L.ATOR_RAIZ, 4))[0] if p5 else 0
+            identidade_ok = (p5 == identidade["ptr"] and vt == identidade["vtable"]
+                             and vivo == 1 and raiz != 0)
+            falha = None
+            if not identidade_ok:
+                falhas["puppet_invalido"] += 1
+                falha = ("puppet_substituido" if p5 != identidade["ptr"]
+                         else "puppet_invalido")
+                da.write_bytes(L.MAILBOX2, struct.pack(">I", 0))
+
+            hit_atual = struct.unpack(">I", da.read_bytes(
+                L.endereco_contador(L.CONTADOR_HITS), 4))[0]
+            total_atual = struct.unpack(">I", da.read_bytes(
+                L.endereco_contador(L.CONTADOR_TOTAL), 4))[0]
+            frame_atual = sl.u32(FRAME) or 0
+            # stagnacao dos contadores enquanto o frame avanca = dispatcher parado
+            if (ultimo_frame is not None and frame_atual != ultimo_frame
+                    and hit_atual == ultimo_hits and total_atual == ultimo_total):
+                stall_desde = stall_desde or agora
+            elif hit_atual != ultimo_hits or total_atual != ultimo_total:
+                stall_desde = None
+            stall_s = round(agora - stall_desde, 2) if stall_desde else 0.0
+            dispatcher_parado = stall_desde is not None
+            if dispatcher_parado:
+                falhas["dispatcher_parado"] += 1
+            ultimo_frame, ultimo_hits, ultimo_total = frame_atual, hit_atual, total_atual
+
             aplicar, motivo = decidir_aplicacao(remoto, cena, mapa)
-            if aplicar:
+            if not identidade_ok:
+                motivo = falha
+            elif aplicar:
                 da.write_bytes(L.MAILBOX2 + L.MAILBOX2_XYZ, struct.pack(">fff", *remoto.xyz))
                 da.write_bytes(L.MAILBOX2, struct.pack(">I", 1))
                 metricas.registrar_mailbox(remoto.seq)
@@ -280,11 +320,13 @@ def main(argv=None) -> int:
                 "erro": erro,
                 "dist_erro": round(math.sqrt(sum(v * v for v in erro)), 3) if erro else None,
                 "pos_local": [round(v, 2) for v in pos] if pos else None,
-                "hits": struct.unpack(">I", da.read_bytes(
-                    L.endereco_contador(L.CONTADOR_HITS), 4))[0],
-                "total": struct.unpack(">I", da.read_bytes(
-                    L.endereco_contador(L.CONTADOR_TOTAL), 4))[0],
+                "hits": hit_atual,
+                "total": total_atual,
                 "motivo": motivo,
+                "identidade_ok": identidade_ok,
+                "dispatcher_parado": dispatcher_parado,
+                "stall_s": stall_s,
+                "falha": falha,
                 "leitura_local_coerente": meta_pos["coerente"],
                 "leitura_real_coerente": meta_real["coerente"],
                 "tempo_desde_ultimo_pacote_s": metricas.tempo_desde_ultimo(agora),

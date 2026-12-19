@@ -1,0 +1,31 @@
+{
+  "fonte_bruta": "independencia_input_20261219_024216_bruto.json",
+  "fonte_historica": "independencia_input_20261219_024216.json",
+  "nota": "o histórico somava todos os slots (incluindo o puppet sincronizado) e por isso dava FAIL; esta reanálise usa apenas os slots dos jogadores",
+  "slot_a": 0,
+  "slot_b": 0,
+  "janelas": {
+    "EXCLUSIVO_A": {
+      "n": 407,
+      "moveram_a": 10543.47,
+      "moveram_b": 24.03,
+      "puppet_a": 23.85,
+      "puppet_b": 7785.87
+    },
+    "EXCLUSIVO_B": {
+      "n": 336,
+      "moveram_a": 2.78,
+      "moveram_b": 16414.72,
+      "puppet_a": 15913.61,
+      "puppet_b": 2.78
+    },
+    "SOBREPOSICAO": {
+      "n": 0,
+      "moveram_a": 0.0,
+      "moveram_b": 0.0
+    }
+  },
+  "resultado_a": "PASS",
+  "resultado_b": "PASS",
+  "instancias_vivas": true
+}
