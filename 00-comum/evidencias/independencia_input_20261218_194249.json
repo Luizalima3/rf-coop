@@ -1,0 +1,34 @@
+{
+  "pid_a": 25756,
+  "pid_b": 33540,
+  "frames": {
+    "a": [
+      90157,
+      100951
+    ],
+    "b": [
+      300884,
+      311676
+    ]
+  },
+  "instancias_vivas": true,
+  "janelas": {
+    "SO_A": {
+      "n": 0,
+      "moveram_a": 0.0,
+      "moveram_b": 0.0
+    },
+    "SO_B": {
+      "n": 1472,
+      "moveram_a": 38.41,
+      "moveram_b": 4410.05
+    },
+    "AMBOS": {
+      "n": 280,
+      "moveram_a": 14332.59,
+      "moveram_b": 6.33
+    }
+  },
+  "resultado_a": "SEM_DADOS",
+  "resultado_b": "PASS"
+}

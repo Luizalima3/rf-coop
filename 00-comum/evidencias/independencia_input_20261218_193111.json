@@ -1,0 +1,57 @@
+{
+  "pid_a": 25756,
+  "pid_b": 33540,
+  "frames": {
+    "a": [
+      53671,
+      59069
+    ],
+    "b": [
+      264396,
+      269794
+    ]
+  },
+  "instancias_vivas": true,
+  "A": {
+    "amostras_com_stick": 0,
+    "stick_max": 0.0,
+    "desloc_proprio": 0.0,
+    "desloc_outra": 0.0,
+    "slots_proprio": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "slots_outra": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "resultado": "SEM_DADOS (usuario nao moveu)"
+  },
+  "B": {
+    "amostras_com_stick": 0,
+    "stick_max": 0.0,
+    "desloc_proprio": 0.0,
+    "desloc_outra": 0.0,
+    "slots_proprio": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "slots_outra": {
+      "0": 0.0,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "resultado": "SEM_DADOS (usuario nao moveu)"
+  }
+}

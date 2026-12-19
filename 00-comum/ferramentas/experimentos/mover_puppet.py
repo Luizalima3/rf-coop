@@ -21,19 +21,15 @@ from datetime import datetime
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "dme_shim"))
-sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "debug"))
+sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "core"))
 
-POOL = 0x804863D8
-CAMPOS = {"world": 0x04, "mid": 0x28, "auth": 0x84, "local": 0x10}
+import puppet_layout as L  # noqa: E402
+from conexao_segura import conectar  # noqa: E402
+
+POOL = L.POOL
+CAMPOS = {"world": L.ATOR_POS_MUNDO, "mid": L.ATOR_POS_MID,
+          "auth": L.ATOR_POS_AUTH, "local": L.ATOR_POS_LOCAL}
 SAIDA = RAIZ / "00-comum" / "evidencias" / "puppet"
-
-
-def _dme():
-    import dolphin_memory_engine as d
-    if not d.is_hooked():
-        d.hook()
-    return d
 
 
 def _u32(d, a):
@@ -46,7 +42,8 @@ def _f3(d, a):
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--slot", type=int, default=5)
+    p.add_argument("--pid", type=int, required=True)
+    p.add_argument("--slot", type=int, default=L.SLOT_PUPPET)
     p.add_argument("--campo", choices=sorted(CAMPOS), default="local")
     p.add_argument("--x", type=float)
     p.add_argument("--y", type=float)
@@ -56,7 +53,7 @@ def main(argv=None) -> int:
     p.add_argument("--rollback", type=Path, default=None)
     p.add_argument("--monitorar", type=float, default=0)
     a = p.parse_args(argv)
-    d = _dme()
+    d = conectar(a.pid)
 
     if a.rollback:
         if a.confirm != "ROLLBACK":
@@ -72,12 +69,12 @@ def main(argv=None) -> int:
             print("restaurado", reg["endereco"], dados.hex())
         return 0
 
-    p5 = _u32(d, POOL + a.slot * 4)
+    p5 = _u32(d, L.POOL + a.slot * 4)
     if not p5:
         print("slot vazio")
         return 1
     endereco = p5 + CAMPOS[a.campo]
-    mundo0, local0 = _f3(d, p5 + 4), _f3(d, p5 + 0x10)
+    mundo0, local0 = _f3(d, p5 + L.ATOR_POS_MUNDO), _f3(d, p5 + L.ATOR_POS_LOCAL)
     print("antes: mundo", [round(v, 1) for v in mundo0], "local", [round(v, 1) for v in local0])
     if not a.apply:
         return 0

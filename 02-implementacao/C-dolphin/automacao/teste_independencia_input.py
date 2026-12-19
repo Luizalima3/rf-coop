@@ -1,98 +1,155 @@
-"""Prova de independência de input entre duas instâncias do Dolphin (Etapa 1).
+"""Prova instrumentada de independência de input entre duas instâncias.
 
-Procedimento:
-  1. lê a posição de pool[0] nas duas instâncias;
-  2. foca a janela A, segura a tecla de A (stick direcional) 1,5 s;
-  3. lê as posições: A deve mover, B deve ficar parada;
-  4. foca a janela B, segura a tecla de B 1,5 s;
-  5. lê as posições: B deve mover, A deve ficar parada.
+Registra, por amostra: frame, stick de cada instância (KPAD0+0x60/0x64) e
+posição de cada slot do pool. As amostras são classificadas em:
+
+  - EXCLUSIVO_A: stick só em A -> A deve se deslocar; B não.
+  - EXCLUSIVO_B: stick só em B -> B deve se deslocar; A não.
+  - SOBREPOSICAO: stick nas duas (ex.: tecla presa ao trocar de janela).
+
+Resultado por instância:
+  PASS              janela exclusiva com movimento próprio >> o da outra;
+  PASS_SOBREPOSICAO sem janela exclusiva, mas na sobreposição só ela se moveu;
+  FAIL              janela exclusiva em que a outra também se moveu;
+  SEM_DADOS         sem amostras suficientes.
+
+O movimento é do usuário (teclado/controle real). O script só mede.
 
 Uso:
-    python teste_independencia_input.py --pid-a 22532 --tecla-a W --pid-b 33540 --tecla-b UP
+    python teste_independencia_input.py --pid-a 25756 --pid-b 33540 --segundos 180
 """
 from __future__ import annotations
 
 import argparse
-import ctypes
+import json
+import math
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "debug"))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from camada_leitura import SessaoLeitura  # noqa: E402
-from enviar_teclas_instancia import MAPA, acha_janela, focar  # noqa: E402
+from camada_leitura import POOL, SessaoLeitura  # noqa: E402
 
-kb = ctypes.windll.user32
-POOL = 0x804863D8
-LIMIAR = 0.05
-
-
-def posicao(s: SessaoLeitura):
-    p0 = s.u32(POOL)
-    if not p0:
-        return None
-    v = s.floats(p0 + 4, 3)
-    return [round(x, 3) for x in v] if v else None
+KPAD0 = 0x803BF6E8
+FRAME = 0x80570FF4
+SAIDA = RAIZ / "00-comum" / "evidencias"
+LIMIAR_STICK = 0.3
+LIMIAR_MOVIMENTO = 0.02
+RAZAO_MINIMA = 5.0
+AMOSTRAS_MINIMAS = 5
 
 
-def delta(a, b):
+def _pos_slots(s):
+    """{slot: (x,y,z)} dos slots com ponteiro valido."""
+    out = {}
+    for slot in range(33):
+        p = s.u32(POOL + slot * 4)
+        if not p:
+            continue
+        v = s.floats(p + 4, 3)
+        if v:
+            out[slot] = tuple(float(x) for x in v)
+    return out
+
+
+def _dist(a, b):
     if a is None or b is None:
-        return None
-    return [round(b[i] - a[i], 3) for i in range(3)]
+        return 0.0
+    return math.sqrt(sum((a[i] - b[i]) ** 2 for i in range(3)))
 
 
-def desloc(d):
-    return max(abs(v) for v in d) if d else 0.0
+def coletar(pid_a: int, pid_b: int, segundos: float, hz: float) -> dict:
+    sa, sb = SessaoLeitura(pid=pid_a), SessaoLeitura(pid=pid_b)
+    amostras = []
+    try:
+        frame_a0, frame_b0 = sa.u32(FRAME), sb.u32(FRAME)
+        fim = time.time() + segundos
+        while time.time() < fim:
+            va = sa.floats(KPAD0 + 0x60, 2) or [0.0, 0.0]
+            vb = sb.floats(KPAD0 + 0x60, 2) or [0.0, 0.0]
+            amostras.append({
+                "t": round(time.time(), 3),
+                "stick_a": math.hypot(*va),
+                "stick_b": math.hypot(*vb),
+                "pos_a": _pos_slots(sa),
+                "pos_b": _pos_slots(sb),
+            })
+            time.sleep(1.0 / hz)
+        frame_a1, frame_b1 = sa.u32(FRAME), sb.u32(FRAME)
+    finally:
+        sa.fechar()
+        sb.fechar()
+    return {"amostras": amostras,
+            "frames": {"a": [frame_a0, frame_a1], "b": [frame_b0, frame_b1]}}
 
 
-def segurar(pid: int, tecla: str, segundos: float = 1.5) -> None:
-    h = acha_janela(pid)
-    focar(h)
-    vk = MAPA[tecla]
-    kb.keybd_event(vk, 0, 0, 0)
-    time.sleep(segundos)
-    kb.keybd_event(vk, 0, 2, 0)
-    time.sleep(0.3)
+def analisar(dados: dict, pid_a: int, pid_b: int) -> dict:
+    amostras = dados["amostras"]
+    janelas = {k: {"n": 0, "moveram_a": 0.0, "moveram_b": 0.0}
+               for k in ("EXCLUSIVO_A", "EXCLUSIVO_B", "SOBREPOSICAO")}
+    for i in range(1, len(amostras)):
+        a0, a1 = amostras[i - 1], amostras[i]
+        sa = a1["stick_a"] > LIMIAR_STICK
+        sb = a1["stick_b"] > LIMIAR_STICK
+        classe = ("SOBREPOSICAO" if sa and sb else "EXCLUSIVO_A" if sa
+                  else "EXCLUSIVO_B" if sb else None)
+        if not classe:
+            continue
+        janelas[classe]["moveram_a"] += sum(
+            _dist(a0["pos_a"].get(slot), a1["pos_a"].get(slot)) for slot in a0["pos_a"])
+        janelas[classe]["moveram_b"] += sum(
+            _dist(a0["pos_b"].get(slot), a1["pos_b"].get(slot)) for slot in a0["pos_b"])
+        janelas[classe]["n"] += 1
+
+    res = {"pid_a": pid_a, "pid_b": pid_b, "frames": dados["frames"],
+           "instancias_vivas": (dados["frames"]["a"][1] != dados["frames"]["a"][0]
+                                and dados["frames"]["b"][1] != dados["frames"]["b"][0]),
+           "janelas": {k: {kk: round(vv, 2) for kk, vv in v.items()}
+                       for k, v in janelas.items()}}
+
+    def _razao_ok(j: dict, propria: str, outra: str) -> bool:
+        return j[propria] > LIMIAR_MOVIMENTO and j[propria] > RAZAO_MINIMA * max(
+            j[outra], LIMIAR_MOVIMENTO)
+
+    def _resultado(janela: str, sobreposicao: bool, propria: str, outra: str) -> str:
+        j = janelas[janela]
+        if j["n"] < AMOSTRAS_MINIMAS:
+            return "SEM_DADOS"
+        if _razao_ok(j, propria, outra):
+            return "PASS_SOBREPOSICAO" if sobreposicao else "PASS"
+        return "FAIL"
+
+    for rotulo, exclusiva, propria, outra in (
+            ("resultado_a", "EXCLUSIVO_A", "moveram_a", "moveram_b"),
+            ("resultado_b", "EXCLUSIVO_B", "moveram_b", "moveram_a")):
+        r = _resultado(exclusiva, False, propria, outra)
+        if r == "SEM_DADOS":
+            r = _resultado("SOBREPOSICAO", True, propria, outra)
+        res[rotulo] = r
+    return res
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--pid-a", type=int, required=True)
-    p.add_argument("--tecla-a", default="W")
     p.add_argument("--pid-b", type=int, required=True)
-    p.add_argument("--tecla-b", default="UP")
-    p.add_argument("--segundos", type=float, default=1.5)
+    p.add_argument("--segundos", type=float, default=180)
+    p.add_argument("--hz", type=float, default=10)
     a = p.parse_args(argv)
-
-    sa = SessaoLeitura(pid=a.pid_a)
-    sb = SessaoLeitura(pid=a.pid_b)
-    try:
-        a0, b0 = posicao(sa), posicao(sb)
-        print("inicio   A", a0, " B", b0, flush=True)
-
-        segurar(a.pid_a, a.tecla_a, a.segundos)
-        a1, b1 = posicao(sa), posicao(sb)
-        da1, db1 = delta(a0, a1), delta(b0, b1)
-        print(f"apos {a.tecla_a} em A: dA={da1} dB={db1}", flush=True)
-
-        segurar(a.pid_b, a.tecla_b, a.segundos)
-        a2, b2 = posicao(sa), posicao(sb)
-        da2, db2 = delta(a1, a2), delta(b1, b2)
-        print(f"apos {a.tecla_b} em B: dA={da2} dB={db2}", flush=True)
-
-        ok_a = desloc(da1) > LIMIAR and desloc(db1) <= LIMIAR
-        ok_b = desloc(db2) > LIMIAR and desloc(da2) <= LIMIAR
-        print(f"A moveu sozinha: {ok_a} | B moveu sozinha: {ok_b}", flush=True)
-        if ok_a and ok_b:
-            print("INDEPENDENCIA CONFIRMADA", flush=True)
-            return 0
-        print("INDEPENDENCIA NAO CONFIRMADA", flush=True)
-        return 1
-    finally:
-        sa.fechar()
-        sb.fechar()
+    dados = coletar(a.pid_a, a.pid_b, a.segundos, a.hz)
+    res = analisar(dados, a.pid_a, a.pid_b)
+    SAIDA.mkdir(parents=True, exist_ok=True)
+    marca = datetime.now().strftime("%Y%m%d_%H%M%S")
+    caminho = SAIDA / f"independencia_input_{marca}.json"
+    caminho.write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
+    bruto = SAIDA / f"independencia_input_{marca}_bruto.json"
+    bruto.write_text(json.dumps(dados), encoding="utf-8")
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    print("SALVO:", caminho)
+    print("BRUTO:", bruto)
+    return 0
 
 
 if __name__ == "__main__":

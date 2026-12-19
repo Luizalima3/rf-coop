@@ -27,13 +27,16 @@ import gerar_gecko_p2 as base  # noqa: E402
 
 HOOK_BIN = AQUI.parent / "hooks" / "hook.bin"
 DISP_BIN = AQUI.parent / "hooks" / "p2_puppet_dispatch.bin"
-CAVE = 0x80408000
-HOOK = 0x800F35E8
-DISPATCHER = 0x80408140
-MAILBOX = 0x80408220
-MAILBOX_TAM = 0x14
-MAILBOX2 = 0x80408240
-MAILBOX2_TAM = 0x20
+sys.path.insert(0, str(AQUI.parents[2] / "00-comum" / "ferramentas" / "core"))
+import puppet_layout as L  # noqa: E402
+
+CAVE = L.CAVE
+HOOK = L.HOOK
+DISPATCHER = L.DISPATCHER
+MAILBOX = L.MAILBOX
+MAILBOX_TAM = L.MAILBOX_TAM
+MAILBOX2 = L.MAILBOX2
+MAILBOX2_TAM = L.MAILBOX2_TAM
 NOME = "$RF-Coop spawn hook (auto)"
 
 # correcoes no cave original
@@ -53,10 +56,6 @@ def gerar_linhas() -> list[str]:
     linhas = [NOME]
     linhas += base._linhas_bin(CAVE, cave_ajustada())
     linhas += base._linhas_bin(DISPATCHER, DISP_BIN.read_bytes())
-    for off in range(0, MAILBOX_TAM, 4):
-        linhas.append(f"04{(MAILBOX + off) & 0xFFFFFF:06X} 00000000")
-    for off in range(0, MAILBOX2_TAM, 4):
-        linhas.append(f"04{(MAILBOX2 + off) & 0xFFFFFF:06X} 00000000")
     desvio = (CAVE - HOOK) & 0x03FFFFFC
     linhas.append(f"04{HOOK & 0xFFFFFF:06X} {0x48000000 | desvio:08X}")
     return linhas

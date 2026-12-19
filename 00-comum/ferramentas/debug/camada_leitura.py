@@ -31,6 +31,9 @@ VT_PLAYER_REF = 0x80366250     # vtable do Player Object (classe própria)
 # abaixo NÃO está provada. 0x80363E80 é a vtable do ator humanoide do pool;
 # 0x803500D0 foi observada em pool[0] em uma sessão (classe não identificada).
 VT_RAGUNA_REF = 0x803500D0
+# ATENCAO: pool[0] NAO e garantidamente o personagem controlado - na virada
+# de cena/titulo/menu o slot ativo muda. Use diagnostico_jogador.py para
+# identificar dinamicamente o jogador de cada PID.
 VT_RAGUNA_POOL0 = 0x80363E80
 VT_CONHECIDAS = {VT_RAGUNA_REF, VT_RAGUNA_POOL0}
 KPAD0 = 0x803BF6E8             # buffer KPADStatus canal 0 (+0x843 bit0 = A; stick +0x60/+0x64)
@@ -387,3 +390,28 @@ class SessaoLeitura:
             ok = False
         cap["amostra_coerente"] = ok
         return cap
+
+
+def listar_slots(sessao):
+    """Enumera os 33 slots do pool (somente leitura).
+
+    NAO assume que pool[0] e o jogador: devolve todos os slots com ponteiro,
+    vtable, vivo (+0x260), raiz visual (+0x70) e posicao (+0x04). A identificacao
+    do jogador controlado e feita por debugger_dolphin/diagnostico_jogador.py
+    (correlacao posicao x stick real).
+    """
+    out = []
+    for slot in range(33):
+        ponteiro = sessao.u32(POOL + slot * 4)
+        if not ponteiro:
+            continue
+        posicao = sessao.floats(ponteiro + 4, 3)
+        out.append({
+            "slot": slot,
+            "ptr": ponteiro,
+            "vtable": sessao.u32(ponteiro),
+            "vivo": sessao.u32(ponteiro + 0x260),
+            "raiz": sessao.u32(ponteiro + 0x70),
+            "pos": list(posicao) if posicao else None,
+        })
+    return out

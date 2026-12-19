@@ -29,7 +29,8 @@ def test_linhas_incluem_dispatcher_mailbox2_e_hook():
     linhas = g.gerar_linhas()
     assert linhas[0] == g.NOME
     assert f"04{g.DISPATCHER & 0xFFFFFF:06X} 3D608040" in linhas
-    assert f"04{g.MAILBOX2 & 0xFFFFFF:06X} 00000000" in linhas
+    # mailbox2 NAO pode ser tocada pelo Gecko (ele reaplica o code a cada frame)
+    assert not any(l.startswith(f"04{g.MAILBOX2 & 0xFFFFFF:06X}") for l in linhas)
     assert f"04{g.HOOK & 0xFFFFFF:06X} 48314A18" in linhas
 
 

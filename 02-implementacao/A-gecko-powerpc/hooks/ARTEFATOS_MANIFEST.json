@@ -1,0 +1,10 @@
+{
+  "hook.bin": {
+    "sha256": "3ff2ef9cd9249bb55f2ff1d1da2b4e463f9146a86b95df598ab791ac5358756d",
+    "origem": "artefato preservado da sessao de 15/12; sem fonte no repositorio"
+  },
+  "p2_puppet_dispatch.bin": {
+    "sha256": "78c9b7598dcbe0ab3346371fb601756776cea7fa647841435bb5ef94cc773b73",
+    "origem": "montado de p2_puppet_dispatch.s com -Ttext=0x80408140"
+  }
+}

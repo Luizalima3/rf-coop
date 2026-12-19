@@ -14,26 +14,27 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "dme_shim"))
-sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "debug"))
+sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "core"))
 
-POOL = 0x804863D8
+import puppet_layout as L  # noqa: E402
+from conexao_segura import conectar  # noqa: E402
+
+POOL = L.POOL
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--slot", type=int, default=5)
+    p.add_argument("--pid", type=int, required=True)
+    p.add_argument("--slot", type=int, default=L.SLOT_PUPPET)
     p.add_argument("--tamanho", type=lambda x: int(x, 0), default=0x2000)
     a = p.parse_args(argv)
 
-    import dolphin_memory_engine as d
-    if not d.is_hooked():
-        d.hook()
-    p5 = struct.unpack(">I", d.read_bytes(POOL + a.slot * 4, 4))[0]
+    d = conectar(a.pid)
+    p5 = struct.unpack(">I", d.read_bytes(L.POOL + a.slot * 4, 4))[0]
     if not p5:
         print("slot vazio")
         return 1
-    alvo = struct.unpack(">fff", d.read_bytes(p5 + 4, 12))
+    alvo = struct.unpack(">fff", d.read_bytes(p5 + L.ATOR_POS_MUNDO, 12))
     print("slot", a.slot, "ptr", hex(p5), "alvo +4 =", [round(v, 2) for v in alvo])
     dados = d.read_bytes(p5, a.tamanho)
     achados = []

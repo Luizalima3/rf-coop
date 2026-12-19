@@ -12,6 +12,15 @@
 
 O RF-Coop é um projeto de modding e engenharia reversa para **Rune Factory: Frontier** com um objetivo simples de enunciar e difícil de realizar: permitir que **duas pessoas joguem juntas na mesma instância do jogo**, cada uma controlando um personagem de verdade, sem abrir dois emuladores e sem duplicar o mundo.
 
+> **Arquitetura vigente (18/12/2026) - Memory-Sync Co-op com dois Dolphins:**
+> a frente principal agora usa **duas instâncias independentes** do jogo (cada uma
+> com seu diretório de usuário e save) conectadas por uma bridge, com o jogador
+> remoto representado por um **puppet** (ator criado no jogo local). A
+> investigação anterior de dois Player Objects numa única instância permanece
+> como histórico. Estado e evidências em `00-comum/docs/ESTADO_CONSOLIDADO.md`
+> (bloco corrente) e `00-comum/docs/relatorios/CONSOLIDADO_SESSAO_15_18_12.md`.
+
+
 A meta não é netplay nem espelhar uma segunda tela. É fazer o jogo hospedar **dois jogadores simultâneos**: dois controles, dois estados de personagem, dois corpos visíveis, e um único mapa com os mesmos NPCs, eventos e progressão.
 
 O projeto está em **fase de investigação e planejamento técnico**. Ainda **não existe um segundo jogador funcional** nem uma POC aprovada.

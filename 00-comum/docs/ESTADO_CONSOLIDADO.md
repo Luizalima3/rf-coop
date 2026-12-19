@@ -1,3 +1,40 @@
+# ESTADO CONSOLIDADO - RF-Coop
+
+## ESTADO CORRENTE (18/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
+
+> Esta frente substitui, como caminho principal, a investigacao de dois Player
+> Objects numa unica instancia. O trabalho antigo permanece abaixo como historico
+> e continua util (mapas do pool, controlador, recursos L1/L2/L3, teardown).
+
+**Modelo:** Memory-Sync Co-op - cada jogador roda o seu proprio Rune Factory em um
+Dolphin separado (diretorio de usuario independente) e uma bridge externa troca
+estado entre as instancias. O personagem remoto e um "puppet" (ator criado no
+jogo local e dirigido pela bridge), nao um segundo Player Object nativo.
+
+**Evidencias desta sessao (18/12):**
+
+- Duas instancias independentes rodando (Dolphin.exe + Dolphin2.exe, perfis
+  `02-implementacao/C-dolphin/perfis/dolphin1` e `dolphin2`, cada um com seu
+  NAND/save). Causa do travamento no boot: `GDBPort` presente em `[General]` do
+  Dolphin.ini inicia o stub GDB e para a CPU (mesmo com GDBStubEnabled=False) -
+  demonstrado por bisect de INI (variantes com e sem a linha).
+- Independencia de input medida: monitor de movimento mostrou a instancia A
+  deslocando so na janela em que o usuario movia A e a B so na janela de B.
+- Ponte read-only UDP funcionando (`02-implementacao/C-dolphin/ponte-real/
+  ponte_dupla.py`), evidencias `ponte_a.jsonl`/`ponte_b.jsonl`.
+- Puppet criado via hook de spawn (Gecko no boot): `pool[5]` vivo, estado 2,
+  raiz visual valida, vtable `0x80363E80`, na posicao da mailbox.
+- Mecanismo do hook: Dolphin **reaplica Gecko a cada frame** (fato novo) - por
+  isso mailbox/contadores devem ficar fora das regioes reescritas pelo code.
+- Layout canonico do puppet: `00-comum/ferramentas/core/puppet_layout.py`
+  (dispatcher `0x80408140`, mailbox2 `0x80408240`, contadores `0x80408260`).
+
+**Pendente na frente:** provar que o dispatcher executa (contadores) e que a
+posicao do puppet e atualizada pela mailbox2; depois animacao e mundo
+compartilhado. Ver `investigacao/SESSAO_18_12_DOIS_DOLPHINS.md`.
+
+---
+
 # ESTADO CONSOLIDADO - RF-Coop (atualizado 16/12/2026, HEAD `79cd40ef`)
 
 Documento enxuto do estado atual. O histórico cronológico completo fica em

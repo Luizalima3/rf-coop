@@ -1,6 +1,12 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
 > Ponto de entrada curto. Leia este arquivo primeiro e depois o documento central.
+> **FRENTE ATUAL (18/12/2026): dois Dolphins independentes (Memory-Sync Co-op).**
+> A investigacao abaixo (dois Player Objects numa instancia) e historico.
+> Comece por `investigacao/SESSAO_18_12_DOIS_DOLPHINS.md` e pelo bloco corrente
+> do `ESTADO_CONSOLIDADO.md`. Layout canonico do puppet:
+> `00-comum/ferramentas/core/puppet_layout.py`.
+
 
 ## Projeto
 

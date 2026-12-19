@@ -111,7 +111,12 @@ _state = _State()
 
 def _dolphin_pids():
     nome = os.environ.get("DME_DOLPHIN_PROCESS_NAME")
-    alvos = {nome or "Dolphin", "Dolphin.exe", "DolphinQt2.exe", "DolphinWx.exe"}
+    if nome:
+        # selecao determinística: SOMENTE o executável pedido
+        alvo = nome if nome.lower().endswith(".exe") else nome + ".exe"
+        alvos = {alvo.lower()}
+    else:
+        alvos = {"dolphin.exe", "dolphinqt2.exe", "dolphinwx.exe"}
     snap = kernel32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
     if not snap or snap == INVALID_HANDLE_VALUE:
         return []
@@ -120,8 +125,8 @@ def _dolphin_pids():
     pids = []
     if kernel32.Process32First(snap, ctypes.byref(entry)):
         while True:
-            exe = entry.szExeFile.decode("ascii", "replace")
-            if exe in alvos or exe == (nome or "Dolphin") + ".exe":
+            exe = entry.szExeFile.decode("ascii", "replace").lower()
+            if exe in alvos:
                 pids.append(entry.th32ProcessID)
             if not kernel32.Process32Next(snap, ctypes.byref(entry)):
                 break
@@ -193,6 +198,50 @@ def hook():
             _state.status = DolphinStatus.hooked
             return
     _state.status = DolphinStatus.noEmu
+
+
+def hook_pid(pid: int):
+    """Conecta a um PID explicito do Dolphin, sem ambiguidade entre instancias.
+
+    Valida que o processo existe, que o nome comeca com 'Dolphin' e que a
+    MEM1 e valida. Nao aceita outro PID alem do pedido.
+    """
+    if _state.status == DolphinStatus.hooked:
+        if _state.pid == pid:
+            return
+        raise RuntimeError("ja conectado ao PID %d; chame un_hook() antes" % _state.pid)
+    nome = _nome_processo(pid)
+    if not nome or not nome.lower().startswith("dolphin"):
+        _state.status = DolphinStatus.noEmu
+        raise RuntimeError("PID %d nao e um processo Dolphin (nome=%r)" % (pid, nome))
+    encontrado = _try_process(pid)
+    if not encontrado:
+        _state.status = DolphinStatus.noEmu
+        return
+    handle, mem1, mem2 = encontrado
+    _state.handle = handle
+    _state.pid = pid
+    _state.mem1 = mem1
+    _state.mem2 = mem2
+    _state.status = DolphinStatus.hooked
+
+
+def _nome_processo(pid: int):
+    snap = kernel32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
+    if not snap or snap == INVALID_HANDLE_VALUE:
+        return None
+    entry = _PROCESSENTRY32()
+    entry.dwSize = ctypes.sizeof(_PROCESSENTRY32)
+    nome = None
+    if kernel32.Process32First(snap, ctypes.byref(entry)):
+        while True:
+            if entry.th32ProcessID == pid:
+                nome = entry.szExeFile.decode("ascii", "replace")
+                break
+            if not kernel32.Process32Next(snap, ctypes.byref(entry)):
+                break
+    kernel32.CloseHandle(snap)
+    return nome
 
 
 def un_hook():

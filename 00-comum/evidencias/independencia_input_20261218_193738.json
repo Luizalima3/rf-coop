@@ -1,0 +1,57 @@
+{
+  "pid_a": 25756,
+  "pid_b": 33540,
+  "frames": {
+    "a": [
+      71487,
+      82277
+    ],
+    "b": [
+      282212,
+      293002
+    ]
+  },
+  "instancias_vivas": true,
+  "A": {
+    "amostras_com_stick": 122,
+    "stick_max": 1.0,
+    "desloc_proprio": 5515.35,
+    "desloc_outra": 0.39,
+    "slots_proprio": {
+      "0": 5573.85,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "slots_outra": {
+      "0": 4477.37,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "resultado": "FAIL"
+  },
+  "B": {
+    "amostras_com_stick": 1157,
+    "stick_max": 1.0,
+    "desloc_proprio": 4435.67,
+    "desloc_outra": 851.13,
+    "slots_proprio": {
+      "0": 4477.37,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "slots_outra": {
+      "0": 5573.85,
+      "1": 0.0,
+      "2": 0.0,
+      "3": 0.0,
+      "4": 0.0
+    },
+    "resultado": "FAIL"
+  }
+}

@@ -1,0 +1,150 @@
+# Sessão 18/12/2026 - dois Dolphins independentes e puppet
+
+**Natureza:** trabalho de campo com Dolphin 2609b (JIT64 SC), leitura de memória
+e escritas autorizadas no escopo da POC; nenhuma alteração de ROM/save.
+**Legenda:** C = confirmado (código/leitura) · D = observado dinamicamente ·
+H = hipótese · P = pendente.
+
+---
+
+## 1. Causa raiz do travamento de boot nos perfis (D)
+
+Duas instâncias subiam com tela preta e frame counter parado em 0. Bisect
+controlado do `Dolphin.ini` (variantes com e sem grupos de linhas, cada uma com
+boot real e amostragem do frame counter):
+
+| Variante | Resultado |
+|---|---|
+| INI global (AppData) | BOOT OK |
+| INI do perfil dolphin1 | TRAVADO |
+| perfil sem `[General]` extras (`WirelessMac`, `GDBPort`) | BOOT OK |
+| perfil sem `GDBPort` apenas | BOOT OK |
+| perfil sem `WirelessMac` apenas | TRAVADO |
+
+**Conclusão (D):** a linha `GDBPort = 9090` em `[General]` faz o Dolphin
+inicializar o stub GDB e parar a CPU no boot - mesmo com
+`GDBStubEnabled = False` em `[Core]`. A linha foi removida dos dois perfis
+(backups `.bak_20261218_070951` preservados). Depois disso, as duas instâncias
+bootam.
+
+## 2. Duas instâncias independentes (D)
+
+- `Dolphin.exe` com `-u perfis/dolphin1` e `Dolphin2.exe` com `-u perfis/dolphin2`
+  (NAND, saves, configs e mapeamentos de teclado próprios por perfil).
+- Cada perfil tem o seu `RuneFF00` (save de teste) e o seu `StateSaves`.
+- Monitor de movimento (`automacao/monitorar_movimento.py`) registrou: janela
+  36-42 s apenas a instância A se deslocou; janela 45-53 s apenas a B. Cada uma
+  respondeu ao seu próprio input, sem deslocar a outra.
+- Evidência final (`independencia_input_20261218_194249.json` + `_bruto.json`):
+  - janela exclusiva de B (1472 amostras): B deslocou 4410, A 38 → **B PASS**;
+  - sem janela exclusiva de A (tecla de B ficou presa ao trocar de janela),
+    mas na sobreposição (280 amostras): A deslocou 14332, B 6 → **A
+    PASS_SOBREPOSICAO**;
+  - as duas instâncias vivas (frames avançando: A `90157→100951`,
+    B `300884→311676`).
+- A classificação por janela (exclusiva × sobreposição), a razão mínima 5× e o
+  registro bruto das amostras estão implementados em
+  `automacao/teste_independencia_input.py` (5 testes offline).
+
+## 3. Ponte read-only entre instâncias (D)
+
+`02-implementacao/C-dolphin/ponte-real/ponte_dupla.py`: cada processo lê o
+estado local por PID explícito e troca JSON por UDP (20 Hz).
+
+Evidência (`ponte-real/evidencias/ponte_a.jsonl` / `ponte_b.jsonl`): A recebeu a
+posição de B e B a de A; seq crescente nos dois lados; cena 9; mapa 0.
+
+Campos enviados e validade:
+
+| Campo | Endereço | Situação |
+|---|---|---|
+| `pos_cache` | ator `+0x04` | D válido; espelhado com `+0x84` |
+| `pos_auth` | ator `+0x84` | D válido; recomposto a cada frame |
+| `pos_local` | ator `+0x10` | aceita escrita e persiste, mas NÃO dirige `+0x04` (D) |
+| `bruto_0x4C` | ator `+0x4C` | **NÃO é posição** - lido `[x, 0, 1]` (D); enviado só como valor bruto |
+
+`pool[0]` **não é garantidamente** o personagem controlado (muda com cena/menu).
+O diagnóstico dinâmico `debugger_dolphin/diagnostico_jogador.py` foi criado para
+identificar o jogador de cada PID por correlação entre stick real e deslocamento.
+
+## 4. Puppet criado pelo caminho nativo (D)
+
+Com o hook de spawn instalado por Gecko no boot (`hooks/hook.bin` em
+`0x80408000`, branch em `0x800F35E8`) e a tabela de classe + mailbox
+(`0x80408220 = {1, 5, x, y, z}`) escritas por `spawn_mailbox_slot5.py`:
+
+- mailbox consumida pelo hook;
+- `pool[5]` `0x929E8CE0` com estado 2, vivo 1, raiz visual `0x92A01D00`,
+  vtable `0x80363E80`, posição `(60.0, 0.3, 323.0)` = a da mailbox.
+
+O ator é criado, mas ainda não foi provado visível na tela nem dirigível.
+
+### 4.1 Ator visível e posicionado (D, 19/12)
+
+- O puppet **é desenhado com corpo** na cena de A (captura
+  `00-comum/evidencias/puppet/agora.png`): figura da Bianca ao lado de Raguna.
+- O jogo o trata como NPC interativo: ao apertar A perto dele abre diálogo
+  ("Bianca").
+- A posição imposta pela mailbox2 foi aceita: `mundo = [-513.5, 15.2, -165.3]`
+  (alvo exato) com o jogador em `[-516.5, 15.2, -165.3]`.
+- O dispatcher executa: contadores em `0x80408260` cresceram e o último `r3`
+  registrado é `0x929E8CE0` (= `pool[5]`).
+- Entradas visuais do puppet: 5 com `cb=0x8007BF90` (não-skinned) e 1 com
+  `cb=0x8007C164` (skinned) visíveis; o jogador tem 8 e 2 respectivamente.
+- A orientação (yaw) do puppet não é sincronizada - ele pode aparecer de lado;
+  a rotação vem da matriz do ator, não de um campo simples em `+0x10..+0x18`.
+
+### 4.1.1 Correção da pose (D, 19/12)
+
+- O puppet aparecia **deitado/horizontal**: causa = dispatcher v3 escrevia em
+  `+0x28/+0x2C/+0x30` e `+0x10..+0x18`, que contêm dados de matriz/rotação.
+- Dispatcher **v4** escreve somente `+0x04/+0x08/+0x0C` e `+0x84/+0x88/+0x8C`
+  (posição mundo e espelho). Resultado: puppet **em pé** ao lado do jogador
+  (`00-comum/evidencias/puppet/puppet_v4_zoom.png`), com `mundo` igual ao alvo
+  da mailbox2 e contadores do dispatcher crescendo.
+- O campo `+0x10` não deve ser usado como posição: no objeto do jogador ele é
+  `(0, y, 0)`; no puppet, x/z espelhavam escritas nossas e não o mundo.
+
+### 4.2 Sincronização de posição A←B (D, 19/12)
+
+`00-comum/ferramentas/experimentos/sincronizar_puppet.py --relativo` (90 s):
+- B andou 694 unidades (posição lida em B: `-153,0,320` → `436,1,260`);
+- o puppet em A acompanhou: `-513,15,-165` → `7,16,-284`;
+- delta por intervalo de 5 s do puppet **igual** ao de B (ex.: Z `-19,5` nos dois);
+- deslocamento residual de ~88 unidades acumulado pelo AI do puppet (NPC tem
+  movimento próprio), a corrigir congelando/zerando a intenção do AI;
+- contadores do dispatcher subindo durante todo o teste (`hits 17957→18252`).
+- Evidência: `00-comum/evidencias/puppet/sync_puppet_20261219_013627.json`.
+
+## 5. Descobertas sobre a memória e o Gecko (D)
+
+- O Dolphin **reaplica os Gecko codes continuamente** (a cada frame): valores
+  escritos pelo host nas regiões cobertas pelo code são restaurados. Por isso a
+  mailbox e os contadores de diagnóstico devem ficar FORA das regiões que o
+  code escreve.
+- `0x80409100`, `0x80408254` etc. são usados pelo jogo; não servem como
+  contadores.
+- O campo `+0x04` (e `+0x28`, `+0x84`) do ator é recomposto pelo update: escrita
+  externa entre frames é restaurada em menos de um frame (amostragem em
+  126 kHz: nunca viu o valor escrito). `+0x10` aceita escrita e persiste, mas o
+  mundo não foi recomposto a partir dela nesta observação.
+
+## 6. Layout canônico
+
+`00-comum/ferramentas/core/puppet_layout.py`:
+dispatcher `0x80408140` · mailbox2 `0x80408240` · contadores `0x80408260`
+(hits `+0`, total `+4`, último r3 `+8`) · cave `0x80408000` · hook `0x800F35E8` ·
+mailbox `0x80408220` · pool[5] `0x804863EC`.
+
+O teste `tests/test_puppet_layout.py` parseia o assembly e compara as
+constantes, impedindo divergência futura.
+
+## 7. Testes offline (D)
+
+`python -m pytest 00-comum/ferramentas/tests -q` → **261 passed**
+(execução local; o projeto não tem CI).
+
+## 8. Próximo passo único
+
+Executar o procedimento `investigacao/PROCEDIMENTO_PROVA_PUPPET.md` com o usuário
+presente - depende de movimento real e de autorização para as escritas.

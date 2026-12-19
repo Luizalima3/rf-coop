@@ -43,6 +43,7 @@ import hashlib
 import json
 import re
 import struct
+import sys
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -486,7 +487,11 @@ def rollback(
     _restaurar(memoria, snapshot, caminho_backup, slot)
 
 
-def _conectar():
+def _conectar(pid: int | None = None):
+    if pid is not None:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "core"))
+        from conexao_segura import conectar
+        return conectar(pid)
     import dolphin_memory_engine as d
 
     if not d.is_hooked():
@@ -507,6 +512,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--slots", type=int, default=TABELA_CLASSE_SLOTS,
                         help="quantidade de slots da tabela a salvar")
     parser.add_argument("--backup", type=Path, default=None)
+    parser.add_argument("--pid", type=int, default=None,
+                        help="PID explicito da instancia Dolphin (recomendado com 2 abertas)")
     args = parser.parse_args(argv)
 
     if not args.rollback:
@@ -523,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.rollback:
         if args.confirm != CONFIRMACAO_ROLLBACK:
             parser.error(f"--rollback exige --confirm {CONFIRMACAO_ROLLBACK}")
-        memoria = _conectar()
+        memoria = _conectar(args.pid)
         rollback(memoria, args.rollback, args.confirm, args.slot)
         print("rollback concluido e verificado:", args.rollback)
         return 0
@@ -538,7 +545,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.confirm != CONFIRMACAO:
         parser.error(f"--apply exige --confirm {CONFIRMACAO}")
 
-    memoria = _conectar()
+    memoria = _conectar(args.pid)
     backup = aplicar(memoria, backup_path, args.confirm, args.slot, args.slots)
     print("gravacao aplicada e verificada.")
     print("backup:", backup_path, "sha256:", backup["sha256"])
