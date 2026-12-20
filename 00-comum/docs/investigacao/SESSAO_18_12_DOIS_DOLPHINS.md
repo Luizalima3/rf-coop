@@ -569,3 +569,30 @@ endereço correto é `0x9BC`; e o slot 0 (`0x803500D0`) não é o Player Object
 (`DAT_80571140`, `0x80366250`). `analisar_observacao.py` foi corrigido (floats
 negativos eram descartados). A frente de animação passa a investigar o
 Player Object (`+0x166C`/`+0x1668`).
+
+### 4.16 Experimento de progressão no objeto controlado (20/12)
+
+Depois de identificar por correlação que o **slot 0** é o objeto controlado pelo
+stick (correlação 0,802; deslocamento 38.299), coleta contínua de 60 s a 2 Hz
+(`progressao_21252_20261220_160709.json`, 120 amostras: 63 parado, 57 andando):
+
+| Campo | Parado (distintos) | Andando (distintos) | Observação |
+|---|---:|---:|---|
+| `comp0.+0x04` | 1 | **28** | monotônico 33/49 - candidato a tempo/quadro |
+| `comp0.+0x08` | 3 | 5 | varia |
+| `comp0.+0x24` | 1 | 2 | 0↔1 (flag de atividade) |
+| `comp10.+0x74/+0x78` | 5/10 | 12/14 | floats tipo 50,0; 150,0; 250,0... |
+| `comp10.+0x84` | 6 | 7 | 0,1,2,4,5,6 (estado) |
+| `comp10.+0x9C` | 2 | 5 | igual a `comp11.+0x08` em valor |
+| `comp11.+0x04/+0x0C` | 11/6 | 22/19 | progridem |
+| `pos_04/+0x84`, `yaw_14` | - | - | acompanham o movimento |
+
+Correções de critério comprovadas em runtime: o front-end do jogador
+(`0x803500D0`) tem **estado de slot 0** (não passa pela máquina de spawn) e o
+stick de teclado é **digital** ({0,1}) - os critérios antigos (`estado == 2` e
+>= 3 valores distintos) eram falsos negativos e foram corrigidos.
+
+Nenhum campo é declarado "quadro de animação": são **candidatos** por
+correlação, sem escritor identificado nem verificação com o recurso. Próximo
+passo: repetir a coleta (reprodutibilidade) e cruzar `comp0.+0x04` com a entrada
+de animação do recurso.

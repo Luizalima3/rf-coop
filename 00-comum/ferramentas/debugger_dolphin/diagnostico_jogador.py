@@ -146,7 +146,11 @@ def avaliar_sessao(sticks: list[float], cenas: list[int],
         "frame_avancando": frames[0] is not None and frames[0] != frames[1],
         "stick_max": round(max(sticks, default=0.0), 3),
         "stick_distintos": len(distintos),
-        "stick_variou": len(distintos) >= 3 and max(sticks, default=0.0) > 0.3,
+        # teclado digital produz apenas {0, 1}: exige ao menos um estado ativo e
+        # um inativo observados, nao >= 3 valores
+        "stick_variou": (len(distintos) >= 2
+                         and sum(1 for v in sticks if v > 0.3) >= 2
+                         and min(sticks, default=0.0) < 0.3),
         "cena_estavel": len({c for c in cenas if c is not None}) <= 1,
         "mapa_estavel": len({m for m in mapas if m is not None}) <= 1,
         "cena": cenas[-1] if cenas else None, "mapa": mapas[-1] if mapas else None,
@@ -169,13 +173,20 @@ def avaliar_sessao(sticks: list[float], cenas: list[int],
 def avaliar_candidato(cand: dict, sessao_ok: bool,
                       min_corr: float = MIN_CORRELACAO,
                       min_desloc: float = MIN_DESLOCAMENTO) -> dict:
-    """Regra PURA de promoção (testável offline). Devolve status e motivos."""
+    """Regra PURA de promoção (testável offline). Devolve status e motivos.
+
+    `ativo` (estado do bloco de spawn == 2) vale para slots de ator; o objeto
+    front-end do jogador (vtable 0x803500D0) é pré-alocado no boot com estado 0
+    e AINDA ASSIM é o controlado (evidência de runtime: correlação 0,802 e
+    deslocamento real). Por isso o estado é registrado, mas não reprova essa
+    classe quando há correlação e deslocamento.
+    """
     motivos = []
     if not sessao_ok:
         motivos.append("sessao_invalida")
     if not cand.get("ptr_estavel"):
         motivos.append("ponteiro_instavel")
-    if not cand.get("ativo"):
+    if not cand.get("ativo") and cand.get("vtable") != "0x803500D0":
         motivos.append("slot_inativo")
     if not cand.get("raiz_valida"):
         motivos.append("raiz_invalida")

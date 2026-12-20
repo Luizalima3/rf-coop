@@ -35,8 +35,12 @@ def test_ponteiro_instavel_reprova():
 
 
 def test_slot_inativo_reprova():
-    v = dj.avaliar_candidato(_cand(ativo=False, estado=0), sessao_ok=True)
+    v = dj.avaliar_candidato(_cand(ativo=False, estado=0, vtable="0x80363E80"),
+                             sessao_ok=True)
     assert "slot_inativo" in v["motivos"]
+    # front-end do jogador (0x803500D0) e pre-alocado com estado 0: nao reprova
+    v = dj.avaliar_candidato(_cand(ativo=False, estado=0), sessao_ok=True)
+    assert v["status"] == "PROVAVEL"
 
 
 def test_raiz_invalida_reprova():
