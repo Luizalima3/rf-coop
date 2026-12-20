@@ -239,3 +239,48 @@ O id lido de `DAT_8049B004` deve entrar apenas como contexto rotulado
 primária passa a ser o componente (vtable, `+0x1C..+0x24`, `+0x88..+0x94`) e a
 entrada da animação resolvida em `FUN_800F2E7C`, com o dump bruto de 0x64 bytes
 para localizar o quadro.
+
+## 13. Componentes do ator humanoide - vtable e estado (20/12)
+
+Vtable do componente `0x803501E8` lida do `data5.bin` local (offset `0x3DE8`):
+
+| Slot | Função | Papel (evidência) |
+|---|---|---|
+| `+0x08` | `0x80070278` | - |
+| `+0x0C` | `0x80070918` | - |
+| `+0x10` | `0x8007038C` | monta matriz do componente e `FUN_800315C0` (C) |
+| `+0x14` | `0x800707E4` | desenha: se `+0x70` e `+0x84`, `FUN_800318A8(+0x70)` (C, PPC) |
+| `+0x18` | `0x80070804` | destrutor (pertença C pelo padrão vtable) |
+| `+0x1C` | `0x80070828` | copia 3 floats de (r4) para `+0x04/+0x08/+0x0C` (C, PPC) |
+| `+0x48` | `0x8007032C` | set de animação: chama `FUN_8007095C`, zera `+0x98/+0x9C/+0xA0`, `+0x84 = 1` |
+
+Campos do componente comprovados:
+- `+0x04/+0x08/+0x0C`: tríade de pose (escrita por `+0x1C`).
+- `+0x70`: handle do recurso de animação corrente; `+0x74`: id corrente
+  (gravados por `FUN_8007095C`).
+- `+0x78/+0x79`: bytes de parâmetros recebidos por `FUN_8007095C`.
+- `+0x84`: flag de "animação armada" (1 após o set).
+- `+0x98`: marcador de sucesso 1/0 de `FUN_800F31D8` (**não é quadro**).
+
+Resolução do recurso (`FUN_800BEDE4(tabela, id)`):
+- tabela em `0x80472F48` (ponteiro global passado por `-0x7FB8D0B8`);
+- entrada do id com stride **0x10**;
+- descritores em `tabela + id*0x10 + 0x50/0x54/0x58/0x5C`;
+- aloca o recurso visual pelos mesmos alocadores de modelo
+  (`FUN_80040CD8`/`FUN_80094E80`/`FUN_80040DB8`) e registra
+  (`FUN_80031268`, `FUN_80040040`).
+
+Métodos do componente auditados: nenhum deles **avança** estado temporal - o
+`+0x10` apenas compõe a matriz a partir de `+0x10..+0x1C`, o `+0x1C` escreve a
+pose e o `+0x48` troca a animação. O quadro atual, se existir, está na entrada do
+recurso apontada por `+0x70` (P).
+
+Captura de runtime do puppet nesta tarefa: **não realizada** - o slot 5 não tem
+puppet vivo nas instâncias atuais e o spawn exigiria escrita em RAM, proibida
+aqui. O que falta: uma sessão com o puppet vivo (spawn autorizado) para ler
+`+0x70/+0x74` e os campos da entrada do recurso.
+
+Classificação: C - vtable, campos `+0x04..+0x0C`, `+0x70/+0x74/+0x84`, resolvedor
+`FUN_800BEDE4`, ausência de avanço temporal nos métodos do componente;
+F - `+0x70` como entrada de recurso de animação; H - quadro na entrada do
+recurso; P - mecanismo temporal contínuo do ator humanoide.
