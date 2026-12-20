@@ -563,3 +563,100 @@ de chamada** a `FUN_800355AC` no nó, não por passo inválido. Callbacks +0x58 
 entradas: 72× `LAB_8007B158` e 1× `FUN_800652E8` - ambos já auditados como
 matriz/orientação; nenhum alcança o atualizador (R). Sem sobrescrita posterior
 observada em 120 frames (C/D).
+
+## 22. TRS (+0x98..+0xBC) consumido por FUN_80041FC4 - cadeia fechada (Tarefa 22, 20/12)
+
+> Pesquisa externa e comparação: `REFERENCIAS_MULTIPLAYER_E_SINCRONIZACAO_DE_POSE.md`.
+> Somente leitura: nenhuma escrita em RAM/ROM/save, nenhum hook.
+
+**Resposta curta:** `+0x98..+0xBC` é a pose TRS por osso; ela é aplicada à matriz local
+`+0x68` por `FUN_80041FC4`, chamada por `FUN_8003149C` quando a flag `+0x34 & 0x400`
+está ligada, e a matriz acumulada é composta na travessia do nó. **C.**
+
+### 22.1 Cadeia completa (endereços PPC decisivos)
+
+```
+FUN_800355AC (nó)                                    avaliação HXAB
+  0x800356FC bl FUN_80035258   -> TRS (+0x98) e +0x34 |= 0x400
+  0x800356A0 bl FUN_80035368   -> blend TRS
+  0x800355F0/0x80035714 bl FUN_80035500  -> AVANÇA +0x54 (único incrementador)
+FUN_8006454C (ator) 0x80064798/0x80064A74
+  -> FUN_800315C0(nó, matriz)
+       modo +0x32 == 2  (0x800315DC lha 0x32; runtime = 2)
+       0x800315F8 bl FUN_8003149C
+         para cada entrada com +0x34 & 0x400:
+           0x800314DC lwz r3, 0x4C(entrada)   ; &matriz local (+0x68)
+           0x800314E0 lwz r4, 0x48(entrada)   ; &TRS (+0x98)
+           0x800314E4 bl FUN_80041FC4         ; TRS -> matriz local
+           0x800314E8..F0 limpa bit 0x400
+       FUN_80031520: callback +0x58
+         LAB_8007B158: FUN_802337A0(*(+0x30), *(+0x4C), *(+0x50))
+desenho: FUN_800318A8 -> FUN_800317E0 -> callback +0x5C
+ossos:   FUN_8007C164 0x8007C1BC bl FUN_80031620
+         FUN_80031620: 0x80031694/0x80031720/0x80031730 bl FUN_802337A0
+                       0x800316A0/0x8003173C bl FUN_80233964 (inversa)
+                       0x800316C0/0x8003175C bl FUN_8004CC20 (GX)
+                       buffer: DAT_8039DE80 + osso*0xC
+```
+
+### 22.2 Evidência de que é TRS - C
+
+- `FUN_80035258`: `0x800352A8` escreve 3 floats em `+0x98`; `0x80035318` 4 floats em
+  `+0xA4`; `0x80035334` 3 floats em `+0xB4`.
+- `FUN_80041FC4(matriz, TRS)`: `matriz[3]=TRS[0]`, `[7]=TRS[1]`, `[0xB]=TRS[2]`;
+  `TRS[3..6]` = quaternião na fórmula de rotação; `TRS[7..9]` multiplica as linhas.
+- `FUN_80035368` faz blend com lerp vetorial (`FUN_8004C6DC`) e interpolação esférica
+  (`FUN_80042B84`) - semântica de translação/escala e rotação.
+
+### 22.3 Validação em runtime - D
+
+Nos nós visuais de 73 e 59 entradas (stride 0xC8), 132 entradas medidas:
+translação da matriz local == TRS.t em 132/132; normas das linhas == escala em 132/132;
+traço == ângulo do quaternião em 129/132; auto-ponteiros `+0x48/+0x4C/+0x50` corretos em 132/132.
+
+### 22.4 Aplicar a pose sem avançar o relógio - C
+
+`FUN_80035258` e `FUN_80041FC4` **não acessam +0x54** (verificado no decomp e no PPC).
+O incremento existe só em `FUN_80035500`. Escrever o TRS + marcar `0x400` (ou chamar
+`FUN_80041FC4` diretamente) aplica a pose na travessia seguinte sem tocar no relógio.
+Último momento seguro: antes de `FUN_800315C0` no frame; a flag persiste até a
+travessia consumi-la, então uma escrita posterior vale para o frame seguinte.
+
+### 22.5 Runtime da sessão (somente leitura)
+
+- `Player Object` (`0x80571140`) = 0 nas duas instâncias; herói global
+  (`0x804B9DA0`, vtable `0x803C66C4`) é objeto lógico sem nó visual em `+0x70`.
+- Nós vivos: slot 7 (vtable `0x80363E80`, 73 entradas, HXAB `0x9215E9C0`) e
+  slot 0 (vtable `0x803500D0`, 59 entradas, HXAB `0x91F4EE00`).
+- Relógio do nó (`+0x54`): **estático por 602 frames (slot 7) e 300 frames (slot 0)**;
+  as mudanças vistas entre amostras distantes são por evento (troca de animação),
+  não por frame.
+- Nomes de peça do modelo (objetos em `entrada+0x38`, lidos em runtime):
+  - nó de 73 entradas (slot 7): `NPC_GOODS_01/03/04/05/07/08`, `PC07N_L_EYE00`, `PC07N_L`;
+  - nó de 59 entradas (slot 0): `PC00_OL1/OL2/OR1/OR2/W`, `PC00_EYE00/01`, `PC00_F/B/S`.
+  São **modelos diferentes** - a correspondência de índices entre origem e puppet não
+  é automática; o mapeamento tem de ser por identidade de osso/peça (D).
+- Puppet: ausente nesta sessão (`pool[5]` raiz 0; mailbox2 desabilitada) - a
+  comparação de rig origem x puppet fica **P**.
+
+### 22.6 Ferramentas criadas
+
+| Ferramenta | Papel | Limite |
+|---|---|---|
+| `00-comum/ferramentas/experimentos/procurar_consumidores_trs.py` | varredura PPC com propagação addi/mr e psq_l/psq_st manual | sem points-to geral |
+| `00-comum/ferramentas/experimentos/procurar_aplicador_pose.py` | segue os auto-ponteiros +0x48/+0x4C/+0x50 | heurística linear |
+| `00-comum/ferramentas/experimentos/procurar_trs_ghidra.py` | agrega offsets por variável no decompilador Ghidra | o módulo PowerPC do Ghidra 12.2 não decodifica paired-singles; funções com psq_* saem como `halt_baddata` |
+| `00-comum/ferramentas/experimentos/sondar_trs_entrada.py` | sonda runtime somente-leitura (SessaoLeitura) de nó e entradas | requer Dolphin vivo |
+
+### 22.7 Estratégia indicada
+
+- **A (animação nativa independente):** depende do id de animação do ator, que continua
+  **P** após várias frentes; além da fase do relógio.
+- **B (pose replicada):** o caminho de aplicação está fechado (C); a dependência restante
+  é o mapeamento de rig (identidade se o puppet usar o mesmo modelo).
+- **C (híbrida):** arquitetura-alvo; usa B para corrigir desvio e A/eventos quando o id
+  for localizado.
+
+Recomendação: **protótipo em B** (menos dependências desconhecidas hoje, aproveita
+`+0x98`/`0x400`/`FUN_80041FC4` já existentes), com **C** como desenho final. 20 Hz como
+teto inicial, idealmente dirigido por mudança; 40 B/entrada; identidade por chave lógica.
