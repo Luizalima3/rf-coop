@@ -746,6 +746,75 @@ com 1 s de intervalo (frame avançando ~60/s em cada):
 6. Dependências do Player local: as do caminho do Player (`+0xEA0/+0xEA4/+0x10C`)
    são de ciclo; o mecanismo HXAB em si depende só do container.
 
+## 22. Ciclo de vida de P e de G (20/12)
+
+### 22.1 Player Object global P (C)
+
+Endereço: **`0x80571140`** (constante `PLAYER_OBJ` das ferramentas). Escritores no
+decomp:
+- `FUN_80075094:97` - `DAT_80571140 = piVar6` (publicação da instância criada);
+  `:94` grava 0;
+- `FUN_80071230:38`, `FUN_800736DC:42`, `FUN_80073808:80` - zeram (teardown).
+
+Leitores/uso: `FUN_8005A4F0:70-71` (gate de update: `P != 0 && P[0x27] < 0` →
+`vtable+0xC`), `FUN_8005A814:28` (`vtable+0x10`), `FUN_8005CC54` (muitos testes
+`P != 0`), `FUN_80073D0C:32` (`vtable+0x18`, destruição), `FUN_800AC144:15`,
+`FUN_800AE1E4:35`.
+
+Os estados em que P existe não foram determinados (P): em todas as sessões
+medidas no gameplay de campo P = 0. Não inventar nomes de cena; a criação só
+ocorre pelo caminho de `FUN_80075094`.
+
+### 22.2 Objeto global G (C/D)
+
+- `0x80472B1C` é uma **variável ponteiro**; **G = seu conteúdo** (PPC §21.1).
+- Em runtime (duas instâncias): **G = 0x8149C3E0**, `G+0x48 = 0` (sem HXAB),
+  `G+0x54 = 0,0` (sem avanço em ~122 frames), `G+0x58 = 0,5`.
+- G é um container visual completo: além da avaliação de pose
+  (`FUN_80069F38:16`), é **desenhado** por `FUN_8006AC58:95-96`
+  (`FUN_800315C0(G, matriz)` + `FUN_800318A8(G, 7)`).
+- Escritor de `0x80472B1C` não aparece no decomp (inicialização em outro ponto ou
+  dado de boot) - P.
+
+### 22.3 Condições de FUN_80069F38 (C + D)
+
+| Requisito | Código | Runtime observado (2 instâncias) |
+|---|---|---|
+| A: `FUN_80059E38() != 0` | `DAT_804DFA78 != 0 && FUN_8003C220() != 1` | **FALHA**: `DAT_804DFA78 = 0` |
+| B: `DAT_80571170 != 0` | flag "estado != 1" (escrita em `FUN_8005EDC0`, `FUN_8005F3A4`, `FUN_800600F8`; zerada em `FUN_8005D53C`, `FUN_8005F3A4`, `FUN_800600F8`) | **FALHA**: `DAT_80571170 = 0` |
+| C: `DAT_8057118C & 0x8000` | bit gerido em `FUN_8005FB58` (set/clear) | OK: `0xFFFFFFFF` |
+
+Consequência: `FUN_80069F38` não executa no estado atual; G+0x54 não avança -
+consistente com o medido. Nenhuma equivalência de objetos é afirmada.
+
+### 22.4 Tabela cruzada (somente estados demonstrados)
+
+| Estado do jogo | P existe? | G existe? | G+0x48 válido? | FUN_80069F38 pode executar? |
+|---|---|---|---|---|
+| Gameplay de campo (medido, 2 instâncias) | Não | Sim (0x8149C3E0) | Não (0) | Não (A e B falsos) |
+
+Estado candidato para capturar P, S, V e G simultaneamente: **P** (não
+identificado). Instrução para o usuário: se um dia P != 0 aparecer em alguma tela
+(modo especial), rodar `observar_relogios_g_s.py --pid <PID>` e ele mostrará
+P/S/V/G juntos.
+
+### 22.5 Conclusões
+
+1. **G**: container visual global (avaliado e desenhado), independente do Player
+   Object - **C/F**.
+2. Ciclo de vida de G: existe desde o boot; escritor do ponteiro P.
+3. G avança somente se A e B forem verdadeiros; hoje não são - **D**.
+4. **P**: objeto do jogador (vtable 0x80366250), criado por `FUN_80075094`.
+5. Estados em que P existe: **P**.
+6. **G == S**: sem evidência; não testável com P nulo - **P**.
+7. S: orientado a eventos pelos escritores conhecidos - **F**.
+8. HXAB no ator humanoide sem P: o mecanismo (entradas +0xC0/+0xC4, setter de tempo) não depende de P - **F**.
+9. O puppet precisa de controle temporal próprio - **F**.
+
+Separação: comprovado estaticamente - §22.1/22.2/22.3 (código); observado em
+runtime - valores de P, G, condições e não-avanço; hipótese - identidade G≡S e o
+estado que instancia P.
+
 ## 12. Hipótese de trabalho para as saídas das trilhas (H, não comprovada)
 
 Os tamanhos das saídas de `FUN_8004049C` por canal são:
