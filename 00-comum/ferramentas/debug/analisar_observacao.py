@@ -67,9 +67,11 @@ def series_campo(linhas: list[dict]) -> dict[str, list]:
             for k, v in c.items():
                 if k in ("i", "base"):
                     continue
-                if isinstance(v, int) and abs(v) < 2**31:
+                # qualquer u32 (inclusive bit de sinal) - floats IEEE negativos
+                # têm o bit 31 ligado e NÃO podem ser descartados
+                if isinstance(v, int) and not isinstance(v, bool) and 0 <= v < 2**32:
                     f = _para_f32(v)
-                    vals[f"comp{i}.{k}"] = f if abs(f) < 1e9 else None
+                    vals[f"comp{i}.{k}"] = f if math.isfinite(f) and abs(f) < 1e9 else None
         ids = est.get("ids_globais") or []
         for i, v in enumerate(ids):
             if v is not None:

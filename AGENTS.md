@@ -70,9 +70,9 @@
 
 ## B. Pendências da frente atual (em ordem)
 
-1. **Animação do puppet:** o quadro foi LOCALIZADO (20/12 c, D forte): float
+1. **Animação do puppet:** o quadro foi REPORTADO como localizado em 20/12, mas a auditoria de 20/12 o classificou como NAO COMPROVADO e SUSPENSO: a desmontagem de FUN_800F31D8 (etapa3_800F31D8.txt) mostra que +0x98 recebe marcador de sucesso (1/0), nao um contador de quadro; e o objeto observado (slot 0, vtable 0x803500D0) nao e o Player Object. Registro original preservado: float
    `+0x98` do componente de animação (componente 10 no jogador =
-   `ator+0x9B4`); vel normalizada em `+0x94` do componente. O puppet (slot 5)
+   `ator+0x9BC` (correcao aritmetica: 0x26C + 10*0xAC + 0x98 = 0x9BC; o valor 0x9B4 anterior estava errado)); `+0x94` do componente (interpretacao nao comprovada como velocidade). O puppet (slot 5)
    tem quadro 0.0 e vel não-finita — NUNCA recebeu animação. Pendência real:
    APLICAR animação ao puppet (via `FUN_80094864` no dispatcher ou escrita
    direta nos campos, com autorização). Fontes:
@@ -100,7 +100,7 @@
 | Máquina de estados | `maquina_puppet.py` (NORMAL/PAUSA/RECUPERANDO) |
 | Diagnóstico do jogador | `00-comum/ferramentas/debugger_dolphin/diagnostico_jogador.py` |
 | Captura de animação | `00-comum/ferramentas/debug/capturar_animacao_slot.py` |
-| Testes offline | `python -m pytest 00-comum/ferramentas/tests -q` → 361 passed (execucao local 20/12/2026) |
+| Testes offline | `python -m pytest 00-comum/ferramentas/tests -q` → 389 passed (execucao local 20/12/2026) |
 
 ## D. Desempenho
 

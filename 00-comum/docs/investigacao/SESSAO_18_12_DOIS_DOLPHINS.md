@@ -558,3 +558,14 @@ monotonicidade com wrap, variação só em movimento). Amostras: 734 por instân
 
 **Pendência atualizada:** a animação do puppet deixa de ser "campo
 desconhecido" e passa a ser **campo conhecido + aplicação pendente**.
+
+
+### 4.15 Correção: quadro de animação NÃO comprovado (20/12)
+
+A descoberta registrada em outro relatório ("quadro em +0x98/+0x9B4 do slot 0")
+foi reclassificada como **NÃO COMPROVADA e SUSPENSA**:
+`FUN_800F31D8` grava em `+0x98` um marcador de sucesso (1/0), não um quadro; o
+endereço correto é `0x9BC`; e o slot 0 (`0x803500D0`) não é o Player Object
+(`DAT_80571140`, `0x80366250`). `analisar_observacao.py` foi corrigido (floats
+negativos eram descartados). A frente de animação passa a investigar o
+Player Object (`+0x166C`/`+0x1668`).

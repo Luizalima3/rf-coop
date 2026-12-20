@@ -68,6 +68,22 @@ nao-finita — NUNCA recebeu animacao; a pendencia virou APLICAR animacao
 `re_raguna/campo_quadro_animacao_20261220_015500.json`. Analise offline:
 `analisar_observacao.py` (novo). Suite: 384 passed.
 
+> **CORREÇÃO (20/12, auditoria): a descoberta acima está NÃO COMPROVADA e SUSPENSA.**
+> - `+0x98` do componente recebe um **marcador de sucesso** (`stw r0,0x98(r28)` com 1/0
+>   em `FUN_800F31D8`, `etapa3_800F31D8.txt`), não um contador de quadro.
+> - O endereço correto do componente 10 é `0x26C + 10*0xAC + 0x98 = 0x9BC`
+>   (o texto acima diz `0x9B4`; absoluto `0x929E529C = pool0+0x9BC`).
+> - A captura foi no slot 0 (vtable `0x803500D0`), que a documentação do projeto
+>   distingue do Player Object `DAT_80571140` (`0x80366250`): o observador leu
+>   componentes de uma estrutura inadequada (grupo `0xC1940000` fora do domínio,
+>   componentes com vtable zero, contra `0x803501E8` no puppet).
+> - `analisar_observacao.py` descartava palavras com bit de sinal ligado (floats
+>   IEEE negativos) - corrigido; a correlação de ~0,987 entre `+0x98` e a coordenada
+>   X reforça que o valor é espacial/derivado do movimento.
+> - Contagem de testes atual: **389 passed** (não 384/361).
+> - Próxima investigação: animação no **Player Object** `DAT_80571140`
+>   (subobjeto `+0x166C` e nó `+0x1668`), não em `pool[0]`.
+
 **Atualizacao 20/12 b (F/C+D):** estado de animacao POR COMPONENTE implementado
 e testado em runtime (somente leitura):
 
