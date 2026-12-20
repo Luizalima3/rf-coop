@@ -507,3 +507,33 @@ Sua relação com o corpo visível continua **P**; não é o Player Object
 **Próximo ponto exato**: `FUN_800F2E7C` (campos `[0xB..0x14]` da entrada de
 animação copiados para o componente) - é o elo entre recurso e pose; o relógio
 que alimenta a entrada segue não localizado.
+
+## 19. Consumidores das saídas das trilhas - varredura por endereço efetivo (20/12)
+
+Método: varredura PPC no text1 agregando deslocamentos por FUNÇÃO (não por
+registrador) e exigindo o conjunto `{+0x08, +0x0C, +0x10}` de um iterador com
+`mullw/mulli` (`procurar_iterador_trilhas.py`). Correção aplicada: o Capstone
+imprime deslocamentos pequenos em decimal (`8(r31)`), não `0x8` - a primeira
+execução deu 0 falsos por isso.
+
+Resultados:
+- `fn_80040728` (avaliador de trilhas) confirmado no padrão - valida a ferramenta;
+- `fn_80035740` (binder HXAB) no padrão - o trio `+8/+0xC/+0x10` ali pertence ao
+  bloco HXAB;
+- dezenas de outras funções coincidem no conjunto genérico (ex.:
+  `fn_8003D520`, `fn_80053974`, `fn_80056604`, `fn_80056B64`, `fn_8005D53C`) -
+  **coincidência de offsets não é prova** e nenhuma foi promovida.
+
+Limite: o mesmo conjunto `{8,0xC,0x10}` aparece em estruturas diversas; a
+resolução exige vincular o ponteiro-base ao objeto de animação do Player em
+runtime ou fluxo de dados completo no Ghidra (referências por endereço
+efetivo com o valor do registrador rastreado). Nenhum consumidor das saídas
+`trilha+0x1C..+0x2A` foi comprovado. **P.**
+
+Relação Player Object × ator humanoide: **refutada a presunção de
+compartilhamento** - os pipelines usam funções e estruturas diferentes
+(`FUN_800AE9B4/FUN_80040728/FUN_8004049C` × `FUN_80094864/FUN_800F31D8`/
+componentes `+0x26C`); nenhum método do ator humanoide chama o relógio do
+Player (`FUN_800AE9B4` só é chamada por `FUN_800B5F28`, do Player). **C** para
+essa separação no escopo analisado.
+

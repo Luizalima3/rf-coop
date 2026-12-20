@@ -210,3 +210,12 @@ O que permanece como menor elo: localizar, no assembly/effective addresses
 Os greps por padrão textual no dump não cobrem acessos por registro base
 calculado - é exatamente aí que a busca estática disponível no repositório
 para.
+
+## Nota da Tarefa 19 (20/12) - consumidor das trilhas
+
+A varredura por endereço efetivo no text1 (agregação por função do padrão
+contagem/base/stride + `mullw`) reencontrou apenas `FUN_80040728` (avaliador) e
+`FUN_80035740` (binder HXAB); nenhum consumidor direto de `trilha+0x1C..+0x2A`
+foi comprovado. Detalhe em `AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §19.
+Separação Player Object x ator humanoide confirmada no escopo: `FUN_800AE9B4`
+só é chamada por `FUN_800B5F28` (Player).
