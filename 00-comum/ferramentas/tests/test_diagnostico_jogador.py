@@ -135,3 +135,17 @@ def test_booleano_nao_e_posicao():
     serie = [_item(pos=(True, 2.0, 3.0)), _item()]
     info = dj.avaliar_serie(serie, [0.0, 1.0])
     assert info["posicoes_validas"] is False
+
+
+def test_contar_divergentes_pos_auth():
+    # pos == auth: nenhuma divergência
+    a1 = {"slots": {0: _item(pos=(1.0, 2.0, 3.0))}}
+    assert dj._contar_divergentes([a1]) == 0
+    # pos != auth: conta 1
+    a2 = {"slots": {0: {"pos": [1.0, 2.0, 3.0], "auth": [1.5, 2.0, 3.0]}}}
+    assert dj._contar_divergentes([a2]) == 1
+    # posição inválida não conta
+    a3 = {"slots": {0: {"pos": None, "auth": [1.5, 2.0, 3.0]}}}
+    assert dj._contar_divergentes([a3]) == 0
+    # amostra sem slots: 0
+    assert dj._contar_divergentes([{"slots": {}}]) == 0

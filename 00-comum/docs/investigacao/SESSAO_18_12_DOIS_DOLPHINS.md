@@ -463,3 +463,98 @@ constantes, impedindo divergência futura.
 
 Executar o procedimento `investigacao/PROCEDIMENTO_PROVA_PUPPET.md` com o usuário
 presente - depende de movimento real e de autorização para as escritas.
+
+### 4.15 Estado de animação POR COMPONENTE — leitura implementada e sondada (20/12 b)
+
+**Módulo novo:** `00-comum/ferramentas/debug/estado_animacao_componente.py`
+(fonte estática: `AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §1-2, decomp
+`80094864`/`800ef5c4`/`800f2e7c` e assembly `etapa3_800F31D8.txt`). Somente
+leitura. Lê, por ator:
+
+- grupo (`+0x25C`) e gate de aplicação (`+0xB8`, decomp FUN_800EF5C4:15);
+- os 12 componentes em `ator+0x26C+i*0xAC` (vtable, `+0x1C..+0x24`,
+  `+0x26/+0x28/+0x29/+0x2A`, `+0x70` raiz, `+0x88..+0x94` floats, `+0x98`
+  resolvido, `+0x9C/+0xA0/+0xA4/+0xA8`) com classificação por campo;
+- cache global `DAT_8049B004[grupo*0x38+comp*4]` (id corrente) e
+  `DAT_8049B034[grupo*0x38]` (byte) — rotulados **cache compartilhado por
+  grupo**, não fonte primária;
+- entrada da tabela global de animações (gerente em `*(ctx+0x208)`, base
+  `+0x10`, count `+0xC`, passo `0x64`): busca por chave de 4 ints
+  (reprodução direta de FUN_800F2E7C:47-63), `frame_total` = u16 em
+  `entrada+0x9A`, dump bruto das 25 words. A chave em runtime depende de
+  FUN_80042618 (P) — `entrada_de_animacao()` levanta NotImplementedError.
+
+**Sondagem em runtime:** `00-comum/ferramentas/debug/sondar_estado_animacao.py`
+(read-only, `--pid/--slot/--amostras`). Executado nas duas instâncias vivas
+(PID 36896 e 27744, slot 0):
+
+- **Resultado (D):** nos dois atores, os 12 componentes estão com a pose
+  "estática" (`+0x1C..+0x24` e `+0x88..+0x94` dentro do feixe de FUN_800F31D8,
+  `+0x98` zerado ou com sentinela inválida, `+0x26..+0x2A` zerados — exceto
+  `+0xA4/+0xA8` no comp 0-4 e `+0x9C..+0xA8` no comp 10-11);
+  `ids_globais` = None (grupo do ator = 0xC1940000/0x41940000, **fora** do
+  domínio registrado — leitura do grupo em atores sem init de animação ou
+  offset `+0x25C` com outro significado nesses atores: P);
+  nenhuma diferença entre a 1ª e a última amostra (jogo parado sem input).
+- **Interpretação (H forte):** componentes do puppet/jogador parado não têm
+  animação RESOLVIDA — o ramo de sucesso de FUN_800F31D8 nunca executou para
+  esses ids; a pose visível vem do caminho de falha (floats -1e9) ou de init
+  estático. Compatível com a auditoria: matrizes variam por idle do esqueleto
+  recalculado, sem set de animação novo.
+- **Próximo passo único (definido):** captura com movimento real
+  (parado → andar → parar) em AMBAS as instâncias + `diff_estado` entre fases
+  nos componentes e na entrada da tabela (com chave capturada de
+  FUN_80042618) — o campo do quadro deve aparecer por monotonicidade/wrap
+  em `+0x1C..+0x24` (floats) ou na entrada 0x64.
+
+**Correção de bug (C):** `diagnostico_jogador.py` tinha `NameError: curtos`
+(linha 266, introduzida no commit 399a2bde). Corrigido para
+`_contar_divergentes(amostras)`: conta amostras com `pos` (+0x04) e `auth`
+(+0x84) divergentes > 0,01 (espelho dessincronizado). Teste novo
+(`test_contar_divergentes_pos_auth`). Execução real: INCONCLUSIVO nas duas
+instâncias (stick sem variação — sem input no momento da sondagem).
+
+**Testes:** `test_estado_animacao_componente.py` 14 passed; suíte completa
+`384 passed` (20/12, execução local, sem CI). Evidências:
+`00-comum/evidencias/re_raguna/estado_animacao_slot0_*.json`,
+`00-comum/evidencias/diagnostico_jogador_20261220_012954.json`.
+
+### 4.16 QUADRO DE ANIMAÇÃO LOCALIZADO (20/12 c) — captura com movimento
+
+**Procedimento:** `observar_animacao_vivo.py` (read-only, 5 Hz, 150 s) nas duas
+instâncias enquanto o usuário movia o personagem da instância A (PID 36896);
+análise offline com `analisar_observacao.py` (segmentação por velocidade real,
+monotonicidade com wrap, variação só em movimento). Amostras: 734 por instância
+(A com 99 em movimento, B sem input).
+
+**Resultado (D, forte): o campo do quadro é o float `+0x98` do componente.**
+
+- No jogador (slot 0, ator `0x929E48E0`), o **componente 10** tem o quadro em
+  `ator + 10*0xAC + 0x26C + 0x98` = **`+0x9B4`** (endereco `0x929E529C`),
+  float 32; a velocidade normalizada acompanha em `+0x94` (`-100.0` em
+  movimento, `100.0`/`-100.0` alternando com a direção);
+- Escala medida: **~0,904 quadro por unidade andada**; passos de
+  ±18,2/±100/±200 quadros proporcionais ao deslocamento entre amostras;
+- **634/634 amostras paradas com quadro constante** (2 transientes);
+- Coerência estática: `FUN_800F31D8` grava exatamente esses campos no ramo de
+  sucesso (`+0x88..+0x94` floats e `+0x1C..+0x24` pose; `+0x98`=1 é marcador de
+  animação RESOLVIDA no ramo — o valor 550 lido é o **estado corrente** do
+  componente, atualizado a cada frame pelo update `FUN_8007038C`);
+- **Cruzamento com o puppet (slot 5):** quadro `0.0` e velocidade float
+  não-finito — o puppet **nunca recebeu animação** (o ramo de sucesso nunca
+  executou para ele). Isso explica a pendência 1 da frente atual: o hook cria
+  o ator, mas nenhuma animação é aplicada.
+
+**Evidência:** `00-comum/evidencias/re_raguna/campo_quadro_animacao_20261220_015500.json`
+(+ os dois JSONL `observar_animacao_slot0_*.jsonl`, ~5,4 MB cada).
+
+**Caminho para animar o puppet (proposta, exige autorização de escrita):**
+1. ler o id de animação corrente do componente 10 do jogador
+   (`comp10` do cache global do grupo do jogador);
+2. escrever no componente 10 do puppet: `+0x98` (quadro), `+0x94` (vel) e a
+   pose `+0x1C..+0x24` copiada do jogador, OU disparar `FUN_80094864(puppet,
+   id, ...)` via cave/dispatcher — segunda opção usa o caminho nativo completo.
+3. medir o corpo do puppet (mesma técnica de captura).
+
+**Pendência atualizada:** a animação do puppet deixa de ser "campo
+desconhecido" e passa a ser **campo conhecido + aplicação pendente**.

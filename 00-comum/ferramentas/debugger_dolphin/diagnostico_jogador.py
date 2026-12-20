@@ -226,6 +226,21 @@ def _coletar(s: SessaoLeitura, segundos: float, hz: float) -> list[dict]:
     return amostras
 
 
+def _contar_divergentes(amostras: list[dict], limiar: float = 0.01) -> int:
+    """Contagem de amostras com pos (+0x04) e auth (+0x84) divergentes.
+
+    Sinal de espelho dessincronizado no slot (recomposto a cada frame).
+    Amostras com posição inválida não contam como divergentes.
+    """
+    n = 0
+    for a in amostras:
+        for item in a.get("slots", {}).values():
+            if _pos_valida(item.get("pos")) and _pos_valida(item.get("auth")) \
+                    and _dist(item["pos"], item["auth"]) > limiar:
+                n += 1
+    return n
+
+
 def diagnosticar(pid: int, segundos: float, hz: float) -> dict:
     s = SessaoLeitura(pid=pid)
     frame_inicio = s.u32(FRAME)
@@ -263,7 +278,7 @@ def diagnosticar(pid: int, segundos: float, hz: float) -> dict:
     # +0x260 e registrado mas nunca e criterio para a classe 0x803500D0
     jogador["nota_vivo_0x260"] = ("registrado; NAO e criterio de identidade para "
                                  "0x803500D0 (0 no gameplay normal)")
-    jogador["pos_cache_auth_divergentes"] = curtos
+    jogador["pos_cache_auth_divergentes"] = _contar_divergentes(amostras)
     return {
         "pid": pid, "amostras": len(amostras),
         "stick_max": round(max(sticks, default=0), 3),

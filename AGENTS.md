@@ -70,12 +70,15 @@
 
 ## B. Pendências da frente atual (em ordem)
 
-1. **Animação do puppet:** hoje o puppet mantém a pose do NPC. Faltam parado,
-   caminhada, corrida e mudança de direção com o sistema nativo.
-   Ferramenta pronta: `00-comum/ferramentas/debug/capturar_animacao_slot.py`
-   (somente leitura; exige `--pid` e `--slot` explícitos; movimentação MANUAL —
-   a anterior `capturar_animacao.py` assumia pool[0] e não demonstrou movimento).
-   Identificar o slot do jogador antes com `diagnostico_jogador.py`.
+1. **Animação do puppet:** o quadro foi LOCALIZADO (20/12 c, D forte): float
+   `+0x98` do componente de animação (componente 10 no jogador =
+   `ator+0x9B4`); vel normalizada em `+0x94` do componente. O puppet (slot 5)
+   tem quadro 0.0 e vel não-finita — NUNCA recebeu animação. Pendência real:
+   APLICAR animação ao puppet (via `FUN_80094864` no dispatcher ou escrita
+   direta nos campos, com autorização). Fontes:
+   `re_raguna/campo_quadro_animacao_20261220_015500.json`,
+   `estado_animacao_componente.py`, `observar_animacao_vivo.py`,
+   `analisar_observacao.py`.
 2. **Orientação (yaw):** a rotação vem da matriz do ator; não sincronizada.
    Campo candidato: `+0x14` (yaw em radianos, ver FUN_8006454C/FUN_80070BE4).
 3. **Pausas do dispatcher:** quando o loop de update da lista de atores para

@@ -1,0 +1,56 @@
+{
+    "quando": "2026-12-20T01:45",
+    "pid": 36896,
+    "legenda": "C=confirmado, D=dinamico, F=forte, H=hipotese, P=pendente",
+    "campo_do_quadro": {
+        "endereco": "0x929E529C",
+        "offset_no_ator": "+0x9B4",
+        "tipo": "f32",
+        "composicao": "ator + comp*0xAC + 0x26C + 0x98 (comp=10 no jogador)",
+        "fonte_estatica": "FUN_800F31D8 (ramo de sucesso 0x800F32F4-0x800F3368)",
+        "confianca": "D (forte)",
+        "evidencia": {
+            "arquivo": "observar_animacao_slot0_36896_20261220_013746.jsonl",
+            "amostras": 734,
+            "com_movimento": 99,
+            "parado": 634,
+            "taxa_quadro_por_unidade_andada": 0.9044,
+            "passos_observados": [
+                18.2,
+                100.0,
+                200.0,
+                -18.2,
+                -100.0,
+                -200.0
+            ],
+            "parado_com_delta_nao_nulo": "2 de 634 (transientes)",
+            "valor_em_movimento": 550.0,
+            "vel_normalizada_0x94": -100.0
+        },
+        "leitura_dos_dois_slots": {
+            "slot0_jogador": {
+                "ptr": "0x929E48E0",
+                "quadro_0x98": 550.0,
+                "vel_0x94": -100.0
+            },
+            "slot5_puppet": {
+                "ptr": "0x929E8CE0",
+                "quadro_0x98": 0.0,
+                "vel_0x94": "float_nao_finito",
+                "interpretacao": "nunca recebeu animacao"
+            }
+        }
+    },
+    "causa_da_animacao_do_puppet_pendente": {
+        "fato": "o hook de spawn cria o ator do slot 5 (puppet) mas NENHUMA animacao e aplicada a ele",
+        "mecanismo": "FUN_800F31D8 aplica por componente no ramo de sucesso; para o puppet o ramo nunca executa (ids_globais do grupo do puppet = None, +0x98 = 0, +0x94 nao-finito)",
+        "proxima_acao": "escrita teste: setar +0x98/+0x94 do comp10 do puppet para uma animacao valida (id via componente_do_id) e observar o corpo - exige autorizacao"
+    },
+    "ferramentas": [
+        "00-comum/ferramentas/debug/estado_animacao_componente.py",
+        "00-comum/ferramentas/debug/sondar_estado_animacao.py",
+        "00-comum/ferramentas/debug/observar_animacao_vivo.py",
+        "00-comum/ferramentas/debug/analisar_observacao.py"
+    ],
+    "testes": "14 passed (test_estado_animacao_componente.py); suite completa 384 passed"
+}

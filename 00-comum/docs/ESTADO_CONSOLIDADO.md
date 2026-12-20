@@ -57,6 +57,37 @@ ossos variam em todas as fases, inclusive parado; `+0x290` = estado de input;
 empate rejeitado) com 11 testes offline. Detalhe: `investigacao/
 SESSAO_18_12_DOIS_DOLPHINS.md` sec. 4.13-4.14.
 
+**Atualizacao 20/12 c (D forte):** QUADRO DE ANIMACAO LOCALIZADO. Captura com
+movimento (150 s, `observar_animacao_vivo.py` nas duas instancias; 734
+amostras, 99 com movimento em A): o quadro e o **float `+0x98` do componente**
+(de animacao; componente 10 no jogador = `ator+0x9B4` = `0x929E529C`,
+550.0 em movimento, ~0,904 quadro/unidade, constante parado 634/634);
+vel normalizada em `+0x94`. O puppet (slot 5) tem quadro 0.0 e vel
+nao-finita — NUNCA recebeu animacao; a pendencia virou APLICAR animacao
+(via `FUN_80094864` ou escrita nos campos, com autorizacao). Evidencia:
+`re_raguna/campo_quadro_animacao_20261220_015500.json`. Analise offline:
+`analisar_observacao.py` (novo). Suite: 384 passed.
+
+**Atualizacao 20/12 b (F/C+D):** estado de animacao POR COMPONENTE implementado
+e testado em runtime (somente leitura):
+
+- `00-comum/ferramentas/debug/estado_animacao_componente.py`: leitura tipada do
+  controlador (12 componentes em `ator+0x26C+i*0xAC`), grupo (`+0x25C`),
+  gate (`+0xB8`), cache global (`DAT_8049B004`, `DAT_8049B034`) e entrada da
+  tabela de animacoes (passo `0x64`, busca por chave de 4 ints).
+- `00-comum/ferramentas/debug/sondar_estado_animacao.py`: sondagem read-only
+  em slot vivo (`--pid`, `--slot`, `--amostras`). Executado nas duas instancias
+  (PID 36896 slot 0 e PID 27744 slot 0; evidencias em
+  `00-comum/evidencias/re_raguna/estado_animacao_slot0_*.json`).
+- 14 testes offline novos (`test_estado_animacao_componente.py`); suíte completa
+  **384 passed** (20/12, execucao local).
+- `diagnostico_jogador.py` corrigido (NameError `curtos` →
+  `_contar_divergentes`: pos `+0x04` vs auth `+0x84` divergentes) e executado:
+  INCONCLUSIVO nas duas instancias (stick sem variacao — jogador sem input no
+  momento; o proprio resultado registra stick_max = 0).
+- Pendente (resolvido no bloco 20/12 c acima): captura com MOVIMENTO para o
+  diff temporal dos componentes localizar o campo do quadro (`frame`).
+
 ---
 
 # ESTADO CONSOLIDADO - RF-Coop (atualizado 16/12/2026, HEAD `79cd40ef`)
