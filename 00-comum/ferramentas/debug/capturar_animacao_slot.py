@@ -42,6 +42,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import struct
 import sys
 import time
@@ -60,11 +61,14 @@ FRAME = 0x80570FF4
 KPAD0 = 0x803BF6E8
 PLAYER_OBJ = 0x80571140
 POOL_SLOTS = 33
+MAX_HZ = 1000  # 1 ms por amostra; acima disso nao ha informacao nova (frame = 16,7 ms)
 VT_CONHECIDAS = (0x803500D0, 0x80363E80)  # classes conhecidas; NÃO provam jogador
 
 # campos do ATOR candidatos a estado/animacao/orientacao
-ATOR = [0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C,
-        0x84, 0x88, 0x8C, 0x90, 0x94, 0x98, 0x9C, 0xA0, 0xA4, 0xA8, 0xAC,
+# 0x04 (pos_mundo), 0x14 (yaw candidato) e 0x84 (pos_auth) NAO entram aqui:
+# sao lidos como valores tipados e teriam motivo de falha duplicado.
+ATOR = [0x08, 0x0C, 0x10, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C,
+        0x88, 0x8C, 0x90, 0x94, 0x98, 0x9C, 0xA0, 0xA4, 0xA8, 0xAC,
         0x1B8, 0x260, 0x268, 0x290, 0x294, 0x297, 0x299, 0x163C, 0x1640]
 # campos do CONTROLADOR DE ANIMACAO (ator+0x148)
 CTRL = [0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28,
@@ -92,20 +96,27 @@ def destino_padrao(slot: int, rotulo: str | None, pid: int, ts: str) -> Path:
 
 def validar_args(pid: int, slot: int, segundos: float, hz: float,
                  saida: str | Path | None) -> list[str]:
-    """Devolve a lista de erros (vazia = argumentos válidos)."""
+    """Devolve a lista de erros (vazia = argumentos válidos).
+
+    Valores não finitos (NaN/±inf) são rejeitados. O teto de hz evita espera
+    zero (1/hz) e laço excessivo: 1000 Hz = 1 ms por amostra, abaixo do frame do
+    jogo (16,7 ms) - acima disso não há informação nova por amostra.
+    """
     erros = []
-    if not isinstance(pid, int) or pid <= 0:
+    if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
         erros.append("pid deve ser um inteiro positivo")
-    if not isinstance(slot, int) or not 0 <= slot < POOL_SLOTS:
+    if not isinstance(slot, int) or isinstance(slot, bool) or not 0 <= slot < POOL_SLOTS:
         erros.append(f"slot deve estar em 0..{POOL_SLOTS - 1}")
-    if not isinstance(segundos, (int, float)) or segundos <= 0:
-        erros.append("segundos deve ser positivo")
-    if not isinstance(hz, (int, float)) or hz <= 0:
-        erros.append("hz deve ser positivo")
+    if (not isinstance(segundos, (int, float)) or isinstance(segundos, bool)
+            or not math.isfinite(segundos) or segundos <= 0):
+        erros.append("segundos deve ser um numero finito e positivo")
+    if (not isinstance(hz, (int, float)) or isinstance(hz, bool)
+            or not math.isfinite(hz) or hz <= 0 or hz > MAX_HZ):
+        erros.append(f"hz deve ser um numero finito em (0, {MAX_HZ}]")
     if saida is not None:
         try:
             caminho = Path(saida)
-            pai = caminho.parent if caminho.suffix else caminho
+            pai = caminho if caminho.is_dir() else (caminho.parent if caminho.suffix else caminho)
             if not str(pai).strip() or pai.drive and not pai.exists() and pai == Path(pai.anchor):
                 erros.append("caminho de saida invalido")
             else:
@@ -117,9 +128,14 @@ def validar_args(pid: int, slot: int, segundos: float, hz: float,
 
 def preparar_destino(saida: Path | None, slot: int, rotulo: str | None,
                      pid: int, ts: str) -> Path:
-    """Resolve o caminho final e cria o diretório com mkdir(parents=True)."""
+    """Resolve o caminho final e cria o diretório com mkdir(parents=True).
+
+    Um diretório existente (mesmo com ponto no nome) é tratado como diretório;
+    só caminhos inexistentes com sufixo são tratados como arquivo.
+    """
     if saida is not None:
-        caminho = saida if saida.suffix else saida / montar_nome(slot, rotulo, pid, ts)
+        eh_dir = saida.is_dir() or (not saida.exists() and not saida.suffix)
+        caminho = (saida / montar_nome(slot, rotulo, pid, ts)) if eh_dir else saida
     else:
         caminho = destino_padrao(slot, rotulo, pid, ts)
     caminho.parent.mkdir(parents=True, exist_ok=True)
@@ -154,25 +170,50 @@ def _u(s, a):
     return s.u32(a)
 
 
-def _ler_campos(s, p: int) -> dict:
-    """Todos os campos dependentes do ponteiro. Devolve None nas falhas."""
+def _ler_campos(s, p: int) -> tuple[dict, list[str]]:
+    """Campos dependentes do ponteiro, com falha registrada offset a offset.
+
+    Devolve (dados, falhas). `falhas` usa os motivos
+    `falha_leitura_ator_<hex>`, `falha_leitura_ctrl148_<hex>` e
+    `falha_leitura_player_obj`.
+    """
     a = p + 0x148
-    return {
-        "pos_mundo": _f3(s, p + 0x04),
-        "pos_auth": _f3(s, p + 0x84),
-        "yaw_14": _f(s, p + 0x14),          # CANDIDATO a yaw (hipótese)
-        "ator": {hex(o): _u(s, p + o) for o in ATOR},
-        "ctrl148": {hex(o): _u(s, a + o) for o in CTRL},  # valores BRUTOS
-        "player_obj": _u(s, PLAYER_OBJ),
-    }
+    dados: dict = {}
+    falhas: list[str] = []
+    for nome, offset, valor in (
+            ("pos_mundo", 0x04, _f3(s, p + 0x04)),
+            ("pos_auth", 0x84, _f3(s, p + 0x84)),
+            ("yaw_14", 0x14, _f(s, p + 0x14))):
+        dados[nome] = valor
+        if valor is None:
+            falhas.append(f"falha_leitura_ator_{hex(offset)}")
+    ator = {}
+    for o in ATOR:
+        v = _u(s, p + o)
+        ator[hex(o)] = v
+        if v is None:
+            falhas.append(f"falha_leitura_ator_{hex(o)}")
+    dados["ator"] = ator
+    ctrl = {}
+    for o in CTRL:
+        v = _u(s, a + o)
+        ctrl[hex(o)] = v
+        if v is None:
+            falhas.append(f"falha_leitura_ctrl148_{hex(o)}")
+    dados["ctrl148"] = ctrl
+    dados["player_obj"] = _u(s, PLAYER_OBJ)
+    if dados["player_obj"] is None:
+        falhas.append("falha_leitura_player_obj")
+    return dados, falhas
 
 
 def amostra(s: SessaoLeitura, slot: int) -> dict:
     """Uma amostra com validação de integridade DENTRO dela.
 
-    Sequência: frame_inicial → ptr → vtable → campos → ptr2 → vtable2 → frame_fim.
-    Íntegra somente se frame/ptr/vtable iguais nas duas leituras e sem falha
-    de leitura. Motivos de invalidação em `motivos`.
+    Sequência: frame_inicial → ptr → (validação do ponteiro) → vtable → campos
+    → ptr2 → vtable2 → frame_fim. Íntegra somente se frame/ptr/vtable iguais nas
+    duas leituras, ponteiro plausível e NENHUMA leitura obrigatória falhou.
+    Motivos de invalidação em `motivos`.
     """
     d: dict = {"t": round(time.time(), 3)}
     motivos: list[str] = []
@@ -186,10 +227,17 @@ def amostra(s: SessaoLeitura, slot: int) -> dict:
     d["ptr"] = f"0x{p1:08X}" if p1 else None
     if p1 is None:
         motivos.append("falha_leitura_ponteiro")
-
-    if not p1:
-        if p1 == 0:
-            motivos.append("slot_sem_ponteiro")
+        d["motivos"] = motivos
+        d["integra"] = False
+        return d
+    if p1 == 0:
+        motivos.append("slot_sem_ponteiro")
+        d["motivos"] = motivos
+        d["integra"] = False
+        return d
+    if not s.ponteiro_plausivel(p1):
+        # NAO desreferenciar ponteiro invalido (fora de MEM1/MEM2 ou desalinhado)
+        motivos.append("ponteiro_invalido")
         d["motivos"] = motivos
         d["integra"] = False
         return d
@@ -204,13 +252,11 @@ def amostra(s: SessaoLeitura, slot: int) -> dict:
     if k is None:
         motivos.append("falha_leitura_stick")
 
-    campos = _ler_campos(s, p1)
+    campos, falhas_campos = _ler_campos(s, p1)
     d.update(campos)
+    motivos.extend(falhas_campos)
     if campos["player_obj"] is not None:
         d["player_obj"] = f"0x{campos['player_obj']:08X}"
-    for chave, valor in campos.items():
-        if valor is None:
-            motivos.append(f"falha_leitura_{chave}")
 
     # interpretação CANDIDATA: bytes do controlador lidos como float
     d["ctrl148_f"] = {
@@ -235,7 +281,9 @@ def amostra(s: SessaoLeitura, slot: int) -> dict:
     if fr2 != fr1:
         motivos.append("frame_mudou")
 
-    d["identidade_ok"] = vt1 in VT_CONHECIDAS  # classe conhecida, NÃO prova de jogador
+    # classe conhecida NAO prova que o objeto e o jogador; a identificacao do
+    # jogador e feita por diagnostico_jogador.py (correlacao input x movimento)
+    d["classe_conhecida"] = vt1 in VT_CONHECIDAS
     d["motivos"] = motivos
     d["integra"] = (fr1 is not None and fr1 == fr2
                     and p1 == p2 and vt1 == vt2
