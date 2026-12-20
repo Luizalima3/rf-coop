@@ -596,6 +596,100 @@ Respostas com classificação:
 6. **P:** aplicável ao puppet remoto sem alterar o Player local - depende de
    provar que o container do puppet é atualizado por caminho próprio; não testado.
 
+## 20. Reconciliação: o caminho recorrente do nó do Player é NO-OP (20/12)
+
+Identidades dos objetos (não deduzir por layout):
+
+- **S** = `*(Player+0x70)` (controlador; `+0x54` tempo, `+0x58` velocidade,
+  `+0x48` HXAB, `+0x70` objeto de trilhas C1).
+- **V** = `*(Player+0x1668)` (nó visual; handle criado por `FUN_8005854C`).
+- **G** = `DAT_80472B1C` (container global usado no update recorrente).
+- **O** = demais containers passados a `FUN_800355AC` (`DAT_804865DC` etc.).
+- S e V vêm de criações separadas (`FUN_800622F8:44` × `FUN_800AFB38:75`); ser o
+  mesmo objeto é **H**: em `FUN_800B3B64` o tempo é copiado de S para V, o que
+  sugere objetos distintos (copiar um campo para si mesmo seria inócuo).
+
+**REFUTADO (PPC):** "`FUN_800355AC` roda periodicamente no nó do Player via
+timer `+0xEA4`". Em `FUN_800B3B64`:
+
+```
+800B3B6C: cmpwi r4, 0
+800B3B84: beq   0x800B3BE4        ; param_2 == 0 -> PULA todo o bloco
+800B3BC8: lfs   f0, 0x54(r5)      ; r5 = *(Player+0x70) = S
+800B3BCC: stfs  f0, 0x54(r3)      ; r3 = *(Player+0x1668) = V
+800B3BD4: bl    0x800355AC        ; avalia V
+800B3BE4: stw   r31, 0xEA0(r30)   ; sem o bloco: só zera estado
+800B3BEC: stfs  f0, 0xEA4(r30)
+```
+
+`FUN_800B3C0C` chama `FUN_800B3B64(Player, 0)` → nada de animação acontece; e
+`+0xEA0 = 0` faz `FUN_800B3C0C` retornar cedo nos frames seguintes. A cópia
+S+0x54→V+0x54 e a avaliação de V ocorrem somente na troca de animação
+(`FUN_800B2674:10`, `param_2 = 1`).
+
+**Escritores de S+0x54 (todos por evento):**
+
+| Função | Contexto | Confiança |
+|---|---|---|
+| `FUN_80064B48` (`stfs 0x54(r3)`) | setters de tempo (scripts/eventos) | C |
+| `FUN_800B5018` (`0x800B5080`) | correção no cruzamento de blend | C |
+| `FUN_8006B570` (`0x8006B5A0`) | reset na inicialização | C |
+| `FUN_80035500` | só se `FUN_800355AC` for chamada com S - nenhum chamador provado passa S | P |
+
+**Quem realmente avança um relógio continuamente:** o caminho recorrente
+`FUN_8005A4F0` (fase `param_10 & 0x40`) → `FUN_80069F38` → `FUN_800355AC(G, 0)`
+→ `FUN_80035500(G)`: G+0x54 += G+0x58 × *(HXAB+0x1C). **F** para G.
+
+**Hipótese de reconciliação (H):** se `G == S` (DAT_80472B1C for o controlador do
+Player), então S+0x54 é avançado pelo caminho recorrente e o nó V recebe a cópia
+na troca. Não comprovado estaticamente - os endereços de G e de S são obtidos por
+caminhos distintos (global literal × `Player+0x70`), e o teste de identidade
+exige leitura em runtime.
+
+**Ordem de avaliação (C, do corpo de FUN_800355AC):** primeiro a pose
+(`FUN_80035258`/`FUN_80035368`, linhas 26/51) e **só no final** o incremento
+`FUN_80035500` (linhas 59/62). Portanto o incremento afeta a PRÓXIMA avaliação,
+não a pose já calculada; a duração/wrap de `+0x54` são tratados dentro de
+`FUN_80035500` depois da pose.
+
+**Papel real de `Player+0xEA4`:** é um timer de cadência/reset (acumula
+`FLOAT_80572C60` por frame, compara com `FLOAT_80572C00`), não entra no cálculo
+do tempo de animação. **C.**
+
+**Reaproveitamento no puppet (P):** o ator humanoide tem nós visuais equivalentes
+a V (entradas com `+0xC0/+0xC4`) e pode ser avaliado por `FUN_800355AC` com um
+tempo próprio fornecido por `FUN_80064B48`; a independência do Player local não
+foi demonstrada sem runtime.
+
+### 20.1 Classificação do argumento de cada chamador de FUN_800355AC
+
+| Chamador | Argumento (r3) | Objeto |
+|---|---|---|
+| `FUN_800B3B64:15` | `*(Player+0x1668)` | **V** |
+| `FUN_80069F38:16` | `DAT_80472B1C` | **G** |
+| `FUN_8007787C:6` | `DAT_804865DC` (handle do recurso) | O |
+| `FUN_80064B54:9` | `*(param_1+0x70)` (ator do spawn; vtable `+0x4C` em `FUN_800731EC`) | O |
+| `FUN_80084004:14` | `*(param_1+0x70)` (montaria `FUN_80180574`, `FUN_8019893C`, thunks) | O |
+| `FUN_800C9F10` (4x) | `param_1[0x1C]` (via `FUN_80173AF4`) | O |
+| `FUN_800CA1FC:7` | `*(param_1+0x70)` (sem chamadores no decomp) | O |
+
+**Resposta central da Etapa 3: NÃO existe chamada comprovada a FUN_800355AC
+cujo primeiro argumento seja S.** S+0x54 não é incrementado por
+FUN_80035500 em nenhum caminho demonstrado - só recebe valores de evento
+(`FUN_80064B48`, `FUN_800B5018`, `FUN_8006B570`). A única forma de S+0x54
+avançar continuamente seria `G == S` (H, requer runtime).
+
+**FUN_800B3C0C (C):** timer `+0xEA4 += FLOAT_80572C60` por frame; limiar
+`FLOAT_80572C00`; ao atingir, chama `FUN_800B3B64(param,0)` (no-op de animação,
+`beq 0x800B3BE4`) e grava `+0xEA4 = FLOAT_80572BF8`, `+0xEA0 = 0`, `+0xCC = 0`.
+Sem `+0xEA0 != 0`, retorna imediatamente - é contador de atraso pós-troca, não
+cadência contínua.
+
+**+0x58:** `FUN_800B5018` grava `S+0x58 = Player+0x10C` (e `V+0x58` no nó);
+`FUN_800B3B64` grava `V+0x58 = FLOAT_80572C00` na troca. `+0x5C` é incrementado
+em `FUN_80035500` quando a flag de blend está ativa; `+0x60` é zerado em
+`FUN_800B5018`. A flag `+0x30 & 2` pertence ao container avaliado.
+
 ## 12. Hipótese de trabalho para as saídas das trilhas (H, não comprovada)
 
 Os tamanhos das saídas de `FUN_8004049C` por canal são:
