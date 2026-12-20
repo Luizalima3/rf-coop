@@ -1,0 +1,104 @@
+{
+  "vtable_803500D0": {
+    "palavra_no_dol": [],
+    "lis_addi": [
+      "0x80066228 addi r3"
+    ]
+  },
+  "vtable_803501E8": {
+    "palavra_no_dol": [],
+    "lis_addi": [
+      "0x80070234 addi r4"
+    ]
+  },
+  "vtable_80350198": {
+    "palavra_no_dol": [],
+    "lis_addi": [
+      "0x800666a4 addi r4",
+      "0x8007d688 addi r4",
+      "0x80175cac addi r3",
+      "0x80175f88 addi r8",
+      "0x801763e4 addi r3",
+      "0x80183890 addi r8",
+      "0x80186018 addi r3",
+      "0x801a1170 addi r5",
+      "0x801aa9ac addi r3",
+      "0x801ab0a0 addi r3",
+      "0x801ab1e0 addi r3",
+      "0x801ab2a0 addi r3",
+      "0x801ab36c addi r3",
+      "0x801ab3f4 addi r3",
+      "0x801ab72c addi r4",
+      "0x801abe40 addi r4",
+      "0x801acf3c addi r4",
+      "0x801ad4a8 addi r4",
+      "0x801ad718 addi r3",
+      "0x801adad4 addi r4",
+      "0x801add40 addi r5",
+      "0x801b140c addi r4",
+      "0x801c2818 addi r3",
+      "0x801c5410 addi r3"
+    ]
+  },
+  "tabela_803502D0": {
+    "palavra_no_dol": [],
+    "lis_addi": []
+  },
+  "tabela_803509A0": {
+    "palavra_no_dol": [],
+    "lis_addi": [
+      "0x8007d128 addi r4",
+      "0x8007d13c addi r4"
+    ]
+  },
+  "bl_80066204": [
+    "0x800717bc"
+  ],
+  "bl_8007021C": [
+    "0x800662a8",
+    "0x8006de78",
+    "0x8006df34",
+    "0x8006dff0",
+    "0x8006e0a8",
+    "0x8006e164",
+    "0x8006e220",
+    "0x8007d4a4",
+    "0x800f2a44",
+    "0x802113bc"
+  ],
+  "bl_80070854": [
+    "0x80070230",
+    "0x800d6bdc"
+  ],
+  "bl_800716F4": [
+    "0x80071404"
+  ],
+  "ctx_bl_80066204": {
+    "0x800717bc": [
+      "800717A4 li        r4, 0x164c",
+      "800717A8 bl        0x80040cd8",
+      "800717AC mr        r25, r3",
+      "800717B0 cmpwi     r25, 0",
+      "800717B4 beq       0x800717c0",
+      "800717B8 mr        r3, r25",
+      "800717BC bl        0x80066204",
+      "800717C0 stwx      r25, r26, r27",
+      "800717C4 b         0x80072944",
+      "800717C8 addi      r12, r31, 0x45e4",
+      "800717CC mtctr     r12",
+      "800717D0 bctrl     "
+    ]
+  },
+  "ctx_803500D0": {
+    "addi r3_0x80066228": [
+      "8006621C stw       r29, 0x14(r1)",
+      "80066220 bl        0x800f2a1c",
+      "80066224 lfs       f0, -0x7868(r2)",
+      "80066228 lis       r3, -0x7fcb",
+      "8006622C addi      r3, r3, 0xd0",
+      "80066230 lis       r4, -0x7ff9",
+      "80066234 lis       r5, -0x7ff9",
+      "80066238 stw       r3, 0(r31)"
+    ]
+  }
+}
