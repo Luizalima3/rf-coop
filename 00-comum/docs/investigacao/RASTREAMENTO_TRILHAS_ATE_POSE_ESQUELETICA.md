@@ -207,6 +207,123 @@ Relação com a pose esquelética: **não demonstrada**. `FUN_80031620` e
 `FUN_8004CC20` compõem/carregam matrizes de ossos no desenho, mas nenhum
 caminho de dados ligando `+0x1C..+0x2A` a eles foi encontrado.
 
+## 14. Tentativa de captura dinâmica do Player (20/12)
+
+Ferramenta: `localizar_estrutura_trilhas.py` (somente leitura, valida cada
+ponteiro antes de acessar). Execução com dois Dolphins em gameplay
+(PIDs 36896 e 27744):
+
+```
+DAT_80571140 (Player Object) = 0x00000000   (nos dois)
+BLOQUEADO: estrutura [Player+0x70]+0x70 não acessível nesta sessão
+```
+
+**Motivo técnico específico:** o Player Object global é nulo no gameplay de
+campo (fato já documentado em dois boots independentes). Sem instância, não
+existem `Player+0x70`, o objeto de animação, nem os cinco canais para ler.
+Não é limitação de ferramenta nem de permissão de leitura - é o jogo não ter
+criado o objeto.
+
+**O que desbloqueia:** um estado de jogo em que `DAT_80571140 != 0` (o
+Player Object é criado por `FUN_80075094` sob condições específicas; o modo
+que o instancia ainda não foi localizado). Até lá, a frente acessível em
+gameplay é o pipeline do ator humanoide (`0x80363E80`, componentes
+`+0x26C`), cujas vtables são legíveis ao vivo (`0x803501E8` no puppet).
+
+**Watchpoint de escrita:** não utilizado - o GDB stub não está habilitado
+nesta configuração (o `GDBPort` foi removido do INI porque travava o boot) e
+não há objeto para observar. Alternativa segura: quando o Player Object
+existir, usar o stub em modo debug com breakpoint de escrita apenas
+read-only de registradores.
+
+## 15. Auditoria dos recursos de animação (20/12) - segunda linha de investigação
+
+Os assets extraídos do jogo existem localmente fora do Git
+(`01-engenharia-reversa/assets/dat_extraido/`). Inventário:
+
+- extensões: `.Hvt` 644 · `.bin` 515 · `.arc` 152 · `.Mod` 98 · **`.Mot` 49** ·
+  `.Hvb` 34 · `.Hvc` 27 · `.dat` 14 · `.edg` 14 · `.nod` 13 · `.pnt` 7 ·
+  `.breft/.breff` (efeitos) · `.Hvk` 1;
+- `.Mod` = modelo, `.Mot` = animação ("motion");
+- `MS00_0` é o modelo do protagonista (`"MS00_0_F"` apareceu na auditoria da
+  vtable do Player), com `MS00_0.Mod` (40800 B), `MS00_0.Hvt` (65664 B) e
+  `MS00_0.Mot` (227904 B).
+
+Formato `MS00_0.Mot` (lido do arquivo):
+
+- magic `FBTI0001` (8 B);
+- `+0x08` u32 = 13 (número de animações);
+- `+0x0C` u32 = 0x10; `+0x10` u32 = 0x80 (fim do cabeçalho);
+- 13 pares `(tamanho, offset)` a partir de `+0x10`: a soma dos tamanhos
+  (0x379C0) + 0x80 = 0x37A40 = tamanho EXATO do arquivo (CONFIRMADO);
+- cada entrada é um recurso **`HXAB0001`** (o container de animação já citado na
+  documentação do projeto).
+
+Cabeçalho HXAB (primeira entrada em 0x80):
+
+- `+0x08` = 0x38 · `+0x0C` = 0x30 · `+0x10` = 0x2D0 · `+0x14` = 1;
+- `+0x18` float 46.0 · `+0x1C` float 1.0;
+- `+0x28` = tamanho da entrada (0x4C40) · `+0x2C` = 0x4C34;
+- a partir de `+0x34`, registros de 12 bytes: `[offset de dados] [float] [id]`
+  - ex.: (`0x730`, 14.325, id 1), (`0x744`, 0.0, id 2), (`0x758`, 10.148, id 3),
+  (`0x76C`, 14.28, id 4), (`0x780`, id 5), (`0x794`, id 6) ...
+
+Interpretação (H, não comprovada): a tabela de trilhas/canais do arquivo, com
+offset dos dados, duração (float) e id por trilha. Isso fornece a **segunda
+linha independente de investigação** recomendada: o parser do HXAB carrega
+esses registros e deve ser o criador dos objetos de canal da estrutura em
+memória (`[Player+0x70]+0x70`).
+
+Próximo passo (offline, sem Dolphin): parsear o HXAB completo (contagens,
+trilhas por osso, keyframes) e procurar no DOL o parser que lê `HXAB0001` -
+uma referência ao magic no executável localiza o carregador diretamente.
+
+## 16. O carregador do HXAB localizado (20/12)
+
+Os magics não existem como strings literais no DOL; foram localizados como
+imediatos montados em instruções (`lis 0x4858` + `addi 0x4142` = "HXAB"). Seis
+funções montam o magic; a decisiva é **`FUN_800776B4`**:
+
+```c
+iVar3 = *piVar1;                       // magic do sub-bloco do recurso
+if      (iVar3 == 0x48584842) DAT_804865E0 = FUN_8003B444(piVar1);  // HXHB
+else if (iVar3 == 0x48584742) DAT_804865E4 = FUN_80038CE4(piVar1);  // HXGB
+else if (iVar3 == 0x48584142) DAT_804865EC = FUN_80031EDC(piVar1);  // HXAB
+else if (iVar3 == 0x48584D42) DAT_804865E8 = FUN_8003E048(piVar1);  // HXMB
+...
+FUN_80031268(DAT_804865E0, DAT_804865E4, -1, DAT_804865DC);   // textura
+FUN_80040040(DAT_804865DC, DAT_804865E8, 0xFFFFFFFF);          // modelo
+FUN_80035740(DAT_804865DC, DAT_804865EC, 1);                   // animacao
+```
+
+**`FUN_80035740` é o binder de animação** (evidência no decomp):
+
+- lê o bloco HXAB: `+0x08` contagem, `+0x0C` base, `+0x10` base da tabela de
+  índices (entradas de `0x14` bytes, índice `short`);
+- para cada entrada: `FUN_80042818(modelo+0x4C, entrada)` resolve um índice;
+- nó do osso = `*(model+0x38) + *(model+0x3C) * indice` (mesmo layout
+  contagem/base/passo do visual);
+- verifica `flags(+0x34) & 0x800` e `+0x64 != 0`;
+- **grava `no_osso+0xC0 = entrada_hxab` e `no_osso+0xC4 = float`** (duração ou
+  escala temporal, ajustada por `*(float *)(entrada+8)`).
+
+Consequência: o vínculo animação ↔ modelo acontece **por entrada visual de osso**
+(ponteiro da entrada HXAB em `+0xC0`, tempo/escala em `+0xC4`), não apenas na
+estrutura de trilhas do Player. A cadeia passa a ser:
+
+```
+recurso FBTI (.Mot)
+  -> FUN_800776B4 (separa sub-blocos por magic)
+  -> FUN_80031EDC (parse do HXAB)
+  -> FUN_80035740 (liga cada entrada HXAB ao no do osso: +0xC0/+0xC4)
+  -> FUN_800AE9B4/FUN_80040728 (relogio e avaliacao)
+  -> FUN_8004049C (canais)
+  -> ??? (pose final)
+```
+
+Pendente: corpo de `FUN_80031EDC` (alocação das entradas HXAB) e o consumo de
+`+0xC0/+0xC4` por frame (quem lê o nó do osso para atualizar a matriz).
+
 ## 12. Hipótese de trabalho para as saídas das trilhas (H, não comprovada)
 
 Os tamanhos das saídas de `FUN_8004049C` por canal são:
