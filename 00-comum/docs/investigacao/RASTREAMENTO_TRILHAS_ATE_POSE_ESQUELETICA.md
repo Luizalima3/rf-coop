@@ -690,6 +690,62 @@ cadência contínua.
 em `FUN_80035500` quando a flag de blend está ativa; `+0x60` é zerado em
 `FUN_800B5018`. A flag `+0x30 & 2` pertence ao container avaliado.
 
+## 21. Identidade entre G e S - estático + runtime (20/12)
+
+### 21.1 Argumento de G no PPC (C)
+
+Desmontagem de `FUN_80069F38`:
+
+```
+80069F78: 3c608047  lis   r3, 0x8047
+80069F7C: 38800000  li    r4, 0
+80069F80: 38631ed0  addi  r3, r3, 0x1ED0     ; r3 = 0x80471ED0
+80069F84: 80630c4c  lwz   r3, 0xC4C(r3)      ; r3 = *(0x80472B1C)
+80069F88: 4bfcb625  bl    0x800355AC
+```
+
+**G (endereço efetivo) = o CONTEÚDO de `0x80472B1C`**, não o endereço do global
+(caso 2 da especificação). `0x80472B1C = 0x80471ED0 + 0xC4C`.
+
+### 21.2 Snapshots em runtime (D, somente leitura)
+
+Instâncias em gameplay: PID 36896 (Dolphin) e PID 27744 (Dolphin2), 3 snapshots
+com 1 s de intervalo (frame avançando ~60/s em cada):
+
+| Snapshot | PID | P | S | V | G | G+0x48 | G+0x54 | G+0x58 |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 36896 | nulo | inacessível | inacessível | 0x8149C3E0 | 0 | 0.0 | 0.5 |
+| 1 | 36896 | nulo | inacessível | inacessível | 0x8149C3E0 | 0 | 0.0 | 0.5 |
+| 2 | 36896 | nulo | inacessível | inacessível | 0x8149C3E0 | 0 | 0.0 | 0.5 |
+| 0-2 | 27744 | nulo | inacessível | inacessível | 0x8149C3E0 | 0 | 0.0 | 0.5 |
+
+### 21.3 Resultado e classificação
+
+- **C:** `G = *(0x80472B1C)` (PPC) e é um objeto real (0x8149C3E0 nas duas instâncias,
+  alocação determinística).
+- **D:** `Player Object` global nulo no gameplay de campo → S e V inacessíveis;
+  a identidade `G == S` **não pode ser testada neste estado** (nem provada nem
+  refutada). É o **Caso B bloqueado por estado**, não uma conclusão.
+- **D:** `G+0x54` NÃO avançou em 2 s (~122 frames) neste estado; `G+0x48` (HXAB)
+  está nulo, `G+0x58 = 0.5`. O avanço recorrente de G é, portanto, condicional
+  (as condições de `FUN_80069F38` não se aplicam aqui) - **P** para o estado em
+  que ele avança.
+- **H:** como G existe sem o Player Object, a identidade `G ≡ S` exigiria
+  coincidência de alocação - possível, não sustentada por estrutura.
+
+### 21.4 Consequências para o puppet remoto
+
+1. O tempo de animação do Player via G: **P** (G não é S por evidência).
+2. S é controlador temporal, de configuração ou de eventos: **P** (sem acesso).
+3. O puppet remoto precisa de relógio próprio: **F** (as vias do Player são
+   orientadas a evento, e G é independente do Player).
+4. Alimentar o container HXAB do puppet com tempo independente: **P**
+   (o setter `FUN_80064B48` existe e recebe um float; falta provar o ciclo no ator remoto).
+5. Campos a reproduzir no objeto visual: `+0x48` HXAB, `+0x54` tempo, `+0x58`
+   velocidade, `+0x30` flags.
+6. Dependências do Player local: as do caminho do Player (`+0xEA0/+0xEA4/+0x10C`)
+   são de ciclo; o mecanismo HXAB em si depende só do container.
+
 ## 12. Hipótese de trabalho para as saídas das trilhas (H, não comprovada)
 
 Os tamanhos das saídas de `FUN_8004049C` por canal são:
