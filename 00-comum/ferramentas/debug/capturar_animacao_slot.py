@@ -51,7 +51,9 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-from camada_leitura import POOL, SessaoLeitura  # noqa: E402
+from camada_leitura import (  # noqa: E402
+    MEM1_END, MEM1_START, MEM2_END, MEM2_START, POOL, SessaoLeitura,
+)
 
 # diretório padrão de saída: 00-comum/evidencias/re_raguna
 # (AQUI = 00-comum/ferramentas/debug; parents[1] = 00-comum)
@@ -200,14 +202,30 @@ MAX_ENTRADAS_VISUAL = 32
 MAX_MATRIZ = 12
 
 
+def _intervalo_plausivel(base, tamanho: int, minimo: int = 0) -> bool:
+    """Todo o intervalo [base, base+tamanho) esta em MEM1 ou MEM2 (sem overflow)."""
+    if not isinstance(base, int) or tamanho <= 0 or base % 4:
+        return False
+    if base + tamanho < base:  # overflow
+        return False
+    if tamanho < minimo:
+        return False
+    for inicio, fim_ in ((MEM1_START, MEM1_END), (MEM2_START, MEM2_END)):
+        if inicio <= base and base + tamanho <= fim_:
+            return True
+    return False
+
+
 def _ler_visual(s, ator: int) -> tuple[dict, list[str]]:
     """Percorre a estrutura visual (ator+0x70) em modo somente leitura.
 
-    Layout comprovado no populador FUN_80086DE8: raiz+0x34 = contagem,
-    raiz+0x38 = base, raiz+0x3C = passo; entrada+0x34 = flags (u16),
-    +0x38 = geometria, +0x3C = entidade-filha (com +0x61 camada de osso e
-    +0x6A proximo indice), +0x50 = ponteiro da matriz, +0x5C = callback.
-    Cada ponteiro e validado antes da leitura; a raiz e relida no final.
+    Layout (evidencia: populador FUN_80086DE8, decomp_002.c:25357-25372):
+    raiz+0x34 = contagem (u32), raiz+0x38 = base (ptr), raiz+0x3C = passo (u32);
+    entrada+0x34 = flags (u16), +0x38 = geometria (ptr), +0x3C = entidade (ptr,
+    com +0x61 camada de osso u8 e +0x6A proximo indice u16), +0x50 = ponteiro da
+    matriz (ptr p/ 12 floats), +0x5C = callback (ptr).
+    Cada intervalo e validado por inteiro; a raiz e os ponteiros da primeira
+    entrada sao relidos no final (status por entrada).
     """
     falhas: list[str] = []
     dados: dict = {"ator": f"0x{ator:08X}"}
@@ -216,7 +234,7 @@ def _ler_visual(s, ator: int) -> tuple[dict, list[str]]:
     if not raiz:
         # ator sem raiz visual e um estado valido (inativo), nao falha de leitura
         return {**dados, "entradas": [], "motivo": "sem_raiz"}, []
-    if not s.ponteiro_plausivel(raiz):
+    if not _intervalo_plausivel(raiz, 0x40):
         return {**dados, "entradas": []}, ["ponteiro_invalido_visual_raiz"]
 
     contagem = _u32t(s, raiz + 0x34)
@@ -224,19 +242,28 @@ def _ler_visual(s, ator: int) -> tuple[dict, list[str]]:
     passo = _u32t(s, raiz + 0x3C)
     dados.update({"contagem": contagem, "base": f"0x{base:08X}" if base else None,
                   "passo": passo})
-    if (contagem is None or base is None or passo is None
-            or not s.ponteiro_plausivel(base) or not 4 <= passo <= 0x400):
+    if contagem is None or base is None or passo is None:
         dados["entradas"] = []
-        return dados, ["visual_estrutura_invalida"]
+        return dados, ["visual_estrutura_ilegivel"]
+    if contagem == 0:
+        dados["entradas"] = []
+        dados["lidas"] = 0
+        return dados, []
+    if contagem > MAX_ENTRADAS_VISUAL:
+        falhas.append(f"visual_truncado_{contagem}_para_{MAX_ENTRADAS_VISUAL}")
+    if passo % 4 or not 4 <= passo <= 0x400:
+        dados["entradas"] = []
+        return dados, falhas + ["visual_passo_invalido"]
+    if not _intervalo_plausivel(base, min(contagem, MAX_ENTRADAS_VISUAL) * passo, 0x40):
+        dados["entradas"] = []
+        return dados, falhas + ["ponteiro_invalido_visual_base"]
 
     entradas = []
-    vistos = set()
     for i in range(min(contagem, MAX_ENTRADAS_VISUAL)):
         endereco = base + i * passo
-        if not s.ponteiro_plausivel(endereco) or endereco in vistos:
+        if not _intervalo_plausivel(endereco, 0x60):
             falhas.append(f"visual_entrada_invalida_0x{i:X}")
             continue
-        vistos.add(endereco)
         flags = _u16(s, endereco + 0x34)
         geometria = _u32t(s, endereco + 0x38)
         entidade = _u32t(s, endereco + 0x3C)
@@ -247,35 +274,64 @@ def _ler_visual(s, ator: int) -> tuple[dict, list[str]]:
             "flags": flags, "visivel": (flags is not None and (flags & 0x3010) == 0x3010),
             "geometria": f"0x{geometria:08X}" if geometria else None,
             "entidade": f"0x{entidade:08X}" if entidade else None,
-            "matriz": None, "callback": f"0x{callback:08X}" if callback else None,
+            "matriz": None, "matriz_translacao_hipotese": None,
+            "callback": f"0x{callback:08X}" if callback else None,
             "osso_camada": None, "proximo_indice": None,
+            "falhas": [], "integra": True,
         }
         if flags is None:
-            falhas.append(f"visual_falha_flags_0x{i:X}")
-        if entidade and s.ponteiro_plausivel(entidade):
-            item["osso_camada"] = _u8(s, entidade + 0x61)
-            item["proximo_indice"] = _u16(s, entidade + 0x6A)
-        elif entidade:
-            falhas.append(f"visual_entidade_invalida_0x{i:X}")
-        if matriz_ptr and s.ponteiro_plausivel(matriz_ptr):
-            bruto = _bloco(s, matriz_ptr, MAX_MATRIZ * 4)
-            if bruto is not None:
-                vals = struct.unpack(f">{MAX_MATRIZ}f", bruto)
-                item["matriz"] = [round(v, 3) for v in vals]
-                item["matriz_translacao"] = [round(vals[3], 3), round(vals[7], 3),
-                                            round(vals[11], 3)]
+            item["falhas"].append("visual_falha_flags")
+        if entidade:
+            if _intervalo_plausivel(entidade, 0x70):
+                item["osso_camada"] = _u8(s, entidade + 0x61)
+                item["proximo_indice"] = _u16(s, entidade + 0x6A)
+                if item["osso_camada"] is None:
+                    item["falhas"].append("visual_falha_osso_camada")
             else:
-                falhas.append(f"visual_falha_matriz_0x{i:X}")
-        elif matriz_ptr:
-            falhas.append(f"visual_matriz_invalida_0x{i:X}")
+                item["falhas"].append("visual_entidade_invalida")
+        if matriz_ptr:
+            if _intervalo_plausivel(matriz_ptr, MAX_MATRIZ * 4):
+                bruto = _bloco(s, matriz_ptr, MAX_MATRIZ * 4)
+                if bruto is not None:
+                    vals = struct.unpack(f">{MAX_MATRIZ}f", bruto)
+                    if all(math.isfinite(v) for v in vals):
+                        item["matriz"] = [round(v, 3) for v in vals]
+                        # indices 3/7/11 como translacao: HIPOTESE (convencao nao confirmada)
+                        item["matriz_translacao_hipotese"] = [round(vals[3], 3),
+                                                             round(vals[7], 3),
+                                                             round(vals[11], 3)]
+                    else:
+                        item["falhas"].append("visual_matriz_nao_finita")
+                else:
+                    item["falhas"].append("visual_falha_matriz")
+            else:
+                item["falhas"].append("visual_matriz_invalida")
+        item["integra"] = not item["falhas"]
+        falhas.extend(f"visual_entrada_0x{i:X}_{m}" for m in item["falhas"])
         entradas.append(item)
     dados["entradas"] = entradas
-    dados["truncado"] = bool(contagem and contagem > MAX_ENTRADAS_VISUAL)
+    dados["lidas"] = len(entradas)
+    dados["ignoradas"] = max(contagem - MAX_ENTRADAS_VISUAL, 0)
+    dados["truncado"] = bool(contagem > MAX_ENTRADAS_VISUAL)
+
+    # revalidacao: raiz e ponteiros da primeira entrada relidos
     dados["revalidado"] = _u32t(s, ator + 0x70) == raiz
     if not dados["revalidado"]:
         falhas.append("visual_raiz_substituida")
+    if entradas:
+        e0 = entradas[0]
+        end = base
+        entidade_atual = _u32t(s, end + 0x3C)
+        matriz_atual = _u32t(s, end + 0x50)
+        estavel = ((entidade_atual == (int(e0["entidade"], 16) if e0["entidade"] else 0))
+                   and ((e0["matriz"] is not None) == bool(matriz_atual)))
+        e0["revalidado"] = estavel
+        if not estavel:
+            e0["integra"] = False
+            falhas.append("visual_entrada_0x0_substituida")
     return dados, falhas
-# leituras tipadas individuais: (offset, largura, tipo)
+
+
 TIPADOS = ((0x282, 1, "u8"), (0x283, 1, "u8"), (0x284, 1, "u8"), (0x285, 1, "u8"),
            (0x290, 4, "u32"), (0x293, 1, "u8"), (0x294, 4, "u32"),
            (0x297, 1, "u8"), (0x299, 1, "u8"), (0x29C, 1, "u8"))
@@ -404,7 +460,7 @@ def amostra(s: SessaoLeitura, slot: int) -> dict:
 
     visual, falhas_visual = _ler_visual(s, p1)
     d["visual"] = visual
-    motivos.extend(falhas_visual)
+    d["motivos_visual"] = falhas_visual
     if campos["player_obj"] is not None:
         d["player_obj"] = f"0x{campos['player_obj']:08X}"
 
@@ -445,9 +501,18 @@ def amostra(s: SessaoLeitura, slot: int) -> dict:
     # jogador e feita por diagnostico_jogador.py (correlacao input x movimento)
     d["classe_conhecida"] = vt1 in VT_CONHECIDAS
     d["motivos"] = motivos
-    d["integra"] = (fr1 is not None and fr1 == fr2
-                    and p1 == p2 and vt1 == vt2
-                    and not any(m.startswith("falha_leitura") for m in motivos))
+    # integridade do ATOR (frame, slot, vtable e leituras obrigatorias)
+    d["integra_ator"] = (fr1 is not None and fr1 == fr2
+                         and p1 == p2 and vt1 == vt2
+                         and not any(m.startswith("falha_leitura") for m in motivos))
+    # integridade VISUAL independente: raiz revalidada e todas as entradas legiveis
+    entradas = d["visual"].get("entradas", [])
+    d["integra_visual"] = (bool(d["visual"].get("raiz"))
+                           and bool(d["visual"].get("revalidado", True))
+                           and all(e.get("integra") for e in entradas))
+    # `integra` mantem o significado historico (ator); falha visual opcional nao
+    # invalida o ator, e o visual so entra na analise se integra_visual
+    d["integra"] = d["integra_ator"]
     return d
 
 

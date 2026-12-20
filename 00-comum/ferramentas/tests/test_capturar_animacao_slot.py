@@ -287,9 +287,10 @@ def test_visual_entidade_e_matriz_invalidas():
     mem[0x90002000 + 0x3C] = 0x12345678
     mem[0x90002000 + 0x50] = 0x1234567C
     dados, falhas = cap._ler_visual(Falsa(mem), PTR)
-    assert "visual_entidade_invalida_0x0" in falhas
-    assert "visual_matriz_invalida_0x0" in falhas
+    assert "visual_entrada_0x0_visual_entidade_invalida" in falhas
+    assert "visual_entrada_0x0_visual_matriz_invalida" in falhas
     assert dados["entradas"][0]["matriz"] is None
+    assert dados["entradas"][0]["integra"] is False
 
 
 def test_visual_raiz_substituida():
@@ -308,3 +309,78 @@ def test_visual_raiz_substituida():
     dados, falhas = cap._ler_visual(FalsaSubstituida(mem), PTR)
     assert dados["revalidado"] is False
     assert "visual_raiz_substituida" in falhas
+
+
+def test_visual_contagem_zero_nao_le_entradas():
+    mem = _mem_visual()
+    raiz = 0x90001000
+    mem[raiz + 0x34] = 0
+    dados, falhas = cap._ler_visual(Falsa(mem), PTR)
+    assert falhas == [] and dados["entradas"] == [] and dados["lidas"] == 0
+
+
+def test_visual_contagem_excessiva_trunca_e_registra():
+    mem = _mem_visual()
+    raiz = 0x90001000
+    mem[raiz + 0x34] = cap.MAX_ENTRADAS_VISUAL + 10
+    dados, falhas = cap._ler_visual(Falsa(mem), PTR)
+    assert dados["truncado"] is True
+    assert dados["lidas"] == cap.MAX_ENTRADAS_VISUAL
+    assert any(f.startswith("visual_truncado_") for f in falhas)
+
+
+def test_visual_passo_invalido():
+    mem = _mem_visual()
+    mem[0x90001000 + 0x3C] = 3   # nao multiplo de 4
+    dados, falhas = cap._ler_visual(Falsa(mem), PTR)
+    assert "visual_passo_invalido" in falhas and dados["entradas"] == []
+
+
+def test_visual_entrada_fora_da_regiao():
+    mem = _mem_visual()
+    raiz = 0x90001000
+    mem[raiz + 0x38] = 0x93FFFFF0   # base valida, mas 0x93FFFFF0+0x60 passa do fim de MEM2
+    dados, falhas = cap._ler_visual(Falsa(mem), PTR)
+    assert "ponteiro_invalido_visual_base" in falhas
+
+
+def test_visual_matriz_com_nan_nao_e_serializada():
+    mem = _mem_visual()
+    mem[0x90004000 + 4] = 0x7FC00000  # NaN
+    dados, _ = cap._ler_visual(Falsa(mem), PTR)
+    e0 = dados["entradas"][0]
+    assert e0["matriz"] is None
+    assert "visual_matriz_nao_finita" in e0["falhas"]
+
+
+def test_visual_entidade_substituida():
+    mem = _mem_visual()
+
+    class FalsaEntidadeSubstituida(Falsa):
+        chamadas = 0
+
+        def ler(self, a, n):
+            if a == 0x90002000 + 0x3C:
+                FalsaEntidadeSubstituida.chamadas += 1
+                valor = 0x90003000 if FalsaEntidadeSubstituida.chamadas == 1 else 0x90003100
+                return struct.pack(">I", valor)
+            return super().ler(a, n)
+
+    dados, falhas = cap._ler_visual(FalsaEntidadeSubstituida(mem), PTR)
+    assert dados["entradas"][0]["revalidado"] is False
+    assert "visual_entrada_0x0_substituida" in falhas
+    assert dados["entradas"][0]["integra"] is False
+
+
+def test_amostra_separa_integridade_ator_e_visual():
+    a = cap.amostra(Falsa(_mem_visual()), SLOT)
+    assert a["integra"] is True and a["integra_ator"] is True
+    assert a["integra_visual"] is True
+    assert a["motivos_visual"] == []
+
+    mem = _mem_visual()
+    mem[0x90002000 + 0x50] = 0x12345678  # matriz invalida: visual falha, ator nao
+    a = cap.amostra(Falsa(mem), SLOT)
+    assert a["integra"] is True and a["integra_ator"] is True
+    assert a["integra_visual"] is False
+    assert a["motivos_visual"]

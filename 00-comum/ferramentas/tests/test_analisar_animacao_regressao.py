@@ -157,10 +157,17 @@ def test_input_nao_promovido_a_animacao():
 
 # 15 - constante que muda entre fases, sem correlacao, preservado como candidato
 def test_constante_sem_correlacao_e_candidato():
-    fase1 = [_am(float(i), stick=(0.5, 0.0), ator={"0x350": 0}, pos=(1.0, 2.0, 3.0))
-             for i in range(10)]
-    fase2 = [_am(float(10 + i), stick=(0.5, 0.0), ator={"0x350": 1}, pos=(1.0, 2.0, 3.0))
-             for i in range(10)]
+    def _fase(inicio, valor):
+        amostras = []
+        x = float(inicio)
+        for i in range(20):
+            stick = 0.5 if i % 2 == 0 else 1.0
+            x += 0.3 if i % 3 == 0 else 0.1
+            amostras.append(_am((inicio + i) * 0.1, stick=(stick, 0.0),
+                                ator={"0x350": valor}, pos=(x, 2.0, 3.0)))
+        return amostras
+
+    fase1, fase2 = _fase(0, 0), _fase(20, 1)
     amostras = fase1 + fase2
     perfis = {"fase1": aa.perfil(fase1, aa._chaves(amostras[0])),
               "fase2": aa.perfil(fase2, aa._chaves(amostras[0]))}

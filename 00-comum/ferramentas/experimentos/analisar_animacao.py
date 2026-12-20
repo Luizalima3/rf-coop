@@ -105,29 +105,6 @@ def _eh_monotonico(vals: list) -> bool:
     return all(b >= a for a, b in zip(nums, nums[1:])) and nums[-1] > nums[0]
 
 
-def _dist_vet(a, b) -> float:
-    if a is None or b is None:
-        return 0.0
-    return sum((a[i] - b[i]) ** 2 for i in range(min(len(a), len(b)))) ** 0.5
-
-
-def segmentar(amostras: list[dict]) -> dict[str, list[dict]]:
-    """Fases automaticas pela magnitude do stick real do jogador local."""
-    fases = {"parado": [], "mov_lento": [], "mov_rapido": []}
-    for a in amostras:
-        if not a.get("integra"):
-            continue
-        stick = a.get("stick") or [0.0, 0.0]
-        mag = (stick[0] ** 2 + stick[1] ** 2) ** 0.5
-        if mag < 0.2:
-            fases["parado"].append(a)
-        elif mag < 0.8:
-            fases["mov_lento"].append(a)
-        else:
-            fases["mov_rapido"].append(a)
-    return fases
-
-
 def _posicao_valida(v) -> bool:
     return (isinstance(v, (list, tuple)) and len(v) == 3
             and all(isinstance(x, (int, float)) and not isinstance(x, bool)
@@ -136,6 +113,45 @@ def _posicao_valida(v) -> bool:
 
 def _tempo_valido(v) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+
+
+def _dist_vet(a, b) -> float | None:
+    """Distancia, ou None quando algum vetor e invalido (ausencia != zero)."""
+    if not _posicao_valida(a) or not _posicao_valida(b):
+        return None
+    return sum((a[i] - b[i]) ** 2 for i in range(3)) ** 0.5
+
+
+def _stick_mag(amostra: dict) -> float | None:
+    """Magnitude do stick (2 componentes numericos finitos), ou None se invalido."""
+    st = amostra.get("stick")
+    if (not isinstance(st, (list, tuple)) or len(st) != 2
+            or not all(isinstance(x, (int, float)) and not isinstance(x, bool)
+                       and math.isfinite(float(x)) for x in st)):
+        return None
+    return (st[0] ** 2 + st[1] ** 2) ** 0.5
+
+
+def segmentar(amostras: list[dict]) -> dict[str, list[dict]]:
+    """Fases automaticas pela magnitude do stick real do jogador local.
+
+    Amostra nao integra ou stick invalido vai para `indeterminado` com motivo.
+    """
+    fases = {"parado": [], "mov_lento": [], "mov_rapido": [], "indeterminado": []}
+    for a in amostras:
+        if not a.get("integra"):
+            continue
+        mag = _stick_mag(a)
+        if mag is None:
+            a["motivo_classe"] = "stick_invalido"
+            fases["indeterminado"].append(a)
+        elif mag < 0.2:
+            fases["parado"].append(a)
+        elif mag < 0.8:
+            fases["mov_lento"].append(a)
+        else:
+            fases["mov_rapido"].append(a)
+    return fases
 
 
 def _velocidade(atual, anterior, t_atual: float, t_anterior: float,
@@ -182,24 +198,32 @@ def segmentar_por_velocidade(amostras: list[dict],
         if not am.get("integra"):
             anterior = None
             continue
-        pos = am.get("pos_auth")
+        pos, agora = am.get("pos_auth"), am.get("t")
+        if not _posicao_valida(pos) or not _tempo_valido(agora):
+            am["classe"] = "indeterminado"
+            am["velocidade"] = None
+            am["motivo_classe"] = ("posicao_ausente" if not _posicao_valida(pos)
+                                   else "timestamp_invalido")
+            fases["indeterminado"].append(am)
+            anterior = None
+            continue
         velocidade, motivo = (None, "primeira_amostra") if anterior is None else _velocidade(
-            pos, anterior[0], am["t"], anterior[1], max_intervalo)
+            pos, anterior[0], agora, anterior[1], max_intervalo)
         if velocidade is None:
             classe = "indeterminado"
-            anterior = (pos, am["t"]) if pos else None
-            if pos:
-                anterior = (pos, am["t"])
+            anterior = (pos, agora)
         else:
-            stick = am.get("stick") or [0.0, 0.0]
-            mag = (stick[0] ** 2 + stick[1] ** 2) ** 0.5
+            mag = _stick_mag(am)
             if velocidade <= limiar:
                 classe = "parado_real"
+            elif mag is None:
+                classe = "indeterminado"
+                motivo = "stick_invalido"
             elif mag >= 0.2:
                 classe = "mov_com_stick"
             else:
                 classe = "mov_sem_stick"
-            anterior = (pos, am["t"])
+            anterior = (pos, agora)
         am["classe"] = classe
         am["velocidade"] = round(velocidade, 3) if velocidade is not None else None
         am["motivo_classe"] = motivo
@@ -211,7 +235,8 @@ MEM1 = (0x80000000, 0x81800000)
 MEM2 = (0x90000000, 0x94000000)
 CATEGORIAS = ("constante_valor_diferente", "variavel_na_fase",
               "correlacionado_stick", "correlacionado_deslocamento",
-              "estrutural", "sem_significado", "candidato_estado_animacao")
+              "estrutural", "sem_significado", "evidencia_insuficiente",
+              "candidato_estado_animacao")
 MIN_AMOSTRAS_FASE = 5
 MAX_AUSENCIA = 0.5
 LIMIAR_CORR = 0.7
@@ -222,12 +247,13 @@ def _parece_ponteiro(v) -> bool:
             and (MEM1[0] <= v < MEM1[1] or MEM2[0] <= v < MEM2[1]))
 
 
-def _corr_pares(xs, ys) -> float:
+def _corr_pares(xs, ys, minimo: int = MIN_AMOSTRAS_FASE) -> float | None:
     pares = [(x, y) for x, y in zip(xs, ys)
              if isinstance(x, (int, float)) and isinstance(y, (int, float))
+             and not isinstance(x, bool) and not isinstance(y, bool)
              and math.isfinite(float(x)) and math.isfinite(float(y))]
-    if len(pares) < 3:
-        return 0.0
+    if len(pares) < minimo:
+        return None
     xs2 = [p[0] for p in pares]
     ys2 = [p[1] for p in pares]
     mx, my = sum(xs2) / len(xs2), sum(ys2) / len(ys2)
@@ -252,17 +278,16 @@ def _series_auxiliares(amostras: list[dict],
         if not am.get("integra"):
             anterior = None
             continue
-        st = am.get("stick") or [0.0, 0.0]
-        stick = (st[0] ** 2 + st[1] ** 2) ** 0.5
+        stick = _stick_mag(am)
         pos, agora = am.get("pos_auth"), am.get("t")
         desloc = None
-        if (pos and anterior and isinstance(agora, (int, float))
-                and math.isfinite(float(agora)) and math.isfinite(float(anterior[1]))):
+        if (_posicao_valida(pos) and _tempo_valido(agora) and anterior
+                and _posicao_valida(anterior[0]) and _tempo_valido(anterior[1])):
             dt = agora - anterior[1]
             if 0 < dt <= max_intervalo:
                 desloc = _dist_vet(pos, anterior[0]) / dt
         serie.append({"stick": stick, "desloc": desloc})
-        anterior = (pos, agora) if pos and agora is not None else None
+        anterior = (pos, agora) if _posicao_valida(pos) and _tempo_valido(agora) else None
     return serie
 
 
@@ -326,17 +351,24 @@ def comparar(perfis: dict[str, dict], amostras: list[dict] | None = None,
 
         corr_stick = corr_desloc = None
         if valores_serie.get(c) is not None:
-            corr_stick = _corr_pares(valores_serie[c], stick[:len(valores_serie[c])])
-            corr_desloc = _corr_pares(valores_serie[c], desloc[:len(valores_serie[c])])
-            if abs(corr_stick) >= limiar_corr:
-                categoria_campo.add("correlacionado_stick")
-            if abs(corr_desloc) >= limiar_corr:
-                categoria_campo.add("correlacionado_deslocamento")
+            corr_stick = _corr_pares(valores_serie[c], stick[:len(valores_serie[c])],
+                                     min_amostras)
+            corr_desloc = _corr_pares(valores_serie[c], desloc[:len(valores_serie[c])],
+                                      min_amostras)
+            if corr_stick is None or corr_desloc is None:
+                categoria_campo.add("evidencia_insuficiente")
+            else:
+                if abs(corr_stick) >= limiar_corr:
+                    categoria_campo.add("correlacionado_stick")
+                if abs(corr_desloc) >= limiar_corr:
+                    categoria_campo.add("correlacionado_deslocamento")
 
         if ("constante_valor_diferente" in categoria_campo
                 and "estrutural" not in categoria_campo
                 and "correlacionado_stick" not in categoria_campo
-                and "correlacionado_deslocamento" not in categoria_campo):
+                and "correlacionado_deslocamento" not in categoria_campo
+                and "evidencia_insuficiente" not in categoria_campo):
+            # candidato (nunca identificador confirmado)
             categoria_campo.add("candidato_estado_animacao")
         if not categoria_campo:
             categoria_campo.add("sem_significado")

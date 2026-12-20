@@ -1,0 +1,525 @@
+{
+ "captura": "00-comum\\evidencias\\re_raguna\\captura_slot0_coleta_definitiva_36896_20261220_001420.json",
+ "entradas_observadas": 32,
+ "entradas_animadas_candidatas": [],
+ "detalhe": [
+  {
+   "entrada": 0,
+   "distintos": {
+    "indeterminado": 124,
+    "parado_real": 255,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 1,
+   "distintos": {
+    "indeterminado": 124,
+    "parado_real": 255,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 2,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 289,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 3,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 289,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 4,
+   "distintos": {
+    "indeterminado": 124,
+    "parado_real": 264,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 5,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 290,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 6,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 288,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 7,
+   "distintos": {
+    "indeterminado": 127,
+    "parado_real": 282,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 8,
+   "distintos": {
+    "indeterminado": 127,
+    "parado_real": 283,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 9,
+   "distintos": {
+    "indeterminado": 127,
+    "parado_real": 284,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 10,
+   "distintos": {
+    "indeterminado": 126,
+    "parado_real": 280,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 11,
+   "distintos": {
+    "indeterminado": 127,
+    "parado_real": 287,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 12,
+   "distintos": {
+    "indeterminado": 127,
+    "parado_real": 287,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 13,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 288,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 14,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 290,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 15,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 289,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 16,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 289,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 17,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 290,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 18,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 290,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 19,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 290,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 20,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 290,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 21,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 287,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 22,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 290,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 23,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 290,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 24,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 288,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 25,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 290,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 26,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 289,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 27,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 290,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 28,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 291,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 29,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 289,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 30,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 291,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  },
+  {
+   "entrada": 31,
+   "distintos": {
+    "indeterminado": 128,
+    "parado_real": 289,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "n": {
+    "indeterminado": 176,
+    "parado_real": 1058,
+    "mov_com_stick": 258,
+    "mov_sem_stick": 2
+   },
+   "animada_candidata": false
+  }
+ ],
+ "fases": {
+  "parado_real": 1058,
+  "mov_sem_stick": 2,
+  "mov_com_stick": 258,
+  "indeterminado": 176
+ }
+}

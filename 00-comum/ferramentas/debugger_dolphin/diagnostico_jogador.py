@@ -28,6 +28,9 @@ sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "debug"))
 from camada_leitura import POOL, SessaoLeitura  # noqa: E402
 
 KPAD0 = 0x803BF6E8
+FRAME = 0x80570FF4
+CENA = 0x805706E8
+MAPA = 0x8049912A
 SAIDA = RAIZ / "00-comum" / "evidencias"
 
 
@@ -62,6 +65,7 @@ def _corr(xs, ys):
 def diagnosticar(pid: int, segundos: float, hz: float) -> dict:
     s = SessaoLeitura(pid=pid)
     amostras = []
+    frame_inicio = s.u32(FRAME)
     try:
         fim = time.time() + segundos
         while time.time() < fim:
@@ -78,6 +82,9 @@ def diagnosticar(pid: int, segundos: float, hz: float) -> dict:
                 }
             amostras.append(linha)
             time.sleep(1.0 / hz)
+        frame_fim = s.u32(FRAME)
+        cena = s.u32(CENA)
+        mapa = (s.u32(MAPA) or 0) & 0xFF
     finally:
         s.fechar()
 
@@ -108,6 +115,13 @@ def diagnosticar(pid: int, segundos: float, hz: float) -> dict:
 
     melhor = max(candidatos.items(), key=lambda kv: kv[1]["correlacao_stick"], default=None)
     houve_stick = max(sticks, default=0) > 0.3
+    sessao_valida = {
+        "frame_avancando": frame_fim is not None and frame_inicio != frame_fim,
+        "stick_variou": houve_stick,
+        "cena": cena, "mapa": mapa,
+        "frames": [frame_inicio, frame_fim],
+    }
+    sessao_valida["ok"] = sessao_valida["frame_avancando"] and sessao_valida["stick_variou"]
     if not houve_stick or not melhor:
         jogador = {"status": "INCONCLUSIVO", "motivo": "sem stick ou sem slots"}
     elif melhor[1]["correlacao_stick"] >= 0.5 and melhor[1]["deslocamento"] > 1.0:
@@ -115,8 +129,14 @@ def diagnosticar(pid: int, segundos: float, hz: float) -> dict:
     else:
         jogador = {"status": "INCONCLUSIVO", "motivo": "correlacao baixa",
                    "melhor": {melhor[0]: melhor[1]}}
+    # vtable/classe conhecida ou posicao valida NAO identificam jogador: so a
+    # correlacao input x deslocamento, com sessao valida, pode dar PROVAVEL.
+    if jogador["status"] != "PROVAVEL" and not sessao_valida["ok"]:
+        jogador["motivo"] = (jogador.get("motivo", "") +
+                             " | sessao invalida: mova o personagem com o jogo em gameplay").strip(" |")
     return {
         "pid": pid, "amostras": len(amostras), "stick_max": round(max(sticks, default=0), 3),
+        "sessao_valida": sessao_valida,
         "jogador": jogador,
         "candidatos": dict(sorted(candidatos.items(),
                                   key=lambda kv: -kv[1]["correlacao_stick"])),

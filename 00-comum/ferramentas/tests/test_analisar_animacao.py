@@ -97,19 +97,28 @@ def test_vetores_de_posicao_e_stick():
 
 
 def test_candidato_estado_quando_nao_correlacionado():
-    # duas fases arbitrarias, stick e posicao CONSTANTES: o campo 0 -> 1 nao
-    # correlaciona com stick nem deslocamento e vira candidato a estado
-    fase1 = [_amostra(float(i), stick=(0.5, 0.0), ator={"0x350": 0},
-                      pos=(1.0, 2.0, 3.0)) for i in range(10)]
-    fase2 = [_amostra(float(10 + i), stick=(0.5, 0.0), ator={"0x350": 1},
-                      pos=(1.0, 2.0, 3.0)) for i in range(10)]
+    # duas fases com stick e deslocamento VARIADOS, mas sem relacao com o campo:
+    # 0x350 = 0 na fase 1 e 1 na fase 2 -> candidato a estado (nao confirmado)
+    def _fase(inicio, valor):
+        amostras = []
+        x = float(inicio)
+        for i in range(20):
+            stick = 0.5 if i % 2 == 0 else 1.0
+            x += 0.3 if i % 3 == 0 else 0.1
+            amostras.append(_amostra((inicio + i) * 0.1, stick=(stick, 0.0),
+                                     ator={"0x350": valor}, pos=(x, 2.0, 3.0)))
+        return amostras
+
+    fase1, fase2 = _fase(0, 0), _fase(20, 1)
     amostras = fase1 + fase2
     perfis = {"fase1": aa.perfil(fase1, aa._chaves(amostras[0])),
               "fase2": aa.perfil(fase2, aa._chaves(amostras[0]))}
     cruz = aa.comparar(perfis, amostras)
     assert "ator.0x350" in cruz["candidatos_estado_animacao"]
 
-    # e o mesmo campo correlacionado ao stick NAO e candidato
+    # correlacionado ao stick -> NAO e candidato
+    for am in fase1:
+        am["stick"] = [0.0, 0.0]
     for am in fase2:
         am["stick"] = [1.0, 0.0]
     cruz = aa.comparar(perfis, amostras)

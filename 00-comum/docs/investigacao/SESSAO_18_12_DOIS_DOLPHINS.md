@@ -237,6 +237,72 @@ totalmente ausente); capturador 24 (4 novos da estrutura visual); suíte
 principal `343 passed`; testes antigos do capturador `20 passed` (execução
 local, sem CI).
 
+### 4.13 Rodada de robustez da instrumentação visual (20/12)
+
+**Analisador:**
+- `_dist_vet()` valida os dois vetores (3 componentes, finitos, sem bool) e
+  devolve `None` quando inválido - posição ausente nunca vira deslocamento 0.
+- `_series_auxiliares()` valida posição e timestamp antes de guardar a amostra
+  anterior, aplica `max_intervalo` e interrompe a continuidade em amostra
+  inválida; amostra sem velocidade permanece ausente (não zero).
+- `segmentar()` valida o stick (2 componentes finitos, sem bool); inválido vai
+  para `indeterminado` com motivo.
+- `segmentar_por_velocidade()` não indexa vetor incompleto, não assume `t`
+  presente, valida stick e mantém as 4 classes.
+- `comparar()` exige evidência em todas as fases relevantes e marca
+  `evidencia_insuficiente` quando a correlação não pode ser calculada; fase
+  `indeterminado` não entra na comparação.
+
+**Capturador (estrutura visual):**
+- `_intervalo_plausivel()` valida o intervalo COMPLETO (início e fim em MEM1 ou
+  MEM2, sem overflow, alinhamento a 4) para raiz, base, entradas, entidade e
+  matriz.
+- Contagem/passo validados; truncamento em 32 registra contagem real, lidas,
+  ignoradas e motivo.
+- Matriz: 12 floats exigidos finitos; NaN/inf registrado como
+  `visual_matriz_nao_finita` e não serializado; índices 3/7/11 como translação
+  marcados como **hipótese**.
+- Revalidação de raiz e dos ponteiros da primeira entrada; entrada substituída
+  vira `integra=False` sem derrubar a captura.
+- Integridade separada: `integra_ator`, `integra_visual` e `integra`
+  (compatível com o significado histórico = ator); falhas visuais vão para
+  `motivos_visual`.
+
+**Diagnóstico de jogador:** registra `sessao_valida` (frame avançando, stick
+variou, cena, mapa, frames inicial/final); só correlação input × deslocamento
+pode produzir `PROVAVEL`; vtable/classe/posição jamais identificam sozinhas;
+sem movimento o resultado é `INCONCLUSIVO`.
+
+**Testes (execução local):** `350 passed` na suíte principal e `20 passed` nos
+testes antigos do capturador.
+
+### 4.14 Coleta definitiva de 90 s (20/12) - resultados
+
+Duas capturas independentes em paralelo (PIDs `36896` e `27744`, slot 0
+identificado por correlação: `PROVAVEL slot 0`, `stick_max = 1.0` nos dois).
+`hz` pedido 20, `hz_efetivo` medido **18,56/18,55**. Arquivos com SHA256
+registrado no console da captura.
+
+Classificação por velocidade (`36896`, 1494 íntegras): parado_real 1058 ·
+mov_sem_stick 2 · mov_com_stick 258 · indeterminado 176.
+(`27744`, 1505 íntegras): parado_real 1147 · mov_com_stick 193 · indeterminado
+165.
+
+- Nenhum campo foi promovido a candidato a estado de animação: os campos que
+  mudam (`+0x290`, `+0x294`, `+0x297`, `+0x9C`, `+0x268`, `+0x08/+0x0C`,
+  `+0x88/+0x8C`, `yaw_14`) variam DENTRO das fases.
+- `+0x290` segue com correlação máxima com o stick (estado de input), não é
+  identificador de animação.
+- Matrizes das entradas visuais (`analisar_matrizes_visuais.py`): todas as 32
+  entradas observadas têm matriz variável em TODAS as fases (255-291 valores
+  distintos só parado) - o esqueleto é recalculado todo frame, inclusive parado
+  (animação ociosa). A matriz isolada não discrimina animação.
+- Contador de quadro de animação: **não identificado**. O `frame` capturado é o
+  retrace de vídeo e está excluído da classificação de animação.
+- Hipótese descartada: estado de animação em `+0x148` (nenhum campo variou).
+- Hipóteses abertas: identificador/quadro dentro do subobjeto de animação do
+  modelo (não mapeado) ou em estrutura superior ainda não localizada.
+
 ### 4.3 Instrumentação e origem do deslocamento residual (19/12)
 
 - **Alvo fixo** (`medir_deriva_puppet.py`, 40 s, 200 amostras): erro final `0,000`
