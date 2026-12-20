@@ -465,3 +465,45 @@ efetivamente examinadas (não é prova universal).
 **Próxima frente recomendada (independente):** rastrear o recurso de animação
 `FUN_8007095C / FUN_800BEDE4 → componente+0x70 → FUN_800F31D8 / FUN_800F2E7C /
 FUN_800F3044`, procurando quem atualiza o quadro ou o tempo do recurso.
+
+## 18. Identificação semântica dos campos do experimento de movimento (20/12)
+
+Fonte real: `00-comum/evidencias/animacao_nativa/progressao_21252_20261220_160709.json`
+(PID 21252, slot 0, 120 amostras a 2 Hz, 63 parado / 57 andando, correlação
+stick × deslocamento 0,802).
+
+| Campo | Bits (hex) | Interpretações | Comportamento | Classificação |
+|---|---|---|---|---|
+| `comp0+0x04` | `0xC19C0000`, `0x419C0000`, `0x0`... | float `-19.5..+19.5`, 0 na maioria | picos transitórios e retorno a 0; corr stick 0,64 | **pose/transformação** (F) - não relógio |
+| `comp0+0x24` | `0x0`/`0x1` | flag | alterna com input; corr stick 0,98 | **flag de atividade** (F) |
+| `comp10+0x74` | `0x42480000`... | int grande / float `±50, ±150, ±250...` | degraus discretos, não periódico | id/parâmetro (P) - escritor C: `FUN_8007095C` |
+| `comp10+0x78` | idem | idem | idem | parâmetro (P) - `FUN_8007095C` grava `+0x79` |
+| `comp10+0x84` | `0x0..0x7` | máscara | 0,2,4,5,6,7 em transições | estado (F) - `FUN_8007032C` grava 1; outros escritores P |
+| `comp10+0x9C` | `0x412FFFF1` = 11,0 | float 10/11/30 | corridas longas (27 amostras) | estado/temporizador de evento (H) |
+| `comp10+0xA0` | idem `0x74` | float múltiplos de 50 | degraus | parâmetro (P) |
+| `comp11+0x04` | `0x44228000` = 650,0 | float múltiplos de 50 | degraus | parâmetro/matriz (P) |
+| `comp11+0x08` | igual a `comp10+0x9C` | float 10/11/30 | idêntico ao comp10+0x9C | valor copiado (H) |
+| `comp11+0x0C` | `0x42480000`... | float múltiplos de 50 | degraus | parâmetro/matriz (P) |
+| `comp11+0x70` | `0x500/0xC00/0x20500` | bitfield | muda em transições | flags (F) |
+
+**Escritores identificados por código:**
+- `comp0+0x04/+0x08/+0x0C` ← método `vtable+0x1C` = `FUN_80070828` (copia 3 floats
+  de r4), chamado por `FUN_800F31D8:62` com `&local_24` - os floats da **entrada
+  de animação** do recurso. **C** para a cadeia de escrita.
+- `comp10+0x74/+0x78/+0x79` ← `FUN_8007095C` (id e parâmetros). **C**.
+- `comp10+0x84` ← `FUN_8007032C` grava 1; valores 0..7 indicam outros escritores
+  não localizados. **P**.
+
+**Nenhum campo satisfaz o critério temporal** (incremento por delta, avanço de
+quadro, wrap, comparação com duração por função de reprodução). O experimento
+identificou campos de **movimentação e seleção de estado**, não o relógio da
+animação.
+
+**Identidade do objeto**: slot 0, vtable `0x803500D0` (front-end do jogador,
+pré-alocado; estado de slot 0), grupo `0x35E00180` (fora do domínio de grupo).
+Sua relação com o corpo visível continua **P**; não é o Player Object
+(`0x80366250`) nem o ator humanoide (`0x80363E80`).
+
+**Próximo ponto exato**: `FUN_800F2E7C` (campos `[0xB..0x14]` da entrada de
+animação copiados para o componente) - é o elo entre recurso e pose; o relógio
+que alimenta a entrada segue não localizado.
