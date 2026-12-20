@@ -97,7 +97,7 @@
 | Máquina de estados | `maquina_puppet.py` (NORMAL/PAUSA/RECUPERANDO) |
 | Diagnóstico do jogador | `00-comum/ferramentas/debugger_dolphin/diagnostico_jogador.py` |
 | Captura de animação | `00-comum/ferramentas/debug/capturar_animacao_slot.py` |
-| Testes offline | `python -m pytest 00-comum/ferramentas/tests -q` → 293 passed |
+| Testes offline | `python -m pytest 00-comum/ferramentas/tests -q` → 361 passed (execucao local 20/12/2026) |
 
 ## D. Desempenho
 

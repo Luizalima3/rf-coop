@@ -7,6 +7,8 @@
 > do `ESTADO_CONSOLIDADO.md`. Layout canonico do puppet:
 > `00-comum/ferramentas/core/puppet_layout.py`. UDP validado em 19/12
 > (sincronizacao XYZ bidirecional); ainda e uma POC de puppet, nao multiplayer.
+> Identificacao de jogador: `debugger_dolphin/diagnostico_jogador.py` (so por
+> correlacao, com sessao valida). Animacao do puppet: NAO identificada.
 
 
 ## Projeto

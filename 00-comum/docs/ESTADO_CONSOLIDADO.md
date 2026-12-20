@@ -1,6 +1,6 @@
 # ESTADO CONSOLIDADO - RF-Coop
 
-## ESTADO CORRENTE (18/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
+## ESTADO CORRENTE (20/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
 
 > Esta frente substitui, como caminho principal, a investigacao de dois Player
 > Objects numa unica instancia. O trabalho antigo permanece abaixo como historico
@@ -47,6 +47,15 @@ jogo local e dirigido pela bridge), nao um segundo Player Object nativo.
 - Ainda NAO e multiplayer jogavel: e uma POC de puppet com posicao XYZ.
   Rotacao, animacao, mundo compartilhado e interface continuam pendentes.
   Ver `investigacao/SESSAO_18_12_DOIS_DOLPHINS.md`.
+
+
+**Atualizacao 20/12 (D):** captura definitiva de 90 s executada nas duas instancias
+(hz efetivo 18,6); estado/quadro de animacao ainda NAO identificados (matrizes de
+ossos variam em todas as fases, inclusive parado; `+0x290` = estado de input;
+`+0x148` descartado como fonte de estado vivo). Diagnostico de jogador endurecido
+(ponteiro estavel, slot ativo, raiz valida, posicoes finitas, sessao valida,
+empate rejeitado) com 11 testes offline. Detalhe: `investigacao/
+SESSAO_18_12_DOIS_DOLPHINS.md` sec. 4.13-4.14.
 
 ---
 
