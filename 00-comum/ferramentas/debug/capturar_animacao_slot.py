@@ -2,29 +2,39 @@
 
 Substitui `capturar_animacao.py`/`capturar_animacao2.py`, que assumiam `pool[0]`
 como jogador (suposição falsa: o slot do jogador muda entre cenas; use
-`diagnostico_jogador.py` para identificar). Esta ferramenta exige `--pid` e
-`--slot` explícitos e valida a identidade do objeto a cada amostra.
+`diagnostico_jogador.py` para identificar por correlação input×movimento).
 
-Captura, por amostra:
-  - frame counter (0x80570FF4) e coerência temporal (frame estável dentro da
-    amostra = dados do mesmo frame);
-  - stick KPAD canal 0 (0x803BF6E8+0x60/0x64);
-  - posição do ator (+0x04 e +0x84) e orientação (+0x14, float, radianos);
-  - campos do ator: +0x0C..+0x2C (matriz base), +0x9C (flags), +0xA4..+0xAC
-    (estado), +0x290..+0x29C, +0x1B8, +0x260;
-  - controlador de animação embutido (ator+0x148, vtable 0x803501E8):
-    +0x10..+0x2C (matriz/rotação), +0x40..+0x6C (matriz), +0x70 (nó), +0x7C
-    (auxiliar), +0x9C/+0xA0/+0xA4/+0xA8;
-  - anexos globais +0x163C/+0x1640 (se existirem) e o Player Object 0x80571140.
+Captura, por amostra (integridade verificada DENTRO da amostra):
+  1. frame counter inicial (0x80570FF4);
+  2. ponteiro do slot (pool 0x804863D8 + slot*4);
+  3. vtable do objeto;
+  4. stick KPAD canal 0 (0x803BF6E8+0x60/0x64) e campos do ator (posição +0x04
+     e +0x84, yaw candidato +0x14, estado, controlador de animação ator+0x148);
+  5. ponteiro do slot novamente;
+  6. vtable novamente;
+  7. frame counter final.
+
+A amostra é ÍNTEGRA somente se frame, ponteiro e vtable forem iguais no
+início e no fim E todas as leituras obtiverem sucesso. Motivos de invalidação
+são registrados separadamente em `motivos`.
+
+HIPÓTESES (não transformar em fato):
+  - `+0x14` é CANDIDATO a yaw (ver FUN_8006454C/FUN_80070BE4); não é
+    orientação comprovada;
+  - `ctrl148` preserva valores BRUTOS; `ctrl148_f` é INTERPRETAÇÃO CANDIDATA
+    dos mesmos bytes como float — um campo variável não é automaticamente
+    animação;
+  - vtable conhecida NÃO é identidade confirmada do jogador: o slot 5 (puppet)
+    usa uma classe conhecida e não é o personagem controlado.
 
 Nenhuma escrita na RAM. Acesso ao processo limitado a QUERY_INFORMATION|VM_READ
-(`camada_leitura.PROCESS_ACCESS_READ`; verificado em `_verificar_acesso`).
+via `camada_leitura.PROCESS_ACCESS_READ` (sem direitos de escrita de processo).
 
 Uso (movimentação MANUAL na janela do jogo; não há --teclas):
-    python capturar_animacao_slot.py --pid <PID> --slot 0 --segundos 12 --hz 10
-    python capturar_animacao_slot.py --pid <PID> --slot 7 --rotulo caminhada --segundos 12
+    python capturar_animacao_slot.py --pid <PID> --slot 0 --rotulo parado --segundos 10
+    python capturar_animacao_slot.py --pid <PID> --slot 7 --rotulo frente --segundos 12
 
-Saída: 00-comum/evidencias/re_raguna/captura_slot_<slot>_<rotulo>_<ts>.json
+Saída: 00-comum/evidencias/re_raguna/captura_slot_<slot>_<rotulo>_<pid>_<ts>.json
 (+ .sha256 com o hash do JSON e resumo dos campos variáveis no console).
 """
 from __future__ import annotations
@@ -42,13 +52,17 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 from camada_leitura import POOL, SessaoLeitura  # noqa: E402
 
+# diretório padrão de saída: 00-comum/evidencias/re_raguna
+# (AQUI = 00-comum/ferramentas/debug; parents[1] = 00-comum)
+SAIDA_PADRAO = AQUI.parents[1] / "evidencias" / "re_raguna"
+
 FRAME = 0x80570FF4
 KPAD0 = 0x803BF6E8
 PLAYER_OBJ = 0x80571140
-SAIDA = AQUI.parents[2] / "evidencias" / "re_raguna"
-VT_CONHECIDAS = (0x803500D0, 0x80363E80)  # protagonista (controlado) / ator NPC
+POOL_SLOTS = 33
+VT_CONHECIDAS = (0x803500D0, 0x80363E80)  # classes conhecidas; NÃO provam jogador
 
-# campos do ATOR que são candidatos a estado/animacao/orientacao
+# campos do ATOR candidatos a estado/animacao/orientacao
 ATOR = [0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28, 0x2C,
         0x84, 0x88, 0x8C, 0x90, 0x94, 0x98, 0x9C, 0xA0, 0xA4, 0xA8, 0xAC,
         0x1B8, 0x260, 0x268, 0x290, 0x294, 0x297, 0x299, 0x163C, 0x1640]
@@ -57,6 +71,74 @@ CTRL = [0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x1C, 0x20, 0x24, 0x28,
         0x40, 0x44, 0x48, 0x4C, 0x50, 0x54, 0x58, 0x5C, 0x60, 0x64, 0x68, 0x6C,
         0x70, 0x7C, 0x80, 0x84, 0x9C, 0xA0, 0xA4, 0xA8]
 
+
+# ---------------------------------------------------------------------------
+# funções puras (testáveis sem Dolphin)
+# ---------------------------------------------------------------------------
+
+def montar_nome(slot: int, rotulo: str | None, pid: int, ts: str) -> str:
+    """Nome de arquivo como STRING; o chamador combina com Path."""
+    base = f"captura_slot{slot}"
+    if rotulo:
+        base += f"_{rotulo}"
+    base += f"_{pid}_{ts}.json"
+    return base
+
+
+def destino_padrao(slot: int, rotulo: str | None, pid: int, ts: str) -> Path:
+    """SAIDA_PADRAO / nome — nunca concatenar Path com f-string direto."""
+    return SAIDA_PADRAO / montar_nome(slot, rotulo, pid, ts)
+
+
+def validar_args(pid: int, slot: int, segundos: float, hz: float,
+                 saida: str | Path | None) -> list[str]:
+    """Devolve a lista de erros (vazia = argumentos válidos)."""
+    erros = []
+    if not isinstance(pid, int) or pid <= 0:
+        erros.append("pid deve ser um inteiro positivo")
+    if not isinstance(slot, int) or not 0 <= slot < POOL_SLOTS:
+        erros.append(f"slot deve estar em 0..{POOL_SLOTS - 1}")
+    if not isinstance(segundos, (int, float)) or segundos <= 0:
+        erros.append("segundos deve ser positivo")
+    if not isinstance(hz, (int, float)) or hz <= 0:
+        erros.append("hz deve ser positivo")
+    if saida is not None:
+        try:
+            caminho = Path(saida)
+            pai = caminho.parent if caminho.suffix else caminho
+            if not str(pai).strip() or pai.drive and not pai.exists() and pai == Path(pai.anchor):
+                erros.append("caminho de saida invalido")
+            else:
+                pai.resolve(strict=False)
+        except (OSError, ValueError):
+            erros.append("caminho de saida invalido")
+    return erros
+
+
+def preparar_destino(saida: Path | None, slot: int, rotulo: str | None,
+                     pid: int, ts: str) -> Path:
+    """Resolve o caminho final e cria o diretório com mkdir(parents=True)."""
+    if saida is not None:
+        caminho = saida if saida.suffix else saida / montar_nome(slot, rotulo, pid, ts)
+    else:
+        caminho = destino_padrao(slot, rotulo, pid, ts)
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    return caminho
+
+
+def salvar(dados: dict, caminho: Path) -> str:
+    """Grava o JSON + .sha256 e devolve o hash."""
+    texto = json.dumps(dados, ensure_ascii=False, indent=1)
+    caminho.write_text(texto, encoding="utf-8")
+    sha = hashlib.sha256(caminho.read_bytes()).hexdigest()
+    Path(str(caminho) + ".sha256").write_text(f"{sha}  {caminho.name}\n",
+                                              encoding="utf-8")
+    return sha
+
+
+# ---------------------------------------------------------------------------
+# captura (somente leitura)
+# ---------------------------------------------------------------------------
 
 def _f(s, a):
     v = s.floats(a, 1)
@@ -69,60 +151,114 @@ def _f3(s, a):
 
 
 def _u(s, a):
-    v = s.u32(a)
-    return v if v is not None else None
+    return s.u32(a)
+
+
+def _ler_campos(s, p: int) -> dict:
+    """Todos os campos dependentes do ponteiro. Devolve None nas falhas."""
+    a = p + 0x148
+    return {
+        "pos_mundo": _f3(s, p + 0x04),
+        "pos_auth": _f3(s, p + 0x84),
+        "yaw_14": _f(s, p + 0x14),          # CANDIDATO a yaw (hipótese)
+        "ator": {hex(o): _u(s, p + o) for o in ATOR},
+        "ctrl148": {hex(o): _u(s, a + o) for o in CTRL},  # valores BRUTOS
+        "player_obj": _u(s, PLAYER_OBJ),
+    }
 
 
 def amostra(s: SessaoLeitura, slot: int) -> dict:
+    """Uma amostra com validação de integridade DENTRO dela.
+
+    Sequência: frame_inicial → ptr → vtable → campos → ptr2 → vtable2 → frame_fim.
+    Íntegra somente se frame/ptr/vtable iguais nas duas leituras e sem falha
+    de leitura. Motivos de invalidação em `motivos`.
+    """
     d: dict = {"t": round(time.time(), 3)}
-    fr1 = s.u32(FRAME)
+    motivos: list[str] = []
+
+    fr1 = _u(s, FRAME)
     d["frame"] = fr1
+    if fr1 is None:
+        motivos.append("falha_leitura_frame")
+
+    p1 = _u(s, POOL + slot * 4)
+    d["ptr"] = f"0x{p1:08X}" if p1 else None
+    if p1 is None:
+        motivos.append("falha_leitura_ponteiro")
+
+    if not p1:
+        if p1 == 0:
+            motivos.append("slot_sem_ponteiro")
+        d["motivos"] = motivos
+        d["integra"] = False
+        return d
+
+    vt1 = _u(s, p1)
+    d["vtable"] = f"0x{vt1:08X}" if vt1 else None
+    if vt1 is None:
+        motivos.append("falha_leitura_vtable")
+
     k = s.kpad_estado()
     d["stick"] = [round(k["stick_x_0x60"], 3), round(k["stick_y_0x64"], 3)] if k else None
-    d["btn_a"] = (k or {}).get("btn_0x843")
-    p = s.u32(POOL + slot * 4)
-    d["ptr"] = f"0x{p:08X}" if p else None
-    if not p:
-        d["erro"] = "slot sem ponteiro"
-        d["frame_fim"] = s.u32(FRAME)
-        d["coerente"] = False
-        return d
-    vt = s.u32(p)
-    d["vtable"] = f"0x{vt:08X}" if vt else None
-    d["identidade_ok"] = vt in VT_CONHECIDAS
-    d["pos_mundo"] = _f3(s, p + 0x04)
-    d["pos_auth"] = _f3(s, p + 0x84)
-    d["yaw_14"] = _f(s, p + 0x14)
-    d["ator"] = {hex(o): _u(s, p + o) for o in ATOR}
-    a = p + 0x148
-    d["ctrl148"] = {hex(o): _u(s, a + o) for o in CTRL}
-    # interpreta floats dos campos de matriz do controlador
+    if k is None:
+        motivos.append("falha_leitura_stick")
+
+    campos = _ler_campos(s, p1)
+    d.update(campos)
+    if campos["player_obj"] is not None:
+        d["player_obj"] = f"0x{campos['player_obj']:08X}"
+    for chave, valor in campos.items():
+        if valor is None:
+            motivos.append(f"falha_leitura_{chave}")
+
+    # interpretação CANDIDATA: bytes do controlador lidos como float
     d["ctrl148_f"] = {
         hex(o): round(struct.unpack(">f", struct.pack(">I", v))[0], 4)
-        for o, v in d["ctrl148"].items()
+        for o, v in ((int(k2, 16), v) for k2, v in d["ctrl148"].items())
         if v is not None and abs(struct.unpack(">f", struct.pack(">I", v))[0]) < 1e6
-        and (abs(struct.unpack(">f", struct.pack(">I", v))[0]) > 1e-4 or v == 0)
     }
-    pj = s.u32(PLAYER_OBJ)
-    d["player_obj"] = f"0x{pj:08X}" if pj else None
-    d["frame_fim"] = s.u32(FRAME)
-    d["coerente"] = fr1 is not None and fr1 == d["frame_fim"]
-    if not d["coerente"]:
-        d["erro"] = "frame mudou durante a amostra"
+
+    # revalidação DENTRO da amostra
+    p2 = _u(s, POOL + slot * 4)
+    d["ptr_fim"] = f"0x{p2:08X}" if p2 else None
+    if p2 != p1:
+        motivos.append("ponteiro_mudou")
+
+    vt2 = _u(s, p2) if p2 else None
+    d["vtable_fim"] = f"0x{vt2:08X}" if vt2 else None
+    if vt2 != vt1:
+        motivos.append("vtable_mudou")
+
+    fr2 = _u(s, FRAME)
+    d["frame_fim"] = fr2
+    if fr2 != fr1:
+        motivos.append("frame_mudou")
+
+    d["identidade_ok"] = vt1 in VT_CONHECIDAS  # classe conhecida, NÃO prova de jogador
+    d["motivos"] = motivos
+    d["integra"] = (fr1 is not None and fr1 == fr2
+                    and p1 == p2 and vt1 == vt2
+                    and not any(m.startswith("falha_leitura") for m in motivos))
     return d
 
 
 def resumo(amostras: list[dict]) -> dict:
-    ok = [a for a in amostras if a.get("coerente") and a.get("identidade_ok")]
+    ok = [a for a in amostras if a.get("integra")]
     avancos = sum(1 for i in range(1, len(amostras))
                   if amostras[i].get("frame") != amostras[i - 1].get("frame"))
+    # contagem de motivos de invalidação (separada por tipo)
+    motivos = {}
+    for a in amostras:
+        for m in a.get("motivos", []):
+            motivos[m] = motivos.get(m, 0) + 1
     out: dict = {
-        "n_amostras": len(amostras), "n_coerentes": len(ok),
+        "n_amostras": len(amostras), "n_integras": len(ok),
         "avancos_de_frame": avancos,
         "identidade_mudou": len({a.get("ptr") for a in ok}) > 1,
         "vtables_vistas": sorted({a.get("vtable") for a in ok}),
-        "falhas": sum(1 for a in amostras
-                  if a.get("erro") or a.get("coerente") is False),
+        "motivos_invalidacao": motivos,
+        "falhas": len(amostras) - len(ok),
     }
     if not ok:
         return out
@@ -139,8 +275,8 @@ def resumo(amostras: list[dict]) -> dict:
                 fvals = [struct.unpack(">f", struct.pack(">I", v))[0]
                          if v is not None else None for v in vals]
                 variaveis = [v for v in fvals if v is not None]
-                # float: algum byte pattern grande (nao inteiro pequeno) e plausivel
-                # como float (|f| < 1e6). Ex.: 0x3F800000 = 1.0f; 0x1 = inteiro.
+                # INTERPRETAÇÃO CANDIDATA: float = byte pattern grande e
+                # plausível como float; NÃO implica que o campo seja animação
                 eh_float = any(
                     raw > 0xFFFF and abs(v) < 1e6
                     for raw, v in zip(vals, fvals) if raw is not None and v is not None
@@ -165,30 +301,61 @@ def main(argv=None) -> int:
     p.add_argument("--slot", type=int, required=True)
     p.add_argument("--segundos", type=float, default=12)
     p.add_argument("--hz", type=float, default=10)
-    p.add_argument("--rotulo", default=None, help="ex.: parado, caminhada, lateral")
-    p.add_argument("--saida", type=Path, default=None)
+    p.add_argument("--rotulo", default=None, help="ex.: parado, frente, lateral")
+    p.add_argument("--saida", type=Path, default=None,
+                   help="arquivo (ou diretório) de saída; padrão em 00-comum/evidencias/re_raguna")
     a = p.parse_args(argv)
 
-    s = SessaoLeitura(pid=a.pid)
+    erros = validar_args(a.pid, a.slot, a.segundos, a.hz, a.saida)
+    if erros:
+        for e in erros:
+            print("ERRO:", e)
+        return 2
+
+    try:
+        s = SessaoLeitura(pid=a.pid)
+    except Exception as e:
+        print("ERRO ao abrir sessão de leitura:", e)
+        return 3
+
     out = []
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    interrompida = None
     t0 = time.time()
     try:
         while time.time() - t0 < a.segundos:
-            out.append(amostra(s, a.slot))
+            try:
+                out.append(amostra(s, a.slot))
+            except Exception as e:  # falha de leitura não encerra a captura
+                out.append({"t": round(time.time(), 3), "erro": repr(e),
+                            "motivos": ["excecao_amostra"], "integra": False})
+                time.sleep(1.0 / a.hz)
+                continue
             time.sleep(1.0 / a.hz)
+    except KeyboardInterrupt:
+        interrompida = "interrompida pelo usuario"
     finally:
-        s.fechar()
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    base = a.saida or (SAIDA / f"captura_slot{a.slot}"
-                       + (f"_{a.rotulo}" if a.rotulo else "") + f"_{a.pid}_{ts}.json")
+        try:
+            s.fechar()
+        except Exception:
+            pass
+
     dados = {"pid": a.pid, "slot": a.slot, "rotulo": a.rotulo, "quando": ts,
-             "hz": a.hz, "amostras": out}
+             "hz": a.hz, "segundos": a.segundos, "amostras": out}
+    if interrompida:
+        dados["observacao"] = interrompida
     dados["resumo"] = resumo(out)
-    base.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
-    sha = hashlib.sha256(base.read_bytes()).hexdigest()
-    Path(str(base) + ".sha256").write_text(f"{sha}  {base.name}\n", encoding="utf-8")
+    try:
+        caminho = preparar_destino(a.saida, a.slot, a.rotulo, a.pid, ts)
+        sha = salvar(dados, caminho)
+    except OSError as e:
+        print("ERRO ao salvar:", e)
+        reserva = Path.cwd() / montar_nome(a.slot, a.rotulo, a.pid, ts)
+        reserva.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
+        print("SALVO no diretório corrente (fallback):", reserva)
+        return 4
     print(json.dumps(dados["resumo"], ensure_ascii=False, indent=1))
-    print("SALVO", base)
+    print("SALVO", caminho)
     print("SHA256", sha)
     return 0
 
