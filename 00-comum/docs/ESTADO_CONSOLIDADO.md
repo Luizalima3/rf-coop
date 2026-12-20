@@ -88,8 +88,12 @@ nao-finita — NUNCA recebeu animacao; a pendencia virou APLICAR animacao
 >   IEEE negativos) - corrigido; a correlação de ~0,987 entre `+0x98` e a coordenada
 >   X reforça que o valor é espacial/derivado do movimento.
 > - Contagem de testes atual: **389 passed** (não 384/361).
-> - Próxima investigação: animação no **Player Object** `DAT_80571140`
->   (subobjeto `+0x166C` e nó `+0x1668`), não em `pool[0]`.
+> - **Atualização 20/12 (d):** o relógio de animação do Player foi localizado
+>   estaticamente: `Player+0x70` -> objeto+0x70 (`+0x08` trilhas, `+0x0C` base,
+>   `+0x10` passo, `+0x14` duração, `+0x1C` tempo atual) -> `FUN_800AE9B4` ->
+>   `FUN_80040728` -> `FUN_8004049C`. A **pose do esqueleto NÃO está resolvida**:
+>   o consumidor das saídas das trilhas não foi localizado. `+0x166C`/`+0x1668`
+>   são efeito/visual, não animação. Unidade temporal: P.
 
 **Atualizacao 20/12 b (F/C+D):** estado de animacao POR COMPONENTE implementado
 e testado em runtime (somente leitura):

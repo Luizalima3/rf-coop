@@ -79,7 +79,7 @@
 
 1. **Animação do puppet:** o quadro foi REPORTADO como localizado em 20/12, mas a auditoria de 20/12 o classificou como NAO COMPROVADO e SUSPENSO: a desmontagem de FUN_800F31D8 (etapa3_800F31D8.txt) mostra que +0x98 recebe marcador de sucesso (1/0), nao um contador de quadro; e o objeto observado (slot 0, vtable 0x803500D0) nao e o Player Object. Registro original preservado: float
    `+0x98` do componente de animação (componente 10 no jogador =
-   `ator+0x9BC` (correcao aritmetica: 0x26C + 10*0xAC + 0x98 = 0x9BC; o valor 0x9B4 anterior estava errado)); `+0x94` do componente (interpretacao nao comprovada como velocidade). O puppet (slot 5)
+   `ator+0x9BC` (correcao aritmetica: 0x26C + 10*0xAC + 0x98 = 0x9BC; o valor 0x9B4 anterior estava errado) RELOGIO DE ANIMACAO localizado estaticamente (20/12): Player+0x70 -> objeto+0x70 (trilhas/duracao/tempo) -> FUN_800AE9B4 -> FUN_80040728 -> FUN_8004049C. Proximo objetivo: consumidor das trilhas -> esqueleto (P). Animacao do PLAYER != animacao do PUPPET (pipelines distintos).); `+0x94` do componente (interpretacao nao comprovada como velocidade). O puppet (slot 5)
    tem quadro 0.0 e vel não-finita — NUNCA recebeu animação. Pendência real:
    APLICAR animação ao puppet (via `FUN_80094864` no dispatcher ou escrita
    direta nos campos, com autorização). Fontes:

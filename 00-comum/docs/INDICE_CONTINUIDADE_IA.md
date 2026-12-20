@@ -8,7 +8,10 @@
 > `00-comum/ferramentas/core/puppet_layout.py`. UDP validado em 19/12
 > (sincronizacao XYZ bidirecional); ainda e uma POC de puppet, nao multiplayer.
 > Identificacao de jogador: `debugger_dolphin/diagnostico_jogador.py` (so por
-> correlacao, com sessao valida). Animacao do puppet: NAO identificada.
+> correlacao, com sessao valida). RELOGIO de animacao do Player Object:
+> localizado estaticamente (Player+0x70 -> FUN_800AE9B4/FUN_80040728);
+> consumidor das trilhas e ligacao ao esqueleto: P. Animacao do PUPPET:
+> NAO identificada (pipeline distinto, ator 0x80363E80).
 
 
 ## Projeto

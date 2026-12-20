@@ -157,3 +157,56 @@ da trilha e os consumidores da geometria em `FUN_80031620`.
 - `AGENTS.md`, `ESTADO_CONSOLIDADO.md`, `AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md`
   e demais documentos listados: marcação de conclusões superadas com banner de
   correção, sem apagar o histórico (ver banners nos arquivos).
+
+
+## 8. Ligação relógio -> esqueleto (20/12, rodada 2)
+
+### 8.1 Identificação de `Player+0x70`
+
+- `FUN_800622F8:44` grava `piVar5[0x1C] = iVar6` (= `Player+0x70`) com o retorno de
+  `FUN_8005854C(&DAT_80469958, ...)` - a mesma função de criação de handle visual
+  usada para `Player+0x59A` em `FUN_800AFB38:75`. **C** para o escritor e a origem.
+- `Player+0x59A` e `Player+0x70` são **duas criações separadas** da mesma família
+  de recurso visual; **não está provado** que sejam o mesmo objeto. **H**.
+- Vtable/classe efetiva do objeto retornado por `FUN_8005854C`: **P** - o objeto
+  vem do alocador de recursos (`FUN_80040CD8`/`FUN_80094E80`/`FUN_80040DB8`) e a
+  classe não é determinável só pelo decomp disponível.
+- `FUN_800AF074:171` (`pfVar10[0x1C] = fVar4`) é preenchimento de registros de
+  `0x48` bytes (bloco `+0x146C`), NÃO do Player - não confundir.
+
+### 8.2 Consumidor das saídas das trilhas
+
+- Busca por leitores de `trilha+0x23` (byte) no dump: as 6 ocorrências são a
+  própria escrita de `FUN_8004049C` (`decomp_000.c:13606`) ou estruturas de
+  lógica de ator (`piVar4+0x23` = byte `0x8C` de outro objeto,
+  `decomp_023.c:19385/22196/22278`, `decomp_024.c:4831`, `decomp_026.c:7376`).
+- **Consumidor NÃO localizado (P).** Menor elo pendente: encontrar quem lê
+  `trilha+0x1C..+0x2A` com as flags `+0x14` (`0x100/0x200`) no mesmo escopo -
+  provavelmente na atualização do modelo visual.
+
+### 8.3 Separação dos pipelines
+
+- **Player Object** (`0x80366250`): `Player+0x70` → `FUN_800AE9B4` →
+  `FUN_80040728` → `FUN_8004049C` → saída das trilhas → (consumidor P) →
+  esqueleto.
+- **Ator humanoide** (`0x80363E80`): `FUN_80094864` → `FUN_800F31D8` →
+  componentes `ator+0x26C+i*0xAC` → `FUN_8007038C` (matriz) → `FUN_800315C0`.
+
+O relógio do Player NÃO significa que o quadro ou a pose do puppet foram
+encontrados. Unidade temporal do relógio: **P** (frame, tick ou outra).
+
+### 8.4 Rodada de rastreamento do consumidor (20/12) - resultados negativos e positivos
+
+| Busca | Evidência | Resultado |
+|---|---|---|
+| Leitores de `+0x23` (byte) no dump | `decomp_000.c:13606` (própria escrita de `FUN_8004049C`); `decomp_023.c:19385/22196/22278`, `decomp_024.c:4831`, `decomp_026.c:7376` (outros objetos: `piVar4+0x23` = byte `0x8C` de lógica de ator) | consumidor **NÃO localizado** (P) |
+| Leitores de flags `+0x14 & 0x100/0x200` | só `FUN_8004049C` (decomp_000.c:13548/13571) | nenhum outro avaliador (P) |
+| Escritores de `+0x14` float (duração) com `+0x1C` | `FUN_800F7084`/`FUN_800F71C0` inicializam objeto de `0x170` bytes (alocador de recurso) | **não é** o relógio do Player (R) |
+| `FUN_8019EFD8` | grava `+0x14/+0x1C` em registros stride `0x14` após `FUN_800D782C/7758` | spawn de efeito, **não** animação (R) |
+| `FUN_800AF074:171` (`pfVar10[0x1C]`) | loop de preenchimento de registros de `0x48` | bloco `+0x146C`, **não** o Player (R) |
+
+O que permanece como menor elo: localizar, no assembly/effective addresses
+(Ghidra local), os leitores de `trilha+0x1C..+0x2A` no escopo do modelo visual.
+Os greps por padrão textual no dump não cobrem acessos por registro base
+calculado - é exatamente aí que a busca estática disponível no repositório
+para.
