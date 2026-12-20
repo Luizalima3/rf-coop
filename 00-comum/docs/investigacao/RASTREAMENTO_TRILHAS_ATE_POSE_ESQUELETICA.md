@@ -324,6 +324,140 @@ recurso FBTI (.Mot)
 Pendente: corpo de `FUN_80031EDC` (alocação das entradas HXAB) e o consumo de
 `+0xC0/+0xC4` por frame (quem lê o nó do osso para atualizar a matriz).
 
+## 17. Cadeia completa do recurso até os avaliadores de canal (20/12)
+
+Leitura integral de `FUN_80031EDC`, `FUN_80031DDC`, `FUN_80031D44`,
+`FUN_80031FE0` e `FUN_80034A78`:
+
+- `FUN_80031EDC(hxab)`: converte offsets relativos em absolutos (`+0x0C`, `+0x10`,
+  `+0x2C`), percorre `+0x08` entradas de `0xC` bytes e chama `FUN_80031DDC` em
+  cada; marca `+4 = 0` (consumido).
+- `FUN_80031DDC(entrada)`: resolve três referências tipadas (`+4/+8/+0xC`) por
+  `FUN_80031D44(tipo, offset, base)`; `+0x10` vira absoluto; percorre `byte[+3]`
+  registros de `0x18` bytes e chama `FUN_80031FE0` em cada; `+0x14` absoluto.
+- `FUN_80031D44(tipo, offset, base)`: se `tipo != 0`, lê a contagem
+  `DAT_803359E0[tipo]` e processa essa quantidade de registros de `0x18`.
+  `DAT_803359E0` = início de `data4.bin` = `[0, 0, 1, 3, 0, 1, 2, 3, 4, ...]`
+  (lida do DOL); logo depois aparece a string `RUNEFACTORY.bin`.
+- `FUN_80031FE0(registro, base)`: absoluta `+0xC/+0x10` e grava em `+0x14` o
+  avaliador retornado por `FUN_80034A78(registro)`.
+- **`FUN_80034A78` é a fábrica dos canais**: seleciona por `byte[+3]`
+  (categoria) e `byte[+2]` (tipo) entre 18 implementações concretas:
+  - categoria 0: `FUN_800324F4, FUN_800329E0, FUN_80033914, LAB_800346D0,
+    FUN_80034600, FUN_80034668`;
+  - categoria 1: `FUN_800325C4, FUN_80032C20, FUN_80033B34, LAB_80034768`;
+  - categoria 2: `FUN_800326F4, FUN_80033140, FUN_80033E34, FUN_80034840`;
+  - categoria 3: `FUN_800328FC, FUN_80033288, FUN_80033F7C, LAB_800349D0`.
+
+**Resposta à pergunta central (parcialmente):** os objetos/avaliadores dos canais
+são criados pelo **parser do recurso HXAB** (`FUN_80031EDC`), que grava em cada
+registro o ponteiro de função escolhido por **tipo** em `FUN_80034A78`. Não há um
+único construtor de classe fixo - a "classe" do canal é o tipo do registro no
+recurso, e o comportamento é uma das 18 funções acima.
+
+O significado de cada categoria/tipo (translação, rotação, escala, cor...) exige
+ler os corpos das 18 funções - próximo passo delimitado, offline.
+
+### 17.1 Classificação das categorias por formato de saída (20/12)
+
+Lendo um avaliador de cada categoria (`FUN_80034A78` seleciona por tipo):
+
+| Categoria | Exemplo lido | Saída (evidência no corpo) | Interpretação |
+|---|---|---|---|
+| 0 | `FUN_800324F4` | 1 float (`*param_2`) | escalar |
+| 1 | `FUN_800325C4` | 3 floats (`param_2[0..2]`) | vetor (3 componentes) |
+| 2 | `FUN_800326F4` | 4 floats (`param_2[0..3]`) | quaternion (rotação) |
+| 3 | `FUN_800328FC` | 4 bytes (`*(char*)param_2 .. +3`) | empacotado (cor RGBA ou quaternion comprimido) |
+
+Todos interpolam entre dois keyframes com fator de `FUN_800323CC`, aplicando
+escala (`+4`) e offset (`+8`) do registro; os dados de keyframe vêm de
+`registro+0x10`.
+
+Relação com os cinco canais do avaliador: os buffers de saída de 3 bytes são
+compatíveis com a categoria 3 (4 bytes, dos quais 3 são copiados) e o canal
+float com a categoria 0. A atribuição exata por trilha depende dos bytes de
+tipo do recurso HXAB - verificável offline no `MS00_0.Mot`.
+
+### 17.2 Parse do MS00_0.Mot (20/12)
+
+- Cada animação HXAB tem **56 trilhas** (`+0x08`), base `+0x0C`, tabela de
+  índices `+0x10`.
+- A **tabela de 0x14 bytes contém nomes de ossos**: `BIP01`,
+  `BIP01 PELVIS`, `BIP01 SPINE`, ... (lidos do arquivo) - 56 entradas.
+- Array de trilhas (0xC bytes cada, lido do arquivo): `u16` = índice do osso
+  (identidade i→i nesta animação), `u32` = offset HXAB (incrementa 0x14 por
+  trilha, apontando para dados), `f32` = valor alternado (duração?).
+- O cabeçalho HXAB `+0x04` contém a string `"1001"` (versão), zerada por
+  `FUN_80031EDC` após o parse.
+- **Ambiguidade aberta (P):** o decomp mostra passo `0xC` no laço de
+  `FUN_80031EDC`, mas `FUN_80031DDC` lê campos até `+0x10` da entrada; a
+  contagem de registros por tipo não pôde ser fechada por isso. A tabela de
+  tipos `DAT_803359E0` e a fábrica `FUN_80034A78` continuam válidas como
+  mecanismo, mas o mapeamento trilha→avaliador exige uma leitura em runtime
+  ou uma desmontagem focada do laço de `FUN_80031EDC` no Ghidra.
+
+### 17.3 Resolvido por instrução PPC (20/12)
+
+Desmontagem direta do main.dol (Capstone):
+
+- `0x80031F6C: 3bff000c addi r31, r31, 0xC` - **passo real da entrada HXAB = 0xC
+  (CONFIRMADO)**;
+- `0x80031E4C: 801c0010 lwz r0, 0x10(r28)` - `FUN_80031DDC` realmente lê `+0x10`
+  da entrada; com passo 0xC isso é o `+4` da entrada seguinte (sobreposição
+  existente no código original, registrada como FATO, sem interpretação).
+
+## 18. Cadeia até a pose do osso - FECHADA até as matrizes (20/12)
+
+Consumidor de `+0xC0/+0xC4` localizado:
+
+- `FUN_800355AC(container_visual, mascara)` é o atualizador por frame do nó:
+  itera as entradas (`+0x34` contagem, `+0x38` base, `+0x3C` passo) e, para cada
+  entrada com `+0xC0 != 0` (animação HXAB ligada por `FUN_80035740`):
+  - modo normal: `FUN_80035258(tempo = container+0x54, entrada)`;
+  - modo blend (flag 2 em `+0x30`): calcula fator de blend de
+    `+0x58/+0x5C/+0x60` e chama `FUN_80035368(tempo, blend, entrada)`;
+  - ao final `FUN_80035500(container)`.
+- `FUN_80035258`: `entrada_hxab = *(*(entrada+0xC0)+4)`; avalia
+  `FUN_80034D78(tempo, entrada+0x98, hxab)`; aplica `+0xC4` conforme flags do
+  esqueleto (`ent+0x3C`→`+0x5C` bits `0x8000/0x4000`); avalia `+0xA4` por
+  `FUN_80035074` e `+0xB4` por `FUN_800351F4`; marca flag `0x400` em `+0x34`.
+- `FUN_80035368`: idem com blend, e aplica em matrizes por `FUN_8004C6DC` e
+  `FUN_80042B84`.
+
+Cadeia completa:
+
+```
+FBTI/.Mot -> FUN_800776B4 -> FUN_80031EDC (strides 0xC) -> FUN_80031DDC
+  -> FUN_80031D44/FUN_80031FE0 -> FUN_80034A78 (avaliador por tipo)
+FUN_80035740: liga entrada HXAB ao osso -> +0xC0; escala -> +0xC4; HXAB -> +0x48
+FUN_800355AC (por frame): tempo container+0x54, blend +0x58/+0x5C/+0x60
+  -> FUN_80035258/FUN_80035368
+      -> FUN_80034D78 (avalia HXAB) -> osso +0x98..+0xB4 (pose)
+      -> FUN_8004C6DC/FUN_80042B84 (matrizes)
+          -> matriz da entrada (+0x50) -> FUN_80031620 (ossos) -> GX
+```
+
+Pendente único: quem avança `container+0x54` (tempo do nó) a cada frame -
+provavelmente o relógio já localizado (`FUN_800AE9B4`/`FUN_80040728`), a
+confirmar por referências ao campo.
+
+### 18.1 Tempo do nó - escritores encontrados (20/12)
+
+| Função | Operação | Evidência |
+|---|---|---|
+| `FUN_80064B48` | `[+0x70]+0x54 = (float)param_1` | escritor direto do tempo |
+| `FUN_800B5018` | gerencia blend: se cruza 0, `+0x54 = *(HXAB+0x18) - FLOAT_80572C00`; grava `Player+0x10C` e `+0x58` | transição de animação |
+| `FUN_800B3B64` | copia `[+0x70]+0x54` para o nó `+0x1668` e chama `FUN_800355AC` | liga tempo à pose |
+| `FUN_8006B570` | reseta `+0x54 = FLOAT_805725D8` | inicialização |
+| `FUN_800C0298/800C0560/800C725C` | leem `+0x54` e chamam `FUN_802558E4(tempo)` | consumidores (conversão de tempo) |
+
+Conclusão: o tempo do nó é um float único por controlador, escrito na troca de
+animação (`FUN_800B3B64`/`FUN_800B5018`/`FUN_80064B48`) e consumido por
+`FUN_800355AC` (pose) e pelos conversores da família `0x800C`. A ligação exata
+com o relógio `FUN_800AE9B4` (que avança o tempo do objeto de trilhas, outro
+campo) permanece **P** - são dois tempos distintos (tempo de trilhas em C1+0x1C
+e tempo do controlador em [+0x70]+0x54).
+
 ## 12. Hipótese de trabalho para as saídas das trilhas (H, não comprovada)
 
 Os tamanhos das saídas de `FUN_8004049C` por canal são:
