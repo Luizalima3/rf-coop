@@ -50,6 +50,17 @@ class Falsa:
             return 100 + (self._chamadas_frame - 1) * self.frame_fim
         return self.mem.get(a, 0)
 
+    def ler(self, a, n):
+        """Leitura de bytes a partir das words simuladas (big-endian)."""
+        out = b""
+        for i in range(n):
+            addr = a + i
+            if (addr & ~3) in self.falhas:
+                return None
+            v = self.mem.get(addr & ~3, 0)
+            out += bytes([(v >> (8 * (3 - (addr % 4)))) & 0xFF])
+        return out
+
     def floats(self, a, n=1):
         vals = [self.u32(a + 4 * i) for i in range(n)]
         if any(v is None for v in vals):
@@ -177,3 +188,54 @@ def test_vtable_final_mudou():
     s = Falsa(_mem(), sequencias={PTR: [VT, 0x80363E80]})
     a = cap.amostra(s, SLOT)
     assert "vtable_mudou" in a["motivos"] and a["integra"] is False
+
+
+def test_leitura_tipadas_big_endian():
+    mem = {0x1000: 0x01020304, 0x1004: 0x3F800000}
+    s = Falsa(mem)
+    assert cap._u8(s, 0x1000) == 0x01
+    assert cap._u8(s, 0x1003) == 0x04
+    assert cap._u16(s, 0x1002) == 0x0304
+    assert cap._u32t(s, 0x1000) == 0x01020304
+    assert cap._f32(s, 0x1004) == 1.0
+
+
+def test_regiao_280_extraida_do_bloco():
+    mem = _mem()
+    mem[PTR + 0x280] = 0x00010203
+    mem[PTR + 0x284] = 0x04050607
+    dados, falhas = cap._ler_regiao(Falsa(mem), PTR)
+    assert falhas == []
+    bruto = bytes.fromhex(dados["regiao_280"]["hex"])
+    assert len(bruto) == 0x20
+    assert bruto[:8] == bytes([0, 1, 2, 3, 4, 5, 6, 7])
+    assert dados["tipados"]["0x282"]["valor"] == 2
+    assert dados["tipados"]["0x283"]["valor"] == 3
+    assert dados["tipados"]["0x284"]["valor"] == 4
+    assert dados["tipados"]["0x285"]["valor"] == 5
+
+
+def test_bytes_individuais_293_297_299_29c():
+    mem = _mem()
+    mem[PTR + 0x290] = 0x11223344
+    mem[PTR + 0x294] = 0x55667788
+    mem[PTR + 0x298] = 0x99AABBCC
+    mem[PTR + 0x29C] = 0xDDEEFF00
+    dados, _ = cap._ler_regiao(Falsa(mem), PTR)
+    tip = dados["tipados"]
+    assert tip["0x290"]["valor"] == 0x11223344          # word alinhada
+    assert tip["0x293"]["valor"] == 0x44                # byte dentro da word
+    assert tip["0x294"]["valor"] == 0x55667788
+    assert tip["0x297"]["valor"] == 0x88
+    assert tip["0x299"]["valor"] == 0xAA                # 0x99AABBCC: bytes 99 AA BB CC
+    assert tip["0x29C"]["valor"] == 0xDD
+
+
+def test_falha_na_regiao_registra_motivo():
+    mem = _mem()
+    dados, falhas = cap._ler_regiao(Falsa(mem, falhas=[PTR + 0x290]), PTR)
+    assert "falha_leitura_regiao_280" in falhas       # bloco cruza a falha
+    assert "falha_leitura_u32_0x290" in falhas
+    assert dados["regiao_280"]["hex"] is None
+    dados, falhas = cap._ler_regiao(Falsa(mem), PTR)
+    assert falhas == [] and dados["regiao_280"]["hex"] is not None

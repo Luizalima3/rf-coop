@@ -20,7 +20,7 @@ def _amostra(t, stick=(0.0, 0.0), ator=None, pos=(0.0, 0.0, 0.0), frame=100):
 def _fases(amostras):
     perfis = {nome: aa.perfil(lista, aa._chaves(amostras[0]))
               for nome, lista in aa.segmentar(amostras).items()}
-    return perfis, aa.comparar(perfis)
+    return perfis, aa.comparar(perfis, amostras)
 
 
 def test_estado_constante_que_muda_entre_parado_e_movimento():
@@ -30,8 +30,10 @@ def test_estado_constante_que_muda_entre_parado_e_movimento():
     for i in range(10, 20):
         amostras.append(_amostra(float(i), stick=(1.0, 0.0), ator={"0x290": 1}))
     _, cruz = _fases(amostras)
-    assert "ator.0x290" in cruz["candidatos_estado_animacao"]
-    assert cruz["constantes_por_fase"]["ator.0x290"]["parado"] == 0
+    assert "ator.0x290" in cruz["categorias"]["constante_valor_diferente"]
+    assert cruz["campos"]["ator.0x290"]["constantes"]["parado"] == 0
+    # correlacionado ao deslocamento sintetico: NAO e promovido a estado de animacao
+    assert "ator.0x290" not in cruz["candidatos_estado_animacao"]
 
 
 def test_mesma_quantidade_de_distintos_sem_mudar_de_valor():
@@ -49,7 +51,7 @@ def test_campo_que_varia_dentro_da_fase_nao_e_estado():
                    for i in range(10, 20)])
     _, cruz = _fases(amostras)
     assert "ator.0x290" not in cruz["candidatos_estado_animacao"]
-    assert "ator.0x290" in cruz["variaveis_na_fase"]
+    assert "variavel_na_fase" in cruz["campos"]["ator.0x290"]["categorias"]
 
 
 def test_fase_vazia_nao_quebra():
@@ -92,3 +94,23 @@ def test_vetores_de_posicao_e_stick():
     perfil = aa.perfil(amostras, ["pos_auth", "stick"])
     assert perfil["pos_auth"]["amplitude"][0] == 4.0
     assert perfil["stick"]["amplitude"] == [0.0, 0.0]
+
+
+def test_candidato_estado_quando_nao_correlacionado():
+    # duas fases arbitrarias, stick e posicao CONSTANTES: o campo 0 -> 1 nao
+    # correlaciona com stick nem deslocamento e vira candidato a estado
+    fase1 = [_amostra(float(i), stick=(0.5, 0.0), ator={"0x350": 0},
+                      pos=(1.0, 2.0, 3.0)) for i in range(10)]
+    fase2 = [_amostra(float(10 + i), stick=(0.5, 0.0), ator={"0x350": 1},
+                      pos=(1.0, 2.0, 3.0)) for i in range(10)]
+    amostras = fase1 + fase2
+    perfis = {"fase1": aa.perfil(fase1, aa._chaves(amostras[0])),
+              "fase2": aa.perfil(fase2, aa._chaves(amostras[0]))}
+    cruz = aa.comparar(perfis, amostras)
+    assert "ator.0x350" in cruz["candidatos_estado_animacao"]
+
+    # e o mesmo campo correlacionado ao stick NAO e candidato
+    for am in fase2:
+        am["stick"] = [1.0, 0.0]
+    cruz = aa.comparar(perfis, amostras)
+    assert "ator.0x350" not in cruz["candidatos_estado_animacao"]

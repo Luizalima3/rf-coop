@@ -65,6 +65,18 @@ class Sim:
             return self._proximo(endereco, 0x803500D0)
         return self._proximo(endereco, 0)
 
+    def ler(self, endereco, tamanho):
+        """Leitura de bytes a partir das filas simuladas (big-endian)."""
+        dados = b""
+        for i in range(tamanho):
+            addr = endereco + i
+            fila = self.mapa.get(addr & ~3)
+            palavra = fila[0] if fila else 0
+            if palavra is None:
+                return None
+            dados += bytes([(palavra >> (8 * (3 - (addr % 4)))) & 0xFF])
+        return dados
+
     def floats(self, endereco, n=1):
         v = self._proximo(endereco, tuple(0.0 for _ in range(n)))
         return list(v) if v is not None else None

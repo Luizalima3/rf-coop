@@ -68,7 +68,8 @@ def perfil(amostras: list[dict], chaves: list[str]) -> dict:
             amplitude = [round(max(p) - min(p), 3) if p else 0.0 for p in planos]
             out[chave] = {"n": len(vals), "distintos": dist, "amplitude": amplitude}
             continue
-        nums = [v for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool)]
+        nums = [v for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool)
+                and math.isfinite(float(v))]
         flts = []
         for v in nums:
             f = round(float(v), 4) if isinstance(v, float) else _como_float(v)
@@ -90,7 +91,8 @@ def perfil(amostras: list[dict], chaves: list[str]) -> dict:
 
 
 def _eh_monotonico(vals: list) -> bool:
-    nums = [v for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    nums = [v for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool)
+                and math.isfinite(float(v))]
     if len(nums) < 8 or len(set(nums)) < 8:
         return False
     return all(b >= a for a, b in zip(nums, nums[1:])) and nums[-1] > nums[0]
@@ -119,69 +121,197 @@ def segmentar(amostras: list[dict]) -> dict[str, list[dict]]:
     return fases
 
 
-def segmentar_por_velocidade(amostras: list[dict], limiar: float = 0.5) -> dict[str, list[dict]]:
-    """Fases pela VELOCIDADE REAL (deslocamento de pos_auth entre amostras).
+def _velocidade(atual, anterior, t_atual: float, t_anterior: float,
+                 max_intervalo: float) -> tuple[float | None, str]:
+    """Velocidade em unidades/s entre duas amostras, ou (None, motivo).
 
-    Nao assume que stick zerado = personagem parado: separa parado de verdade
-    (deslocamento ~0) de deslocamento sem stick ativo (inercia/IA/auto).
+    Regras: vetores de 3 componentes, finitos, dt > 0 e dt <= max_intervalo.
+    Uma lacuna de amostras NAO e tratada como intervalo continuo.
     """
-    fases = {"parado_real": [], "mov_sem_stick": [], "mov_com_stick": []}
-    anterior = None
-    for a in amostras:
-        if not a.get("integra"):
+    if not atual or not anterior or len(atual) != 3 or len(anterior) != 3:
+        return None, "posicao_ausente"
+    if not all(math.isfinite(v) for v in list(atual) + list(anterior)):
+        return None, "posicao_nao_finita"
+    dt = t_atual - t_anterior
+    if dt <= 0:
+        return None, "intervalo_invalido"
+    if dt > max_intervalo:
+        return None, "lacuna_de_amostras"
+    return _dist_vet(atual, anterior) / dt, "ok"
+
+
+def segmentar_por_velocidade(amostras: list[dict], limiar: float = 1.0,
+                             max_intervalo: float = 0.5) -> dict[str, list[dict]]:
+    """Fases pela VELOCIDADE REAL (deslocamento / intervalo de tempo).
+
+    limiar em unidades/s (padrao 1,0): abaixo disso e parado. Justificativa:
+    o jitter de posicao entre amostras fica abaixo de ~0,05 unidades; a 10-30 Hz
+    isso e < 1,5 u/s, enquanto o personagem anda na casa das centenas de u/s.
+    max_intervalo (padrao 0,5 s): 5-15x o periodo nominal; acima disso a amostra
+    e indeterminada e NAO conecta com a seguinte.
+    Marca no proprio dicionario da amostra a classe e o motivo.
+    """
+    fases: dict[str, list[dict]] = {"parado_real": [], "mov_sem_stick": [],
+                                   "mov_com_stick": [], "indeterminado": []}
+    anterior = None  # (pos, t) da ultima amostra valida e contigua
+    for am in amostras:
+        if not am.get("integra"):
+            anterior = None
             continue
-        pos = a.get("pos_auth")
-        vel = _dist_vet(pos, anterior) if pos and anterior else 0.0
-        anterior = pos
-        stick = a.get("stick") or [0.0, 0.0]
-        mag = (stick[0] ** 2 + stick[1] ** 2) ** 0.5
-        if vel <= limiar:
-            fases["parado_real"].append(a)
-        elif mag >= 0.2:
-            fases["mov_com_stick"].append(a)
+        pos = am.get("pos_auth")
+        velocidade, motivo = (None, "primeira_amostra") if anterior is None else _velocidade(
+            pos, anterior[0], am["t"], anterior[1], max_intervalo)
+        if velocidade is None:
+            classe = "indeterminado"
+            anterior = (pos, am["t"]) if pos else None
+            if pos:
+                anterior = (pos, am["t"])
         else:
-            fases["mov_sem_stick"].append(a)
+            stick = am.get("stick") or [0.0, 0.0]
+            mag = (stick[0] ** 2 + stick[1] ** 2) ** 0.5
+            if velocidade <= limiar:
+                classe = "parado_real"
+            elif mag >= 0.2:
+                classe = "mov_com_stick"
+            else:
+                classe = "mov_sem_stick"
+            anterior = (pos, am["t"])
+        am["classe"] = classe
+        am["velocidade"] = round(velocidade, 3) if velocidade is not None else None
+        am["motivo_classe"] = motivo
+        fases[classe].append(am)
     return fases
 
 
-def comparar(perfis: dict[str, dict]) -> dict:
-    """Campos CONSTANTES dentro de cada fase, mas com VALOR diferente entre fases.
+MEM1 = (0x80000000, 0x81800000)
+MEM2 = (0x90000000, 0x94000000)
+CATEGORIAS = ("constante_valor_diferente", "variavel_na_fase",
+              "correlacionado_stick", "correlacionado_deslocamento",
+              "estrutural", "sem_significado", "candidato_estado_animacao")
+MIN_AMOSTRAS_FASE = 5
+MAX_AUSENCIA = 0.5
+LIMIAR_CORR = 0.7
 
-    Compara os valores, nao apenas a quantidade de valores distintos: um campo
-    que vale 0 em todas as amostras paradas e 1 em todas as amostras de
-    movimento e candidato mesmo tendo 1 valor distinto em cada fase.
+
+def _parece_ponteiro(v) -> bool:
+    return (isinstance(v, int) and v % 4 == 0
+            and (MEM1[0] <= v < MEM1[1] or MEM2[0] <= v < MEM2[1]))
+
+
+def _corr_pares(xs, ys) -> float:
+    pares = [(x, y) for x, y in zip(xs, ys)
+             if isinstance(x, (int, float)) and isinstance(y, (int, float))
+             and math.isfinite(float(x)) and math.isfinite(float(y))]
+    if len(pares) < 3:
+        return 0.0
+    xs2 = [p[0] for p in pares]
+    ys2 = [p[1] for p in pares]
+    mx, my = sum(xs2) / len(xs2), sum(ys2) / len(ys2)
+    sx = math.sqrt(sum((x - mx) ** 2 for x in xs2))
+    sy = math.sqrt(sum((y - my) ** 2 for y in ys2))
+    if sx == 0 or sy == 0:
+        return 0.0
+    return sum((xs2[i] - mx) * (ys2[i] - my) for i in range(len(xs2))) / (sx * sy)
+
+
+def _series_auxiliares(amostras: list[dict]):
+    stick, desloc = [], []
+    anterior = None
+    for am in amostras:
+        if not am.get("integra"):
+            continue
+        st = am.get("stick") or [0.0, 0.0]
+        stick.append((st[0] ** 2 + st[1] ** 2) ** 0.5)
+        pos = am.get("pos_auth")
+        desloc.append(_dist_vet(pos, anterior) if pos and anterior else 0.0)
+        anterior = pos
+    return stick, desloc
+
+
+def comparar(perfis: dict[str, dict], amostras: list[dict] | None = None,
+             min_amostras: int = MIN_AMOSTRAS_FASE,
+             max_ausencia: float = MAX_AUSENCIA,
+             limiar_corr: float = LIMIAR_CORR) -> dict:
+    """Classifica os campos cruzando fases e series auxiliares.
+
+    Distingue valor constante por fase (comparando VALORES), campo que varia
+    dentro da fase, correlacao com stick e com deslocamento, campo estrutural
+    (parece ponteiro) e candidato a estado de animacao. Nao classifica um campo
+    como animacao apenas porque ele muda durante o movimento.
     """
-    referencia = "parado" if "parado" in perfis else "parado_real"
-    if referencia not in perfis:
-        return {}
-    movimento = {f: p for f, p in perfis.items()
-                 if f not in (referencia, "parado2")}
-    if not movimento:
+    referencia = ("parado" if "parado" in perfis
+                  else "parado_real" if "parado_real" in perfis
+                  else next(iter(perfis), None))
+    if referencia is None or len(perfis) < 2:
         return {}
     comuns = set.intersection(*(set(p) for p in perfis.values()))
-    tabela = {}
-    variaveis = {}
+    stick, desloc = _series_auxiliares(amostras or [])
+    valores_serie = {}
+    if amostras:
+        validas = [am for am in amostras if am.get("integra")]
+        for c in comuns:
+            valores_serie[c] = _valores(validas, c)
+
+    categorias = {nome: [] for nome in CATEGORIAS}
+    campos: dict[str, dict] = {}
     for c in comuns:
-        constantes = {}
-        for fase, perfil_fase in perfis.items():
-            info = perfil_fase.get(c, {})
-            if info.get("distintos") == 1:
-                constantes[fase] = info.get("valor_constante")
-        if referencia in constantes:
-            mudam = {f: v for f, v in constantes.items()
-                     if f != referencia and v != constantes[referencia]}
-            if mudam:
-                tabela[c] = {referencia: constantes[referencia], **mudam}
-        distintos_fases = {f: p.get(c, {}).get("distintos", 0) for f, p in perfis.items()}
-        if any(v > 1 for v in distintos_fases.values()):
-            variaveis[c] = distintos_fases
+        infos = {f: p.get(c, {}) for f, p in perfis.items()}
+        com_dados = {f: i for f, i in infos.items() if i.get("n", 0) > 0}
+        total = sum(i.get("n", 0) + i.get("ausentes", 0) for i in com_dados.values())
+        ausentes = sum(i.get("ausentes", 0) for i in com_dados.values())
+        amostras_ok = (len(com_dados) >= 2
+                       and all(i.get("n", 0) >= min_amostras for i in com_dados.values()))
+        ausencia_ok = total == 0 or ausentes / total <= max_ausencia
+        constantes = {f: i["valor_constante"] for f, i in infos.items()
+                      if i.get("distintos") == 1 and "valor_constante" in i}
+        valores_fases = {v for v in constantes.values()}
+        categoria_campo = set()
+
+        if amostras_ok and ausencia_ok and referencia in constantes:
+            diferentes = {f: v for f, v in constantes.items()
+                          if f != referencia and v != constantes[referencia]}
+            if diferentes:
+                categoria_campo.add("constante_valor_diferente")
+        if any(i.get("distintos", 0) > 1 for i in infos.values()):
+            categoria_campo.add("variavel_na_fase")
+
+        estrutural = (constantes and all(_parece_ponteiro(v) for v in constantes.values()))
+        if valores_fases and sum(1 for v in valores_fases if _parece_ponteiro(v)) > len(valores_fases) / 2:
+            estrutural = True
+        if estrutural:
+            categoria_campo.add("estrutural")
+
+        corr_stick = corr_desloc = None
+        if valores_serie.get(c) is not None:
+            corr_stick = _corr_pares(valores_serie[c], stick[:len(valores_serie[c])])
+            corr_desloc = _corr_pares(valores_serie[c], desloc[:len(valores_serie[c])])
+            if abs(corr_stick) >= limiar_corr:
+                categoria_campo.add("correlacionado_stick")
+            if abs(corr_desloc) >= limiar_corr:
+                categoria_campo.add("correlacionado_deslocamento")
+
+        if ("constante_valor_diferente" in categoria_campo
+                and "estrutural" not in categoria_campo
+                and "correlacionado_stick" not in categoria_campo
+                and "correlacionado_deslocamento" not in categoria_campo):
+            categoria_campo.add("candidato_estado_animacao")
+        if not categoria_campo:
+            categoria_campo.add("sem_significado")
+
+        for cat in categoria_campo:
+            categorias[cat].append(c)
+        campos[c] = {"categorias": sorted(categoria_campo),
+                     "corr_stick": round(corr_stick, 3) if corr_stick is not None else None,
+                     "corr_desloc": round(corr_desloc, 3) if corr_desloc is not None else None,
+                     "constantes": {f: v for f, v in constantes.items()}}
+
     contadores = sorted(
         c for c in comuns
-        if any(p.get(c, {}).get("monotonico") for p in movimento.values()))
-    return {"candidatos_estado_animacao": sorted(tabela),
-            "constantes_por_fase": tabela,
-            "variaveis_na_fase": variaveis,
-            "candidatos_contador_quadro": contadores}
+        if c != "frame"  # 0x80570FF4 e retrace de video, nao quadro de animacao
+        and any(p.get(c, {}).get("monotonico") for p in perfis.values()))
+    return {"categorias": categorias, "campos": campos,
+            "candidatos_contador_quadro": contadores,
+            "candidatos_estado_animacao": categorias["candidato_estado_animacao"]}
 
 
 def main(argv=None) -> int:

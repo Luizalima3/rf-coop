@@ -170,6 +170,69 @@ def _u(s, a):
     return s.u32(a)
 
 
+def _u8(s, a):
+    b = s.ler(a, 1)
+    return b[0] if b else None
+
+
+def _u16(s, a):
+    b = s.ler(a, 2)
+    return int.from_bytes(b, "big") if b and len(b) == 2 else None
+
+
+def _u32t(s, a):
+    b = s.ler(a, 4)
+    return int.from_bytes(b, "big") if b and len(b) == 4 else None
+
+
+def _f32(s, a):
+    v = _u32t(s, a)
+    return round(struct.unpack(">f", struct.pack(">I", v))[0], 4) if v is not None else None
+
+
+def _bloco(s, a, n):
+    b = s.ler(a, n)
+    return b if b and len(b) == n else None
+
+
+REGIAO = (0x280, 0x2A0)  # bloco contiguo preservado
+# leituras tipadas individuais: (offset, largura, tipo)
+TIPADOS = ((0x282, 1, "u8"), (0x283, 1, "u8"), (0x284, 1, "u8"), (0x285, 1, "u8"),
+           (0x290, 4, "u32"), (0x293, 1, "u8"), (0x294, 4, "u32"),
+           (0x297, 1, "u8"), (0x299, 1, "u8"), (0x29C, 1, "u8"))
+
+
+def _ler_regiao(s, p: int) -> tuple[dict, list[str]]:
+    """Bloco bruto +0x280..+0x2A0 e extracoes tipadas individuais.
+
+    Cada campo registra endereco, offset, largura, valor e falha.
+    Bytes sao lidos individualmente (lbz) - nunca um word desalinhado.
+    """
+    inicio, fim = REGIAO
+    bruto = _bloco(s, p + inicio, fim - inicio)
+    dados = {"regiao_280": {
+        "inicio": f"0x{p + inicio:08X}", "tamanho": fim - inicio,
+        "hex": bruto.hex() if bruto else None}}
+    falhas = [] if bruto else ["falha_leitura_regiao_280"]
+    tipados = {}
+    for off, largura, tipo in TIPADOS:
+        endereco = p + off
+        if tipo == "u8":
+            valor = _u8(s, endereco)
+        elif tipo == "u32":
+            valor = _u32t(s, endereco)
+        else:
+            valor = None
+        chave = f"0x{off:03X}"
+        tipados[chave] = {"endereco": f"0x{endereco:08X}", "offset": f"0x{off:03X}",
+                          "largura": largura, "tipo": tipo, "valor": valor}
+        if valor is None:
+            tipados[chave]["falha"] = f"falha_leitura_{tipo}_{chave}"
+            falhas.append(f"falha_leitura_{tipo}_{chave}")
+    dados["tipados"] = tipados
+    return dados, falhas
+
+
 def _ler_campos(s, p: int) -> tuple[dict, list[str]]:
     """Campos dependentes do ponteiro, com falha registrada offset a offset.
 
@@ -255,6 +318,10 @@ def amostra(s: SessaoLeitura, slot: int) -> dict:
     campos, falhas_campos = _ler_campos(s, p1)
     d.update(campos)
     motivos.extend(falhas_campos)
+
+    regiao, falhas_regiao = _ler_regiao(s, p1)
+    d.update(regiao)
+    motivos.extend(falhas_regiao)
     if campos["player_obj"] is not None:
         d["player_obj"] = f"0x{campos['player_obj']:08X}"
 
@@ -399,7 +466,9 @@ def main(argv=None) -> int:
             pass
 
     dados = {"pid": a.pid, "slot": a.slot, "rotulo": a.rotulo, "quando": ts,
-             "hz": a.hz, "segundos": a.segundos, "amostras": out}
+             "hz": a.hz, "segundos": a.segundos,
+             "hz_efetivo": round(len(out) / max(time.time() - t0, 1e-9), 2),
+             "amostras": out}
     if interrompida:
         dados["observacao"] = interrompida
     dados["resumo"] = resumo(out)

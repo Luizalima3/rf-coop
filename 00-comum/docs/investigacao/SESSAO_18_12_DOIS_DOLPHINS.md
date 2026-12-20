@@ -176,6 +176,43 @@ girar no lugar (stick em 4 direções) → 10 s ataque com ferramenta → 10 s p
 (raiz +0x70: entradas +0x34 flags, +0x50 matriz, +0x5C callback) e o sistema de
 ossos - é lá que o estado/quadro de animação deve estar.
 
+### 4.11 Auditoria das capturas - reconciliação por código (19/12)
+
+**+0x290 resolvido (C):** em `FUN_800C0808` o estado é `param_9[0xa4]` - índice
+de array int* -> byte `0xA4*4 = 0x290`. O switch tem casos `0x11` e `0x12`, e
+outras funções do pool[0] testam `0x18/0x19/0x1A` (`FUN_8006B8C4`,
+`FUN_8006D7CC`, `FUN_800779B0`). O word é a máquina de estados de
+input/ação do pool[0], com domínio 0..0x1A+. A captura de 0/1 é subconjunto
+(idle/ativo), não outra grandeza. `FUN_80066204:78` zera só um u16 em +0x290.
+Não é estado de animação.
+
+**+0x268 por classe:**
+- classe do ator `0x80363E80`: `FUN_80093AD4` grava a raiz alocada
+  (`+0x268 = puVar5`), `FUN_80072AC4/800731EC/80073390` a passam a
+  `FUN_800CF718/688/790` (registro/liberação) e `FUN_80093A5C` a zera. Raiz
+  visual (C).
+- classe do pool[0] `0x803500D0`: a captura mostra floats variáveis
+  (`0x3E175800`, `0x41 980000`...) só com stick ativo; NÃO é ponteiro.
+  DESCONHECIDO.
+- Atenção: `FUN_80066204:58,352` escreve `param_1[0x268]` - índice de array,
+  byte `0x268*4 = 0x9A0`, NÃO o byte 0x268. Não confundir.
+
+**+0x14:** yaw candidato; valores observados em `[-π, π]` (radianos), inclusive
+parado. Não é estado de animação.
+
+**Analisador:** velocidade real = deslocamento/Δt com validação de posição,
+finitude, dt > 0, lacunas (não conecta amostras através de falha) e classe
+`indeterminado`; `frame` (retrace) excluído de contadores de animação;
+classificação por categorias (constante com valor diferente, variável na fase,
+correlacionado a stick, correlacionado a deslocamento, estrutural, sem
+significado, candidato a estado) com mínimos por fase e limite de ausências.
+
+**Capturador:** leitura tipada u8/u16/u32/f32 e bloco contínuo
+`+0x280..+0x2A0` preservado em hex, com endereço/offset/largura/valor/falha por
+campo; `hz_efetivo` medido. Multi-slot mantido por captura (justificativa:
+integridade temporal por frame/ponteiro e compatibilidade); para comparar
+origem e destino, rodar duas capturas em paralelo, uma por PID.
+
 ### 4.3 Instrumentação e origem do deslocamento residual (19/12)
 
 - **Alvo fixo** (`medir_deriva_puppet.py`, 40 s, 200 amostras): erro final `0,000`
