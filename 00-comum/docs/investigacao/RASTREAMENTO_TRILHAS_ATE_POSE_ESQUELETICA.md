@@ -126,3 +126,29 @@ campos `trilha+0x1C..+0x2A` e para a base do array de trilhas
 (`[Player+0x70]+0x70+0x0C`), restringindo aos módulos do modelo visual. Sem isso,
 nenhuma nova captura é justificável: ela repetiria dados sem saber quem os
 consome.
+
+## 11. Ghidra: ambiente e primeiras consultas (20/12)
+
+- Ghidra 12.2 local em `E:\GAMES\mod\ghidra_12.2_PUBLIC_20261016\ghidra_12.2_PUBLIC`
+  (headless funcional; Java 25). `pyghidra 3.2.0` instalado e operando com
+  `GHIDRA_INSTALL_DIR`.
+- Projeto `RFCoop` (temp, fora do Git) importado de
+  `main_dol_para_desassemblador.elf` (ELF32 PPC BE, entrada `0x8000403C`);
+  análise automática concluída (94 s, "Analysis succeeded").
+- Consultas (`consultar_ghidra.py`):
+  - `FUN_80040728` - **13 chamadores** por referência: `FUN_80083F8C`,
+    `FUN_800AE9B4`, `FUN_8014F2CC`, `FUN_80180028`, `FUN_8018B458`,
+    `FUN_801CC49C`, `FUN_801D0318`, `FUN_801DC890`, `FUN_801E7230`,
+    `FUN_8020B8B0`, `FUN_8020FA60`, `FUN_80222BB4`, `FUN_801AE440`.
+  - `FUN_800AE9B4` e `FUN_8004049C`: sem referência no modelo do Ghidra,
+    **mas** o binário tem `bl` direto (verificado por Capstone em
+    `FUN_800B5F28`: alvos `0x800AE9B4`, `0x802337A0`, `0x80233A2C`, ...).
+    Limitação conhecida do modelo de referências do Ghidra nesta base -
+    não usar "sem xref" como prova de ausência.
+- Varredura por registrador-base no DOL (`varrer_padrao_animacao.py`):
+  `fn_800309E0` acessa `+0x34..+0x44` no mesmo registrador; a leitura mostra que
+  é o inicializador de **RenderEntity**, não da trilha. Os offsets `+0x34..+0x44`
+  existem em **duas estruturas distintas** - armadilha documentada (H).
+- Padrão ANIM_OBJ (`+0x0C/+0x10/+0x14/+0x1C` na mesma variável) nos chamadores
+  descompilados: **nenhum** match acima do limiar - o consumidor das trilhas
+  continua **P**.
