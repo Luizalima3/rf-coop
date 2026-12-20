@@ -1,5 +1,12 @@
 # AUDITORIA DO PIPELINE NATIVO DE ANIMAÇÃO - Rune Factory: Frontier
 
+> **CORRECAO (20/12/2026) - ver investigacao/AUDITORIA_CAMPOS_PLAYER_E_RELOGIO_ANIMACAO.md:**
+> Player+0x166C (= +0x59B) e ponteiro de emissor de efeito NW4R, NAO controlador de
+> animacao nem contador de quadro; Player+0x1668 (= +0x59A) e o handle/modelo visual.
+> O quadro de animacao do Player NAO foi localizado. O pipeline dos atores humanoides
+> (0x80363E80, componentes em +0x26C) e distinto do Player Object (0x80366250).
+> Proximo objetivo: relogio de animacao do no visual (FUN_800AE9B4/FUN_80040728).
+
 > Data: 20/12/2026 · Natureza: engenharia reversa ESTÁTICA (decomp versionado em
 > `01-engenharia-reversa/decomp/decomp_ruf/`). Nenhum Dolphin acessado, nenhuma
 > captura, nenhuma escrita. Referências externas (Co-op Anything, ss-coop) usadas
