@@ -380,3 +380,45 @@ Classificação: **C** - layout do container e seleção por tipo; **C** - ausê
 de escritores de `+0x58` na família auditada; **P** - escritores reais do
 callback, callbacks concretos, mecanismo temporal; **H** - estado temporal
 dentro do recurso visual.
+
+## 16. Escritor de filho+0x58 LOCALIZADO: FUN_8007B13C (20/12)
+
+A busca anterior era incompleta (só os 8 construtores). O escritor está num
+helper:
+
+```c
+void FUN_8007B13C(int registro, void *callback) {
+  if (callback == 0) callback = &LAB_8007B158;   // callback padrão
+  *(void **)(registro + 0x58) = callback;
+}
+```
+
+Chamadores e callbacks instalados:
+
+| Chamador | Callback | Contexto |
+|---|---|---|
+| `FUN_800309E0:30` | `LAB_8007B158` (padrão) | criação genérica de filho |
+| `FUN_800622F8:100` | **`FUN_800652E8`** | montagem visual do **Player** |
+| `FUN_801AA610:38` | `FUN_801AA230` | outro subsistema |
+| `FUN_801AB750:81` | `FUN_801AB5F0` | outro subsistema |
+| `FUN_801AC5E4:40` | `FUN_801AA230` | outro subsistema |
+| `FUN_8020CE7C:26` | `FUN_8020D17C` | outro subsistema |
+
+Callback padrão `LAB_8007B158` (PPC):
+```
+8007B158: mr    r5, r4
+8007B15C: lwz   r3, 0x30(r4)
+8007B160: lwz   r4, 0x4C(r4)
+8007B164: lwz   r5, 0x50(r5)
+8007B168: b     0x802337A0        ; composição de matriz (tail call)
+```
+Não é temporal: apenas compõe a matriz do filho.
+
+`FUN_800652E8` (callback do Player, 9946 B de decomp): compõe a matriz
+(`FUN_802337A0(+0x30, +0x4C, +0x50)`), consulta `filho+0x60` e a vtable `+0x90`,
+normaliza vetores (`FUN_802343A4/3440/343E4`) e atualiza orientação. Nenhum
+relógio/quadro identificado na parte analisada - **P**.
+
+Estado: pelo menos UM ponteiro real de `+0x58` teve a origem identificada
+(`FUN_8007B13C` ← `FUN_800622F8`, valor `FUN_800652E8`); o callback foi aberto,
+mas o estado temporal que ele atualiza ainda não foi demonstrado.
