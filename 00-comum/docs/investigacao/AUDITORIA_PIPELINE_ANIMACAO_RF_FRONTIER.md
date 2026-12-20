@@ -422,3 +422,46 @@ relógio/quadro identificado na parte analisada - **P**.
 Estado: pelo menos UM ponteiro real de `+0x58` teve a origem identificada
 (`FUN_8007B13C` ← `FUN_800622F8`, valor `FUN_800652E8`); o callback foi aberto,
 mas o estado temporal que ele atualiza ainda não foi demonstrado.
+
+## 17. Auditoria dos callbacks restantes de filho+0x58 (20/12)
+
+Correspondência chamador → callback (argumentos no decomp, conjunto já provado):
+
+| Chamador | Callback instalado | Registro/contexto |
+|---|---|---|
+| `FUN_800309E0:30` | `LAB_8007B158` (padrão) | filho genérico da árvore |
+| `FUN_800622F8:100` | `FUN_800652E8` | visual do Player |
+| `FUN_801AA610:38` | `FUN_801AA230` | filho de `+0x60` = ator (`piVar9`) |
+| `FUN_801AB750:81` | `FUN_801AB5F0` | - |
+| `FUN_801AC5E4:40` | `FUN_801AA230` | - |
+| `FUN_8020CE7C:26` | `FUN_8020D17C` | - |
+
+Corpos auditados:
+
+- **`FUN_801AA230`**: compõe a matriz do filho (`FUN_802337A0(+0x30,+0x4C,+0x50)`),
+  calcula orientação contra outro ator e mantém um **acumulador de ângulo
+  suavizado** em `ator+0xF14` (`piVar9[0x3C5]`, guardado como float em int) com
+  clamp/wrap angular e escala temporária das linhas da matriz. É
+  transformação/orientação com suavização - **NÃO** é relógio de animação
+  (sem id de animação, sem duração de quadro, sem progressão de quadro).
+  Classificação: transformação (C); não-temporal (F).
+- **`FUN_801AB5F0`**: monta matriz identidade-escalar, chama
+  `FUN_8004220C(*(filho+0x18)+0xE4 como short)` e multiplica duas matrizes
+  (`FUN_802337A0` com `filho+0x13` e `filho+0xC`). Transformação pura (C),
+  sem estado temporal.
+- **`FUN_8020D17C`** (8630 B): 20 chamadas a `0x80262C68`, 6 a `0x802343E4`,
+  normalizações e composição de matriz. As únicas escritas com deslocamentos
+  `0x54/0x58/0x1C` são **na pilha** (`0x8020D6EC stw r3,0x54(r1)`,
+  `0x8020D6FC stw r4,0x58(r1)`, `0x8020D74C stfs f0,0x1c(r1)`) - nenhum campo
+  temporal persistente escrito. Transformação/orientação (C); sem estado
+  temporal (F).
+
+**Conclusão geral:** nenhum dos cinco callbacks de update auditados
+(`LAB_8007B158`, `FUN_800652E8`, `FUN_801AA230`, `FUN_801AB5F0`,
+`FUN_8020D17C`) avança estado temporal de animação - todos compõem
+matrizes/orientação. A ausência de evidência fica limitada às funções
+efetivamente examinadas (não é prova universal).
+
+**Próxima frente recomendada (independente):** rastrear o recurso de animação
+`FUN_8007095C / FUN_800BEDE4 → componente+0x70 → FUN_800F31D8 / FUN_800F2E7C /
+FUN_800F3044`, procurando quem atualiza o quadro ou o tempo do recurso.
