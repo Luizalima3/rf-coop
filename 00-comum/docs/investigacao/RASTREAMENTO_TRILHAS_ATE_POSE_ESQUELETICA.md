@@ -152,3 +152,31 @@ consome.
 - Padrão ANIM_OBJ (`+0x0C/+0x10/+0x14/+0x1C` na mesma variável) nos chamadores
   descompilados: **nenhum** match acima do limiar - o consumidor das trilhas
   continua **P**.
+- Busca ampla dos escritores de `+0x34..+0x44` no decomp: dezenas de estruturas
+  não relacionadas (ex.: `FUN_800F6CD0` inicializa objeto por tabela de cena em
+  `DAT_803D19FC/1A00/1A04`, não o objeto de animação) - coincidência de offset
+  NÃO é prova. Nenhum inicializador da trilha foi confirmado.
+- Conclusão operacional: resolver a vtable dos canais exige leitura do objeto em
+  runtime (`[Player+0x70]+0x70`) ou fluxo de dados por endereço efetivo que as
+  referências estáticas do Ghidra não fornecem para objetos de heap.
+
+## 12. Hipótese de trabalho para as saídas das trilhas (H, não comprovada)
+
+Os tamanhos das saídas de `FUN_8004049C` por canal são:
+
+| Canal | Saída | Tamanho |
+|---|---|---|
+| 1 | `+0x1C..+0x1E` | 3 bytes |
+| 2 | `+0x20..+0x22` | 3 bytes |
+| 3 | `+0x23` | 1 byte (float escalado) |
+| 4 | `+0x24..+0x26` | 3 bytes |
+| 5 | `+0x28..+0x2A` | 3 bytes |
+
+O padrão 3+3+1+3+3 é compatível com **dois pares RGB + alpha** (animação de cor de
+material) ou com **dois vetores de 3 componentes + 1 escalar** (rotação/posição
+comprimidas). NÃO há evidência para escolher entre as duas.
+
+Consequência metodológica: o relógio localizado em `Player+0x70` pode pertencer a
+um objeto de animação de material/textura, e não ao esqueleto. Não usar esse
+relógio como prova de "quadro da animação do personagem" até resolver a vtable
+dos canais.
