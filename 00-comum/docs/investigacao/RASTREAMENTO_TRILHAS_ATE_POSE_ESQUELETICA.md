@@ -160,6 +160,53 @@ consome.
   runtime (`[Player+0x70]+0x70`) ou fluxo de dados por endereço efetivo que as
   referências estáticas do Ghidra não fornecem para objetos de heap.
 
+## 13. Evidência PPC do mecanismo dos canais (20/12)
+
+Desmontagem real de `FUN_8004049C` (main.dol, Capstone PPC32 BE), canal 1:
+
+```
+800405BC: 809f0034  lwz    r4, 0x34(r31)      ; r4 = objeto do canal 1
+800405C0: 2c040000  cmpwi  r4, 0
+800405C4: 41820030  beq    0x800405F4
+800405C8: 81840014  lwz    r12, 0x14(r4)      ; r12 = vtable+0x14
+800405CC: fc20f890  fmr    f1, f31           ; f1 = tempo
+800405D0: 38610018  addi   r3, r1, 0x18      ; r3 = buffer de saida (pilha)
+800405D4: 7d8903a6  mtctr  r12
+800405D8: 4e800421  bctrl                    ; metodo(buffer, canal, tempo)
+800405DC: 88010018  lbz    r0, 0x18(r1)
+800405E0: 981f001c  stb    r0, 0x1c(r31)     ; copia 3 bytes para a trilha
+800405E4: 88010019  lbz    r0, 0x19(r1)
+800405E8: 981f001d  stb    r0, 0x1d(r31)
+800405EC: 8801001a  lbz    r0, 0x1a(r1)
+800405F0: 981f001e  stb    r0, 0x1e(r31)
+```
+
+O mesmo padrão se repete para `+0x38` (buffer `r1+0x14` → `+0x20..+0x22`),
+`+0x40` (`r1+0x10` → `+0x24..+0x26`), `+0x44` (`r1+0xC` → `+0x28..+0x2A`) e
+`+0x3C` (`r1+0x8` → float escalado por `FLOAT_80571FE0` → byte `+0x23`).
+
+Assinatura CONFIRMADA do método de canal:
+`void *metodo(void *buffer_saida, void *canal, float tempo)` - o primeiro
+argumento é um buffer de 3 bytes (ou 1 float no canal 3) preenchido pelo canal.
+
+Tabela individual dos cinco canais:
+
+| Canal | Campo | Ponteiro | Vtable | Método | Tipo de saída | Destino |
+|---|---|---|---|---|---|---|
+| 1 | `+0x34` | P (set por inicializador desconhecido) | P | `vtable+0x14` (C) | 3 bytes (C) | `+0x1C..+0x1E` (C) |
+| 2 | `+0x38` | P | P | `vtable+0x14` (C) | 3 bytes (C) | `+0x20..+0x22` (C) |
+| 3 | `+0x3C` | P | P | `vtable+0x14` (C) | 1 float (C) | `+0x23` escalado (C) |
+| 4 | `+0x40` | P | P | `vtable+0x14` (C) | 3 bytes (C) | `+0x24..+0x26` (C) |
+| 5 | `+0x44` | P | P | `vtable+0x14` (C) | 3 bytes (C) | `+0x28..+0x2A` (C) |
+
+Construtores/vtables dos canais: **NÃO resolvidos (P)**. O ponteiro é carregado
+de `trilha+0xNN`; quem grava esses ponteiros não foi localizado no decomp
+estaticamente.
+
+Relação com a pose esquelética: **não demonstrada**. `FUN_80031620` e
+`FUN_8004CC20` compõem/carregam matrizes de ossos no desenho, mas nenhum
+caminho de dados ligando `+0x1C..+0x2A` a eles foi encontrado.
+
 ## 12. Hipótese de trabalho para as saídas das trilhas (H, não comprovada)
 
 Os tamanhos das saídas de `FUN_8004049C` por canal são:
