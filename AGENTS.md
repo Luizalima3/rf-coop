@@ -1,9 +1,19 @@
-# Regras técnicas do RF-Coop (05/12/2026)
+# Regras técnicas do RF-Coop (atualizado 19/12/2026)
+
+> **FRENTE ATUAL: Memory-Sync Co-op — dois Dolphins independentes com puppet.**
+> As frentes antigas (dois Player Objects numa instância; spawn PC07 com W2/W4)
+> são HISTÓRICO e não devem ser retomadas como caminho principal.
+> Fontes: `00-comum/docs/INDICE_CONTINUIDADE_IA.md` (bloco corrente no topo),
+> `00-comum/docs/ESTADO_CONSOLIDADO.md` (bloco corrente no topo) e
+> `00-comum/docs/investigacao/SESSAO_18_12_DOIS_DOLPHINS.md`.
+
+## Regras gerais (valem para toda sessão)
 
 1. Nunca inventar endereços, funções ou resultados. Distinguir fato, hipótese e teste pendente.
 2. Antes de afirmar que algo funciona, apresentar evidência: leitura de RAM com
    controle positivo, diff de imagem A/B ou teste automatizado executado.
-3. `docs/ESTADO_ATUAL.md` (em `00-comum/docs/`) prevalece sobre documentos antigos.
+3. `00-comum/docs/ESTADO_CONSOLIDADO.md` prevalece sobre documentos antigos
+   (em divergência, vale o bloco corrente do topo).
 4. Não usar `0x8003CE20` como hook — é `blr`. Hook auditado é `0x800F35E8`.
 5. `0x804B9F14` não é fonte autoritativa de posição (o jogo a reescreve).
 6. Não tratar ponteiro não-nulo de slot como slot ocupado; usar o word de estado em
@@ -11,7 +21,9 @@
 7. Não considerar `class_id = 0x23` como prova de Raguna renderizável.
 8. Não misturar ModernGekko com códigos Gecko; são frentes diferentes.
 9. Não escrever em ROM, save, memória do jogo ou cave sem backup, plano de reversão e
-   autorização explícita.
+   **autorização explícita do usuário por operação** (escritas autorizadas até hoje:
+   mailbox2 do puppet, tabela de classe do slot 5, hook de spawn; sempre com
+   backup + rollback validado).
 10. Não fazer commit/push sem relatório e autorização.
 11. Materiais proprietários (`sys/`, `disc/`, `rom_extraida/`, `dat_extraido/`,
     `decomp_ruf/functions/`) permanecem locais e fora do Git.
@@ -22,13 +34,87 @@
     (ver `00-comum/docs/organizacao/REGRAS_ORGANIZACAO_ARQUIVOS.md`).
 14. Central de documentação única: `00-comum/docs/` (índice em `00-comum/docs/INDEX.md`).
     Não criar segunda pasta `docs/` na raiz.
+15. Não abrir/fechar Dolphins automaticamente; cada Dolphin tem PID explícito e
+    perfil próprio (`perfis/dolphin1`, `dolphin2`).
+16. Não executar `sincronizar_puppet.py` / `endpoint_coop.py` sem autorização:
+    escrevem na mailbox2 (única escrita em jogo fora do spawn).
+17. Scripts de leitura usam `SessaoLeitura` (`00-comum/ferramentas/debug/`),
+    aberto com QUERY_INFORMATION|VM_READ — sem VM_WRITE/VM_OPERATION.
 
 Índice: `README.md`, `00-comum/docs/INDEX.md`, `00-comum/docs/ESTADO_CONSOLIDADO.md`,
 `00-comum/docs/organizacao/REGRAS_ORGANIZACAO_ARQUIVOS.md`, `00-comum/REFERENCIAS.md`.
 
 ---
 
-# ESTADO TÉCNICO CONSOLIDADO (atualizado 11/12/2026)
+# ESTADO TÉCNICO CORRENTE (19/12/2026) — ARQUITETURA DE DOIS DOLPHINS
+
+## A. Arquitetura vigente
+
+- **Memory-Sync Co-op:** cada jogador roda seu Rune Factory em um Dolphin
+  separado (perfis `02-implementacao/C-dolphin/perfis/dolphin1` e `dolphin2`,
+  NAND/save/config próprios). Uma bridge externa troca estado por UDP.
+- **Controles independentes:** cada instância responde apenas ao próprio input
+  (medido em janelas exclusivas: A PASS, B PASS — 18/12 e 19/12).
+- **Puppet:** ator criado no slot 5 (`pool[5]`) por hook de spawn (Gecko no boot,
+  hook `0x800F35E8` → cave `0x80408000` → `FUN_800A4260`). vtable `0x80363E80`,
+  raiz visual != 0, vivo (+0x260 = 1).
+- **Puppet visível (D):** aparece de pé na cena ao lado do jogador, é
+  interativo como NPC, e a posição é imposta pela mailbox2 (`0x80408240`).
+- **Dispatcher v4 (D):** cave `0x80408140` chamada 1x/frame pelo hook;
+  escreve SOMENTE `+0x04` e `+0x84` (posição mundo e espelho autoritativo).
+  Contadores em `0x80408260` (hits/total/último r3) crescem; último r3 = pool[5].
+- **Sincronização XYZ bidirecional (D):** dois endpoints `endpoint_coop.py`
+  rodando 180 s por ponta: ~3470 pacotes aplicados por ponta, 0 rejeitados,
+  erro mediano ~0, transientes de 1-2 frames (atraso de pipeline ~4-6 frames).
+- **Não é multiplayer jogável ainda:** é POC de puppet por posição XYZ.
+
+## B. Pendências da frente atual (em ordem)
+
+1. **Animação do puppet:** hoje o puppet mantém a pose do NPC. Faltam parado,
+   caminhada, corrida e mudança de direção com o sistema nativo.
+   Ferramenta pronta: `00-comum/ferramentas/debug/capturar_animacao_slot.py`
+   (somente leitura; exige `--pid` e `--slot` explícitos; movimentação MANUAL —
+   a anterior `capturar_animacao.py` assumia pool[0] e não demonstrou movimento).
+   Identificar o slot do jogador antes com `diagnostico_jogador.py`.
+2. **Orientação (yaw):** a rotação vem da matriz do ator; não sincronizada.
+   Campo candidato: `+0x14` (yaw em radianos, ver FUN_8006454C/FUN_80070BE4).
+3. **Pausas do dispatcher:** quando o loop de update da lista de atores para
+   (diálogo/menu), `hits`/`total` congelam; `MaquinaPuppet` já detecta stall e
+   desativa a mailbox; ao retomar há salto (comportamento documentado).
+4. **Mundo compartilhado:** divergência de cena/mapa aborta a aplicação
+   (`decidir_aplicacao`), mas não há ainda mundo coerente entre instâncias.
+5. **Interface/estética:** puppets com aparência de NPC; aqui entra a frente
+   "segundo Raguna" (usar o sistema de personagem do protagonista, não NPC disfarçado).
+
+## C. Ferramentas e layouts (fontes de verdade)
+
+| Item | Valor |
+|---|---|
+| Layout do puppet | `00-comum/ferramentas/core/puppet_layout.py` (cave 0x80408000, hook 0x800F35E8, dispatcher 0x80408140, mailbox 0x80408220, mailbox2 0x80408240, contadores 0x80408260, POOL 0x804863D8) |
+| Artefatos PPC | `02-implementacao/A-gecko-powerpc/hooks/` (`hook.bin` reconstruído de `hook_trampoline.s` + `hook_main.c` + `link_hook.ld`; dispatcher de `p2_puppet_dispatch.s`) |
+| Protocolo UDP | `02-implementacao/C-dolphin/ponte-real/protocolo_coop.py` (RFCP, 56 B) |
+| Endpoint | `02-implementacao/C-dolphin/ponte-real/endpoint_coop.py` (escreve SOMENTE mailbox2) |
+| Máquina de estados | `maquina_puppet.py` (NORMAL/PAUSA/RECUPERANDO) |
+| Diagnóstico do jogador | `00-comum/ferramentas/debugger_dolphin/diagnostico_jogador.py` |
+| Captura de animação | `00-comum/ferramentas/debug/capturar_animacao_slot.py` |
+| Testes offline | `python -m pytest 00-comum/ferramentas/tests -q` → 293 passed |
+
+## D. Desempenho
+
+- Dolphin 2609b JIT64 SC em uso nas duas instâncias (não mais Interpreter).
+- Sem `GDBPort` em `[General]` dos perfis (faz o stub GDB travar o boot).
+
+---
+
+# HISTÓRICO — ESTADO TÉCNICO CONSOLIDADO (11/12/2026, frente antiga)
+
+> **HISTÓRICO.** O bloco abaixo refere-se às frentes antigas (dois Player Objects
+> e spawn PC07). Não é o estado corrente; preserve as conclusões (valen como
+> base para as frentes atuais), mas não retome como caminho principal.
+
+---
+
+# ESTADO TÉCNICO CONSOLIDADO (frente antiga, atualizado 11/12/2026)
 
 > Fatos abaixo têm evidência registrada (arquivo/linha do decomp ou JSON de sessão).
 > Hipóteses e pendências estão marcadas explicitamente.
