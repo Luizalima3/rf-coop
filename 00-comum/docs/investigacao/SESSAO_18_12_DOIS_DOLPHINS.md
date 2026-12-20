@@ -140,6 +140,42 @@ B-host: PID 15340; ambas com puppet vivo no slot 5):
 - contadores do dispatcher subindo durante todo o teste (`hits 17957→18252`).
 - Evidência: `00-comum/evidencias/puppet/sync_puppet_20261219_013627.json`.
 
+### 4.10 Auditoria das capturas de animação (19/12)
+
+Ferramenta `analisar_animacao.py` corrigida: compara **valores** por fase (não só a
+quantidade de distintos) e segmenta por **velocidade real** (deslocamento entre
+posições), não só pelo stick. 8 testes offline (`test_analisar_animacao.py`).
+
+Reanálise (`captura_slot0_sequencia_36896...json`, 482 íntegras):
+- parado_real 376 · mov_sem_stick **12** · mov_com_stick 94 - existem amostras com
+  deslocamento real e stick zerado (inércia/resíduo), provando que stick=0 não
+  significa parado.
+- `ator+0x290` = 1 em **100%** das amostras com stick ativo (0/1 quando parado):
+  compatível com a máquina de estados de input do pool[0] (POC1),
+  PROVÁVEL.
+- `ator+0x294` alterna 0/1 em todas as fases: DESCONHECIDO.
+- `+0x297` lido como word dá 0 ou 0x01000000 (byte 0 em +0x297, 1 no movimento);
+  `+0x299` word = 0x80 constante, mas o **byte** em +0x299 é 0 - o 0x80 está em
+  +0x29C. Offsets desalinhados não podem ser interpretados como words.
+- `ator+0x268` = raiz visual no ATOR (classe 0x80363E80, GRAFO_SPAWN_NATIVO C),
+  mas no pool[0] (classe 0x803500D0) é valor não-ponteiro que só varia com stick:
+  offsets são POR CLASSE. DESCONHECIDO no pool[0].
+- `+0x14`: valores observados em [-π, π] (radianos) mesmo parado - mantém-se como
+  yaw CANDIDATO (sustentado pela análise estática), não comprovado.
+- `ctrl148` (ator+0x148): nenhum campo monitorado variou em nenhuma fase -
+  evidência contra o estado vivo de animação estar nesses campos.
+- Nenhum contador monotônico de quadro de animação foi encontrado; o "frame"
+  capturado é o retrace de vídeo (0x80570FF4), comprovadamente não é quadro de
+  animação.
+
+Próxima coleta necessária (definida): um Dolphin em gameplay, captura de 90 s
+com o usuário executando: 10 s parado → 15 s caminhada → 15 s corrida → 10 s
+girar no lugar (stick em 4 direções) → 10 s ataque com ferramenta → 10 s parado →
+20 s caminhada com paradas curtas. Na mesma captura, ler como BYTES os offsets
++0x282..+0x285, +0x293, +0x297, +0x299 e seguir o subobjeto do modelo
+(raiz +0x70: entradas +0x34 flags, +0x50 matriz, +0x5C callback) e o sistema de
+ossos - é lá que o estado/quadro de animação deve estar.
+
 ### 4.3 Instrumentação e origem do deslocamento residual (19/12)
 
 - **Alvo fixo** (`medir_deriva_puppet.py`, 40 s, 200 amostras): erro final `0,000`
