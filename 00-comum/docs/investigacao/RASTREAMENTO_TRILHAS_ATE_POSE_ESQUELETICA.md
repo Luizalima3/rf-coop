@@ -835,3 +835,46 @@ Consequência metodológica: o relógio localizado em `Player+0x70` pode pertenc
 um objeto de animação de material/textura, e não ao esqueleto. Não usar esse
 relógio como prova de "quadro da animação do personagem" até resolver a vtable
 dos canais.
+
+## 23. HXAB no ator humanoide: estático + runtime (20/12)
+
+**Runtime (D, somente leitura, PID 21252, slot 7 = 0x929EA3A0, vtable 0x80363E80):**
+3 snapshots com 60 frames de intervalo:
+
+| Campo | Valor (constante nos 3) |
+|---|---|
+| ator +0x260 / +0x268 / +0x70 | 1 / 0x92A07FC0 / 0x92A020C0 |
+| ator +0x10C / +0x110 | 1,0 / 0,0 |
+| no +0x30 flags | 2 |
+| no +0x34 contagem | **73** |
+| no +0x38 base / +0x3C stride | 0x92A02210 / **200 (0xC8)** |
+| no +0x48 recurso HXAB | **0x9215... (não nulo)** |
+| no +0x54 tempo | **0,0 (não avançou em 120 frames)** |
+| no +0x58 velocidade | 1,0 |
+| no +0x5C / +0x60 blend | 0,0 / 0,0 |
+| entradas +0xC0 / +0xC4 | ponteiros HXAB válidos / 1,0 |
+| pose +0x98..+0xB4 | idêntica nos 3 snapshots |
+
+**Estático:**
+- `FUN_80064B54:9` chama `FUN_800355AC(*(param_1+0x70), 0)`; o único chamador
+  conhecido é `FUN_800731EC` (finalização do spawn, 10x via vtable+0x4C) - **C**
+  para esse chamador; nenhum chamador por frame localizado - **P**.
+- `FUN_80064C6C(param_1, id, ...)`: chama `vtable+0x50`, grava ids em `+0x101..`
+  e `FUN_80035740(param_1[0x1C], recurso, 0)`, com recurso de
+  `FUN_800590B4(+0xFC, id)`; lê `recurso+0x14` para `param_1[0x46]` e
+  `DAT_804890C8..D0` para `+0x35..+0x37`. Os campos `+0xFC/+0x100` e o
+  `vtable+0x50` são do layout do **Player Object** - é o controlador do Player,
+  não o nó do ator humanoide - **F**.
+- `FUN_800938DC` chama `FUN_800F35D4` e os 12 componentes (`+0x10`); não acessa
+  `ator+0x70` nem `FUN_800355AC` - **C** (negativo).
+
+**Respostas:**
+1. HXAB instalado no nó do ator humanoide? **SIM** (D).
+2. `FUN_80064B54` só na finalização? Nenhum chamador por frame encontrado - **F**.
+3. Quem avança o nó `+0x54` em runtime? Não observado avanço (parado). Candidata
+   `FUN_80035500` quando `FUN_800355AC(nó)` executar - **P**.
+4. Chamada recorrente a `FUN_800355AC(actor+0x70)`? **Não comprovada** - P.
+5. `FUN_800938DC` participa do HXAB? **Não diretamente** - C.
+6. `FUN_80064C6C` é do controlador do Player (F), não do nó do ator.
+7. HXAB pode animar o puppet sem o Player local? **P** - o mecanismo é por nó
+   (entradas +0xC0, tempo +0x54), mas a fonte temporal do nó ainda não foi demonstrada.

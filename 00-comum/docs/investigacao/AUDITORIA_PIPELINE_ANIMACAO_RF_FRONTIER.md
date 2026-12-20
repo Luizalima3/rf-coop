@@ -537,3 +537,20 @@ componentes `+0x26C`); nenhum método do ator humanoide chama o relógio do
 Player (`FUN_800AE9B4` só é chamada por `FUN_800B5F28`, do Player). **C** para
 essa separação no escopo analisado.
 
+
+## 20. HXAB no ator humanoide - cruzamento (20/12)
+
+Ver detalhe em `RASTREAMENTO_TRILHAS_ATE_POSE_ESQUELETICA.md` §23.
+
+- Runtime (D): ator humanoide vivo tem HXAB instalado no nó (`+0x48 != 0`) e
+  entradas com `+0xC0/+0xC4`; `+0x54` permaneceu 0,0 e a pose idêntica em 120
+  frames parado.
+- Estático: `FUN_800938DC` não toca o HXAB (C); `FUN_80064B54` só tem chamador
+  conhecido na finalização do spawn (C); `FUN_80064C6C` opera o controlador do
+  Player (F).
+- Limitação da ferramenta `procurar_iterador_trilhas.py`: filtro por padrões de
+  offsets multiplicação agregados por função - a presença dos offsets não prova
+  que pertencem ao mesmo objeto-base, e ausência de correspondências NÃO prova
+  inexistência de consumidor.
+- Pendente (P): chamada recorrente a `FUN_800355AC` no nó do ator e a fonte
+  temporal desse nó.
