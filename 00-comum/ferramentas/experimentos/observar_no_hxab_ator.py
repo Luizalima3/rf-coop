@@ -19,6 +19,24 @@ from camada_leitura import SessaoLeitura  # noqa: E402
 POOL = 0x804863D8
 FRAME = 0x80570FF4
 VT_HUMANOIDE = 0x80363E80
+MEM1 = (0x80000000, 0x81800000)
+MEM2 = (0x90000000, 0x94000000)
+MAX_ENTRADAS = 512
+
+
+def limites_entradas(contagem, base, passo, maximo: int = MAX_ENTRADAS) -> tuple[int, str]:
+    """Numero de entradas seguras de ler e motivo (protecao operacional)."""
+    if not isinstance(contagem, int) or isinstance(contagem, bool) or contagem <= 0:
+        return 0, "contagem_invalida"
+    if not isinstance(base, int) or base % 4:
+        return 0, "base_invalida"
+    if not any(ini <= base < fim for ini, fim in (MEM1, MEM2)):
+        return 0, "base_fora_de_mem1_mem2"
+    if not isinstance(passo, int) or passo % 4 or not 4 <= passo <= 0x400:
+        return 0, "passo_invalido"
+    if contagem > maximo:
+        return maximo, "truncado"
+    return contagem, "ok"
 
 
 def _u(s, a):

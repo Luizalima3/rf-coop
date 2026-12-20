@@ -878,3 +878,30 @@ dos canais.
 6. `FUN_80064C6C` é do controlador do Player (F), não do nó do ator.
 7. HXAB pode animar o puppet sem o Player local? **P** - o mecanismo é por nó
    (entradas +0xC0, tempo +0x54), mas a fonte temporal do nó ainda não foi demonstrada.
+
+## 24. Por que o relógio do nó do Raguna fica parado (20/12)
+
+Runtime read-only (PID 21252, slot 7, nó 0x92A020C0, HXAB 0x9215E9C0):
+
+| Leitura | Valor |
+|---|---|
+| HXAB+0x08 | 73 (trilhas) |
+| HXAB+0x0C | 0x9215E9F0 (base) |
+| HXAB+0x10 | 0x9215ED5C |
+| HXAB+0x14 | 1 |
+| HXAB+0x18 | **20,0** (duração) |
+| HXAB+0x1C | **1,0 (passo temporal NÃO nulo)** |
+| nó+0x54 / +0x58 | 0,0 / 1,0 |
+| callbacks +0x58 | 72× 0x8007B158 (matriz) e 1× 0x800652E8 (orientação) |
+| entradas com +0xC0 | 73/73 válidas |
+
+Pela tabela de interpretação: passo != 0 com +0x54 estável ⇒ **ausência de chamada**
+ao atualizador (não é passo inválido). Os callbacks das entradas são os já
+auditados (§17) e nenhum alcança `FUN_800355AC` - hipótese "callback atualiza o
+relógio" **REFUTADA**. Nenhuma sobrescrita posterior de +0x54 foi observada em
+120 frames (C/D).
+
+Conclusão: o nó está totalmente configurado (73 trilhas, HXAB válido, passo 1,0,
+velocidade 1,0), mas o caminho recorrente que chamaria `FUN_800355AC(nó)` não
+existe no que foi demonstrado. Menor próximo passo: localizar no despachante do
+ator quem executa `vtable+0x4C` fora da finalização (ou provar que não existe).

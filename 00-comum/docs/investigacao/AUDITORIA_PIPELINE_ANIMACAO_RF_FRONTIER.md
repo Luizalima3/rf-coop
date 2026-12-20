@@ -554,3 +554,12 @@ Ver detalhe em `RASTREAMENTO_TRILHAS_ATE_POSE_ESQUELETICA.md` §23.
   inexistência de consumidor.
 - Pendente (P): chamada recorrente a `FUN_800355AC` no nó do ator e a fonte
   temporal desse nó.
+
+## 21. Relógio do nó do Raguna parado - causa delimitada (20/12)
+
+Ver `RASTREAMENTO_TRILHAS_ATE_POSE_ESQUELETICA.md` §24. HXAB 0x9215E9C0 com
+duração 20,0 e **passo 1,0** (não nulo): o relógio +0x54 não avança por **ausência
+de chamada** a `FUN_800355AC` no nó, não por passo inválido. Callbacks +0x58 das 73
+entradas: 72× `LAB_8007B158` e 1× `FUN_800652E8` - ambos já auditados como
+matriz/orientação; nenhum alcança o atualizador (R). Sem sobrescrita posterior
+observada em 120 frames (C/D).
