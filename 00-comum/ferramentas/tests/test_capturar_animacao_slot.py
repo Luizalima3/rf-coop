@@ -239,3 +239,72 @@ def test_falha_na_regiao_registra_motivo():
     assert dados["regiao_280"]["hex"] is None
     dados, falhas = cap._ler_regiao(Falsa(mem), PTR)
     assert falhas == [] and dados["regiao_280"]["hex"] is not None
+
+def _mem_visual():
+    mem = _mem()
+    raiz, base, passo = 0x90001000, 0x90002000, 0xC8
+    mem[PTR + 0x70] = raiz
+    mem[raiz + 0x34] = 2
+    mem[raiz + 0x38] = base
+    mem[raiz + 0x3C] = passo
+    ent0 = base
+    mem[ent0 + 0x34] = 0x30100000          # u16 0x3010 em +0x34
+    mem[ent0 + 0x38] = 0x919244B8
+    mem[ent0 + 0x3C] = 0x90003000
+    mem[ent0 + 0x50] = 0x90004000
+    mem[ent0 + 0x5C] = 0x8007BF90
+    mem[0x90003060] = 0x00020000           # byte +0x61 = 0x02 (camada do osso)
+    mem[0x90003068] = 0x00000005           # u16 +0x6A = 5 (proximo indice)
+    for i in range(12):
+        mem[0x90004000 + 4 * i] = 0x3F800000
+    ent1 = base + passo
+    mem[ent1 + 0x34] = 0x20260000
+    return mem
+
+
+def test_visual_estrutura_valida():
+    dados, falhas = cap._ler_visual(Falsa(_mem_visual()), PTR)
+    assert falhas == [] and dados["revalidado"] is True
+    assert dados["contagem"] == 2 and len(dados["entradas"]) == 2
+    e0 = dados["entradas"][0]
+    assert e0["flags"] == 0x3010 and e0["visivel"] is True
+    assert e0["osso_camada"] == 2 and e0["proximo_indice"] == 5
+    assert len(e0["matriz"]) == 12
+    assert dados["entradas"][1]["visivel"] is False
+
+
+def test_visual_raiz_invalida_nao_le():
+    mem = _mem_visual()
+    mem[PTR + 0x70] = 0x12345678
+    s = Falsa(mem)
+    dados, falhas = cap._ler_visual(s, PTR)
+    assert "ponteiro_invalido_visual_raiz" in falhas and dados["entradas"] == []
+    assert 0x12345678 not in s.lidos
+
+
+def test_visual_entidade_e_matriz_invalidas():
+    mem = _mem_visual()
+    mem[0x90002000 + 0x3C] = 0x12345678
+    mem[0x90002000 + 0x50] = 0x1234567C
+    dados, falhas = cap._ler_visual(Falsa(mem), PTR)
+    assert "visual_entidade_invalida_0x0" in falhas
+    assert "visual_matriz_invalida_0x0" in falhas
+    assert dados["entradas"][0]["matriz"] is None
+
+
+def test_visual_raiz_substituida():
+    mem = _mem_visual()
+
+    class FalsaSubstituida(Falsa):
+        chamadas_raiz = 0
+
+        def ler(self, a, n):
+            if a == PTR + 0x70:
+                FalsaSubstituida.chamadas_raiz += 1
+                valor = 0x90001000 if FalsaSubstituida.chamadas_raiz == 1 else 0x90001100
+                return struct.pack(">I", valor)
+            return super().ler(a, n)
+
+    dados, falhas = cap._ler_visual(FalsaSubstituida(mem), PTR)
+    assert dados["revalidado"] is False
+    assert "visual_raiz_substituida" in falhas

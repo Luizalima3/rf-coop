@@ -128,18 +128,27 @@ def segmentar(amostras: list[dict]) -> dict[str, list[dict]]:
     return fases
 
 
+def _posicao_valida(v) -> bool:
+    return (isinstance(v, (list, tuple)) and len(v) == 3
+            and all(isinstance(x, (int, float)) and not isinstance(x, bool)
+                    and math.isfinite(float(x)) for x in v))
+
+
+def _tempo_valido(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+
+
 def _velocidade(atual, anterior, t_atual: float, t_anterior: float,
                  max_intervalo: float) -> tuple[float | None, str]:
     """Velocidade em unidades/s entre duas amostras, ou (None, motivo).
 
-    Regras: vetores de 3 componentes, finitos, dt > 0 e dt <= max_intervalo.
-    Uma lacuna de amostras NAO e tratada como intervalo continuo.
+    Regras: vetores de 3 componentes numericos finitos, timestamps finitos,
+    dt > 0 e dt <= max_intervalo. Uma lacuna de amostras NAO e tratada como
+    intervalo continuo. Tipos invalidos nunca levantamm excecao.
     """
-    if not atual or not anterior or len(atual) != 3 or len(anterior) != 3:
+    if not _posicao_valida(atual) or not _posicao_valida(anterior):
         return None, "posicao_ausente"
-    if not all(math.isfinite(v) for v in list(atual) + list(anterior)):
-        return None, "posicao_nao_finita"
-    if not (math.isfinite(float(t_atual)) and math.isfinite(float(t_anterior))):
+    if not _tempo_valido(t_atual) or not _tempo_valido(t_anterior):
         return None, "timestamp_invalido"
     dt = t_atual - t_anterior
     if dt <= 0:
@@ -229,7 +238,8 @@ def _corr_pares(xs, ys) -> float:
     return sum((xs2[i] - mx) * (ys2[i] - my) for i in range(len(xs2))) / (sx * sy)
 
 
-def _series_auxiliares(amostras: list[dict]) -> list[dict]:
+def _series_auxiliares(amostras: list[dict],
+                       max_intervalo: float = DEFAULT_MAX_INTERVALO) -> list[dict]:
     """[{stick, desloc}] alinhado as amostras INTEGRAS.
 
     desloc = velocidade (unidades/s) entre amostras consecutivas; None quando
@@ -249,7 +259,7 @@ def _series_auxiliares(amostras: list[dict]) -> list[dict]:
         if (pos and anterior and isinstance(agora, (int, float))
                 and math.isfinite(float(agora)) and math.isfinite(float(anterior[1]))):
             dt = agora - anterior[1]
-            if dt > 0:
+            if 0 < dt <= max_intervalo:
                 desloc = _dist_vet(pos, anterior[0]) / dt
         serie.append({"stick": stick, "desloc": desloc})
         anterior = (pos, agora) if pos and agora is not None else None
@@ -286,11 +296,14 @@ def comparar(perfis: dict[str, dict], amostras: list[dict] | None = None,
     campos: dict[str, dict] = {}
     for c in comuns:
         infos = {f: p.get(c, {}) for f, p in perfis.items()}
-        com_dados = {f: i for f, i in infos.items() if i.get("n", 0) > 0}
-        total = sum(i.get("n", 0) + i.get("ausentes", 0) for i in com_dados.values())
-        ausentes = sum(i.get("ausentes", 0) for i in com_dados.values())
-        amostras_ok = (len(com_dados) >= 2
-                       and all(i.get("n", 0) >= min_amostras for i in com_dados.values()))
+        # fase "vazia" para o campo pode significar: sem amostras (ignorar) ou
+        # amostras todas ausentes (conta como ausencia e reprova o minimo)
+        com_amostras = {f: i for f, i in infos.items()
+                        if i.get("n", 0) + i.get("ausentes", 0) > 0}
+        total = sum(i.get("n", 0) + i.get("ausentes", 0) for i in com_amostras.values())
+        ausentes = sum(i.get("ausentes", 0) for i in com_amostras.values())
+        amostras_ok = (len(com_amostras) >= 2
+                       and all(i.get("n", 0) >= min_amostras for i in com_amostras.values()))
         ausencia_ok = total == 0 or ausentes / total <= max_ausencia
         constantes = {f: i["valor_constante"] for f, i in infos.items()
                       if i.get("distintos") == 1 and "valor_constante" in i}

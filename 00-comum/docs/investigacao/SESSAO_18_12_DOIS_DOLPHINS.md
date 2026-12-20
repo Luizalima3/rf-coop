@@ -213,6 +213,30 @@ campo; `hz_efetivo` medido. Multi-slot mantido por captura (justificativa:
 integridade temporal por frame/ponteiro e compatibilidade); para comparar
 origem e destino, rodar duas capturas em paralelo, uma por PID.
 
+### 4.12 Instrumentação visual de animação (19/12)
+
+**Analisador (correções):**
+- `_series_auxiliares()` agora aplica `max_intervalo`: um par separado por lacuna
+  longa vira `None` (não conecta amostras distantes).
+- `_posicao_valida`/`_tempo_valido` validam tipo e finitude ANTES de qualquer
+  operação numérica - JSON malformado não levanta exceção.
+- `comparar()` considera fases com amostras mas campo totalmente ausente na
+  proporção de ausências e no mínimo por fase (evidência incompleta não gera
+  candidato).
+
+**Capturador (estrutura visual, somente leitura):** `_ler_visual()` segue
+`ator+0x70` (contagem `+0x34`, base `+0x38`, passo `+0x3C`) e registra por
+entrada: flags `+0x34` (u16), geometria `+0x38`, entidade `+0x3C` (camada de osso
+`+0x61`, próximo índice `+0x6A`), ponteiro de matriz `+0x50` (12 floats) e
+callback `+0x5C`. Cada ponteiro é validado antes da leitura; a raiz é relida no
+fim (`revalidado`); máx. 32 entradas com registro de truncamento. Raiz zero é
+estado válido ("sem_raiz"), ponteiro inválido é falha.
+
+**Testes:** analisador 23 (9 + 14, incluindo lacuna longa, dados inválidos e fase
+totalmente ausente); capturador 24 (4 novos da estrutura visual); suíte
+principal `343 passed`; testes antigos do capturador `20 passed` (execução
+local, sem CI).
+
 ### 4.3 Instrumentação e origem do deslocamento residual (19/12)
 
 - **Alvo fixo** (`medir_deriva_puppet.py`, 40 s, 200 amostras): erro final `0,000`

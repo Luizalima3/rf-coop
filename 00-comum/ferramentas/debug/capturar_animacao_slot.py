@@ -196,6 +196,85 @@ def _bloco(s, a, n):
 
 
 REGIAO = (0x280, 0x2A0)  # bloco contiguo preservado
+MAX_ENTRADAS_VISUAL = 32
+MAX_MATRIZ = 12
+
+
+def _ler_visual(s, ator: int) -> tuple[dict, list[str]]:
+    """Percorre a estrutura visual (ator+0x70) em modo somente leitura.
+
+    Layout comprovado no populador FUN_80086DE8: raiz+0x34 = contagem,
+    raiz+0x38 = base, raiz+0x3C = passo; entrada+0x34 = flags (u16),
+    +0x38 = geometria, +0x3C = entidade-filha (com +0x61 camada de osso e
+    +0x6A proximo indice), +0x50 = ponteiro da matriz, +0x5C = callback.
+    Cada ponteiro e validado antes da leitura; a raiz e relida no final.
+    """
+    falhas: list[str] = []
+    dados: dict = {"ator": f"0x{ator:08X}"}
+    raiz = _u32t(s, ator + 0x70)
+    dados["raiz"] = f"0x{raiz:08X}" if raiz else None
+    if not raiz:
+        # ator sem raiz visual e um estado valido (inativo), nao falha de leitura
+        return {**dados, "entradas": [], "motivo": "sem_raiz"}, []
+    if not s.ponteiro_plausivel(raiz):
+        return {**dados, "entradas": []}, ["ponteiro_invalido_visual_raiz"]
+
+    contagem = _u32t(s, raiz + 0x34)
+    base = _u32t(s, raiz + 0x38)
+    passo = _u32t(s, raiz + 0x3C)
+    dados.update({"contagem": contagem, "base": f"0x{base:08X}" if base else None,
+                  "passo": passo})
+    if (contagem is None or base is None or passo is None
+            or not s.ponteiro_plausivel(base) or not 4 <= passo <= 0x400):
+        dados["entradas"] = []
+        return dados, ["visual_estrutura_invalida"]
+
+    entradas = []
+    vistos = set()
+    for i in range(min(contagem, MAX_ENTRADAS_VISUAL)):
+        endereco = base + i * passo
+        if not s.ponteiro_plausivel(endereco) or endereco in vistos:
+            falhas.append(f"visual_entrada_invalida_0x{i:X}")
+            continue
+        vistos.add(endereco)
+        flags = _u16(s, endereco + 0x34)
+        geometria = _u32t(s, endereco + 0x38)
+        entidade = _u32t(s, endereco + 0x3C)
+        matriz_ptr = _u32t(s, endereco + 0x50)
+        callback = _u32t(s, endereco + 0x5C)
+        item = {
+            "i": i, "endereco": f"0x{endereco:08X}",
+            "flags": flags, "visivel": (flags is not None and (flags & 0x3010) == 0x3010),
+            "geometria": f"0x{geometria:08X}" if geometria else None,
+            "entidade": f"0x{entidade:08X}" if entidade else None,
+            "matriz": None, "callback": f"0x{callback:08X}" if callback else None,
+            "osso_camada": None, "proximo_indice": None,
+        }
+        if flags is None:
+            falhas.append(f"visual_falha_flags_0x{i:X}")
+        if entidade and s.ponteiro_plausivel(entidade):
+            item["osso_camada"] = _u8(s, entidade + 0x61)
+            item["proximo_indice"] = _u16(s, entidade + 0x6A)
+        elif entidade:
+            falhas.append(f"visual_entidade_invalida_0x{i:X}")
+        if matriz_ptr and s.ponteiro_plausivel(matriz_ptr):
+            bruto = _bloco(s, matriz_ptr, MAX_MATRIZ * 4)
+            if bruto is not None:
+                vals = struct.unpack(f">{MAX_MATRIZ}f", bruto)
+                item["matriz"] = [round(v, 3) for v in vals]
+                item["matriz_translacao"] = [round(vals[3], 3), round(vals[7], 3),
+                                            round(vals[11], 3)]
+            else:
+                falhas.append(f"visual_falha_matriz_0x{i:X}")
+        elif matriz_ptr:
+            falhas.append(f"visual_matriz_invalida_0x{i:X}")
+        entradas.append(item)
+    dados["entradas"] = entradas
+    dados["truncado"] = bool(contagem and contagem > MAX_ENTRADAS_VISUAL)
+    dados["revalidado"] = _u32t(s, ator + 0x70) == raiz
+    if not dados["revalidado"]:
+        falhas.append("visual_raiz_substituida")
+    return dados, falhas
 # leituras tipadas individuais: (offset, largura, tipo)
 TIPADOS = ((0x282, 1, "u8"), (0x283, 1, "u8"), (0x284, 1, "u8"), (0x285, 1, "u8"),
            (0x290, 4, "u32"), (0x293, 1, "u8"), (0x294, 4, "u32"),
@@ -322,6 +401,10 @@ def amostra(s: SessaoLeitura, slot: int) -> dict:
     regiao, falhas_regiao = _ler_regiao(s, p1)
     d.update(regiao)
     motivos.extend(falhas_regiao)
+
+    visual, falhas_visual = _ler_visual(s, p1)
+    d["visual"] = visual
+    motivos.extend(falhas_visual)
     if campos["player_obj"] is not None:
         d["player_obj"] = f"0x{campos['player_obj']:08X}"
 

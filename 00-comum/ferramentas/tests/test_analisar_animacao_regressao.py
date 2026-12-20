@@ -166,3 +166,36 @@ def test_constante_sem_correlacao_e_candidato():
               "fase2": aa.perfil(fase2, aa._chaves(amostras[0]))}
     cruz = aa.comparar(perfis, amostras)
     assert "ator.0x350" in cruz["candidatos_estado_animacao"]
+
+
+def test_series_auxiliares_lacuna_longa_nao_conecta():
+    amostras = [_am(0.0, pos=(0.0, 0.0, 0.0)), _am(0.1, pos=(1.0, 0.0, 0.0)),
+                _am(10.0, pos=(9.0, 0.0, 0.0)), _am(10.1, pos=(10.0, 0.0, 0.0))]
+    serie = aa._series_auxiliares(amostras, max_intervalo=0.5)
+    assert serie[1]["desloc"] is not None      # par contiguo
+    assert serie[2]["desloc"] is None          # lacuna de ~10 s
+    assert serie[3]["desloc"] is not None      # volta a ser contiguo
+
+
+def test_dados_invalidos_nao_levantam_excecao():
+    assert aa._velocidade("xx", [0, 0, 0], 1.0, 0.0, 0.5) == (None, "posicao_ausente")
+    assert aa._velocidade([1, 2], [0, 0, 0], 1.0, 0.0, 0.5) == (None, "posicao_ausente")
+    assert aa._velocidade([1, math.nan, 3], [0, 0, 0], 1.0, 0.0, 0.5) == (None, "posicao_ausente")
+    assert aa._velocidade([1, 2, 3], [0, 0, 0], "t", 0.0, 0.5) == (None, "timestamp_invalido")
+    assert aa._velocidade([1, 2, 3], [0, 0, 0], None, 0.0, 0.5) == (None, "timestamp_invalido")
+    # JSON malformado não derruba o segmentador
+    amostras = [{"t": "x", "integra": True, "pos_auth": "lixo", "stick": [0, 0]},
+                {"t": 1.0, "integra": True, "pos_auth": [1, 2, 3], "stick": [0, 0]}]
+    aa.segmentar_por_velocidade(amostras)
+
+
+def test_fase_totalmente_ausente_reprova_candidato():
+    fase1 = [_am(float(i), stick=(0.0, 0.0), ator={"0x390": 0}) for i in range(10)]
+    fase2 = [_am(float(10 + i), stick=(0.0, 0.0), ator={"0x390": 1}) for i in range(10)]
+    fase3 = [_am(float(20 + i), stick=(0.0, 0.0)) for i in range(10)]  # sem o campo
+    amostras = fase1 + fase2 + fase3
+    perfis = {"fase1": aa.perfil(fase1, aa._chaves(amostras[0])),
+              "fase2": aa.perfil(fase2, aa._chaves(amostras[0])),
+              "fase3": aa.perfil(fase3, aa._chaves(amostras[0]))}
+    cruz = aa.comparar(perfis, amostras)
+    assert "ator.0x390" not in cruz["categorias"]["constante_valor_diferente"]
