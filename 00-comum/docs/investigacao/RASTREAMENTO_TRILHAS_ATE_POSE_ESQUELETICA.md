@@ -548,6 +548,54 @@ listagem completa de sítios por função (`varrer_054_completo.py`) revelou
 `FUN_80035500` com 5 escritas e leituras intercaladas. A conclusão anterior
 "não há incremento no escopo analisado" fica **REFUTADA**.
 
+## 19. FUN_800355AC é recorrente? (20/12)
+
+Chamadores (decomp; `FUN_80035500` só é chamada por `FUN_800355AC` em
+`800355ac:59/62`):
+
+| Chamador | Chamada | Objeto (r3) | Contexto |
+|---|---|---|---|
+| `FUN_8005A4F0:128` (fase `param_10 & 0x40`) | `FUN_80069F38()` | - | **update recorrente do jogo** |
+| `FUN_80069F38:16` | `FUN_800355AC(DAT_80472B1C, 0)` | container global | se `FUN_80059E38() != 0`, `DAT_80571170 != 0` e `DAT_8057118C & 0x8000` |
+| `FUN_800B3C44:9` (Player vtable+0x0C, por frame) | `FUN_800B3C0C(Player)` | Player | update do Player |
+| `FUN_800B3C0C:18` | `FUN_800B3B64(Player, 0)` | Player | se `+0xEA0 != 0` e timer `+0xEA4 += FLOAT_80572C60` >= limiar |
+| `FUN_800B3B64:15` | `FUN_800355AC(+0x1668, 0)` | nó visual | após copiar `[+0x70]+0x54` -> nó `+0x54` |
+| `FUN_800B2674:10` | `FUN_800B3B64(Player, 1)` | Player | troca de animação |
+| `FUN_80064B54:9` | `FUN_800355AC(+0x70, 0)` | container | caminho de desenho/registro |
+| `FUN_8007787C:6` | `FUN_800355AC(DAT_804865DC, 0)` | handle visual | logo após carregar HXAB |
+| `FUN_80084004:14` | `FUN_800355AC(+0x70, 0)` | container | chamado por `FUN_80180574` (montaria), `FUN_8019893C`, thunks |
+| `FUN_800C9F10` (4x) | `FUN_800355AC(param_1[0x1C], 0)` | container | chamado por `FUN_80173AF4` |
+| `FUN_800CA1FC:7` | `FUN_800355AC(+0x70, 0)` | container | - |
+
+Ciclo recorrente mínimo (Player):
+
+```
+FUN_800B3C44 (vtable+0x0C, por frame)
+  -> FUN_800B3C0C: timer Player+0xEA4 += FLOAT_80572C60
+       (se +0xEA0 == 0 retorna; se timer < FLOAT_80572C00 retorna)
+     -> FUN_800B3B64(Player, 0)
+          -> copia [+0x70]+0x54 -> nó+0x54
+          -> FUN_800355AC(nó+0x1668, 0)
+               -> FUN_80035258/35368 (avalia HXAB -> pose)
+               -> FUN_80035500: +0x54 += +0x58 * *(HXAB+0x1C)  (wrap em HXAB+0x14/0x18)
+```
+
+Respostas com classificação:
+1. **C:** `FUN_80035500` incrementa `+0x54` quando chamada.
+2. **F (sim, recorrente):** `FUN_800355AC` roda no ciclo do jogo para o container
+   global (`FUN_8005A4F0` fase `0x40`) e para o nó do Player de forma **periódica**
+   via timer `+0xEA4` (não apenas na troca de animação). Também roda em eventos
+   (troca, carga HXAB, montaria).
+3. **F:** o mesmo container è atualizado continuamente no caso global; no nó do
+   Player a cadência é limitada pelo timer.
+4. **F com risco comprovado de sobrescrita:** a cada chamada de `FUN_800B3B64`,
+   `+0x54` do nó é **sobrescrito** pela cópia de `[+0x70]+0x54` antes do
+   incremento (`lfs 0x54(r5)` + `stfs 0x54(r3)` em `0x800B3BC8/0x800B3BCC`).
+   O relógio sobrevive no container do controlador; o do nó é re-baseado.
+5. **F:** o tempo alimenta a avaliação HXAB que produz a pose do esqueleto.
+6. **P:** aplicável ao puppet remoto sem alterar o Player local - depende de
+   provar que o container do puppet é atualizado por caminho próprio; não testado.
+
 ## 12. Hipótese de trabalho para as saídas das trilhas (H, não comprovada)
 
 Os tamanhos das saídas de `FUN_8004049C` por canal são:
