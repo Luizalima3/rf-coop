@@ -284,3 +284,99 @@ Classificação: C - vtable, campos `+0x04..+0x0C`, `+0x70/+0x74/+0x84`, resolve
 `FUN_800BEDE4`, ausência de avanço temporal nos métodos do componente;
 F - `+0x70` como entrada de recurso de animação; H - quadro na entrada do
 recurso; P - mecanismo temporal contínuo do ator humanoide.
+
+## 14. Travessia da árvore visual: FUN_80031520 e FUN_800315C0 (PPC, 20/12)
+
+`FUN_800315C0(raiz, matriz)` - desmontado:
+
+```
+800315DC: a8030032  lha    r0, 0x32(r3)    ; modo (half sinalizado)
+800315E0: 2c000002  cmpwi  r0, 2
+800315E4: 41820014  beq    0x800315F8      ; modo 2 -> FUN_8003149C
+800315EC: 2c000001  cmpwi  r0, 1
+800315F0: 4080000c  bge    0x800315FC      ; modo >= 1 -> travessia
+800315FC: mr r3,r30; mr r4,r31; bl 0x80031520
+```
+
+`FUN_80031520(raiz)` - laço exato:
+
+```
+80031570: 801e003c  lwz    r0, 0x3c(r30)   ; stride
+80031574: 807e0038  lwz    r3, 0x38(r30)   ; base dos filhos
+80031578: 7c00f9d6  mullw  r0, r0, r31     ; stride * indice
+8003157C: 7c830214  add    r4, r3, r0      ; r4 = registro filho
+80031580: 81840058  lwz    r12, 0x58(r4)   ; callback do registro
+80031584: 2c0c0000  cmpwi  r12, 0
+80031588: 41820010  beq    skip
+8003158C: 7fc3f378  mr     r3, r30         ; arg1 = objeto pai
+80031590: 7d8903a6  mtctr  r12
+80031594: 4e800421  bctrl                  ; callback(pai, registro)
+8003159C: 801e0034  lwz    r0, 0x34(r30)   ; contagem
+800315A0: 7c1f0040  cmplw  r31, r0
+800315A4: 4180ffcc  blt    loop
+```
+
+Conclusões (C):
+- `+0x58` **não é slot de vtable**: é um ponteiro de função cru armazenado em cada
+  registro filho (lido por `lwz r12, 0x58(r4)` e chamado por `bctrl`).
+- Argumentos do callback: `r3` = objeto pai (raiz), `r4` = endereço do registro
+  filho.
+- `+0x32`: modo da travessia (1 ou 2 executam; 2 chama antes `FUN_8003149C`).
+- `+0x34/+0x38/+0x3C`: contagem, base e stride dos registros filhos.
+- Objeto em `componente+0x70`: handle de recurso visual criado por
+  `FUN_800BEDE4` (tabela `0x80472F48`, stride `0x10`, descritores
+  `+0x50/+0x54/+0x58/+0x5C`) - **F**. Não é provado que seja um "player de
+  animação".
+
+Mecanismo temporal: **não localizado** nesta travessia estática. Os callbacks
+são ponteiros por registro, definidos na montagem do recurso; enumerá-los exige
+os registros em memória (puppet vivo) - **P**.
+
+Fluxo dos 12 IDs iniciais (direção provada por código): `FUN_80093AD4:63` lê
+`DAT_8049B004[classe*0x38 + i*4]` e passa como argumento a `FUN_80094864`, que
+depois grava o mesmo valor de volta no cache. Portanto o cache é **lido antes de
+ser escrito** nesse caminho: `cache → parâmetro → componente → cache`. A origem
+autoritativa do conteúdo inicial do cache não está nesse caminho (**P**).
+
+## 15. Construtores da árvore e escritores de filho+0x58 (PPC, 20/12)
+
+`FUN_80031268(base, dado, tipo, param)` - montador da árvore:
+
+```c
+pfVar1 = FUN_80030f50(local_18, param_1, param_2, param_3);   // container
+// layout do container (indices int*): [0xD]=+0x34 contagem, [0xE]=+0x38 base,
+//   [0xF]=+0x3C stride, [0x13]=+0x4C fonte, [0x14]=+0x50 parametro
+for (i = 0; i < pfVar1[0xD]; i++) {
+    filho = pfVar1[0xE] + pfVar1[0xF] * i;
+    fonte = *(fonte_mgr + 0xC) + *(fonte_mgr + 0x28) * i;
+    if (tipo == 0) FUN_800309e0(filho, fonte, pfVar1[0x14]);
+    else if (tipo == 1) FUN_80030b04(filho, fonte, pfVar1[0x14]);
+    else if (tipo < 3) FUN_80030b70(filho, fonte, pfVar1[0x14]);
+}
+FUN_800310ec(pfVar1);   // matrizes relativas
+FUN_80030df0(local_18, pfVar1);  // listas de desenho
+FUN_800311a4(pfVar1);   // processa filhos com flags -> FUN_8007C600/C76C
+```
+
+Auditoria dos escritores de `filho+0x58` nos 8 construtores e auxiliares
+(`FUN_80030EB4/30EF8/30C18/30D1C/31188`), por desmontagem PPC:
+- **Nenhuma** escrita literal `stw/stb/sth ...,0x58(rY)`;
+- **Nenhuma** escrita por endereço calculado (`addi rD,rS,0x58` + store em `0(rD)`).
+
+Conclusão: o callback `+0x58` é instalado **fora** dessa família de construtores
+- **P**. Próximo passo exato: no Ghidra, buscas por endereço efetivo de todos os
+escritores de `+0x58` restritos a funções que também acessem `+0x34/+0x38/+0x3C`
+(padrão do registro).
+
+Captura em runtime (Etapa 7): as duas instâncias abertas (`36896`, `27744`) não
+têm NENHUM slot vivo (`vivo != 1` em todos os 33) - nenhum ator compatível
+existe naturalmente. Estado necessário para a captura futura: gameplay com ator
+spawnado (spawn exige escrita, fora do escopo desta tarefa).
+
+Origem dos IDs: direção `cache → FUN_80094864 → componente → cache` provada;
+quem preenche o cache inicialmente - **P**.
+
+Classificação: **C** - layout do container e seleção por tipo; **C** - ausência
+de escritores de `+0x58` na família auditada; **P** - escritores reais do
+callback, callbacks concretos, mecanismo temporal; **H** - estado temporal
+dentro do recurso visual.
