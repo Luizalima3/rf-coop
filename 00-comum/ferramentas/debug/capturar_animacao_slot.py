@@ -268,13 +268,23 @@ def amostra(s: SessaoLeitura, slot: int) -> dict:
     # revalidação DENTRO da amostra
     p2 = _u(s, POOL + slot * 4)
     d["ptr_fim"] = f"0x{p2:08X}" if p2 else None
-    if p2 != p1:
-        motivos.append("ponteiro_mudou")
-
-    vt2 = _u(s, p2) if p2 else None
-    d["vtable_fim"] = f"0x{vt2:08X}" if vt2 else None
-    if vt2 != vt1:
-        motivos.append("vtable_mudou")
+    vt2 = None
+    d["vtable_fim"] = None
+    if p2 is None:
+        motivos.append("falha_leitura_ponteiro_final")
+    elif p2 == 0:
+        motivos.append("ponteiro_final_nulo")
+    elif not s.ponteiro_plausivel(p2):
+        motivos.append("ponteiro_final_invalido")
+    else:
+        if p2 != p1:
+            motivos.append("ponteiro_mudou")
+        vt2 = _u(s, p2)
+        d["vtable_fim"] = f"0x{vt2:08X}" if vt2 else None
+        if vt2 is None:
+            motivos.append("falha_leitura_vtable_final")
+        elif vt2 != vt1:
+            motivos.append("vtable_mudou")
 
     fr2 = _u(s, FRAME)
     d["frame_fim"] = fr2

@@ -72,6 +72,12 @@ class Sim:
     def kpad_estado(self):
         return {"stick_x_0x60": 0.0, "stick_y_0x64": 0.0, "btn_0x843": 0}
 
+    @staticmethod
+    def ponteiro_plausivel(v):
+        """Exatamente as regioes validas de SessaoLeitura (MEM1 ou MEM2)."""
+        return (isinstance(v, int) and v % 4 == 0
+                and ((0x80000000 <= v < 0x81800000) or (0x90000000 <= v < 0x94000000)))
+
     def fechar(self):
         pass
 
@@ -157,12 +163,12 @@ def test_amostra_integra():
     assert a["frame"] == 0x100 and a["frame_fim"] == 0x100
     assert a["ptr"] == a["ptr_fim"] == "0x929E48E0"
     assert a["vtable"] == a["vtable_fim"] == "0x803500D0"
-    assert a["identidade_ok"] is True  # classe conhecida
+    assert a["classe_conhecida"] is True  # classe conhecida
 
 
 def test_ponteiro_mudou():
     s = _sim_base()
-    s.mapa[POOL] = [0x929E48E0, 0x929E9999]   # 1ª leitura estável, 2ª difere
+    s.mapa[POOL] = [0x929E48E0, 0x929E9998]   # 1ª leitura estável, 2ª difere (alinhado)
     a = cas.amostra(s, 0)
     assert a["integra"] is False
     assert "ponteiro_mudou" in a["motivos"]
@@ -215,7 +221,7 @@ def test_vtable_desconhecida_nao_e_jogador():
     s.mapa[0x929E48E0] = [0x80363E80]
     a = cas.amostra(s, 5)
     assert a["integra"] is True
-    assert a["identidade_ok"] is True            # classe conhecida…
+    assert a["classe_conhecida"] is True            # classe conhecida…
     # …mas o resumo NÃO tem campo "jogador": a identificação do jogador é
     # responsabilidade exclusiva de diagnostico_jogador.py (correlação).
     r = cas.resumo([a])
@@ -237,13 +243,13 @@ def test_resumo_conta_motivos():
 
 def test_resumo_campos_variaveis():
     s = _sim_base()
-    # 0x14 do ator: 0 → 0x3F800000 (1.0f) entre duas amostras íntegras
+    # 0x10 do ator: 0 → 0x3F800000 (1.0f) entre duas amostras íntegras
     a1 = cas.amostra(s, 0)
-    a1["ator"]["0x14"] = 0
+    a1["ator"]["0x10"] = 0
     a2 = cas.amostra(s, 0)
-    a2["ator"]["0x14"] = 0x3F800000
+    a2["ator"]["0x10"] = 0x3F800000
     r = cas.resumo([a1, a2])
-    v = r["variaveis_ator"]["0x14"]
+    v = r["variaveis_ator"]["0x10"]
     assert v["n_valores"] == 2
     assert v["float"] is True          # 0x3F800000 interpretado como float plausível
     assert v["raw"] == ["0x0", "0x3f800000"]

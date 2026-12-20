@@ -16,25 +16,35 @@ VT = 0x803500D0
 
 
 class Falsa:
-    """Sessão simulada: mem dict endereço→u32; `falhas` força leitura None."""
+    """Sessão simulada: mem dict endereço→u32; `falhas` força leitura None;
+    `sequencias` define filas por endereço (a última leitura se repete)."""
 
-    def __init__(self, mem: dict[int, int], falhas=(), kpad=True, frame_fim=None):
+    def __init__(self, mem: dict[int, int], falhas=(), kpad=True, frame_fim=None,
+                 sequencias: dict[int, list[int | None]] | None = None):
         self.mem = mem
         self.falhas = set(falhas)
         self._kpad = kpad
         self.frame_fim = frame_fim
         self._chamadas_frame = 0
+        self.sequencias = {k: list(v) for k, v in (sequencias or {}).items()}
         self.lidos: list[int] = []
 
     @staticmethod
     def ponteiro_plausivel(v):
+        """Exatamente as regioes validas de SessaoLeitura (MEM1 ou MEM2)."""
         return (isinstance(v, int) and v % 4 == 0
-                and 0x80000000 <= v < 0x94000000)
+                and ((0x80000000 <= v < 0x81800000) or (0x90000000 <= v < 0x94000000)))
 
     def u32(self, a):
         self.lidos.append(a)
         if a in self.falhas:
             return None
+        if a in self.sequencias:
+            fila = self.sequencias[a]
+            valor = fila[0]
+            if len(fila) > 1:
+                fila.pop(0)
+            return valor
         if a == cap.FRAME and self.frame_fim is not None:
             self._chamadas_frame += 1
             return 100 + (self._chamadas_frame - 1) * self.frame_fim
@@ -133,3 +143,37 @@ def test_classe_conhecida_nao_e_identidade():
     a = cap.amostra(Falsa(_mem()), SLOT)
     assert a["classe_conhecida"] is True
     assert "identidade_ok" not in a
+
+
+def test_ponteiro_alinhado_na_lacuna_entre_mem1_e_mem2():
+    mem = _mem()
+    mem[cap.POOL + SLOT * 4] = 0x88000000  # alinhado, mas fora de MEM1/MEM2
+    a = cap.amostra(Falsa(mem), SLOT)
+    assert "ponteiro_invalido" in a["motivos"] and a["integra"] is False
+
+
+def test_ponteiro_final_invalido_nao_le_vtable():
+    s = Falsa(_mem(), sequencias={cap.POOL + SLOT * 4: [PTR, 0x88000000]})
+    a = cap.amostra(s, SLOT)
+    assert "ponteiro_final_invalido" in a["motivos"]
+    assert a["vtable_fim"] is None
+    assert 0x88000000 not in s.lidos
+    assert a["integra"] is False
+
+
+def test_falha_de_leitura_do_ponteiro_final():
+    s = Falsa(_mem(), sequencias={cap.POOL + SLOT * 4: [PTR, None]})
+    a = cap.amostra(s, SLOT)
+    assert "falha_leitura_ponteiro_final" in a["motivos"] and a["integra"] is False
+
+
+def test_ponteiro_final_nulo():
+    s = Falsa(_mem(), sequencias={cap.POOL + SLOT * 4: [PTR, 0]})
+    a = cap.amostra(s, SLOT)
+    assert "ponteiro_final_nulo" in a["motivos"] and a["integra"] is False
+
+
+def test_vtable_final_mudou():
+    s = Falsa(_mem(), sequencias={PTR: [VT, 0x80363E80]})
+    a = cap.amostra(s, SLOT)
+    assert "vtable_mudou" in a["motivos"] and a["integra"] is False
