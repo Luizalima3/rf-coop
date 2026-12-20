@@ -63,10 +63,17 @@ def perfil(amostras: list[dict], chaves: list[str]) -> dict:
     for chave in chaves:
         vals = _valores(amostras, chave)
         if chave in ("pos_mundo", "pos_auth", "stick"):
-            planos = [[v[i] for v in vals if v is not None] for i in range(3 if chave != "stick" else 2)]
-            dist = len({tuple(v) if isinstance(v, list) else v for v in vals if v})
+            n_comp = 3 if chave != "stick" else 2
+            validos = [v for v in vals
+                       if isinstance(v, (list, tuple)) and len(v) == n_comp
+                       and all(isinstance(x, (int, float)) and not isinstance(x, bool)
+                               and math.isfinite(float(x)) for x in v)]
+            # None, vetor incompleto ou nao finito = ausencia; vetor zerado e valor
+            planos = [[v[i] for v in validos] for i in range(n_comp)]
             amplitude = [round(max(p) - min(p), 3) if p else 0.0 for p in planos]
-            out[chave] = {"n": len(vals), "distintos": dist, "amplitude": amplitude}
+            out[chave] = {"n": len(validos), "ausentes": len(vals) - len(validos),
+                          "distintos": len({tuple(v) for v in validos}),
+                          "amplitude": amplitude}
             continue
         nums = [v for v in vals if isinstance(v, (int, float)) and not isinstance(v, bool)
                 and math.isfinite(float(v))]
@@ -132,6 +139,8 @@ def _velocidade(atual, anterior, t_atual: float, t_anterior: float,
         return None, "posicao_ausente"
     if not all(math.isfinite(v) for v in list(atual) + list(anterior)):
         return None, "posicao_nao_finita"
+    if not (math.isfinite(float(t_atual)) and math.isfinite(float(t_anterior))):
+        return None, "timestamp_invalido"
     dt = t_atual - t_anterior
     if dt <= 0:
         return None, "intervalo_invalido"
@@ -140,15 +149,21 @@ def _velocidade(atual, anterior, t_atual: float, t_anterior: float,
     return _dist_vet(atual, anterior) / dt, "ok"
 
 
-def segmentar_por_velocidade(amostras: list[dict], limiar: float = 1.0,
+DEFAULT_LIMIAR_VELOCIDADE = 1.0  # unidades/s
+DEFAULT_MAX_INTERVALO = 0.5    # s
+
+
+def segmentar_por_velocidade(amostras: list[dict],
+                             limiar: float = DEFAULT_LIMIAR_VELOCIDADE,
                              max_intervalo: float = 0.5) -> dict[str, list[dict]]:
     """Fases pela VELOCIDADE REAL (deslocamento / intervalo de tempo).
 
-    limiar em unidades/s (padrao 1,0): abaixo disso e parado. Justificativa:
-    o jitter de posicao entre amostras fica abaixo de ~0,05 unidades; a 10-30 Hz
-    isso e < 1,5 u/s, enquanto o personagem anda na casa das centenas de u/s.
-    max_intervalo (padrao 0,5 s): 5-15x o periodo nominal; acima disso a amostra
-    e indeterminada e NAO conecta com a seguinte.
+    limiar em unidades/s (padrao 1,0): abaixo disso e considerado parado.
+    Justificativa: a 10-30 Hz, 1,0 u/s equivale a 0,03-0,1 unidades por amostra,
+    ordem do jitter de leitura; o personagem anda na casa das centenas de u/s.
+    O valor e CONFIGURAVEL e nao foi calibrado por medicao formal.
+    max_intervalo (padrao 0,5 s): acima disso a amostra e indeterminada e NAO
+    conecta com a seguinte (lacuna nao e movimento).
     Marca no proprio dicionario da amostra a classe e o motivo.
     """
     fases: dict[str, list[dict]] = {"parado_real": [], "mov_sem_stick": [],
@@ -214,18 +229,31 @@ def _corr_pares(xs, ys) -> float:
     return sum((xs2[i] - mx) * (ys2[i] - my) for i in range(len(xs2))) / (sx * sy)
 
 
-def _series_auxiliares(amostras: list[dict]):
-    stick, desloc = [], []
+def _series_auxiliares(amostras: list[dict]) -> list[dict]:
+    """[{stick, desloc}] alinhado as amostras INTEGRAS.
+
+    desloc = velocidade (unidades/s) entre amostras consecutivas; None quando
+    nao ha par comparavel (posicao ausente, dt zero/negativo/nao finito ou
+    amostra invalida no meio - a continuidade e interrompida, nunca conectada).
+    """
+    serie = []
     anterior = None
     for am in amostras:
         if not am.get("integra"):
+            anterior = None
             continue
         st = am.get("stick") or [0.0, 0.0]
-        stick.append((st[0] ** 2 + st[1] ** 2) ** 0.5)
-        pos = am.get("pos_auth")
-        desloc.append(_dist_vet(pos, anterior) if pos and anterior else 0.0)
-        anterior = pos
-    return stick, desloc
+        stick = (st[0] ** 2 + st[1] ** 2) ** 0.5
+        pos, agora = am.get("pos_auth"), am.get("t")
+        desloc = None
+        if (pos and anterior and isinstance(agora, (int, float))
+                and math.isfinite(float(agora)) and math.isfinite(float(anterior[1]))):
+            dt = agora - anterior[1]
+            if dt > 0:
+                desloc = _dist_vet(pos, anterior[0]) / dt
+        serie.append({"stick": stick, "desloc": desloc})
+        anterior = (pos, agora) if pos and agora is not None else None
+    return serie
 
 
 def comparar(perfis: dict[str, dict], amostras: list[dict] | None = None,
@@ -245,7 +273,9 @@ def comparar(perfis: dict[str, dict], amostras: list[dict] | None = None,
     if referencia is None or len(perfis) < 2:
         return {}
     comuns = set.intersection(*(set(p) for p in perfis.values()))
-    stick, desloc = _series_auxiliares(amostras or [])
+    serie_aux = _series_auxiliares(amostras or [])
+    stick = [x["stick"] for x in serie_aux]
+    desloc = [x["desloc"] for x in serie_aux]
     valores_serie = {}
     if amostras:
         validas = [am for am in amostras if am.get("integra")]
@@ -321,7 +351,10 @@ def main(argv=None) -> int:
                    help="NOME=inicio-fim em segundos")
     p.add_argument("--segmentar", choices=("stick", "velocidade"), default="velocidade",
                    help="segmentacao automatica quando --fase nao e dado")
-    p.add_argument("--limiar-velocidade", type=float, default=0.5)
+    p.add_argument("--limiar-velocidade", type=float, default=DEFAULT_LIMIAR_VELOCIDADE,
+                   help="limiar de velocidade em unidades/s")
+    p.add_argument("--max-intervalo", type=float, default=DEFAULT_MAX_INTERVALO,
+                   help="intervalo maximo entre amostras (s) antes de tratar como lacuna")
     p.add_argument("--saida", type=Path, default=None)
     a = p.parse_args(argv)
 
@@ -347,7 +380,7 @@ def main(argv=None) -> int:
     elif a.segmentar == "stick":
         fazes = segmentar(amostras)
     else:
-        fazes = segmentar_por_velocidade(amostras, a.limiar_velocidade)
+        fazes = segmentar_por_velocidade(amostras, a.limiar_velocidade, a.max_intervalo)
 
     perfis = {nome: perfil(lista, chaves) for nome, lista in fazes.items()}
     n_integras = sum(1 for a_ in amostras if a_.get("integra"))
@@ -355,7 +388,7 @@ def main(argv=None) -> int:
                  "segmentacao": a.segmentar if not a.fase else "manual",
                  "amostras_integras": n_integras,
                  "fases": {nome: len(lista) for nome, lista in fazes.items()},
-                 "perfis": perfis, "cruzamento": comparar(perfis)}
+                 "perfis": perfis, "cruzamento": comparar(perfis, amostras)}
 
     print(f"amostras {len(amostras)} (integras {n_integras})")
     for nome, lista in fazes.items():
@@ -364,15 +397,16 @@ def main(argv=None) -> int:
     if cruz:
         print("candidatos a ESTADO (constante por fase, VALOR muda entre fases):")
         for c in cruz["candidatos_estado_animacao"][:25]:
-            print("  ", c, cruz["constantes_por_fase"].get(c))
+            print("  ", c, cruz["campos"].get(c, {}).get("constantes"))
         print("campos que VARIAM dentro da fase (nao sao candidatos a estado):")
-        for c in list(cruz["variaveis_na_fase"])[:10]:
+        for c in list(cruz["categorias"]["variavel_na_fase"])[:10]:
             print("  ", c)
         print("candidatos a CONTADOR de quadro (monotonico em movimento):")
         for c in cruz["candidatos_contador_quadro"][:25]:
             print("  ", c)
 
     destino = a.saida or a.captura.with_name(a.captura.stem + "_analise.json")
+    destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text(json.dumps(resultado, ensure_ascii=False, indent=1), encoding="utf-8")
     print("SALVO:", destino)
     return 0
