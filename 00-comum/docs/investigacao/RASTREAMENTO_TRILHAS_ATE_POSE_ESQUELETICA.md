@@ -458,6 +458,96 @@ com o relógio `FUN_800AE9B4` (que avança o tempo do objeto de trilhas, outro
 campo) permanece **P** - são dois tempos distintos (tempo de trilhas em C1+0x1C
 e tempo do controlador em [+0x70]+0x54).
 
+### 18.2 Origem e evolução de `+0x54` - auditoria PPC (20/12)
+
+Escritores confirmados por desmontagem do main.dol (Capstone):
+
+| Função | Instrução | Objeto-base | Valor escrito | Contexto |
+|---|---|---|---|---|
+| `FUN_80064B48` (`0x80064B4C`) | `stfs f1, 0x54(r3)` | container em r3 | `(float)param_1` | setter puro (função de 0xC bytes) |
+| `FUN_8006B570` (`0x8006B5A0`) | `stfs f0, 0x54(r4)` | container em r4 | `FLOAT_805725D8` | reset na inicialização |
+| `FUN_800B3B64` (`0x800B3BC8/0x800B3BCC`) | `lfs f0, 0x54(r5)` + `stfs f0, 0x54(r3)` | r5 = `[Player+0x70]`, r3 = `Player+0x1668` | cópia | troca de animação, seguida de `FUN_800355AC(nó, 0)` |
+| `FUN_800B5018` (`0x800B5080`) | `stfs f0, 0x54(r4)` com `r4 = [Player+0x70]`; `f0 = *(HXAB+0x18) - FLOAT_80572C00` | r4 | duração HXAB − 1 passo | ajuste no cruzamento de blend (condição `param_1 < 0 <= Player+0x10C`) |
+| `FUN_800B5018` (`0x800B5098/0x800B50AC`) | `stfs f0, 0x58(r3)` | `[Player+0x70]` e nó `+0x1668` | `Player+0x10C` | parâmetro de blend |
+| `FUN_800B5018` (`0x800B5088`) | `stfs f1, 0x60(r3)` | `[Player+0x70]` | 0 (`FLOAT` em r2) | zera fase de blend |
+
+Chamadores (decomp):
+- `FUN_80064B48`: `FUN_800DBD88:202`, `FUN_800ED694:745` (script), `FUN_801D5548`,
+  `FUN_801D7CE4:410/485`, `FUN_80212A74:22` (a pista registrada).
+- `FUN_800B3B64`: `FUN_800B2674:10` e `FUN_800B3C0C:18` (métodos do Player).
+- `FUN_8006B570`: `FUN_80073D0C:36` e `FUN_800B4010:80` (init/reset).
+- `FUN_800B5018`: slot `+0x50` da vtable do Player (sem chamador direto).
+
+Varredura de incremento (todo o text1): procurei `stfs ...,0x54(rY)` precedido de
+`lfs ...,0x54(rW)` e uma soma float. **8 ocorrências, nenhuma no container de
+animação** - duas famílias: interpolador `FUN_802F13F4` (base r3/r6) e
+`FUN_8032D1E8` (pílha r1). Não há, no escopo analisado, um `tempo += delta` por
+frame para `+0x54`.
+
+Diagrama dos dois relógios:
+
+```
+Relogio das trilhas (C1)            Relogio do container (C2)
+[Player+0x70]+0x70                 [Player+0x70]
+  +0x14 duracao                      +0x54 tempo
+  +0x1C tempo                        +0x58/+0x5C/+0x60 blend
+  FUN_800AE9B4 (avanca)               escritores: FUN_80064B48 (set),
+  FUN_80040728 (avalia)               FUN_800B5018 (blend), FUN_800B3B64 (copia p/ no),
+  FUN_8004049C (canais)               FUN_8006B570 (reset)
+                                      -> FUN_800355AC -> pose HXAB
+```
+
+Classificação:
+- **C:** os quatro escritores acima e seus valores.
+- **C:** `FUN_800AE9B4`/`FUN_80040728` não acessam `+0x54` (varredura PPC nas duas: 0 ocorrências) - operam o relógio das trilhas.
+- **F:** `+0x54` é o tempo de reprodução dentro do HXAB (0..duração), ajustado nas transições.
+- **P:** incremento contínuo por frame (pode ocorrer em módulo REL ou por instruções não capturadas pela varredura) e a unidade temporal.
+- **R:** "FUN_800B5018 avança a animação" - ela corrige o relógio no blend, não avança continuamente.
+
+### 18.3 O incremento contínuo de `+0x54` - LOCALIZADO (20/12)
+
+**`FUN_80035500(container)`**, chamada ao final de `FUN_800355AC`:
+
+```c
+duracao = *(float *)(*(int *)(param_1 + 0x48) + 0x18);   // HXAB+0x18 = duracao
+*(float *)(param_1 + 0x54) = *(float *)(param_1 + 0x54)
+                          + *(float *)(param_1 + 0x58) * *(float *)(*(int *)(param_1 + 0x48) + 0x1c);
+if (*(ushort *)(param_1 + 0x30) & 2)
+    *(float *)(param_1 + 0x5c) += *(float *)(param_1 + 0x58);
+tempo = *(float *)(param_1 + 0x54);
+if (tempo < 0) { if (!(flag & 1)) { +0x54 = 0; return 1; } +0x54 = tempo + duracao; return 0; }
+if (tempo < duracao) return 0;
+if (!(flag & 1)) { +0x54 = duracao; return 1; }
++0x54 = tempo - duracao; return 0;
+```
+
+Instruções PPC correspondentes (main.dol): `0x80035514 lfs f?, 0x54(r3)`,
+`0x80035524 stfs ..., 0x54(r3)`, `0x80035538 lfs 0x54(r3)`, `0x80035558 stfs 0x54(r3)`.
+
+Respostas finais:
+1. **Quem escreve continuamente:** `FUN_80035500`, por frame, quando o nó é atualizado.
+2. **Origem do valor:** `+0x54 += +0x58 * *(HXAB+0x1C)` - velocidade do nó (float em
+   `+0x58`, alimentado por `Player+0x10C`/transições) multiplicada pelo passo por
+   frame do recurso (`HXAB+0x1C` = `0x3F800000` = 1.0 na primeira animação).
+3. **Unidade temporal:** unidades de tempo do HXAB (provável frame; `+0x1C = 1.0`
+   e duração `46.0` → 46 unidades). **P** até confirmação em runtime.
+4. **Relação com `anim+0x1C`:** subsistemas independentes no escopo analisado -
+   o relógio das trilhas (`FUN_800AE9B4`) não acessa `+0x54` e este não acessa
+   `+0x1C`. Nenhuma cópia entre eles foi encontrada. **P** para sincronização
+   indireta não observada.
+5. **Função por frame:** `FUN_800355AC` → `FUN_80035500` (e avaliadores
+   `FUN_80035258/35368`).
+6. **Caminho completo até `FUN_800355AC`:** `FUN_800B3B64` (troca de animação) e
+   `FUN_800B2674`/`FUN_800B3C0C` (métodos do Player) chamam; a máscara `param_2`
+   controla o modo normal/blend.
+
+Reconciliação: a primeira varredura por padrão (`lfs 0x54` + soma + `stfs 0x54`
+numa janela de 12 instruções) não achou este sítio porque a soma usa
+registradores intermediários (`lfs 0x58`, `lfs 0x48`, `fadds` com f0). A
+listagem completa de sítios por função (`varrer_054_completo.py`) revelou
+`FUN_80035500` com 5 escritas e leituras intercaladas. A conclusão anterior
+"não há incremento no escopo analisado" fica **REFUTADA**.
+
 ## 12. Hipótese de trabalho para as saídas das trilhas (H, não comprovada)
 
 Os tamanhos das saídas de `FUN_8004049C` por canal são:
