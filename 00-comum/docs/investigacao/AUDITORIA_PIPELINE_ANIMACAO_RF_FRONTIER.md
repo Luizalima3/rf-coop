@@ -200,3 +200,35 @@ execuções e a transição idle→walk.
 Estender o capturador mínimo acima (id corrente + entrada 0x64 bruta) e coletar
 uma captura curta (parado → andar → parar) para diff offline da entrada da
 animação, identificando o campo de quadro por monotonicidade e wrap.
+
+## 11. Reconciliação dos dois caminhos de animação (20/12)
+
+| Caminho | Evidência | Papel |
+|---|---|---|
+| A: `+0x148` | `FUN_800F33B4`: `FUN_800F31D8(ator, ator+0x148, id, 1, 1)` | componente único embutido no ator, aplicado pela MESMA função de pose; ids 0x287/0x288 citados na doc antiga (§7B) |
+| B: `+0x26C+i*0xAC` | `FUN_80094864`: índice `i` vem de `DAT_8049F1B6[(id-0x287)*0x10]`; aplica em `FUN_800F31D8(ator, ator+i*0xAC+0x26C, ...)` | 12 componentes por id de animação |
+
+Os dois caminhos **compartilham `FUN_800F31D8`** e o mesmo sistema de pose - A é
+um componente especial (provavelmente o corpo/base), B são os 12 componentes.
+Quem recebe cada id depende da tabela `DAT_8049F1B6` (id → índice). Não foi
+provado ainda quais ids do Raguna vão para A e quais vão para B (P).
+
+**Tabela `DAT_8049B004` - compartilhada, não individual:**
+
+- `FUN_80094864:19` grava `DAT_8049B004[grupo*0x38 + comp*4] = id` **sem
+  identidade de ator**; o índice usa `ator+0x25C` (grupo).
+- `FUN_800EF88C` lê a mesma tabela para disparar som na transição.
+- `FUN_801B449C` (render) lê os 12 ids da tabela por grupo e alimenta o
+  contexto de desenho (`FUN_80210C98`).
+- Portanto (F): é um **cache por grupo/componente**, não estado individual.
+  Com dois atores do mesmo grupo, as entradas colidem (H forte).
+  **Não usar como fonte primária da animação do jogador**; para estado por
+  ator, ler os campos do próprio componente.
+
+## 12. Correção de rota ao capturador planejado (§8)
+
+O id lido de `DAT_8049B004` deve entrar apenas como contexto rotulado
+("cache compartilhado por grupo"), nunca como "animação do jogador". A fonte
+primária passa a ser o componente (vtable, `+0x1C..+0x24`, `+0x88..+0x94`) e a
+entrada da animação resolvida em `FUN_800F2E7C`, com o dump bruto de 0x64 bytes
+para localizar o quadro.

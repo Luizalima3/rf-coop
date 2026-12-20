@@ -82,3 +82,56 @@ def test_posicao_finita():
     assert not dj._finito([1.0, float("nan"), 3.0])
     assert not dj._finito([1.0, 2.0])
     assert not dj._finito(None)
+
+
+def _item(ptr=0x929E48E0, estado=2, raiz=0x929FC940, pos=(1.0, 2.0, 3.0), vivo=0, vt=0x803500D0):
+    return {"ptr": ptr, "vtable": vt, "vivo": vivo, "raiz": raiz, "estado": estado,
+            "pos": list(pos), "auth": list(pos)}
+
+
+def test_slot_desaparecendo_temporariamente():
+    serie = [_item(), None, None, _item(), _item()]
+    info = dj.avaliar_serie(serie, [0.0, 0.5, 1.0, 1.0, 0.0])
+    assert info["presente"] and info["presenca"] < 0.9
+    assert info["ptr_estavel"] is False
+
+
+def test_deslocamento_nao_conecta_entre_desaparecimento():
+    serie = [_item(pos=(0.0, 0.0, 0.0)), None, _item(pos=(100.0, 0.0, 0.0))]
+    info = dj.avaliar_serie(serie, [0.0, 1.0, 1.0])
+    assert info["deslocamento"] == 0.0  # nao conecta a amostra antes do sumico
+
+
+def test_slot_recriado_muda_ponteiro():
+    serie = [_item(ptr=0x929E48E0), _item(ptr=0x929E4900)]
+    info = dj.avaliar_serie(serie, [0.0, 1.0])
+    assert info["ptr_estavel"] is False
+
+
+def test_estado_muda_de_2_para_0():
+    serie = [_item(estado=2), _item(estado=0), _item(estado=2)]
+    info = dj.avaliar_serie(serie, [0.0, 1.0, 2.0])
+    assert info["ativo"] is False  # nao basta o ultimo estar ativo
+
+
+def test_cena_muda_no_meio():
+    sessao = dj.avaliar_sessao([0.0, 1.0, 0.5], [9, 9, 3], [0, 0, 0], (10, 20))
+    assert sessao["cena_estavel"] is False
+    assert "cena_mudou" in sessao["motivos"] and sessao["ok"] is False
+
+
+def test_mapa_muda():
+    sessao = dj.avaliar_sessao([0.0, 1.0, 0.5], [9, 9, 9], [0, 33, 0], (10, 20))
+    assert sessao["mapa_estavel"] is False and "mapa_mudou" in sessao["motivos"]
+
+
+def test_stick_com_unica_leitura_nao_nula():
+    sessao = dj.avaliar_sessao([0.0, 0.0, 1.0], [9], [0], (10, 20))
+    assert sessao["stick_variou"] is False
+    assert "stick_sem_variacao" in sessao["motivos"]
+
+
+def test_booleano_nao_e_posicao():
+    serie = [_item(pos=(True, 2.0, 3.0)), _item()]
+    info = dj.avaliar_serie(serie, [0.0, 1.0])
+    assert info["posicoes_validas"] is False

@@ -85,6 +85,87 @@ def _corr(xs, ys):
     return sum((xs[i] - mx) * (ys[i] - my) for i in range(n)) / (sx * sy)
 
 
+def _pos_valida(pos) -> bool:
+    """3 componentes numericos, sem bool, finitos."""
+    return (isinstance(pos, (list, tuple)) and len(pos) == 3
+            and all(isinstance(x, (int, float)) and not isinstance(x, bool)
+                    and math.isfinite(float(x)) for x in pos))
+
+
+def avaliar_serie(serie: list[dict | None], sticks: list[float],
+                  min_presenca: float = 0.9) -> dict:
+    """Avalia UM slot ao longo da captura, preservando o alinhamento temporal.
+
+    `serie[i]` e o item do slot na amostra i (ou None se o slot desapareceu).
+    A continuidade do deslocamento e interrompida quando o slot desaparece ou
+    a posicao e invalida - nunca se conecta amostra i-1 a i+1.
+    """
+    if len(serie) != len(sticks):
+        raise ValueError("serie e sticks devem ter o mesmo tamanho")
+    presentes = [i for i, item in enumerate(serie) if item is not None]
+    if not presentes:
+        return {"presente": False, "presenca": 0.0}
+    ponteiros = {serie[i]["ptr"] for i in presentes}
+    desloc: list[float | None] = [None] * len(serie)
+    for i in range(1, len(serie)):
+        atual, anterior = serie[i], serie[i - 1]
+        if atual is None or anterior is None:
+            continue  # continuidade interrompida
+        if not _pos_valida(atual["pos"]) or not _pos_valida(anterior["pos"]):
+            continue
+        desloc[i] = math.sqrt(sum((atual["pos"][k] - anterior["pos"][k]) ** 2
+                                  for k in range(3)))
+    pares = [(sticks[i], desloc[i]) for i in range(len(serie)) if desloc[i] is not None]
+    correlacao = 0.0
+    if len(pares) >= 3:
+        xs, ys = zip(*pares)
+        correlacao = _corr(list(xs), list(ys))
+    final = serie[presentes[-1]]
+    return {
+        "presente": True,
+        "presenca": round(len(presentes) / len(serie), 3),
+        "ptr": f"0x{final['ptr']:08X}",
+        "ptr_estavel": len(ponteiros) == 1 and len(presentes) / len(serie) >= min_presenca,
+        "vtable": f"0x{final['vtable']:08X}",
+        "estado": final["estado"],
+        "ativo": all(serie[i]["estado"] == ESTADO_ATIVO for i in presentes),
+        "raiz_valida": all(_plausivel(serie[i]["raiz"]) for i in presentes),
+        "posicoes_validas": all(_pos_valida(serie[i]["pos"]) for i in presentes),
+        "deslocamento": round(sum(v for v in desloc if v is not None), 2),
+        "correlacao_stick": round(correlacao, 3),
+        "vivo_0x260": final["vivo"],
+        "raiz": f"0x{final['raiz']:08X}",
+    }
+
+
+def avaliar_sessao(sticks: list[float], cenas: list[int],
+                   mapas: list[int], frames: tuple[int, int]) -> dict:
+    """Validade da sessão: frame avancando, stick VARIANDO e cena/mapa estaveis."""
+    distintos = sorted({round(v, 3) for v in sticks})
+    info = {
+        "frame_avancando": frames[0] is not None and frames[0] != frames[1],
+        "stick_max": round(max(sticks, default=0.0), 3),
+        "stick_distintos": len(distintos),
+        "stick_variou": len(distintos) >= 3 and max(sticks, default=0.0) > 0.3,
+        "cena_estavel": len({c for c in cenas if c is not None}) <= 1,
+        "mapa_estavel": len({m for m in mapas if m is not None}) <= 1,
+        "cena": cenas[-1] if cenas else None, "mapa": mapas[-1] if mapas else None,
+        "frames": list(frames),
+    }
+    # stick que so chegou a um valor nao prova variacao entre estados
+    info["motivos"] = []
+    if not info["frame_avancando"]:
+        info["motivos"].append("frame_parado")
+    if not info["stick_variou"]:
+        info["motivos"].append("stick_sem_variacao")
+    if not info["cena_estavel"]:
+        info["motivos"].append("cena_mudou")
+    if not info["mapa_estavel"]:
+        info["motivos"].append("mapa_mudou")
+    info["ok"] = not info["motivos"]
+    return info
+
+
 def avaliar_candidato(cand: dict, sessao_ok: bool,
                       min_corr: float = MIN_CORRELACAO,
                       min_desloc: float = MIN_DESLOCAMENTO) -> dict:
@@ -127,7 +208,9 @@ def _coletar(s: SessaoLeitura, segundos: float, hz: float) -> list[dict]:
     fim = time.time() + segundos
     while time.time() < fim:
         stick = (_f32(s, KPAD0 + 0x60) or 0.0, _f32(s, KPAD0 + 0x64) or 0.0)
-        linha = {"stick": math.hypot(*stick), "slots": {}}
+        linha = {"stick": math.hypot(*stick),
+                 "cena": s.u32(CENA), "mapa": (s.u32(MAPA) or 0) & 0xFF,
+                 "slots": {}}
         for slot in range(33):
             p = s.u32(POOL + slot * 4)
             if not p:
@@ -155,47 +238,18 @@ def diagnosticar(pid: int, segundos: float, hz: float) -> dict:
         s.fechar()
 
     sticks = [a["stick"] for a in amostras]
-    curtos = 0
-    for a in amostras:
-        for item in a["slots"].values():
-            if item["pos"] and item["auth"] and sum(
-                    (item["pos"][i] - item["auth"][i]) ** 2 for i in range(3)) > 1e-6:
-                curtos += 1
-                break
-    houve_stick = max(sticks, default=0) > 0.3
-    sessao_valida = {
-        "frame_avancando": frame_fim is not None and frame_inicio != frame_fim,
-        "stick_variou": houve_stick,
-        "cena": cena, "mapa": mapa, "frames": [frame_inicio, frame_fim],
-    }
-    sessao_valida["ok"] = sessao_valida["frame_avancando"] and sessao_valida["stick_variou"]
+    sessao_valida = avaliar_sessao(
+        sticks,
+        [a.get("cena") for a in amostras],
+        [a.get("mapa") for a in amostras],
+        (frame_inicio, frame_fim))
 
     candidatos = {}
     for slot in {sl for a in amostras for sl in a["slots"]}:
-        itens = [a["slots"][slot] for a in amostras if slot in a["slots"]]
-        ponteiros = {i["ptr"] for i in itens}
-        series = [i["pos"] for i in itens]
-        desloc = 0.0
-        anterior = None
-        for pos in series:
-            desloc += _dist(pos, anterior)
-            anterior = pos
-        final = itens[-1]
-        candidatos[str(slot)] = {
-            "ptr": f"0x{final['ptr']:08X}",
-            "ptr_estavel": len(ponteiros) == 1,
-            "vtable": f"0x{final['vtable']:08X}",
-            "vivo_0x260": final["vivo"],
-            "raiz": f"0x{final['raiz']:08X}",
-            "raiz_valida": _plausivel(final["raiz"]),
-            "estado": final["estado"],
-            "ativo": final["estado"] == ESTADO_ATIVO,
-            "posicoes_validas": all(_finito(p) for p in series),
-            "deslocamento": round(desloc, 2),
-            "correlacao_stick": round(_corr(sticks, [
-                _dist(series[i], series[i - 1]) if i else 0.0
-                for i in range(len(series))]), 3),
-        }
+        serie = [a["slots"].get(slot) for a in amostras]
+        info = avaliar_serie(serie, sticks)
+        if info.get("presente"):
+            candidatos[str(slot)] = info
 
     avaliados = []
     for slot, cand in candidatos.items():
