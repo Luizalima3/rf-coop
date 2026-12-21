@@ -1607,3 +1607,20 @@ offline.
 > - Nenhuma escrita autorizada: `REUTILIZACAO_SLOT5_COMPROVADA` continua False e
 >   `--apply` de producao bloqueado.
 > - Detalhe: `investigacao/TAREFA_39_ROTA_NATIVA_SLOT5.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 41 (destruicao segura do puppet PC00N):**
+> - Destrutor auditado: a cadeia de classe (`FUN_8013DCB0` -> ... -> `FUN_80062284`)
+>   NAO libera L1/L2/L3; ela libera a raiz visual e o heap. A liberacao de recursos
+>   esta so em `FUN_80073390` (modo 1) e no teardown de `FUN_80072AC4` (modo 0). **C**
+> - `FUN_80073390` recalcula os ids pelo def corrente (`+0xAC` -> `FUN_8007DAD4`),
+>   nao usa `ator+0x29/+0x2A/+0x3F`. **C**
+> - Estrategia A (restaurar def antes do despawn) preserva o Player mas vaza PC00N
+>   (+1/ciclo) e, com modo 1, pode liberar PC05N de outro ator 0x1B. **F**
+> - Caminho virtual `+0x8C` -> `FUN_800F3888` -> `FUN_80064D84` le o def e reage a
+>   divergencia (libera L1/L2 modo 0 e reconstroi): restaurar o def cedo NAO e inerte. **C**
+> - Estrategia B (modo 0 so no slot 5) e a mais segura em semantica, mas exige patch
+>   (nao autorizado) e contadores conferidos. **C/P**
+> - Experimento somente-leitura NAO realizado (Dolphin fechado; sem dois titulares).
+> - **Nenhuma solucao comprovada.** `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
+> - Modelo puro `modelo_refcount.py` + 9 testes. Suite: **590 passed**.
+> - Detalhe: `investigacao/TAREFA_41_DESTRUICAO_SEGURA_PUPPET_PC00N.md`.
