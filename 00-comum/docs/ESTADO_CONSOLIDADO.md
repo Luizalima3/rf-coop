@@ -1624,3 +1624,18 @@ offline.
 > - **Nenhuma solucao comprovada.** `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
 > - Modelo puro `modelo_refcount.py` + 9 testes. Suite: **590 passed**.
 > - Detalhe: `investigacao/TAREFA_41_DESTRUICAO_SEGURA_PUPPET_PC00N.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 42 (instrumentacao readonly L1/L2/L3):**
+> - Observador estendido: recursos PC00N (L1=0 por lista em `0x80469958`, L2=0 em
+>   `0x80469978`, L3=2 em `0x8046A234`), ids guardados no ator em `+0xA4/+0xA8/+0xFC`
+>   (a notacao "+0x29" de relatorios antigos e indice de palavra), flag `+0xF8`,
+>   PID por amostra e titulares efetivos (`+0x260 == 1` com ids 0/0/2).
+> - Analisador `analisar_ownership_recursos.py`: eventos A/B/C/D, mudanca de
+>   classe/raiz e classificacao por recurso (BALANCEADO, LIBERACAO_FORCADA,
+>   TITULAR_SOBREVIVENTE_CORROMPIDO, etc.), exigindo frame crescente e PID unico.
+> - 14 testes sinteticos. Suite: **604 passed**. Testes sinteticos NAO sao
+>   validacao dinamica.
+> - Estrategia A **descartada**; B **candidata, nao implementada**; experimento com
+>   dois titulares **PENDENTE**. `REUTILIZACAO_SLOT5_COMPROVADA = False`;
+>   `--apply` bloqueado; nenhuma solucao de destruicao segura comprovada.
+> - Detalhe: `investigacao/TAREFA_42_INSTRUMENTACAO_READONLY_RECURSOS.md`.

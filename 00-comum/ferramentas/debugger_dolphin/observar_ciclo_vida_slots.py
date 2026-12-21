@@ -208,11 +208,16 @@ def recursos_slot(d, slot: int) -> dict:
 
 
 def ler_slot(d, slot: int) -> dict:
-    """Campos de UM slot, com os tres conceitos separados e rotulados."""
+    """Campos de UM slot, com os tres conceitos separados e rotulados.
+
+    IDs guardados no ator (byte offsets reais; a notacao "+0x29" de relatorios
+    antigos e INDICE DE PALAVRA): +0xA4 L1, +0xA8 L2, +0xFC L3, +0xF8 flag.
+    """
     item = {"slot": slot, "estado_slot": None, "pool_ptr": None,
             "vtable": None, "classe_0xAC": None, "raiz_0x70": None,
             "interno_0x254": None, "flag_0x260": None, "ator_na_lista": None,
-            "erro": None}
+            "id_l1_0xA4": None, "id_l2_0xA8": None, "id_l3_0xFC": None,
+            "flag_esqueleto_0xF8": None, "erro": None}
     try:
         item["estado_slot"] = _u32(d, ESTADO_BASE + slot * ESTADO_STRIDE + ESTADO_OFF)
         ator = _u32(d, POOL + slot * 4)
@@ -223,10 +228,96 @@ def ler_slot(d, slot: int) -> dict:
             item["raiz_0x70"] = _u32(d, ator + ATOR_RAIZ)
             item["interno_0x254"] = _u32(d, ator + ATOR_254)
             item["flag_0x260"] = _u32(d, ator + ATOR_260)
+            item["id_l1_0xA4"] = _u32(d, ator + 0xA4)
+            item["id_l2_0xA8"] = _u32(d, ator + 0xA8)
+            item["id_l3_0xFC"] = _u32(d, ator + 0xFC)
+            item["flag_esqueleto_0xF8"] = _u32(d, ator + 0xF8)
         item["recursos"] = recursos_slot(d, slot)
     except Exception as erro:  # noqa: BLE001
         item["erro"] = repr(erro)
     return item
+
+
+# ------------------------------------------------- recursos L1/L2/L3 do PC00N
+RECURSOS_PC00N = {"L1": 0, "L2": 0, "L3": 2}
+L2_END_PC00N = GESTOR_L1 + RECURSOS_PC00N["L2"] * 0xC      # 0x80469978
+L3_END_PC00N = GESTOR_L3 + RECURSOS_PC00N["L3"] * 0x14     # 0x8046A234
+
+
+def ler_l1(d, id_alvo: int) -> dict:
+    """Resolve o NO do L1 pelo id, andando a lista ligada (cabeca em GESTOR_L1).
+
+    GESTOR_L1 e o cabecalho da lista, NAO o contador. No: +0x00 proximo,
+    +0x08 objeto; objeto: +0x00 handle, +0x10 id, +0x14 no, +0x18 contador,
+    +0x1C flag (FUN_80057D6C).
+    """
+    r = {"id": id_alvo, "status": "desconhecido", "motivo": None,
+         "no": None, "objeto": None, "handle": None, "contador": None,
+         "flag": None}
+    try:
+        no = _u32(d, GESTOR_L1)
+        vistos = set()
+        while no and no not in vistos and len(vistos) < 64:
+            if not ponteiro_valido(no):
+                r["motivo"] = f"no invalido 0x{no:08X}"
+                return r
+            vistos.add(no)
+            objeto = _u32(d, no + 8)
+            if ponteiro_valido(objeto) and _u32(d, objeto + 0x10) == id_alvo:
+                r.update({"status": "ok", "no": no, "objeto": objeto,
+                          "handle": _u32(d, objeto),
+                          "contador": _u32(d, objeto + 0x18),
+                          "flag": _u32(d, objeto + 0x1C)})
+                return r
+            no = _u32(d, no)
+        r["motivo"] = "id nao encontrado na lista"
+    except Exception as erro:  # noqa: BLE001
+        r["motivo"] = repr(erro)
+    return r
+
+
+def ler_recursos_pc00n(d) -> dict:
+    """Snapshot validado dos tres recursos do PC00N (L1=0, L2=0, L3=2)."""
+    r = {"L1": ler_l1(d, RECURSOS_PC00N["L1"]), "L2": {"id": RECURSOS_PC00N["L2"],
+         "endereco": L2_END_PC00N, "status": "desconhecido", "handle": None,
+         "contador": None, "flag": None, "motivo": None},
+         "L3": {"id": RECURSOS_PC00N["L3"], "endereco": L3_END_PC00N,
+                "status": "desconhecido", "recurso": None, "ossos": None,
+                "contador": None, "motivo": None}}
+    try:
+        r["L2"].update({"status": "ok",
+                        "handle": _u32(d, L2_END_PC00N + 0x1C),
+                        "contador": _u32(d, L2_END_PC00N + 0x20),
+                        "flag": _u32(d, L2_END_PC00N + 0x24)})
+    except Exception as erro:  # noqa: BLE001
+        r["L2"]["motivo"] = repr(erro)
+    try:
+        r["L3"].update({"status": "ok",
+                        "recurso": _u32(d, L3_END_PC00N),
+                        "ossos": _u32(d, L3_END_PC00N + 4),
+                        "contador": _u32(d, L3_END_PC00N + 0xC)})
+    except Exception as erro:  # noqa: BLE001
+        r["L3"]["motivo"] = repr(erro)
+    return r
+
+
+def titulares_pc00n(slots: list[dict]) -> list[dict]:
+    """Atores vivos que DECLARAM os ids do PC00N (nao basta o contador global).
+
+    Vivo = ponteiro valido e +0x260 == 1 (nao usa estado 2 nem ponteiro nulo).
+    """
+    donos = []
+    for s in slots:
+        if not s.get("pool_ptr") or not s.get("flag_0x260"):
+            continue
+        ids = (s.get("id_l1_0xA4"), s.get("id_l2_0xA8"), s.get("id_l3_0xFC"))
+        if ids == (RECURSOS_PC00N["L1"], RECURSOS_PC00N["L2"], RECURSOS_PC00N["L3"]):
+            donos.append({"slot": s["slot"], "ator": f"0x{s['pool_ptr']:08X}",
+                          "classe_0xAC": s.get("classe_0xAC"),
+                          "ids": {"L1": ids[0], "L2": ids[1], "L3": ids[2]},
+                          "na_lista": s.get("ator_na_lista"),
+                          "raiz_0x70": s.get("raiz_0x70")})
+    return donos
 
 
 def amostrar(d) -> dict:
@@ -246,6 +337,8 @@ def amostrar(d) -> dict:
             "frame": frame, "erro_global": erro,
             "lista": {"cabeca": lista.get("cabeca"), "contagem": lista.get("contagem"),
                       "objetos": len(lista["objetos"]), "erro": lista.get("erro")},
+            "recursos_pc00n": ler_recursos_pc00n(d),
+            "titulares_pc00n": titulares_pc00n(slots),
             "slots": slots}
 
 
@@ -286,6 +379,9 @@ def amostrar_bloco5e9(d) -> dict:
             "mailbox": mailbox.hex(),
             "contadores": {"hits": contadores[0], "total": contadores[1],
                            "ultimo_r3": f"0x{contadores[2]:08X}"},
+            "recursos_pc00n": ler_recursos_pc00n(d),
+            "titulares_pc00n": titulares_pc00n(slots),
+            "titulares_parcial": True,
             "slots": slots}
 
 
@@ -410,6 +506,7 @@ def observar(d, duracao: float, hz: float, saida: Path,
                 amostra = amostrar_fn(d)
             except Exception as erro:  # noqa: BLE001
                 amostra = {"t": round(time.time(), 3), "erro_global": repr(erro), "slots": []}
+            amostra["pid"] = d.get_pid()
             if amostra.get("frame") is not None:
                 pausa_inicio = atualizar_pausa(frame_anterior, amostra.get("frame"),
                                               amostra["t"], pausa_inicio, pausas)
