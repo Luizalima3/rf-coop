@@ -279,13 +279,11 @@ def _snapshot(d) -> dict:
 
 
 def _sha(snap: dict) -> str:
-    """Integridade sobre originais + esperados + PID (tudo o que o backup decide)."""
-    partes = [snap[r] for r in REGIOES]
-    if snap.get("esperado"):
-        partes += [snap["esperado"][r] for r in REGIOES]
-    if snap.get("pid") is not None:
-        partes.append(str(snap["pid"]))
-    return hashlib.sha256("".join(partes).encode()).hexdigest()
+    """SHA-256 de uma representacao JSON canonica de TODOS os campos do
+    backup, exceto o proprio `sha256` (ordem de chaves fixa)."""
+    corpo = {k: v for k, v in snap.items() if k != "sha256"}
+    canonico = json.dumps(corpo, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonico.encode()).hexdigest()
 
 
 def montar_backup(d, pid: int, esperado: dict) -> dict:
@@ -301,13 +299,24 @@ def montar_backup(d, pid: int, esperado: dict) -> dict:
     return snap
 
 
+CAMPOS_BACKUP = frozenset({"versao", "quando", "pid", "esperado", "enderecos",
+                           "sha256", *REGIOES})
+
+
 def _validar_snapshot(snap: dict) -> None:
-    if snap.get("versao") != VERSAO_BACKUP:
-        raise ValueError(f"backup incompativel: versao {snap.get('versao')!r} "
+    # esquema COMPLETO: todos os campos obrigatorios e nenhum desconhecido.
+    # (o operador `<` de subconjunto proprio mascarava campos ausentes quando
+    # havia um campo extra, como `versao`.)
+    faltando = CAMPOS_BACKUP - set(snap)
+    if faltando:
+        raise ValueError(f"backup incompleto: faltam {sorted(faltando)}")
+    extras = set(snap) - CAMPOS_BACKUP
+    if extras:
+        raise ValueError(f"backup com campos desconhecidos: {sorted(extras)}")
+    if snap["versao"] != VERSAO_BACKUP:
+        raise ValueError(f"backup incompativel: versao {snap['versao']!r} "
                          f"(esperado {VERSAO_BACKUP}); backups antigos nao tem "
                          f"valores esperados nem PID")
-    if set(snap) < {"quando", *REGIOES, "enderecos", "sha256", "pid", "esperado"}:
-        raise ValueError("backup incompleto")
     for r in REGIOES:
         if len(bytes.fromhex(snap[r])) != TAMANHOS[r]:
             raise ValueError(f"backup: tamanho de {r} invalido")
@@ -320,14 +329,25 @@ def _validar_snapshot(snap: dict) -> None:
         raise ValueError("backup corrompido ou alterado: sha256 nao confere")
 
 
+def _garantir_pid(d, pid: int | None) -> None:
+    """Funcoes internas de escrita so aceitam a conexao do PID pedido."""
+    if pid is None:
+        raise ValueError("PID obrigatorio para operacao de escrita")
+    conectado = d.get_pid()
+    if conectado != pid:
+        raise RuntimeError(f"conexao no PID {conectado}, esperado {pid}")
+
+
 def _validar_pid_backup(snap: dict, pid: int | None,
                         permitir_divergencia: bool = False) -> None:
-    """O PID do backup tem de ser o PID conectado (bloqueia por padrao)."""
-    if permitir_divergencia:
-        return
+    """O PID do backup tem de ser o PID conectado (bloqueia por padrao).
+
+    A autorizacao para divergir NUNCA dispensa a identificacao do PID
+    atualmente conectado: `pid=None` continua bloqueado.
+    """
     if pid is None:
         raise ValueError("PID conectado ausente: restauracao bloqueada")
-    if snap.get("pid") != pid:
+    if snap.get("pid") != pid and not permitir_divergencia:
         raise ValueError(f"backup do PID {snap.get('pid')} != PID conectado {pid}: "
                          f"restauracao BLOQUEADA (use --permitir-pid-divergente "
                          f"somente se a divergencia for intencional)")
@@ -410,6 +430,7 @@ def restaurar(d, caminho_backup: Path, pid: int | None = None,
     """
     snap = json.loads(caminho_backup.read_text(encoding="utf-8"))
     _validar_snapshot(snap)
+    _garantir_pid(d, pid)
     _validar_pid_backup(snap, pid, permitir_pid_divergente)
     estados = [_restaurar_regiao(d, r, ENDERECOS[r], bytes.fromhex(snap[r]),
                                  bytes.fromhex(snap["esperado"][r]))
@@ -428,6 +449,7 @@ def restaurar(d, caminho_backup: Path, pid: int | None = None,
 # ------------------------------------------------------------------ aplicar
 def aplicar(d, pid: int, slot_jogador: int | None, timeout: float,
             diretorio_backup: Path | None = None) -> Path:
+    _garantir_pid(d, pid)
     pre = preflight(d, slot_jogador)
     if not REUTILIZACAO_SLOT5_COMPROVADA:
         raise Abortado(
@@ -475,6 +497,7 @@ def restaurar_def(d, caminho_backup: Path, pid: int | None = None,
     """Restaura SOMENTE o def (idx/L3), mantendo o ator vivo."""
     snap = json.loads(caminho_backup.read_text(encoding="utf-8"))
     _validar_snapshot(snap)
+    _garantir_pid(d, pid)
     _validar_pid_backup(snap, pid, permitir_pid_divergente)
     estados = [_restaurar_regiao(d, r, ENDERECOS[r], bytes.fromhex(snap[r]),
                                  bytes.fromhex(snap["esperado"][r]))

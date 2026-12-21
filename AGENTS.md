@@ -15,10 +15,12 @@
 > silencioso); confirmacao em niveis separados (mailbox consumida / novo
 > ator / raiz valida / RECURSO PC00N via nome do mesh no no visual, classe
 > continua 0x1B) + confirmacao visual humana (nunca automatica).
-> **BLOQUEIO DE CICLO DE VIDA:** teardown nativo e reutilizacao segura de
-> um ator ativo NAO comprovados (MAPA_CICLO_VIDA §5) => a ferramenta NAO
-> zera o estado do slot 5; usa o caminho nativo (estado 2 -> respawn via
-> FUN_800A4260/FUN_800A4500) e ABORTA em estado diferente de 0/2.
+> **BLOQUEIO DE CICLO DE VIDA (CORRIGIDO nas Tarefas 32/33):** teardown e
+> reutilizacao segura do slot 5 NAO comprovados (MAPA_CICLO_VIDA:
+> DESCONHECIDO). **Estado 2 = DESTRUICAO nativa (FUN_800A4500), NAO respawn.**
+> A ferramenta NAO zera o estado do slot 5 e NAO faz destruicao + recarga;
+> --apply exige estado 0 e ABORTA em 1/2, permanecendo BLOQUEADO enquanto a
+> carga/reutilizacao do slot 5 nao for comprovada.
 > **Estado: T30 = caminho estatico identificado; T31 = endurecimento offline
 > concluido (suite 499 passed, 16,09 s, local); teardown seguro do slot 5 =
 > PENDENTE; primeira execucao real de --apply = NAO REALIZADA; modelo
@@ -149,6 +151,19 @@
 > - 8 backups falsos (PID 111) removidos de `evidencias/puppet_pc00n/`; fixture
 >   autouse isola EVID. Suite: **510 passed**. Primeira execucao real de
 >   `--apply`: NAO REALIZADA; PC00N visivel: NAO CONFIRMADO; pose: NAO IMPLEMENTADA.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 33 (reconciliacao documental e backup v2):**
+> - Blocos antigos de AGENTS/ESTADO/INDICE que diziam "estado 2 -> respawn" ou
+>   "aborta se != 0/2" foram CORRIGIDOS no lugar (marcados T32/T33).
+> - `_validar_pid_backup`: `--permitir-pid-divergente` NAO dispensa mais a
+>   identificacao do PID conectado (`pid=None` continua bloqueado).
+> - `aplicar`/`restaurar`/`restaurar_def` recusam internamente conexao cujo
+>   `get_pid()` difere do PID pedido (`_garantir_pid`).
+> - Backup v2: esquema validado por conjunto exato de campos (o operador `<`
+>   mascarava campo ausente quando havia `versao`) e `sha256` sobre JSON
+>   canonico de TODOS os campos exceto o proprio hash.
+> - Suite: **515 passed**. Sem operacao no Dolphin; `--apply` real continua NAO
+>   REALIZADO e a reutilizacao do slot 5 continua DESCONHECIDA.
 >
 > **Tarefa 30 (21/12/2026) - PUPPET PC00N preparado (sem executar):** a classe
 > do slot 5 (`0x1B`) pega recursos PC05N via def `0x803369D8 + 0x1B*0x18`

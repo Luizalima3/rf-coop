@@ -214,3 +214,26 @@ automatica nao comprovada e tentada.
 
 `python -m pytest 00-comum/ferramentas/tests -q` -> **510 passed in 13.45s**
 (execucao local desta sessao; numero anterior nao reaproveitado).
+
+## Correcoes da Tarefa 33 (21/12/2026) - reconciliacao documental e backup v2
+
+Sem operacao no Dolphin.
+
+- **Documentacao:** os blocos iniciais de `AGENTS.md`,
+  `ESTADO_CONSOLIDADO.md` e `INDICE_CONTINUIDADE_IA.md` que ainda descreviam a
+  Tarefa 31 ("estado 2 -> respawn", "aborta se != 0/2") foram corrigidos no
+  lugar: **estado 2 = DESTRUICAO nativa (FUN_800A4500), NAO respawn**; a
+  ferramenta exige estado 0, aborta em 1/2 e `--apply` segue bloqueado.
+- **PID interno:** `_validar_pid_backup` nao retorna mais cedo quando
+  `permitir_pid_divergente=True` - o PID conectado continua obrigatorio.
+  `aplicar`, `restaurar` e `restaurar_def` chamam `_garantir_pid(d, pid)` e
+  recusam conexao cujo `get_pid()` difere.
+- **Backup v2:** o esquema e validado por conjunto exato de campos (o operador
+  `<` de subconjunto proprio mascarava um campo ausente quando havia `versao`)
+  e o `sha256` cobre uma representacao JSON canonica de **todos** os campos,
+  exceto o proprio hash.
+- **Suite:** `python -m pytest 00-comum/ferramentas/tests -q` ->
+  **515 passed in 13.36s** (execucao local).
+
+Continua PENDENTE: reutilizacao do slot 5 (DESCONHECIDA), primeira execucao
+real de `--apply`, PC00N visivel, pose/animacao.

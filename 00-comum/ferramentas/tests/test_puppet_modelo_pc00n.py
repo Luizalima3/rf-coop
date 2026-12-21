@@ -339,10 +339,53 @@ def test_rollback_pid_divergente_bloqueia(d, tmp_path):
     d.montar_cenario_ok()
     snap = backup_valido(d, pid=111)
     caminho = _gravar_backup(tmp_path, snap)
+    d.pid = 222  # conectado a 222, backup veio de 111
     with pytest.raises(ValueError, match="PID"):
         M.restaurar(d, caminho, pid=222)
-    # com autorizacao explicita passa
+    # com autorizacao explicita passa (o PID conectado continua identificado)
     M.restaurar(d, caminho, pid=222, permitir_pid_divergente=True)
+
+
+def test_override_nao_dispensa_pid(d, tmp_path):
+    """--permitir-pid-divergente NAO autoriza restaurar sem saber o PID atual."""
+    d.montar_cenario_ok()
+    caminho = _gravar_backup(tmp_path, backup_valido(d))
+    with pytest.raises(ValueError, match="PID"):
+        M.restaurar(d, caminho, pid=None, permitir_pid_divergente=True)
+
+
+def test_funcoes_internas_recusam_conexao_de_outro_pid(d, tmp_path):
+    d.montar_cenario_ok()
+    caminho = _gravar_backup(tmp_path, backup_valido(d))
+    d.pid = 999  # conexao real e de outro processo
+    with pytest.raises(RuntimeError, match="conexao no PID"):
+        M.restaurar(d, caminho, pid=111)
+    with pytest.raises(RuntimeError, match="conexao no PID"):
+        M.restaurar_def(d, caminho, pid=111)
+    with pytest.raises(RuntimeError, match="conexao no PID"):
+        M.aplicar(d, 111, None, timeout=0.0)
+
+
+def test_backup_campo_obrigatorio_ausente_detectado(d):
+    """Regressao: com o campo extra `versao`, o operador `<` mascarava a falta."""
+    snap = backup_valido(d)
+    del snap["pid"]
+    with pytest.raises(ValueError, match="faltam"):
+        M._validar_snapshot(snap)
+
+
+def test_backup_sha_cobre_os_valores_esperados(d):
+    snap = backup_valido(d)
+    snap["esperado"]["def_idx"] = "ff" * 4
+    with pytest.raises(ValueError, match="sha256"):
+        M._validar_snapshot(snap)
+
+
+def test_backup_campo_desconhecido_rejeitado(d):
+    snap = backup_valido(d)
+    snap["extra"] = 1
+    with pytest.raises(ValueError, match="desconhecidos"):
+        M._validar_snapshot(snap)
 
 
 def test_rollback_sem_pid_bloqueia(d, tmp_path):

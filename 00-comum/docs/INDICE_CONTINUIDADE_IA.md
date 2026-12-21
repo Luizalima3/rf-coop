@@ -24,10 +24,11 @@
 > corrigido (sobreposicao resolvida pela regiao mais especifica e, em empate,
 > pela definida por ultimo; frame avancando/pausado simulado); fixture do
 > estado do slot corrigido para `ESTADO_BLOCO_BASE + ESTADO_OFF`. Suite
-> local: **499 passed, 0 failed, 16,09 s**. **BLOQUEIO:** teardown nativo e
-> reutilizacao segura do slot 5 NAO comprovados => ferramenta NAO zera o
-> estado do slot, usa o caminho nativo (estado 2 -> FUN_800A4260) e aborta
-> em estado != 0/2. **Estado: T30 = caminho estatico identificado; T31 =
+> local: **499 passed, 0 failed, 16,09 s**. **BLOQUEIO (CORRIGIDO nas Tarefas
+> 32/33):** teardown e reutilizacao segura do slot 5 NAO comprovados;
+> **estado 2 = DESTRUICAO nativa (FUN_800A4500), NAO respawn**. A ferramenta
+> NAO zera o estado do slot, exige estado 0, aborta em 1/2 e --apply segue
+> BLOQUEADO ate a reutilizacao ser comprovada. **Estado: T30 = caminho estatico identificado; T31 =
 > endurecimento offline concluido; teardown seguro do slot 5 = PENDENTE;
 > primeira execucao real de --apply = NAO REALIZADA; modelo PC00N visivel =
 > NAO CONFIRMADO; pose/animacao replicadas = NAO IMPLEMENTADAS.** Testes
@@ -73,6 +74,12 @@
 > reutilizacao do slot 5; `--pid` obrigatorio em toda escrita; rollback com valor
 > esperado (conflito nao sobrescreve, gera recuperacao); 8 evidencias falsas
 > removidas. Suite **510 passed**. Ver `investigacao/TAREFA_30_PUPPET_PC00N.md`.
+
+> **ATUALIZACAO (21/12/2026, Tarefa 33):** reconciliacao documental (blocos antigos
+> "estado 2 -> respawn" corrigidos) e endurecimento final: `--permitir-pid-divergente`
+> nao dispensa o PID conectado; funcoes internas recusam conexao de outro PID;
+> backup v2 com esquema exato e sha256 canonico de todos os campos. Suite
+> **515 passed**. Reutilizacao do slot 5 continua DESCONHECIDA.
 >
 > **Tarefa 27 (21/12/2026):** ver bloco no topo do AGENTS.md e
 > `investigacao/TAREFA_27_REVISAO_SEMANTICA_0x70.md`. Suite **453 passed,

@@ -15,10 +15,12 @@
 > consumida / novo ator / raiz valida / RECURSO PC00N identificado via nome
 > do mesh no no visual (a classe permanece 0x1B; raiz nao-nula NAO prova o
 > modelo) + confirmacao visual humana (nunca automatica).
-> **BLOQUEIO DE CICLO DE VIDA:** teardown nativo e reutilizacao segura de um
-> ator ativo NAO comprovados (MAPA_CICLO_VIDA §5). A ferramenta NAO zera o
-> estado do slot 5; usa o caminho nativo (estado 2 -> respawn via
-> FUN_800A4260/FUN_800A4500) e ABORTA em estado diferente de 0/2.
+> **BLOQUEIO DE CICLO DE VIDA (CORRIGIDO nas Tarefas 32/33):** teardown e
+> reutilizacao segura do slot 5 NAO comprovados (MAPA_CICLO_VIDA:
+> DESCONHECIDO). **Estado 2 = DESTRUICAO nativa (FUN_800A4500), NAO respawn.**
+> A ferramenta NAO zera o estado do slot 5 e NAO faz destruicao + recarga;
+> --apply exige estado 0 e ABORTA em 1/2, permanecendo BLOQUEADO enquanto a
+> carga/reutilizacao do slot 5 nao for comprovada.
 > Tambem corrigidos no teste: stub `MemFalsa` (resolucao de sobreposicao de
 > regioes pela MAIS ESPECIFICA e, em empate, pela definida por ULTIMO;
 > simulacao de frame avancando/pausado; `hook_pid` com `ignora_pid` para o
@@ -105,6 +107,16 @@
 > - 8 backups falsos (PID 111) removidos; fixture autouse isola EVID.
 > - Suite: **510 passed**. `--apply` real NAO executado; PC00N visivel NAO
 >   CONFIRMADO; pose NAO IMPLEMENTADA.
+
+> **ATUALIZACAO (21/12/2026, Tarefa 33) - RECONCILIACAO DOCUMENTAL E BACKUP v2:**
+> - Blocos antigos que diziam "estado 2 -> respawn" / "aborta se != 0/2" foram
+>   corrigidos no lugar (AGENTS, ESTADO, INDICE).
+> - `--permitir-pid-divergente` nao dispensa mais o PID conectado; funcoes
+>   internas (`aplicar`, `restaurar`, `restaurar_def`) recusam conexao de outro PID.
+> - Backup v2: esquema por conjunto exato de campos e `sha256` canonico de todos
+>   os campos (exceto o hash).
+> - Suite: **515 passed**. Nenhuma operacao no Dolphin; reutilizacao do slot 5
+>   continua DESCONHECIDA; `--apply` real continua NAO REALIZADO.
 
 ## ESTADO CORRENTE (20/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
 
