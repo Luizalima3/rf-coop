@@ -31,16 +31,51 @@ def carregar(caminho: Path) -> dict:
     return {"cabecalho": cabecalho, "amostras": amostras}
 
 
+def ciclos_sequenciais(eventos_slot: list[dict]) -> dict:
+    """Conta reutilizacoes na ORDEM dos eventos, apos um despawn.
+
+    Um ciclo de reutilizacao e: `despawn` -> recarga -> ativacao.
+    A recarga pode ser `carga_iniciada` (0->1, seguida de ativacao) OU
+    `ativacao_direta` (0->2: o recurso ja existia, FUN_80072D2C grava 2
+    diretamente), que ja conta como recarga + ativacao.
+    Um despawn antigo seguido de carga sem ativacao NAO conta.
+    """
+    fase = "inicial"   # inicial | despawnado | carregado | ativado
+    cargas_apos_despawn = 0
+    ativacoes_apos_despawn = 0
+    reutilizacoes = 0
+    for ev in eventos_slot:
+        tipo = ev["tipo"]
+        if tipo == "despawn":
+            fase = "despawnado"
+        elif fase == "despawnado" and tipo == "carga_iniciada":
+            fase = "carregado"
+            cargas_apos_despawn += 1
+        elif fase == "despawnado" and tipo == "ativacao_direta":
+            fase = "ativado"
+            cargas_apos_despawn += 1
+            ativacoes_apos_despawn += 1
+            reutilizacoes += 1
+        elif fase == "carregado" and tipo in ("ativacao", "ativacao_direta"):
+            fase = "ativado"
+            ativacoes_apos_despawn += 1
+            reutilizacoes += 1
+    return {"reutilizacoes": reutilizacoes,
+            "cargas_apos_despawn": cargas_apos_despawn,
+            "ativacoes_apos_despawn": ativacoes_apos_despawn,
+            "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"}
+
+
 def analisar(dados: dict) -> dict:
     amostras = dados["amostras"]
+    eventos_por_slot: dict[int, list[dict]] = {}
     por_slot: dict[int, dict] = {}
     for registro in amostras:
         for slot in registro["amostra"].get("slots", []):
             i = slot["slot"]
             info = por_slot.setdefault(i, {
-                "sequencia_estado": [], "transicoes": [], "cargas": 0,
-                "ativacoes": 0, "despawns": 0, "reutilizacoes": 0,
-                "ponteiro_estavel": True, "raiz_estavel": True,
+                "sequencia_estado": [], "transicoes": [],
+                "ponteiro_estavel": True,
                 "valores_254": [], "valores_260": [], "pool_ptr": None,
                 "estado_final": None,
             })
@@ -55,33 +90,35 @@ def analisar(dados: dict) -> dict:
             if slot.get("flag_0x260") is not None:
                 info["valores_260"].append(slot["flag_0x260"])
         for ev in registro["eventos"]:
-            info = por_slot.setdefault(ev["slot"], {})
-            tipo = ev["tipo"]
-            if tipo == "carga_iniciada":
-                info["cargas"] = info.get("cargas", 0) + 1
-            elif tipo in ("ativacao", "ativacao_direta"):
-                info["ativacoes"] = info.get("ativacoes", 0) + 1
-            elif tipo == "despawn":
-                info["despawns"] = info.get("despawns", 0) + 1
-            elif tipo == "raiz_mudou":
-                info["raiz_estavel"] = False
-            if tipo in ("carga_iniciada", "ativacao", "ativacao_direta", "despawn"):
-                info.setdefault("transicoes", []).append(
-                    {"tipo": tipo, "de": ev.get("de"), "para": ev.get("para")})
-    for info in por_slot.values():
-        info["reutilizacoes"] = min(info.get("despawns", 0), info.get("cargas", 0))
+            eventos_por_slot.setdefault(ev["slot"], []).append(ev)
+            info = por_slot.setdefault(ev["slot"], {
+                "sequencia_estado": [], "transicoes": [], "ponteiro_estavel": True,
+                "valores_254": [], "valores_260": [], "pool_ptr": None,
+                "estado_final": None})
+            if ev["tipo"] in ("carga_iniciada", "ativacao", "ativacao_direta", "despawn"):
+                info["transicoes"].append({"t": registro["amostra"].get("t"),
+                                           "frame": registro["amostra"].get("frame"),
+                                           "tipo": ev["tipo"], "de": ev.get("de"),
+                                           "para": ev.get("para")})
+    for i, info in por_slot.items():
+        info["cargas"] = sum(1 for ev in eventos_por_slot.get(i, [])
+                             if ev["tipo"] == "carga_iniciada")
+        info["ativacoes"] = sum(1 for ev in eventos_por_slot.get(i, [])
+                                if ev["tipo"] in ("ativacao", "ativacao_direta"))
+        info["despawns"] = sum(1 for ev in eventos_por_slot.get(i, [])
+                               if ev["tipo"] == "despawn")
+        info.update(ciclos_sequenciais(eventos_por_slot.get(i, [])))
         info["valores_254"] = sorted(set(info.get("valores_254", [])))
         info["valores_260"] = sorted(set(info.get("valores_260", [])))
     slot5 = por_slot.get(5)
-    if slot5 and slot5["reutilizacoes"] >= 1 and slot5["ativacoes"] >= 2:
+    if slot5 and slot5.get("reutilizacoes", 0) >= 1:
         conclusao_5 = "A"
     elif slot5 and slot5.get("transicoes"):
         conclusao_5 = "C"
     else:
         conclusao_5 = "D"
     outros = [s for s, c in por_slot.items()
-              if s not in (5, 0) and c.get("reutilizacoes", 0) >= 1
-              and c.get("ativacoes", 0) >= 2]
+              if s not in (5, 0) and c.get("reutilizacoes", 0) >= 1]
     frames = [r["amostra"].get("frame") for r in amostras
               if r["amostra"].get("frame") is not None]
     return {
@@ -94,7 +131,8 @@ def analisar(dados: dict) -> dict:
         "conclusao_slot5": conclusao_5,
         "conclusao_mecanismo": "B" if outros else ("C" if any(
             c.get("transicoes") for s, c in por_slot.items() if s != 5) else "D"),
-        "nota": "B/C/D NAO comprovam o slot 5; so A o faz",
+        "nota": "reutilizacao exige a sequencia despawn -> carga -> ativacao; "
+                "B/C/D NAO comprovam o slot 5, so A o faz",
     }
 
 

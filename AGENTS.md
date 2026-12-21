@@ -190,6 +190,25 @@
 >   transicao de slot. Slot 5: **D - inconclusivo**.
 >   `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
 > - 13 testes offline do observador + 6 do analisador; suite **534 passed**.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 36 (analisador sequencial e IDs de recurso):**
+> - Reutilizacao passa a exigir a ORDEM `despawn -> carga -> ativacao`
+>   (`min(despawns, cargas)` foi refutado); conclusao A exige `reutilizacoes >= 1`.
+> - Classe do slot derivada da logica real de `FUN_8007DAE8` (bytes `+5`/`+6`);
+>   slot 0 sem estado de cena = `NAO_MAPEADO`.
+> - IDs L1/L2/L3 e refcounts L1/L3 so com faixa validada; L2 `NAO_MAPEADO`.
+> - `puppet_modelo_pc00n.py` NAO alterado; `REUTILIZACAO_SLOT5_COMPROVADA` False.
+> - Suite: **544 passed**. Proxima captura deve comecar em gameplay.
+
+> **ATUALIZACAO (21/12/2026) - captura em gameplay (PID 30704):**
+> - Segunda captura (300 s, 14,99 Hz): **slot 9 reutilizado** (`0->2->0->2->0`,
+>   mesmo objeto pre-alocado) => **mecanismo B**; slots 7/14/19 carregados e
+>   despawnados; **slot 5 nunca saiu do estado 0** => **D - inconclusivo**.
+> - Despawn observado (D): estado `2->0`, raiz `->0`, `+0x260 1->0`, remocao da
+>   lista; `+0x254` e dinamico.
+> - Criterio sequencial aceita `ativacao_direta` (`0->2`) apos despawn.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**.
+> - Suite: **547 passed**.
 >
 > **Tarefa 30 (21/12/2026) - PUPPET PC00N preparado (sem executar):** a classe
 > do slot 5 (`0x1B`) pega recursos PC05N via def `0x803369D8 + 0x1B*0x18`

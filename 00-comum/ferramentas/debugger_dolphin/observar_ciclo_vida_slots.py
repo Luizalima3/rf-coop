@@ -104,14 +104,77 @@ def ler_lista_atores(d) -> dict:
             "erro": None}
 
 
+def classe_do_slot(a: int, b: int, slot: int,
+                   cena: int | None = None, global_9: int | None = None) -> int | None:
+    """Reimplementacao de FUN_8007DAE8 (DOL 0x8007DAE8).
+
+    `a` = byte em 0x8049B035+slot*0x38, `b` = byte em 0x8049B036+slot*0x38.
+    Slot 0 depende de estado de cena (FUN_8007D150/DAT_805706E8 e
+    `cena+4`/DAT_805706E8 == 9): sem esses valores devolve None (NAO_MAPEADO).
+    """
+    u = a
+    if slot == 0:
+        if cena is None:
+            return None
+        if a == 0:
+            if global_9 == 9:
+                u = 4
+            elif cena == 2:
+                u = 3
+        if b == 2:
+            u = 1
+        elif b < 2:
+            if b != 0:
+                u = 1
+        elif b < 4:
+            u = 2
+        return u
+    if 1 <= slot <= 6:
+        return b + 0xB + (slot - 1) * 4
+    if slot == 7:
+        if u == 1:
+            return 0x25
+        if u == 0:
+            return b + 0x26
+        if u < 3:
+            return 0x24 if b == 3 else 0x23
+        return u
+    if 8 <= slot <= 0xD:
+        return b + 0x2A + (slot - 8) * 4
+    fixos = {0xE: 0x42, 0xF: 0x43, 0x10: 0x44, 0x11: 0x45, 0x13: 0x48,
+             0x14: 0x49, 0x16: 0x4C, 0x17: 0x4D, 0x18: 0x4E, 0x19: 0x4F,
+             0x1A: 0x50, 0x1B: 0x51, 0x1C: 0x52, 0x1D: 0x53, 0x20: 0x54}
+    if slot in fixos:
+        return fixos[slot]
+    if slot == 0x12:
+        return 0x47 if b == 1 else 0x46
+    if slot == 0x15:
+        return 0x4B if b == 1 else 0x4A
+    if slot == 0x1E:
+        return u + 5
+    if slot == 0x1F:
+        return u + 8
+    return u
+
+
 def recursos_slot(d, slot: int) -> dict:
     """IDs e contadores mapeados do def da classe (NAO_MAPEADO se falhar)."""
     resultado = {"status": "NAO_MAPEADO", "motivo": None, "classe": None,
-                 "ids": None, "l1_refcount": None, "l3_refcount": None,
-                 "l2_refcount": "NAO_MAPEADO"}
+                 "bytes_classe": None, "ids": None, "l1_refcount": None,
+                 "l3_refcount": None, "l2_refcount": "NAO_MAPEADO"}
     try:
-        classe = _u32(d, 0x8049B035 + slot * 0x38)
+        bruto = d.read_bytes(0x8049B035 + slot * 0x38, 2)
+        if not bruto or len(bruto) < 2:
+            resultado["motivo"] = "bytes de classe ilegiveis"
+            return resultado
+        a, b = bruto[0], bruto[1]
+        resultado["bytes_classe"] = {"+5": a, "+6": b}
+        classe = classe_do_slot(a, b, slot)
         resultado["classe"] = classe
+        if classe is None:
+            resultado["motivo"] = ("slot 0: FUN_8007DAE8 depende de estado de cena "
+                                   "(FUN_8007D150/DAT_805706E8)")
+            return resultado
         base_def = DEF_TABELA + classe * TAM_DEF
         if not faixa_valida(base_def, TAM_DEF):
             resultado["motivo"] = "def fora de MEM1/MEM2"
@@ -124,6 +187,9 @@ def recursos_slot(d, slot: int) -> dict:
             return resultado
         palavra = _u32(d, entrada12)
         id_l1, id_l2 = palavra >> 16, palavra & 0xFFFF
+        if id_l3 >= 0x1000 or id_l1 >= 0x1000:
+            resultado["motivo"] = "id de recurso implausivel"
+            return resultado
         resultado["ids"] = {"L1": id_l1, "L2": id_l2, "L3": id_l3}
         l1_addr = GESTOR_L1 + id_l1 * 0xC + 0x20
         l3_addr = GESTOR_L3 + id_l3 * 0x14 + 0xC
@@ -133,7 +199,7 @@ def recursos_slot(d, slot: int) -> dict:
         if faixa_valida(l3_addr):
             resultado["l3_refcount"] = {"endereco": f"0x{l3_addr:08X}",
                                         "valor": _u32(d, l3_addr)}
-        resultado["status"] = "PARCIAL" if resultado["l2_refcount"] == "NAO_MAPEADO" else "OK"
+        resultado["status"] = "PARCIAL"
     except Exception as erro:  # noqa: BLE001
         resultado["motivo"] = repr(erro)
     return resultado
@@ -219,26 +285,32 @@ def atualizar_pausa(frame_anterior, frame_atual, t, pausa_inicio, pausas):
 
 def resumir(amostras: list[dict], eventos: list[dict], pausas: list[dict],
             duracao_real: float) -> dict:
-    por_slot = {}
+    from analisar_captura_ciclo_vida import ciclos_sequenciais
+
+    eventos_por_slot: dict[int, list[dict]] = {}
     for ev in eventos:
-        por_slot.setdefault(ev["slot"], {}).setdefault(ev["tipo"], 0)
-        por_slot[ev["slot"]][ev["tipo"]] += 1
+        eventos_por_slot.setdefault(ev["slot"], []).append(ev)
     ciclos = {}
-    for slot, tipos in por_slot.items():
-        ciclos[slot] = {"carga": tipos.get("carga_iniciada", 0),
-                        "ativacao": tipos.get("ativacao", 0) + tipos.get("ativacao_direta", 0),
-                        "despawn": tipos.get("despawn", 0),
-                        "reutilizacao": min(tipos.get("despawn", 0), tipos.get("carga_iniciada", 0))}
+    for slot, evs in eventos_por_slot.items():
+        c = ciclos_sequenciais(evs)
+        ciclos[slot] = {"carga": sum(1 for e in evs if e["tipo"] == "carga_iniciada"),
+                        "ativacao": sum(1 for e in evs
+                                        if e["tipo"] in ("ativacao", "ativacao_direta")),
+                        "despawn": sum(1 for e in evs if e["tipo"] == "despawn"),
+                        "reutilizacao": c["reutilizacoes"]}
     return {
         "amostras": len(amostras),
         "duracao_real_s": round(duracao_real, 2),
         "hz_efetivo": round(len(amostras) / duracao_real, 2) if duracao_real > 0 else 0,
         "pausas": pausas,
-        "eventos_por_slot": por_slot,
+        "eventos_por_slot": {s: {t: sum(1 for e in evs if e["tipo"] == t)
+                                for t in {e["tipo"] for e in evs}}
+                             for s, evs in eventos_por_slot.items()},
         "ciclos_por_slot": ciclos,
         "slots_com_reutilizacao": [s for s, c in ciclos.items() if c["reutilizacao"] > 0],
         "slot5_reutilizado": ciclos.get(5, {}).get("reutilizacao", 0) > 0,
-        "nota": "transicao nao capturada NAO prova ausencia (frequencia limitada)",
+        "nota": "reutilizacao = sequencia despawn -> recarga -> ativacao; "
+                "transicao nao capturada NAO prova ausencia",
     }
 
 

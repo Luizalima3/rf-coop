@@ -259,3 +259,96 @@ Objetivo: observar uma transicao **natural** de slot secundario (sem spawn nem d
   `python 00-comum/ferramentas/debugger_dolphin/observar_ciclo_vida_slots.py
   --pid <PID> --duracao 300 --hz 15 --saida <jsonl> --json <resumo>`
   e analisar com `analisar_captura_ciclo_vida.py`.
+
+## 13. Correcoes da Tarefa 36 (21/12/2026) - analisador sequencial e IDs de recurso
+
+Sem operacao no Dolphin.
+
+### 13.1 Reutilizacao exige ordem temporal - C
+
+O criterio antigo `min(despawns, cargas)` foi **REFUTADO**: ele nao verifica a
+ordem dos eventos (um despawn antigo e uma carga posterior contariam como
+reutilizacao mesmo sem ativacao depois). O novo criterio e a maquina sequencial
+`despawn -> carga_iniciada -> ativacao` (funcao pura `ciclos_sequenciais`), que
+conta um ciclo por vez e reinicia a cada despawn.
+
+- `reutilizacoes`, `cargas_apos_despawn` e `ativacoes_apos_despawn` sao
+  registrados por slot com o campo `criterio` explicito.
+- Conclusao A do slot 5 agora exige `reutilizacoes >= 1` (nao mais "duas
+  ativacoes acumuladas").
+- Testes negativos: despawn+carga sem ativacao, carga/ativacao antes do despawn,
+  ativacao sem carga apos despawn e multiplos ciclos.
+- O resultado **D** da captura executada continua correto (nao houve transicoes),
+  mas agora nao pode virar A por coincidencia de contagens.
+
+### 13.2 Classe e IDs de recurso derivados de FUN_8007DAE8 - C
+
+`recursos_slot` lia 4 bytes em `0x8049B035 + slot*0x38` como se fossem a classe.
+**Errado**: `FUN_8007DAE8` (DOL) monta a classe a partir dos bytes `+5` e `+6`
+da entrada da tabela (`0x8049B035`/`0x8049B036`). A logica completa foi
+reimplementada na funcao pura `classe_do_slot` (todos os casos do switch,
+inclusive `slot 7` com os ramos do byte A). O slot 0 depende de estado de cena
+(`FUN_8007D150`, `DAT_805706E8`, `cena+4`) -> devolve `None` e o resultado e
+`NAO_MAPEADO`, sem inventar valor.
+
+Com a classe correta:
+```
+def      = 0x803369D8 + classe*0x18
+idx12    = u32(def+0x08) ; id L3 = u32(def+0x0C)
+L12 word = u32(0x803509A0 + idx12*4) ; L1 = high u16, L2 = low u16
+refcount L1 = u32(0x80469958 + id_L1*0xC + 0x20)   (FUN_800583C8)
+refcount L3 = u32(0x8046A200 + id_L3*0x14 + 0xC)   (FUN_80058DEC)
+refcount L2 = NAO_MAPEADO (lista ligada)
+```
+Cada leitura valida faixa em MEM1/MEM2 e plausibilidade do id; qualquer falha
+marca `NAO_MAPEADO` com motivo.
+
+### 13.3 Estado
+
+- `puppet_modelo_pc00n.py` **nao** foi alterado nesta tarefa.
+- `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**.
+- Proxima captura deve comecar em gameplay (save carregado, Raguna na lista) e
+  incluir uma transicao natural de area; so entao o criterio A pode ser avaliado.
+- Suite: **544 passed** (18 testes do observador, 11 do analisador).
+
+## 14. Segunda captura dinamica (21/12/2026) - MECANISMO B: reutilizacao observada no slot 9
+
+Instancia Dolphin PID 30704, captura somente-leitura de 300 s a 14,99 Hz
+(4498 amostras), `00-comum/evidencias/ciclo_vida/ciclo_vida_20261221_020224.jsonl`.
+
+Ressalva: houve **uma queda do frame counter no inicio** (64867 -> 18195, ~0,3 s;
+provavel carga de savestate/reset). Todos os eventos analisados ocorreram depois,
+a partir de t+57 s, em gameplay normal.
+
+| Slot | Sequencia de estado | Eventos | Reutilizacoes |
+|---|---|---|---|
+| 9 | 0 -> 2 -> 0 -> 2 -> 0 | ativacao_direta, despawn, ativacao_direta, despawn | **1** |
+| 7 | 0 -> 2 -> 0 | ativacao_direta, despawn | 0 |
+| 14 | 0 -> 2 -> 0 | ativacao_direta, despawn | 0 |
+| 19 | 0 -> 2 -> 0 | ativacao_direta, despawn | 0 |
+| 1 | 0 -> 2 | ativacao_direta | 0 |
+| 5 | 0 (sem mudanca) | nenhum | 0 |
+
+- **Slot 9**: o MESMO objeto pre-alocado (`raiz` no mesmo endereco) foi carregado,
+  ativado, despawnado, recarregado e despawnado de novo - reutilizacao dinamica
+  de um slot secundario. O padrao 0 -> 2 direto e o caminho de `FUN_80072D2C:69`
+  (recurso ja carregado), por isso nao houve estado 1.
+- No despawn: `+0x30` estado 2 -> 0, raiz -> 0, `+0x260` 1 -> 0 e remocao da lista
+  (D). O reset para 0 por `FUN_80073544` (T34) fica consistente.
+- `ator+0x254` e dinamico: 4 -> 0 na ativacao e assume 0/1/2 durante a vida (D);
+  nao e um marcador fixo de "inativo".
+- **Slot 5**: nunca saiu do estado 0 nesta captura - nao foi observado.
+
+### Conclusao (secao 8 da Tarefa 35)
+
+- **Slot 5: D - inconclusivo** (nenhuma transicao).
+- **Mecanismo: B - reutilizacao demonstrada em outro slot secundario (9)**, o que
+  fortalece a hipotese generica mas **NAO** comprova o slot 5.
+- `REUTILIZACAO_SLOT5_COMPROVADA` permanece **False**.
+
+### Correcao do analisador
+
+O criterio sequencial passou a aceitar `ativacao_direta` (0 -> 2) apos um despawn
+como recarga + ativacao. O criterio anterior exigia `carga_iniciada` e teria
+classificado o slot 9 como reutilizacao 0 - a captura mostrou que a recarga
+legitima pode pular o estado 1.

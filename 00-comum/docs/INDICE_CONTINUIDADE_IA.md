@@ -93,6 +93,17 @@
 > 13 testes). Captura dinamica **EXECUTADA** (PID 30704, 300 s, 4498 amostras,
 > 14,99 Hz): lista de atores vazia, nenhuma transicao - slot 5: **D - inconclusivo**.
 > Suite **534 passed**.
+
+> **ATUALIZACAO (21/12/2026, Tarefa 36):** analisador corrigido para exigir a
+> sequencia `despawn -> carga -> ativacao` (ordem temporal, nao contagem) e IDs de
+> recurso derivados de `FUN_8007DAE8` (bytes `+5`/`+6`), com L1/L3 so em faixa
+> validada. `REUTILIZACAO_SLOT5_COMPROVADA` segue False. Suite **544 passed**.
+
+> **ATUALIZACAO (21/12/2026, captura em gameplay):** slot 9 reutilizado
+> (`0->2->0->2->0`, mesmo objeto) => **mecanismo B**; slots 7/14/19 com
+> carga/despawn; **slot 5 nunca saiu do estado 0** => **D**. Despawn observado:
+> estado `2->0`, raiz `->0`, `+0x260 1->0`, fora da lista.
+> `REUTILIZACAO_SLOT5_COMPROVADA` segue **False**. Suite **547 passed**.
 >
 > **Tarefa 27 (21/12/2026):** ver bloco no topo do AGENTS.md e
 > `investigacao/TAREFA_27_REVISAO_SEMANTICA_0x70.md`. Suite **453 passed,

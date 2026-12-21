@@ -123,6 +123,14 @@ def test_observador_nao_contem_chamadas_de_escrita():
         assert proibido not in fonte, proibido
 
 
+def test_resumir_usa_criterio_sequencial():
+    eventos = [{"tipo": "despawn", "slot": 9}, {"tipo": "ativacao_direta", "slot": 9}]
+    r = O.resumir([{}], eventos, [], 1.0)
+    assert r["ciclos_por_slot"][9]["reutilizacao"] == 1
+    assert r["slots_com_reutilizacao"] == [9]
+    assert r["slot5_reutilizado"] is False
+
+
 # --------------------------------------------------------------- transicoes
 def _amostra(estado, interno=0, lista=False):
     return {"slots": [{"slot": 5, "estado_slot": estado, "pool_ptr": 0x92A00000,
@@ -181,3 +189,51 @@ def test_falha_de_leitura_nao_derruba(d, tmp_path):
     assert res["amostras"] >= 1
     linhas = [json.loads(x) for x in saida.read_text(encoding="utf-8").splitlines()]
     assert any(l.get("amostra", {}).get("erro_global") for l in linhas[1:])
+
+
+# ------------------------------------------------ classe / recursos (FUN_8007DAE8)
+def test_classe_slot5_usa_byte_b():
+    # fato documentado: byte B = 0x08 no slot 5 -> classe 0x23
+    assert O.classe_do_slot(0, 0x08, 5) == 0x23
+    assert O.classe_do_slot(0, 0x00, 5) == 0x1B
+
+
+def test_classe_slot1_e_slot7():
+    assert O.classe_do_slot(0, 0, 1) == 0xB
+    assert O.classe_do_slot(1, 0, 7) == 0x25
+    assert O.classe_do_slot(0, 2, 7) == 0x28
+    assert O.classe_do_slot(2, 3, 7) == 0x24
+    assert O.classe_do_slot(2, 1, 7) == 0x23
+    assert O.classe_do_slot(5, 0, 7) == 5          # nenhum ramo atribui: fica o byte A
+
+
+def test_classe_slot0_exige_estado_de_cena():
+    assert O.classe_do_slot(0, 0, 0) is None        # NAO_MAPEADO sem a cena
+    assert O.classe_do_slot(0, 0, 0, cena=3, global_9=9) == 4
+    assert O.classe_do_slot(0, 2, 0, cena=3, global_9=0) == 1
+    assert O.classe_do_slot(0, 1, 0, cena=2, global_9=0) == 1
+    assert O.classe_do_slot(0, 0, 0, cena=2, global_9=0) == 3
+
+
+def test_recursos_nao_mapeado_quando_tabelas_ausentes(d):
+    # sessao sem as tabelas: nao inventa enderecos
+    r = O.recursos_slot(d, 5)
+    assert r["status"] == "NAO_MAPEADO"
+    assert r["l1_refcount"] is None and r["l3_refcount"] is None
+
+
+def test_recursos_slot_deriva_ids_e_contadores(d):
+    slot = 5
+    d.definir(0x8049B035 + slot * 0x38, b"\x00\x08")          # a=0, b=8 -> classe 0x23
+    base_def = O.DEF_TABELA + 0x23 * O.TAM_DEF
+    d.definir(base_def, struct.pack(">6I", 0, 0, 2, 3, 0, 0))  # idx12=2, id L3=3
+    d.definir(O.TABELA_L12 + 2 * 4, struct.pack(">I", 0x00040005))  # L1=4, L2=5
+    d.definir(O.GESTOR_L1 + 4 * 0xC + 0x20, struct.pack(">I", 2))
+    d.definir(O.GESTOR_L3 + 3 * 0x14 + 0xC, struct.pack(">I", 1))
+    r = O.recursos_slot(d, slot)
+    assert r["status"] == "PARCIAL"
+    assert r["classe"] == 0x23
+    assert r["ids"] == {"L1": 4, "L2": 5, "L3": 3}
+    assert r["l1_refcount"]["valor"] == 2
+    assert r["l3_refcount"]["valor"] == 1
+    assert r["l2_refcount"] == "NAO_MAPEADO"

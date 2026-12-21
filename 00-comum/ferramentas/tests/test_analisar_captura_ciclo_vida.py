@@ -77,3 +77,53 @@ def test_markdown_contem_tabela(tmp_path):
     texto = A.relatorio_markdown(A.analisar(A.carregar(caminho)))
     assert "Conclusao slot 5: **A**" in texto
     assert "| 5 |" in texto
+
+
+# ------------------------------------------- reutilizacao exige ORDEM temporal
+def _ev(tipo, slot=5):
+    return {"tipo": tipo, "slot": slot}
+
+
+def test_despawn_antigo_com_carga_sem_ativacao_nao_e_reutilizacao():
+    r = A.ciclos_sequenciais([_ev("despawn"), _ev("carga_iniciada")])
+    assert r["reutilizacoes"] == 0
+    assert r["cargas_apos_despawn"] == 1
+    assert r["ativacoes_apos_despawn"] == 0
+
+
+def test_carga_ativacao_antes_do_despawn_nao_e_reutilizacao():
+    r = A.ciclos_sequenciais([_ev("carga_iniciada"), _ev("ativacao"),
+                              _ev("despawn")])
+    assert r["reutilizacoes"] == 0
+
+
+def test_ativacao_sem_carga_apos_despawn_nao_conta():
+    r = A.ciclos_sequenciais([_ev("despawn"), _ev("ativacao")])
+    assert r["reutilizacoes"] == 0
+
+
+def test_ciclos_sequenciais_multiplos():
+    r = A.ciclos_sequenciais([_ev("despawn"), _ev("carga_iniciada"), _ev("ativacao"),
+                              _ev("despawn"), _ev("carga_iniciada"), _ev("ativacao")])
+    assert r["reutilizacoes"] == 2
+
+
+def test_ativacao_direta_apos_despawn_conta_como_reutilizacao():
+    # 0->2 direto: o recurso ja existia (FUN_80072D2C grava 2)
+    r = A.ciclos_sequenciais([_ev("despawn"), _ev("ativacao_direta")])
+    assert r["reutilizacoes"] == 1
+
+
+def test_sequencia_real_do_slot9():
+    # captura de 21/12: ativacao_direta -> despawn -> ativacao_direta -> despawn
+    eventos = [_ev("ativacao_direta"), _ev("despawn"),
+               _ev("ativacao_direta"), _ev("despawn")]
+    assert A.ciclos_sequenciais(eventos)["reutilizacoes"] == 1
+
+
+def test_analisador_nao_converte_ordem_invalida_em_a(tmp_path):
+    caminho = _escrever(tmp_path, [[_ev("despawn"), _ev("carga_iniciada")]],
+                        estados_slot5=[0, 1])
+    r = A.analisar(A.carregar(caminho))
+    assert r["conclusao_slot5"] == "C"   # houve transicoes, mas nao reutilizacao
+    assert r["por_slot"][5]["reutilizacoes"] == 0

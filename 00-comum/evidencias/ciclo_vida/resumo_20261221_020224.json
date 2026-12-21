@@ -1,0 +1,289 @@
+{
+ "amostras": 4498,
+ "duracao_real_s": 300.0,
+ "hz_efetivo": 14.99,
+ "pausas": [
+  {
+   "inicio": 1797829359.275,
+   "fim": 1797829359.606,
+   "duracao_s": 0.331
+  },
+  {
+   "inicio": 1797829359.681,
+   "fim": 1797829360.406,
+   "duracao_s": 0.725
+  },
+  {
+   "inicio": 1797829360.469,
+   "fim": 1797829360.945,
+   "duracao_s": 0.476
+  },
+  {
+   "inicio": 1797829361.009,
+   "fim": 1797829361.406,
+   "duracao_s": 0.397
+  },
+  {
+   "inicio": 1797829361.468,
+   "fim": 1797829361.813,
+   "duracao_s": 0.345
+  },
+  {
+   "inicio": 1797829366.614,
+   "fim": 1797829366.875,
+   "duracao_s": 0.261
+  },
+  {
+   "inicio": 1797829369.079,
+   "fim": 1797829369.212,
+   "duracao_s": 0.133
+  },
+  {
+   "inicio": 1797829371.609,
+   "fim": 1797829371.872,
+   "duracao_s": 0.263
+  },
+  {
+   "inicio": 1797829374.872,
+   "fim": 1797829374.948,
+   "duracao_s": 0.076
+  },
+  {
+   "inicio": 1797829382.133,
+   "fim": 1797829382.467,
+   "duracao_s": 0.334
+  },
+  {
+   "inicio": 1797829400.479,
+   "fim": 1797829400.807,
+   "duracao_s": 0.328
+  },
+  {
+   "inicio": 1797829402.468,
+   "fim": 1797829402.607,
+   "duracao_s": 0.139
+  },
+  {
+   "inicio": 1797829403.212,
+   "fim": 1797829403.347,
+   "duracao_s": 0.135
+  },
+  {
+   "inicio": 1797829413.68,
+   "fim": 1797829414.075,
+   "duracao_s": 0.395
+  },
+  {
+   "inicio": 1797829416.012,
+   "fim": 1797829416.08,
+   "duracao_s": 0.068
+  },
+  {
+   "inicio": 1797829421.546,
+   "fim": 1797829421.937,
+   "duracao_s": 0.391
+  },
+  {
+   "inicio": 1797829439.535,
+   "fim": 1797829440.012,
+   "duracao_s": 0.477
+  },
+  {
+   "inicio": 1797829454.607,
+   "fim": 1797829454.944,
+   "duracao_s": 0.337
+  },
+  {
+   "inicio": 1797829457.202,
+   "fim": 1797829457.267,
+   "duracao_s": 0.065
+  },
+  {
+   "inicio": 1797829462.474,
+   "fim": 1797829462.548,
+   "duracao_s": 0.074
+  },
+  {
+   "inicio": 1797829462.949,
+   "fim": 1797829463.411,
+   "duracao_s": 0.462
+  },
+  {
+   "inicio": 1797829484.213,
+   "fim": 1797829484.616,
+   "duracao_s": 0.403
+  },
+  {
+   "inicio": 1797829486.285,
+   "fim": 1797829486.411,
+   "duracao_s": 0.126
+  },
+  {
+   "inicio": 1797829492.811,
+   "fim": 1797829493.22,
+   "duracao_s": 0.409
+  },
+  {
+   "inicio": 1797829505.82,
+   "fim": 1797829506.22,
+   "duracao_s": 0.4
+  },
+  {
+   "inicio": 1797829508.497,
+   "fim": 1797829508.55,
+   "duracao_s": 0.053
+  },
+  {
+   "inicio": 1797829522.886,
+   "fim": 1797829523.292,
+   "duracao_s": 0.406
+  },
+  {
+   "inicio": 1797829523.966,
+   "fim": 1797829524.229,
+   "duracao_s": 0.263
+  },
+  {
+   "inicio": 1797829534.1,
+   "fim": 1797829534.49,
+   "duracao_s": 0.39
+  },
+  {
+   "inicio": 1797829536.668,
+   "fim": 1797829536.741,
+   "duracao_s": 0.073
+  },
+  {
+   "inicio": 1797829544.337,
+   "fim": 1797829544.739,
+   "duracao_s": 0.402
+  },
+  {
+   "inicio": 1797829546.337,
+   "fim": 1797829546.404,
+   "duracao_s": 0.067
+  },
+  {
+   "inicio": 1797829569.003,
+   "fim": 1797829569.338,
+   "duracao_s": 0.335
+  },
+  {
+   "inicio": 1797829584.461,
+   "fim": 1797829584.865,
+   "duracao_s": 0.404
+  },
+  {
+   "inicio": 1797829587.462,
+   "fim": 1797829587.601,
+   "duracao_s": 0.139
+  },
+  {
+   "inicio": 1797829597.484,
+   "fim": 1797829597.938,
+   "duracao_s": 0.454
+  },
+  {
+   "inicio": 1797829620.206,
+   "fim": 1797829620.674,
+   "duracao_s": 0.468
+  },
+  {
+   "inicio": 1797829622.205,
+   "fim": 1797829622.274,
+   "duracao_s": 0.069
+  },
+  {
+   "inicio": 1797829628.676,
+   "fim": 1797829629.139,
+   "duracao_s": 0.463
+  }
+ ],
+ "eventos_por_slot": {
+  "0": {
+   "254_mudou": 12
+  },
+  "7": {
+   "254_mudou": 3,
+   "raiz_mudou": 2,
+   "ativacao_direta": 1,
+   "260_mudou": 2,
+   "lista_mudou": 2,
+   "despawn": 1
+  },
+  "9": {
+   "raiz_mudou": 4,
+   "ativacao_direta": 2,
+   "254_mudou": 4,
+   "260_mudou": 4,
+   "lista_mudou": 4,
+   "despawn": 2
+  },
+  "14": {
+   "raiz_mudou": 2,
+   "ativacao_direta": 1,
+   "254_mudou": 3,
+   "260_mudou": 2,
+   "lista_mudou": 2,
+   "despawn": 1
+  },
+  "19": {
+   "raiz_mudou": 2,
+   "ativacao_direta": 1,
+   "254_mudou": 3,
+   "260_mudou": 2,
+   "lista_mudou": 2,
+   "despawn": 1
+  },
+  "1": {
+   "raiz_mudou": 1,
+   "ativacao_direta": 1,
+   "254_mudou": 1,
+   "260_mudou": 1,
+   "lista_mudou": 1
+  }
+ },
+ "ciclos_por_slot": {
+  "0": {
+   "carga": 0,
+   "ativacao": 0,
+   "despawn": 0,
+   "reutilizacao": 0
+  },
+  "7": {
+   "carga": 0,
+   "ativacao": 1,
+   "despawn": 1,
+   "reutilizacao": 0
+  },
+  "9": {
+   "carga": 0,
+   "ativacao": 2,
+   "despawn": 2,
+   "reutilizacao": 0
+  },
+  "14": {
+   "carga": 0,
+   "ativacao": 1,
+   "despawn": 1,
+   "reutilizacao": 0
+  },
+  "19": {
+   "carga": 0,
+   "ativacao": 1,
+   "despawn": 1,
+   "reutilizacao": 0
+  },
+  "1": {
+   "carga": 0,
+   "ativacao": 1,
+   "despawn": 0,
+   "reutilizacao": 0
+  }
+ },
+ "slots_com_reutilizacao": [],
+ "slot5_reutilizado": false,
+ "nota": "transicao nao capturada NAO prova ausencia (frequencia limitada)",
+ "saida": "00-comum\\evidencias\\ciclo_vida\\ciclo_vida_20261221_020224.jsonl",
+ "slots_filtrados_na_apresentacao": null
+}
