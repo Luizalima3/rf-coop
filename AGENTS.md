@@ -76,6 +76,21 @@
 >   esperados independentes); NAO aplicada aos `+0x70` reais enquanto P.
 > - Suite: **439 passed**. Detalhe: §25 do mesmo documento.
 
+> **ATUALIZACAO (21/12/2026) - Tarefa 28 (HXHB -> runtime, +0x3C e +0x70):**
+> - Parser HXTB: `politica_solicitada` x `politica_efetiva` + `motivo_rejeicao_politica`;
+>   politica contraditoria rejeitada com campos efetivos nulos; stride invalido
+>   rejeita a interpretacao; retorno tipado `ResultadoBlocos`.
+> - `inverse(Hc x inv(Hp)) = Hp x inv(Hc)` (inversas, NAO iguais) - teste com
+>   matrizes nao comutativas.
+> - Quaterniao HXHB `+0x3C..+0x48` unitario; ordem `xyzw` = evidencia GEOMETRICA
+>   (0 grau em 71/71 e 56/56 com conjugacao), **consumidor real NAO localizado (P)**.
+>   O TRS de runtime NAO vem de HXHB `+0x3C` (vem da trilha HXAB em `+0xC0`) - C.
+> - `+0x70`: matriz estatica por osso na cadeia GX; inversa = matriz de NORMAIS
+>   (`FUN_802544A0` posicao / `FUN_802544F0` normais). Bind x inverse bind: **P**.
+> - NPC_GOODS (6): `+0x4C` = 0 e `+0x70` = identidade (humanoides: escala 1 e
+>   translacao acumulada) - semantica DIFERENTE (F); qual campo diverge: P.
+> - Suite: **462 passed**. Detalhe: §26 do mesmo documento.
+
 > **FRENTE ATUAL: Memory-Sync Co-op — dois Dolphins independentes com puppet.**
 > As frentes antigas (dois Player Objects numa instância; spawn PC07 com W2/W4)
 > são HISTÓRICO e não devem ser retomadas como caminho principal.

@@ -7,6 +7,17 @@ Desenho das combinacoes (Tarefa 27; cada dimensao independente):
   - conjugado: sim ou nao.
   => 16 combinacoes, resultados por osso + resumo por combinacao.
 
+Tarefa 28 (v3) acrescenta por registro:
+  - permutacao de escala vencedora;
+  - translacao da matriz candidata;
+  - erro rotacional, erro de escala e erro de translacao SEPARADOS (a
+    translacao e "nao_comparavel" enquanto nao houver campo de referencia de
+    translacao identificado);
+  - singularidade verificada ANTES de interpretar o resultado polar como
+    rotacao (matriz singular => angulo nao interpretavel);
+  - grupo (NPC_GOODS isolado dos ossos humanoides) e resumo proprio;
+  - contagem dos registros efetivamente compara gaveis.
+
 Uso: python analisar_referencia_hxhb.py PC07N_L PC00N [--json saida]
 """
 from __future__ import annotations
@@ -26,6 +37,8 @@ from mapear_rig_hxhb import inv_afim, mul  # noqa: E402
 
 RAIZ = AQUI.parents[2]
 CHARA = RAIZ / "01-engenharia-reversa" / "assets" / "dat_extraido" / "Chara"
+VERSAO = "3"
+TOL_SINGULAR = 1e-6
 
 
 def rotacao_de_quat(w, x, y, z):
@@ -43,13 +56,13 @@ def linear(M):
 
 
 def rotacao_polar(L):
-    """SVD polar: (R, det_bruto). R tem det=+1; reflexao reportada a parte."""
-    U, _, Vt = np.linalg.svd(L)
+    """SVD polar: (R, det_bruto, singular). R so e rotacao se nao singular."""
+    U, sv, Vt = np.linalg.svd(L)
     R = U @ Vt
     if np.linalg.det(R) < 0:
         U[:, -1] *= -1
         R = U @ Vt
-    return R, float(np.linalg.det(L))
+    return R, float(np.linalg.det(L)), bool(sv.min() < TOL_SINGULAR)
 
 
 def angulo(A, B):
@@ -89,10 +102,29 @@ def erro_escala(sv, escala_armazenada):
     return melhor  # (nome_perm, erro)
 
 
+def _grupo(nome: str) -> str:
+    return "NPC_GOODS" if nome.startswith("NPC_GOODS") else "humanoide"
+
+
+def _resumo_registros(regs: list[dict]) -> dict:
+    comparaveis = [r for r in regs if r["angulo_graus"] is not None]
+    angs = sorted(r["angulo_graus"] for r in comparaveis)
+    return {
+        "n_registros": len(regs),
+        "n_comparaveis": len(comparaveis),
+        "n_singulares_nao_interpretaveis": len(regs) - len(comparaveis),
+        "mediana_angulo": round(angs[len(angs) // 2], 3) if angs else None,
+        "abaixo_5_graus": sum(1 for a in angs if a < 5),
+        "mediana_erro_escala": round(float(np.median(
+            [r["erro_escala"] for r in regs])), 5) if regs else None,
+        "com_reflexao_bruta": sum(1 for r in regs if r["det_bruto"] < 0),
+    }
+
+
 def analisar(modelo: str) -> dict:
     hxhb = parsear(CHARA / (modelo + "_model.bin"))
     ossos = hxhb["ossos"]
-    combs = {}  # chave -> lista de registros por osso
+    combs: dict[str, list[dict]] = {}
     for b in ossos:
         if b["parent_0x68"] is None or not b["matriz_ref_0x70"]:
             continue
@@ -113,7 +145,7 @@ def analisar(modelo: str) -> dict:
             for nome_produto, M in matrizes:
                 L = linear(M)
                 sv = np.linalg.svd(L, compute_uv=False)
-                R_c, det_bruto = rotacao_polar(L)
+                R_c, det_bruto, singular = rotacao_polar(L)
                 perm, err_esc = erro_escala(sv, b["ref_0x4C"])
                 for nome_ordem in ("wxyz", "xyzw"):
                     for conj in (False, True):
@@ -122,26 +154,46 @@ def analisar(modelo: str) -> dict:
                         combs.setdefault(chave, []).append({
                             "osso": b["indice"],
                             "nome": b["nome"],
-                            "angulo_graus": round(angulo(R_c, R_q), 3),
-                            "det_bruto": round(det_bruto, 5),
+                            "grupo": _grupo(b["nome"]),
+                            "singular": singular,
+                            "angulo_graus": None if singular else round(angulo(R_c, R_q), 3),
+                            "motivo_angulo": "matriz singular: polar nao e rotacao" if singular else None,
                             "erro_escala": round(err_esc, 5),
+                            "permutacao_escala": perm,
+                            "translacao_candidata": [round(M[3], 4), round(M[7], 4), round(M[11], 4)],
+                            "norma_translacao": round(math.sqrt(M[3] ** 2 + M[7] ** 2 + M[11] ** 2), 4),
+                            "erro_translacao": "nao_comparavel (campo de referencia de translacao nao identificado)",
+                            "det_bruto": round(det_bruto, 5),
                         })
-    # resumo por combinacao
     resumo = {}
     for chave, regs in combs.items():
-        angs = sorted(r["angulo_graus"] for r in regs)
+        humanos = [r for r in regs if r["grupo"] == "humanoide"]
+        goods = [r for r in regs if r["grupo"] == "NPC_GOODS"]
         resumo[chave] = {
-            "n": len(regs),
-            "mediana_angulo": round(angs[len(angs) // 2], 3),
-            "p90_angulo": round(angs[int(len(angs) * 0.9)], 3),
-            "abaixo_5_graus": sum(1 for r in regs if r["angulo_graus"] < 5),
-            "com_reflexao_bruta": sum(1 for r in regs if r["det_bruto"] < 0),
-            "mediana_erro_escala": round(float(np.median(
-                [r["erro_escala"] for r in regs])), 5),
+            "geral": _resumo_registros(regs),
+            "humanoides": _resumo_registros(humanos),
+            "npc_goods": _resumo_registros(goods),
         }
-    return {"modelo": modelo, "ossos": len(ossos),
-            "combinacoes": resumo,
-            "por_osso": combs,
+    # estatistica descritiva: +0x2C..0x34 pode ser translacao de referencia?
+    pares = [(math.sqrt(b["ref_0x2C"][0] ** 2 + b["ref_0x2C"][1] ** 2 + b["ref_0x2C"][2] ** 2),
+              math.sqrt(b["matriz_ref_0x70"][3] ** 2 + b["matriz_ref_0x70"][7] ** 2
+                        + b["matriz_ref_0x70"][11] ** 2))
+             for b in ossos if b["matriz_ref_0x70"]]
+    correlacao = None
+    if len(pares) > 2:
+        xs, ys = [p[0] for p in pares], [p[1] for p in pares]
+        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+        sx = math.sqrt(sum((x - mx) ** 2 for x in xs))
+        sy = math.sqrt(sum((y - my) ** 2 for y in ys))
+        if sx > 1e-9 and sy > 1e-9:
+            correlacao = round(sum((x - mx) * (y - my) for x, y in pares) / (sx * sy), 4)
+    return {"modelo": modelo, "versao_analise": VERSAO, "ossos": len(ossos),
+            "combinacoes": resumo, "por_osso": combs,
+            "referencia_translacao_identificada": False,
+            "equivalencia_afim_completa": False,
+            "nota_equivalencia": ("rotação e escala comparadas; translação não é comparada "
+                                 "por falta de campo de referência identificado"),
+            "correlacao_norma_0x2C_x_norma_translacao_0x70": correlacao,
             "sha256": hxhb["sha256"]}
 
 
@@ -154,12 +206,18 @@ def main(argv=None) -> int:
     for modelo in a.modelos:
         r = analisar(modelo)
         saida[modelo] = r
-        print(f"{modelo} ({r['ossos']} ossos):")
+        print(f"{modelo} ({r['ossos']} ossos, correlacao 0x2C x transl 0x70 = "
+              f"{r['correlacao_norma_0x2C_x_norma_translacao_0x70']}):")
         for chave, v in sorted(r["combinacoes"].items(),
-                               key=lambda kv: kv[1]["mediana_angulo"]):
-            print(f"   {chave:44s} n={v['n']:3d} mediana={v['mediana_angulo']:8.3f} "
-                  f"p90={v['p90_angulo']:8.3f} <5deg={v['abaixo_5_graus']:3d} "
-                  f"err_esc={v['mediana_erro_escala']}")
+                               key=lambda kv: (kv[1]["geral"]["mediana_angulo"] is None,
+                                               kv[1]["geral"]["mediana_angulo"]
+                                               if kv[1]["geral"]["mediana_angulo"] is not None
+                                               else 999)):
+            g, h, n = v["geral"], v["humanoides"], v["npc_goods"]
+            print(f"   {chave:44s} geral n={g['n_registros']:3d}/{g['n_comparaveis']:3d} "
+                  f"med={g['mediana_angulo']} <5={g['abaixo_5_graus']:3d} | "
+                  f"hum med={h['mediana_angulo']} | goods n={n['n_registros']} "
+                  f"med={n['mediana_angulo']}")
     if a.json:
         a.json.parent.mkdir(parents=True, exist_ok=True)
         a.json.write_text(json.dumps(saida, indent=1), encoding="utf-8")

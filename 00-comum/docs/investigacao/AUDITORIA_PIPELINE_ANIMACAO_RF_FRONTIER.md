@@ -1092,3 +1092,132 @@ python -m pytest 00-comum/ferramentas/tests -q
 ```
 (406 anteriores + 16 do comparador, + 15 dos validadores, + 14 do retarget,
 - 12 do comparador antigo substituídos.)
+
+## 26. HXHB → runtime, quaternião de +0x3C e papel de +0x70 (Tarefa 28, 21/12)
+
+> Base: HEAD `07973673649a52dcc8bc795e703a11adb8d101fa`. Somente leitura; nenhuma
+> escrita, spawn, hook ou commit. Sem Dolphin vivo: o que exige runtime novo é **P**.
+
+### 26.1 Parser HXTB: política solicitada x efetiva - C
+
+- `_interpretar_blocos()` agora retorna `ResultadoBlocos`
+  (`TypedDict`: `politica_efetiva`, `motivo_rejeicao`, `sobreposicoes`).
+- `parsear_bytes()` publica `politica_solicitada`, `politica_efetiva`,
+  `motivo_rejeicao_politica` e mantém `politica` como **alias da efetiva**. Uma
+  política contraditória (fim explícito com todos os `+0x18` = 0, ou implícito com
+  `+0x18` != 0) passa a ser rejeitada **e registrada como tal**: os campos
+  efetivos (`inicio_bloco`, `fim_bloco`, `tamanho_bloco`) ficam nulos e os brutos
+  são preservados.
+- Stride != 0x20 rejeita a interpretação; todo início de bloco é validado contra
+  o fim da tabela; a região de dados é validada contra o tamanho do arquivo e
+  contra a tabela de entradas.
+- Testes novos: políticas contraditórias (2), stride inválido, início antes da
+  tabela, região menor que a tabela, retorno tipado. O teste de arquivo real tinha
+  um caminho de raiz errado (`parents[2]`) e era sempre pulado - corrigido para
+  `parents[3]` e **agora executa** nos `PC00N.Hvt`/`PC07N_L.Hvt` reais.
+
+### 26.2 Relação matemática corrigida - C
+
+`inverse(Hc × inverse(Hp)) = Hp × inverse(Hc)` - as duas matrizes são **inversas**
+uma da outra, **não iguais**. A afirmação antiga no documento da Tarefa 27
+("as duas formas são a MESMA matriz") foi corrigida. Teste
+`test_identidade_inversa_nao_igualdade` (matrizes afins não comutativas):
+confirma a identidade contra numpy, que as duas formas **não** são iguais e que
+seu produto é a identidade; `test_conjugado_do_quaternion_e_rotacao_inversa`
+confirma `R(conj(q)) = R(q)ᵀ`.
+
+### 26.3 Análise geométrica v3 - D (com limites)
+
+`analisar_referencia_hxhb.py` v3 registra por registro: permutação de escala
+vencedora, translação da matriz candidata, **erro rotacional** (ângulo), **erro de
+escala** e **erro de translação** separados (este último `nao_comparavel`, pois não
+há campo de referência de translação identificado), singularidade verificada
+**antes** de tratar a polar como rotação, e o grupo (`NPC_GOODS` x humanoide) com
+resumo próprio. `equivalencia_afim_completa = False` é explícito.
+
+Resultado (combinação `bind|Hc_x_invHp|q=xyzw|conj=True`):
+
+| Conjunto | n | mediana | <5° |
+|---|---|---|---|
+| PC07N_L humanoide | 71 | 0,0° | 65 |
+| PC07N_L NPC_GOODS | 6 | **180,0°** | 0 |
+| PC00N | 56 | 0,0° | 56 |
+
+Os 6 `NPC_GOODS` não seguem a fórmula dos humanoides. Dados individuais
+(`analisar_referencia_hxhb_v3.json`): pai único `BIP01 PROP1`; `+0x70` = identidade
+com translação nula (contra translações grandes acumuladas nos ossos humanoides);
+`+0x4C` = **(0,0,0)** (nos humanoides é (1,1,1)); `+0x3C` continua um quaternião
+unitário. Conclusão: o tipo do quaternião é o mesmo (C), mas `+0x4C` e `+0x70` têm
+semântica **diferente** nos dois grupos (F); qual dos dois diverge é **P** - não
+forçar a fórmula humana.
+
+Correlação entre a norma de `+0x2C..+0x34` e a translação de `+0x70`:
+0,067 (PC07) e −0,151 (PC00) - **não** é a translação de referência procurada.
+
+### 26.4 Caminho de carga HXHB e traço de três ossos - C
+
+`FUN_8003B444(hxhb)` absolutiza `+0x0C`, `+0x2C`, `+0x44` e `+0x3C`; percorre
+`+0x08` entradas chamando `FUN_8003B3E8(entrada, hxhb)`, que absolutiza `+0x70` e
+`+0x74` (`hxhb + rel`); `FUN_800427D0(hash, hxhb)` absolutiza as cadeias; e
+`FUN_8003B424(+0x3C, hxhb)` absolutiza `bloco+0x08`. A tabela HXHB é o próprio
+objeto de runtime - nada é copiado para outra estrutura; o descritor do osso chega
+ao runtime por `entrada_runtime+0x3C`.
+
+Traço (arquivo → runtime `base + índice*0x78`, `rastrear_osso_hxhb.py`):
+
+| Modelo | Osso | Índice | Registro no arquivo | Runtime | `+0x70` → | Quaternião `+0x3C` |
+|---|---|---|---|---|---|---|
+| PC07N_L | BIP01 PELVIS | 1 | 0x4A0 | 0x91934B98 | 0x2690 (0x91936DD0) | (−0.5, −0.5, 0.5, 0.5) |
+| PC07N_L | BIP01 SPINE | 4 | 0x608 | 0x91934D00 | 0x2720 (0x91936E60) | (0, 0.0004, 0, 1) |
+| PC07N_L | BIP01 HEAD | 36 | 0x1508 | 0x91935C00 | 0x2D20 (0x91937460) | (0, −0.1255, 0, 0.992) |
+| PC00N | BIP01 PELVIS | 1 | 0x2E0 | 0x91921938 | 0x1E40 (0x919234E0) | (−0.5, −0.5, 0.5, 0.5) |
+| PC00N | BIP01 SPINE | 4 | 0x448 | 0x91921AA0 | 0x1ED0 (0x91923570) | (0, 0.0004, 0, 1) |
+| PC00N | BIP01 HEAD | 37 | 0x13C0 | 0x91922A18 | 0x2500 (0x91923BA0) | (0, −0.0004, 0, 1) |
+
+Os `+0x74` são nulos nos seis. `BIP01 PELVIS` e `BIP01 SPINE` têm o mesmo quaternião
+nos dois modelos; `BIP01 HEAD` difere - dado de repouso por modelo.
+
+### 26.5 Consumidor do quaternião `+0x3C..+0x48` - P, cadeia interrompida
+
+A varredura por endereço efetivo (`procurar_quat_hxhb.py`) retorna centenas de
+padrões `{0x3C..0x48, 0x4C..0x54, 0x70}` coincidentes em estruturas diversas -
+coincidência de offsets **não** é prova (mesma armadilha já documentada).
+Nenhum leitor comprovado da tabela HXHB em `+0x3C..+0x48` foi localizado. A única
+cadeia TRS→matriz conhecida (`FUN_800309E0` → `FUN_80042250` → `FUN_80233D84`,
+`0x80042250` → `0x80042268 bl FUN_80233D84`) consome um registro com o mesmo
+layout (`+0x2C` translação, `+0x3C` quaternião, `+0x4C` escala) - mas **não está
+provado que esse registro seja a entrada HXHB** (os chamadores de
+`FUN_80031268` passam descritores de HXGB ou de tabela de recursos).
+**Ponto exato da interrupção:** "qual registro de recurso é passado a
+`FUN_800309E0`".
+
+Ordem `xyzw`: continua **evidência geométrica** (0° em 71/71 e 56/56 com
+conjugação), **não** comprovada pelo consumidor. E um fato independente e
+importante: o TRS de runtime **não** vem de HXHB `+0x3C` - `FUN_80035258` o escreve
+a partir dos dados da trilha HXAB apontada por `entrada+0xC0` (C, §22-23).
+
+### 26.6 `+0x70` na cadeia GX - C para as operações, P para a semântica
+
+Em `FUN_80031620` (`0x80031688/0x80031710/0x80031754` leem `osso+0x70`):
+
+- primeiro operando de `FUN_802337A0`: a matriz do osso em `entrada+0x50`
+  (= próprio `entrada` = matriz acumulada `+0x00`) e `entrada+0x3C → +0x70`;
+- `FUN_802337A0(dest, A, B)` = `A × B` (coluna 4 = translação);
+- a matriz de posição vai para `DAT_803c6378` e a **inversa** (`FUN_80233964`) para
+  `DAT_803c63a8`; `FUN_802544A0` carrega a posição (`XFMEM_POSMATRICES`,
+  `0x802544A0`) e `FUN_802544F0` as normais (`XFMEM_NORMALMATRICES`, `0x802544F0`).
+
+A inversão é da **matriz de normais** - não indica inverse bind.
+Bind x inverse bind x correção: **P**. Tentativas de discriminação com os campos
+`+0x2C/+0x3C/+0x4C` (compor a hierarquia e comparar com `+0x70`) deram mediana
+~90-110 de diferença para todas as ordens de quaternião/produto: os campos de
+referência **não** reconstroem `+0x70`. Evidência que falta: um consumidor que
+revele o referencial, ou captura viva em repouso.
+
+### 26.7 Testes - C
+
+```
+python -m pytest 00-comum/ferramentas/tests -q -p no:cacheprovider
+462 passed in 14.38s
+```
+(453 + 1 antes pulado + 6 do parser HXTB + 2 do retarget.)

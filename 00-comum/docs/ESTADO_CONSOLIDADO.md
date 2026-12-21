@@ -44,6 +44,13 @@
 > - 44 exclusivos: classificacao por nome = **H**.
 > - Suite: **439 passed**. Detalhe: §25 da auditoria.
 
+> **ATUALIZACAO (21/12/2026, Tarefa 28):** parser HXTB com politica solicitada x
+> efetiva; `inverse(Hc x inv(Hp)) = Hp x inv(Hc)` (inversas, nao iguais);
+> quaterniao HXHB `+0x3C` unitario com ordem `xyzw` apenas como evidencia
+> geometrica (consumidor real **P**); `+0x70` e matriz estatica na cadeia GX
+> (inversa = matriz de normais), bind/inverse bind **P**; NPC_GOODS com
+> semantica diferente (F). Suite **462 passed**. Ver §26 da auditoria.
+
 ## ESTADO CORRENTE (20/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
 
 > Esta frente substitui, como caminho principal, a investigacao de dois Player

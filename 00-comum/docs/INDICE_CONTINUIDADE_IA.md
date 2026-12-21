@@ -35,6 +35,11 @@
 > inativo 59/59). Identidade individual dos 73 ossos por `+0x3C`: **P**.
 > HXHB `+0x70`: matriz estatica na cadeia GX; bind x inverse bind **P**.
 > Suite: **439 passed**. Detalhe: §25 da auditoria.
+
+> **ATUALIZACAO (21/12/2026, Tarefa 28):** HXHB -> runtime rastreado (3 ossos em 2
+> modelos); quaterniao `+0x3C` sem consumidor comprovado (**P**); `+0x70` na
+> cadeia GX (posicao x normais), bind/inverse bind **P**; NPC_GOODS com semantica
+> distinta (F). Suite **462 passed**. Ver §26 da auditoria.
 >
 > **Tarefa 27 (21/12/2026):** ver bloco no topo do AGENTS.md e
 > `investigacao/TAREFA_27_REVISAO_SEMANTICA_0x70.md`. Suite **453 passed,

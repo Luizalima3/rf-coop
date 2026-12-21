@@ -71,6 +71,67 @@ def test_fim_explicito_contraditorio_com_zeros():
     assert any("politica" in e.lower() for e in r["erros"])
 
 
+def test_politica_contraditoria_nao_e_publicada_como_efetiva():
+    # solicitada explicita, mas dados com fim 0: o JSON deve dizer a VERDADE
+    tabela = (b"A".ljust(16, b"\0") + struct.pack(">4I", 1, 0x60, 0, 0))
+    dados = _cabecalho(0x20, 1, 0x80, 0xA0) + tabela
+    r = parsear_bytes(dados, politica=EXPL)
+    assert r["politica_solicitada"] == EXPL
+    assert r["politica_efetiva"] == "indefinida"
+    assert r["politica"] == "indefinida"
+    assert r["motivo_rejeicao_politica"]
+    e = r["entradas"][0]
+    assert e["inicio_bloco"] is None and e["fim_bloco"] is None and e["tamanho_bloco"] is None
+    assert e["inicio_bloco_bruto"] == "0x60"      # bruto preservado
+    assert e["fim_bloco_bruto"] == "0x0"
+
+
+def test_politica_implicita_contraditoria_nao_e_publicada_como_efetiva():
+    ent = _ent(b"B", 2, 0x60, 0x90, 0)
+    dados = _cabecalho(0x20, 1, 0x100, 0x120) + ent
+    r = parsear_bytes(dados, politica=IMPL)
+    assert r["politica_solicitada"] == IMPL
+    assert r["politica_efetiva"] == "indefinida"
+    assert "contraditorios" in (r["motivo_rejeicao_politica"] or "")
+    assert r["entradas"][0]["fim_bloco"] is None
+
+
+def test_stride_invalido_rejeita_interpretacao():
+    tabela = (b"A".ljust(16, b"\0") + struct.pack(">4I", 1, 0x60, 0, 0))
+    dados = _cabecalho(0x10, 1, 0x80, 0xA0) + tabela
+    r = parsear_bytes(dados, politica=IMPL)
+    assert r["politica_efetiva"] == "indefinida"
+    assert any("stride" in e for e in r["erros"])
+    assert r["entradas"][0]["fim_bloco"] is None
+
+
+def test_inicio_de_bloco_antes_do_fim_da_tabela():
+    # beg 0x30 < fim da tabela 0x40 (cabecalho 0x20 + 1 entrada 0x20)
+    ent = _ent(b"A", 1, 0x30, 0, 0)
+    dados = _cabecalho(0x20, 1, 0x100, 0x120) + ent + b"\x00" * 0xE0
+    r = parsear_bytes(dados, politica=IMPL)
+    assert any("antes do fim da tabela" in e for e in r["erros"])
+
+
+def test_regiao_menor_que_a_tabela():
+    dados = _cabecalho(0x20, 2, 0x20, 0x60)
+    r = parsear_bytes(dados)
+    assert any("menor que a tabela" in e for e in r["erros"])
+
+
+def test_interpretar_blocos_retorno_tipado():
+    from parsear_hxtb import _interpretar_blocos
+    entradas = [{"offset_entrada": "0x20", "nome": "A", "indice": 0,
+                 "inicio_bloco_bruto": "0x40", "fim_bloco_bruto": "0x50",
+                 "inicio_bloco": None, "fim_bloco": None,
+                 "tamanho_bloco": None, "observacoes": []}]
+    erros = []
+    r = _interpretar_blocos(entradas, erros, EXPL, 0x30, 0x50)
+    assert isinstance(r, dict)
+    assert set(r) == {"politica_efetiva", "motivo_rejeicao", "sobreposicoes"}
+    assert r["politica_efetiva"] == EXPL and r["motivo_rejeicao"] is None
+
+
 def test_politica_implicito_com_fim_nao_zero():
     # fim != 0 numa entrada => contradicao com o modo implicito
     ent = _ent(b"B", 2, 0x60, 0x90, 0)
@@ -108,7 +169,7 @@ def test_arquivo_truncado():
 def test_arquivo_real_hvt():
     """Amostra real: PC00N.Hvt e PC07N_L.Hvt (skip se ausentes)."""
     from pathlib import Path
-    base = Path(__file__).resolve().parents[2] / "01-engenharia-reversa" / \
+    base = Path(__file__).resolve().parents[3] / "01-engenharia-reversa" / \
         "assets" / "dat_extraido" / "Chara"
     for nome in ("PC00N", "PC07N_L"):
         caminho = base / (nome + ".Hvt")

@@ -72,11 +72,19 @@ sintéticos + contrato).
 0.000° e o erro de escala é 0.
 
 Paridade observada: `bind|Hc×invHp|conj=True` ≡ `invbind|Hp×invHc|conj=False`
-(mesmos ângulos por osso). Matematicamente `Hc×inv(Hp) = inv(inv(Hc)×Hp)` —
-as duas formas são a MESMA matriz para dados sem reflexão; distinguir
-"bind" de "inverse bind" exige o consumidor real (FUN_80031620), não a
-comparação com o quaternion. A semântica de `+0x70` permanece **P** nesse
-ponto específico; o que ficou esclarecido é a ordem do quaternion.
+(mesmos ângulos por osso). A relação matemática correta é
+
+`inverse(Hc × inverse(Hp)) = Hp × inverse(Hc)`
+
+ou seja, as duas matrizes são **inversas uma da outra** - NÃO são iguais.
+(Ambas têm a mesma parte rotacional a menos de inversão, por isso os mesmos
+ângulos em módulo; a igualdade `Hc×inv(Hp) = Hp×inv(Hc)` só valeria para
+matrizes que comutassem, o que não é o caso geral - teste
+`test_identidade_inversa_nao_igualdade` em `test_retarget_pose.py`.)
+Distinguir "bind" de "inverse bind" exige o consumidor real
+(FUN_80031620), não a comparação com o quaternion. A semântica de `+0x70`
+permanece **P** nesse ponto específico; o que ficou esclarecido é a ordem
+`xyzw` do quaternion (evidência geométrica, não de fluxo de dados).
 
 ## 5. Baseline vs. novo
 
@@ -113,3 +121,12 @@ ponto específico; o que ficou esclarecido é a ordem do quaternion.
 2. Confirmar a ordem `xyzw` contra o consumidor real (a prova atual é
    geométrica, não de fluxo de dados).
 3. Carregador de `.Hvt` ainda não localizado no DOL (bloqueio da Tarefa 26).
+
+## 8. Nota da Tarefa 28 (21/12/2026)
+
+- A relação de §4 foi corrigida: `inverse(Hc × inv(Hp)) = Hp × inv(Hc)` - inversas, não iguais.
+- O quaternião `+0x3C..+0x48` é unitário; a ordem `xyzw` continua **evidência geométrica** (0° em 71/71 e 56/56 com conjugação), **sem consumidor comprovado**.
+- O TRS de runtime (entrada visual `+0x98`) **não** vem de HXHB `+0x3C`: vem dos dados da trilha HXAB apontada por `entrada+0xC0`.
+- `+0x70` permanece **P**; a inversão na cadeia GX é da matriz de normais (`FUN_802544F0`), não da de posição (`FUN_802544A0`).
+- Os 6 registros `NPC_GOODS` têm `+0x4C = 0` e `+0x70` identidade - semântica distinta dos humanoides (F).
+- Detalhe completo: `AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §26.

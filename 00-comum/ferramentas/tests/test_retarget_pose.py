@@ -164,6 +164,37 @@ def test_inversa_ida_e_volta():
     assert perto(rp.mul(inv, M), I, 1e-5)
 
 
+def test_identidade_inversa_nao_igualdade():
+    """inverse(A x inverse(B)) = B x inverse(A); as duas NAO sao iguais."""
+    A = construir(rot("x", 25), (3, -4, 5), (1.5, 0.8, 1.1))
+    B = construir(rot("z", -70), (-2, 8, 0.5), (1.0, 2.0, 0.5))
+    inv = rp.inv_afim
+    esquerda = inv(rp.mul(A, inv(B)))       # inverse(A x inverse(B))
+    direita = rp.mul(B, inv(A))             # B x inverse(A)
+    # esperado independente em numpy (4x4 homogeneo)
+    hA, hB = homogenea(A), homogenea(B)
+    esperado = np.linalg.inv(hA @ np.linalg.inv(hB))
+    assert perto(esquerda, afim(esperado), 1e-4)
+    assert perto(esquerda, direita, 1e-4)   # sao iguais (identidade algebrica)
+    # ...mas Hc x inv(Hp) e Hp x inv(Hc) NAO sao iguais (nao comutam)
+    M1 = rp.mul(A, inv(B))
+    M2 = rp.mul(B, inv(A))
+    assert not perto(M1, M2, 1e-2)
+    # e M1 x M2 = identidade (uma e a inversa da outra)
+    assert perto(rp.mul(M1, M2), I, 1e-4)
+
+
+def test_conjugado_do_quaternion_e_rotacao_inversa():
+    q = (0.3, -0.5, 0.7, 0.4)
+    n = math.sqrt(sum(c * c for c in q))
+    q = tuple(c / n for c in q)
+    R = np.array(rp.matriz_de_quat(q))
+    conj = (-q[0], -q[1], -q[2], q[3])
+    Rc = np.array(rp.matriz_de_quat(conj))
+    assert np.max(np.abs(Rc - R.T)) < 1e-9
+    assert np.max(np.abs(Rc @ R - np.eye(3))) < 1e-9
+
+
 def test_decompor_trs_reconstroi():
     q = (0.2, -0.3, 0.5, 0.7745966692)
     q = tuple(c / math.sqrt(sum(v * v for v in q)) for c in q)

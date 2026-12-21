@@ -1,0 +1,246 @@
+{
+ "arquivo": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L_model.bin",
+ "sha256": "9567835f6d198f46483e78a31ccee0ca159a534ce709a81ed4cdc138f61984df",
+ "hxhb_offset": "0x3E0",
+ "base_runtime": "0x91934B20",
+ "passo": "0x78",
+ "ossos": [
+  {
+   "nome": "BIP01 PELVIS",
+   "indice": 1,
+   "offset_registro_no_arquivo": "0x4A0",
+   "endereco_runtime": "0x91934B98",
+   "id": "0xDAE253CF",
+   "pai": 0,
+   "pai_nome": "BIP01",
+   "ref_0x14": [
+    -5.251089,
+    -6.724797,
+    -5.251089,
+    5.251089,
+    6.724797,
+    5.251089
+   ],
+   "ref_0x2C": [
+    0.0,
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "ref_0x3C_quat_candidato": [
+    -0.499999,
+    -0.5,
+    0.5,
+    0.500001
+   ],
+   "ref_0x40": [
+    -0.5,
+    0.5,
+    0.500001
+   ],
+   "ref_0x4C_escala_candidata": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hierarquia_u16": [
+    "0x0",
+    "0x4",
+    "-1",
+    "0x3"
+   ],
+   "ptr_0x70_rel": "0x000022B0",
+   "ptr_0x70_destino_arquivo": "0x2690",
+   "ptr_0x70_destino_runtime": "0x91936DD0",
+   "matriz_ref_0x70": [
+    -1e-06,
+    1.0,
+    0.0,
+    -83.78521,
+    1.0,
+    1e-06,
+    -3e-06,
+    -0.00012,
+    -3e-06,
+    -0.0,
+    -1.0,
+    0.0
+   ],
+   "ptr_0x74_rel": "0x00000000",
+   "palavras_0x74": null,
+   "hash": {
+    "baldes": 109,
+    "balde": 89,
+    "contagem": 2,
+    "cadeia": [
+     {
+      "chave": "0xDAE253CF",
+      "indice": 1
+     },
+     {
+      "chave": "0x7950E9C6",
+      "indice": 2
+     }
+    ]
+   }
+  },
+  {
+   "nome": "BIP01 SPINE",
+   "indice": 4,
+   "offset_registro_no_arquivo": "0x608",
+   "endereco_runtime": "0x91934D00",
+   "id": "0xB7FE9B13",
+   "pai": 1,
+   "pai_nome": "BIP01 PELVIS",
+   "ref_0x14": [
+    0.797428,
+    -10.345902,
+    -5.461133,
+    9.834951,
+    10.345902,
+    5.461133
+   ],
+   "ref_0x2C": [
+    9.396767,
+    1e-05,
+    -0.736822,
+    9.425611
+   ],
+   "ref_0x3C_quat_candidato": [
+    -2e-06,
+    0.000398,
+    1e-06,
+    1.0
+   ],
+   "ref_0x40": [
+    0.000398,
+    1e-06,
+    1.0
+   ],
+   "ref_0x4C_escala_candidata": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hierarquia_u16": [
+    "0x1",
+    "0x15",
+    "-1",
+    "0x6"
+   ],
+   "ptr_0x70_rel": "0x00002340",
+   "ptr_0x70_destino_arquivo": "0x2720",
+   "ptr_0x70_destino_runtime": "0x91936E60",
+   "matriz_ref_0x70": [
+    -0.0,
+    1.0,
+    0.000796,
+    -93.182533,
+    1.0,
+    0.0,
+    1e-06,
+    -8e-06,
+    1e-06,
+    0.000796,
+    -1.0,
+    0.662619
+   ],
+   "ptr_0x74_rel": "0x00000000",
+   "palavras_0x74": null,
+   "hash": {
+    "baldes": 109,
+    "balde": 74,
+    "contagem": 1,
+    "cadeia": [
+     {
+      "chave": "0xB7FE9B13",
+      "indice": 4
+     }
+    ]
+   }
+  },
+  {
+   "nome": "BIP01 HEAD",
+   "indice": 36,
+   "offset_registro_no_arquivo": "0x1508",
+   "endereco_runtime": "0x91935C00",
+   "id": "0x1F69423E",
+   "pai": 34,
+   "pai_nome": "BIP01 NECK",
+   "ref_0x14": [
+    -0.671004,
+    -9.880037,
+    -13.484188,
+    26.078314,
+    9.876851,
+    9.467829
+   ],
+   "ref_0x2C": [
+    5.328796,
+    -0.0,
+    -4e-06,
+    5.328791
+   ],
+   "ref_0x3C_quat_candidato": [
+    -0.0,
+    -0.125537,
+    -0.0,
+    0.992089
+   ],
+   "ref_0x40": [
+    -0.125537,
+    -0.0,
+    0.992089
+   ],
+   "ref_0x4C_escala_candidata": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hierarquia_u16": [
+    "0x22",
+    "0x2a",
+    "-1",
+    "0x25"
+   ],
+   "ptr_0x70_rel": "0x00002940",
+   "ptr_0x70_destino_arquivo": "0x2D20",
+   "ptr_0x70_destino_runtime": "0x91937460",
+   "matriz_ref_0x70": [
+    -0.0,
+    1.0,
+    -1e-06,
+    -129.04335,
+    1.0,
+    0.0,
+    1e-06,
+    -3e-06,
+    1e-06,
+    -1e-06,
+    -1.0,
+    -1.559573
+   ],
+   "ptr_0x74_rel": "0x00000000",
+   "palavras_0x74": null,
+   "hash": {
+    "baldes": 109,
+    "balde": 42,
+    "contagem": 3,
+    "cadeia": [
+     {
+      "chave": "0x787FF04E",
+      "indice": 14
+     },
+     {
+      "chave": "0x1F69423E",
+      "indice": 36
+     },
+     {
+      "chave": "0x4C733726",
+      "indice": 40
+     }
+    ]
+   }
+  }
+ ]
+}

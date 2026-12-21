@@ -34,9 +34,12 @@ Politicas de fim de bloco (selecao EXPLICITA, nunca automatica):
                                      TAREFA_26_HXTB_REPURSO_RETOULO.md.
 
 O parser NUNCA escolhe a politica sozinho. Chamadores passam
-politica=... ; se nenhuma for passada e qualquer entrada tiver fim
-declarado 0, o resultado registra "politica": "indefinida" com os erros
-observados (intervalos invalidos), sem inventar tamanhos.
+politica=... ; o resultado registra SEMPRE `politica_solicitada`,
+`politica_efetiva` (e `politica` como alias da efetiva) e
+`motivo_rejeicao_politica` quando a solicitada e rejeitada (ex.: fim explicito
+com todos os campos +0x18 zerados, ou fim implicito com +0x18 != 0). Quando a
+politica e rejeitada os campos efetivos das entradas ficam NULOS
+(`inicio_bloco`, `fim_bloco`, `tamanho_bloco`) - os brutos sao preservados.
 
 Validacoes comuns (falha => erro explicito na lista "erros"):
   magic/versao; stride; tabela dentro do arquivo; tamanho autorreferente;
@@ -54,6 +57,7 @@ import hashlib
 import json
 import struct
 from pathlib import Path
+from typing import TypedDict
 
 MAGIC = b"HXTB0001"
 CABECALHO = 0x20
@@ -103,6 +107,9 @@ def _validar_cabecalho(dados: bytes) -> tuple[list[str], int, int, int, int, int
         erros.append(f"tamanho da regiao de dados (cabecalho +0x18 = "
                      f"0x{tam_regiao:X}) != arquivo - 0x20 "
                      f"({len(dados) - CABECALHO:#x})")
+    if tam_regiao and tam_regiao < stride * contagem:
+        erros.append(f"regiao de dados (0x{tam_regiao:X}) menor que a tabela de "
+                     f"entradas (stride 0x{stride:X} x {contagem})")
     return erros, stride, contagem, campo10, campo14, tam_regiao
 
 
@@ -132,14 +139,24 @@ def _ler_entradas(dados: bytes, contagem: int, stride: int) -> list[dict]:
     return entradas
 
 
+class ResultadoBlocos(TypedDict):
+    """Retorno tipado de _interpretar_blocos()."""
+    politica_efetiva: str
+    motivo_rejeicao: str | None
+    sobreposicoes: list[str]
+
+
 def _interpretar_blocos(entradas: list[dict], erros: list[str],
                         politica: str, tam_regiao: int,
-                        tamanho_arquivo: int) -> None:
+                        tamanho_arquivo: int) -> ResultadoBlocos:
     """Calcula inicio/fim/tamanho efetivos conforme a politica escolhida.
 
-    Modifica cada entrada in-place, adicionando inicio_bloco, fim_bloco
-    (efetivo), tamanho_bloco e observacoes.
+    Retorna a politica EFETIVA (pode virar "indefinida" se a solicitada for
+    rejeitada), o motivo da rejeicao e as sobreposicoes detectadas.
+    Se a politica for rejeitada, os campos efetivos das entradas ficam NULOS
+    (os campos brutos sao preservados).
     """
+    motivo_rejeicao: str | None = None
     fim_logico_ultimo = CABECALHO + tam_regiao if tam_regiao else tamanho_arquivo
     if fim_logico_ultimo > tamanho_arquivo:
         erros.append(f"fim logico da regiao (0x{fim_logico_ultimo:X}) excede "
@@ -148,24 +165,41 @@ def _interpretar_blocos(entradas: list[dict], erros: list[str],
 
     com_fim_zero = all(int(e["fim_bloco_bruto"], 16) == 0 for e in entradas)
     if politica == POLITICA_FIM_EXPLICITO and com_fim_zero:
-        erros.append(f"politica '{POLITICA_FIM_EXPLICITO}' exigida mas TODAS as "
-                     f"entradas tem fim declarado 0: sem perfil de formato "
-                     f"validado para fim explicito neste arquivo "
-                     f"(use uma politica documentada)")
+        motivo_rejeicao = (f"politica '{POLITICA_FIM_EXPLICITO}' exigida mas TODAS "
+                           f"as entradas tem fim declarado 0: sem perfil de formato "
+                           f"validado para fim explicito neste arquivo "
+                           f"(use uma politica documentada)")
+        erros.append(motivo_rejeicao)
         politica = POLITICA_INDEFINIDA
-    if politica == POLITICA_FIM_IMPLICITO and not com_fim_zero:
-        erros.append(f"politica '{POLITICA_FIM_IMPLICITO}' exigida mas existem "
-                     f"entradas com fim declarado != 0: campos contraditorios")
+    elif politica == POLITICA_FIM_IMPLICITO and not com_fim_zero:
+        motivo_rejeicao = (f"politica '{POLITICA_FIM_IMPLICITO}' exigida mas existem "
+                           f"entradas com fim declarado != 0: campos contraditorios")
+        erros.append(motivo_rejeicao)
         politica = POLITICA_INDEFINIDA
 
     fim_tabela = int(entradas[0]["offset_entrada"], 16) + TAM_ENTRADA * len(entradas)
 
-    # inicializa todas as entradas com campos efetivos nulos (modo indefinido)
+    # inicializa todas as entradas com campos efetivos nulos
     for e in entradas:
         e.setdefault("inicio_bloco", None)
         e.setdefault("fim_bloco", None)
         e.setdefault("tamanho_bloco", None)
         e.setdefault("observacoes", [])
+
+    if politica == POLITICA_INDEFINIDA:
+        for e in entradas:
+            e["inicio_bloco"] = None
+            e["fim_bloco"] = None
+            e["tamanho_bloco"] = None
+        return {"politica_efetiva": politica, "motivo_rejeicao": motivo_rejeicao,
+                "sobreposicoes": []}
+
+    # todo inicio de bloco deve estar depois do fim da tabela de entradas
+    for i, e in enumerate(entradas):
+        beg = int(e["inicio_bloco_bruto"], 16)
+        if beg < fim_tabela:
+            erros.append(f"entrada {i} ({e['nome']}): inicio de bloco 0x{beg:X} "
+                         f"antes do fim da tabela de entradas (0x{fim_tabela:X})")
 
     # fim efetivo por entrada
     for i, e in enumerate(entradas):
@@ -174,11 +208,9 @@ def _interpretar_blocos(entradas: list[dict], erros: list[str],
         obs: list[str] = []
         if politica == POLITICA_FIM_EXPLICITO:
             end = end_bruto
-        elif politica == POLITICA_FIM_IMPLICITO:
+        else:
             end = (int(entradas[i + 1]["inicio_bloco_bruto"], 16)
                    if i + 1 < len(entradas) else fim_logico_ultimo)
-        else:
-            end = None
         if politica == POLITICA_FIM_IMPLICITO and i == 0 and entradas:
             if beg != fim_tabela:
                 erros.append(f"primeiro inicio de bloco (0x{beg:X}) != fim da "
@@ -221,31 +253,43 @@ def _interpretar_blocos(entradas: list[dict], erros: list[str],
             sobreposicoes.append(
                 f"'{a[2]}' [0x{a[0]:X},0x{a[1]:X}) sobrepoe "
                 f"'{b[2]}' [0x{b[0]:X},0x{b[1]:X})")
-    return sobreposicoes
+    return {"politica_efetiva": politica, "motivo_rejeicao": motivo_rejeicao,
+            "sobreposicoes": sobreposicoes}
 
 
 def parsear_bytes(dados: bytes, nome_fonte: str = "",
                   politica: str | None = None) -> dict:
     erros, stride, contagem, campo10, campo14, tam_regiao = _validar_cabecalho(dados)
-    politica_efetiva = politica or POLITICA_INDEFINIDA
+    politica_solicitada = politica
+    resultado: ResultadoBlocos = {"politica_efetiva": POLITICA_INDEFINIDA,
+                                  "motivo_rejeicao": None, "sobreposicoes": []}
+    # stride invalido => a interpretacao dos blocos e rejeitada
+    stride_valido = stride == TAM_ENTRADA
+    if not stride_valido:
+        erros.append(f"stride 0x{stride:X} != 0x{TAM_ENTRADA:X}: interpretacao "
+                     f"de blocos rejeitada")
     entradas = _ler_entradas(dados, contagem, stride) if not any(
         "ultrapassa" in e for e in erros) else []
-    sobreposicoes: list[str] = []
-    if entradas and politica_efetiva != POLITICA_INDEFINIDA:
-        sobreposicoes = _interpretar_blocos(entradas, erros, politica_efetiva,
-                                            tam_regiao, len(dados))
+    if entradas and politica and stride_valido:
+        resultado = _interpretar_blocos(entradas, erros, politica,
+                                        tam_regiao, len(dados))
     elif entradas:
         # politica indefinida: registra erros minimos sem inventar tamanhos
-        zeros = all(int(e["fim_bloco_bruto"], 16) == 0 for e in entradas)
-        if zeros:
-            erros.append("todas as entradas tem fim declarado 0 e nenhuma "
-                         "politica foi passada: use --politica "
-                         "fim_implicito_por_proxima_entrada (variante Chara) "
-                         "ou fim_explicito se o perfil do formato estiver "
-                         "validado")
+        if not politica:
+            zeros = all(int(e["fim_bloco_bruto"], 16) == 0 for e in entradas)
+            if zeros:
+                erros.append("todas as entradas tem fim declarado 0 e nenhuma "
+                             "politica foi passada: use --politica "
+                             "fim_implicito_por_proxima_entrada (variante Chara) "
+                             "ou fim_explicito se o perfil do formato estiver "
+                             "validado")
     return {
         "versao_parser": VERSAO_PARSER,
-        "politica": politica_efetiva,
+        "politica_solicitada": politica_solicitada,
+        "politica_efetiva": resultado["politica_efetiva"],
+        # "politica" mantido por compatibilidade; SEMPRE igual a efetiva
+        "politica": resultado["politica_efetiva"],
+        "motivo_rejeicao_politica": resultado["motivo_rejeicao"],
         "arquivo": nome_fonte,
         "sha256": hashlib.sha256(dados).hexdigest(),
         "tamanho": len(dados),
@@ -257,7 +301,7 @@ def parsear_bytes(dados: bytes, nome_fonte: str = "",
         "tamanho_regiao_dados_cabecalho": f"0x{tam_regiao:X}",
         "tamanho_total_cabecalho": f"0x{struct.unpack_from('>I', dados, 0x1C)[0]:X}",
         "erros": erros,
-        "sobreposicoes": sobreposicoes,
+        "sobreposicoes": resultado["sobreposicoes"],
         "entradas": entradas,
     }
 
@@ -293,8 +337,11 @@ def main(argv=None) -> int:
             continue
         saida[modelo] = r
         print(f"{modelo}: {r['tamanho']} B, {r['contagem']} entradas, "
-              f"politica={r['politica']}, erros={len(r['erros'])}, "
+              f"politica solicitada={r['politica_solicitada']} "
+              f"efetiva={r['politica_efetiva']}, erros={len(r['erros'])}, "
               f"sobreposicoes={len(r['sobreposicoes'])}")
+        if r["motivo_rejeicao_politica"]:
+            print(f"   POLITICA REJEITADA: {r['motivo_rejeicao_politica']}")
         for er in r["erros"]:
             print(f"   ERRO: {er}")
         for s in r["sobreposicoes"]:

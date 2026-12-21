@@ -1,0 +1,246 @@
+{
+ "arquivo": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N_model.bin",
+ "sha256": "6c240891f42a71f9e3eb94ca122381bc91342c7fe7a6dc0a3ec09609b4082558",
+ "hxhb_offset": "0x220",
+ "base_runtime": "0x919218C0",
+ "passo": "0x78",
+ "ossos": [
+  {
+   "nome": "BIP01 PELVIS",
+   "indice": 1,
+   "offset_registro_no_arquivo": "0x2E0",
+   "endereco_runtime": "0x91921938",
+   "id": "0xDAE253CF",
+   "pai": 0,
+   "pai_nome": "BIP01",
+   "ref_0x14": [
+    -6.058197,
+    -8.121545,
+    -6.139852,
+    5.707255,
+    8.08507,
+    6.060544
+   ],
+   "ref_0x2C": [
+    0.0,
+    0.0,
+    -0.0,
+    0.0
+   ],
+   "ref_0x3C_quat_candidato": [
+    -0.499999,
+    -0.5,
+    0.5,
+    0.500001
+   ],
+   "ref_0x40": [
+    -0.5,
+    0.5,
+    0.500001
+   ],
+   "ref_0x4C_escala_candidata": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hierarquia_u16": [
+    "0x0",
+    "0x4",
+    "-1",
+    "0x3"
+   ],
+   "ptr_0x70_rel": "0x00001C20",
+   "ptr_0x70_destino_arquivo": "0x1E40",
+   "ptr_0x70_destino_runtime": "0x919234E0",
+   "matriz_ref_0x70": [
+    -1e-06,
+    1.0,
+    0.0,
+    -81.518089,
+    1.0,
+    1e-06,
+    -3e-06,
+    -0.000117,
+    -3e-06,
+    -0.0,
+    -1.0,
+    -2e-06
+   ],
+   "ptr_0x74_rel": "0x00000000",
+   "palavras_0x74": null,
+   "hash": {
+    "baldes": 89,
+    "balde": 11,
+    "contagem": 4,
+    "cadeia": [
+     {
+      "chave": "0xDAE253CF",
+      "indice": 1
+     },
+     {
+      "chave": "0xA5D4DC95",
+      "indice": 2
+     },
+     {
+      "chave": "0x7740FD5C",
+      "indice": 7
+     },
+     {
+      "chave": "0xE99F9CF6",
+      "indice": 45
+     }
+    ]
+   }
+  },
+  {
+   "nome": "BIP01 SPINE",
+   "indice": 4,
+   "offset_registro_no_arquivo": "0x448",
+   "endereco_runtime": "0x91921AA0",
+   "id": "0xB7FE9B13",
+   "pai": 1,
+   "pai_nome": "BIP01 PELVIS",
+   "ref_0x14": [
+    -0.87347,
+    -11.700992,
+    -8.927111,
+    9.792691,
+    11.701282,
+    11.167748
+   ],
+   "ref_0x2C": [
+    9.308815,
+    8e-06,
+    -1.458965,
+    9.422453
+   ],
+   "ref_0x3C_quat_candidato": [
+    -2e-06,
+    0.000398,
+    1e-06,
+    1.0
+   ],
+   "ref_0x40": [
+    0.000398,
+    1e-06,
+    1.0
+   ],
+   "ref_0x4C_escala_candidata": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hierarquia_u16": [
+    "0x1",
+    "0x7",
+    "-1",
+    "-1"
+   ],
+   "ptr_0x70_rel": "0x00001CB0",
+   "ptr_0x70_destino_arquivo": "0x1ED0",
+   "ptr_0x70_destino_runtime": "0x91923570",
+   "matriz_ref_0x70": [
+    -0.0,
+    1.0,
+    0.000796,
+    -90.828041,
+    1.0,
+    0.0,
+    2e-06,
+    -9e-06,
+    2e-06,
+    0.000796,
+    -1.0,
+    1.386635
+   ],
+   "ptr_0x74_rel": "0x00000000",
+   "palavras_0x74": null,
+   "hash": {
+    "baldes": 89,
+    "balde": 54,
+    "contagem": 1,
+    "cadeia": [
+     {
+      "chave": "0xB7FE9B13",
+      "indice": 4
+     }
+    ]
+   }
+  },
+  {
+   "nome": "BIP01 HEAD",
+   "indice": 37,
+   "offset_registro_no_arquivo": "0x13C0",
+   "endereco_runtime": "0x91922A18",
+   "id": "0x1F69423E",
+   "pai": 29,
+   "pai_nome": "BIP01 NECK",
+   "ref_0x14": [
+    -0.731319,
+    -15.871312,
+    -14.806257,
+    28.536896,
+    15.871312,
+    11.80171
+   ],
+   "ref_0x2C": [
+    5.450668,
+    0.0,
+    0.0,
+    5.450655
+   ],
+   "ref_0x3C_quat_candidato": [
+    -0.0,
+    -0.000399,
+    -0.0,
+    1.0
+   ],
+   "ref_0x40": [
+    -0.000399,
+    -0.0,
+    1.0
+   ],
+   "ref_0x4C_escala_candidata": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "hierarquia_u16": [
+    "0x1d",
+    "0x2e",
+    "-1",
+    "0x26"
+   ],
+   "ptr_0x70_rel": "0x000022E0",
+   "ptr_0x70_destino_arquivo": "0x2500",
+   "ptr_0x70_destino_runtime": "0x91923BA0",
+   "matriz_ref_0x70": [
+    -0.0,
+    1.0,
+    -1e-06,
+    -137.862564,
+    1.0,
+    0.0,
+    2e-06,
+    -5e-06,
+    2e-06,
+    -1e-06,
+    -1.0,
+    -1.616309
+   ],
+   "ptr_0x74_rel": "0x00000000",
+   "palavras_0x74": null,
+   "hash": {
+    "baldes": 89,
+    "balde": 61,
+    "contagem": 1,
+    "cadeia": [
+     {
+      "chave": "0x1F69423E",
+      "indice": 37
+     }
+    ]
+   }
+  }
+ ]
+}
