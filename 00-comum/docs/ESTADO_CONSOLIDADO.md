@@ -1755,3 +1755,18 @@ offline.
 > - DOL `6257218c...` conferido; hook e savestate `s07` conferidos.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; `--apply` bloqueado.
 > - Detalhe: `investigacao/TAREFA_51_CONSTRUCAO_NATIVA_SLOT5.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 52 (gatilhos nativos para a primeira construcao do slot 5): B.**
+> - A T51 refutou a reconstrucao de area para slot VAZIO (`FUN_800A4500` exige `+0x260 != 0`).
+> - Existem TRES chamadores nativos de `FUN_800A4340` com slot vindo de dados de execucao:
+>   `FUN_800ED5F4` (comando de script, `FUN_800ED694` 0x800ED9BC/0x800EDA34),
+>   `FUN_8013DF88` (vtable `+0x54`, slot = `DAT_8049912E`, posicao NULL) e
+>   `FUN_80212B5C` (gerenciador de cena, slot de `*(+0x64)`).
+> - `FUN_80212B5C` NAO e a rota da mailbox: a rota antiga e `FUN_80212A74 -> FUN_800A4260`
+>   (funcao irma). Documentacao corrigida.
+> - `DAT_8049912E` e escrito pelo comando 0x4B de `FUN_800A4914` (mapeia 0->0x21,
+>   1->0x1E, 2->0x1F; outros passam direto); `DAT_8049912A` pelo comando 0x48.
+> - Nenhuma evidencia de que algum caminho selecione o slot 5 (dados de script nao
+>   decodificados) - **classificacao B**, nao A.
+> - Nenhuma escrita, nenhum spawn, nenhum hook. `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
+> - Detalhe: `investigacao/TAREFA_52_GATILHOS_NATIVOS_PRIMEIRA_CONSTRUCAO_SLOT5.md`.
