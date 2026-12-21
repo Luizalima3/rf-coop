@@ -151,3 +151,146 @@ def test_drenar_datagramas_rejeita_origem_e_continua_drenando():
     assert metricas.aceitos == 1
     assert metricas.rejeitados["ordem"] == 1
     assert metricas.rejeitados["sessao"] == 1
+
+# ------------------------------------------------ integracao: drenagem + metricas
+def _receptor(agora=(1000.0,)):
+    return pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: agora[0])
+
+
+def _ciclo(sock, receptor, metricas, max_pacotes=1, agora=1000.0):
+    """Exatamente o fluxo do loop principal: drena e registra."""
+    drenados = ep.drenar_datagramas(sock, receptor, peer="127.0.0.1", peer_port=9002,
+                                   metricas=metricas, max_pacotes=max_pacotes,
+                                   agora=agora)
+    metricas.registrar_drenagem(drenados, max_pacotes)
+    return drenados
+
+
+def test_integracao_metricas_e_resumo_sem_pacotes():
+    m = ep.Metricas()
+    r = m.resumo(agora=10.0)
+    assert r["recebidos"] == 0 and r["unicos_aceitos"] == 0
+    assert r["pacotes_drenados"] == 0 and r["ciclos_limite_udp"] == 0
+    assert r["drenados_igual_recebidos"] is True
+    assert r["tempo_desde_ultimo_pacote_s"] is None
+
+
+def test_integracao_zero_pacotes():
+    m = ep.Metricas()
+    assert _ciclo(SocketFalso([]), _receptor(), m) == 0
+    r = m.resumo(1000.0)
+    assert r["ciclos_limite_udp"] == 0 and r["recebidos"] == 0
+
+
+def test_integracao_um_pacote_valido():
+    m = ep.Metricas()
+    assert _ciclo(SocketFalso([(_datagrama(1), ("127.0.0.1", 9002))]), _receptor(), m) == 1
+    r = m.resumo(1000.0)
+    assert r["recebidos"] == 1 and r["unicos_aceitos"] == 1
+    assert r["pacotes_drenados"] == 1 and r["drenados_igual_recebidos"] is True
+
+
+def test_integracao_varios_pacotes_no_mesmo_ciclo():
+    m = ep.Metricas()
+    sock = SocketFalso([(_datagrama(k), ("127.0.0.1", 9002)) for k in (1, 2, 3)])
+    assert _ciclo(sock, _receptor(), m, max_pacotes=8) == 3
+    assert m.resumo(1000.0)["unicos_aceitos"] == 3
+
+
+def test_integracao_origem_invalida_continua_drenando():
+    m = ep.Metricas()
+    sock = SocketFalso([(_datagrama(1), ("10.0.0.1", 9002)),
+                        (_datagrama(2), ("127.0.0.1", 9002))])
+    assert _ciclo(sock, _receptor(), m, max_pacotes=4) == 2
+    r = m.resumo(1000.0)
+    assert r["rejeitados"]["origem"] == 1 and r["unicos_aceitos"] == 1
+
+
+def test_integracao_sessao_invalida():
+    m = ep.Metricas()
+    sock = SocketFalso([(_datagrama(1, sessao=b"sessao-diferente"), ("127.0.0.1", 9002))])
+    _ciclo(sock, _receptor(), m)
+    r = m.resumo(1000.0)
+    assert r["rejeitados"]["sessao"] == 1 and r["unicos_aceitos"] == 0
+
+
+def test_integracao_sequencia_duplicada_ou_atrasada():
+    m = ep.Metricas()
+    sock = SocketFalso([(_datagrama(4), ("127.0.0.1", 9002)),
+                        (_datagrama(3), ("127.0.0.1", 9002)),
+                        (_datagrama(4), ("127.0.0.1", 9002))])
+    _ciclo(sock, _receptor(), m, max_pacotes=4)
+    r = m.resumo(1000.0)
+    assert r["unicos_aceitos"] == 1
+    assert r["rejeitados"]["ordem"] + r["rejeitados"]["atrasado"] >= 1
+
+
+def test_integracao_lote_abaixo_do_limite():
+    m = ep.Metricas()
+    sock = SocketFalso([(_datagrama(k), ("127.0.0.1", 9002)) for k in (1, 2, 3)])
+    assert _ciclo(sock, _receptor(), m, max_pacotes=4) == 3
+    assert m.resumo(1000.0)["ciclos_limite_udp"] == 0
+
+
+def test_integracao_lote_atinge_o_limite():
+    m = ep.Metricas()
+    sock = SocketFalso([(_datagrama(k), ("127.0.0.1", 9002)) for k in (1, 2, 3)])
+    assert _ciclo(sock, _receptor(), m, max_pacotes=2) == 2
+    r = m.resumo(1000.0)
+    assert r["ciclos_limite_udp"] == 1          # limite atingido, nao perda provada
+    assert len(sock.itens) == 1
+
+
+def test_integracao_varios_ciclos_acumulam():
+    m = ep.Metricas()
+    receptor = _receptor()
+    for k in (1, 2, 3):
+        _ciclo(SocketFalso([(_datagrama(k), ("127.0.0.1", 9002))]), receptor, m)
+    r = m.resumo(1000.0)
+    assert r["recebidos"] == 3 and r["pacotes_drenados"] == 3
+    assert r["unicos_aceitos"] == 3
+
+
+def test_integracao_resumo_intermediario_e_final():
+    m = ep.Metricas()
+    receptor = _receptor()
+    _ciclo(SocketFalso([(_datagrama(1), ("127.0.0.1", 9002))]), receptor, m)
+    intermediario = m.resumo(1000.0)
+    _ciclo(SocketFalso([(_datagrama(2), ("127.0.0.1", 9002))]), receptor, m)
+    final = m.resumo(1000.0)
+    assert intermediario["recebidos"] == 1 and final["recebidos"] == 2
+    assert final["unicos_aceitos"] >= intermediario["unicos_aceitos"]
+
+
+def test_integracao_encerramento_com_zero_pacotes():
+    m = ep.Metricas()
+    _ciclo(SocketFalso([]), _receptor(), m)
+    final = m.resumo(1000.0)   # nao pode levantar AttributeError
+    assert final["recebidos"] == 0 and final["ciclos_limite_udp"] == 0
+
+
+def test_integracao_encerramento_apos_rejeicoes():
+    m = ep.Metricas()
+    sock = SocketFalso([(_datagrama(1, sessao=b"sessao-diferente"), ("127.0.0.1", 9002)),
+                        (_datagrama(2), ("10.0.0.1", 9002))])
+    _ciclo(sock, _receptor(), m, max_pacotes=4)
+    final = m.resumo(1000.0)
+    assert final["unicos_aceitos"] == 0
+    assert final["rejeitados"]["sessao"] == 1 and final["rejeitados"]["origem"] == 1
+
+
+def test_metricas_nao_dependem_de_atributo_inexistente():
+    """Todo `self.X` usado por resumo() existe apos __init__; metodos chamados existem."""
+    import inspect
+    import re
+    m = ep.Metricas()
+    for nome in set(re.findall(r"self\.(\w+)", inspect.getsource(ep.Metricas.resumo))):
+        assert hasattr(m, nome), nome
+    fonte = Path(ep.__file__).read_text(encoding="utf-8")
+    for chamada in set(re.findall(r"metricas\.(\w+)\(", fonte)):
+        assert hasattr(m, chamada), chamada
+
+
+def test_padrao_conservador_de_drenagem():
+    fonte = Path(ep.__file__).read_text(encoding="utf-8")
+    assert '"--max-pacotes-ciclo", type=int, default=1' in fonte

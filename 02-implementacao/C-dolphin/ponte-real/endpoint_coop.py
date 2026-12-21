@@ -111,6 +111,25 @@ class Metricas:
         self._aplicadas: set[int] = set()
         self.ultimo_pacote_em: float | None = None
         self.enviados = 0
+        # acumulados por ciclo: NAO confundir com escrita na mailbox
+        self.pacotes_drenados = 0
+        self.ciclos_limite_udp = 0
+
+    def registrar_drenagem(self, drenados: int, limite: int) -> None:
+        """Registra o lote de UM ciclo de drenagem UDP.
+
+        - `pacotes_drenados`: soma dos datagramas retirados do socket nos lotes.
+          Ao fim de cada ciclo e igual a `recebidos` por construcao (cada
+          datagrama e contado uma vez em `drenar_datagramas`); serve para medir o
+          tamanho do lote e detectar o limite.
+        - `ciclos_limite_udp`: ciclos em que o lote atingiu `limite`. Limite
+          atingido = limite/possivel backlog, NAO perda comprovada de pacotes.
+        """
+        if not isinstance(drenados, int) or drenados < 0:
+            raise ValueError("drenados deve ser inteiro >= 0")
+        self.pacotes_drenados += drenados
+        if limite > 0 and drenados >= limite:
+            self.ciclos_limite_udp += 1
 
     def aceitar(self, msg: pc.EstadoRemoto, agora: float) -> None:
         self.aceitos += 1
@@ -131,6 +150,7 @@ class Metricas:
                 "sequencias_aplicadas": len(self._aplicadas),
                 "ciclos_mailbox": self.ciclos_mailbox,
                 "pacotes_drenados": self.pacotes_drenados,
+                "drenados_igual_recebidos": self.pacotes_drenados == self.recebidos,
                 "ciclos_limite_udp": self.ciclos_limite_udp,
                 "rejeitados": dict(self.rejeitados),
                 "tempo_desde_ultimo_pacote_s": self.tempo_desde_ultimo(agora)}
@@ -139,7 +159,7 @@ class Metricas:
 def drenar_datagramas(sock, receptor: pc.Receptor, *, peer: str, peer_port: int,
                       metricas: Metricas, max_pacotes: int = 64,
                       agora: float | None = None) -> int:
-    ""Drena um lote limitado, aplicando as validacoes de origem e sequencia."""
+    """Drena um lote limitado, aplicando as validacoes de origem e sequencia."""
     if max_pacotes < 1:
         raise ValueError("max_pacotes deve ser >= 1")
     processados = 0
@@ -183,8 +203,9 @@ def main(argv=None) -> int:
                    help="id da sessao (igual nos dois endpoints); se omitido, gera um novo")
     p.add_argument("--segundos", type=float, default=180)
     p.add_argument("--hz", type=float, default=20)
-    p.add_argument("--max-pacotes-ciclo", type=int, default=64,
-                   help="limite de datagramas drenados por ciclo (1 preserva comportamento antigo)")
+    p.add_argument("--max-pacotes-ciclo", type=int, default=1,
+                   help="limite de datagramas drenados por ciclo; padrao 1 (conservador, "
+                        "comportamento antigo) ate evidencia A/B com dois clientes reais")
     p.add_argument("--max-idade-ms", type=int, default=2000)
     p.add_argument("--min-amostras", type=int, default=10)
     p.add_argument("--min-correlacao", type=float, default=0.5)

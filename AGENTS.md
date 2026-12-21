@@ -618,3 +618,12 @@ não nulo, `+0x260 = 0`, bloco zerado = livre/reutilizável).
 > - 33 testes. Suite: **623 passed**.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; `--apply` bloqueado.
 >   Detalhe: `investigacao/TAREFA_46_LEDGER_COMPLETO_E_PROVA_CAUSAL.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 48 (correcao do endpoint Memory-Sync):**
+> - `endpoint_coop.py` NAO COMPILAVA no HEAD 979895e5 (docstring com duas aspas).
+> - `Metricas` sem `pacotes_drenados`/`ciclos_limite_udp` e sem `registrar_drenagem`
+>   (AttributeError reproduzido em teste).
+> - Corrigido: atributos inicializados, `registrar_drenagem(drenados, limite)`,
+>   `drenados_igual_recebidos` no resumo, `--max-pacotes-ciclo` de volta a 1.
+> - 15 testes de integracao novos (drenagem + metricas). Suite: **645 passed**.
+> - Detalhe: `investigacao/TAREFA_48_CORRECAO_ENDPOINT_MEMORY_SYNC.md`.
