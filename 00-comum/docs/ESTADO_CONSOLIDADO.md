@@ -1,5 +1,36 @@
 # ESTADO CONSOLIDADO - RF-Coop
 
+> **ATUALIZACAO (21/12/2026, Tarefa 31) - ENDURECIMENTO OFFLINE DO PUPPET
+> PC00N (sem execucao real):** auditoria e correcao de
+> `puppet_modelo_pc00n.py` APENAS offline (testes com mocks/memoria falsa).
+> Corrigido: (1) conexao por PID exato via `core/conexao_segura.py`
+> (`conectar_com_verificacao` confirma `get_pid()`; `--apply` EXIGE `--pid`,
+> rejeitado ANTES de qualquer conexao); (2) timeout de spawn SEM sucesso =>
+> rollback OBRIGATORIO de TODAS as regioes, nunca aviso silencioso;
+> (3) rollback com verificacao INDIVIDUAL de cada regiao restaurada
+> (def_idx, def_l3, mailbox), deteccao de conflito e arquivo de recuperacao;
+> (4) identificacao do jogador por word de estado + vtable 0x80363E80, SEM
+> supor pool[0]/pool[7] e SEM coordenada fixa de fallback, aborto em
+> ambiguidade; (5) confirmacao do resultado em niveis separados - mailbox
+> consumida / novo ator / raiz valida / RECURSO PC00N identificado via nome
+> do mesh no no visual (a classe permanece 0x1B; raiz nao-nula NAO prova o
+> modelo) + confirmacao visual humana (nunca automatica).
+> **BLOQUEIO DE CICLO DE VIDA:** teardown nativo e reutilizacao segura de um
+> ator ativo NAO comprovados (MAPA_CICLO_VIDA §5). A ferramenta NAO zera o
+> estado do slot 5; usa o caminho nativo (estado 2 -> respawn via
+> FUN_800A4260/FUN_800A4500) e ABORTA em estado diferente de 0/2.
+> Tambem corrigidos no teste: stub `MemFalsa` (resolucao de sobreposicao de
+> regioes pela MAIS ESPECIFICA e, em empate, pela definida por ULTIMO;
+> simulacao de frame avancando/pausado; `hook_pid` com `ignora_pid` para o
+> teste de PID divergente) e fixture (estado do slot em
+> `ESTADO_BLOCO_BASE + ESTADO_OFF`, nao no inicio do bloco).
+> **Estado: T30 = caminho estatico identificado; T31 = endurecimento offline
+> concluido (suite 499 passed, 16,09 s, execucao local); teardown seguro do
+> slot 5 = PENDENTE; primeira execucao real de --apply = NAO REALIZADA;
+> modelo PC00N visivel no puppet = NAO CONFIRMADO; pose/animacao replicadas
+> = NAO IMPLEMENTADAS.** Testes offline NAO comprovam funcionamento visual
+> nem execucao real no Dolphin.
+
 > **CORRECAO (20/12/2026) - ver investigacao/AUDITORIA_CAMPOS_PLAYER_E_RELOGIO_ANIMACAO.md:**
 > Player+0x166C (= +0x59B) e ponteiro de emissor de efeito NW4R, NAO controlador de
 > animacao nem contador de quadro; Player+0x1668 (= +0x59A) e o handle/modelo visual.

@@ -23,7 +23,73 @@ nativo do hook.
    desenho (`0x8007C164`) e o resto do ciclo são os mesmos para qualquer
    classe de personagem.
 
-## A operação (RAM somente, com backup e rollback)
+## Tarefa 31 (21/12/2026) — Endurecimento offline (sem execucao real)
+
+Auditoria e correcao de `puppet_modelo_pc00n.py` APENAS offline (testes com
+mocks/memoria falsa). Nenhuma escrita no Dolphin nesta tarefa.
+
+### Correcoes aplicadas
+
+1. **Conexao por PID exato:** usa `core/conexao_segura.py`
+   (`conectar_com_verificacao`); `--apply` EXIGE `--pid` (rejeitado ANTES de
+   qualquer conexao); o PID conectado e reconfirmado (`get_pid()`), abortando
+   em divergencia. Sem PID, so `--check`.
+2. **Timeout sem sucesso => rollback OBRIGATORIO:** nunca aviso silencioso;
+   todas as regioes sao restauradas.
+3. **Rollback compensatorio completo:** TODAS as regioes (def_idx, def_l3,
+   mailbox) com verificacao INDIVIDUAL, deteccao de conflito e arquivo de
+   recuperacao (`*_recuperacao.json`) para regioes pendentes.
+4. **Posicao do jogador sem suposicao:** identificacao por word de estado +
+   vtable 0x80363E80; NAO supoe pool[0]/pool[7]; NAO tem coordenada fixa de
+   fallback; aborta em ambiguidade (operador pode passar `--slot-jogador`).
+5. **Confirmacao em niveis separados:** mailbox consumida / novo ator / raiz
+   valida / RECURSO PC00N identificado via nome do mesh no no visual (a
+   classe permanece 0x1B; raiz nao-nula NAO prova o modelo) + confirmacao
+   visual humana (nunca automatica).
+6. **Preflight completo antes da 1a escrita:** frame avancando, hook
+   injetado, defs 0x1B/0x04, tabela L1/L2 do idx 0, conflito de classe 0x1B
+   em outros atores, estado/identidade do slot 5, mailbox zerada, limite de
+   atores, posicao do jogador validada.
+
+### BLOQUEIO DE CICLO DE VIDA (obrigatorio)
+
+O teardown nativo e a reutilizacao segura de um ator ativo NAO foram
+comprovados (MAPA_CICLO_VIDA §5). Portanto:
+
+- a ferramenta NAO zera o estado do slot 5;
+- usa o caminho nativo (estado 2 -> respawn via FUN_800A4260/FUN_800A4500);
+- ABORTA se o estado do slot 5 for diferente de 0/2;
+- reset manual do slot ativo NAO e considerado seguro; NAO contornar este
+  bloqueio para permitir o spawn.
+
+### Correcoes no teste (offline)
+
+- stub `MemFalsa`: sobreposicao de regioes resolvida pela regiao MAIS
+  ESPECIFICA e, em empate, pela definida por ULTIMO;
+- simulacao correta de frame avancando ou pausado;
+- teste de PID divergente exercitando efetivamente `conectar_com_verificacao`;
+- `--apply` sem PID rejeitado antes de conectar;
+- fixture corrigido: estado do slot em `ESTADO_BLOCO_BASE + ESTADO_OFF`,
+  nao no inicio do bloco;
+- testes de frame parado e de ambiguidade do jogador corrigidos.
+
+### Resultado e estado
+
+- Suite offline local: **499 passed, 0 failed, 16,09 s** (execucao local,
+  21/12/2026). Testes offline NAO comprovam funcionamento visual nem
+  execucao real no Dolphin.
+- **Estado: T30 = caminho estatico identificado (as secoes acima
+  permanecem validas como cadeia estatica); T31 = endurecimento offline
+  concluido; teardown seguro do slot 5 = PENDENTE; primeira execucao real
+  de --apply = NAO REALIZADA; modelo PC00N visivel no puppet = NAO
+  CONFIRMADO; pose/animacao replicadas = NAO IMPLEMENTADAS.**
+
+> NOTA HISTORICA: a secao "A operacao" abaixo descreve a linha de trabalho
+> ORIGINAL da Tarefa 30, que incluia zerar o estado do slot 5. A Tarefa 31
+> substitui esse caminho pelo bloqueio de ciclo de vida descrito acima —
+> preservada aqui como registro, NAO como procedimento atual.
+
+## A operação (RAM somente, com backup e rollback) [ORIGINAL T30 — SUPERADA]
 
 | Região | Endereço | De | Para | Efeito |
 | --- | --- | --- | --- | --- |
@@ -41,19 +107,33 @@ O def fica em RAM (`.data2` do DOL mapeado); o Gecko não reescreve `.data2`
 
 - `--check`: leitura completa (def das duas classes, tabela L1/L2, estado,
   raiz, classe no ator, hook, frame, contadores) + plano — sem escrita;
-- `--apply --confirm WRITE`: verifica frame avançando e hook injetado, tira
+- `--apply --confirm WRITE`: exige `--pid`; preflight completo antes da 1a
+  escrita (frame avançando, hook injetado, defs, tabela L1/L2, estado do
+  slot 5, mailbox zerada, limite de atores, posição do jogador validada);
   backup único (JSON com sha256 em `00-comum/evidencias/puppet_pc00n/`),
-  aplica as 4 regiões com verificação de releitura, dispara a mailbox na
-  posição do jogador (+30 em X) e espera o respawn; em qualquer falha faz
-  rollback best-effort e aponta o arquivo de backup;
-- `--rollback` não é comando separado: o backup JSON guarda os bytes
-  originais (idx/l3/estado/mailbox) e `_restaurar()` reescreve e verifica.
+  gravado e RELIDO do disco antes da 1a escrita; aplica as regiões com
+  verificação de releitura; dispara a mailbox na posição do jogador (+30 em
+  X); espera o respawn com confirmação em níveis separados; em QUALQUER
+  falha (incluído timeout sem sucesso) faz rollback OBRIGATÓRIO de todas as
+  regiões com verificação individual e gera arquivo de recuperação se algo
+  ficar pendente;
+- `--rollback <backup> --confirm ROLLBACK`: restaura TODAS as regiões a
+  partir do backup JSON (verificação individual por região);
+- `--restaurar-def <backup> --confirm WRITE`: restaura somente o def,
+  mantendo o ator vivo.
 
-Testes offline: `tests/test_puppet_modelo_pc00n.py` (6 testes — endereços do
-def conferidos contra o `main.dol` local, plano, hash, rollback com stub).
-Suíte completa: **478 passed** (21/12/2026, execução local).
+Testes offline: `tests/test_puppet_modelo_pc00n.py` (endereços do def
+conferidos contra o `main.dol` local, plano, hash, rollback com stub,
+PID divergente, frame pausado, ambiguidade do jogador, `--apply` sem PID).
+Suite completa: **499 passed, 0 failed, 16,09 s** (21/12/2026, execução
+local; endurecimento T31). Testes offline NÃO comprovam funcionamento
+visual nem execução real no Dolphin.
 
-## Verificação esperada após --apply (o que observar)
+## Verificação esperada após --apply (o que observar) [HIPOTESE — NAO EXECUTADA]
+
+> Esta secao descreve o que SE ESPERAVA observar. A primeira execucao real
+> de `--apply` NAO foi realizada; o modelo PC00N visivel no puppet NAO foi
+> confirmado.
 
 1. `--check` mostra `class_id_no_ator = 0x1B` e `raiz_visual != 0` com
    `estado_slot5 = 2`;

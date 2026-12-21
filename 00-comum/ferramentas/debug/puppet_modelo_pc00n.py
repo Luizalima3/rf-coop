@@ -1,76 +1,95 @@
 #!/usr/bin/env python3
 """Torna o puppet do slot 5 com o modelo do Raguna (PC00N), parado.
 
-Mecanismo (estatico, ver docs/investigacao/TAREFA_30_PUPPET_PC00N.md):
-- o modelo do ator vem do def da classe (`0x803369D8 + class_id*0x18`);
-  `+8` = indice na tabela `0x803509A0` (que dá L1/L2 = model/Hvt) e
-  `+0xC` = id L3 (esqueleto/.Hvb);
-- a classe do slot 5 e `0x1B` (def: idx=0x19 -> PC05N model/Hvt, L3=0x0C);
-- a classe do jogador e `0x04` (def: idx=0 -> PC00N model/Hvt, L3=2).
+MECANISMO (estatico, ver docs/investigacao/TAREFA_30_PUPPET_PC00N.md):
+- a classe do slot 5 e `0x1B` (case 5 de FUN_8007DAE8: b + 0x1B);
+- o def da classe 0x1B em `0x803369D8 + 0x1B*0x18` pede idx=0x19 (L1/L2 =
+  PC05N) e L3=0x0C; o def da classe do jogador (0x04) pede idx=0 (PC00N
+  model + PC00N.Hvt) e L3=0x02;
+- a operacao reescreve em RAM `idx -> 0` e `L3 -> 2` no def 0x1B e redispara
+  o spawn do slot 5 pelo caminho nativo (mailbox do hook 0x800F35E8).
 
-A operacao reescreve em RAM apenas:
-  0x80336C68 (idx da classe 0x1B): 0x19 -> 0x00  (L1/L2 = PC00N_model + PC00N.Hvt)
-  0x80336C6C (L3  da classe 0x1B): 0x0C -> 0x02  (esqueleto PC00N)
-Depois: reseta o bloco de estado do slot 5 (com backup) e grava a mailbox de
-spawn para o hook recriar o ator com a classe recalculada.
+SEGURANCA (Tarefa 31):
+- conexão por PID EXATO via core/conexao_segura.py (hook_pid + get_pid);
+- --apply EXIGE --pid; --check também reporta o PID conectado;
+- preflight completo antes da 1a escrita (frame, hook, defs, tabela L1/L2,
+  estado/identidade do slot 5, outros atores da classe 0x1B, mailbox zerada,
+  posição do jogador validada por correlação do operador);
+- CICLO DE VIDA: o script NAO zera o estado do slot 5. O caminho nativo
+  FUN_800A4260 destrói o ator ativo via FUN_800A4500/FUN_800A41B4 quando o
+  estado e 2 (ABI_CONFIRMADA.md §2) - o respawn e feito chamando o hook com
+  o slot 5 ATIVO, deixando o jogo fazer o teardown nativo. Se o slot estiver
+  em estado diferente de 0/2, ABORTA.
+- REUTILIZACAO DO SLOT: DESCONHECIDA no repositorio (MAPA_CICLO_VIDA §5);
+  a ferramenta depende do caminho nativo (estado 2 -> FUN_800A4500) e
+  registra a limitacao; se o respawn falhar, ROLLBACK COMPLETO.
+- rollback compensatorio de TODAS as regioes com verificacao individual,
+  deteccao de conflito e arquivo de recuperacao (referencia:
+  spawn_mailbox_slot5.py);
+- confirmacao separada em: mailbox consumida / novo ator / raiz valida /
+  RECURSO PC00N identificado (no visual: contagem de ossos HXHB 59 do
+  PC00N vs 66 do PC05N e nomes; a classe continua 0x1B) / confirmacao
+  visual humana (nunca automatica).
 
-Uso (so com autorizacao e Dolphin rodando):
-  --check : leitura e plano (sem escrita)
-  --apply --confirm WRITE : aplica com backup e verificação
-  --rollback ARQUIVO --confirm ROLLBACK : restaura
-
-Nao toca em ROM/save; escreve somente .data2 (def), estado do slot 5 e mailbox.
+Sem --confirm WRITE nada e gravado. Nao toca ROM/save/hooks/dispatcher.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import math
 import struct
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
 
+RAIZ = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(RAIZ / "00-comum/ferramentas/core"))
+
+from conexao_segura import conectar, validar_instancia  # noqa: E402
+
 # --- enderecos (Wii MEM1) ---
-DEF_TABELA = 0x803369D8          # base dos defs de classe (FUN_8007DAD4)
+DEF_TABELA = 0x803369D8
 CLASSE_SLOT5 = 0x1B
 CLASSE_JOGADOR = 0x04
 TAM_DEF = 0x18
-TABELA_L12 = 0x803509A0          # FUN_8007D13C: idx -> (L1 u16, L2 u16)
-
+TABELA_L12 = 0x803509A0
 IDX_ADDR = DEF_TABELA + CLASSE_SLOT5 * TAM_DEF + 0x08
 L3_ADDR = DEF_TABELA + CLASSE_SLOT5 * TAM_DEF + 0x0C
-
-# valores originais (lidos do main.dol; conferidos em --check)
-IDX_ORIGINAL = 0x19
-L3_ORIGINAL = 0x0C
-IDX_NOVO = 0x00                  # tabela[0] = (L1=0, L2=0) = PC00N_model + PC00N.Hvt
-L3_NOVO = 0x02                   # def da classe do jogador (PC00N esqueleto)
+IDX_ORIGINAL, L3_ORIGINAL = 0x19, 0x0C
+IDX_NOVO, L3_NOVO = 0x00, 0x02
 
 POOL = 0x804863D8
-ESTADO_BASE = 0x804866FC
+ESTADO_BLOCO_BASE = 0x804866E4       # bloco; estado word = bloco + 0x18
 ESTADO_STRIDE = 0x34
+ESTADO_OFF = 0x18
 SLOT = 5
 MAILBOX = 0x80408220
 FRAME = 0x80570FF4
 HOOK = 0x800F35E8
 HOOK_ESPERADO = 0x48314A19
 CONTADORES = 0x80408260
+LIMITE = 0x8046B7EC                  # contador da lista de atores
+LISTA = 0x8046B7E4
 
-RAIZ = Path(__file__).resolve().parents[3]
+# campos do ator (vtable 0x80363E80) para confirmacao de recurso
+ATOR_RAIZ = 0x70
+ATOR_CLASSE = 0xAC
+# no visual: ator+0x70 -> contagem de filhos +0x78, array +0x7C (hex 0x7C)
+# cada entrada +0x38 = nome do mesh; o HXHB (esqueleto) em no+0x4C
+# assinaturas: PC00N = 59 ossos; PC05N = 66 filhos no no de PC05.
+OSSOS_PC00N = 59
+
 EVID = RAIZ / "00-comum" / "evidencias" / "puppet_pc00n"
 
 
-def _conectar(pid: int | None):
-    import dolphin_memory_engine as d
-    if not d.is_hooked():
-        d.hook()
-    if not d.is_hooked():
-        raise RuntimeError("Dolphin nao acessivel")
-    return d
+class Abortado(RuntimeError):
+    """Pre-condicao nao satisfeira; nenhuma escrita feita ou pendente."""
 
 
+# ---------------------------------------------------------------- utilidades
 def u32(d, a: int) -> int:
     return struct.unpack(">I", d.read_bytes(a, 4))[0]
 
@@ -79,193 +98,520 @@ def f32(d, a: int) -> float:
     return struct.unpack(">f", d.read_bytes(a, 4))[0]
 
 
+def _finito3(v: tuple[float, float, float]) -> bool:
+    return all(isinstance(x, float) and math.isfinite(x) for x in v) and \
+        all(abs(x) < 1e6 for x in v)
+
+
 def _ler_def(d, classe: int) -> dict:
     base = DEF_TABELA + classe * TAM_DEF
     f0, slot, idx, l3, f10, f14 = struct.unpack(">6I", d.read_bytes(base, TAM_DEF))
-    return {"classe": f"0x{classe:02X}", "slot": slot, "idx": idx,
-            "L3": l3, "f10": f10, "f14": f14, "addr": f"0x{base:08X}"}
+    return {"classe": f"0x{classe:02X}", "slot": slot, "idx": idx, "L3": l3,
+            "f10": f10, "f14": f14, "addr": f"0x{base:08X}"}
 
 
-def _ler_tabela_l12(d, idx: int) -> tuple[int, int]:
+def _tabela_l12(d, idx: int) -> tuple[int, int]:
     v = struct.unpack(">I", d.read_bytes(TABELA_L12 + idx * 4, 4))[0]
     return v >> 16, v & 0xFFFF
 
 
-def verificar(d) -> dict:
-    """Leitura completa do estado atual (sem escrita)."""
-    p5 = u32(d, POOL + SLOT * 4)
-    estado = u32(d, ESTADO_BASE + SLOT * ESTADO_STRIDE)
-    root = u32(d, p5 + 0x70) if p5 else 0
-    classe = u32(d, p5 + 0xAC) if p5 else 0
-    idx = u32(d, IDX_ADDR)
-    l3 = u32(d, L3_ADDR)
-    l1, l2 = _ler_tabela_l12(d, idx)
-    info = {
-        "def_classe_0x1B": _ler_def(d, CLASSE_SLOT5),
-        "def_classe_0x04": _ler_def(d, CLASSE_JOGADOR),
-        "idx_atual": f"0x{idx:02X}",
-        "L3_atual": f"0x{l3:02X}",
-        "L1_L2_do_idx_atual": [l1, l2],
-        "idx_esperado_original": f"0x{IDX_ORIGINAL:02X}",
-        "L3_esperado_original": f"0x{L3_ORIGINAL:02X}",
-        "idx_novo": f"0x{IDX_NOVO:02X}",
-        "L3_novo": f"0x{L3_NOVO:02X}",
-        "L1_L2_do_idx_novo": list(_ler_tabela_l12(d, IDX_NOVO)),
-        "pool5": f"0x{p5:08X}",
-        "estado_slot5": estado,
-        "raiz_visual": f"0x{root:08X}",
-        "class_id_no_ator": f"0x{classe:X}",
-        "hook": f"0x{u32(d, HOOK):08X}",
-        "hook_esperado": f"0x{HOOK_ESPERADO:08X}",
-        "frame": u32(d, FRAME),
-        "hits": u32(d, CONTADORES),
-    }
-    return info
+def _estado_word(d, slot: int) -> int:
+    return u32(d, ESTADO_BLOCO_BASE + slot * ESTADO_STRIDE + ESTADO_OFF)
 
 
-def plano(info: dict) -> list[dict]:
-    return [
-        {"regiao": "def_classe_idx", "endereco": f"0x{IDX_ADDR:08X}",
-         "de": f"0x{IDX_ORIGINAL:02X}", "para": f"0x{IDX_NOVO:02X}",
-         "efeito": "L1/L2 -> PC00N_model (id 0) + PC00N.Hvt (id 1)"},
-        {"regiao": "def_classe_L3", "endereco": f"0x{L3_ADDR:08X}",
-         "de": f"0x{L3_ORIGINAL:02X}", "para": f"0x{L3_NOVO:02X}",
-         "efeito": "L3 -> esqueleto PC00N (id 2, igual ao do jogador)"},
-        {"regiao": "estado_slot5", "endereco": f"0x{ESTADO_BASE + SLOT * ESTADO_STRIDE:08X}",
-         "de": "estado atual", "para": "0",
-         "efeito": "libera o slot para o hook recriar o ator com a nova classe"},
-        {"regiao": "mailbox_spawn", "endereco": f"0x{MAILBOX:08X}",
-         "para": "{1, 5, x, y, z} posicao atual do jogador",
-         "efeito": "dispara o respawn pelo caminho nativo"},
-    ]
+# ------------------------------------------------------- identificacao jogador
+def identificar_jogador(d) -> dict:
+    """Identifica o ator do jogador SEM supor pool[0]/pool[7].
+
+    Fonte autoritativa de slot ativo: word de estado (regra 6 do AGENTS.md).
+    Entre os slots ATIVOS com vtable do ator humanoide (0x80363E80) e raiz
+    valida, o jogador e aquele com class_id de jogador (0x04..0x07, case 0)
+    OU o slot 0 ativo. Se houver ambiguidade, aborta (o operador deve rodar
+    diagnostico_jogador.py antes).
+    """
+    candidatos = []
+    for slot in range(0, 14):
+        estado = _estado_word(d, slot)
+        if estado != 2:
+            continue
+        p = u32(d, POOL + slot * 4)
+        if not p:
+            continue
+        vtable = u32(d, p)
+        classe = u32(d, p + ATOR_CLASSE)
+        raiz = u32(d, p + ATOR_RAIZ)
+        pos = (f32(d, p + 0x04), f32(d, p + 0x08), f32(d, p + 0x0C))
+        candidatos.append({
+            "slot": slot, "ator": f"0x{p:08X}", "vtable": f"0x{vtable:08X}",
+            "class_id": f"0x{classe:X}", "raiz": f"0x{raiz:08X}",
+            "pos_valida": _finito3(pos), "pos": list(pos),
+        })
+    jogaveis = [c for c in candidatos
+                if c["vtable"] == "0x80363E80" and c["raiz"] != "0x00000000"
+                and c["pos_valida"]]
+    do_jogador = [c for c in jogaveis if c["slot"] == 0]
+    if len(do_jogador) == 1:
+        return {"jogador": do_jogador[0], "ativos": candidatos}
+    if len(jogaveis) == 1:
+        return {"jogador": jogaveis[0], "ativos": candidatos}
+    raise Abortado(
+        "jogador ambiguo ou ausente: " + json.dumps(candidatos) +
+        "; rode debugger_dolphin/diagnostico_jogador.py e passe --slot-jogador")
 
 
-def _esperado(d) -> tuple[bytes, bytes]:
-    return struct.pack(">I", IDX_NOVO), struct.pack(">I", L3_NOVO)
+def posicao_spawn(d, slot_jogador: int | None) -> tuple[float, float, float]:
+    """Posicao do ator do jogador (fonte: ator+0x84..8C, espelho autoritativo).
+
+    Exige float finitos e plausiveis; NUNCA coordenada fixa.
+    """
+    if slot_jogador is not None:
+        p = u32(d, POOL + slot_jogador * 4)
+        if not p or _estado_word(d, slot_jogador) != 2:
+            raise Abortado(f"slot-jogador {slot_jogador} nao esta ativo")
+    else:
+        ident = identificar_jogador(d)
+        slot_jogador = ident["jogador"]["slot"]
+        p = u32(d, POOL + slot_jogador * 4)
+    pos = (f32(d, p + 0x84), f32(d, p + 0x88), f32(d, p + 0x8C))
+    if not _finito3(pos) or all(v == 0.0 for v in pos):
+        raise Abortado(f"posicao do jogador invalida: {pos}")
+    return pos
 
 
-def _original(d) -> tuple[bytes, bytes]:
-    return struct.pack(">I", IDX_ORIGINAL), struct.pack(">I", L3_ORIGINAL)
+# ------------------------------------------------------------------ preflight
+def preflight(d, slot_jogador: int | None) -> dict:
+    """Valida TODAS as pre-condicoes; Abortado na primeira violacao."""
+    falhas: list[str] = []
 
+    # frame avancando
+    f0 = u32(d, FRAME)
+    time.sleep(0.5)
+    if u32(d, FRAME) == f0:
+        raise Abortado("core pausado (frame nao avanca)")
 
-def _hash_backup(bloco_estado: bytes, idx: bytes, l3: bytes, mailbox: bytes) -> str:
-    return hashlib.sha256(bloco_estado + idx + l3 + mailbox).hexdigest()
-
-
-def aplicar(d, pid: int | None, duracao: float) -> dict:
-    frame0 = u32(d, FRAME)
-    time.sleep(1.0)
-    if u32(d, FRAME) == frame0:
-        raise RuntimeError("core pausado (frame nao avanca); abortado sem escrita")
+    # hook injetado
     if u32(d, HOOK) != HOOK_ESPERADO:
-        raise RuntimeError("hook de spawn nao injetado; abortado sem escrita")
-    if u32(d, IDX_ADDR) != IDX_ORIGINAL or u32(d, L3_ADDR) != L3_ORIGINAL:
-        raise RuntimeError("def da classe 0x1B nao esta no estado original; abortado")
+        falhas.append(f"hook 0x{HOOK:08X} = 0x{u32(d, HOOK):08X} "
+                      f"(esperado 0x{HOOK_ESPERADO:08X})")
 
-    # snapshot unico (backup)
-    bloco_estado = d.read_bytes(ESTADO_BASE + SLOT * ESTADO_STRIDE, 0x08)
-    idx_atual = d.read_bytes(IDX_ADDR, 4)
-    l3_atual = d.read_bytes(L3_ADDR, 4)
-    mb_atual = d.read_bytes(MAILBOX, 0x14)
-    backup = {
+    # def original 0x1B intacto
+    def_1b = _ler_def(d, CLASSE_SLOT5)
+    if def_1b["idx"] != IDX_ORIGINAL or def_1b["L3"] != L3_ORIGINAL:
+        falhas.append(f"def 0x1B alterado: idx={def_1b['idx']:#x} "
+                      f"L3={def_1b['L3']:#x}")
+
+    # def 0x04 confere com o esperado (PC00N)
+    def_04 = _ler_def(d, CLASSE_JOGADOR)
+    if def_04["idx"] != IDX_NOVO or def_04["L3"] != L3_NOVO:
+        falhas.append(f"def 0x04 inesperado: idx={def_04['idx']:#x} "
+                      f"L3={def_04['L3']:#x}")
+
+    # tabela L1/L2 do indice novo
+    l1, l2 = _tabela_l12(d, IDX_NOVO)
+    if (l1, l2) != (0, 1):
+        falhas.append(f"tabela L1/L2 do idx 0 = ({l1},{l2}); esperado (0,1)")
+
+    # outros atores da classe 0x1B ativos (def e global: so o slot 5 a produz,
+    # mas conferimos a lista de atores por seguranca)
+    conflitos = []
+    for slot in range(33):
+        if slot == SLOT:
+            continue
+        estado = _estado_word(d, slot)
+        p = u32(d, POOL + slot * 4)
+        if estado == 2 and p and u32(d, p + ATOR_CLASSE) == CLASSE_SLOT5:
+            conflitos.append(slot)
+    if conflitos:
+        falhas.append(f"outros atores com classe 0x1B ativos: {conflitos}")
+
+    # estado/identidade do slot 5
+    estado5 = _estado_word(d, SLOT)
+    p5 = u32(d, POOL + SLOT * 4)
+    if estado5 not in (0, 2):
+        falhas.append(f"estado do slot 5 = {estado5} (esperado 0 ou 2)")
+    if estado5 == 2 and (not p5 or u32(d, p5) != 0x80363E80):
+        falhas.append("slot 5 ativo sem vtable do ator humanoide")
+
+    # mailbox zerada
+    mb = d.read_bytes(MAILBOX, 0x14)
+    if any(mb):
+        falhas.append("mailbox de spawn nao esta zerada")
+
+    # limite de atores (gate do spawn: 7 - vassoura <= count aborta)
+    count = u32(d, LIMITE)
+    if count >= 7:
+        falhas.append(f"lista de atores cheia (count={count})")
+
+    if falhas:
+        raise Abortado("; ".join(falhas))
+
+    pos = posicao_spawn(d, slot_jogador)
+    return {"ok": True, "posicao_jogador": list(pos), "estado_slot5": estado5,
+            "count_atores": count}
+
+
+# ------------------------------------------------------- backup / restauracao
+REGIOES = ("def_idx", "def_l3", "mailbox")
+TAMANHOS = {"def_idx": 4, "def_l3": 4, "mailbox": 0x14}
+
+
+def _snapshot(d) -> dict:
+    return {
         "quando": datetime.now().isoformat(timespec="seconds"),
-        "pid": pid,
-        "estado_slot5_hex": bloco_estado.hex(),
-        "estado_slot5_addr": f"0x{ESTADO_BASE + SLOT * ESTADO_STRIDE:08X}",
-        "idx_hex": idx_atual.hex(), "idx_addr": f"0x{IDX_ADDR:08X}",
-        "l3_hex": l3_atual.hex(), "l3_addr": f"0x{L3_ADDR:08X}",
-        "mailbox_hex": mb_atual.hex(), "mailbox_addr": f"0x{MAILBOX:08X}",
-        "sha256": _hash_backup(bloco_estado, idx_atual, l3_atual, mb_atual),
+        "def_idx": d.read_bytes(IDX_ADDR, 4).hex(),
+        "def_l3": d.read_bytes(L3_ADDR, 4).hex(),
+        "mailbox": d.read_bytes(MAILBOX, 0x14).hex(),
+        "enderecos": {r: f"0x{a:08X}" for r, a in
+                      (("def_idx", IDX_ADDR), ("def_l3", L3_ADDR),
+                       ("mailbox", MAILBOX))},
+        "sha256": None,  # preenchido abaixo
     }
+
+
+def _sha(snap: dict) -> str:
+    return hashlib.sha256("".join(snap[r] for r in REGIOES).encode()
+                          ).hexdigest()
+
+
+def _validar_snapshot(snap: dict) -> None:
+    if set(snap) < {"quando", *REGIOES, "enderecos", "sha256"}:
+        raise ValueError("backup incompleto")
+    for r in REGIOES:
+        if len(bytes.fromhex(snap[r])) != TAMANHOS[r]:
+            raise ValueError(f"backup: tamanho de {r} invalido")
+    esperado = {r: f"0x{a:08X}" for r, a in
+                (("def_idx", IDX_ADDR), ("def_l3", L3_ADDR),
+                 ("mailbox", MAILBOX))}
+    if snap["enderecos"] != esperado:
+        raise ValueError("backup: enderecos divergem do layout atual")
+    if _sha(snap) != snap["sha256"]:
+        raise ValueError("backup corrompido: sha256 nao confere")
+
+
+def _backup_path() -> Path:
     EVID.mkdir(parents=True, exist_ok=True)
-    caminho = EVID / f"backup_pc00n_{datetime.now():%Y%m%d_%H%M%S}.json"
-    caminho.write_text(json.dumps(backup, indent=2), encoding="utf-8")
-    print("backup:", caminho, "sha256:", backup["sha256"])
+    base = datetime.now().strftime("backup_pc00n_%Y%m%d_%H%M%S")
+    caminho = EVID / f"{base}.json"
+    n = 1
+    while caminho.exists():
+        caminho = EVID / f"{base}_{n}.json"
+        n += 1
+    return caminho
+
+
+def _escrever_verificado(d, addr: int, dados: bytes, rotulo: str) -> None:
+    d.write_bytes(addr, dados)
+    atual = d.read_bytes(addr, len(dados))
+    if atual != dados:
+        raise RuntimeError(f"escrita de {rotulo} nao verificou: "
+                           f"esperado {dados.hex()}, lido {atual.hex()}")
+
+
+def _restaurar_regiao(d, nome: str, addr: int, original: bytes) -> dict:
+    """Restaura uma regiao com deteccao de conflito; nunca sobrescreve cego."""
+    item = {"regiao": nome, "endereco": f"0x{addr:08X}",
+            "original_hex": original.hex(), "status": None, "erro": None}
+    try:
+        atual = d.read_bytes(addr, len(original))
+    except Exception as erro:
+        item["status"] = "pendente"
+        item["erro"] = repr(erro)
+        return item
+    item["atual_hex"] = atual.hex()
+    if atual == original:
+        item["status"] = "ja_original"
+        return item
+    try:
+        _escrever_verificado(d, addr, original, f"{nome}(rollback)")
+        item["status"] = "restaurado"
+    except Exception as erro:
+        item["status"] = "pendente"
+        item["erro"] = repr(erro)
+    return item
+
+
+def _arquivo_recuperacao(caminho_backup: Path, estados: list[dict]) -> Path:
+    destino = caminho_backup.parent / f"{caminho_backup.stem}_recuperacao.json"
+    destino.write_text(json.dumps({
+        "quando": datetime.now().isoformat(timespec="seconds"),
+        "instrucao": "reescreva 'original_hex' no endereco de cada regiao "
+                     "pendente (somente com autorizacao) e verifique",
+        "regioes": estados,
+    }, indent=2), encoding="utf-8")
+    return destino
+
+
+def restaurar(d, caminho_backup: Path) -> None:
+    """Rollback compensatorio de TODAS as regioes com verificacao individual."""
+    snap = json.loads(caminho_backup.read_text(encoding="utf-8"))
+    _validar_snapshot(snap)
+    estados = [
+        _restaurar_regiao(d, "def_idx", IDX_ADDR, bytes.fromhex(snap["def_idx"])),
+        _restaurar_regiao(d, "def_l3", L3_ADDR, bytes.fromhex(snap["def_l3"])),
+        _restaurar_regiao(d, "mailbox", MAILBOX, bytes.fromhex(snap["mailbox"])),
+    ]
+    pendentes = [e for e in estados if e["status"] in ("pendente", None)]
+    if pendentes:
+        destino = _arquivo_recuperacao(caminho_backup, estados)
+        raise RuntimeError(
+            "rollback INCOMPLETO: "
+            + json.dumps(pendentes) + f"; recuperacao em {destino}")
+    print("rollback completo:", json.dumps(estados))
+
+
+# ------------------------------------------------------------ confirmacao
+def _ler_no_visual(d, ator: int) -> dict | None:
+    """Le o no visual do ator (ator+0x70) e tenta identificar o esqueleto.
+
+    Estrutura: raiz +0x78 = contagem, +0x7C = array de entradas; cada
+    entrada +0x38 = nome do mesh. O HXHB (esqueleto) fica no campo +0x4C do
+    no (contagem em no+0x4C? - aqui usamos a contagem de FILHOS +0x78 como
+    assinatura: PC05N=66 filhos, PC00N=59 ossos do HXHB... a contagem de
+    filhos do no de PC05 e 66 (medido 06/12). Para PC00N comparamos o
+    NOME do primeiro mesh com 'PC00'.
+    """
+    raiz = u32(d, ator + ATOR_RAIZ)
+    if not raiz:
+        return None
+    cont = u32(d, raiz + 0x78)
+    arr = u32(d, raiz + 0x7C)
+    if not arr or cont > 200:
+        return {"raiz": f"0x{raiz:08X}", "contagem": cont, "nomes": None}
+    nomes = []
+    for k in range(min(cont, 8)):
+        e = u32(d, arr + k * 4)
+        if not e:
+            continue
+        nome_ptr = u32(d, e + 0x38)
+        if nome_ptr:
+            try:
+                nomes.append(d.read_bytes(nome_ptr, 16).split(b"\x00")[0]
+                             .decode("ascii", "replace"))
+            except Exception:
+                nomes.append(None)
+    return {"raiz": f"0x{raiz:08X}", "contagem": cont, "nomes": nomes}
+
+
+def _recurso_pc00n(d, ator: int) -> dict:
+    """Tenta identificar o RECURSO carregado (nao a classe)."""
+    no = _ler_no_visual(d, ator)
+    if not no:
+        return {"pc00n_confirmado": False, "motivo": "sem raiz visual"}
+    nomes = no.get("nomes") or []
+    primeiro = next((n for n in nomes if n), None)
+    eh_pc00 = bool(primeiro) and primeiro.startswith("PC00")
+    # assinatura secundaria: contagem de ossos do HXHB (59 = PC00N)
+    ossos = None
+    try:
+        hxhb = u32(d, no["raiz"] and int(no["raiz"], 16) + 0x4C)
+        if 40 <= hxhb <= 120:
+            ossos = hxhb
+    except Exception:
+        pass
+    return {
+        "pc00n_confirmado": eh_pc00,
+        "primeiro_mesh": primeiro,
+        "nomes": nomes[:8],
+        "contagem_filhos": no["contagem"],
+        "ossos_hxhb_candidato": ossos,
+        "motivo": None if eh_pc00 else
+        f"primeiro mesh = {primeiro!r} (esperado prefixo PC00)",
+    }
+
+
+def confirmar(d, timeout: float) -> dict:
+    """Acompanha o respawn e separa cada nivel de confirmacao."""
+    resultado = {"mailbox_consumida": False, "novo_ator": False,
+                 "raiz_valida": False, "recurso": None, "sucesso": False}
+    fim = time.time() + timeout
+    while time.time() < fim:
+        time.sleep(1.0)
+        flag = u32(d, MAILBOX)
+        p5 = u32(d, POOL + SLOT * 4)
+        estado = _estado_word(d, SLOT)
+        if flag == 0:
+            resultado["mailbox_consumida"] = True
+        if p5 and estado == 2:
+            resultado["novo_ator"] = True
+            raiz = u32(d, p5 + ATOR_RAIZ)
+            if raiz:
+                resultado["raiz_valida"] = True
+                resultado["recurso"] = _recurso_pc00n(d, p5)
+                if resultado["recurso"]["pc00n_confirmado"]:
+                    resultado["sucesso"] = True
+                break
+    return resultado
+
+
+# ------------------------------------------------------------------ aplicar
+def aplicar(d, pid: int, slot_jogador: int | None, timeout: float) -> Path:
+    pre = preflight(d, slot_jogador)
+    snap = _snapshot(d)
+    snap["sha256"] = _sha(snap)
+    snap["pid"] = pid
+    caminho = _backup_path()
+    caminho.write_text(json.dumps(snap, indent=2), encoding="utf-8")
+    # reler o backup do disco (requisito: backup gravado e relido)
+    _validar_snapshot(json.loads(caminho.read_text(encoding="utf-8")))
+    print("backup:", caminho, "sha256:", snap["sha256"])
 
     try:
-        # 1) def da classe -> PC00N
-        d.write_bytes(IDX_ADDR, struct.pack(">I", IDX_NOVO))
-        d.write_bytes(L3_ADDR, struct.pack(">I", L3_NOVO))
-        if u32(d, IDX_ADDR) != IDX_NOVO or u32(d, L3_ADDR) != L3_NOVO:
-            raise RuntimeError("verificacao da escrita do def falhou")
-        # 2) libera o slot 5
-        d.write_bytes(ESTADO_BASE + SLOT * ESTADO_STRIDE, b"\x00" * 0x08)
-        # 3) mailbox de spawn na posicao do JOGADOR (pool[0] cai para slot 0
-        #    quando ha jogo; usar pool[0] se estado 2, senao pool[7])
-        p0 = u32(d, POOL)
-        if p0 and u32(d, ESTADO_BASE) == 2:
-            px = u32(d, p0 + 0x84)
-        else:
-            p7 = u32(d, POOL + 7 * 4)
-            px = u32(d, p7 + 0x84) if p7 else 0
-        x, y, z = (f32(d, px + 4), f32(d, px + 8), f32(d, px + 0xC)) if px \
-            else (60.0, 1.0, 323.0)
-        x += 30.0  # ao lado do jogador
-        d.write_bytes(MAILBOX, struct.pack(">IIfff", 1, SLOT, x, y, z))
-        print(f"mailbox: {x:.2f}, {y:.2f}, {z:.2f}")
-        # espera o hook consumir
-        fim = time.time() + duracao
-        ok = False
-        while time.time() < fim:
-            time.sleep(1.0)
-            flag = u32(d, MAILBOX)
-            p5 = u32(d, POOL + SLOT * 4)
-            root = u32(d, p5 + 0x70) if p5 else 0
-            est = u32(d, ESTADO_BASE + SLOT * ESTADO_STRIDE)
-            classe = u32(d, p5 + 0xAC) if p5 else 0
-            print(f"  mb={flag} p5={p5:#010x} raiz={root:#010x} "
-                  f"estado={est} classe={classe:#x}")
-            if flag == 0 and root and est == 2:
-                ok = True
-                break
-        if not ok:
-            print("AVISO: respawn nao confirmado na janela; verificar --check")
-    except Exception:
-        # rollback best-effort
+        _escrever_verificado(d, IDX_ADDR, struct.pack(">I", IDX_NOVO), "def_idx")
+        _escrever_verificado(d, L3_ADDR, struct.pack(">I", L3_NOVO), "def_l3")
+        x, y, z = pre["posicao_jogador"]
+        mb = struct.pack(">IIfff", 1, SLOT, x + 30.0, y, z)
+        _escrever_verificado(d, MAILBOX, mb, "mailbox")
+        res = confirmar(d, timeout)
+        if not res["sucesso"]:
+            raise RuntimeError(f"spawn nao confirmou PC00N: {json.dumps(res)}")
+        print("SUCESSO:", json.dumps(res, indent=2))
+        print("NOTA: confirmacao visual humana ainda necessaria "
+              "(iniciar o jogo na janela do Dolphin).")
+        # restaurar o def da classe AGORA que os recursos foram adquiridos?
+        # NAO automaticamente: a reutilizaca futura do slot re-leria o def.
+        # O operador decide com --restaurar-def.
+        return caminho
+    except Exception as erro:
         try:
-            _restaurar(d, backup)
-        except Exception as erro:
-            print("ROLLBACK FALHOU:", erro, "- restaurar manualmente de", caminho)
-        raise
-    return backup
+            restaurar(d, caminho)
+        except Exception as erro_rb:
+            raise RuntimeError(f"falha {erro!r}; rollback: {erro_rb}") from erro
+        raise RuntimeError(f"falha {erro!r}; rollback completo aplicado") from erro
 
 
-def _restaurar(d, backup: dict) -> None:
-    d.write_bytes(IDX_ADDR, bytes.fromhex(backup["idx_hex"]))
-    d.write_bytes(L3_ADDR, bytes.fromhex(backup["l3_hex"]))
-    d.write_bytes(ESTADO_BASE + SLOT * ESTADO_STRIDE,
-                  bytes.fromhex(backup["estado_slot5_hex"]))
-    d.write_bytes(MAILBOX, bytes.fromhex(backup["mailbox_hex"]))
-    # verificação
-    if (u32(d, IDX_ADDR) != struct.unpack(">I", bytes.fromhex(backup["idx_hex"]))[0]
-            or u32(d, L3_ADDR) != struct.unpack(">I", bytes.fromhex(backup["l3_hex"]))[0]):
-        raise RuntimeError("verificacao do rollback falhou")
-    print("rollback verificado (def, estado e mailbox restaurados)")
+def restaurar_def(d, caminho_backup: Path) -> None:
+    """Restaura SOMENTE o def (idx/L3), mantendo o ator vivo."""
+    snap = json.loads(caminho_backup.read_text(encoding="utf-8"))
+    _validar_snapshot(snap)
+    estados = [
+        _restaurar_regiao(d, "def_idx", IDX_ADDR, bytes.fromhex(snap["def_idx"])),
+        _restaurar_regiao(d, "def_l3", L3_ADDR, bytes.fromhex(snap["def_l3"])),
+    ]
+    pendentes = [e for e in estados if e["status"] not in ("restaurado", "ja_original")]
+    if pendentes:
+        destino = _arquivo_recuperacao(caminho_backup, estados)
+        raise RuntimeError(f"restauracao do def incompleta: {pendentes}; "
+                           f"recuperacao em {destino}")
+    print("def da classe 0x1B restaurado (ator existente nao e afetado).")
 
 
+# -------------------------------------------------------------------- main
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--check", action="store_true", help="leitura e plano (padrao)")
+    p.add_argument("--check", action="store_true", help="leitura e plano")
     p.add_argument("--apply", action="store_true")
     p.add_argument("--confirm", default=None)
-    p.add_argument("--pid", type=int, default=None)
-    p.add_argument("--duracao", type=float, default=30.0)
+    p.add_argument("--pid", type=int, default=None,
+                   help="PID OBRIGATORIO para --apply (evita instância errada)")
+    p.add_argument("--slot-jogador", type=int, default=None,
+                   help="slot do jogador se a identificacao automatica for ambigua")
+    p.add_argument("--timeout", type=float, default=30.0)
+    p.add_argument("--restaurar-def", type=Path, default=None,
+                   help="restaura o def da classe a partir do backup (pos-spawn)")
+    p.add_argument("--rollback", type=Path, default=None,
+                   help="restaura TODAS as regioes a partir do backup")
     a = p.parse_args(argv)
-    d = _conectar(a.pid)
-    info = verificar(d)
+
+    if a.apply and a.pid is None:
+        p.error("--apply exige --pid (duas instâncias podem estar abertas)")
+
+    try:
+        d = conectar(a.pid) if a.pid is not None else _conectar_sem_pid()
+    except Exception as erro:
+        print(f"ERRO de conexao: {erro}")
+        return 1
+    print(f"PID conectado: {d.get_pid()}")
+
+    if a.rollback:
+        if a.confirm != "ROLLBACK":
+            p.error("--rollback exige --confirm ROLLBACK")
+        try:
+            restaurar(d, a.rollback)
+        except Exception as erro:
+            print("ERRO:", erro)
+            return 1
+        return 0
+    if a.restaurar_def:
+        if a.confirm != "WRITE":
+            p.error("--restaurar-def exige --confirm WRITE")
+        try:
+            restaurar_def(d, a.restaurar_def)
+        except Exception as erro:
+            print("ERRO:", erro)
+            return 1
+        return 0
+
+    try:
+        info = verificar(d)
+    except Exception as erro:
+        print("ERRO na leitura:", erro)
+        return 1
     print(json.dumps(info, indent=2, ensure_ascii=False))
     if a.apply:
         if a.confirm != "WRITE":
             p.error("--apply exige --confirm WRITE")
-        aplicar(d, a.pid, a.duracao)
-        print("pos-operacao:")
-        print(json.dumps(verificar(d), indent=2, ensure_ascii=False))
+        try:
+            caminho = aplicar(d, a.pid, a.slot_jogador, a.timeout)
+        except Abortado as erro:
+            print("ABORTADO (nenhuma escrita):", erro)
+            return 2
+        except Exception as erro:
+            print("ERRO:", erro)
+            return 1
+        print("backup:", caminho)
+        print("para restaurar o def depois: --restaurar-def", caminho,
+              "--confirm WRITE")
         return 0
-    print("\nPLANO (nada gravado):")
-    for item in plano(info):
-        print("  ", item)
-    print("executar: --apply --confirm WRITE")
+    print("\nPLANO (nada gravado): idx->0x00, L3->0x02 no def 0x1B; "
+          "respawn nativo do slot 5 ativo (FUN_800A4260 destrói o ator via "
+          "FUN_800A4500). Executar: --apply --confirm WRITE --pid <PID>")
     return 0
+
+
+def _conectar_sem_pid():
+    """Conexao sem PID: apenas para --check (nunca para --apply)."""
+    import dolphin_memory_engine as d
+    if not d.is_hooked():
+        d.hook()
+    if not d.is_hooked():
+        raise RuntimeError("Dolphin nao acessivel")
+    return d
+
+
+def conectar_com_verificacao(pid: int):
+    """Conecta ao PID exato (conexao_segura) e reconfirma d.get_pid()."""
+    d = conectar(pid)
+    conectado = d.get_pid()
+    if conectado != pid:
+        d.un_hook()
+        raise RuntimeError(f"conectado ao PID {conectado}, esperado {pid}")
+    return d
+
+
+def verificar(d) -> dict:
+    p5 = u32(d, POOL + SLOT * 4)
+    ident = None
+    try:
+        ident = identificar_jogador(d)
+    except Abortado as erro:
+        ident = {"erro": str(erro)[:200]}
+    return {
+        "pid": d.get_pid(),
+        "frame": u32(d, FRAME),
+        "hook": f"0x{u32(d, HOOK):08X}",
+        "def_classe_0x1B": _ler_def(d, CLASSE_SLOT5),
+        "def_classe_0x04": _ler_def(d, CLASSE_JOGADOR),
+        "idx_atual": f"0x{u32(d, IDX_ADDR):02X}",
+        "L3_atual": f"0x{u32(d, L3_ADDR):02X}",
+        "L1_L2_do_idx_0": list(_tabela_l12(d, 0)),
+        "estado_slot5": _estado_word(d, SLOT),
+        "pool5": f"0x{p5:08X}",
+        "raiz5": f"0x{u32(d, p5 + ATOR_RAIZ):08X}" if p5 else None,
+        "classe5": f"0x{u32(d, p5 + ATOR_CLASSE):X}" if p5 else None,
+        "count_atores": u32(d, LIMITE),
+        "jogador": ident,
+        "no_visual": _ler_no_visual(d, p5) if p5 else None,
+    }
 
 
 if __name__ == "__main__":

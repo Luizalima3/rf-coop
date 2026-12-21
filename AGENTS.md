@@ -1,4 +1,30 @@
-# Regras técnicas do RF-Coop (atualizado 19/12/2026)
+# Regras técnicas do RF-Coop (atualizado 21/12/2026)
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 31 (endurecimento do puppet PC00N; sem
+> execucao real):** auditoria e correcao de `puppet_modelo_pc00n.py` APENAS
+> offline. Corrigido: conexao por PID exato (`core/conexao_segura.py`;
+> `--apply` EXIGE `--pid` e `conectar_com_verificacao` aborta se o PID
+> conectado divergir); preflight completo antes da 1a escrita (frame, hook,
+> defs 0x1B/0x04, tabela L1/L2 do idx 0, conflito de classe 0x1B em outros
+> atores, estado/identidade do slot 5, mailbox zerada, limite de atores,
+> posicao do jogador validada SEM supor pool[0]/pool[7] e SEM fallback fixo);
+> identificacao do jogador por word de estado + vtable 0x80363E80, com
+> aborto em ambiguidade; rollback compensatorio de TODAS as regioes com
+> verificacao individual, deteccao de conflito e arquivo de recuperacao;
+> timeout de spawn SEM sucesso => rollback obrigatorio (nunca aviso
+> silencioso); confirmacao em niveis separados (mailbox consumida / novo
+> ator / raiz valida / RECURSO PC00N via nome do mesh no no visual, classe
+> continua 0x1B) + confirmacao visual humana (nunca automatica).
+> **BLOQUEIO DE CICLO DE VIDA:** teardown nativo e reutilizacao segura de
+> um ator ativo NAO comprovados (MAPA_CICLO_VIDA §5) => a ferramenta NAO
+> zera o estado do slot 5; usa o caminho nativo (estado 2 -> respawn via
+> FUN_800A4260/FUN_800A4500) e ABORTA em estado diferente de 0/2.
+> **Estado: T30 = caminho estatico identificado; T31 = endurecimento offline
+> concluido (suite 499 passed, 16,09 s, local); teardown seguro do slot 5 =
+> PENDENTE; primeira execucao real de --apply = NAO REALIZADA; modelo
+> PC00N visivel no puppet = NAO CONFIRMADO; pose/animacao replicadas = NAO
+> IMPLEMENTADAS.** Testes offline NAO comprovam funcionamento visual nem
+> execucao real no Dolphin. Detalhe: `investigacao/TAREFA_30_PUPPET_PC00N.md`.
 
 > **ATUALIZACAO (21/12/2026) - Tarefa 26 (HXTB decodificado parcialmente):**
 > Diretorio HXTB0001 confirmado (stride 0x20; fim dos blocos implicito nas

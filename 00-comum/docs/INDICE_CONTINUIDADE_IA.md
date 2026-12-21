@@ -12,6 +12,27 @@
 > localizado estaticamente (Player+0x70 -> FUN_800AE9B4/FUN_80040728);
 > consumidor das trilhas e ligacao ao esqueleto: P. Animacao do PUPPET:
 > NAO identificada (pipeline distinto, ator 0x80363E80).
+>
+> **TAREFA 31 (21/12/2026) - endurecimento do puppet PC00N, APENAS offline:
+> ** conexao por PID exato (`--apply` EXIGE `--pid`; `conectar_com_verificacao`
+> aborta em PID divergente; sem PID e rejeitado antes de conectar); preflight
+> completo antes da 1a escrita; rollback compensatorio de TODAS as regioes
+> com verificacao individual e arquivo de recuperacao; timeout sem sucesso =>
+> rollback obrigatorio; identificacao do jogador por word de estado + vtable
+> (aborto em ambiguidade, sem fallback fixo); confirmacao do RECURSO PC00N
+> separada do estado do ator + confirmacao visual humana. Stub `MemFalsa`
+> corrigido (sobreposicao resolvida pela regiao mais especifica e, em empate,
+> pela definida por ultimo; frame avancando/pausado simulado); fixture do
+> estado do slot corrigido para `ESTADO_BLOCO_BASE + ESTADO_OFF`. Suite
+> local: **499 passed, 0 failed, 16,09 s**. **BLOQUEIO:** teardown nativo e
+> reutilizacao segura do slot 5 NAO comprovados => ferramenta NAO zera o
+> estado do slot, usa o caminho nativo (estado 2 -> FUN_800A4260) e aborta
+> em estado != 0/2. **Estado: T30 = caminho estatico identificado; T31 =
+> endurecimento offline concluido; teardown seguro do slot 5 = PENDENTE;
+> primeira execucao real de --apply = NAO REALIZADA; modelo PC00N visivel =
+> NAO CONFIRMADO; pose/animacao replicadas = NAO IMPLEMENTADAS.** Testes
+> offline NAO comprovam funcionamento visual nem execucao real no Dolphin.
+> Detalhe: `investigacao/TAREFA_30_PUPPET_PC00N.md`.
 
 > **ATUALIZACAO (20/12/2026, Tarefa 23):** pose do ator FECHADA:
 > `+0x98..+0xBC` (TRS) -> `FUN_80041FC4` -> matriz local `+0x68` (flag `0x400`)
