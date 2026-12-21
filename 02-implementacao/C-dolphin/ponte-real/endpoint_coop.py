@@ -130,8 +130,35 @@ class Metricas:
                 "unicos_aceitos": self.aceitos,
                 "sequencias_aplicadas": len(self._aplicadas),
                 "ciclos_mailbox": self.ciclos_mailbox,
+                "pacotes_drenados": self.pacotes_drenados,
+                "ciclos_limite_udp": self.ciclos_limite_udp,
                 "rejeitados": dict(self.rejeitados),
                 "tempo_desde_ultimo_pacote_s": self.tempo_desde_ultimo(agora)}
+
+
+def drenar_datagramas(sock, receptor: pc.Receptor, *, peer: str, peer_port: int,
+                      metricas: Metricas, max_pacotes: int = 64,
+                      agora: float | None = None) -> int:
+    ""Drena um lote limitado, aplicando as validacoes de origem e sequencia."""
+    if max_pacotes < 1:
+        raise ValueError("max_pacotes deve ser >= 1")
+    processados = 0
+    for _ in range(max_pacotes):
+        try:
+            dados, origem = sock.recvfrom(4096)
+        except (socket.timeout, OSError):
+            break
+        processados += 1
+        metricas.recebidos += 1
+        if (origem[0], origem[1]) != (peer, peer_port):
+            metricas.rejeitados["origem"] += 1
+            continue
+        msg = receptor.aceitar(dados)
+        if msg is not None:
+            metricas.aceitar(msg, time.time() if agora is None else agora)
+    for chave, valor in receptor.rejeitados.items():
+        metricas.rejeitados[chave] = valor
+    return processados
 
 
 def _ler_pos(s, slot: int):
@@ -156,6 +183,8 @@ def main(argv=None) -> int:
                    help="id da sessao (igual nos dois endpoints); se omitido, gera um novo")
     p.add_argument("--segundos", type=float, default=180)
     p.add_argument("--hz", type=float, default=20)
+    p.add_argument("--max-pacotes-ciclo", type=int, default=64,
+                   help="limite de datagramas drenados por ciclo (1 preserva comportamento antigo)")
     p.add_argument("--max-idade-ms", type=int, default=2000)
     p.add_argument("--min-amostras", type=int, default=10)
     p.add_argument("--min-correlacao", type=float, default=0.5)
@@ -167,7 +196,13 @@ def main(argv=None) -> int:
                    help="segundos de contadores parados para confirmar pausa")
     p.add_argument("--suavizar-retomada", type=float, default=0.0,
                    help="unidades/s no maximo por atualizacao na retomada (0 = desligado)")
+    p.add_argument("--interpolacao-atraso-ms", type=int, default=0,
+                   help="atraso do buffer temporal XYZ (0 = desligado; teste offline antes de usar)")
     a = p.parse_args(argv)
+    if a.interpolacao_atraso_ms < 0:
+        p.error("--interpolacao-atraso-ms deve ser >= 0")
+    if a.max_pacotes_ciclo < 1:
+        p.error("--max-pacotes-ciclo deve ser >= 1")
 
     if a.sessao_id:
         sessao_id = a.sessao_id
@@ -224,22 +259,14 @@ def main(argv=None) -> int:
         while time.time() - t0 < a.segundos:
             agora = time.time()
             # --- recepcao com validacao de origem ---
-            try:
-                dados, origem = sock.recvfrom(4096)
-                metricas.recebidos += 1
-                if (origem[0], origem[1]) != (a.peer, a.peer_port):
-                    metricas.rejeitados["origem"] += 1
-                else:
-                    msg = receptor.aceitar(dados)
-                    if msg is not None:
-                        metricas.aceitar(msg, agora)
-            except (socket.timeout, OSError):
-                pass
-            for chave, valor in receptor.rejeitados.items():
-                metricas.rejeitados[chave] = valor
+            pacotes_drenados = drenar_datagramas(
+                sock, receptor, peer=a.peer, peer_port=a.peer_port,
+                metricas=metricas, max_pacotes=a.max_pacotes_ciclo, agora=agora)
+            metricas.registrar_drenagem(pacotes_drenados, a.max_pacotes_ciclo)
 
             # --- estado remoto / decisao ---
-            remoto = receptor.remoto()
+            remoto = (receptor.interpolado(a.interpolacao_atraso_ms)
+                      if a.interpolacao_atraso_ms else receptor.remoto())
             cena = struct.unpack(">I", da.read_bytes(CENA, 4))[0]
             mapa = da.read_bytes(MAPA, 1)[0]
 

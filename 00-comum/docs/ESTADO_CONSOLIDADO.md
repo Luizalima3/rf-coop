@@ -1690,6 +1690,16 @@ offline.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; `--apply` bloqueado.
 >   Detalhe: `investigacao/TAREFA_45_FECHAMENTO_CAUSALIDADE_OWNERSHIP.md`.
 
+> **ATUALIZACAO (21/12/2026, Tarefa 47) - INTERPOLACAO TEMPORAL OPCIONAL DO PUPPET:
+> `protocolo_coop.Receptor` agora mantém buffer temporal (32 amostras) e `interpolado(atraso_ms)`;
+> `endpoint_coop.py --interpolacao-atraso-ms` ativa explicitamente (padrao 0, DESLIGADO).
+> Faz lerp XYZ entre estados recebidos, sem extrapolacao nem cruzar cena/mapa; perda/expiracao
+> segue desativando mailbox. 4 testes novos; suite completa **627 passed**; py_compile OK.
+> Dolphin ja aberto PID 24664 (nao conectado/manipulado), apenas 1 cliente identificado; endpoint
+> nao iniciado pois escreve mailbox2. Validacao apenas offline, nenhum A/B visual/dinamico.
+> Detalhe: `investigacao/TAREFA_47_INTERPOLACAO_TEMPORAL_PUPPET.md`. Nenhuma mudanca
+> em `REUTILIZACAO_SLOT5_COMPROVADA` ou `--apply`.
+
 > **ATUALIZACAO (21/12/2026) - Tarefa 46 (ledger causal completo):**
 > - Ledger por recurso: aquisicoes, destruicoes, nao atribuidos, casamentos 1:1 e ciclos abertos.
 > - Captura parcial = modo diagnostico: NAO prova aquisicao, destruicao, liberacao nem sobrevivente.

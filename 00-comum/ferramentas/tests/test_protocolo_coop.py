@@ -109,3 +109,43 @@ def test_sessao_derivada_e_estavel():
     a = ep.sessao_de("rf-coop")
     assert a == ep.sessao_de("rf-coop") and len(a) == 16
     assert a != ep.sessao_de("outra")
+
+
+def test_interpolacao_temporal_entre_amostras():
+    agora = [1000.0]
+    r = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: agora[0])
+    r.aceitar(_pacote(seq=1, timestamp_ms=1_000_000, xyz=(0.0, 2.0, 4.0)))
+    agora[0] = 1000.1
+    r.aceitar(_pacote(seq=2, timestamp_ms=1_000_100, xyz=(10.0, 4.0, 8.0)))
+    agora[0] = 1000.15
+    pos = r.interpolado(atraso_ms=100)
+    assert pos is not None
+    assert pos.xyz == pytest.approx((5.0, 3.0, 6.0))
+    assert pos.seq == 2
+
+def test_interpolacao_nao_extrapola_e_expira_com_estado():
+    agora = [1000.0]
+    r = pc.Receptor(SESSAO, jogador_local=0, max_idade_ms=500,
+                    relogio=lambda: agora[0])
+    r.aceitar(_pacote(seq=1, timestamp_ms=1_000_000, xyz=(0.0, 0.0, 0.0)))
+    agora[0] = 1000.1
+    r.aceitar(_pacote(seq=2, timestamp_ms=1_000_100, xyz=(10.0, 0.0, 0.0)))
+    agora[0] = 1000.25
+    assert r.interpolado(atraso_ms=0).xyz == (10.0, 0.0, 0.0)
+    agora[0] = 1000.7
+    assert r.interpolado(atraso_ms=100) is None
+
+def test_interpolacao_nao_cruza_mudanca_de_mapa():
+    agora = [1000.0]
+    r = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: agora[0])
+    r.aceitar(_pacote(seq=1, timestamp_ms=1_000_000, mapa=3, xyz=(0.0, 0.0, 0.0)))
+    agora[0] = 1000.1
+    r.aceitar(_pacote(seq=2, timestamp_ms=1_000_100, mapa=4, xyz=(10.0, 0.0, 0.0)))
+    agora[0] = 1000.15
+    assert r.interpolado(atraso_ms=100).xyz == (10.0, 0.0, 0.0)
+
+
+def test_interpolacao_rejeita_atraso_negativo():
+    r = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: 1000.0)
+    with pytest.raises(pc.ProtocoloErro, match="atraso"):
+        r.interpolado(atraso_ms=-1)

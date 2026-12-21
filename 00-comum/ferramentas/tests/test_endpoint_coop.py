@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import struct
+import pytest
 import sys
 from pathlib import Path
 
@@ -81,3 +82,72 @@ def test_sessao_de_estavel_e_distinta():
     a = ep.sessao_de("teste1")
     assert a == ep.sessao_de("teste1") and len(a) == 16
     assert a != ep.sessao_de("teste2")
+
+class SocketFalso:
+    def __init__(self, itens):
+        self.itens = list(itens)
+
+    def recvfrom(self, _tamanho):
+        if not self.itens:
+            raise TimeoutError("fila vazia")
+        item = self.itens.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+def _datagrama(seq, xyz=None, sessao=SESSAO):
+    return pc.empacotar(sessao=sessao, jogador=1, seq=seq, frame=seq,
+                        cena=9, mapa=33,
+                        xyz=xyz or (float(seq), 2.0, 3.0), timestamp_ms=1_000_000)
+
+
+def test_drenar_datagramas_aplica_o_mais_recente_e_conta_todos():
+    agora = [1000.0]
+    receptor = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: agora[0])
+    metricas = ep.Metricas()
+    sock = SocketFalso([
+        (_datagrama(1), ("127.0.0.1", 9002)),
+        (_datagrama(2), ("127.0.0.1", 9002)),
+        (_datagrama(3), ("127.0.0.1", 9002)),
+    ])
+    assert ep.drenar_datagramas(sock, receptor, peer="127.0.0.1", peer_port=9002,
+                                metricas=metricas, max_pacotes=8, agora=1000.0) == 3
+    assert receptor.remoto().seq == 3
+    assert metricas.recebidos == 3
+    assert metricas.aceitos == 3
+
+def test_drenar_datagramas_limita_lote_e_preserva_sequencia():
+    agora = [1000.0]
+    receptor = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: agora[0])
+    metricas = ep.Metricas()
+    sock = SocketFalso([
+        (_datagrama(1), ("127.0.0.1", 9002)),
+        (_datagrama(2), ("127.0.0.1", 9002)),
+        (_datagrama(3), ("127.0.0.1", 9002)),
+    ])
+    assert ep.drenar_datagramas(sock, receptor, peer="127.0.0.1", peer_port=9002,
+                                metricas=metricas, max_pacotes=2, agora=1000.0) == 2
+    assert receptor.remoto().seq == 2
+    assert len(sock.itens) == 1
+    with pytest.raises(ValueError, match="max_pacotes"):
+        ep.drenar_datagramas(sock, receptor, peer="127.0.0.1", peer_port=9002,
+                             metricas=metricas, max_pacotes=0, agora=1000.0)
+
+
+def test_drenar_datagramas_rejeita_origem_e_continua_drenando():
+    agora = [1000.0]
+    receptor = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: agora[0])
+    metricas = ep.Metricas()
+    sock = SocketFalso([
+        (_datagrama(10), ("127.0.0.1", 1234)),
+        (_datagrama(4), ("127.0.0.1", 9002)),
+        (_datagrama(3), ("127.0.0.1", 9002)),
+        (_datagrama(5, sessao=b"sessao-diferente"), ("127.0.0.1", 9002)),
+    ])
+    assert ep.drenar_datagramas(sock, receptor, peer="127.0.0.1", peer_port=9002,
+                                metricas=metricas, max_pacotes=4, agora=1000.0) == 4
+    assert receptor.remoto().seq == 4
+    assert metricas.rejeitados["origem"] == 1
+    assert metricas.aceitos == 1
+    assert metricas.rejeitados["ordem"] == 1
+    assert metricas.rejeitados["sessao"] == 1

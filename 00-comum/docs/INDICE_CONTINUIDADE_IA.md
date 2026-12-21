@@ -2,6 +2,10 @@
 
 > Ponto de entrada curto. Leia este arquivo primeiro e depois o documento central.
 > **FRENTE ATUAL (18/12/2026): dois Dolphins independentes (Memory-Sync Co-op).**
+> **TAREFA 47 (21/12/2026):** interpolacao temporal XYZ opcional no protocolo (`Receptor.interpolado`),
+> configurada por `--interpolacao-atraso-ms` no endpoint; padrao 0 (off). 627 testes offline,
+> sem validacao dinamica. Um Dolphin ja aberto PID 24664, nao manipulado; A/B com dois clientes
+> nao executado (endpoint escreve mailbox2). Detalhe: `investigacao/TAREFA_47_INTERPOLACAO_TEMPORAL_PUPPET.md`.
 > A investigacao abaixo (dois Player Objects numa instancia) e historico.
 > Comece por `investigacao/SESSAO_18_12_DOIS_DOLPHINS.md` e pelo bloco corrente
 > do `ESTADO_CONSOLIDADO.md`. Layout canonico do puppet:
