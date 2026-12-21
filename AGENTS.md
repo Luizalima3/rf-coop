@@ -109,6 +109,13 @@
 >   x,y,z,w), não apenas por geometria.
 > - `+0x70`: bind x inverse bind x correção continua **P**.
 > - Suite: ver §27 da auditoria.
+>
+> **Tarefa 30 (21/12/2026) - PUPPET PC00N preparado (sem executar):** a classe
+> do slot 5 (`0x1B`) pega recursos PC05N via def `0x803369D8 + 0x1B*0x18`
+> (idx=0x19, L3=0x0C); o jogador usa classe `0x04` (idx=0, L3=2 = PC00N).
+> Ferramenta `debug/puppet_modelo_pc00n.py` reescreve idx->0 e L3->2, libera
+> o slot 5 e redisperta o spawn (backup + rollback). AGUARDA execução com o
+> usuário. Ver `investigacao/TAREFA_30_PUPPET_PC00N.md`. Suite **478 passed**.
 
 > **FRENTE ATUAL: Memory-Sync Co-op — dois Dolphins independentes com puppet.**
 > As frentes antigas (dois Player Objects numa instância; spawn PC07 com W2/W4)
