@@ -34,6 +34,25 @@
 >   (Dolphins fechados durante a tarefa). Pose replicada continua NAO implementada.
 >   Detalhe: §24 do mesmo documento.
 
+> **ATUALIZACAO (20/12/2026) - Tarefa 25 (prova de vinculo e semantica de +0x70):**
+> - Validador de pais NAO circular: ponteiro precisa estar dentro da tabela e
+>   alinhado pelo stride ANTES de dividir; separa dentro_tabela/alinhado/indice/pai.
+>   Slot 7: 71 ponteiros nao-raiz alinhados, 73/73 pais conferem, 8 nomes
+>   coincidentes. Slot 0 (INATIVO): 56 alinhados, 59/59, 10 nomes.
+> - `entrada+0x3C`: classificador implementado (`vinculado`, `indice_errado`,
+>   `fora_da_tabela`, `desalinhado`, `nome/id divergente`, `leitura_incompleta`);
+>   so `vinculado` conta. Execucao em ator vivo: **P** (Dolphins fechados).
+> - **Identidade individual dos 73 ossos: P** (hierarquia consistente NAO prova
+>   identidade).
+> - HXHB `+0x70`: matriz afim 3x4 estatica por osso usada na cadeia GX; a inversao
+>   e da matriz de NORMAIS. Bind x inverse bind x correcao: **P** (bloqueio
+>   documentado em §25.3).
+> - Comparador separa `equivalente` (12 elementos) de `decomposicao_trs_segura`:
+>   PC00 x PC07 = 1/29 equivalente e 29/29 TRS-segura; controle 59/59.
+> - `core/retarget_pose.py`: formula matricial completa testada (14 testes com
+>   esperados independentes); NAO aplicada aos `+0x70` reais enquanto P.
+> - Suite: **439 passed**. Detalhe: §25 do mesmo documento.
+
 > **FRENTE ATUAL: Memory-Sync Co-op — dois Dolphins independentes com puppet.**
 > As frentes antigas (dois Player Objects numa instância; spawn PC07 com W2/W4)
 > são HISTÓRICO e não devem ser retomadas como caminho principal.

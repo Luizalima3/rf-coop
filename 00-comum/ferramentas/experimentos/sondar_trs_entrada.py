@@ -111,6 +111,58 @@ def erro_maximo(a, b) -> float:
     return round(max(abs(x - y) for x, y in zip(a, b)), 6)
 
 
+def classificar_vinculo_hxhb(p3c, indice_runtime, hxhb, ler_registro,
+                             nome_esperado=None, id_esperado=None) -> dict:
+    """Classifica o ponteiro entrada+0x3C contra a tabela HXHB.
+
+    Categorias: modelo_invalido, sem_ponteiro, fora_da_tabela, desalinhado,
+    indice_errado, leitura_incompleta, nome_divergente, id_divergente, vinculado.
+    Somente 'vinculado' conta como correspondencia.
+    """
+    r = {"ptr_0x3C": f"0x{(p3c or 0):08X}", "dentro_da_tabela": False,
+         "alinhado": False, "indice": None, "mesmo_indice": None,
+         "nome": None, "id": None, "categoria": None}
+    if not hxhb.get("eh_hxhb"):
+        r["categoria"] = "modelo_invalido"
+        return r
+    if not isinstance(p3c, int) or p3c == 0:
+        r["categoria"] = "sem_ponteiro"
+        return r
+    base, passo, contagem = hxhb["base"], hxhb["passo"], hxhb["ossos"]
+    fim = base + passo * contagem
+    if not (base <= p3c < fim):
+        r["categoria"] = "fora_da_tabela"
+        return r
+    r["dentro_da_tabela"] = True
+    delta = p3c - base
+    if delta % passo != 0:
+        r["categoria"] = "desalinhado"
+        return r
+    r["alinhado"] = True
+    indice = delta // passo
+    r["indice"] = indice
+    r["mesmo_indice"] = indice == indice_runtime
+    if not r["mesmo_indice"]:
+        r["categoria"] = "indice_errado"
+        return r
+    bruto = ler_registro(p3c, 0x14)
+    if not bruto or len(bruto) < 0x14:
+        r["categoria"] = "leitura_incompleta"
+        return r
+    nome = bruto[:16].split(b"\x00")[0].decode("ascii", "replace")
+    ident = struct.unpack_from(">I", bruto, 0x10)[0]
+    r["nome"] = nome
+    r["id"] = f"0x{ident:08X}"
+    if nome_esperado is not None and nome != nome_esperado:
+        r["categoria"] = "nome_divergente"
+        return r
+    if id_esperado is not None and ident != id_esperado:
+        r["categoria"] = "id_divergente"
+        return r
+    r["categoria"] = "vinculado"
+    return r
+
+
 def retrato(s, slot, ator, max_entradas):
     estado = s.u32(ESTADO_BLOCO + slot * ESTADO_PASSO + ESTADO_OFF)
     no = s.u32(ator + 0x70)
@@ -195,28 +247,14 @@ def retrato(s, slot, ator, max_entradas):
         ed["peca_0x38"] = nome
         # --- vinculo runtime -> HXHB -------------------------------------------------
         p3c = s.u32(e + 0x3C)
-        vinculo = {"ptr_0x3C": f"0x{(p3c or 0):08X}", "alinhado": None, "indice": None,
-                   "nome_hxhb": None, "id_hxhb": None, "resultado": "modelo_invalido"}
-        if hxhb.get("eh_hxhb") and isinstance(p3c, int):
-            base_h, passo_h, cont_h = hxhb["base"], hxhb["passo"], hxhb["ossos"]
-            fim_h = base_h + passo_h * cont_h
-            if base_h <= p3c < fim_h:
-                delta = p3c - base_h
-                vinculo["alinhado"] = (delta % passo_h == 0)
-                if vinculo["alinhado"]:
-                    indice = delta // passo_h
-                    vinculo["indice"] = indice
-                    vinculo["mesmo_indice"] = indice == i
-                    bruto = s.ler(p3c, 0x14)
-                    if bruto:
-                        vinculo["nome_hxhb"] = bruto[:16].split(b"\x00")[0].decode("ascii", "replace")
-                        vinculo["id_hxhb"] = f"0x{struct.unpack_from('>I', bruto, 0x10)[0]:08X}"
-                    vinculo["resultado"] = "vinculado"
-                else:
-                    vinculo["resultado"] = "desalinhado"
-            else:
-                vinculo["resultado"] = "fora_da_tabela"
-        ed["vinculo_hxhb"] = vinculo
+        nome_esp = id_esp = None
+        if hxhb.get("eh_hxhb"):
+            esperado = s.ler(hxhb["base"] + hxhb["passo"] * i, 0x14)
+            if esperado and len(esperado) >= 0x14:
+                nome_esp = esperado[:16].split(b"\x00")[0].decode("ascii", "replace")
+                id_esp = struct.unpack_from(">I", esperado, 0x10)[0]
+        ed["vinculo_hxhb"] = classificar_vinculo_hxhb(
+            p3c, i, hxhb, s.ler, nome_esp, id_esp)
         trs = {"t": _fs(s, e + 0x98, 3), "q": _fs(s, e + 0xA4, 4), "s": _fs(s, e + 0xB4, 3)}
         matriz = _fs(s, e + 0x68, 12)
         ed["trs"] = trs
@@ -239,7 +277,10 @@ def retrato(s, slot, ator, max_entradas):
                                        if x.get("reconstrucao", {}).get("completa_ok")),
         "com_peca_nomeada": sum(1 for x in entradas if x["peca_0x38"]),
         "vinculo_hxhb_ok": sum(1 for x in entradas
-                              if x["vinculo_hxhb"]["resultado"] == "vinculado"),
+                              if x["vinculo_hxhb"]["categoria"] == "vinculado"),
+        "vinculo_hxhb_categorias": {
+            c: sum(1 for x in entradas if x["vinculo_hxhb"]["categoria"] == c)
+            for c in {x["vinculo_hxhb"]["categoria"] for x in entradas}},
     }
     return d
 

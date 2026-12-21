@@ -63,16 +63,39 @@ IDENTIDADE = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
 
 def test_matriz_identica():
     r = m.comparar(IDENTIDADE, IDENTIDADE)
-    assert r["compativel"] and r["motivos"] == []
-    assert r["elementos_max_diff"] == 0
+    assert r["equivalente"] and r["decomposicao_trs_segura"]
+    assert r["diferenca_maxima"] == 0 and r["motivos_de_rejeicao_trs"] == []
+
+
+def test_identicas_com_cisalhamento_sao_equivalentes_mas_trs_insegura():
+    cisalhada = [1, 0.5, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
+    r = m.comparar(cisalhada, cisalhada)
+    assert r["equivalente"] is True
+    assert r["decomposicao_trs_segura"] is False
+    assert r["motivos_de_rejeicao_trs"] == ["cisalhamento"]
+
+
+def test_identicas_singulares_sao_equivalentes_mas_trs_insegura():
+    singular = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+    r = m.comparar(singular, singular)
+    assert r["equivalente"] is True
+    assert r["decomposicao_trs_segura"] is False
+    assert "singular" in r["motivos_de_rejeicao_trs"]
+
+
+def test_diferenca_somente_na_translacao():
+    a = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
+    b = [1, 0, 0, 5, 0, 1, 0, -2, 0, 0, 1, 7]
+    r = m.comparar(a, b)
+    assert r["equivalente"] is False
+    assert r["translacao_max_diff"] == 7 and r["linear_max_diff"] == 0
 
 
 def test_translacao_mesma_norma_direcao_diferente():
     a = [1, 0, 0, 3, 0, 1, 0, 4, 0, 0, 1, 0]
     b = [1, 0, 0, 4, 0, 1, 0, 3, 0, 0, 1, 0]  # mesma norma (5), direcao trocada
     r = m.comparar(a, b)
-    assert not r["compativel"]
-    assert "translacao" in r["motivos"]
+    assert r["equivalente"] is False
 
 
 def test_mesmo_angulo_eixos_diferentes():
@@ -80,7 +103,7 @@ def test_mesmo_angulo_eixos_diferentes():
     rx = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0]
     ry = [0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0]
     r = m.comparar(rx, ry)
-    assert not r["compativel"]
+    assert r["equivalente"] is False
     assert r["angulo_rotacao_graus"] > 0
 
 
@@ -88,17 +111,24 @@ def test_escala_diferente():
     a = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
     b = [2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0]
     r = m.comparar(a, b)
-    assert not r["compativel"]
-    assert "escala" in r["motivos"]
+    assert r["equivalente"] is False
     assert r["escala_max_diff"] == 1.0
+    assert r["decomposicao_trs_segura"] is True
+
+
+def test_escala_nao_uniforme():
+    a = [2, 0, 0, 0, 0, 1, 0, 0, 0, 0, 3, 0]
+    r = m.comparar(a, a)
+    assert r["equivalente"] and r["decomposicao_trs_segura"]
+    assert sorted(r["escala_origem"]) == [1.0, 2.0, 3.0]
 
 
 def test_reflexao():
     a = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
     b = [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
     r = m.comparar(a, b)
-    assert not r["compativel"]
-    assert "reflexao" in r["motivos"]
+    assert r["equivalente"] is False
+    assert "reflexao" in r["motivos_de_rejeicao_trs"]
     assert r["reflexao_destino"]
 
 
@@ -106,8 +136,8 @@ def test_cisalhamento():
     a = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
     b = [1, 0.5, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
     r = m.comparar(a, b)
-    assert not r["compativel"]
-    assert "cisalhamento" in r["motivos"]
+    assert r["equivalente"] is False
+    assert "cisalhamento" in r["motivos_de_rejeicao_trs"]
     assert r["cisalhamento_destino"] > 0
 
 
@@ -115,8 +145,8 @@ def test_singular():
     a = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
     b = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]  # linha nula
     r = m.comparar(a, b)
-    assert not r["compativel"]
-    assert "singular" in r["motivos"]
+    assert r["equivalente"] is False
+    assert "singular" in r["motivos_de_rejeicao_trs"]
 
 
 # --- quaternioes -------------------------------------------------------------

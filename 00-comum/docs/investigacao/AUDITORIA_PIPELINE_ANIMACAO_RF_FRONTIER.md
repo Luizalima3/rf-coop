@@ -847,6 +847,9 @@ inativo servem de diagnóstico estrutural e **não** contam como validação din
   (slot 7, ativo) e **59/59** (slot 0, inativo). Auto-ponteiros `+0x48/+0x4C/+0x50`
   conferem em 132/132.
 - O índice runtime `i` **não é presumido**: é provado pela estrutura de pais.
+  > **Correção (T25, §25.1):** isso prova **consistência estrutural da hierarquia**,
+  > não a identidade individual de cada osso. A identidade individual depende de
+  > `entrada+0x3C` (ausente nas capturas antigas) - **P**.
 - A conferência direta de `entrada+0x3C` contra a faixa HXHB (alinhamento por
   `0x78` e índice calculado) está implementada na sonda, mas **não pôde ser
   reexecutada** sem instância viva - **P**. Na captura anterior, a entrada 0
@@ -961,3 +964,131 @@ máscara `0x400`, matriz idêntica, translação de mesma norma e direção dife
 mesmo ângulo em eixos diferentes, escala, reflexão, cisalhamento, singular, ordem
 de quaterniões contra a matriz do jogo e contra `FUN_802337A0`, e delta identidade
 do retarget. Suíte completa: **406 passed**.
+
+## 25. Vínculo HXHB, semântica de +0x70 e retarget matemático (Tarefa 25, 20/12)
+
+> Base: HEAD `e6ff8c73d8ae45a3b4869e2c7e790a7e4f3fcec7`. Somente leitura; nenhuma
+> escrita, spawn, hook ou alteração de dispatcher. Sem instância Dolphin viva: as
+> partes de runtime novo ficam **P**.
+
+### 25.1 Validador de pais não circular - C
+
+`validar_vinculo_runtime_hxhb.py` não usa mais `i` para "provar" a identidade.
+Para `*(entrada+0x30)`:
+- igual ao nó → **raiz**;
+- senão `delta = p - base`: exige `delta >= 0`, `p` dentro de
+  `[base, base + passo*contagem)` e `delta % passo == 0` **antes** de dividir;
+- só então `indice = delta // passo`;
+- só então compara com `HXHB[i]+0x68`.
+O relatório separa `dentro_tabela`, `alinhado`, `indice` e `pai_corresponde`.
+
+| Medida | slot 7 (ATIVO) | slot 0 (INATIVO) |
+|---|---|---|
+| raízes | 2 | 3 |
+| ponteiros de pai não-raiz dentro da tabela e alinhados | **71** | **56** |
+| fora da tabela / desalinhados | 0 / 0 | 0 / 0 |
+| pai runtime == pai HXHB | **73/73** | **59/59** |
+| nomes de peça runtime coincidentes | **8** | **10** |
+| `+0x3C` na captura | ausente | ausente |
+
+Isso prova **consistência estrutural da hierarquia**, não a identidade
+individual de cada osso. A identidade individual depende do ponteiro `+0x3C`
+(ausente nas capturas antigas) ou de outra evidência independente: **P**.
+
+### 25.2 Validação de entrada+0x3C - P (implementada, não executável agora)
+
+A sonda agora usa o classificador puro `classificar_vinculo_hxhb` com categorias:
+`modelo_invalido`, `sem_ponteiro`, `fora_da_tabela`, `desalinhado`,
+`indice_errado`, `leitura_incompleta`, `nome_divergente`, `id_divergente`,
+`vinculado`. Só `vinculado` conta em `vinculo_hxhb_ok`; índice errado, nome/ID
+divergentes ou leitura incompleta **não** são correspondência. 6 testes negativos
+cobrem os casos em `test_vinculo_hxhb.py`. A execução em ator vivo continua **P**
+(Dolphins fechados).
+
+### 25.3 Semântica da matriz HXHB +0x70 - P (bloqueio específico)
+
+Cadeia auditada (C para as operações, P para a interpretação):
+
+| Etapa | Evidência | Operação |
+|---|---|---|
+| Carga HXHB | `FUN_8003B444` (`decomp`), `FUN_8003B3E8` | `+0x70/+0x74` relativos → absolutos (`base + valor`) |
+| Descritor em runtime | `entrada+0x3C` | ponteiro para o registro HXHB do osso |
+| Leitura | `FUN_80031620` em `0x80031688`, `0x80031710`, `0x80031754` | `lwz` de `+0x70` como matriz 3x4 |
+| Produto | `FUN_802337A0` | `dest = A x B` (3x4, coluna 4 = translação) |
+| Inversão | `FUN_80233964` | inversa 3x3 com guarda de determinante |
+| GX | `FUN_8004CC20` → `FUN_802544A0/802544F0/80254548` | carrega a matriz e a inversa (posição e normais) |
+
+Portanto: `+0x70` é uma matriz afim 3x4 **estática por osso**, vinda do recurso do
+modelo, combinada com a matriz acumulada animada do osso antes do GX. A inversão
+existe para a matriz de **normais** - não é evidência de inverse bind.
+
+Tentativa de discriminação com dados (H): cada registro guarda um quaternião
+unitário em `+0x3C..+0x48` (71/73 e 56/59 unitários) e escala em `+0x4C`. Nenhuma
+combinação testada reproduz a rotação local ou de mundo de `+0x70` nem da sua
+inversa - hipóteses bind/mundo, inversa/mundo, quatro ordens de produto e duas
+ordens de quaternião (mediana 166°-180°). `+0x14`, `+0x2C`, `+0x40`, `+0x4C` não
+forneceram referência independente recuperável.
+
+**Conclusão: P.** Bind pose, inverse bind pose e matriz de correção continuam
+indistinguíveis com a evidência disponível. Cálculos de retarget sobre `+0x70`
+reais ficam **suspensos**.
+
+O que desbloqueia: (a) captura viva da pose de repouso (ator recém-spawnado,
+tempo 0) comparando `entrada+0x00/+0x68` com `HXHB+0x70`; (b) parse completo do
+HXTB (matrizes de repouso das peças) como referência independente; (c) evidência
+do código original que nomeie o buffer. Nenhuma delas existe nesta sessão.
+
+### 25.4 Comparador: equivalência x segurança TRS - C
+
+`mapear_rig_hxhb.comparar` agora separa:
+- `equivalente` / `diferenca_maxima` - os 12 elementos dentro de `TOL_MATRIZ`;
+- `decomposicao_trs_segura` / `motivos_de_rejeicao_trs` - sem cisalhamento,
+  reflexão ou singularidade (uma matriz pode ser **equivalente** e ainda assim
+  **não** ter TRS segura).
+
+Resultados regenerados (`mapa_PC00_para_PC07.json`, `mapa_PC00_para_PC00.json`):
+PC00→PC07 = 29 pares, **1 equivalente**, **29/29 TRS-seguras**, 0 motivos de
+rejeição; controle PC00→PC00 = **59/59 equivalentes e 59/59 TRS-seguras**.
+
+Diferença de critérios: o critério antigo (`compativel`) misturava equivalência
+com rejeição por cisalhamento/singularidade e não testava escala/reflexão
+separadamente; o novo mantém as duas decisões independentes e explícitas.
+
+### 25.5 Retarget matemático puro - C (testado) / P (dados reais)
+
+`00-comum/ferramentas/core/retarget_pose.py` (sem Dolphin):
+`mul`, `inv_afim`, `decompor_trs` (transl/ quat/ escala + `segura`/`motivos`),
+`retarget(M_ref_origem, M_anim_origem, M_ref_destino)` com exatamente:
+```
+Delta          = inv(M_ref_origem) x M_anim_origem
+M_anim_destino = M_ref_destino x Delta
+```
+Preserva translação, rotação e escala; se o resultado não for representável por
+TRS, devolve `suportado=False`, `motivos` e a matriz mesmo assim (nada é
+descartado em silêncio).
+
+14 testes (`test_retarget_pose.py`) com esperados calculados de forma
+independente em numpy (produto 4x4 homogêneo), não com a fórmula do módulo:
+identidade, translações diferentes, rotações diferentes, escala uniforme e não
+uniforme, combinação T·R·S, hierarquia de dois níveis (delta preservado), caso
+que introduz cisalhamento, singular, reflexão, referência singular e ida-e-volta
+da inversa. **Não aplicado aos `+0x70` reais** enquanto a semântica for P.
+
+### 25.6 Classificação dos 44 exclusivos - H (hipótese de projeto)
+
+`planejar_retarget.py` agora cruza o mapa com o HXHB do destino e registra por
+osso: índice HXHB, nome, ID, pai e índice do pai, se o pai está mapeado, grupo,
+regra, confiança, evidência e tratamento proposto. Grupos: raiz (1), props (2),
+acessórios `NPC_GOODS` (6), cauda (6), saia (12), auxiliares `BONE_L/R*` (16),
+face (1). A classificação é por **nome** - não prova função nem que esses ossos
+continuarão animando localmente no puppet (isso só se comprova no recurso real
+do slot 5, que não foi observado): permanece **H**.
+
+### 25.7 Testes - C
+
+```
+python -m pytest 00-comum/ferramentas/tests -q
+439 passed in 13.06s
+```
+(406 anteriores + 16 do comparador, + 15 dos validadores, + 14 do retarget,
+- 12 do comparador antigo substituídos.)

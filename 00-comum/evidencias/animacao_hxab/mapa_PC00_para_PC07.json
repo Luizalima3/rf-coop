@@ -18,13 +18,11 @@
  },
  "comparacao_local_resumo": {
   "pares": 29,
-  "compativeis": 1,
-  "motivos": {
-   "elementos": 28,
-   "translacao": 28,
-   "escala": 0,
-   "reflexao": 0,
+  "equivalentes": 1,
+  "trs_segura": 29,
+  "motivos_trs": {
    "cisalhamento": 0,
+   "reflexao": 0,
    "singular": 0
   }
  },
@@ -87,12 +85,10 @@
    "destino_parent": null,
    "mundo_max_diff": 2.267121,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 2.267121,
+    "equivalente": false,
+    "diferenca_maxima": 2.267121,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 2.267121,
     "linear_max_diff": 0.0,
     "angulo_rotacao_graus": 0.0,
@@ -115,12 +111,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 2.267121,
+    "equivalente": false,
+    "diferenca_maxima": 2.267121,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 2.267121,
     "linear_max_diff": 0.0,
     "angulo_rotacao_graus": 0.0,
@@ -156,12 +150,10 @@
    "destino_parent": 0,
    "mundo_max_diff": 2.267121,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 2.267121,
+    "equivalente": false,
+    "diferenca_maxima": 2.267121,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 2.267121,
     "linear_max_diff": 0.0,
     "angulo_rotacao_graus": 0.0,
@@ -184,9 +176,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": true,
-    "motivos": [],
-    "elementos_max_diff": 1e-06,
+    "equivalente": true,
+    "diferenca_maxima": 1e-06,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 1e-06,
     "linear_max_diff": 0.0,
     "angulo_rotacao_graus": 0.0,
@@ -244,12 +237,10 @@
    "destino_parent": 1,
    "mundo_max_diff": 2.354492,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 2.354492,
+    "equivalente": false,
+    "diferenca_maxima": 2.354492,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 2.354492,
     "linear_max_diff": 1e-06,
     "angulo_rotacao_graus": 0.0,
@@ -272,12 +263,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 0.722213,
+    "equivalente": false,
+    "diferenca_maxima": 0.722213,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 0.722213,
     "linear_max_diff": 1e-06,
     "angulo_rotacao_graus": 0.0,
@@ -313,12 +302,10 @@
    "destino_parent": 4,
    "mundo_max_diff": 8.816756,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 8.816756,
+    "equivalente": false,
+    "diferenca_maxima": 8.816756,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 8.816756,
     "linear_max_diff": 0.092594,
     "angulo_rotacao_graus": 5.939,
@@ -341,12 +328,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 1.032029,
+    "equivalente": false,
+    "diferenca_maxima": 1.032029,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 1.032029,
     "linear_max_diff": 0.092583,
     "angulo_rotacao_graus": 5.939,
@@ -382,12 +367,10 @@
    "destino_parent": 4,
    "mundo_max_diff": 8.816767,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 8.816767,
+    "equivalente": false,
+    "diferenca_maxima": 8.816767,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 8.816767,
     "linear_max_diff": 0.092595,
     "angulo_rotacao_graus": 5.939,
@@ -410,12 +393,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 1.03203,
+    "equivalente": false,
+    "diferenca_maxima": 1.03203,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 1.03203,
     "linear_max_diff": 0.092584,
     "angulo_rotacao_graus": 5.939,
@@ -451,12 +432,10 @@
    "destino_parent": 4,
    "mundo_max_diff": 11.023887,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 11.023887,
+    "equivalente": false,
+    "diferenca_maxima": 11.023887,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 11.023887,
     "linear_max_diff": 0.113183,
     "angulo_rotacao_graus": 6.499,
@@ -479,12 +458,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 1.205958,
+    "equivalente": false,
+    "diferenca_maxima": 1.205958,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 1.205958,
     "linear_max_diff": 0.113178,
     "angulo_rotacao_graus": 6.499,
@@ -641,12 +618,10 @@
    "destino_parent": 19,
    "mundo_max_diff": 8.816749,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 8.816749,
+    "equivalente": false,
+    "diferenca_maxima": 8.816749,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 8.816749,
     "linear_max_diff": 0.092594,
     "angulo_rotacao_graus": 5.455,
@@ -669,12 +644,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 3.616916,
+    "equivalente": false,
+    "diferenca_maxima": 3.616916,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 3.616916,
     "linear_max_diff": 0.05929,
     "angulo_rotacao_graus": 3.399,
@@ -710,12 +683,10 @@
    "destino_parent": 20,
    "mundo_max_diff": 8.816762,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 8.816762,
+    "equivalente": false,
+    "diferenca_maxima": 8.816762,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 8.816762,
     "linear_max_diff": 0.092595,
     "angulo_rotacao_graus": 5.455,
@@ -738,12 +709,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 3.616904,
+    "equivalente": false,
+    "diferenca_maxima": 3.616904,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 3.616904,
     "linear_max_diff": 0.05929,
     "angulo_rotacao_graus": 3.399,
@@ -779,12 +748,10 @@
    "destino_parent": 21,
    "mundo_max_diff": 19.352341,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 19.352341,
+    "equivalente": false,
+    "diferenca_maxima": 19.352341,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 19.352341,
     "linear_max_diff": 0.187089,
     "angulo_rotacao_graus": 10.782,
@@ -807,12 +774,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 3.291656,
+    "equivalente": false,
+    "diferenca_maxima": 3.291656,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 3.291656,
     "linear_max_diff": 0.074693,
     "angulo_rotacao_graus": 4.284,
@@ -914,12 +879,10 @@
    "destino_parent": 30,
    "mundo_max_diff": 7.474899,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 7.474899,
+    "equivalente": false,
+    "diferenca_maxima": 7.474899,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 7.474899,
     "linear_max_diff": 0.0,
     "angulo_rotacao_graus": 0.0,
@@ -942,12 +905,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 2.913712,
+    "equivalente": false,
+    "diferenca_maxima": 2.913712,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 2.913712,
     "linear_max_diff": 0.092595,
     "angulo_rotacao_graus": 5.455,
@@ -983,12 +944,10 @@
    "destino_parent": 32,
    "mundo_max_diff": 31.927163,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 31.927163,
+    "equivalente": false,
+    "diferenca_maxima": 31.927163,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 31.927163,
     "linear_max_diff": 0.24829,
     "angulo_rotacao_graus": 14.378,
@@ -1011,12 +970,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 8.776826,
+    "equivalente": false,
+    "diferenca_maxima": 8.776826,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 8.776826,
     "linear_max_diff": 0.425147,
     "angulo_rotacao_graus": 25.16,
@@ -1052,12 +1009,10 @@
    "destino_parent": 31,
    "mundo_max_diff": 7.474914,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 7.474914,
+    "equivalente": false,
+    "diferenca_maxima": 7.474914,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 7.474914,
     "linear_max_diff": 0.0,
     "angulo_rotacao_graus": 0.0,
@@ -1080,12 +1035,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 2.913759,
+    "equivalente": false,
+    "diferenca_maxima": 2.913759,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 2.913759,
     "linear_max_diff": 0.092594,
     "angulo_rotacao_graus": 5.455,
@@ -1187,12 +1140,10 @@
    "destino_parent": 34,
    "mundo_max_diff": 8.819214,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 8.819214,
+    "equivalente": false,
+    "diferenca_maxima": 8.819214,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 8.819214,
     "linear_max_diff": 1e-06,
     "angulo_rotacao_graus": 0.0,
@@ -1215,12 +1166,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 1.322892,
+    "equivalente": false,
+    "diferenca_maxima": 1.322892,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 1.322892,
     "linear_max_diff": 0.24829,
     "angulo_rotacao_graus": 14.378,
@@ -1256,12 +1205,10 @@
    "destino_parent": 34,
    "mundo_max_diff": 21.953846,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 21.953846,
+    "equivalente": false,
+    "diferenca_maxima": 21.953846,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 21.953846,
     "linear_max_diff": 0.187076,
     "angulo_rotacao_graus": 10.918,
@@ -1284,12 +1231,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 4.591299,
+    "equivalente": false,
+    "diferenca_maxima": 4.591299,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 4.591299,
     "linear_max_diff": 0.425072,
     "angulo_rotacao_graus": 25.218,
@@ -1325,12 +1270,10 @@
    "destino_parent": 33,
    "mundo_max_diff": 7.474898,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 7.474898,
+    "equivalente": false,
+    "diferenca_maxima": 7.474898,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 7.474898,
     "linear_max_diff": 0.0,
     "angulo_rotacao_graus": 0.0,
@@ -1353,12 +1296,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 4.327646,
+    "equivalente": false,
+    "diferenca_maxima": 4.327646,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 4.327646,
     "linear_max_diff": 0.0,
     "angulo_rotacao_graus": 0.0,
@@ -1394,12 +1335,10 @@
    "destino_parent": 34,
    "mundo_max_diff": 21.95385,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 21.95385,
+    "equivalente": false,
+    "diferenca_maxima": 21.95385,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 21.95385,
     "linear_max_diff": 0.187076,
     "angulo_rotacao_graus": 10.918,
@@ -1422,12 +1361,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 4.591218,
+    "equivalente": false,
+    "diferenca_maxima": 4.591218,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 4.591218,
     "linear_max_diff": 0.425072,
     "angulo_rotacao_graus": 25.218,
@@ -1463,12 +1400,10 @@
    "destino_parent": 35,
    "mundo_max_diff": 7.474914,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 7.474914,
+    "equivalente": false,
+    "diferenca_maxima": 7.474914,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 7.474914,
     "linear_max_diff": 0.0,
     "angulo_rotacao_graus": 0.0,
@@ -1491,12 +1426,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 4.327648,
+    "equivalente": false,
+    "diferenca_maxima": 4.327648,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 4.327648,
     "linear_max_diff": 0.0,
     "angulo_rotacao_graus": 0.0,
@@ -1532,12 +1465,10 @@
    "destino_parent": 37,
    "mundo_max_diff": 7.79384,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 7.79384,
+    "equivalente": false,
+    "diferenca_maxima": 7.79384,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 7.79384,
     "linear_max_diff": 0.044884,
     "angulo_rotacao_graus": 2.591,
@@ -1560,12 +1491,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 2.304583,
+    "equivalente": false,
+    "diferenca_maxima": 2.304583,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 2.304583,
     "linear_max_diff": 0.181422,
     "angulo_rotacao_graus": 10.516,
@@ -1601,12 +1530,10 @@
    "destino_parent": 39,
    "mundo_max_diff": 7.793818,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 7.793818,
+    "equivalente": false,
+    "diferenca_maxima": 7.793818,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 7.793818,
     "linear_max_diff": 0.044884,
     "angulo_rotacao_graus": 2.591,
@@ -1629,12 +1556,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 2.30458,
+    "equivalente": false,
+    "diferenca_maxima": 2.30458,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 2.30458,
     "linear_max_diff": 0.181422,
     "angulo_rotacao_graus": 10.516,
@@ -1703,12 +1628,10 @@
    "destino_parent": 41,
    "mundo_max_diff": 6.517479,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 6.517479,
+    "equivalente": false,
+    "diferenca_maxima": 6.517479,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 6.517479,
     "linear_max_diff": 0.044835,
     "angulo_rotacao_graus": 2.618,
@@ -1731,12 +1654,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 3.050128,
+    "equivalente": false,
+    "diferenca_maxima": 3.050128,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 3.050128,
     "linear_max_diff": 0.009599,
     "angulo_rotacao_graus": 0.55,
@@ -1772,12 +1693,10 @@
    "destino_parent": 44,
    "mundo_max_diff": 6.517495,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 6.517495,
+    "equivalente": false,
+    "diferenca_maxima": 6.517495,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 6.517495,
     "linear_max_diff": 0.044835,
     "angulo_rotacao_graus": 2.618,
@@ -1800,12 +1719,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 3.050134,
+    "equivalente": false,
+    "diferenca_maxima": 3.050134,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 3.050134,
     "linear_max_diff": 0.009598,
     "angulo_rotacao_graus": 0.55,
@@ -1841,12 +1758,10 @@
    "destino_parent": 50,
    "mundo_max_diff": 12.440338,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 12.440338,
+    "equivalente": false,
+    "diferenca_maxima": 12.440338,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 12.440338,
     "linear_max_diff": 0.050353,
     "angulo_rotacao_graus": 3.837,
@@ -1869,12 +1784,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 7.826141,
+    "equivalente": false,
+    "diferenca_maxima": 7.826141,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 7.826141,
     "linear_max_diff": 0.042445,
     "angulo_rotacao_graus": 2.433,
@@ -1910,12 +1823,10 @@
    "destino_parent": 53,
    "mundo_max_diff": 12.440315,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 12.440315,
+    "equivalente": false,
+    "diferenca_maxima": 12.440315,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 12.440315,
     "linear_max_diff": 0.050353,
     "angulo_rotacao_graus": 3.837,
@@ -1938,12 +1849,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 7.826174,
+    "equivalente": false,
+    "diferenca_maxima": 7.826174,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 7.826174,
     "linear_max_diff": 0.042445,
     "angulo_rotacao_graus": 2.433,
@@ -1979,12 +1888,10 @@
    "destino_parent": 60,
    "mundo_max_diff": 76.046482,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 76.046482,
+    "equivalente": false,
+    "diferenca_maxima": 76.046482,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 76.046482,
     "linear_max_diff": 0.537085,
     "angulo_rotacao_graus": 33.623,
@@ -2007,12 +1914,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 4.472519,
+    "equivalente": false,
+    "diferenca_maxima": 4.472519,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 4.472519,
     "linear_max_diff": 0.557334,
     "angulo_rotacao_graus": 35.937,
@@ -2048,12 +1953,10 @@
    "destino_parent": 60,
    "mundo_max_diff": 21.370966,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 21.370966,
+    "equivalente": false,
+    "diferenca_maxima": 21.370966,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 21.370966,
     "linear_max_diff": 0.113359,
     "angulo_rotacao_graus": 9.753,
@@ -2076,12 +1979,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 2.487671,
+    "equivalente": false,
+    "diferenca_maxima": 2.487671,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 2.487671,
     "linear_max_diff": 0.125794,
     "angulo_rotacao_graus": 9.482,
@@ -2117,12 +2018,10 @@
    "destino_parent": 60,
    "mundo_max_diff": 35.845888,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 35.845888,
+    "equivalente": false,
+    "diferenca_maxima": 35.845888,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 35.845888,
     "linear_max_diff": 0.193598,
     "angulo_rotacao_graus": 15.871,
@@ -2145,12 +2044,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 3.628204,
+    "equivalente": false,
+    "diferenca_maxima": 3.628204,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 3.628204,
     "linear_max_diff": 0.161664,
     "angulo_rotacao_graus": 13.416,
@@ -2186,12 +2083,10 @@
    "destino_parent": 63,
    "mundo_max_diff": 76.046458,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 76.046458,
+    "equivalente": false,
+    "diferenca_maxima": 76.046458,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 76.046458,
     "linear_max_diff": 0.537085,
     "angulo_rotacao_graus": 33.623,
@@ -2214,12 +2109,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 4.472533,
+    "equivalente": false,
+    "diferenca_maxima": 4.472533,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 4.472533,
     "linear_max_diff": 0.557334,
     "angulo_rotacao_graus": 35.937,
@@ -2255,12 +2148,10 @@
    "destino_parent": 63,
    "mundo_max_diff": 21.370937,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 21.370937,
+    "equivalente": false,
+    "diferenca_maxima": 21.370937,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 21.370937,
     "linear_max_diff": 0.113359,
     "angulo_rotacao_graus": 9.753,
@@ -2283,12 +2174,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 2.487634,
+    "equivalente": false,
+    "diferenca_maxima": 2.487634,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 2.487634,
     "linear_max_diff": 0.125793,
     "angulo_rotacao_graus": 9.482,
@@ -2324,12 +2213,10 @@
    "destino_parent": 63,
    "mundo_max_diff": 35.845871,
    "comparacao_mundo": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 35.845871,
+    "equivalente": false,
+    "diferenca_maxima": 35.845871,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 35.845871,
     "linear_max_diff": 0.193598,
     "angulo_rotacao_graus": 15.871,
@@ -2352,12 +2239,10 @@
     "singular_destino": false
    },
    "comparacao_local": {
-    "compativel": false,
-    "motivos": [
-     "elementos",
-     "translacao"
-    ],
-    "elementos_max_diff": 3.628176,
+    "equivalente": false,
+    "diferenca_maxima": 3.628176,
+    "decomposicao_trs_segura": true,
+    "motivos_de_rejeicao_trs": [],
     "translacao_max_diff": 3.628176,
     "linear_max_diff": 0.161665,
     "angulo_rotacao_graus": 13.416,

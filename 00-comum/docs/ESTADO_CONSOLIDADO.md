@@ -33,6 +33,17 @@
 >   teste dinamico de pose. Pose replicada NAO implementada. POC segue XYZ.
 > - Detalhe: `investigacao/AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §24.
 
+> **ATUALIZACAO (20/12/2026, Tarefa 25) - VINCULO E +0x70:**
+> - Validacao de pais corrigida (faixa + alinhamento antes do indice): slot 7
+>   71/73 nao-raiz alinhados e 73/73 pais conferem; slot 0 INATIVO 56/59, 59/59.
+> - Identidade individual por `+0x3C`: **P** (capturas antigas nao tem o campo;
+>   sem Dolphin vivo). Hierarquia consistente != identidade.
+> - HXHB `+0x70`: matriz 3x4 estatica na cadeia GX; bind/inverse bind **P**.
+> - Comparador separa equivalencia de seguranca TRS; retarget matematico em
+>   `core/retarget_pose.py` testado, nao aplicado aos dados reais (P).
+> - 44 exclusivos: classificacao por nome = **H**.
+> - Suite: **439 passed**. Detalhe: §25 da auditoria.
+
 ## ESTADO CORRENTE (20/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
 
 > Esta frente substitui, como caminho principal, a investigacao de dois Player

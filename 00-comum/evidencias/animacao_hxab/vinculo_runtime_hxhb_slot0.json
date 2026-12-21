@@ -11,8 +11,16 @@
  "entradas_sonda": 59,
  "ossos_hxhb": 59,
  "contagem_confere": true,
- "pai_confere": "59/59",
- "auto_ponteiros_ok": "59/59",
- "divergencias": [],
- "conclusao": "vinculo por pai PROVADO"
+ "resumo_ponteiro_pai": {
+  "raiz": 3,
+  "fora_da_tabela": 0,
+  "desalinhado": 0,
+  "entrada": 56
+ },
+ "pai_corresponde": "59/59",
+ "ponteiro_3c": "ausente na captura (nao inventado)",
+ "nomes_runtime_coincidentes": 10,
+ "correspondencia_estrutural": true,
+ "identidade_individual_3c": false,
+ "conclusao": "hierarquia consistente; identidade individual por +0x3C NAO provada (P)"
 }

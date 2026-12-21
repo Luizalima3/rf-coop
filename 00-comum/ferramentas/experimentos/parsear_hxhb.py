@@ -97,6 +97,7 @@ def parsear(caminho: Path) -> dict:
             "parent_0x68": hier[0] if hier[0] != 0xFFFF else None,
             "ref_0x14": floats(dados, e + 0x14, 6),
             "ref_0x2C": floats(dados, e + 0x2C, 4),
+            "ref_0x3C": floats(dados, e + 0x3C, 4),
             "ref_0x40": floats(dados, e + 0x40, 3),
             "ref_0x4C": floats(dados, e + 0x4C, 3),
             "campos_0x58": [f"0x{p:08X}" for p in (palavras(dados, e + 0x58, 4) or [])],

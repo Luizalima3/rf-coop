@@ -194,18 +194,26 @@ Os modelos `PC00*` e `PC07*` existem no jogo (`assets/dat_extraido/Chara/`). Con
 modelos diferem; o mapeamento deve ser por identidade de osso/peça. O próprio binder usa
 hash por chave de trilha (`FUN_80042818`), não índice - o que favorece um mapa por nome.
 
-### 5.6 Vínculo runtime ↔ HXHB e retarget (Tarefa 24) - C/P
+### 5.6 Vínculo runtime ↔ HXHB e retarget (Tarefas 24-25) - C/P
 
 - O modelo em `no+0x4C` é HXHB (`+0x08` ossos, `+0x0C` base, `+0x28` passo `0x78`,
-  `+0x2C` hash). O índice runtime `i` corresponde ao osso HXHB `i` - provado pela
-  cadeia de pais em **73/73** (slot 7 ativo) e **59/59** (slot 0 inativo), não presumido.
-- Comparador completo (12 valores + decomposição polar): **1/29** compatível entre
-  PC00 e PC07; controle PC00 x PC00 = **59/59**.
-- Retarget derivado da convenção comprovada (`dest = A x B`, `M = T x R x S`,
-  `R(q1 ⊗ q2) = R(q1) x R(q2)` validado offline):
-  `Delta = inv(R_ref_origem) x L_anim_origem`; `L_alvo = R_ref_destino x Delta`.
-- A matriz HXHB `+0x70` é uma referência 3x4 por osso consumida na cadeia GX; se é
-  bind ou inverse bind **não está provado (P)** - não usar como rest pose sem prova.
+  `+0x2C` hash). A validação de pais foi refeita sem circularidade (faixa e
+  alinhamento exatos antes de calcular o índice): **73/73** pais conferem no slot 7
+  (ATIVO) e **59/59** no slot 0 (INATIVO). Isso prova **consistência da hierarquia**,
+  não a identidade individual dos ossos - essa depende de `entrada+0x3C`, ausente
+  nas capturas antigas (**P**).
+- Comparador corrigido separa **equivalência matricial** (12 elementos) de
+  **segurança de decomposição TRS** (cisalhamento/reflexão/singularidade):
+  PC00→PC07 = 1/29 equivalente e 29/29 TRS-segura; controle PC00→PC00 = 59/59.
+- Retarget completo em `core/retarget_pose.py`:
+  `Delta = inv(R_ref_origem) x L_anim_origem`; `L_alvo = R_ref_destino x Delta`,
+  preservando translação, rotação e escala; casos não representáveis em TRS são
+  sinalizados, não descartados. Testado com esperados independentes (numpy).
+- A matriz HXHB `+0x70` é uma referência 3x4 por osso consumida na cadeia GX; a
+  inversão associada é da matriz de normais. Se é bind, inverse bind ou correção
+  **não está provado (P)** - o quaternião/escala guardados no registro não
+  reproduzem sua rotação sob nenhuma das hipóteses testadas. Não usar como rest
+  pose sem prova.
 
 ## 6. Custo de transmissão
 
@@ -228,12 +236,13 @@ Identidade do ator: chave lógica, **nunca** endereço de RAM. Proposta:
 ## 7. Questões abertas
 
 1. Mapeamento de rig origem↔puppet: PC00→PC07 resolvido estaticamente (29 exatos,
-   pais consistentes); o vínculo com o **puppet vivo** segue **P** (sem puppet na
-   última sessão e Dolphins fechados na Tarefa 24).
+   hierarquia consistente 73/73 por pais); a **identidade individual** de cada osso
+   e o vínculo com o **puppet vivo** seguem **P** (sem puppet na última sessão e
+   Dolphins fechados na Tarefa 25).
 2. Supressão da atualização local do puppet quando um evento de animação local
    disparar (mecanismo conhecido; implementação fora do escopo).
 3. Id de animação do ator (P, frente independente).
 4. Frequência e compressão definitivas após medição com os dois puppets.
-5. Semântica da matriz HXHB `+0x70` (bind x inverse bind) - **P**; suspende os
-   cálculos de retarget que dela dependem.
+5. Semântica da matriz HXHB `+0x70` (bind x inverse bind x correção) - **P**;
+   suspende os cálculos de retarget que dela dependem.
 6. Origem dinâmica real (Raguna PC00 ativo) e recurso carregado no puppet - **P**.

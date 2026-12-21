@@ -99,31 +99,35 @@ def angulo_entre_rotacoes(RA, RB) -> float:
 
 
 def comparar(A, B, tol: float = TOL_MATRIZ) -> dict:
-    """Comparacao completa de duas matrizes 3x4 (12 valores)."""
+    """Comparacao completa de duas matrizes 3x4 (12 valores).
+
+    Separa dois conceitos:
+      equivalente             - os 12 elementos coincidem dentro de `tol`;
+      decomposicao_trs_segura - a transformacao pode ser representada sem perda
+                                por translacao + quaternion + escala (sem
+                                cisalhamento, reflexao ou singularidade).
+
+    Uma matriz identica a outra NAO e considerada diferente so por conter
+    cisalhamento/singularidade - mas esses casos impedem a decomposicao TRS.
+    """
     da, db = decompor(A), decompor(B)
-    elems = max(abs(x - y) for x, y in zip(A, B))
-    transl = max(abs(x - y) for x, y in zip(A[3::4], B[3::4]))
-    lineares = max(abs(x - y) for x, y in
-                   zip([A[0], A[1], A[2], A[4], A[5], A[6], A[8], A[9], A[10]],
-                       [B[0], B[1], B[2], B[4], B[5], B[6], B[8], B[9], B[10]]))
+    difs = [abs(x - y) for x, y in zip(A, B)]
+    diff_max = max(difs)
+    transl = max(difs[3], difs[7], difs[11])
+    lineares = max(d for k, d in enumerate(difs) if k not in (3, 7, 11))
     escala = max(abs(x - y) for x, y in zip(da["escala"], db["escala"]))
     motivos = []
-    if elems > tol:
-        motivos.append("elementos")
-    if transl > tol:
-        motivos.append("translacao")
-    if da["reflexao"] != db["reflexao"]:
-        motivos.append("reflexao")
     if max(da["cisalhamento_rel"], db["cisalhamento_rel"]) > TOL_CISALHAMENTO:
         motivos.append("cisalhamento")
+    if da["reflexao"] or db["reflexao"]:
+        motivos.append("reflexao")
     if da["singular"] or db["singular"]:
         motivos.append("singular")
-    if escala > tol:
-        motivos.append("escala")
     return {
-        "compativel": not motivos,
-        "motivos": motivos,
-        "elementos_max_diff": round(elems, 6),
+        "equivalente": diff_max <= tol,
+        "diferenca_maxima": round(diff_max, 6),
+        "decomposicao_trs_segura": not motivos,
+        "motivos_de_rejeicao_trs": motivos,
         "translacao_max_diff": round(transl, 6),
         "linear_max_diff": round(lineares, 6),
         "angulo_rotacao_graus": angulo_entre_rotacoes(da["R"], db["R"]),
@@ -217,10 +221,12 @@ def mapear(origem: dict, destino: dict) -> dict:
                 "exemplos_inconsistentes": exemplos_inconsistentes},
         "comparacao_local_resumo": {
             "pares": len(pareados),
-            "compativeis": sum(1 for l in pareados if l["comparacao_local"]["compativel"]),
-            "motivos": {m: sum(1 for l in pareados if m in l["comparacao_local"]["motivos"])
-                        for m in ("elementos", "translacao", "escala", "reflexao",
-                                  "cisalhamento", "singular")},
+            "equivalentes": sum(1 for l in pareados if l["comparacao_local"]["equivalente"]),
+            "trs_segura": sum(1 for l in pareados
+                              if l["comparacao_local"]["decomposicao_trs_segura"]),
+            "motivos_trs": {m: sum(1 for l in pareados
+                                  if m in l["comparacao_local"]["motivos_de_rejeicao_trs"])
+                            for m in ("cisalhamento", "reflexao", "singular")},
         },
         "destino_sem_origem": [b["nome"] for b in destino["ossos"]
                                if b["indice"] not in

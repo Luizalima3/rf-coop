@@ -30,6 +30,13 @@
 > **PENDENTE:** origem dinamica (Raguna), recurso do puppet, teste dinamico.
 > Ver §24 do mesmo documento.
 
+> **ATUALIZACAO (20/12/2026, Tarefa 25):** vinculo runtime -> HXHB validado sem
+> circularidade (faixa + alinhamento antes do indice; slot 7 73/73 pais, slot 0
+> inativo 59/59). Identidade individual dos 73 ossos por `+0x3C`: **P**.
+> HXHB `+0x70`: matriz estatica na cadeia GX; bind x inverse bind **P**.
+> Comparador separa equivalencia de seguranca TRS; retarget matematico testado
+> (`core/retarget_pose.py`). Suite **439 passed**. Ver §25 da auditoria.
+
 
 ## Projeto
 
