@@ -127,3 +127,38 @@ def test_analisador_nao_converte_ordem_invalida_em_a(tmp_path):
     r = A.analisar(A.carregar(caminho))
     assert r["conclusao_slot5"] == "C"   # houve transicoes, mas nao reutilizacao
     assert r["por_slot"][5]["reutilizacoes"] == 0
+
+
+def test_transicao_preserva_contexto_do_slot(tmp_path):
+    """A transicao guarda raiz/pool/254/260/lista do instante do evento."""
+    linha = {"amostra": {"t": 10.5, "frame": 500, "slots": [
+        {"slot": 9, "estado_slot": 2, "pool_ptr": 0x929EBA60, "raiz_0x70": 0x92A01F80,
+         "interno_0x254": 1, "flag_0x260": 1, "ator_na_lista": True,
+         "recursos": {"status": "PARCIAL", "ids": {"L1": 44, "L2": 44, "L3": 23}}}]},
+        "eventos": [{"tipo": "ativacao_direta", "slot": 9, "de": 0, "para": 2}]}
+    caminho = tmp_path / "captura.jsonl"
+    caminho.write_text(json.dumps({"cabecalho": {}}) + "\n" + json.dumps(linha) + "\n",
+                       encoding="utf-8")
+    r = A.analisar(A.carregar(caminho))
+    t = r["por_slot"][9]["transicoes"][0]
+    assert t["t"] == 10.5 and t["frame"] == 500
+    ctx = t["contexto"]
+    assert ctx["pool_ptr"] == 0x929EBA60
+    assert ctx["raiz_0x70"] == 0x92A01F80
+    assert ctx["interno_0x254"] == 1 and ctx["flag_0x260"] == 1
+    assert ctx["ator_na_lista"] is True
+    assert ctx["recursos"]["ids"]["L1"] == 44
+
+
+def test_raiz_estavel_e_raiz_que_muda(tmp_path):
+    linhas = []
+    for i, raiz in enumerate((0x92A01F80, 0x92A01F80, 0x0, 0x92A01F80)):
+        linhas.append(json.dumps({"amostra": {"frame": 100 + i, "slots": [
+            {"slot": 9, "estado_slot": 0, "pool_ptr": 0x929EBA60, "raiz_0x70": raiz,
+             "interno_0x254": 0, "flag_0x260": 0, "ator_na_lista": False}]},
+            "eventos": [{"tipo": "raiz_mudou", "slot": 9}] if raiz == 0 else []}))
+    caminho = tmp_path / "captura.jsonl"
+    caminho.write_text(json.dumps({"cabecalho": {}}) + "\n" + "\n".join(linhas),
+                       encoding="utf-8")
+    r = A.analisar(A.carregar(caminho))
+    assert r["por_slot"][9]["sequencia_estado"] == [0]

@@ -78,7 +78,37 @@
      "frame": 34330,
      "tipo": "ativacao_direta",
      "de": 0,
-     "para": 2
+     "para": 2,
+     "contexto": {
+      "pool_ptr": 2459852640,
+      "raiz_0x70": 2459967040,
+      "interno_0x254": 0,
+      "flag_0x260": 1,
+      "ator_na_lista": true,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 11,
+       "bytes_classe": {
+        "+5": 0,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 9,
+        "L2": 9,
+        "L3": 4
+       },
+       "l1_refcount": {
+        "endereco": "0x804699E4",
+        "valor": 1
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A25C",
+        "valor": 1
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     }
    ],
    "ponteiro_estavel": true,
@@ -222,14 +252,74 @@
      "frame": 22892,
      "tipo": "ativacao_direta",
      "de": 0,
-     "para": 2
+     "para": 2,
+     "contexto": {
+      "pool_ptr": 2459870112,
+      "raiz_0x70": 2459977472,
+      "interno_0x254": 0,
+      "flag_0x260": 1,
+      "ator_na_lista": true,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 35,
+       "bytes_classe": {
+        "+5": 2,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 33,
+        "L2": 33,
+        "L3": 16
+       },
+       "l1_refcount": {
+        "endereco": "0x80469B04",
+        "valor": 1
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A34C",
+        "valor": 1
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     },
     {
      "t": 1797829453.813,
      "frame": 23718,
      "tipo": "despawn",
      "de": 2,
-     "para": 0
+     "para": 0,
+     "contexto": {
+      "pool_ptr": 2459870112,
+      "raiz_0x70": 0,
+      "interno_0x254": 0,
+      "flag_0x260": 0,
+      "ator_na_lista": false,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 35,
+       "bytes_classe": {
+        "+5": 2,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 33,
+        "L2": 33,
+        "L3": 16
+       },
+       "l1_refcount": {
+        "endereco": "0x80469B04",
+        "valor": 0
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A34C",
+        "valor": 0
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     }
    ],
    "ponteiro_estavel": true,
@@ -288,28 +378,148 @@
      "frame": 20687,
      "tipo": "ativacao_direta",
      "de": 0,
-     "para": 2
+     "para": 2,
+     "contexto": {
+      "pool_ptr": 2459875936,
+      "raiz_0x70": 2459967360,
+      "interno_0x254": 0,
+      "flag_0x260": 1,
+      "ator_na_lista": true,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 46,
+       "bytes_classe": {
+        "+5": 0,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 44,
+        "L2": 44,
+        "L3": 23
+       },
+       "l1_refcount": {
+        "endereco": "0x80469B88",
+        "valor": 1
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A3D8",
+        "valor": 1
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     },
     {
      "t": 1797829413.076,
      "frame": 21277,
      "tipo": "despawn",
      "de": 2,
-     "para": 0
+     "para": 0,
+     "contexto": {
+      "pool_ptr": 2459875936,
+      "raiz_0x70": 0,
+      "interno_0x254": 0,
+      "flag_0x260": 0,
+      "ator_na_lista": false,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 46,
+       "bytes_classe": {
+        "+5": 0,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 44,
+        "L2": 44,
+        "L3": 23
+       },
+       "l1_refcount": {
+        "endereco": "0x80469B88",
+        "valor": 0
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A3D8",
+        "valor": 0
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     },
     {
      "t": 1797829457.878,
      "frame": 23961,
      "tipo": "ativacao_direta",
      "de": 0,
-     "para": 2
+     "para": 2,
+     "contexto": {
+      "pool_ptr": 2459875936,
+      "raiz_0x70": 2459967360,
+      "interno_0x254": 0,
+      "flag_0x260": 1,
+      "ator_na_lista": true,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 46,
+       "bytes_classe": {
+        "+5": 0,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 44,
+        "L2": 44,
+        "L3": 23
+       },
+       "l1_refcount": {
+        "endereco": "0x80469B88",
+        "valor": 1
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A3D8",
+        "valor": 1
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     },
     {
      "t": 1797829483.547,
      "frame": 25479,
      "tipo": "despawn",
      "de": 2,
-     "para": 0
+     "para": 0,
+     "contexto": {
+      "pool_ptr": 2459875936,
+      "raiz_0x70": 0,
+      "interno_0x254": 0,
+      "flag_0x260": 0,
+      "ator_na_lista": false,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 46,
+       "bytes_classe": {
+        "+5": 0,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 44,
+        "L2": 44,
+        "L3": 23
+       },
+       "l1_refcount": {
+        "endereco": "0x80469B88",
+        "valor": 0
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A3D8",
+        "valor": 0
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     }
    ],
    "ponteiro_estavel": true,
@@ -433,14 +643,74 @@
      "frame": 21808,
      "tipo": "ativacao_direta",
      "de": 0,
-     "para": 2
+     "para": 2,
+     "contexto": {
+      "pool_ptr": 2459890496,
+      "raiz_0x70": 2459967680,
+      "interno_0x254": 0,
+      "flag_0x260": 1,
+      "ator_na_lista": true,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 66,
+       "bytes_classe": {
+        "+5": 0,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 64,
+        "L2": 64,
+        "L3": 33
+       },
+       "l1_refcount": {
+        "endereco": "0x80469C78",
+        "valor": 1
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A4A0",
+        "valor": 1
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     },
     {
      "t": 1797829453.813,
      "frame": 23718,
      "tipo": "despawn",
      "de": 2,
-     "para": 0
+     "para": 0,
+     "contexto": {
+      "pool_ptr": 2459890496,
+      "raiz_0x70": 0,
+      "interno_0x254": 0,
+      "flag_0x260": 0,
+      "ator_na_lista": false,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 66,
+       "bytes_classe": {
+        "+5": 0,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 64,
+        "L2": 64,
+        "L3": 33
+       },
+       "l1_refcount": {
+        "endereco": "0x80469C78",
+        "valor": 0
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A4A0",
+        "valor": 0
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     }
    ],
    "ponteiro_estavel": true,
@@ -563,14 +833,74 @@
      "frame": 30585,
      "tipo": "ativacao_direta",
      "de": 0,
-     "para": 2
+     "para": 2,
+     "contexto": {
+      "pool_ptr": 2459904896,
+      "raiz_0x70": 2459967520,
+      "interno_0x254": 0,
+      "flag_0x260": 1,
+      "ator_na_lista": true,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 72,
+       "bytes_classe": {
+        "+5": 0,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 70,
+        "L2": 70,
+        "L3": 38
+       },
+       "l1_refcount": {
+        "endereco": "0x80469CC0",
+        "valor": 1
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A504",
+        "valor": 1
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     },
     {
      "t": 1797829580.337,
      "frame": 31267,
      "tipo": "despawn",
      "de": 2,
-     "para": 0
+     "para": 0,
+     "contexto": {
+      "pool_ptr": 2459904896,
+      "raiz_0x70": 0,
+      "interno_0x254": 0,
+      "flag_0x260": 0,
+      "ator_na_lista": false,
+      "recursos": {
+       "status": "PARCIAL",
+       "motivo": null,
+       "classe": 72,
+       "bytes_classe": {
+        "+5": 0,
+        "+6": 0
+       },
+       "ids": {
+        "L1": 70,
+        "L2": 70,
+        "L3": 38
+       },
+       "l1_refcount": {
+        "endereco": "0x80469CC0",
+        "valor": 0
+       },
+       "l3_refcount": {
+        "endereco": "0x8046A504",
+        "valor": 0
+       },
+       "l2_refcount": "NAO_MAPEADO"
+      }
+     }
     }
    ],
    "ponteiro_estavel": true,

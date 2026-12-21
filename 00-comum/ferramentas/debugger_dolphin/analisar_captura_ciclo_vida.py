@@ -96,10 +96,20 @@ def analisar(dados: dict) -> dict:
                 "valores_254": [], "valores_260": [], "pool_ptr": None,
                 "estado_final": None})
             if ev["tipo"] in ("carga_iniciada", "ativacao", "ativacao_direta", "despawn"):
-                info["transicoes"].append({"t": registro["amostra"].get("t"),
-                                           "frame": registro["amostra"].get("frame"),
-                                           "tipo": ev["tipo"], "de": ev.get("de"),
-                                           "para": ev.get("para")})
+                instantaneo = next((x for x in registro["amostra"].get("slots", [])
+                                    if x["slot"] == ev["slot"]), {})
+                info["transicoes"].append({
+                    "t": registro["amostra"].get("t"),
+                    "frame": registro["amostra"].get("frame"),
+                    "tipo": ev["tipo"], "de": ev.get("de"), "para": ev.get("para"),
+                    "contexto": {
+                        "pool_ptr": instantaneo.get("pool_ptr"),
+                        "raiz_0x70": instantaneo.get("raiz_0x70"),
+                        "interno_0x254": instantaneo.get("interno_0x254"),
+                        "flag_0x260": instantaneo.get("flag_0x260"),
+                        "ator_na_lista": instantaneo.get("ator_na_lista"),
+                        "recursos": instantaneo.get("recursos"),
+                    }})
     for i, info in por_slot.items():
         info["cargas"] = sum(1 for ev in eventos_por_slot.get(i, [])
                              if ev["tipo"] == "carga_iniciada")

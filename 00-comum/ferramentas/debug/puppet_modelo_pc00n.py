@@ -128,6 +128,41 @@ def _estado_word(d, slot: int) -> int:
     return u32(d, ESTADO_BLOCO_BASE + slot * ESTADO_STRIDE + ESTADO_OFF)
 
 
+def _validar_hook(d) -> str | None:
+    """Aceita `b` ou `bl` para a cave do trampolim; valida o DESTINO.
+
+    O trampolim restaura o LR explicitamente, entao as duas formas funcionam;
+    exigir a palavra exata rejeitaria um hook valido (foi o caso da sessao:
+    0x48314A18 = b 0x80408000, documentado como 0x48314A19 = bl).
+    """
+    palavra = u32(d, HOOK)
+    if (palavra >> 26) != 18:
+        return f"hook 0x{HOOK:08X} = 0x{palavra:08X} nao e branch"
+    dist = palavra & 0x03FFFFFC
+    if dist & 0x02000000:
+        dist -= 0x04000000
+    destino = (HOOK + dist) & 0xFFFFFFFF
+    if destino != 0x80408000:
+        return f"hook 0x{HOOK:08X} aponta para 0x{destino:08X} (esperado 0x80408000)"
+    return None
+
+
+def _na_lista_de_atores(d, alvo: int, limite: int = 64) -> bool:
+    """Percorre a lista de atores (no+0x08 = objeto) procurando `alvo`."""
+    if not alvo:
+        return False
+    no = u32(d, LISTA)
+    vistos = set()
+    while no and no not in vistos and len(vistos) < limite:
+        if not (0x80000000 <= no < 0x94000000) or no % 4:
+            return False
+        vistos.add(no)
+        if u32(d, no + 8) == alvo:
+            return True
+        no = u32(d, no)
+    return False
+
+
 # ------------------------------------------------------- identificacao jogador
 def identificar_jogador(d) -> dict:
     """Identifica o ator do jogador SEM supor pool[0]/pool[7].
@@ -198,10 +233,10 @@ def preflight(d, slot_jogador: int | None) -> dict:
     if u32(d, FRAME) == f0:
         raise Abortado("core pausado (frame nao avanca)")
 
-    # hook injetado
-    if u32(d, HOOK) != HOOK_ESPERADO:
-        falhas.append(f"hook 0x{HOOK:08X} = 0x{u32(d, HOOK):08X} "
-                      f"(esperado 0x{HOOK_ESPERADO:08X})")
+    # hook injetado (aceita b ou bl para a cave; valida o destino)
+    erro_hook = _validar_hook(d)
+    if erro_hook:
+        falhas.append(erro_hook)
 
     # def original 0x1B intacto
     def_1b = _ler_def(d, CLASSE_SLOT5)
@@ -215,10 +250,12 @@ def preflight(d, slot_jogador: int | None) -> dict:
         falhas.append(f"def 0x04 inesperado: idx={def_04['idx']:#x} "
                       f"L3={def_04['L3']:#x}")
 
-    # tabela L1/L2 do indice novo
+    # tabela L1/L2 do indice novo: L12[0] = 0x00000000 no DOL (data5 offset 0x45A0,
+    # FUN_8007D13C: 0x803509A0 + id*4) e confirmado na RAM -> (L1, L2) = (0, 0).
+    # (A expectativa anterior (0,1) vinha dos IDs de ARQUIVO do DAT, nao da tabela.)
     l1, l2 = _tabela_l12(d, IDX_NOVO)
-    if (l1, l2) != (0, 1):
-        falhas.append(f"tabela L1/L2 do idx 0 = ({l1},{l2}); esperado (0,1)")
+    if (l1, l2) != (0, 0):
+        falhas.append(f"tabela L1/L2 do idx 0 = ({l1},{l2}); esperado (0,0)")
 
     # outros atores da classe 0x1B ativos (def e global: so o slot 5 a produz,
     # mas conferimos a lista de atores por seguranca)
@@ -245,6 +282,19 @@ def preflight(d, slot_jogador: int | None) -> dict:
                            estado5, "desconhecido")
         falhas.append(f"estado do slot 5 = {estado5} ({significado}); "
                       f"--apply exige slot 5 LIVRE (estado 0)")
+    # pre-condicoes de uma PRIMEIRA carga: o objeto pre-alocado pode existir,
+    # mas nao pode ter container inicializado, raiz visual nem estar na lista.
+    if not p5:
+        falhas.append("ponteiro do pool[5] invalido (0)")
+    else:
+        if u32(d, p5 + 0x260) != 0:
+            falhas.append(f"pool[5]+0x260 = {u32(d, p5 + 0x260)} (esperado 0): "
+                          f"container inicializado - FUN_80072D2C faria teardown")
+        if u32(d, p5 + ATOR_RAIZ) != 0:
+            falhas.append(f"pool[5]+0x70 = 0x{u32(d, p5 + ATOR_RAIZ):08X} "
+                          f"(esperado 0): raiz visual ainda presente")
+        if _na_lista_de_atores(d, p5):
+            falhas.append("pool[5] esta na lista de atores apesar do estado 0")
 
     # mailbox zerada
     mb = d.read_bytes(MAILBOX, 0x14)

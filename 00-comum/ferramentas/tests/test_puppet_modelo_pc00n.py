@@ -96,8 +96,8 @@ class MemFalsa:
         # def 0x1B
         base1b = M.DEF_TABELA + M.CLASSE_SLOT5 * M.TAM_DEF
         self.definir(base1b, struct.pack(">6I", 1, 5, 0x19, 0x0C, 160, 50))
-        # tabela L1/L2 idx0 = (0,1)
-        self.definir(M.TABELA_L12, struct.pack(">I", (0 << 16) | 1))
+        # tabela L1/L2 idx0 = (0,0) (DOL data5 0x45A0 = 0x00000000)
+        self.definir(M.TABELA_L12, struct.pack(">I", (0 << 16) | 0))
         # jogador no slot 0 ativo, classe 4, raiz valida, pos valida
         ator = 0x929E48E0
         self.definir(M.POOL, struct.pack(">I", ator))
@@ -110,6 +110,11 @@ class MemFalsa:
         # slot 5 livre
         self.definir(M.ESTADO_BLOCO_BASE + M.SLOT * M.ESTADO_STRIDE + M.ESTADO_OFF,
                      struct.pack(">I", 0))
+        p5 = 0x929E8CE0
+        self.definir(M.POOL + M.SLOT * 4, struct.pack(">I", p5))
+        self.definir(p5, struct.pack(">I", 0x80363E80))
+        self.definir(p5 + 0x260, struct.pack(">I", 0))
+        self.definir(p5 + M.ATOR_RAIZ, struct.pack(">I", 0))
         self.definir(M.MAILBOX, b"\x00" * 0x14)
         self.definir(M.LIMITE, struct.pack(">I", 1))
         return ator
@@ -241,6 +246,44 @@ def test_mailbox_nao_zerada_aborta(d):
     d.definir(M.MAILBOX, struct.pack(">I", 1))
     with patch.object(M.time, "sleep", lambda s: None):
         with pytest.raises(M.Abortado, match="mailbox"):
+            M.preflight(d, None)
+
+
+def test_preflight_260_nao_zerado_aborta(d):
+    d.montar_cenario_ok()
+    p5 = struct.unpack(">I", d.read_bytes(M.POOL + M.SLOT * 4, 4))[0]
+    d.definir(p5 + 0x260, struct.pack(">I", 1))
+    with patch.object(M.time, "sleep", lambda s: None):
+        with pytest.raises(M.Abortado, match="0x260"):
+            M.preflight(d, None)
+
+
+def test_preflight_raiz_visual_nao_nula_aborta(d):
+    d.montar_cenario_ok()
+    p5 = struct.unpack(">I", d.read_bytes(M.POOL + M.SLOT * 4, 4))[0]
+    d.definir(p5 + M.ATOR_RAIZ, struct.pack(">I", 0x92A00000))
+    with patch.object(M.time, "sleep", lambda s: None):
+        with pytest.raises(M.Abortado, match="raiz visual"):
+            M.preflight(d, None)
+
+
+def test_preflight_slot_na_lista_apesar_de_estado_zero(d):
+    d.montar_cenario_ok()
+    p5 = struct.unpack(">I", d.read_bytes(M.POOL + M.SLOT * 4, 4))[0]
+    no = 0x92B00000
+    d.definir(M.LISTA, struct.pack(">I", no))
+    d.definir(no, struct.pack(">I", 0))          # proximo
+    d.definir(no + 8, struct.pack(">I", p5))     # objeto
+    with patch.object(M.time, "sleep", lambda s: None):
+        with pytest.raises(M.Abortado, match="lista de atores"):
+            M.preflight(d, None)
+
+
+def test_preflight_slot5_sem_ponteiro_no_pool_aborta(d):
+    d.montar_cenario_ok()
+    d.definir(M.POOL + M.SLOT * 4, struct.pack(">I", 0))
+    with patch.object(M.time, "sleep", lambda s: None):
+        with pytest.raises(M.Abortado, match="pool\\[5\\]"):
             M.preflight(d, None)
 
 

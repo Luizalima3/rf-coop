@@ -1,0 +1,25 @@
+{
+  "quando": "2026-12-21T02:31:28",
+  "def_idx": "00000019",
+  "def_l3": "0000000c",
+  "mailbox": "0000000000000000000000000000000000000000",
+  "enderecos": {
+    "def_idx": "0x80336C68",
+    "def_l3": "0x80336C6C",
+    "mailbox": "0x80408220"
+  },
+  "sha256": "7d45c75d16adda09b012e8f7b311a28e5ac138297ff1ff24a407ce418bcca1cb",
+  "versao": 2,
+  "pid": 30704,
+  "esperado": {
+    "def_idx": "00000000",
+    "def_l3": "00000002",
+    "mailbox": "0000000100000005c34a00004102926bc3d70000"
+  },
+  "savestate": {
+    "caminho": "02-implementacao\\C-dolphin\\perfis\\dolphin1\\StateSaves\\RUFEMV.s07",
+    "tamanho": 28891580,
+    "mtime": "2026-12-21T02:09:40",
+    "sha256": "250075d4f155be0c46fe1df913e88d14bc810f97af5dc968b62791155e817a52"
+  }
+}

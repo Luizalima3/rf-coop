@@ -1530,3 +1530,29 @@ offline.
   global. A arquitetura P2 permanece **PROVÁVEL**, não provada.
 - Detalhe: `analises/TABELA_DEPENDENCIAS_CICLO_PLAYER.md`.
 
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 37 (slot 9 x primeira carga do slot 5):**
+> - Slot 9 reconstruido na captura: `0->2->0->2->0`, mesmo objeto pre-alocado,
+>   raiz liberada e recriada no MESMO endereco, refcounts L1/L3 `1->0->1->0`.
+>   Reutilizacao do slot 9: CONFIRMADA DINAMICAMENTE; mecanismo **B**.
+> - Recursos do slot 9 (`L1=44,L2=44,L3=23`) NAO sao compartilhados com o slot 5
+>   (`0x1B`: `25/25/12`; PC00N: `0/0/2`).
+> - Analisador preserva contexto por transicao; reutilizacao exige a ordem
+>   `despawn -> recarga -> ativacao` (`0->2` direto conta).
+> - `preflight()` ampliado: `pool[5]` valido, `+0x260==0`, `+0x70==0`, slot 5 fora
+>   da lista. `+0x254` NAO e indicador de ativo/inativo.
+> - Slot 5: reutilizacao NAO COMPROVADA; `REUTILIZACAO_SLOT5_COMPROVADA = False`;
+>   `--apply` de producao bloqueado; primeira carga PC00N NAO REALIZADA.
+> - Decisao: **APROVADA PARA PREPARACAO** de um experimento isolado de primeira
+>   carga (savestate recuperavel + recuperacao manual). Detalhe:
+>   `investigacao/TAREFA_37_REUTILIZACAO_SLOT9_PRIMEIRA_CARGA_SLOT5.md`.
+
+> **ATUALIZACAO (21/12/2026) - tentativa de primeira carga do slot 5 (REVERTIDA):**
+> Executada UMA vez no Dolphin PID 30704 com savestate de recuperacao: preflight
+> ok e escritas verificadas (def idx 0x19->0, L3 0xC->2, mailbox), mas o
+> dispatcher do hook estava CONGELADO (loop de update de atores parado) -
+> mailbox nao consumida e slot 5 nao ativou. Rollback por valor esperado
+> restaurou as 3 regioes; slot 5 verificado livre; NENHUM ator criado.
+> Guarda nova: `exigir_dispatcher_avancando` antes de escrever. Corrigido o
+> preflight: L12[0] = (0,0) (DOL + RAM) e hook validado pelo destino do branch.
+> `REUTILIZACAO_SLOT5_COMPROVADA` continua False.

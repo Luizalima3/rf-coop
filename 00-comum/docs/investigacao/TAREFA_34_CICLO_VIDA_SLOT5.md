@@ -333,8 +333,12 @@ a partir de t+57 s, em gameplay normal.
   ativado, despawnado, recarregado e despawnado de novo - reutilizacao dinamica
   de um slot secundario. O padrao 0 -> 2 direto e o caminho de `FUN_80072D2C:69`
   (recurso ja carregado), por isso nao houve estado 1.
-- No despawn: `+0x30` estado 2 -> 0, raiz -> 0, `+0x260` 1 -> 0 e remocao da lista
-  (D). O reset para 0 por `FUN_80073544` (T34) fica consistente.
+- No despawn: a word de estado do slot (`0x804866FC + slot*0x34`, equivalente a
+  `0x804866E4 + slot*0x34 + 0x18`) passou de 2 para 0, a raiz `+0x70` foi para 0,
+  `+0x260` de 1 para 0 e o ator saiu da lista (D). O reset para 0 por
+  `FUN_80073544` (T34) fica consistente. (Correcao: a versao anterior escrevia
+  "`+0x30` estado" - `+0x30` e o ponteiro da matriz pai; o estado fica no bloco
+  acima, nao em `+0x30`.)
 - `ator+0x254` e dinamico: 4 -> 0 na ativacao e assume 0/1/2 durante a vida (D);
   nao e um marcador fixo de "inativo".
 - **Slot 5**: nunca saiu do estado 0 nesta captura - nao foi observado.
