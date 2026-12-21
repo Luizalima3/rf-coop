@@ -1,0 +1,3751 @@
+{
+ "origem": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N_model.bin",
+ "origem_sha256": "6c240891f42a71f9e3eb94ca122381bc91342c7fe7a6dc0a3ec09609b4082558",
+ "destino": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N_model.bin",
+ "destino_sha256": "6c240891f42a71f9e3eb94ca122381bc91342c7fe7a6dc0a3ec09609b4082558",
+ "origem_ossos": 59,
+ "destino_ossos": 59,
+ "contagem_status": {
+  "EXATA": 59,
+  "CANDIDATA": 0,
+  "SEM": 0
+ },
+ "pai": {
+  "consistente": 59,
+  "inconsistente": 0,
+  "pai_do_destino_nao_mapeado": 0,
+  "exemplos_inconsistentes": []
+ },
+ "comparacao_local_resumo": {
+  "pares": 59,
+  "compativeis": 59,
+  "motivos": {
+   "elementos": 0,
+   "translacao": 0,
+   "escala": 0,
+   "reflexao": 0,
+   "cisalhamento": 0,
+   "singular": 0
+  }
+ },
+ "destino_sem_origem": [],
+ "tabela": [
+  {
+   "origem_indice": 0,
+   "origem_nome": "BIP01",
+   "origem_id": "0x7518B814",
+   "origem_parent": null,
+   "status": "EXATA",
+   "destino_indice": 0,
+   "destino_nome": "BIP01",
+   "destino_id": "0x7518B814",
+   "destino_parent": null,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 1,
+   "origem_nome": "BIP01 PELVIS",
+   "origem_id": "0xDAE253CF",
+   "origem_parent": 0,
+   "status": "EXATA",
+   "destino_indice": 1,
+   "destino_nome": "BIP01 PELVIS",
+   "destino_id": "0xDAE253CF",
+   "destino_parent": 0,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 2,
+   "origem_nome": "WEAPON_L",
+   "origem_id": "0xA5D4DC95",
+   "origem_parent": 0,
+   "status": "EXATA",
+   "destino_indice": 2,
+   "destino_nome": "WEAPON_L",
+   "destino_id": "0xA5D4DC95",
+   "destino_parent": 0,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 3,
+   "origem_nome": "WEAPON_R",
+   "origem_id": "0xA5D4DC9B",
+   "origem_parent": 0,
+   "status": "EXATA",
+   "destino_indice": 3,
+   "destino_nome": "WEAPON_R",
+   "destino_id": "0xA5D4DC9B",
+   "destino_parent": 0,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 4,
+   "origem_nome": "BIP01 SPINE",
+   "origem_id": "0xB7FE9B13",
+   "origem_parent": 1,
+   "status": "EXATA",
+   "destino_indice": 4,
+   "destino_nome": "BIP01 SPINE",
+   "destino_id": "0xB7FE9B13",
+   "destino_parent": 1,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 5,
+   "origem_nome": "BIP01 L THIGH",
+   "origem_id": "0x4088051C",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 5,
+   "destino_nome": "BIP01 L THIGH",
+   "destino_id": "0x4088051C",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 6,
+   "origem_nome": "BIP01 R THIGH",
+   "origem_id": "0xE8970EC2",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 6,
+   "destino_nome": "BIP01 R THIGH",
+   "destino_id": "0xE8970EC2",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 7,
+   "origem_nome": "BIP01 SPINE1",
+   "origem_id": "0x7740FD5C",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 7,
+   "destino_nome": "BIP01 SPINE1",
+   "destino_id": "0x7740FD5C",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 8,
+   "origem_nome": "PC00_OL1",
+   "origem_id": "0x870A82A6",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 8,
+   "destino_nome": "PC00_OL1",
+   "destino_id": "0x870A82A6",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 9,
+   "origem_nome": "PC00_OL2",
+   "origem_id": "0x870A82A7",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 9,
+   "destino_nome": "PC00_OL2",
+   "destino_id": "0x870A82A7",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 10,
+   "origem_nome": "PC00_OR1",
+   "origem_id": "0x870A85DC",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 10,
+   "destino_nome": "PC00_OR1",
+   "destino_id": "0x870A85DC",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 11,
+   "origem_nome": "PC00_OR2",
+   "origem_id": "0x870A85DD",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 11,
+   "destino_nome": "PC00_OR2",
+   "destino_id": "0x870A85DD",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 12,
+   "origem_nome": "PC00_W",
+   "origem_id": "0x780FEB01",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 12,
+   "destino_nome": "PC00_W",
+   "destino_id": "0x780FEB01",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 13,
+   "origem_nome": "SKIRT_00",
+   "origem_id": "0xBD9F1DBC",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 13,
+   "destino_nome": "SKIRT_00",
+   "destino_id": "0xBD9F1DBC",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 14,
+   "origem_nome": "SKIRT_01",
+   "origem_id": "0xBD9F1DBD",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 14,
+   "destino_nome": "SKIRT_01",
+   "destino_id": "0xBD9F1DBD",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 15,
+   "origem_nome": "SKIRT_02",
+   "origem_id": "0xBD9F1DBE",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 15,
+   "destino_nome": "SKIRT_02",
+   "destino_id": "0xBD9F1DBE",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 16,
+   "origem_nome": "SKIRT_03",
+   "origem_id": "0xBD9F1DBF",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 16,
+   "destino_nome": "SKIRT_03",
+   "destino_id": "0xBD9F1DBF",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 17,
+   "origem_nome": "SKIRT_04",
+   "origem_id": "0xBD9F1DC0",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 17,
+   "destino_nome": "SKIRT_04",
+   "destino_id": "0xBD9F1DC0",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 18,
+   "origem_nome": "SKIRT_05",
+   "origem_id": "0xBD9F1DC1",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 18,
+   "destino_nome": "SKIRT_05",
+   "destino_id": "0xBD9F1DC1",
+   "destino_parent": 4,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 19,
+   "origem_nome": "BIP01 L CALF",
+   "origem_id": "0xDE175FAE",
+   "origem_parent": 5,
+   "status": "EXATA",
+   "destino_indice": 19,
+   "destino_nome": "BIP01 L CALF",
+   "destino_id": "0xDE175FAE",
+   "destino_parent": 5,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 20,
+   "origem_nome": "BIP01 R CALF",
+   "origem_id": "0x49D436A4",
+   "origem_parent": 6,
+   "status": "EXATA",
+   "destino_indice": 20,
+   "destino_nome": "BIP01 R CALF",
+   "destino_id": "0x49D436A4",
+   "destino_parent": 6,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 21,
+   "origem_nome": "BIP01 SPINE2",
+   "origem_id": "0x7740FD5D",
+   "origem_parent": 7,
+   "status": "EXATA",
+   "destino_indice": 21,
+   "destino_nome": "BIP01 SPINE2",
+   "destino_id": "0x7740FD5D",
+   "destino_parent": 7,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 22,
+   "origem_nome": "SKIRT_00A",
+   "origem_id": "0x7A26E9DD",
+   "origem_parent": 13,
+   "status": "EXATA",
+   "destino_indice": 22,
+   "destino_nome": "SKIRT_00A",
+   "destino_id": "0x7A26E9DD",
+   "destino_parent": 13,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 23,
+   "origem_nome": "SKIRT_01A",
+   "origem_id": "0x7A26EA66",
+   "origem_parent": 14,
+   "status": "EXATA",
+   "destino_indice": 23,
+   "destino_nome": "SKIRT_01A",
+   "destino_id": "0x7A26EA66",
+   "destino_parent": 14,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 24,
+   "origem_nome": "SKIRT_02A",
+   "origem_id": "0x7A26EAEF",
+   "origem_parent": 15,
+   "status": "EXATA",
+   "destino_indice": 24,
+   "destino_nome": "SKIRT_02A",
+   "destino_id": "0x7A26EAEF",
+   "destino_parent": 15,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 25,
+   "origem_nome": "SKIRT_03A",
+   "origem_id": "0x7A26EB78",
+   "origem_parent": 16,
+   "status": "EXATA",
+   "destino_indice": 25,
+   "destino_nome": "SKIRT_03A",
+   "destino_id": "0x7A26EB78",
+   "destino_parent": 16,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 26,
+   "origem_nome": "SKIRT_04A",
+   "origem_id": "0x7A26EC01",
+   "origem_parent": 17,
+   "status": "EXATA",
+   "destino_indice": 26,
+   "destino_nome": "SKIRT_04A",
+   "destino_id": "0x7A26EC01",
+   "destino_parent": 17,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.000001,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.000001,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 27,
+   "origem_nome": "SKIRT_05A",
+   "origem_id": "0x7A26EC8A",
+   "origem_parent": 18,
+   "status": "EXATA",
+   "destino_indice": 27,
+   "destino_nome": "SKIRT_05A",
+   "destino_id": "0x7A26EC8A",
+   "destino_parent": 18,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.000001,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.000001,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 28,
+   "origem_nome": "BIP01 L FOOT",
+   "origem_id": "0xDE9118D0",
+   "origem_parent": 19,
+   "status": "EXATA",
+   "destino_indice": 28,
+   "destino_nome": "BIP01 L FOOT",
+   "destino_id": "0xDE9118D0",
+   "destino_parent": 19,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 29,
+   "origem_nome": "BIP01 NECK",
+   "origem_id": "0x2054AD6D",
+   "origem_parent": 21,
+   "status": "EXATA",
+   "destino_indice": 29,
+   "destino_nome": "BIP01 NECK",
+   "destino_id": "0x2054AD6D",
+   "destino_parent": 21,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 30,
+   "origem_nome": "BIP01 R FOOT",
+   "origem_id": "0x4A4DEFC6",
+   "origem_parent": 20,
+   "status": "EXATA",
+   "destino_indice": 30,
+   "destino_nome": "BIP01 R FOOT",
+   "destino_id": "0x4A4DEFC6",
+   "destino_parent": 20,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 31,
+   "origem_nome": "SKIRT_00B",
+   "origem_id": "0x7A26E9DE",
+   "origem_parent": 22,
+   "status": "EXATA",
+   "destino_indice": 31,
+   "destino_nome": "SKIRT_00B",
+   "destino_id": "0x7A26E9DE",
+   "destino_parent": 22,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 32,
+   "origem_nome": "SKIRT_01B",
+   "origem_id": "0x7A26EA67",
+   "origem_parent": 23,
+   "status": "EXATA",
+   "destino_indice": 32,
+   "destino_nome": "SKIRT_01B",
+   "destino_id": "0x7A26EA67",
+   "destino_parent": 23,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 33,
+   "origem_nome": "SKIRT_02B",
+   "origem_id": "0x7A26EAF0",
+   "origem_parent": 24,
+   "status": "EXATA",
+   "destino_indice": 33,
+   "destino_nome": "SKIRT_02B",
+   "destino_id": "0x7A26EAF0",
+   "destino_parent": 24,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 34,
+   "origem_nome": "SKIRT_03B",
+   "origem_id": "0x7A26EB79",
+   "origem_parent": 25,
+   "status": "EXATA",
+   "destino_indice": 34,
+   "destino_nome": "SKIRT_03B",
+   "destino_id": "0x7A26EB79",
+   "destino_parent": 25,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 35,
+   "origem_nome": "SKIRT_04B",
+   "origem_id": "0x7A26EC02",
+   "origem_parent": 26,
+   "status": "EXATA",
+   "destino_indice": 35,
+   "destino_nome": "SKIRT_04B",
+   "destino_id": "0x7A26EC02",
+   "destino_parent": 26,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 36,
+   "origem_nome": "SKIRT_05B",
+   "origem_id": "0x7A26EC8B",
+   "origem_parent": 27,
+   "status": "EXATA",
+   "destino_indice": 36,
+   "destino_nome": "SKIRT_05B",
+   "destino_id": "0x7A26EC8B",
+   "destino_parent": 27,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 37,
+   "origem_nome": "BIP01 HEAD",
+   "origem_id": "0x1F69423E",
+   "origem_parent": 29,
+   "status": "EXATA",
+   "destino_indice": 37,
+   "destino_nome": "BIP01 HEAD",
+   "destino_id": "0x1F69423E",
+   "destino_parent": 29,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 38,
+   "origem_nome": "BIP01 L CLAVICL",
+   "origem_id": "0xFA79D226",
+   "origem_parent": 29,
+   "status": "EXATA",
+   "destino_indice": 38,
+   "destino_nome": "BIP01 L CLAVICL",
+   "destino_id": "0xFA79D226",
+   "destino_parent": 29,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 39,
+   "origem_nome": "BIP01 L TOE0",
+   "origem_id": "0xE0B66030",
+   "origem_parent": 28,
+   "status": "EXATA",
+   "destino_indice": 39,
+   "destino_nome": "BIP01 L TOE0",
+   "destino_id": "0xE0B66030",
+   "destino_parent": 28,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 40,
+   "origem_nome": "BIP01 R CLAVICL",
+   "origem_id": "0x70FC35AC",
+   "origem_parent": 29,
+   "status": "EXATA",
+   "destino_indice": 40,
+   "destino_nome": "BIP01 R CLAVICL",
+   "destino_id": "0x70FC35AC",
+   "destino_parent": 29,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 41,
+   "origem_nome": "BIP01 R TOE0",
+   "origem_id": "0x4C733726",
+   "origem_parent": 30,
+   "status": "EXATA",
+   "destino_indice": 41,
+   "destino_nome": "BIP01 R TOE0",
+   "destino_id": "0x4C733726",
+   "destino_parent": 30,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 42,
+   "origem_nome": "BIP01 L UPPERAR",
+   "origem_id": "0x1D81D30F",
+   "origem_parent": 38,
+   "status": "EXATA",
+   "destino_indice": 42,
+   "destino_nome": "BIP01 L UPPERAR",
+   "destino_id": "0x1D81D30F",
+   "destino_parent": 38,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 43,
+   "origem_nome": "BIP01 R UPPERAR",
+   "origem_id": "0x94043695",
+   "origem_parent": 40,
+   "status": "EXATA",
+   "destino_indice": 43,
+   "destino_nome": "BIP01 R UPPERAR",
+   "destino_id": "0x94043695",
+   "destino_parent": 40,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 44,
+   "origem_nome": "PC00_EYE00",
+   "origem_id": "0xE99F9CF5",
+   "origem_parent": 37,
+   "status": "EXATA",
+   "destino_indice": 44,
+   "destino_nome": "PC00_EYE00",
+   "destino_id": "0xE99F9CF5",
+   "destino_parent": 37,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 45,
+   "origem_nome": "PC00_EYE01",
+   "origem_id": "0xE99F9CF6",
+   "origem_parent": 37,
+   "status": "EXATA",
+   "destino_indice": 45,
+   "destino_nome": "PC00_EYE01",
+   "destino_id": "0xE99F9CF6",
+   "destino_parent": 37,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 46,
+   "origem_nome": "PC00_F",
+   "origem_id": "0x780FEAF0",
+   "origem_parent": 37,
+   "status": "EXATA",
+   "destino_indice": 46,
+   "destino_nome": "PC00_F",
+   "destino_id": "0x780FEAF0",
+   "destino_parent": 37,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 47,
+   "origem_nome": "BIP01 L FOREARM",
+   "origem_id": "0x66B683BC",
+   "origem_parent": 42,
+   "status": "EXATA",
+   "destino_indice": 47,
+   "destino_nome": "BIP01 L FOREARM",
+   "destino_id": "0x66B683BC",
+   "destino_parent": 42,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 48,
+   "origem_nome": "BIP01 R FOREARM",
+   "origem_id": "0xDD38E742",
+   "origem_parent": 43,
+   "status": "EXATA",
+   "destino_indice": 48,
+   "destino_nome": "BIP01 R FOREARM",
+   "destino_id": "0xDD38E742",
+   "destino_parent": 43,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 49,
+   "origem_nome": "BIP01 L HAND",
+   "origem_id": "0xDEDB8E7B",
+   "origem_parent": 47,
+   "status": "EXATA",
+   "destino_indice": 49,
+   "destino_nome": "BIP01 L HAND",
+   "destino_id": "0xDEDB8E7B",
+   "destino_parent": 47,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 50,
+   "origem_nome": "BIP01 R HAND",
+   "origem_id": "0x4A986571",
+   "origem_parent": 48,
+   "status": "EXATA",
+   "destino_indice": 50,
+   "destino_nome": "BIP01 R HAND",
+   "destino_id": "0x4A986571",
+   "destino_parent": 48,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 51,
+   "origem_nome": "BIP01 L YUBI0",
+   "origem_id": "0xAB808F89",
+   "origem_parent": 49,
+   "status": "EXATA",
+   "destino_indice": 51,
+   "destino_nome": "BIP01 L YUBI0",
+   "destino_id": "0xAB808F89",
+   "destino_parent": 49,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 52,
+   "origem_nome": "BIP01 L YUBI1",
+   "origem_id": "0xAB808F8A",
+   "origem_parent": 49,
+   "status": "EXATA",
+   "destino_indice": 52,
+   "destino_nome": "BIP01 L YUBI1",
+   "destino_id": "0xAB808F8A",
+   "destino_parent": 49,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 1e-06,
+    "cisalhamento_destino": 1e-06,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 53,
+   "origem_nome": "BIP01 L YUBI2",
+   "origem_id": "0xAB808F8B",
+   "origem_parent": 49,
+   "status": "EXATA",
+   "destino_indice": 53,
+   "destino_nome": "BIP01 L YUBI2",
+   "destino_id": "0xAB808F8B",
+   "destino_parent": 49,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 1e-06,
+    "cisalhamento_destino": 1e-06,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 54,
+   "origem_nome": "BIP01 R YUBI0",
+   "origem_id": "0x538F992F",
+   "origem_parent": 50,
+   "status": "EXATA",
+   "destino_indice": 54,
+   "destino_nome": "BIP01 R YUBI0",
+   "destino_id": "0x538F992F",
+   "destino_parent": 50,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 55,
+   "origem_nome": "BIP01 R YUBI1",
+   "origem_id": "0x538F9930",
+   "origem_parent": 50,
+   "status": "EXATA",
+   "destino_indice": 55,
+   "destino_nome": "BIP01 R YUBI1",
+   "destino_id": "0x538F9930",
+   "destino_parent": 50,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 1e-06,
+    "cisalhamento_destino": 1e-06,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 56,
+   "origem_nome": "BIP01 R YUBI2",
+   "origem_id": "0x538F9931",
+   "origem_parent": 50,
+   "status": "EXATA",
+   "destino_indice": 56,
+   "destino_nome": "BIP01 R YUBI2",
+   "destino_id": "0x538F9931",
+   "destino_parent": 50,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 1e-06,
+    "cisalhamento_destino": 1e-06,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 57,
+   "origem_nome": "PC00_B",
+   "origem_id": "0x780FEAEC",
+   "origem_parent": null,
+   "status": "EXATA",
+   "destino_indice": 57,
+   "destino_nome": "PC00_B",
+   "destino_id": "0x780FEAEC",
+   "destino_parent": null,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  },
+  {
+   "origem_indice": 58,
+   "origem_nome": "PC00_S",
+   "origem_id": "0x780FEAFD",
+   "origem_parent": null,
+   "status": "EXATA",
+   "destino_indice": 58,
+   "destino_nome": "PC00_S",
+   "destino_id": "0x780FEAFD",
+   "destino_parent": null,
+   "mundo_max_diff": 0.0,
+   "comparacao_mundo": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 0.0,
+    "translacao_max_diff": 0.0,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
+   },
+   "convencao_local": "H: mundo = local x pai"
+  }
+ ]
+}

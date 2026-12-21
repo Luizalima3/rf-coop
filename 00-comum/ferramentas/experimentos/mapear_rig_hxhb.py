@@ -1,8 +1,12 @@
 """Mapeia dois esqueletos HXHB (origem -> destino) por identidade de osso.
 
-Identidade = (nome de 16 bytes, id u32). Compara tambem:
-  - correspondencia de pai (o pai do osso na origem mapeia para o pai no destino?);
-  - compatibilidade da matriz de referencia em +0x70 (mesma transformacao?).
+Identidade = (nome de 16 bytes, id u32). Para cada osso mapeado compara a
+transformacao de referencia completa em +0x70 (12 valores) usando decomposicao
+polar (SVD): translacao (3), parte linear (9), rotacao (R), escala (valores
+singulares), cisalhamento (residuo simetrico) e reflexao (det(R) < 0).
+
+Nada e considerado compativel apenas por angulo ou norma: a decisao usa
+TOL_MATRIZ sobre os 12 elementos e reporta os motivos da incompatibilidade.
 
 Status por osso da origem:
   EXATA   nome e id iguais;
@@ -16,13 +20,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
+
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from parsear_hxhb import parsear  # noqa: E402
 
 TOL_MATRIZ = 1e-3
+TOL_CISALHAMENTO = 1e-3
 
 
 def mul(A, B):
@@ -57,21 +65,78 @@ def inv_afim(M):
             R[6], R[7], R[8], t_inv[2]]
 
 
-def angulo_rotacao(M) -> float:
-    """Angulo (graus) da parte 3x3 assumindo rotacao pura (escala 1)."""
-    traco = M[0] + M[5] + M[10]
-    c = max(-1.0, min(1.0, (traco - 1.0) / 2.0))
-    return round(180.0 / 3.141592653589793 * __import__("math").acos(c), 3)
+def linear(M) -> np.ndarray:
+    return np.array([[M[0], M[1], M[2]], [M[4], M[5], M[6]], [M[8], M[9], M[10]]],
+                    dtype=float)
 
 
-def norma_translacao(M) -> float:
-    return round((M[3] ** 2 + M[7] ** 2 + M[11] ** 2) ** 0.5, 4)
+def decompor(M) -> dict:
+    """Decomposicao polar M = R x S (R ortogonal, S simetrica PSD) por SVD."""
+    L = linear(M)
+    U, sv, Vt = np.linalg.svd(L)
+    R = U @ Vt
+    S = (Vt.T * sv) @ Vt
+    det = float(np.linalg.det(R))
+    escala = [round(float(x), 6) for x in sv]
+    diag = max(escala) if max(escala) > 1e-9 else 1.0
+    cisalhamento = round(max(abs(S[0, 1]), abs(S[0, 2]), abs(S[1, 2])) / diag, 6)
+    return {
+        "translacao": [round(M[3], 6), round(M[7], 6), round(M[11], 6)],
+        "R": R,
+        "S": S,
+        "escala": escala,
+        "det_R": round(det, 6),
+        "reflexao": det < 0,
+        "cisalhamento_rel": cisalhamento,
+        "singular": bool(min(escala) < 1e-9),
+    }
 
 
-def diferenca_matriz(a, b) -> float:
-    if not a or not b:
-        return float("inf")
-    return max(abs(x - y) for x, y in zip(a, b))
+def angulo_entre_rotacoes(RA, RB) -> float:
+    c = (float(np.trace(RA.T @ RB)) - 1.0) / 2.0
+    c = max(-1.0, min(1.0, c))
+    return round(math.degrees(math.acos(c)), 3)
+
+
+def comparar(A, B, tol: float = TOL_MATRIZ) -> dict:
+    """Comparacao completa de duas matrizes 3x4 (12 valores)."""
+    da, db = decompor(A), decompor(B)
+    elems = max(abs(x - y) for x, y in zip(A, B))
+    transl = max(abs(x - y) for x, y in zip(A[3::4], B[3::4]))
+    lineares = max(abs(x - y) for x, y in
+                   zip([A[0], A[1], A[2], A[4], A[5], A[6], A[8], A[9], A[10]],
+                       [B[0], B[1], B[2], B[4], B[5], B[6], B[8], B[9], B[10]]))
+    escala = max(abs(x - y) for x, y in zip(da["escala"], db["escala"]))
+    motivos = []
+    if elems > tol:
+        motivos.append("elementos")
+    if transl > tol:
+        motivos.append("translacao")
+    if da["reflexao"] != db["reflexao"]:
+        motivos.append("reflexao")
+    if max(da["cisalhamento_rel"], db["cisalhamento_rel"]) > TOL_CISALHAMENTO:
+        motivos.append("cisalhamento")
+    if da["singular"] or db["singular"]:
+        motivos.append("singular")
+    if escala > tol:
+        motivos.append("escala")
+    return {
+        "compativel": not motivos,
+        "motivos": motivos,
+        "elementos_max_diff": round(elems, 6),
+        "translacao_max_diff": round(transl, 6),
+        "linear_max_diff": round(lineares, 6),
+        "angulo_rotacao_graus": angulo_entre_rotacoes(da["R"], db["R"]),
+        "escala_origem": da["escala"],
+        "escala_destino": db["escala"],
+        "escala_max_diff": round(escala, 6),
+        "cisalhamento_origem": da["cisalhamento_rel"],
+        "cisalhamento_destino": db["cisalhamento_rel"],
+        "reflexao_origem": da["reflexao"],
+        "reflexao_destino": db["reflexao"],
+        "singular_origem": da["singular"],
+        "singular_destino": db["singular"],
+    }
 
 
 def mapear(origem: dict, destino: dict) -> dict:
@@ -103,28 +168,21 @@ def mapear(origem: dict, destino: dict) -> dict:
             "destino_nome": destino_b["nome"] if destino_b else None,
             "destino_id": destino_b["id"] if destino_b else None,
             "destino_parent": destino_b["parent_0x68"] if destino_b else None,
-            "diff_matriz_ref": round(diferenca_matriz(b["matriz_ref_0x70"],
-                                                     destino_b["matriz_ref_0x70"]), 6)
-            if destino_b else None,
         }
         if destino_b:
-            # transformacao local de referencia: mundo = local x pai
-            # (convencao do callback +0x58: dest = local x parent)
             pai_s = origem["ossos"][b["parent_0x68"]]["matriz_ref_0x70"] if b["parent_0x68"] is not None else None
             pai_t = destino["ossos"][destino_b["parent_0x68"]]["matriz_ref_0x70"] if destino_b["parent_0x68"] is not None else None
             loc_s = mul(b["matriz_ref_0x70"], inv_afim(pai_s)) if pai_s else b["matriz_ref_0x70"]
             loc_t = mul(destino_b["matriz_ref_0x70"], inv_afim(pai_t)) if pai_t else destino_b["matriz_ref_0x70"]
-            linha["local_ref_origem"] = {
-                "transl_norma": norma_translacao(loc_s), "rotacao_graus": angulo_rotacao(loc_s)}
-            linha["local_ref_destino"] = {
-                "transl_norma": norma_translacao(loc_t), "rotacao_graus": angulo_rotacao(loc_t)}
-            linha["local_ref_compat"] = (
-                abs(norma_translacao(loc_s) - norma_translacao(loc_t)) < 1e-2 and
-                abs(angulo_rotacao(loc_s) - angulo_rotacao(loc_t)) < 0.5)
+            linha["mundo_max_diff"] = round(
+                max(abs(x - y) for x, y in zip(b["matriz_ref_0x70"], destino_b["matriz_ref_0x70"])), 6)
+            linha["comparacao_mundo"] = comparar(b["matriz_ref_0x70"], destino_b["matriz_ref_0x70"])
+            linha["comparacao_local"] = comparar(loc_s, loc_t)
+            # H: convencao mundo = local x pai; a semantica de +0x70 e P (ver auditoria §24)
+            linha["convencao_local"] = "H: mundo = local x pai"
         tabela.append(linha)
-    # consistencia de pai entre os mapeados
     indice_para_linha = {l["origem_indice"]: l for l in tabela}
-    pai_consistente = pai_inconsistente = pai_sem_par = pai_nao_mapeado = 0
+    pai_consistente = pai_inconsistente = pai_nao_mapeado = 0
     exemplos_inconsistentes = []
     for l in tabela:
         if l["destino_indice"] is None:
@@ -145,15 +203,25 @@ def mapear(origem: dict, destino: dict) -> dict:
     contagem = {"EXATA": 0, "CANDIDATA": 0, "SEM": 0}
     for l in tabela:
         contagem[l["status"]] += 1
+    pareados = [l for l in tabela if l.get("comparacao_local")]
     return {
         "origem": origem["arquivo"],
+        "origem_sha256": origem.get("sha256"),
         "destino": destino["arquivo"],
+        "destino_sha256": destino.get("sha256"),
         "origem_ossos": origem["contagem"],
         "destino_ossos": destino["contagem"],
         "contagem_status": contagem,
         "pai": {"consistente": pai_consistente, "inconsistente": pai_inconsistente,
                 "pai_do_destino_nao_mapeado": pai_nao_mapeado,
                 "exemplos_inconsistentes": exemplos_inconsistentes},
+        "comparacao_local_resumo": {
+            "pares": len(pareados),
+            "compativeis": sum(1 for l in pareados if l["comparacao_local"]["compativel"]),
+            "motivos": {m: sum(1 for l in pareados if m in l["comparacao_local"]["motivos"])
+                        for m in ("elementos", "translacao", "escala", "reflexao",
+                                  "cisalhamento", "singular")},
+        },
         "destino_sem_origem": [b["nome"] for b in destino["ossos"]
                                if b["indice"] not in
                                {l["destino_indice"] for l in tabela if l["destino_indice"] is not None}],
@@ -172,6 +240,7 @@ def main(argv=None) -> int:
     print(f"status: {r['contagem_status']}")
     print(f"pai: {r['pai']['consistente']} consistentes, {r['pai']['inconsistente']} inconsistentes, "
           f"{r['pai']['pai_do_destino_nao_mapeado']} nao mapeados")
+    print(f"comparacao local: {r['comparacao_local_resumo']}")
     print(f"destino sem origem ({len(r['destino_sem_origem'])}): {r['destino_sem_origem']}")
     for l in r["tabela"]:
         if l["status"] != "EXATA":

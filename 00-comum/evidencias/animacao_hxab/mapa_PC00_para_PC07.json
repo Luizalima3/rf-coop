@@ -1,6 +1,8 @@
 {
  "origem": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N_model.bin",
+ "origem_sha256": "6c240891f42a71f9e3eb94ca122381bc91342c7fe7a6dc0a3ec09609b4082558",
  "destino": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L_model.bin",
+ "destino_sha256": "9567835f6d198f46483e78a31ccee0ca159a534ce709a81ed4cdc138f61984df",
  "origem_ossos": 59,
  "destino_ossos": 73,
  "contagem_status": {
@@ -13,6 +15,18 @@
   "inconsistente": 0,
   "pai_do_destino_nao_mapeado": 0,
   "exemplos_inconsistentes": []
+ },
+ "comparacao_local_resumo": {
+  "pares": 29,
+  "compativeis": 1,
+  "motivos": {
+   "elementos": 28,
+   "translacao": 28,
+   "escala": 0,
+   "reflexao": 0,
+   "cisalhamento": 0,
+   "singular": 0
+  }
  },
  "destino_sem_origem": [
   "BIP01 PROP1",
@@ -71,16 +85,64 @@
    "destino_nome": "BIP01",
    "destino_id": "0x7518B814",
    "destino_parent": null,
-   "diff_matriz_ref": 2.267121,
-   "local_ref_origem": {
-    "transl_norma": 81.5181,
-    "rotacao_graus": 90.0
+   "mundo_max_diff": 2.267121,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 2.267121,
+    "translacao_max_diff": 2.267121,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 83.7852,
-    "rotacao_graus": 90.0
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 2.267121,
+    "translacao_max_diff": 2.267121,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 1,
@@ -92,16 +154,61 @@
    "destino_nome": "BIP01 PELVIS",
    "destino_id": "0xDAE253CF",
    "destino_parent": 0,
-   "diff_matriz_ref": 2.267121,
-   "local_ref_origem": {
-    "transl_norma": 0.0,
-    "rotacao_graus": 120.0
+   "mundo_max_diff": 2.267121,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 2.267121,
+    "translacao_max_diff": 2.267121,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 0.0,
-    "rotacao_graus": 120.0
+   "comparacao_local": {
+    "compativel": true,
+    "motivos": [],
+    "elementos_max_diff": 1e-06,
+    "translacao_max_diff": 1e-06,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": true
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 2,
@@ -112,8 +219,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 3,
@@ -124,8 +230,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 4,
@@ -137,16 +242,64 @@
    "destino_nome": "BIP01 SPINE",
    "destino_id": "0xB7FE9B13",
    "destino_parent": 1,
-   "diff_matriz_ref": 2.354492,
-   "local_ref_origem": {
-    "transl_norma": 9.4224,
-    "rotacao_graus": 0.0
+   "mundo_max_diff": 2.354492,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 2.354492,
+    "translacao_max_diff": 2.354492,
+    "linear_max_diff": 1e-06,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 9.4256,
-    "rotacao_graus": 0.0
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 0.722213,
+    "translacao_max_diff": 0.722213,
+    "linear_max_diff": 1e-06,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": true
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 5,
@@ -158,16 +311,64 @@
    "destino_nome": "BIP01 L THIGH",
    "destino_id": "0x4088051C",
    "destino_parent": 4,
-   "diff_matriz_ref": 8.816756,
-   "local_ref_origem": {
-    "transl_norma": 12.422,
-    "rotacao_graus": 173.439
+   "mundo_max_diff": 8.816756,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 8.816756,
+    "translacao_max_diff": 8.816756,
+    "linear_max_diff": 0.092594,
+    "angulo_rotacao_graus": 5.939,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 11.5786,
-    "rotacao_graus": 178.75
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 1.032029,
+    "translacao_max_diff": 1.032029,
+    "linear_max_diff": 0.092583,
+    "angulo_rotacao_graus": 5.939,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 6,
@@ -179,16 +380,64 @@
    "destino_nome": "BIP01 R THIGH",
    "destino_id": "0xE8970EC2",
    "destino_parent": 4,
-   "diff_matriz_ref": 8.816767,
-   "local_ref_origem": {
-    "transl_norma": 12.4219,
-    "rotacao_graus": 173.439
+   "mundo_max_diff": 8.816767,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 8.816767,
+    "translacao_max_diff": 8.816767,
+    "linear_max_diff": 0.092595,
+    "angulo_rotacao_graus": 5.939,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 11.5786,
-    "rotacao_graus": 178.75
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 1.03203,
+    "translacao_max_diff": 1.03203,
+    "linear_max_diff": 0.092584,
+    "angulo_rotacao_graus": 5.939,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     0.999999,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 7,
@@ -200,16 +449,64 @@
    "destino_nome": "BIP01 SPINE1",
    "destino_id": "0x7740FD5C",
    "destino_parent": 4,
-   "diff_matriz_ref": 11.023887,
-   "local_ref_origem": {
-    "transl_norma": 10.4235,
-    "rotacao_graus": 0.0
+   "mundo_max_diff": 11.023887,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 11.023887,
+    "translacao_max_diff": 11.023887,
+    "linear_max_diff": 0.113183,
+    "angulo_rotacao_graus": 6.499,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 10.6316,
-    "rotacao_graus": 6.498
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 1.205958,
+    "translacao_max_diff": 1.205958,
+    "linear_max_diff": 0.113178,
+    "angulo_rotacao_graus": 6.499,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 8,
@@ -220,8 +517,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 9,
@@ -232,8 +528,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 10,
@@ -244,8 +539,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 11,
@@ -256,8 +550,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 12,
@@ -268,8 +561,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 13,
@@ -280,8 +572,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 14,
@@ -292,8 +583,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 15,
@@ -304,8 +594,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 16,
@@ -316,8 +605,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 17,
@@ -328,8 +616,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 18,
@@ -340,8 +627,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 19,
@@ -353,16 +639,64 @@
    "destino_nome": "BIP01 L CALF",
    "destino_id": "0xDE175FAE",
    "destino_parent": 19,
-   "diff_matriz_ref": 8.816749,
-   "local_ref_origem": {
-    "transl_norma": 35.4188,
-    "rotacao_graus": 3.638
+   "mundo_max_diff": 8.816749,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 8.816749,
+    "translacao_max_diff": 8.816749,
+    "linear_max_diff": 0.092594,
+    "angulo_rotacao_graus": 5.455,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 38.9647,
-    "rotacao_graus": 0.234
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 3.616916,
+    "translacao_max_diff": 3.616916,
+    "linear_max_diff": 0.05929,
+    "angulo_rotacao_graus": 3.399,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 20,
@@ -374,16 +708,64 @@
    "destino_nome": "BIP01 R CALF",
    "destino_id": "0x49D436A4",
    "destino_parent": 20,
-   "diff_matriz_ref": 8.816762,
-   "local_ref_origem": {
-    "transl_norma": 35.4188,
-    "rotacao_graus": 3.638
+   "mundo_max_diff": 8.816762,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 8.816762,
+    "translacao_max_diff": 8.816762,
+    "linear_max_diff": 0.092595,
+    "angulo_rotacao_graus": 5.455,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 38.9647,
-    "rotacao_graus": 0.234
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 3.616904,
+    "translacao_max_diff": 3.616904,
+    "linear_max_diff": 0.05929,
+    "angulo_rotacao_graus": 3.399,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 1e-06,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 21,
@@ -395,16 +777,64 @@
    "destino_nome": "BIP01 SPINE2",
    "destino_id": "0x7740FD5D",
    "destino_parent": 21,
-   "diff_matriz_ref": 19.352341,
-   "local_ref_origem": {
-    "transl_norma": 12.0715,
-    "rotacao_graus": 0.0
+   "mundo_max_diff": 19.352341,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 19.352341,
+    "translacao_max_diff": 19.352341,
+    "linear_max_diff": 0.187089,
+    "angulo_rotacao_graus": 10.782,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 8.8038,
-    "rotacao_graus": 4.284
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 3.291656,
+    "translacao_max_diff": 3.291656,
+    "linear_max_diff": 0.074693,
+    "angulo_rotacao_graus": 4.284,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 22,
@@ -415,8 +845,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 23,
@@ -427,8 +856,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 24,
@@ -439,8 +867,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 25,
@@ -451,8 +878,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 26,
@@ -463,8 +889,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 27,
@@ -475,8 +900,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 28,
@@ -488,16 +912,64 @@
    "destino_nome": "BIP01 L FOOT",
    "destino_id": "0xDE9118D0",
    "destino_parent": 30,
-   "diff_matriz_ref": 7.474899,
-   "local_ref_origem": {
-    "transl_norma": 32.1496,
-    "rotacao_graus": 7.893
+   "mundo_max_diff": 7.474899,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 7.474899,
+    "translacao_max_diff": 7.474899,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 33.1045,
-    "rotacao_graus": 3.693
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 2.913712,
+    "translacao_max_diff": 2.913712,
+    "linear_max_diff": 0.092595,
+    "angulo_rotacao_graus": 5.455,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 29,
@@ -509,16 +981,64 @@
    "destino_nome": "BIP01 NECK",
    "destino_id": "0x2054AD6D",
    "destino_parent": 32,
-   "diff_matriz_ref": 31.927163,
-   "local_ref_origem": {
-    "transl_norma": 19.3357,
-    "rotacao_graus": 0.0
+   "mundo_max_diff": 31.927163,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 31.927163,
+    "translacao_max_diff": 31.927163,
+    "linear_max_diff": 0.24829,
+    "angulo_rotacao_graus": 14.378,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 11.6228,
-    "rotacao_graus": 25.16
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 8.776826,
+    "translacao_max_diff": 8.776826,
+    "linear_max_diff": 0.425147,
+    "angulo_rotacao_graus": 25.16,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 1e-06,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 30,
@@ -530,16 +1050,64 @@
    "destino_nome": "BIP01 R FOOT",
    "destino_id": "0x4A4DEFC6",
    "destino_parent": 31,
-   "diff_matriz_ref": 7.474914,
-   "local_ref_origem": {
-    "transl_norma": 32.1496,
-    "rotacao_graus": 7.893
+   "mundo_max_diff": 7.474914,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 7.474914,
+    "translacao_max_diff": 7.474914,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 33.1045,
-    "rotacao_graus": 3.693
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 2.913759,
+    "translacao_max_diff": 2.913759,
+    "linear_max_diff": 0.092594,
+    "angulo_rotacao_graus": 5.455,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 31,
@@ -550,8 +1118,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 32,
@@ -562,8 +1129,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 33,
@@ -574,8 +1140,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 34,
@@ -586,8 +1151,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 35,
@@ -598,8 +1162,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 36,
@@ -610,8 +1173,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 37,
@@ -623,16 +1185,64 @@
    "destino_nome": "BIP01 HEAD",
    "destino_id": "0x1F69423E",
    "destino_parent": 34,
-   "diff_matriz_ref": 8.819214,
-   "local_ref_origem": {
-    "transl_norma": 5.4507,
-    "rotacao_graus": 0.065
+   "mundo_max_diff": 8.819214,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 8.819214,
+    "translacao_max_diff": 8.819214,
+    "linear_max_diff": 1e-06,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 5.3287,
-    "rotacao_graus": 14.423
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 1.322892,
+    "translacao_max_diff": 1.322892,
+    "linear_max_diff": 0.24829,
+    "angulo_rotacao_graus": 14.378,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 38,
@@ -644,16 +1254,64 @@
    "destino_nome": "BIP01 L CLAVICL",
    "destino_id": "0xFA79D226",
    "destino_parent": 34,
-   "diff_matriz_ref": 21.953846,
-   "local_ref_origem": {
-    "transl_norma": 8.5807,
-    "rotacao_graus": 179.954
+   "mundo_max_diff": 21.953846,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 21.953846,
+    "translacao_max_diff": 21.953846,
+    "linear_max_diff": 0.187076,
+    "angulo_rotacao_graus": 10.918,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.000001,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 4.9051,
-    "rotacao_graus": 161.6
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 4.591299,
+    "translacao_max_diff": 4.591299,
+    "linear_max_diff": 0.425072,
+    "angulo_rotacao_graus": 25.218,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.000001,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 1e-06,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 39,
@@ -665,16 +1323,64 @@
    "destino_nome": "BIP01 L TOE0",
    "destino_id": "0xE0B66030",
    "destino_parent": 33,
-   "diff_matriz_ref": 7.474898,
-   "local_ref_origem": {
-    "transl_norma": 26.9553,
-    "rotacao_graus": 90.0
+   "mundo_max_diff": 7.474898,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 7.474898,
+    "translacao_max_diff": 7.474898,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 21.7458,
-    "rotacao_graus": 90.0
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 4.327646,
+    "translacao_max_diff": 4.327646,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 40,
@@ -686,16 +1392,64 @@
    "destino_nome": "BIP01 R CLAVICL",
    "destino_id": "0x70FC35AC",
    "destino_parent": 34,
-   "diff_matriz_ref": 21.95385,
-   "local_ref_origem": {
-    "transl_norma": 8.5807,
-    "rotacao_graus": 179.953
+   "mundo_max_diff": 21.95385,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 21.95385,
+    "translacao_max_diff": 21.95385,
+    "linear_max_diff": 0.187076,
+    "angulo_rotacao_graus": 10.918,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 4.9051,
-    "rotacao_graus": 161.6
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 4.591218,
+    "translacao_max_diff": 4.591218,
+    "linear_max_diff": 0.425072,
+    "angulo_rotacao_graus": 25.218,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 41,
@@ -707,16 +1461,64 @@
    "destino_nome": "BIP01 R TOE0",
    "destino_id": "0x4C733726",
    "destino_parent": 35,
-   "diff_matriz_ref": 7.474914,
-   "local_ref_origem": {
-    "transl_norma": 26.9553,
-    "rotacao_graus": 90.0
+   "mundo_max_diff": 7.474914,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 7.474914,
+    "translacao_max_diff": 7.474914,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 21.7458,
-    "rotacao_graus": 90.0
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 4.327648,
+    "translacao_max_diff": 4.327648,
+    "linear_max_diff": 0.0,
+    "angulo_rotacao_graus": 0.0,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 42,
@@ -728,16 +1530,64 @@
    "destino_nome": "BIP01 L UPPERAR",
    "destino_id": "0x1D81D30F",
    "destino_parent": 37,
-   "diff_matriz_ref": 7.79384,
-   "local_ref_origem": {
-    "transl_norma": 8.4403,
-    "rotacao_graus": 3.463
+   "mundo_max_diff": 7.79384,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 7.79384,
+    "translacao_max_diff": 7.79384,
+    "linear_max_diff": 0.044884,
+    "angulo_rotacao_graus": 2.591,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 10.7412,
-    "rotacao_graus": 12.026
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 2.304583,
+    "translacao_max_diff": 2.304583,
+    "linear_max_diff": 0.181422,
+    "angulo_rotacao_graus": 10.516,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 1e-06,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 43,
@@ -749,16 +1599,64 @@
    "destino_nome": "BIP01 R UPPERAR",
    "destino_id": "0x94043695",
    "destino_parent": 39,
-   "diff_matriz_ref": 7.793818,
-   "local_ref_origem": {
-    "transl_norma": 8.4403,
-    "rotacao_graus": 3.463
+   "mundo_max_diff": 7.793818,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 7.793818,
+    "translacao_max_diff": 7.793818,
+    "linear_max_diff": 0.044884,
+    "angulo_rotacao_graus": 2.591,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 10.7412,
-    "rotacao_graus": 12.026
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 2.30458,
+    "translacao_max_diff": 2.30458,
+    "linear_max_diff": 0.181422,
+    "angulo_rotacao_graus": 10.516,
+    "escala_origem": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 44,
@@ -769,8 +1667,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 45,
@@ -781,8 +1678,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 46,
@@ -793,8 +1689,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 47,
@@ -806,16 +1701,64 @@
    "destino_nome": "BIP01 L FOREARM",
    "destino_id": "0x66B683BC",
    "destino_parent": 41,
-   "diff_matriz_ref": 6.517479,
-   "local_ref_origem": {
-    "transl_norma": 20.0173,
-    "rotacao_graus": 0.0
+   "mundo_max_diff": 6.517479,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 6.517479,
+    "translacao_max_diff": 6.517479,
+    "linear_max_diff": 0.044835,
+    "angulo_rotacao_graus": 2.618,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 23.0687,
-    "rotacao_graus": 0.604
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 3.050128,
+    "translacao_max_diff": 3.050128,
+    "linear_max_diff": 0.009599,
+    "angulo_rotacao_graus": 0.55,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 48,
@@ -827,16 +1770,64 @@
    "destino_nome": "BIP01 R FOREARM",
    "destino_id": "0xDD38E742",
    "destino_parent": 44,
-   "diff_matriz_ref": 6.517495,
-   "local_ref_origem": {
-    "transl_norma": 20.0173,
-    "rotacao_graus": 0.0
+   "mundo_max_diff": 6.517495,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 6.517495,
+    "translacao_max_diff": 6.517495,
+    "linear_max_diff": 0.044835,
+    "angulo_rotacao_graus": 2.618,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 23.0687,
-    "rotacao_graus": 0.607
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 3.050134,
+    "translacao_max_diff": 3.050134,
+    "linear_max_diff": 0.009598,
+    "angulo_rotacao_graus": 0.55,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 49,
@@ -848,16 +1839,64 @@
    "destino_nome": "BIP01 L HAND",
    "destino_id": "0xDEDB8E7B",
    "destino_parent": 50,
-   "diff_matriz_ref": 12.440338,
-   "local_ref_origem": {
-    "transl_norma": 24.111,
-    "rotacao_graus": 89.954
+   "mundo_max_diff": 12.440338,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 12.440338,
+    "translacao_max_diff": 12.440338,
+    "linear_max_diff": 0.050353,
+    "angulo_rotacao_graus": 3.837,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 16.2995,
-    "rotacao_graus": 89.98
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 7.826141,
+    "translacao_max_diff": 7.826141,
+    "linear_max_diff": 0.042445,
+    "angulo_rotacao_graus": 2.433,
+    "escala_origem": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     0.999999,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 50,
@@ -869,16 +1908,64 @@
    "destino_nome": "BIP01 R HAND",
    "destino_id": "0x4A986571",
    "destino_parent": 53,
-   "diff_matriz_ref": 12.440315,
-   "local_ref_origem": {
-    "transl_norma": 24.111,
-    "rotacao_graus": 89.954
+   "mundo_max_diff": 12.440315,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 12.440315,
+    "translacao_max_diff": 12.440315,
+    "linear_max_diff": 0.050353,
+    "angulo_rotacao_graus": 3.837,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 16.2995,
-    "rotacao_graus": 89.98
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 7.826174,
+    "translacao_max_diff": 7.826174,
+    "linear_max_diff": 0.042445,
+    "angulo_rotacao_graus": 2.433,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 51,
@@ -890,16 +1977,64 @@
    "destino_nome": "BIP01 L YUBI0",
    "destino_id": "0xAB808F89",
    "destino_parent": 60,
-   "diff_matriz_ref": 76.046482,
-   "local_ref_origem": {
-    "transl_norma": 8.4313,
-    "rotacao_graus": 59.183
+   "mundo_max_diff": 76.046482,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 76.046482,
+    "translacao_max_diff": 76.046482,
+    "linear_max_diff": 0.537085,
+    "angulo_rotacao_graus": 33.623,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 5.8847,
-    "rotacao_graus": 90.828
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 4.472519,
+    "translacao_max_diff": 4.472519,
+    "linear_max_diff": 0.557334,
+    "angulo_rotacao_graus": 35.937,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 1e-06,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 52,
@@ -911,16 +2046,64 @@
    "destino_nome": "BIP01 L YUBI1",
    "destino_id": "0xAB808F8A",
    "destino_parent": 60,
-   "diff_matriz_ref": 21.370966,
-   "local_ref_origem": {
-    "transl_norma": 12.1561,
-    "rotacao_graus": 38.607
+   "mundo_max_diff": 21.370966,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 21.370966,
+    "translacao_max_diff": 21.370966,
+    "linear_max_diff": 0.113359,
+    "angulo_rotacao_graus": 9.753,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 9.6753,
-    "rotacao_graus": 45.297
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 2.487671,
+    "translacao_max_diff": 2.487671,
+    "linear_max_diff": 0.125794,
+    "angulo_rotacao_graus": 9.482,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 1e-06,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 53,
@@ -932,16 +2115,64 @@
    "destino_nome": "BIP01 L YUBI2",
    "destino_id": "0xAB808F8B",
    "destino_parent": 60,
-   "diff_matriz_ref": 35.845888,
-   "local_ref_origem": {
-    "transl_norma": 12.6565,
-    "rotacao_graus": 38.607
+   "mundo_max_diff": 35.845888,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 35.845888,
+    "translacao_max_diff": 35.845888,
+    "linear_max_diff": 0.193598,
+    "angulo_rotacao_graus": 15.871,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 9.6291,
-    "rotacao_graus": 51.734
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 3.628204,
+    "translacao_max_diff": 3.628204,
+    "linear_max_diff": 0.161664,
+    "angulo_rotacao_graus": 13.416,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 1e-06,
+    "cisalhamento_destino": 1e-06,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 54,
@@ -953,16 +2184,64 @@
    "destino_nome": "BIP01 R YUBI0",
    "destino_id": "0x538F992F",
    "destino_parent": 63,
-   "diff_matriz_ref": 76.046458,
-   "local_ref_origem": {
-    "transl_norma": 8.4312,
-    "rotacao_graus": 59.183
+   "mundo_max_diff": 76.046458,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 76.046458,
+    "translacao_max_diff": 76.046458,
+    "linear_max_diff": 0.537085,
+    "angulo_rotacao_graus": 33.623,
+    "escala_origem": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 5.8846,
-    "rotacao_graus": 90.828
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 4.472533,
+    "translacao_max_diff": 4.472533,
+    "linear_max_diff": 0.557334,
+    "angulo_rotacao_graus": 35.937,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 55,
@@ -974,16 +2253,64 @@
    "destino_nome": "BIP01 R YUBI1",
    "destino_id": "0x538F9930",
    "destino_parent": 63,
-   "diff_matriz_ref": 21.370937,
-   "local_ref_origem": {
-    "transl_norma": 12.1561,
-    "rotacao_graus": 38.607
+   "mundo_max_diff": 21.370937,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 21.370937,
+    "translacao_max_diff": 21.370937,
+    "linear_max_diff": 0.113359,
+    "angulo_rotacao_graus": 9.753,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 9.6753,
-    "rotacao_graus": 45.297
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 2.487634,
+    "translacao_max_diff": 2.487634,
+    "linear_max_diff": 0.125793,
+    "angulo_rotacao_graus": 9.482,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     0.999999
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 1e-06,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 56,
@@ -995,16 +2322,64 @@
    "destino_nome": "BIP01 R YUBI2",
    "destino_id": "0x538F9931",
    "destino_parent": 63,
-   "diff_matriz_ref": 35.845871,
-   "local_ref_origem": {
-    "transl_norma": 12.6565,
-    "rotacao_graus": 38.607
+   "mundo_max_diff": 35.845871,
+   "comparacao_mundo": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 35.845871,
+    "translacao_max_diff": 35.845871,
+    "linear_max_diff": 0.193598,
+    "angulo_rotacao_graus": 15.871,
+    "escala_origem": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_destino": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 0.0,
+    "cisalhamento_origem": 0.0,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_destino": {
-    "transl_norma": 9.6291,
-    "rotacao_graus": 51.734
+   "comparacao_local": {
+    "compativel": false,
+    "motivos": [
+     "elementos",
+     "translacao"
+    ],
+    "elementos_max_diff": 3.628176,
+    "translacao_max_diff": 3.628176,
+    "linear_max_diff": 0.161665,
+    "angulo_rotacao_graus": 13.416,
+    "escala_origem": [
+     1.000001,
+     1.0,
+     0.999999
+    ],
+    "escala_destino": [
+     1.000001,
+     1.0,
+     1.0
+    ],
+    "escala_max_diff": 1e-06,
+    "cisalhamento_origem": 1e-06,
+    "cisalhamento_destino": 0.0,
+    "reflexao_origem": false,
+    "reflexao_destino": false,
+    "singular_origem": false,
+    "singular_destino": false
    },
-   "local_ref_compat": false
+   "convencao_local": "H: mundo = local x pai"
   },
   {
    "origem_indice": 57,
@@ -1015,8 +2390,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   },
   {
    "origem_indice": 58,
@@ -1027,8 +2401,7 @@
    "destino_indice": null,
    "destino_nome": null,
    "destino_id": null,
-   "destino_parent": null,
-   "diff_matriz_ref": null
+   "destino_parent": null
   }
  ]
 }

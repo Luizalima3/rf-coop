@@ -72,6 +72,17 @@ def _f(s, a):
     return round(float(v[0]), 6) if v else None
 
 
+def _u16(s, a):
+    """Leitura Big Endian de um ushort (SessaoLeitura so tem ler/u32)."""
+    bruto = s.ler(a, 2)
+    return struct.unpack(">H", bruto)[0] if bruto else None
+
+
+def _s16(s, a):
+    bruto = s.ler(a, 2)
+    return struct.unpack(">h", bruto)[0] if bruto else None
+
+
 def _fs(s, a, n):
     v = s.floats(a, n)
     return [round(float(x), 6) for x in v] if v else None
@@ -103,22 +114,29 @@ def erro_maximo(a, b) -> float:
 def retrato(s, slot, ator, max_entradas):
     estado = s.u32(ESTADO_BLOCO + slot * ESTADO_PASSO + ESTADO_OFF)
     no = s.u32(ator + 0x70)
+    vivo = s.u32(ator + 0x260)
     d = {
         "slot": slot,
         "ator": f"0x{ator:08X}",
         "estado_slot_0x18": estado,
-        "vivo_0x260": s.u32(ator + 0x260),
+        "vivo_0x260": vivo,
         "vtable": f"0x{(s.u32(ator) or 0):08X}",
         "raiz_0x70": f"0x{(no or 0):08X}",
         "pos_0x04": _fs(s, ator + 0x04, 3),
         "pos_0x84": _fs(s, ator + 0x84, 3),
     }
+    # ATIVO: estado do slot 2, ator vivo e raiz visual valida (os tres criterios).
+    d["situacao"] = ("ATIVO" if estado == 2 and vivo == 1 and ponteiro_valido(no)
+                     else "INATIVO")
     if not ponteiro_valido(no):
         d["erro"] = "raiz visual invalida"
         return d
+    palavra_30 = s.u32(no + 0x30)
     d.update({
-        "no_flags_0x30": s.u32(no + 0x30),
-        "no_modo_0x32": s.u32(no + 0x32),
+        "no_palavra_0x30_bruta": f"0x{(palavra_30 or 0):08X}",
+        "no_flags_u16_0x30": _u16(s, no + 0x30),
+        "no_mode_u16_0x32": _u16(s, no + 0x32),
+        "no_mode_s16_0x32": _s16(s, no + 0x32),
         "no_contagem_0x34": s.u32(no + 0x34),
         "no_base_0x38": f"0x{(s.u32(no + 0x38) or 0):08X}",
         "no_passo_0x3C": s.u32(no + 0x3C),
@@ -129,17 +147,19 @@ def retrato(s, slot, ator, max_entradas):
         "no_blend_0x60": _f(s, no + 0x60),
     })
     modelo = s.u32(no + 0x4C)
+    hxhb = {}
     if ponteiro_valido(modelo):
         magia = s.u32(modelo)
-        d["modelo_0x4C"] = {
+        hxhb = {
             "endereco": f"0x{modelo:08X}",
             "magic": f"0x{magia:08X}" if magia is not None else None,
             "eh_hxhb": magia == MAGIC_HXHB,
             "ossos": s.u32(modelo + 0x08),
-            "base": f"0x{(s.u32(modelo + 0x0C) or 0):08X}",
+            "base": s.u32(modelo + 0x0C),
             "passo": s.u32(modelo + 0x28),
             "hash": f"0x{(s.u32(modelo + 0x2C) or 0):08X}",
         }
+        d["modelo_0x4C"] = hxhb
     base, passo = s.u32(no + 0x38), s.u32(no + 0x3C)
     n, motivo = limites_entradas(s.u32(no + 0x34), base, passo, max_entradas)
     d["limite"] = motivo
@@ -147,10 +167,14 @@ def retrato(s, slot, ator, max_entradas):
     entradas = []
     for i in range(n):
         e = base + passo * i
-        ed = {"i": i, "end": f"0x{e:08X}", "flags_0x34": f"0x{(s.u32(e + 0x34) or 0):08X}"}
-        ed["flag_0x400"] = bool((s.u32(e + 0x34) or 0) & 0x400)
+        bruto_34 = s.u32(e + 0x34)
+        flags_u16 = _u16(s, e + 0x34)
+        ed = {"i": i, "end": f"0x{e:08X}",
+              "flags_palavra_0x34_bruta": f"0x{(bruto_34 or 0):08X}",
+              "flags_u16_0x34": flags_u16}
+        ed["flag_0x400"] = bool((flags_u16 or 0) & 0x400)
         auto = {}
-        for campo in (0x30, 0x38, 0x48, 0x4C, 0x50, 0x58, 0xC0):
+        for campo in (0x30, 0x38, 0x3C, 0x48, 0x4C, 0x50, 0x58, 0xC0):
             v = s.u32(e + campo)
             auto[f"0x{campo:02X}"] = f"0x{(v or 0):08X}"
         auto["0xC4"] = _f(s, e + 0xC4)
@@ -169,6 +193,30 @@ def retrato(s, slot, ator, max_entradas):
             if bruto:
                 nome = bruto.split(b"\x00")[0].decode("ascii", "replace")
         ed["peca_0x38"] = nome
+        # --- vinculo runtime -> HXHB -------------------------------------------------
+        p3c = s.u32(e + 0x3C)
+        vinculo = {"ptr_0x3C": f"0x{(p3c or 0):08X}", "alinhado": None, "indice": None,
+                   "nome_hxhb": None, "id_hxhb": None, "resultado": "modelo_invalido"}
+        if hxhb.get("eh_hxhb") and isinstance(p3c, int):
+            base_h, passo_h, cont_h = hxhb["base"], hxhb["passo"], hxhb["ossos"]
+            fim_h = base_h + passo_h * cont_h
+            if base_h <= p3c < fim_h:
+                delta = p3c - base_h
+                vinculo["alinhado"] = (delta % passo_h == 0)
+                if vinculo["alinhado"]:
+                    indice = delta // passo_h
+                    vinculo["indice"] = indice
+                    vinculo["mesmo_indice"] = indice == i
+                    bruto = s.ler(p3c, 0x14)
+                    if bruto:
+                        vinculo["nome_hxhb"] = bruto[:16].split(b"\x00")[0].decode("ascii", "replace")
+                        vinculo["id_hxhb"] = f"0x{struct.unpack_from('>I', bruto, 0x10)[0]:08X}"
+                    vinculo["resultado"] = "vinculado"
+                else:
+                    vinculo["resultado"] = "desalinhado"
+            else:
+                vinculo["resultado"] = "fora_da_tabela"
+        ed["vinculo_hxhb"] = vinculo
         trs = {"t": _fs(s, e + 0x98, 3), "q": _fs(s, e + 0xA4, 4), "s": _fs(s, e + 0xB4, 3)}
         matriz = _fs(s, e + 0x68, 12)
         ed["trs"] = trs
@@ -190,6 +238,8 @@ def retrato(s, slot, ator, max_entradas):
         "reconstrucao_completa_ok": sum(1 for x in entradas
                                        if x.get("reconstrucao", {}).get("completa_ok")),
         "com_peca_nomeada": sum(1 for x in entradas if x["peca_0x38"]),
+        "vinculo_hxhb_ok": sum(1 for x in entradas
+                              if x["vinculo_hxhb"]["resultado"] == "vinculado"),
     }
     return d
 
@@ -216,13 +266,26 @@ def main(argv=None) -> int:
                 continue
             d = retrato(s, i, ator, a.max_entradas)
             captura["atores"].append(d)
-            print(f"slot {i}: ator={d['ator']} vtable={d['vtable']} vivo={d['vivo_0x260']} "
-                  f"estado={d['estado_slot_0x18']} no={d['raiz_0x70']} "
+            print(f"slot {i} [{d['situacao']}]: ator={d['ator']} vtable={d['vtable']} "
+                  f"vivo={d['vivo_0x260']} estado={d['estado_slot_0x18']} no={d['raiz_0x70']} "
+                  f"flags_u16={d.get('no_flags_u16_0x30')} modo_u16={d.get('no_mode_u16_0x32')} "
                   f"entradas={d.get('no_contagem_0x34')} passo={d.get('no_passo_0x3C')} "
                   f"modelo={d.get('modelo_0x4C', {}).get('endereco')} "
                   f"hxhb={d.get('modelo_0x4C', {}).get('eh_hxhb')} limite={d.get('limite')}")
             if "resumo_entradas" in d:
                 print(f"    resumo: {d['resumo_entradas']}")
+        ativos = [d for d in captura["atores"] if d["situacao"] == "ATIVO"]
+        inativos = [d for d in captura["atores"] if d["situacao"] != "ATIVO"]
+        captura["resumo"] = {
+            "ativos": [d["slot"] for d in ativos],
+            "inativos": [d["slot"] for d in inativos],
+            "vinculo_hxhb_ativos": {d["slot"]: d["resumo_entradas"]["vinculo_hxhb_ok"]
+                                    for d in ativos if "resumo_entradas" in d},
+            "reconstrucao_ativos": {d["slot"]: d["resumo_entradas"]["reconstrucao_completa_ok"]
+                                    for d in ativos if "resumo_entradas" in d},
+            "nota": "dados de ator INATIVO nao contam como validacao dinamica",
+        }
+        print(f"resumo: {captura['resumo']}")
         captura["frame_fim"] = s.u32(FRAME)
         captura["amostra_coerente"] = captura["frame"] == captura["frame_fim"]
         if a.json:

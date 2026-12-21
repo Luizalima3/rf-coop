@@ -1,0 +1,18 @@
+{
+ "sonda": "00-comum\\evidencias\\animacao_hxab\\sonda_PID21252_20-12.json",
+ "hxhb": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L_model.bin",
+ "hxhb_sha256": "9567835f6d198f46483e78a31ccee0ca159a534ce709a81ed4cdc138f61984df",
+ "slot": 7,
+ "situacao": "ATIVO",
+ "situacao_derivada_dos_campos": true,
+ "vivo_0x260": 1,
+ "estado_slot_0x18": 2,
+ "vtable": "0x80363E80",
+ "entradas_sonda": 73,
+ "ossos_hxhb": 73,
+ "contagem_confere": true,
+ "pai_confere": "73/73",
+ "auto_ponteiros_ok": "73/73",
+ "divergencias": [],
+ "conclusao": "vinculo por pai PROVADO"
+}

@@ -19,6 +19,20 @@
 > - Estrategia B (pose replicada) e a candidata do primeiro prototipo; C (hibrida)
 >   e a arquitetura-alvo. Detalhe: `investigacao/AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §23.
 
+> **ATUALIZACAO (20/12/2026, Tarefa 24) - RETARGET PC00N -> PC07N_L:**
+> - Vinculo runtime -> HXHB provado pela cadeia de pais (73/73 slot 7 ATIVO;
+>   59/59 slot 0 INATIVO). HXHB: contagem/base/passo `0x78`/hash em `no+0x4C`.
+> - Comparador completo (12 valores + polar/SVD): PC00 x PC07 = 1/29; controle
+>   PC00 x PC00 = 59/59.
+> - Formula: `Delta = inv(R_ref_origem) x L_anim_origem`; `L_alvo = R_ref_destino x Delta`.
+>   Semantica de HXHB `+0x70`: **P** - nao usar como rest pose sem prova.
+> - 44 ossos exclusivos do PC07 classificados (props, cauda, saia, auxiliares,
+>   face, raiz): se so os 29 comuns forem replicados, eles mantêm animacao local
+>   => implementacao pratica **C**.
+> - **PENDENTE:** origem dinamica (Raguna PC00), recurso real do puppet, primeiro
+>   teste dinamico de pose. Pose replicada NAO implementada. POC segue XYZ.
+> - Detalhe: `investigacao/AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §24.
+
 ## ESTADO CORRENTE (20/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
 
 > Esta frente substitui, como caminho principal, a investigacao de dois Player
@@ -106,6 +120,10 @@ nao-finita — NUNCA recebeu animacao; a pendencia virou APLICAR animacao
 >   `FUN_80040728` -> `FUN_8004049C`. A **pose do esqueleto NÃO está resolvida**:
 >   o consumidor das saídas das trilhas não foi localizado. `+0x166C`/`+0x1668`
 >   são efeito/visual, não animação. Unidade temporal: P.
+>   **CORREÇÃO (20/12, Tarefa 24):** o pipeline da pose HXAB do ator está FECHADO
+>   (TRS `+0x98..+0xBC` -> `FUN_80041FC4` -> matriz local `+0x68`; ver §24 da
+>   auditoria). O que continua pendente é o consumidor das saídas das TRILHAS do
+>   Player Object - caminho distinto, não confundir com a pose do ator.
 
 **Atualizacao 20/12 b (F/C+D):** estado de animacao POR COMPONENTE implementado
 e testado em runtime (somente leitura):

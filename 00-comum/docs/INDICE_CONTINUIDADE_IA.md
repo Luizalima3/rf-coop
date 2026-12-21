@@ -21,6 +21,15 @@
 > supressao local: P. POC continua XYZ. Estrategia B = primeiro prototipo.
 > Ver `investigacao/AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §23.
 
+> **ATUALIZACAO (20/12/2026, Tarefa 24):** retarget PC00N -> PC07N_L.
+> Vinculo runtime -> HXHB provado pela cadeia de pais (73/73 slot 7 ATIVO,
+> 59/59 slot 0 INATIVO). Comparador completo: 1/29 compativel entre PC00 e PC07;
+> controle PC00 x PC00 = 59/59. Formula: `Delta = inv(R_ref_o) x L_anim_o`,
+> `L_alvo = R_ref_d x Delta`; semantica de HXHB `+0x70` = **P**. 44 ossos
+> exclusivos do destino mantêm animacao local => **C** na pratica.
+> **PENDENTE:** origem dinamica (Raguna), recurso do puppet, teste dinamico.
+> Ver §24 do mesmo documento.
+
 
 ## Projeto
 

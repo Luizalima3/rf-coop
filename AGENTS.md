@@ -19,6 +19,21 @@
 > sincronizacao XYZ. Estrategia B (pose replicada) e a candidata do primeiro
 > prototipo. Detalhe: `investigacao/AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §23.
 
+> **ATUALIZACAO (20/12/2026) - Tarefa 24 (retarget PC00N -> PC07N_L):**
+> - Vinculo runtime -> HXHB provado pela cadeia de pais: 73/73 (slot 7) e 59/59
+>   (slot 0). O modelo em `no+0x4C` e HXHB (contagem/base/passo/ hash).
+> - Comparador de transformacoes refeito (12 valores + decomposicao polar):
+>   PC00 x PC07 = 1/29 compativel; controle PC00 x PC00 = 59/59.
+> - Retarget: `Delta = inv(R_ref_origem) x L_anim_origem`;
+>   `L_alvo = R_ref_destino x Delta` (quaternioes na mesma ordem, validados
+>   offline). Semantica da matriz HXHB `+0x70`: **P** (bind x inverse bind nao
+>   provado) - calculos dependentes suspensos.
+> - 44 ossos exclusivos do PC07 classificados; se so os 29 comuns forem
+>   replicados, os 44 mantêm animacao local => implementacao pratica e **C**.
+> - Origem dinamica (Raguna PC00 ativo?) e recurso real do puppet: **P**
+>   (Dolphins fechados durante a tarefa). Pose replicada continua NAO implementada.
+>   Detalhe: §24 do mesmo documento.
+
 > **FRENTE ATUAL: Memory-Sync Co-op — dois Dolphins independentes com puppet.**
 > As frentes antigas (dois Player Objects numa instância; spawn PC07 com W2/W4)
 > são HISTÓRICO e não devem ser retomadas como caminho principal.

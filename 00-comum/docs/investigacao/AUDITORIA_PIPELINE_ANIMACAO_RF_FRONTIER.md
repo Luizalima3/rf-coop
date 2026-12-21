@@ -815,3 +815,149 @@ atômica), não erro de dados.
 antes da travessia); com o mesmo modelo a cópia por índice é segura, com modelos
 diferentes usar o mapa por identidade e o retargeting de §23.5; **C** como desenho
 final.
+
+## 24. Validação do retarget PC00N → PC07N_L e vínculo runtime ↔ HXHB (Tarefa 24, 20/12)
+
+> Somente leitura. As instâncias Dolphin foram fechadas durante a tarefa; as partes
+> que exigem runtime novo ficam **P** e são marcadas assim. Nenhuma escrita, spawn,
+> hook ou commit.
+
+### 24.1 Leitura u16 corrigida - C
+
+`sondar_trs_entrada.py` passou a ler `no+0x30`, `no+0x32` e `entrada+0x34` como
+**ushort Big Endian** (`struct.unpack(">H", ...)`), mantendo a palavra bruta para
+auditoria. Antes a máscara `0x400` era aplicada ao word inteiro - errado:
+com `word +0x30 = 0x00000400` o u16 de flags em `+0x30` é 0 e o de modo em `+0x32`
+é `0x400`; mascarar o word atribuiria `0x400` às flags. Teste reproduz exatamente
+essa armadilha (`test_rig_pose_math.py`).
+
+### 24.2 Estado de slot - C
+
+`ATIVO` exige os três critérios juntos: bloco `0x804866E4+slot*0x34+0x18 == 2`,
+`ator+0x260 == 1` e raiz visual `+0x70` válida. Última captura: **slot 7 ATIVO**,
+**slot 0 INATIVO** (estado 0, vivo 0) e **slot 5 sem puppet**. Dados de ator
+inativo servem de diagnóstico estrutural e **não** contam como validação dinâmica.
+
+### 24.3 Vínculo runtime → HXHB - C (por cadeia de pais) / P (ponteiro direto)
+
+- O modelo em `no+0x4C` tem magia HXHB: `+0x08` ossos, `+0x0C` base, `+0x28`
+  passo `0x78`, `+0x2C` tabela hash.
+- Validação a partir da captura versionada (`validar_vinculo_runtime_hxhb.py`):
+  contagem confere e o pai de `+0x30` coincide com `HXHB[i]+0x68` em **73/73**
+  (slot 7, ativo) e **59/59** (slot 0, inativo). Auto-ponteiros `+0x48/+0x4C/+0x50`
+  conferem em 132/132.
+- O índice runtime `i` **não é presumido**: é provado pela estrutura de pais.
+- A conferência direta de `entrada+0x3C` contra a faixa HXHB (alinhamento por
+  `0x78` e índice calculado) está implementada na sonda, mas **não pôde ser
+  reexecutada** sem instância viva - **P**. Na captura anterior, a entrada 0
+  apontava exatamente para a base do HXHB.
+
+### 24.4 Reconciliação das evidências PC00/PC07 - C
+
+Causa da inconsistência: o JSON de PC07 foi gerado **antes** de o parser ganhar o
+campo `matriz_ref_0x70` (versão anterior da ferramenta) - não é diferença de
+formato nem de arquivo-fonte. `parsear_hxhb.py` agora registra SHA-256, tamanho,
+offset do HXHB, magic/versão, contagem, base, passo, tabela hash, ponteiros
+relativos, matriz resolvida ou **erro explícito**, sempre validando limites antes
+de cada leitura. JSONs regenerados:
+
+| Arquivo | SHA-256 | Matrizes |
+|---|---|---|
+| `hxhb_PC00N_model.json` | `6c240891…b4082558` | 59/59 |
+| `hxhb_PC07N_L_model.json` | `9567835f…f61984df` | 73/73 |
+
+O mapa `mapa_PC00_para_PC07.json` é agora reproduzível a partir desses JSONs.
+
+### 24.5 Semântica da matriz HXHB +0x70 - P (parcialmente C)
+
+Fatos (C): é uma matriz afim 3x4 de 12 floats por osso, lida por `FUN_80031620`;
+ela entra num produto com a matriz acumulada do osso (`FUN_802337A0`, `dest = A x B`),
+o produto é invertido por `FUN_80233964` (inversa 3x3 com guarda de determinante) e
+`FUN_8004CC20` carrega a matriz e a inversa no GX (`FUN_802544A0/FUN_802544F0/
+FUN_80254548`) - a inversão serve à matriz de normais, não prova skinning.
+
+Não provado (P): se `+0x70` é bind pose, inverse bind pose ou matriz de correção.
+**Cálculos que dependem dessa interpretação ficam suspensos** até haver prova. O
+que ela comprovadamente **não** é: a pose animada - essa é `+0x98` → `+0x68` →
+`+0x00` acumulada.
+
+### 24.6 Comparador de transformações corrigido - C
+
+O critério antigo (norma da translação + ângulo do traço) foi substituído por
+comparação dos **12 valores** com decomposição polar (SVD): translação (3), parte
+linear (9), rotação, valores singulares (escala), cisalhamento (resíduo simétrico
+normalizado), reflexão (`det R < 0`) e singularidade. `TOL_MATRIZ` participa da
+decisão e os motivos da incompatibilidade são registrados.
+
+| Par | Pares | Compatíveis | Motivos |
+|---|---|---|---|
+| PC00N → PC07N_L | 29 | 1 | elementos 28, translação 28, escala 0, reflexão 0, cisalhamento 0, singular 0 |
+| PC00N → PC00N (controle) | 59 | **59** | nenhum |
+
+### 24.7 Retarget completo - C (convenção) / H (fórmula) / P (referencial)
+
+Convenção do jogo (C): `FUN_802337A0(dest, A, B)` → `dest = A x B`;
+`FUN_80041FC4` → `M = T x R x S`; quaterniões seguem o produto de matrizes -
+`R(q1 ⊗ q2) = R(q1) x R(q2)` provado offline com o produto de Hamilton e a
+fórmula exata de `FUN_80041FC4` (teste `test_ordem_quaternio_*`).
+
+Fórmula matricial completa (não reduzir a quaterniões):
+```
+Delta   = inv(R_ref_origem) x L_anim_origem
+L_alvo  = R_ref_destino x Delta
+```
+Em quaterniões (mesma ordem): `q_Delta = q_ref_origem^-1 ⊗ q_anim_origem`;
+`q_alvo = q_ref_destino ⊗ q_Delta`. Translação: `t_Delta = inv(R_ref_origem)_rot x
+(t_anim_origem - t_ref_origem)` e `t_alvo = t_ref_destino + R_ref_destino_rot x t_Delta`
+(opcionalmente escalada pela razão de comprimento do osso). Escala: preservar o
+delta `s_alvo = s_ref_destino * (s_anim_origem / s_ref_origem)`.
+
+Canais **não** podem ser descartados: nas 132 entradas capturadas, 126 têm
+translação não nula e 5 das 73 de PC07 têm escala != 1 (D). A identificação do
+referencial `R_ref` no RF permanece **P** (§24.5).
+
+### 24.8 Ossos exclusivos do destino - C (lista) / F (proposta)
+
+44 em `PC07N_L` (`plano_retarget_PC00_PC07.json`):
+
+| Grupo | Qtde | Proposta |
+|---|---|---|
+| `BIP01 PROP1/2` | 2 | seguir o pai, sem pose própria |
+| `NPC_GOODS_*` | 6 | seguir o pai, sem pose própria |
+| `BIP01 POTAIL *` (cauda) | 6 | animação local ou procedural |
+| `BONE_[LR]SK*` (saia) | 12 | procedural local (física) |
+| auxiliares `BONE_L/R*` (papel P) | 16 | animação local; candidato a mapear por hierarquia |
+| `PC07N_L_EYE00` (face) | 1 | animação local |
+| `PC07N_L` (raiz) | 1 | segue o ator, não replicar |
+
+Se o protótipo replicar só os 29 comuns, os 44 precisam continuar animando localmente
+para não quebrar a aparência - ou seja, a implementação prática é **C**.
+
+### 24.9 Origem dinâmica - P
+
+Sem instância Dolphin viva durante esta tarefa, não foi possível refazer o
+diagnóstico de jogador. Última captura: slot 7 ATIVO com `PC07N_L`, slot 0
+INATIVO, sem puppet no slot 5. O Raguna (`PC00N`) não estava ativo - a origem
+dinâmica fica **P**. Não se assume que a vtable `0x80363E80` identifique sozinha o
+personagem controlado. O recurso real do puppet também segue **P** até ser
+observado no slot 5.
+
+### 24.10 Estratégia - decisão
+
+| Estratégia | Avaliação |
+|---|---|
+| A - cópia direta por índice | **Rejeitada**: rigs diferentes (59 x 73), 29 homônimos reordenados; só vale com rig idêntico comprovado |
+| B - mapeamento + retarget por osso | **Escolhida** para os 29 ossos comuns (identidade nome+ID; retarget pela fórmula de §24.7) |
+| C - híbrida | **Necessária na prática**: os 44 exclusivos do destino mantêm animação local |
+
+Primeiro protótipo: replicar os 29 ossos comuns por identidade com retarget, manter
+animação local nos 44 exclusivos e no nó do puppet (sem chamar `FUN_800355AC` para
+sobrescrever), aplicando o TRS no dispatcher antes da travessia.
+
+### 24.11 Testes offline - C
+
+`00-comum/ferramentas/tests/test_rig_pose_math.py` (12 testes): u16 Big Endian e
+máscara `0x400`, matriz idêntica, translação de mesma norma e direção diferente,
+mesmo ângulo em eixos diferentes, escala, reflexão, cisalhamento, singular, ordem
+de quaterniões contra a matriz do jogo e contra `FUN_802337A0`, e delta identidade
+do retarget. Suíte completa: **406 passed**.
