@@ -165,6 +165,13 @@ e de `0x80363E80` (73 entradas), stride 0xC8:
 | `+0x48` == entrada+0x98, `+0x4C` == entrada+0x68, `+0x50` == entrada | **132/132** |
 | modo `+0x32` | 2 (caminho `FUN_8003149C` ativo) |
 
+> **Correção de evidência (Tarefa 23):** os números acima vieram de medições
+> **manuais** (comandos ad-hoc da Tarefa 22), não de uma ferramenta reproduzível.
+> Na Tarefa 23, `sondar_trs_entrada.py` reconstrói os 12 valores da matriz local
+> com as fórmulas exatas de `FUN_80041FC4` e obtém **132/132** entradas corretas
+> (59 + 73); o teste por traço do quaternião (129/132) fica **SUPERADO** pelo teste
+> exato. Ver `AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §23.7.
+
 ### 5.4 Consequências
 
 - O grupo `+0x98..+0xBC` é a **pose final por osso em TRS**, não parâmetros genéricos - C.

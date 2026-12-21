@@ -1,0 +1,1034 @@
+{
+ "origem": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N_model.bin",
+ "destino": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L_model.bin",
+ "origem_ossos": 59,
+ "destino_ossos": 73,
+ "contagem_status": {
+  "EXATA": 29,
+  "CANDIDATA": 0,
+  "SEM": 30
+ },
+ "pai": {
+  "consistente": 29,
+  "inconsistente": 0,
+  "pai_do_destino_nao_mapeado": 0,
+  "exemplos_inconsistentes": []
+ },
+ "destino_sem_origem": [
+  "BIP01 PROP1",
+  "BIP01 PROP2",
+  "BONE_LHI0000",
+  "BONE_LSK0000",
+  "BONE_LSK0003",
+  "BONE_LSK0006",
+  "BONE_RHI0000",
+  "BONE_RSK0000",
+  "BONE_RSK0003",
+  "BONE_RSK0006",
+  "NPC_GOODS_01",
+  "NPC_GOODS_03",
+  "NPC_GOODS_04",
+  "NPC_GOODS_05",
+  "NPC_GOODS_07",
+  "NPC_GOODS_08",
+  "BONE_LHI0001",
+  "BONE_LSK0001",
+  "BONE_LSK0004",
+  "BONE_LSK0007",
+  "BONE_RHI0001",
+  "BONE_RSK0001",
+  "BONE_RSK0004",
+  "BONE_RSK0007",
+  "BIP01 POTAIL 1",
+  "BIP01 POTAIL 2",
+  "BONE_LHA0000",
+  "BONE_LMI0000",
+  "BONE_RHA0000",
+  "BONE_RMI0000",
+  "PC07N_L_EYE00",
+  "BIP01 POTAIL 11",
+  "BIP01 POTAIL 21",
+  "BONE_LHA0001",
+  "BONE_LMI0001",
+  "BONE_LSE0000",
+  "BONE_RHA0001",
+  "BONE_RMI0001",
+  "BONE_RSE0000",
+  "BIP01 POTAIL 12",
+  "BIP01 POTAIL 22",
+  "BONE_LMI0002",
+  "BONE_RMI0002",
+  "PC07N_L"
+ ],
+ "tabela": [
+  {
+   "origem_indice": 0,
+   "origem_nome": "BIP01",
+   "origem_id": "0x7518B814",
+   "origem_parent": null,
+   "status": "EXATA",
+   "destino_indice": 0,
+   "destino_nome": "BIP01",
+   "destino_id": "0x7518B814",
+   "destino_parent": null,
+   "diff_matriz_ref": 2.267121,
+   "local_ref_origem": {
+    "transl_norma": 81.5181,
+    "rotacao_graus": 90.0
+   },
+   "local_ref_destino": {
+    "transl_norma": 83.7852,
+    "rotacao_graus": 90.0
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 1,
+   "origem_nome": "BIP01 PELVIS",
+   "origem_id": "0xDAE253CF",
+   "origem_parent": 0,
+   "status": "EXATA",
+   "destino_indice": 1,
+   "destino_nome": "BIP01 PELVIS",
+   "destino_id": "0xDAE253CF",
+   "destino_parent": 0,
+   "diff_matriz_ref": 2.267121,
+   "local_ref_origem": {
+    "transl_norma": 0.0,
+    "rotacao_graus": 120.0
+   },
+   "local_ref_destino": {
+    "transl_norma": 0.0,
+    "rotacao_graus": 120.0
+   },
+   "local_ref_compat": true
+  },
+  {
+   "origem_indice": 2,
+   "origem_nome": "WEAPON_L",
+   "origem_id": "0xA5D4DC95",
+   "origem_parent": 0,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 3,
+   "origem_nome": "WEAPON_R",
+   "origem_id": "0xA5D4DC9B",
+   "origem_parent": 0,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 4,
+   "origem_nome": "BIP01 SPINE",
+   "origem_id": "0xB7FE9B13",
+   "origem_parent": 1,
+   "status": "EXATA",
+   "destino_indice": 4,
+   "destino_nome": "BIP01 SPINE",
+   "destino_id": "0xB7FE9B13",
+   "destino_parent": 1,
+   "diff_matriz_ref": 2.354492,
+   "local_ref_origem": {
+    "transl_norma": 9.4224,
+    "rotacao_graus": 0.0
+   },
+   "local_ref_destino": {
+    "transl_norma": 9.4256,
+    "rotacao_graus": 0.0
+   },
+   "local_ref_compat": true
+  },
+  {
+   "origem_indice": 5,
+   "origem_nome": "BIP01 L THIGH",
+   "origem_id": "0x4088051C",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 19,
+   "destino_nome": "BIP01 L THIGH",
+   "destino_id": "0x4088051C",
+   "destino_parent": 4,
+   "diff_matriz_ref": 8.816756,
+   "local_ref_origem": {
+    "transl_norma": 12.422,
+    "rotacao_graus": 173.439
+   },
+   "local_ref_destino": {
+    "transl_norma": 11.5786,
+    "rotacao_graus": 178.75
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 6,
+   "origem_nome": "BIP01 R THIGH",
+   "origem_id": "0xE8970EC2",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 20,
+   "destino_nome": "BIP01 R THIGH",
+   "destino_id": "0xE8970EC2",
+   "destino_parent": 4,
+   "diff_matriz_ref": 8.816767,
+   "local_ref_origem": {
+    "transl_norma": 12.4219,
+    "rotacao_graus": 173.439
+   },
+   "local_ref_destino": {
+    "transl_norma": 11.5786,
+    "rotacao_graus": 178.75
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 7,
+   "origem_nome": "BIP01 SPINE1",
+   "origem_id": "0x7740FD5C",
+   "origem_parent": 4,
+   "status": "EXATA",
+   "destino_indice": 21,
+   "destino_nome": "BIP01 SPINE1",
+   "destino_id": "0x7740FD5C",
+   "destino_parent": 4,
+   "diff_matriz_ref": 11.023887,
+   "local_ref_origem": {
+    "transl_norma": 10.4235,
+    "rotacao_graus": 0.0
+   },
+   "local_ref_destino": {
+    "transl_norma": 10.6316,
+    "rotacao_graus": 6.498
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 8,
+   "origem_nome": "PC00_OL1",
+   "origem_id": "0x870A82A6",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 9,
+   "origem_nome": "PC00_OL2",
+   "origem_id": "0x870A82A7",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 10,
+   "origem_nome": "PC00_OR1",
+   "origem_id": "0x870A85DC",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 11,
+   "origem_nome": "PC00_OR2",
+   "origem_id": "0x870A85DD",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 12,
+   "origem_nome": "PC00_W",
+   "origem_id": "0x780FEB01",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 13,
+   "origem_nome": "SKIRT_00",
+   "origem_id": "0xBD9F1DBC",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 14,
+   "origem_nome": "SKIRT_01",
+   "origem_id": "0xBD9F1DBD",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 15,
+   "origem_nome": "SKIRT_02",
+   "origem_id": "0xBD9F1DBE",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 16,
+   "origem_nome": "SKIRT_03",
+   "origem_id": "0xBD9F1DBF",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 17,
+   "origem_nome": "SKIRT_04",
+   "origem_id": "0xBD9F1DC0",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 18,
+   "origem_nome": "SKIRT_05",
+   "origem_id": "0xBD9F1DC1",
+   "origem_parent": 4,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 19,
+   "origem_nome": "BIP01 L CALF",
+   "origem_id": "0xDE175FAE",
+   "origem_parent": 5,
+   "status": "EXATA",
+   "destino_indice": 30,
+   "destino_nome": "BIP01 L CALF",
+   "destino_id": "0xDE175FAE",
+   "destino_parent": 19,
+   "diff_matriz_ref": 8.816749,
+   "local_ref_origem": {
+    "transl_norma": 35.4188,
+    "rotacao_graus": 3.638
+   },
+   "local_ref_destino": {
+    "transl_norma": 38.9647,
+    "rotacao_graus": 0.234
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 20,
+   "origem_nome": "BIP01 R CALF",
+   "origem_id": "0x49D436A4",
+   "origem_parent": 6,
+   "status": "EXATA",
+   "destino_indice": 31,
+   "destino_nome": "BIP01 R CALF",
+   "destino_id": "0x49D436A4",
+   "destino_parent": 20,
+   "diff_matriz_ref": 8.816762,
+   "local_ref_origem": {
+    "transl_norma": 35.4188,
+    "rotacao_graus": 3.638
+   },
+   "local_ref_destino": {
+    "transl_norma": 38.9647,
+    "rotacao_graus": 0.234
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 21,
+   "origem_nome": "BIP01 SPINE2",
+   "origem_id": "0x7740FD5D",
+   "origem_parent": 7,
+   "status": "EXATA",
+   "destino_indice": 32,
+   "destino_nome": "BIP01 SPINE2",
+   "destino_id": "0x7740FD5D",
+   "destino_parent": 21,
+   "diff_matriz_ref": 19.352341,
+   "local_ref_origem": {
+    "transl_norma": 12.0715,
+    "rotacao_graus": 0.0
+   },
+   "local_ref_destino": {
+    "transl_norma": 8.8038,
+    "rotacao_graus": 4.284
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 22,
+   "origem_nome": "SKIRT_00A",
+   "origem_id": "0x7A26E9DD",
+   "origem_parent": 13,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 23,
+   "origem_nome": "SKIRT_01A",
+   "origem_id": "0x7A26EA66",
+   "origem_parent": 14,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 24,
+   "origem_nome": "SKIRT_02A",
+   "origem_id": "0x7A26EAEF",
+   "origem_parent": 15,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 25,
+   "origem_nome": "SKIRT_03A",
+   "origem_id": "0x7A26EB78",
+   "origem_parent": 16,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 26,
+   "origem_nome": "SKIRT_04A",
+   "origem_id": "0x7A26EC01",
+   "origem_parent": 17,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 27,
+   "origem_nome": "SKIRT_05A",
+   "origem_id": "0x7A26EC8A",
+   "origem_parent": 18,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 28,
+   "origem_nome": "BIP01 L FOOT",
+   "origem_id": "0xDE9118D0",
+   "origem_parent": 19,
+   "status": "EXATA",
+   "destino_indice": 33,
+   "destino_nome": "BIP01 L FOOT",
+   "destino_id": "0xDE9118D0",
+   "destino_parent": 30,
+   "diff_matriz_ref": 7.474899,
+   "local_ref_origem": {
+    "transl_norma": 32.1496,
+    "rotacao_graus": 7.893
+   },
+   "local_ref_destino": {
+    "transl_norma": 33.1045,
+    "rotacao_graus": 3.693
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 29,
+   "origem_nome": "BIP01 NECK",
+   "origem_id": "0x2054AD6D",
+   "origem_parent": 21,
+   "status": "EXATA",
+   "destino_indice": 34,
+   "destino_nome": "BIP01 NECK",
+   "destino_id": "0x2054AD6D",
+   "destino_parent": 32,
+   "diff_matriz_ref": 31.927163,
+   "local_ref_origem": {
+    "transl_norma": 19.3357,
+    "rotacao_graus": 0.0
+   },
+   "local_ref_destino": {
+    "transl_norma": 11.6228,
+    "rotacao_graus": 25.16
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 30,
+   "origem_nome": "BIP01 R FOOT",
+   "origem_id": "0x4A4DEFC6",
+   "origem_parent": 20,
+   "status": "EXATA",
+   "destino_indice": 35,
+   "destino_nome": "BIP01 R FOOT",
+   "destino_id": "0x4A4DEFC6",
+   "destino_parent": 31,
+   "diff_matriz_ref": 7.474914,
+   "local_ref_origem": {
+    "transl_norma": 32.1496,
+    "rotacao_graus": 7.893
+   },
+   "local_ref_destino": {
+    "transl_norma": 33.1045,
+    "rotacao_graus": 3.693
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 31,
+   "origem_nome": "SKIRT_00B",
+   "origem_id": "0x7A26E9DE",
+   "origem_parent": 22,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 32,
+   "origem_nome": "SKIRT_01B",
+   "origem_id": "0x7A26EA67",
+   "origem_parent": 23,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 33,
+   "origem_nome": "SKIRT_02B",
+   "origem_id": "0x7A26EAF0",
+   "origem_parent": 24,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 34,
+   "origem_nome": "SKIRT_03B",
+   "origem_id": "0x7A26EB79",
+   "origem_parent": 25,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 35,
+   "origem_nome": "SKIRT_04B",
+   "origem_id": "0x7A26EC02",
+   "origem_parent": 26,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 36,
+   "origem_nome": "SKIRT_05B",
+   "origem_id": "0x7A26EC8B",
+   "origem_parent": 27,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 37,
+   "origem_nome": "BIP01 HEAD",
+   "origem_id": "0x1F69423E",
+   "origem_parent": 29,
+   "status": "EXATA",
+   "destino_indice": 36,
+   "destino_nome": "BIP01 HEAD",
+   "destino_id": "0x1F69423E",
+   "destino_parent": 34,
+   "diff_matriz_ref": 8.819214,
+   "local_ref_origem": {
+    "transl_norma": 5.4507,
+    "rotacao_graus": 0.065
+   },
+   "local_ref_destino": {
+    "transl_norma": 5.3287,
+    "rotacao_graus": 14.423
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 38,
+   "origem_nome": "BIP01 L CLAVICL",
+   "origem_id": "0xFA79D226",
+   "origem_parent": 29,
+   "status": "EXATA",
+   "destino_indice": 37,
+   "destino_nome": "BIP01 L CLAVICL",
+   "destino_id": "0xFA79D226",
+   "destino_parent": 34,
+   "diff_matriz_ref": 21.953846,
+   "local_ref_origem": {
+    "transl_norma": 8.5807,
+    "rotacao_graus": 179.954
+   },
+   "local_ref_destino": {
+    "transl_norma": 4.9051,
+    "rotacao_graus": 161.6
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 39,
+   "origem_nome": "BIP01 L TOE0",
+   "origem_id": "0xE0B66030",
+   "origem_parent": 28,
+   "status": "EXATA",
+   "destino_indice": 38,
+   "destino_nome": "BIP01 L TOE0",
+   "destino_id": "0xE0B66030",
+   "destino_parent": 33,
+   "diff_matriz_ref": 7.474898,
+   "local_ref_origem": {
+    "transl_norma": 26.9553,
+    "rotacao_graus": 90.0
+   },
+   "local_ref_destino": {
+    "transl_norma": 21.7458,
+    "rotacao_graus": 90.0
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 40,
+   "origem_nome": "BIP01 R CLAVICL",
+   "origem_id": "0x70FC35AC",
+   "origem_parent": 29,
+   "status": "EXATA",
+   "destino_indice": 39,
+   "destino_nome": "BIP01 R CLAVICL",
+   "destino_id": "0x70FC35AC",
+   "destino_parent": 34,
+   "diff_matriz_ref": 21.95385,
+   "local_ref_origem": {
+    "transl_norma": 8.5807,
+    "rotacao_graus": 179.953
+   },
+   "local_ref_destino": {
+    "transl_norma": 4.9051,
+    "rotacao_graus": 161.6
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 41,
+   "origem_nome": "BIP01 R TOE0",
+   "origem_id": "0x4C733726",
+   "origem_parent": 30,
+   "status": "EXATA",
+   "destino_indice": 40,
+   "destino_nome": "BIP01 R TOE0",
+   "destino_id": "0x4C733726",
+   "destino_parent": 35,
+   "diff_matriz_ref": 7.474914,
+   "local_ref_origem": {
+    "transl_norma": 26.9553,
+    "rotacao_graus": 90.0
+   },
+   "local_ref_destino": {
+    "transl_norma": 21.7458,
+    "rotacao_graus": 90.0
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 42,
+   "origem_nome": "BIP01 L UPPERAR",
+   "origem_id": "0x1D81D30F",
+   "origem_parent": 38,
+   "status": "EXATA",
+   "destino_indice": 41,
+   "destino_nome": "BIP01 L UPPERAR",
+   "destino_id": "0x1D81D30F",
+   "destino_parent": 37,
+   "diff_matriz_ref": 7.79384,
+   "local_ref_origem": {
+    "transl_norma": 8.4403,
+    "rotacao_graus": 3.463
+   },
+   "local_ref_destino": {
+    "transl_norma": 10.7412,
+    "rotacao_graus": 12.026
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 43,
+   "origem_nome": "BIP01 R UPPERAR",
+   "origem_id": "0x94043695",
+   "origem_parent": 40,
+   "status": "EXATA",
+   "destino_indice": 44,
+   "destino_nome": "BIP01 R UPPERAR",
+   "destino_id": "0x94043695",
+   "destino_parent": 39,
+   "diff_matriz_ref": 7.793818,
+   "local_ref_origem": {
+    "transl_norma": 8.4403,
+    "rotacao_graus": 3.463
+   },
+   "local_ref_destino": {
+    "transl_norma": 10.7412,
+    "rotacao_graus": 12.026
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 44,
+   "origem_nome": "PC00_EYE00",
+   "origem_id": "0xE99F9CF5",
+   "origem_parent": 37,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 45,
+   "origem_nome": "PC00_EYE01",
+   "origem_id": "0xE99F9CF6",
+   "origem_parent": 37,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 46,
+   "origem_nome": "PC00_F",
+   "origem_id": "0x780FEAF0",
+   "origem_parent": 37,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 47,
+   "origem_nome": "BIP01 L FOREARM",
+   "origem_id": "0x66B683BC",
+   "origem_parent": 42,
+   "status": "EXATA",
+   "destino_indice": 50,
+   "destino_nome": "BIP01 L FOREARM",
+   "destino_id": "0x66B683BC",
+   "destino_parent": 41,
+   "diff_matriz_ref": 6.517479,
+   "local_ref_origem": {
+    "transl_norma": 20.0173,
+    "rotacao_graus": 0.0
+   },
+   "local_ref_destino": {
+    "transl_norma": 23.0687,
+    "rotacao_graus": 0.604
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 48,
+   "origem_nome": "BIP01 R FOREARM",
+   "origem_id": "0xDD38E742",
+   "origem_parent": 43,
+   "status": "EXATA",
+   "destino_indice": 53,
+   "destino_nome": "BIP01 R FOREARM",
+   "destino_id": "0xDD38E742",
+   "destino_parent": 44,
+   "diff_matriz_ref": 6.517495,
+   "local_ref_origem": {
+    "transl_norma": 20.0173,
+    "rotacao_graus": 0.0
+   },
+   "local_ref_destino": {
+    "transl_norma": 23.0687,
+    "rotacao_graus": 0.607
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 49,
+   "origem_nome": "BIP01 L HAND",
+   "origem_id": "0xDEDB8E7B",
+   "origem_parent": 47,
+   "status": "EXATA",
+   "destino_indice": 60,
+   "destino_nome": "BIP01 L HAND",
+   "destino_id": "0xDEDB8E7B",
+   "destino_parent": 50,
+   "diff_matriz_ref": 12.440338,
+   "local_ref_origem": {
+    "transl_norma": 24.111,
+    "rotacao_graus": 89.954
+   },
+   "local_ref_destino": {
+    "transl_norma": 16.2995,
+    "rotacao_graus": 89.98
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 50,
+   "origem_nome": "BIP01 R HAND",
+   "origem_id": "0x4A986571",
+   "origem_parent": 48,
+   "status": "EXATA",
+   "destino_indice": 63,
+   "destino_nome": "BIP01 R HAND",
+   "destino_id": "0x4A986571",
+   "destino_parent": 53,
+   "diff_matriz_ref": 12.440315,
+   "local_ref_origem": {
+    "transl_norma": 24.111,
+    "rotacao_graus": 89.954
+   },
+   "local_ref_destino": {
+    "transl_norma": 16.2995,
+    "rotacao_graus": 89.98
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 51,
+   "origem_nome": "BIP01 L YUBI0",
+   "origem_id": "0xAB808F89",
+   "origem_parent": 49,
+   "status": "EXATA",
+   "destino_indice": 66,
+   "destino_nome": "BIP01 L YUBI0",
+   "destino_id": "0xAB808F89",
+   "destino_parent": 60,
+   "diff_matriz_ref": 76.046482,
+   "local_ref_origem": {
+    "transl_norma": 8.4313,
+    "rotacao_graus": 59.183
+   },
+   "local_ref_destino": {
+    "transl_norma": 5.8847,
+    "rotacao_graus": 90.828
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 52,
+   "origem_nome": "BIP01 L YUBI1",
+   "origem_id": "0xAB808F8A",
+   "origem_parent": 49,
+   "status": "EXATA",
+   "destino_indice": 67,
+   "destino_nome": "BIP01 L YUBI1",
+   "destino_id": "0xAB808F8A",
+   "destino_parent": 60,
+   "diff_matriz_ref": 21.370966,
+   "local_ref_origem": {
+    "transl_norma": 12.1561,
+    "rotacao_graus": 38.607
+   },
+   "local_ref_destino": {
+    "transl_norma": 9.6753,
+    "rotacao_graus": 45.297
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 53,
+   "origem_nome": "BIP01 L YUBI2",
+   "origem_id": "0xAB808F8B",
+   "origem_parent": 49,
+   "status": "EXATA",
+   "destino_indice": 68,
+   "destino_nome": "BIP01 L YUBI2",
+   "destino_id": "0xAB808F8B",
+   "destino_parent": 60,
+   "diff_matriz_ref": 35.845888,
+   "local_ref_origem": {
+    "transl_norma": 12.6565,
+    "rotacao_graus": 38.607
+   },
+   "local_ref_destino": {
+    "transl_norma": 9.6291,
+    "rotacao_graus": 51.734
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 54,
+   "origem_nome": "BIP01 R YUBI0",
+   "origem_id": "0x538F992F",
+   "origem_parent": 50,
+   "status": "EXATA",
+   "destino_indice": 69,
+   "destino_nome": "BIP01 R YUBI0",
+   "destino_id": "0x538F992F",
+   "destino_parent": 63,
+   "diff_matriz_ref": 76.046458,
+   "local_ref_origem": {
+    "transl_norma": 8.4312,
+    "rotacao_graus": 59.183
+   },
+   "local_ref_destino": {
+    "transl_norma": 5.8846,
+    "rotacao_graus": 90.828
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 55,
+   "origem_nome": "BIP01 R YUBI1",
+   "origem_id": "0x538F9930",
+   "origem_parent": 50,
+   "status": "EXATA",
+   "destino_indice": 70,
+   "destino_nome": "BIP01 R YUBI1",
+   "destino_id": "0x538F9930",
+   "destino_parent": 63,
+   "diff_matriz_ref": 21.370937,
+   "local_ref_origem": {
+    "transl_norma": 12.1561,
+    "rotacao_graus": 38.607
+   },
+   "local_ref_destino": {
+    "transl_norma": 9.6753,
+    "rotacao_graus": 45.297
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 56,
+   "origem_nome": "BIP01 R YUBI2",
+   "origem_id": "0x538F9931",
+   "origem_parent": 50,
+   "status": "EXATA",
+   "destino_indice": 71,
+   "destino_nome": "BIP01 R YUBI2",
+   "destino_id": "0x538F9931",
+   "destino_parent": 63,
+   "diff_matriz_ref": 35.845871,
+   "local_ref_origem": {
+    "transl_norma": 12.6565,
+    "rotacao_graus": 38.607
+   },
+   "local_ref_destino": {
+    "transl_norma": 9.6291,
+    "rotacao_graus": 51.734
+   },
+   "local_ref_compat": false
+  },
+  {
+   "origem_indice": 57,
+   "origem_nome": "PC00_B",
+   "origem_id": "0x780FEAEC",
+   "origem_parent": null,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  },
+  {
+   "origem_indice": 58,
+   "origem_nome": "PC00_S",
+   "origem_id": "0x780FEAFD",
+   "origem_parent": null,
+   "status": "SEM",
+   "destino_indice": null,
+   "destino_nome": null,
+   "destino_id": null,
+   "destino_parent": null,
+   "diff_matriz_ref": null
+  }
+ ]
+}

@@ -7,6 +7,18 @@
 > (0x80363E80, componentes em +0x26C) e distinto do Player Object (0x80366250).
 > Proximo objetivo: relogio de animacao do no visual (FUN_800AE9B4/FUN_80040728).
 
+> **ATUALIZACAO (20/12/2026, Tarefa 23) - POSE ESQUELETICA FECHADA, REPLICACAO NAO:**
+> - Pipeline CONFIRMADO: `+0x98..+0xBC` = TRS do osso -> `FUN_80041FC4` ->
+>   matriz local `+0x68` (flag `0x400`) -> `FUN_80031520`/callback `+0x58` ->
+>   matriz acumulada -> `FUN_80031620` -> GX. Travessia `FUN_800315C0` no modo 2.
+> - Esqueletos HXHB (PC00=59, PC07=73 ossos): 29 ossos homonimos com o mesmo id,
+>   pais consistentes, mas matrizes de referencia diferentes -> retargeting
+>   necessario entre modelos distintos.
+> - **Pose replicada ainda NAO implementada**; correspondencia origem x puppet e
+>   supressao da avaliacao local sao PENDENCIAS. A POC atual continua XYZ.
+> - Estrategia B (pose replicada) e a candidata do primeiro prototipo; C (hibrida)
+>   e a arquitetura-alvo. Detalhe: `investigacao/AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §23.
+
 ## ESTADO CORRENTE (20/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
 
 > Esta frente substitui, como caminho principal, a investigacao de dois Player

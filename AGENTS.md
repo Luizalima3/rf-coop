@@ -7,6 +7,18 @@
 > (0x80363E80, componentes em +0x26C) e distinto do Player Object (0x80366250).
 > Proximo objetivo: relogio de animacao do no visual (FUN_800AE9B4/FUN_80040728).
 
+> **ATUALIZACAO (20/12/2026) - Tarefa 23 (pose esqueletica replicada):**
+> O caminho da pose esta FECHADO de ponta a ponta: `+0x98..+0xBC` e TRS (3/4/3 floats);
+> `FUN_80041FC4(entrada+0x68, entrada+0x98)` converte para a matriz local quando
+> `entrada+0x34 & 0x400`, consumida por `FUN_8003149C` na travessia `FUN_800315C0`
+> (modo `+0x32 == 2`); `FUN_80031520`/callback `+0x58` compoem a matriz acumulada.
+> Esqueletos HXHB: PC00=59 ossos, PC07=73; 29 ossos homonimos, mas as matrizes de
+> referencia diferem (retargeting necessario entre modelos diferentes).
+> **Pose replicada AINDA NAO implementada**; correspondencia origem x puppet e
+> supressao da avaliacao local continuam PENDENTES. A POC atual continua sendo
+> sincronizacao XYZ. Estrategia B (pose replicada) e a candidata do primeiro
+> prototipo. Detalhe: `investigacao/AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §23.
+
 > **FRENTE ATUAL: Memory-Sync Co-op — dois Dolphins independentes com puppet.**
 > As frentes antigas (dois Player Objects numa instância; spawn PC07 com W2/W4)
 > são HISTÓRICO e não devem ser retomadas como caminho principal.
@@ -90,6 +102,11 @@
    - PENDENTE: animacao do PUPPET (pipeline do ator `0x80363E80`, distinto)
      - NAO identificada. NAO aplicar animacao ao puppet ate a pose ser
      comprovada.
+   - CONFIRMADO (20/12, Tarefa 23): pose do ator = TRS em `+0x98..+0xBC` ->
+     `FUN_80041FC4` -> matriz local `+0x68` (flag `0x400`), aplicada a cada
+     travessia no modo 2. Rig por modelo (HXHB): PC00 59, PC07 73; 29 homonimos
+     com referencias diferentes -> retargeting. Supressao local do puppet e
+     correspondencia origem x puppet: desenho, NAO implementadas.
 2. **Orientação (yaw):** a rotação vem da matriz do ator; não sincronizada.
    Campo candidato: `+0x14` (yaw em radianos, ver FUN_8006454C/FUN_80070BE4).
 3. **Pausas do dispatcher:** quando o loop de update da lista de atores para

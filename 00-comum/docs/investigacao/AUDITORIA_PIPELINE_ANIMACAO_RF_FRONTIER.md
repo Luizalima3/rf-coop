@@ -614,6 +614,11 @@ Nos nós visuais de 73 e 59 entradas (stride 0xC8), 132 entradas medidas:
 translação da matriz local == TRS.t em 132/132; normas das linhas == escala em 132/132;
 traço == ângulo do quaternião em 129/132; auto-ponteiros `+0x48/+0x4C/+0x50` corretos em 132/132.
 
+> **Correção de evidência (Tarefa 23, §23.7):** estes valores foram medidos
+> **manualmente** (comandos ad-hoc). A verificação reproduzível por
+> `sondar_trs_entrada.py` reconstrói os 12 valores da matriz com as fórmulas de
+> `FUN_80041FC4` e obtém 132/132; o teste do traço (129/132) fica superado.
+
 ### 22.4 Aplicar a pose sem avançar o relógio - C
 
 `FUN_80035258` e `FUN_80041FC4` **não acessam +0x54** (verificado no decomp e no PPC).
@@ -660,3 +665,153 @@ travessia consumi-la, então uma escrita posterior vale para o frame seguinte.
 Recomendação: **protótipo em B** (menos dependências desconhecidas hoje, aproveita
 `+0x98`/`0x400`/`FUN_80041FC4` já existentes), com **C** como desenho final. 20 Hz como
 teto inicial, idealmente dirigido por mudança; 40 B/entrada; identidade por chave lógica.
+
+## 23. Mapeamento de rig e preservação da pose recebida (Tarefa 23, 20/12)
+
+> Somente leitura: nenhuma escrita, nenhum spawn, nenhum hook. Puppet ausente nesta
+> sessão (`pool[5]` raiz 0, mailbox2 desabilitada) - a parte dinâmica origem↔puppet fica P.
+> Ferramentas: `parsear_hxhb.py`, `mapear_rig_hxhb.py`, `sondar_trs_entrada.py`,
+> `inventariar_hxaa_hxtb.py` (todas em `00-comum/ferramentas/experimentos/`).
+
+### 23.1 Esqueleto real: HXHB dentro de `*_model.bin` - C
+
+O modelo em `no+0x4C` tem magia **HXHB**. Em `assets/dat_extraido/Chara/*_model.bin`
+o HXHB é contíguo e foi parseado com o mesmo layout do runtime
+(`FUN_8003B444`/`FUN_8003B3E8`/`FUN_80042818`):
+
+| Campo HXHB | Valor PC00N | Valor PC07N_L |
+|---|---|---|
+| `+0x08` contagem de ossos | **59** | **73** |
+| `+0x0C` base relativa | 0x48 | 0x48 |
+| `+0x28` passo | 0x78 | 0x78 |
+| `+0x2C` tabela hash relativa | 0x2700 | 0x3030 |
+| runtime (verificação) | 59, base 0x91921908 | 73, base 0x91934B68 |
+
+Entrada de osso (0x78 B): `+0x00` nome ASCII (16), `+0x10` id u32, `+0x14..`
+dados numéricos, `+0x68..+0x6F` quatro u16 de hierarquia, `+0x70` ponteiro
+(relativo) para uma matriz 3x4 de referência, `+0x74` ponteiro auxiliar.
+
+Hipótese de hierarquia **`u16 +0x68` = pai** validada nas duas tabelas: valores
+dentro da faixa, sem ciclo, e cadeia anatomicamente coerente
+(`L FOREARM` → `L UPPERAR` → `L CLAVICL` → `NECK` → `SPINE2` → `SPINE1` → `SPINE`
+→ `PELVIS`). Raízes: 3 em PC00 (`BIP01`, `PC00_B`, `PC00_S`) e 2 em PC07
+(`BIP01`, `PC07N_L`). Os demais u16 (`+0x6A/+0x6C/+0x6E`) não têm semântica provada (P).
+
+Listas completas: `00-comum/evidencias/animacao_hxab/hxhb_PC00N_model.json` e
+`hxhb_PC07N_L_model.json`.
+
+Os recursos `Hvb` (HXAA, 100 pares ACC_*/BIP*) e `Hvt` (HXTB, nomes de peças) são
+complementares; o formato interno não está documentado e o inventário de nomes
+está em `inventario_HXAA_HXTB.json` (C para as strings, P para a estrutura).
+
+### 23.2 Auditoria de FUN_80042818 - C
+
+1. **Hash:** não há hash de string. A chave é o id u32 em `+0x10` da entrada
+   (trilha HXAB ou osso); o balde é `id % *tabela_hash`.
+2. **Identificador:** chave de 5 palavras = 4 palavras de nome (16 B ASCII) + id.
+3. **Trilha → osso:** `FUN_80042818(modelo, chave)` percorre a cadeia do balde
+   (`[id][índice]` de 8 B), compara as 5 palavras e devolve o índice do osso.
+4. **Nome ↔ índice:** só via id + igualdade das 5 palavras; o nome não é hasheado.
+5. **Duplicados/inexistentes:** a cadeia admite repetição de id (desempatada pelas
+   5 palavras); id ausente devolve `0xFFFFFFFF` e o chamador descarta.
+6. **Escopo:** é genérico (modelo, chave) e serve a qualquer modelo que compartilhe
+   as chaves - mas só é usado no binding (`FUN_80035740`), não transporta TRS.
+   Correspondência entre esqueletos de modelos diferentes é **possível** quando as
+   chaves coincidem (29 entre PC00 e PC07), o que **não** prova segurança de
+   transferência de pose (as matrizes de referência diferem - §23.3).
+
+Runtime (PID 21252, modelo 0x91934B20): 109 baldes; `BIP01` id `0x7518B814` →
+balde 63 → cadeia `[0x7518B814, índice 0]`; ids inexistentes não encontrados.
+Estático (`*_model.bin`): PC00 tem 89 baldes e `BIP01` cai no balde 33 com
+**colisão** na cadeia (`0x7518B814`→osso 0 e `0x7A26EA66`→osso 23, `SKIRT_01A`),
+resolvida pela comparação das 5 palavras; PC07 tem 109 baldes sem colisão nesse balde.
+
+### 23.3 Mapa origem → destino (PC00N x PC07N_L) - C
+
+`mapa_PC00_para_PC07.json`:
+
+| Situação | Quantidade |
+|---|---|
+| EXATA (nome e id iguais) | **29** |
+| CANDIDATA | 0 |
+| SEM correspondência | 30 |
+| Só no destino (PC07) | 44 |
+
+Consistência de pai entre os 29 mapeados: **29/29**. Exemplos de reordenação:
+`BIP01 L THIGH` 5 → 19; `BIP01 SPINE1` 7 → 21; `BIP01 NECK` 29 → 34;
+`BIP01 HEAD` 37 → 36. Controle de identidade PC00 x PC00: 59/59 EXATA.
+
+### 23.4 Compatibilidade das transformações de referência - F
+
+A matriz 3x4 em osso`+0x70` (consumida por `FUN_80031620`) difere entre os modelos em
+todos os 29 ossos homônimos (diferença máxima 2,3 a 76,0). Convertendo para
+transformação local de referência (`mundo = local x pai`, convenção do callback),
+as translações são próximas mas não iguais e várias rotações diferem
+(ex.: `L THIGH` 173,4° x 178,8°; `SPINE1` 0° x 6,5°); só 2 de 29 casam dentro de
+tolerância. **Retargeting é necessário mesmo para ossos homônimos.**
+
+### 23.5 Convenção de multiplicação - C (semântica) / P (confirmação viva)
+
+Por desmontagem/decompilação de `FUN_802337A0`: `FUN_802337A0(dest, A, B)` →
+`dest = A x B` (3x4 linha-maior, coluna-4 = translação). `FUN_80042250(M, q)` →
+`M = M x R(q)` (rotação multiplicada à direita); `FUN_80233D84` produz a matriz de
+rotação padrão (coluna-vetor) do quaternião `(x,y,z,w)`. `FUN_80041FC4` →
+`M = T x R(q) x S` (escala por coluna).
+
+Retargeting derivado: `Δ = q_ref_origem⁻¹ ⊗ q_anim_origem`;
+`q_anim_destino = q_ref_destino ⊗ Δ`; translação e escala do destino vêm da
+referência do destino (não copiar). Ordem final da multiplicação de quaterniões a
+validar em runtime (P).
+
+### 23.6 Comportamento local do puppet - C/F
+
+- O slot `+0x4C` da vtable do ator é `FUN_80064B54` → `FUN_800355AC(ator+0x70, 0)`
+  (as duas classes observadas). Não há chamador por frame localizado; em runtime o
+  relógio ficou parado (602/300 frames) e a pose só muda por evento - C/D.
+- `FUN_80035258` **sobrescreve** `+0x98..+0xBC` quando chamada;
+  `FUN_80035368` **modifica por blend** quando `no+0x30 & 2` e `+0x5C > 0`.
+- `FUN_8003149C` consome a flag `0x400` a cada travessia com modo `+0x32 == 2`
+  (runtime = 2) - C.
+- `FUN_80031520` e o callback `+0x58` compõem a matriz normalmente depois - C.
+- O ponto de aplicação correto é o dispatcher da cave `0x80408140`, que roda
+  **antes** do `bl FUN_8006454C` original (hook `0x800F35E8`) - C (código do
+  `hook_trampoline.s`). Escrever o TRS + flag `0x400` ali é aplicado no mesmo frame;
+  depois da travessia valeria para o frame seguinte.
+- Para não ser sobrescrita: não chamar o avaliador HXAB local no nó do puppet
+  (ou reaplicar depois de qualquer evento local) - desenho, não implementado.
+
+### 23.7 Validações de runtime reprodutíveis - D
+
+`sondar_trs_entrada.py` (somente leitura; JSON em `00-comum/evidencias/animacao_hxab/`):
+valida estado do slot, vivo, vtable, raiz, modelo HXHB, faixa completa das entradas,
+os ponteiros `+0x30/+0x38/+0x48/+0x4C/+0x50/+0x58/+0xC0/+0xC4` e reconstrói os 12
+valores da matriz local a partir do TRS com as fórmulas exatas de `FUN_80041FC4`.
+
+| Medida | slot 0 (0x803500D0) | slot 7 (0x80363E80) |
+|---|---|---|
+| entradas | 59 | 73 |
+| auto-ponteiros corretos | 59/59 | 73/73 |
+| flag 0x400 pendente | 0 | 0 |
+| reconstrução completa da matriz | **59/59** | **73/73** |
+| peças nomeadas | 10 | 8 |
+| estado do slot / vivo | 0 / 0 | 2 / 1 |
+
+Correção à evidência da Tarefa 22: os números 132/132 (translação e normas) e
+129/132 (traço do quaternião) foram **medições manuais** por comandos ad-hoc; a
+verificação reproduzível agora é a reconstrução integral acima (132/132). O teste
+de traço fica superado pelo teste exato. A `amostra_coerente=False` nos JSON
+significa apenas que o contador de frame avançou durante a captura (leitura não
+atômica), não erro de dados.
+
+### 23.8 Estratégias - decisão
+
+| Estratégia | Dependências | Evidência |
+|---|---|---|
+| A - animação nativa independente | id de animação (P), fase do relógio (P), mesmo recurso | não fechável hoje |
+| B - pose replicada | mapeamento de rig (P quando modelos diferem; identidade se iguais) | caminho de aplicação fechado (C) |
+| C - híbrida | as duas, corrige desvio por pose | arquitetura-alvo |
+
+**Recomendação: B no primeiro protótipo** (`+0x98` + flag `0x400` no dispatcher
+antes da travessia); com o mesmo modelo a cópia por índice é segura, com modelos
+diferentes usar o mapa por identidade e o retargeting de §23.5; **C** como desenho
+final.

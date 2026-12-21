@@ -13,6 +13,14 @@
 > consumidor das trilhas e ligacao ao esqueleto: P. Animacao do PUPPET:
 > NAO identificada (pipeline distinto, ator 0x80363E80).
 
+> **ATUALIZACAO (20/12/2026, Tarefa 23):** pose do ator FECHADA:
+> `+0x98..+0xBC` (TRS) -> `FUN_80041FC4` -> matriz local `+0x68` (flag `0x400`)
+> -> travessia `FUN_800315C0` (modo 2) -> matriz acumulada -> `FUN_80031620` -> GX.
+> Rig HXHB: PC00=59, PC07=73 ossos; 29 homonimos, referencias diferentes ->
+> retargeting. **Pose replicada NAO implementada**; mapa origem x puppet e
+> supressao local: P. POC continua XYZ. Estrategia B = primeiro prototipo.
+> Ver `investigacao/AUDITORIA_PIPELINE_ANIMACAO_RF_FRONTIER.md` §23.
+
 
 ## Projeto
 

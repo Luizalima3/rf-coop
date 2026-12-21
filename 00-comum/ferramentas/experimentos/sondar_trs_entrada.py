@@ -1,23 +1,29 @@
-"""Sonda read-only: TRS (+0x98..+0xBC) x matriz local (+0x68..+0x94) das entradas.
+"""Sonda read-only do no visual (HXHB): TRS, matriz local e validacoes.
 
-Para cada ator vivo com raiz visual (+0x70), le o cabecalho do no e as primeiras
-entradas (stride +0x3C), mostrando:
-  - ponteiros +0x30/+0x3C/+0x48/+0x4C/+0x50 e callback +0x58;
-  - matriz A (+0x00..+0x2C), matriz B (+0x68..+0x94) e TRS (+0x98..+0xBC);
-  - se a translacao de B coincide com a do TRS (teste de "pose aplicada").
+Le, para cada ator vivo com raiz visual (+0x70), o cabecalho do no e TODAS as
+entradas (ou um limite), registrando:
+  - estado do slot (0x804866E4 + slot*0x34, campo +0x18), vivo (+0x260),
+    vtable e raiz visual validados;
+  - modelo (+0x4C, HXHB): magia, contagem, base, passo e tabela hash;
+  - por entrada: flags (+0x34, incluindo 0x400), ponteiros +0x30/+0x38/+0x48/
+    +0x4C/+0x50/+0x58/+0xC0/+0xC4 validados, nome da peca (+0x38), TRS
+    (+0x98..+0xBC) e matriz local (+0x68..+0x94);
+  - reconstrucao dos 12 valores da matriz a partir do TRS com as formulas de
+    FUN_80041FC4 e erro maximo por entrada;
+  - relacao com o pai: para onde *(entrada+0x30) aponta (no ou outra entrada).
 
 Uso:
-    python sondar_trs_entrada.py --pid 21252 [--slot 5] [--entradas 4]
-        [--snapshots 2] [--intervalo 1.0]
+    python sondar_trs_entrada.py --pid 21252 [--slot 7] [--max-entradas 512]
+        [--json 00-comum/evidencias/animacao_hxab/sonda_PID_slot.json]
 Somente leitura (SessaoLeitura: QUERY_INFORMATION|VM_READ). Nenhuma escrita.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import struct
 import sys
-import time
 from datetime import datetime
 from pathlib import Path
 
@@ -28,140 +34,201 @@ from camada_leitura import SessaoLeitura  # noqa: E402
 
 POOL = 0x804863D8
 FRAME = 0x80570FF4
+ESTADO_BLOCO = 0x804866E4
+ESTADO_PASSO = 0x34
+ESTADO_OFF = 0x18
 MEM1 = (0x80000000, 0x81800000)
 MEM2 = (0x90000000, 0x94000000)
 MAX_ENTRADAS = 512
+TAM_ENTRADA = 0xC8
+MAGIC_HXHB = 0x48584842
+
+
+def faixa_valida(inicio, tamanho) -> bool:
+    return any(ini <= inicio and inicio + tamanho <= fim for ini, fim in (MEM1, MEM2))
+
+
+def ponteiro_valido(v) -> bool:
+    return isinstance(v, int) and v % 4 == 0 and faixa_valida(v, 4)
 
 
 def limites_entradas(contagem, base, passo, maximo: int = MAX_ENTRADAS):
     if not isinstance(contagem, int) or contagem <= 0:
         return 0, "contagem_invalida"
-    if not isinstance(base, int) or base % 4:
+    if not isinstance(base, int) or base % 4 or not faixa_valida(base, 4):
         return 0, "base_invalida"
-    if not any(ini <= base < fim for ini, fim in (MEM1, MEM2)):
-        return 0, "base_fora_de_mem1_mem2"
     if not isinstance(passo, int) or passo % 4 or not 4 <= passo <= 0x400:
         return 0, "passo_invalido"
+    n = min(contagem, maximo)
+    if not faixa_valida(base, passo * n):
+        return 0, "faixa_das_entradas_ultrapassa_memoria"
     if contagem > maximo:
         return maximo, "truncado"
-    return contagem, "ok"
-
-
-def _u(s, a):
-    return s.u32(a)
+    return n, "ok"
 
 
 def _f(s, a):
     v = s.floats(a, 1)
-    return round(float(v[0]), 5) if v else None
+    return round(float(v[0]), 6) if v else None
 
 
 def _fs(s, a, n):
     v = s.floats(a, n)
-    return [round(float(x), 5) for x in v] if v else None
+    return [round(float(x), 6) for x in v] if v else None
 
 
-def retrato(s, ator, quantas):
-    no = _u(s, ator + 0x70)
-    if not no:
-        return {"ator": f"0x{ator:08X}", "no": None}
+def compor_trs(t, q, esc) -> list[float]:
+    """Reconstrucao exata de FUN_80041FC4: T x R(q) x S (3x4 row-major)."""
+    x, y, z, w = q
+    m = [0.0] * 12
+    m[3], m[7], m[11] = t[0], t[1], t[2]
+    m[0] = esc[0] * (1 - 2 * y * y - 2 * z * z)
+    m[1] = esc[1] * (2 * x * y - 2 * w * z)
+    m[2] = esc[2] * (2 * x * z + 2 * w * y)
+    m[4] = esc[0] * (2 * x * y + 2 * w * z)
+    m[5] = esc[1] * (1 - 2 * x * x - 2 * z * z)
+    m[6] = esc[2] * (2 * y * z - 2 * w * x)
+    m[8] = esc[0] * (2 * x * z - 2 * w * y)
+    m[9] = esc[1] * (2 * y * z + 2 * w * x)
+    m[10] = esc[2] * (1 - 2 * x * x - 2 * y * y)
+    return m
+
+
+def erro_maximo(a, b) -> float:
+    if not a or not b:
+        return float("inf")
+    return round(max(abs(x - y) for x, y in zip(a, b)), 6)
+
+
+def retrato(s, slot, ator, max_entradas):
+    estado = s.u32(ESTADO_BLOCO + slot * ESTADO_PASSO + ESTADO_OFF)
+    no = s.u32(ator + 0x70)
     d = {
+        "slot": slot,
         "ator": f"0x{ator:08X}",
-        "vtable": f"0x{_u(s, ator):08X}",
-        "vivo_0x260": _u(s, ator + 0x260),
+        "estado_slot_0x18": estado,
+        "vivo_0x260": s.u32(ator + 0x260),
+        "vtable": f"0x{(s.u32(ator) or 0):08X}",
+        "raiz_0x70": f"0x{(no or 0):08X}",
         "pos_0x04": _fs(s, ator + 0x04, 3),
         "pos_0x84": _fs(s, ator + 0x84, 3),
-        "no": f"0x{no:08X}",
-        "no_flags_0x30": _u(s, no + 0x30),
-        "no_contagem_0x34": _u(s, no + 0x34),
-        "no_base_0x38": f"0x{(_u(s, no + 0x38) or 0):08X}",
-        "no_passo_0x3C": _u(s, no + 0x3C),
-        "no_hxab_0x48": f"0x{(_u(s, no + 0x48) or 0):08X}",
+    }
+    if not ponteiro_valido(no):
+        d["erro"] = "raiz visual invalida"
+        return d
+    d.update({
+        "no_flags_0x30": s.u32(no + 0x30),
+        "no_modo_0x32": s.u32(no + 0x32),
+        "no_contagem_0x34": s.u32(no + 0x34),
+        "no_base_0x38": f"0x{(s.u32(no + 0x38) or 0):08X}",
+        "no_passo_0x3C": s.u32(no + 0x3C),
+        "no_hxab_0x48": f"0x{(s.u32(no + 0x48) or 0):08X}",
         "no_tempo_0x54": _f(s, no + 0x54),
         "no_vel_0x58": _f(s, no + 0x58),
         "no_blend_0x5C": _f(s, no + 0x5C),
         "no_blend_0x60": _f(s, no + 0x60),
-    }
-    contagem = _u(s, no + 0x34)
-    base, passo = _u(s, no + 0x38), _u(s, no + 0x3C)
-    n, motivo = limites_entradas(contagem, base, passo)
-    d["limite"] = motivo
-    entradas = []
-    for i in range(min(n, quantas)):
-        e = base + passo * i
-        e_d = {
-            "i": i,
-            "end": f"0x{e:08X}",
-            "0x30": f"0x{(_u(s, e + 0x30) or 0):08X}",
-            "0x34": _u(s, e + 0x34),
-            "0x3C": f"0x{(_u(s, e + 0x3C) or 0):08X}",
-            "0x48": f"0x{(_u(s, e + 0x48) or 0):08X}",
-            "0x4C": f"0x{(_u(s, e + 0x4C) or 0):08X}",
-            "0x50": f"0x{(_u(s, e + 0x50) or 0):08X}",
-            "0x58": f"0x{(_u(s, e + 0x58) or 0):08X}",
-            "0x5C": f"0x{(_u(s, e + 0x5C) or 0):08X}",
-            "0x64": f"0x{(_u(s, e + 0x64) or 0):08X}",
-            "0xC0": f"0x{(_u(s, e + 0xC0) or 0):08X}",
-            "0xC4": _f(s, e + 0xC4),
-            "matA_0x00": _fs(s, e + 0x00, 12),
-            "matB_0x68": _fs(s, e + 0x68, 12),
-            "trs": {"t": _fs(s, e + 0x98, 3), "q": _fs(s, e + 0xA4, 4),
-                    "s": _fs(s, e + 0xB4, 3)},
+    })
+    modelo = s.u32(no + 0x4C)
+    if ponteiro_valido(modelo):
+        magia = s.u32(modelo)
+        d["modelo_0x4C"] = {
+            "endereco": f"0x{modelo:08X}",
+            "magic": f"0x{magia:08X}" if magia is not None else None,
+            "eh_hxhb": magia == MAGIC_HXHB,
+            "ossos": s.u32(modelo + 0x08),
+            "base": f"0x{(s.u32(modelo + 0x0C) or 0):08X}",
+            "passo": s.u32(modelo + 0x28),
+            "hash": f"0x{(s.u32(modelo + 0x2C) or 0):08X}",
         }
-        b, t = e_d["matB_0x68"], e_d["trs"]["t"]
-        if b and t:
-            # coluna de translacao de uma matriz 3x4: indices 3, 7, 0xB
-            dif = [abs(b[k] - t[j]) for j, k in enumerate((3, 7, 0xB))]
-            e_d["B_transl_vs_TRS"] = [round(x, 4) for x in dif]
-            e_d["B_transl_confere"] = max(dif) < 1e-3
-            # rotacao: norma das linhas de B vs escala do TRS
-            linhas = [math.sqrt(sum(b[r * 4 + c] ** 2 for c in range(3))) for r in range(3)]
-            e_d["B_normas_linha"] = [round(x, 4) for x in linhas]
-        entradas.append(e_d)
+    base, passo = s.u32(no + 0x38), s.u32(no + 0x3C)
+    n, motivo = limites_entradas(s.u32(no + 0x34), base, passo, max_entradas)
+    d["limite"] = motivo
+    enderecos = {base + passo * i for i in range(n)}
+    entradas = []
+    for i in range(n):
+        e = base + passo * i
+        ed = {"i": i, "end": f"0x{e:08X}", "flags_0x34": f"0x{(s.u32(e + 0x34) or 0):08X}"}
+        ed["flag_0x400"] = bool((s.u32(e + 0x34) or 0) & 0x400)
+        auto = {}
+        for campo in (0x30, 0x38, 0x48, 0x4C, 0x50, 0x58, 0xC0):
+            v = s.u32(e + campo)
+            auto[f"0x{campo:02X}"] = f"0x{(v or 0):08X}"
+        auto["0xC4"] = _f(s, e + 0xC4)
+        ed["ponteiros"] = auto
+        p30 = s.u32(e + 0x30)
+        ed["pai_0x30"] = ("no" if p30 == no else
+                         f"entrada { (p30 - base) // passo }" if p30 in enderecos else
+                         f"0x{(p30 or 0):08X}")
+        ed["auto_ponteiros_ok"] = (s.u32(e + 0x48) == e + 0x98 and
+                                  s.u32(e + 0x4C) == e + 0x68 and
+                                  s.u32(e + 0x50) == e)
+        nome = None
+        p38 = s.u32(e + 0x38)
+        if ponteiro_valido(p38):
+            bruto = s.ler(p38, 0x14)
+            if bruto:
+                nome = bruto.split(b"\x00")[0].decode("ascii", "replace")
+        ed["peca_0x38"] = nome
+        trs = {"t": _fs(s, e + 0x98, 3), "q": _fs(s, e + 0xA4, 4), "s": _fs(s, e + 0xB4, 3)}
+        matriz = _fs(s, e + 0x68, 12)
+        ed["trs"] = trs
+        ed["matriz_local_0x68"] = matriz
+        if trs["t"] and trs["q"] and trs["s"] and matriz:
+            rec = compor_trs(trs["t"], trs["q"], trs["s"])
+            ed["reconstrucao"] = {
+                "matriz": [round(v, 6) for v in rec],
+                "erro_maximo": erro_maximo(rec, matriz),
+                "translacao_ok": erro_maximo(rec[3::4], matriz[3::4]) < 1e-3,
+            }
+            ed["reconstrucao"]["completa_ok"] = ed["reconstrucao"]["erro_maximo"] < 1e-2
+        entradas.append(ed)
     d["entradas"] = entradas
+    d["resumo_entradas"] = {
+        "total": len(entradas),
+        "auto_ponteiros_ok": sum(1 for x in entradas if x["auto_ponteiros_ok"]),
+        "flag_0x400": sum(1 for x in entradas if x["flag_0x400"]),
+        "reconstrucao_completa_ok": sum(1 for x in entradas
+                                       if x.get("reconstrucao", {}).get("completa_ok")),
+        "com_peca_nomeada": sum(1 for x in entradas if x["peca_0x38"]),
+    }
     return d
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--pid", type=int, required=True)
-    p.add_argument("--slot", type=int, default=None)
-    p.add_argument("--entradas", type=int, default=4)
-    p.add_argument("--snapshots", type=int, default=2)
-    p.add_argument("--intervalo", type=float, default=1.0)
+    p.add_argument("--slot", type=int, action="append", default=None)
+    p.add_argument("--max-entradas", type=int, default=MAX_ENTRADAS)
+    p.add_argument("--json", type=Path, default=None)
     a = p.parse_args(argv)
     s = SessaoLeitura(pid=a.pid)
     try:
-        slots = [a.slot] if a.slot is not None else range(33)
-        alvos = []
+        frame = s.u32(FRAME)
+        slots = a.slot if a.slot else range(33)
+        captura = {"quando": datetime.now().isoformat(timespec="seconds"), "pid": s.pid,
+                   "frame": frame, "atores": []}
         for i in slots:
-            ator = _u(s, POOL + i * 4)
-            if ator and _u(s, ator) and _u(s, ator + 0x70):
-                alvos.append((i, ator))
-        print(f"PID {s.pid} frame={_u(s, FRAME)} atores com raiz visual: "
-              f"{[(i, hex(p)) for i, p in alvos]}", flush=True)
-        anterior = {}
-        for n in range(a.snapshots):
-            print(f"--- snapshot {n} {datetime.now().strftime('%H:%M:%S')}", flush=True)
-            for i, ator in alvos:
-                d = retrato(s, ator, a.entradas)
-                print(f"slot {i}: {d}", flush=True)
-                if i in anterior and anterior[i].get("entradas") and d.get("entradas"):
-                    for ea, eb in zip(anterior[i]["entradas"], d["entradas"]):
-                        if ea["matB_0x68"] != eb["matB_0x68"]:
-                            print(f"    entrada {ea['i']}: matB MUDOU", flush=True)
-                        if ea["trs"] != eb["trs"]:
-                            print(f"    entrada {ea['i']}: TRS MUDOU", flush=True)
-                anterior[i] = d
-            if n + 1 < a.snapshots:
-                time.sleep(a.intervalo)
-        # comparacao global dos rigs entre slots
-        print("--- resumo dos rigs", flush=True)
-        for i, ator in alvos:
-            no = _u(s, ator + 0x70)
-            print(f"slot {i}: vtable=0x{_u(s, ator):08X} no=0x{no:08X} "
-                  f"entradas={_u(s, no + 0x34)} passo={_u(s, no + 0x3C)} "
-                  f"hxab=0x{(_u(s, no + 0x48) or 0):08X}", flush=True)
+            ator = s.u32(POOL + i * 4)
+            if not ator or not ponteiro_valido(ator):
+                continue
+            raiz = s.u32(ator + 0x70)
+            if not ponteiro_valido(raiz):
+                continue
+            d = retrato(s, i, ator, a.max_entradas)
+            captura["atores"].append(d)
+            print(f"slot {i}: ator={d['ator']} vtable={d['vtable']} vivo={d['vivo_0x260']} "
+                  f"estado={d['estado_slot_0x18']} no={d['raiz_0x70']} "
+                  f"entradas={d.get('no_contagem_0x34')} passo={d.get('no_passo_0x3C')} "
+                  f"modelo={d.get('modelo_0x4C', {}).get('endereco')} "
+                  f"hxhb={d.get('modelo_0x4C', {}).get('eh_hxhb')} limite={d.get('limite')}")
+            if "resumo_entradas" in d:
+                print(f"    resumo: {d['resumo_entradas']}")
+        captura["frame_fim"] = s.u32(FRAME)
+        captura["amostra_coerente"] = captura["frame"] == captura["frame_fim"]
+        if a.json:
+            a.json.parent.mkdir(parents=True, exist_ok=True)
+            a.json.write_text(json.dumps(captura, indent=1), encoding="utf-8")
+            print(f"salvo em {a.json} (amostra_coerente={captura['amostra_coerente']})")
     finally:
         s.fechar()
     return 0
