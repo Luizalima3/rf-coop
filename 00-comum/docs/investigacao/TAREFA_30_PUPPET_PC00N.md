@@ -237,3 +237,7 @@ Sem operacao no Dolphin.
 
 Continua PENDENTE: reutilizacao do slot 5 (DESCONHECIDA), primeira execucao
 real de `--apply`, PC00N visivel, pose/animacao.
+
+> **CORRECAO (Tarefa 34):** a interpretacao "estado 2 = destruicao nativa" foi REFUTADA.
+> `FUN_800A4500` e um getter (`return pool[slot]`); o despawn real e `FUN_80073390`.
+> Ver `TAREFA_34_CICLO_VIDA_SLOT5.md`.

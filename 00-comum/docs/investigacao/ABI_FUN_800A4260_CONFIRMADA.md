@@ -1,5 +1,14 @@
 # ABI de FUN_800A4260 — CONFIRMADA (disassembly completo)
 
+> **CORRECAO (Tarefa 34, 21/12/2026) - a interpretacao "estado 2 destroi" esta REFUTADA:**
+> `FUN_800A4500` (`0x800A4500`-`0x800A456C`) e um **getter**: apenas le `pool[slot]`
+> (com caso especial do slot 0) e o retorna; nao ha nenhum `stw` no corpo. Portanto,
+> no estado 2, `FUN_800A4260` **retorna o ponteiro do ator**, nao o destroi.
+> A destruicao real do ator ocorre no **despawn** `FUN_80073390`
+> (destrutor virtual `+0x18`, liberacao L1/L3 modo 1, remocao da lista e
+> `FUN_80073544` -> estado 0). Ver `TAREFA_34_CICLO_VIDA_SLOT5.md` §4.
+> O restante deste documento permanece valido como disassembly.
+
 **STATUS: APROVADO** — disassembly completo do text1.bin, decodificação
 instrução a instrução com Capstone.
 

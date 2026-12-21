@@ -80,6 +80,19 @@
 > nao dispensa o PID conectado; funcoes internas recusam conexao de outro PID;
 > backup v2 com esquema exato e sha256 canonico de todos os campos. Suite
 > **515 passed**. Reutilizacao do slot 5 continua DESCONHECIDA.
+
+> **ATUALIZACAO (21/12/2026, Tarefa 34):** ciclo de vida do slot secundario 5 -
+> `FUN_800A4500` e getter (estado 2 NAO destroi); despawn real `FUN_80073390`;
+> carga/ativacao genericas por slot. **Conclusao: C - INCONCLUSIVO** (faltam
+> refcount apos modo 1, `+0x254` final e observacao dinamica).
+> `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
+> Ver `investigacao/TAREFA_34_CICLO_VIDA_SLOT5.md`.
+
+> **ATUALIZACAO (21/12/2026, Tarefa 35):** observador somente-leitura do ciclo de
+> vida dos 33 slots criado e testado offline (`observar_ciclo_vida_slots.py`,
+> 13 testes). Captura dinamica **EXECUTADA** (PID 30704, 300 s, 4498 amostras,
+> 14,99 Hz): lista de atores vazia, nenhuma transicao - slot 5: **D - inconclusivo**.
+> Suite **534 passed**.
 >
 > **Tarefa 27 (21/12/2026):** ver bloco no topo do AGENTS.md e
 > `investigacao/TAREFA_27_REVISAO_SEMANTICA_0x70.md`. Suite **453 passed,

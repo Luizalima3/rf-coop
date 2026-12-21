@@ -139,8 +139,10 @@
 > - Suite: ver §27 da auditoria.
 
 > **ATUALIZACAO (21/12/2026) - Tarefa 32 (puppet PC00N: ciclo de vida, PID e rollback):**
-> - Estado 2 do slot 5 = **DESTRUICAO** nativa (`FUN_800A4500`), NAO respawn;
->   `--apply` exige estado 0 e ABORTA em 1/2.
+> - Estado 2 do slot 5: **CORRIGIDO na Tarefa 34** - `FUN_800A4500` e um GETTER
+>   (`return pool[slot]`); estado 2 retorna o ponteiro do ator, NAO o destroi
+>   (a premissa anterior "estado 2 = DESTRUICAO" esta REFUTADA). A destruicao
+>   real e o despawn `FUN_80073390`. `--apply` exige estado 0 e ABORTA em 1/2.
 > - `--apply` BLOQUEADO enquanto a carga/reutilizacao do slot 5 nao for comprovada
 >   (`REUTILIZACAO_SLOT5_COMPROVADA = False`).
 > - `--apply`, `--rollback` e `--restaurar-def` exigem `--pid` (rejeicao ANTES da
@@ -164,6 +166,30 @@
 >   canonico de TODOS os campos exceto o proprio hash.
 > - Suite: **515 passed**. Sem operacao no Dolphin; `--apply` real continua NAO
 >   REALIZADO e a reutilizacao do slot 5 continua DESCONHECIDA.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 34 (ciclo de vida do slot secundario 5):**
+> - **ABI corrigida:** `FUN_800A4500` e getter; estado 2 retorna o ator, nao destroi.
+>   O despawn real e `FUN_80073390` (destrutor `+0x18`, L1/L3 modo 1, listas,
+>   `FUN_80073544` -> estado 0).
+> - **Carga/ativacao genericas por slot:** `FUN_80072D2C` usa `slot`; `FUN_800731EC`
+>   itera os 33 slots (a afirmacao de slot 0 fixo no MAPA esta superada).
+>   Casos especiais do slot 0 em `FUN_800A4340`/`FUN_800A4500` tem ramo generico.
+> - **Conclusao: C - INCONCLUSIVO.** Falta: seguranca de refcount apos modo 1,
+>   valor final de `+0x254` e observacao dinamica de um slot secundario liberado
+>   e recarregado. `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
+> - Detalhe: `investigacao/TAREFA_34_CICLO_VIDA_SLOT5.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 35 (observacao dinamica do ciclo de vida):**
+> - `debugger_dolphin/observar_ciclo_vida_slots.py`: somente leitura, conexao so
+>   pelo `--pid` (`conexao_segura`), sem `hook()` automatico, sem GDB/breakpoints,
+>   sem `write_*`, sem chamar funcoes do jogo; amostra os 33 slots (~20 Hz) em JSONL.
+> - Contadores: L1 `0x80469958+id*0xC+0x20`; L3 `0x8046A200+id*0x14+0xC`;
+>   L2 NAO_MAPEADO (lista ligada).
+> - Captura dinamica **EXECUTADA** (PID 30704, 300 s, 4498 amostras, 14,99 Hz):
+>   lista de atores VAZIA durante toda a captura (fora de gameplay), nenhuma
+>   transicao de slot. Slot 5: **D - inconclusivo**.
+>   `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
+> - 13 testes offline do observador + 6 do analisador; suite **534 passed**.
 >
 > **Tarefa 30 (21/12/2026) - PUPPET PC00N preparado (sem executar):** a classe
 > do slot 5 (`0x1B`) pega recursos PC05N via def `0x803369D8 + 0x1B*0x18`

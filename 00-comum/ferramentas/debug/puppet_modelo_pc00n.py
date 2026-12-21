@@ -15,11 +15,12 @@ SEGURANCA (Tarefa 31):
 - preflight completo antes da 1a escrita (frame, hook, defs, tabela L1/L2,
   estado/identidade do slot 5, outros atores da classe 0x1B, mailbox zerada,
   posição do jogador validada por correlação do operador);
-- CICLO DE VIDA (ABI_FUN_800A4260_CONFIRMADA.md §2): estado 0 inicia a carga,
-  estado 1 nao inicia outra carga, estado 2 DESTROI o ator (FUN_800A4500) e
-  retorna - estado 2 NAO e respawn. O script NAO zera o estado do slot e NAO
-  implementa destruicao seguida de nova carga: --apply exige o slot 5 LIVRE
-  (estado 0) e ABORTA nos estados 1 e 2.
+- CICLO DE VIDA (corrigido na Tarefa 34): estado 0 inicia a carga, estado 1 nao
+  inicia outra, estado 2 apenas RETORNA o ponteiro do ator (`FUN_800A4500` e um
+  getter - NAO destroi). O despawn real e `FUN_80073390`
+  (destrutor virtual +0x18, liberacao L1/L3 modo 1, listas, estado -> 0). O script
+  NAO zera o estado do slot e NAO implementa destruicao seguida de nova carga:
+  --apply exige o slot 5 LIVRE (estado 0) e ABORTA nos estados 1 e 2.
 - REUTILIZACAO DO SLOT 5: NAO COMPROVADA (MAPA_CICLO_VIDA: DESCONHECIDO). Por
   isso --apply permanece BLOQUEADO (REUTILIZACAO_SLOT5_COMPROVADA = False) ate
   existir evidencia de carga/reuso do slot secundario; o que falta esta em
@@ -233,13 +234,14 @@ def preflight(d, slot_jogador: int | None) -> dict:
         falhas.append(f"outros atores com classe 0x1B ativos: {conflitos}")
 
     # estado/identidade do slot 5
-    # ABI (ABI_FUN_800A4260_CONFIRMADA.md §2): 0 = inicia carga, 1 = nao inicia
-    # outra, 2 = DESTROI o ator (FUN_800A4500) e retorna. Estado 2 nao e respawn.
+    # ABI (corrigida na Tarefa 34): 0 = inicia carga, 1 = nao inicia outra,
+    # 2 = FUN_800A4500 apenas RETORNA o ator (getter); despawn = FUN_80073390.
     estado5 = _estado_word(d, SLOT)
     p5 = u32(d, POOL + SLOT * 4)
     if estado5 != 0:
         significado = {1: "carga em andamento (nao inicia outra)",
-                       2: "ator ATIVO - o caminho nativo DESTROI (FUN_800A4500), nao recria"}.get(
+                       2: "ator ATIVO - estado 2 apenas RETORNA o ator "
+                          "(FUN_800A4500 e getter); despawn real = FUN_80073390"}.get(
                            estado5, "desconhecido")
         falhas.append(f"estado do slot 5 = {estado5} ({significado}); "
                       f"--apply exige slot 5 LIVRE (estado 0)")

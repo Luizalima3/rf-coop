@@ -118,6 +118,24 @@
 > - Suite: **515 passed**. Nenhuma operacao no Dolphin; reutilizacao do slot 5
 >   continua DESCONHECIDA; `--apply` real continua NAO REALIZADO.
 
+> **ATUALIZACAO (21/12/2026, Tarefa 34) - CICLO DE VIDA DO SLOT 5:**
+> - ABI corrigida: `FUN_800A4500` e getter; estado 2 retorna o ator, nao destroi.
+>   O despawn real e `FUN_80073390`.
+> - Carga e ativacao genericas por slot (`FUN_80072D2C`, `FUN_800731EC` itera 33).
+> - **Conclusao: C - INCONCLUSIVO.** Falta provar refcount apos modo 1, `+0x254`
+>   final e observar um slot secundario liberado e recarregado.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; `--apply` bloqueado.
+> - Detalhe: `investigacao/TAREFA_34_CICLO_VIDA_SLOT5.md`.
+
+> **ATUALIZACAO (21/12/2026, Tarefa 35):** observador dinamico somente-leitura
+> criado e testado offline (`debugger_dolphin/observar_ciclo_vida_slots.py`,
+> 13 testes; conexao so por PID via `conexao_segura`, sem hook automatico, sem
+> escrita). Contadores mapeados: L1 `0x80469958+id*0xC+0x20`,
+> L3 `0x8046A200+id*0x14+0xC`; L2 NAO_MAPEADO. Captura dinamica **EXECUTADA**
+> (PID 30704, 300 s, 4498 amostras, 14,99 Hz): lista de atores **vazia** o tempo
+> todo (fora de gameplay), nenhuma transicao de slot; slot 5: **D - inconclusivo**.
+> Suite: **534 passed**.
+
 ## ESTADO CORRENTE (20/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
 
 > Esta frente substitui, como caminho principal, a investigacao de dois Player

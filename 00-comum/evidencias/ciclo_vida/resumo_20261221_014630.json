@@ -1,0 +1,125 @@
+{
+ "amostras": 4498,
+ "duracao_real_s": 300.05,
+ "hz_efetivo": 14.99,
+ "pausas": [
+  {
+   "inicio": 1797828459.423,
+   "fim": 1797828459.492,
+   "duracao_s": 0.069
+  },
+  {
+   "inicio": 1797828466.957,
+   "fim": 1797828467.236,
+   "duracao_s": 0.279
+  },
+  {
+   "inicio": 1797828470.099,
+   "fim": 1797828471.226,
+   "duracao_s": 1.127
+  },
+  {
+   "inicio": 1797828472.694,
+   "fim": 1797828472.764,
+   "duracao_s": 0.07
+  },
+  {
+   "inicio": 1797828474.433,
+   "fim": 1797828474.503,
+   "duracao_s": 0.07
+  },
+  {
+   "inicio": 1797828474.623,
+   "fim": 1797828474.759,
+   "duracao_s": 0.136
+  },
+  {
+   "inicio": 1797828488.233,
+   "fim": 1797828488.502,
+   "duracao_s": 0.269
+  },
+  {
+   "inicio": 1797828490.695,
+   "fim": 1797828490.766,
+   "duracao_s": 0.071
+  },
+  {
+   "inicio": 1797828494.357,
+   "fim": 1797828494.628,
+   "duracao_s": 0.271
+  },
+  {
+   "inicio": 1797828497.429,
+   "fim": 1797828497.498,
+   "duracao_s": 0.069
+  },
+  {
+   "inicio": 1797828505.358,
+   "fim": 1797828505.63,
+   "duracao_s": 0.272
+  },
+  {
+   "inicio": 1797828508.037,
+   "fim": 1797828508.097,
+   "duracao_s": 0.06
+  },
+  {
+   "inicio": 1797828512.57,
+   "fim": 1797828512.828,
+   "duracao_s": 0.258
+  },
+  {
+   "inicio": 1797828515.63,
+   "fim": 1797828515.696,
+   "duracao_s": 0.066
+  },
+  {
+   "inicio": 1797828526.027,
+   "fim": 1797828526.359,
+   "duracao_s": 0.332
+  },
+  {
+   "inicio": 1797828527.898,
+   "fim": 1797828527.966,
+   "duracao_s": 0.068
+  },
+  {
+   "inicio": 1797828542.581,
+   "fim": 1797828542.912,
+   "duracao_s": 0.331
+  },
+  {
+   "inicio": 1797828544.643,
+   "fim": 1797828544.706,
+   "duracao_s": 0.063
+  },
+  {
+   "inicio": 1797828551.703,
+   "fim": 1797828551.977,
+   "duracao_s": 0.274
+  },
+  {
+   "inicio": 1797828554.371,
+   "fim": 1797828554.512,
+   "duracao_s": 0.141
+  }
+ ],
+ "eventos_por_slot": {
+  "0": {
+   "254_mudou": 5
+  }
+ },
+ "ciclos_por_slot": {
+  "0": {
+   "carga": 0,
+   "ativacao": 0,
+   "despawn": 0,
+   "reutilizacao": 0
+  }
+ },
+ "slots_com_reutilizacao": [],
+ "slot5_reutilizado": false,
+ "nota": "transicao nao capturada NAO prova ausencia (frequencia limitada)",
+ "saida": "00-comum\\evidencias\\ciclo_vida\\ciclo_vida_20261221_014630.jsonl",
+ "slots_filtrados_na_apresentacao": null
+}

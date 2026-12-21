@@ -1,0 +1,713 @@
+{
+ "cabecalho": {
+  "inicio": "2026-12-21T01:46:31",
+  "hz_pedido": 15.0,
+  "duracao_pedida_s": 300.0,
+  "slots_apresentados": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32
+  ],
+  "somente_leitura": true
+ },
+ "amostras": 4498,
+ "frame_inicial": 6960,
+ "frame_final": 24877,
+ "por_slot": {
+  "0": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    0,
+    2
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459846880,
+   "estado_final": 0
+  },
+  "1": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459852640,
+   "estado_final": 0
+  },
+  "2": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459855552,
+   "estado_final": 0
+  },
+  "3": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459858464,
+   "estado_final": 0
+  },
+  "4": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459861376,
+   "estado_final": 0
+  },
+  "5": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459864288,
+   "estado_final": 0
+  },
+  "6": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459867200,
+   "estado_final": 0
+  },
+  "7": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459870112,
+   "estado_final": 0
+  },
+  "8": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459873024,
+   "estado_final": 0
+  },
+  "9": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459875936,
+   "estado_final": 0
+  },
+  "10": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459878848,
+   "estado_final": 0
+  },
+  "11": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459881760,
+   "estado_final": 0
+  },
+  "12": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459884672,
+   "estado_final": 0
+  },
+  "13": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459887584,
+   "estado_final": 0
+  },
+  "14": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459890496,
+   "estado_final": 0
+  },
+  "15": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459893376,
+   "estado_final": 0
+  },
+  "16": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459896256,
+   "estado_final": 0
+  },
+  "17": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459899136,
+   "estado_final": 0
+  },
+  "18": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459902016,
+   "estado_final": 0
+  },
+  "19": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459904896,
+   "estado_final": 0
+  },
+  "20": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459907776,
+   "estado_final": 0
+  },
+  "21": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459910656,
+   "estado_final": 0
+  },
+  "22": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459913536,
+   "estado_final": 0
+  },
+  "23": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459916416,
+   "estado_final": 0
+  },
+  "24": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459919296,
+   "estado_final": 0
+  },
+  "25": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459922176,
+   "estado_final": 0
+  },
+  "26": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459925056,
+   "estado_final": 0
+  },
+  "27": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459927936,
+   "estado_final": 0
+  },
+  "28": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459930816,
+   "estado_final": 0
+  },
+  "29": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459933696,
+   "estado_final": 0
+  },
+  "30": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459936576,
+   "estado_final": 0
+  },
+  "31": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459939488,
+   "estado_final": 0
+  },
+  "32": {
+   "sequencia_estado": [
+    0
+   ],
+   "transicoes": [],
+   "cargas": 0,
+   "ativacoes": 0,
+   "despawns": 0,
+   "reutilizacoes": 0,
+   "ponteiro_estavel": true,
+   "raiz_estavel": true,
+   "valores_254": [
+    4
+   ],
+   "valores_260": [
+    0
+   ],
+   "pool_ptr": 2459942400,
+   "estado_final": 0
+  }
+ },
+ "mecanismo_em_outro_slot": [],
+ "conclusao_slot5": "D",
+ "conclusao_mecanismo": "D",
+ "nota": "B/C/D NAO comprovam o slot 5; so A o faz"
+}

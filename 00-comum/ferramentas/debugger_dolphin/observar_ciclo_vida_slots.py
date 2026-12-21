@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""Observador SOMENTE-LEITURA do ciclo de vida dos 33 slots de ator.
+
+Conecta exclusivamente pelo PID recebido (core/conexao_segura.py: hook_pid +
+get_pid), valida a instancia pelo frame counter e amostra, a ~20 Hz:
+  globais: frame, cabeca/quantidade da lista de atores;
+  por slot: ponteiro do pool, word de estado do slot (0x804866FC+slot*0x34),
+            vtable, classe +0xAC, raiz visual +0x70, +0x254, +0x260,
+            presenca na lista de atores;
+  recursos (quando mapeaveis): ids L1/L2/L3 do def da classe e contadores
+            L1 (0x80469958+id*0xC+0x20) e L3 (0x8046A200+id*0x14+0xC);
+            L2 = NAO_MAPEADO (lista ligada, sem endereco fixo por id).
+
+NUNCA escreve: sem write_bytes/write_word/write_memory, sem hook() automatico,
+sem GDB, sem breakpoints, sem chamar funcoes do jogo.
+
+Uso:
+    python observar_ciclo_vida_slots.py --pid 12345 --duracao 60 --hz 20 \
+        [--saida captura.jsonl] [--slots 0,5,7]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import struct
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "core"))
+
+from conexao_segura import conectar, validar_instancia  # noqa: E402
+
+FRAME = 0x80570FF4
+POOL = 0x804863D8
+LISTA = 0x8046B7E4
+LISTA_CONTAGEM = 0x8046B7EC
+ESTADO_BASE = 0x804866E4
+ESTADO_STRIDE = 0x34
+ESTADO_OFF = 0x18
+ATOR_RAIZ = 0x70
+ATOR_CLASSE = 0xAC
+ATOR_254 = 0x254
+ATOR_260 = 0x260
+NOS = 33
+MEM1 = (0x80000000, 0x81800000)
+MEM2 = (0x90000000, 0x94000000)
+DEF_TABELA = 0x803369D8
+TAM_DEF = 0x18
+TABELA_L12 = 0x803509A0
+GESTOR_L1 = 0x80469958
+GESTOR_L3 = 0x8046A200
+SAIDA_PADRAO = RAIZ / "00-comum" / "evidencias" / "ciclo_vida"
+
+
+# --------------------------------------------------------------- utilidades
+def faixa_valida(inicio: int, tamanho: int = 4) -> bool:
+    return any(ini <= inicio and inicio + tamanho <= fim for ini, fim in (MEM1, MEM2))
+
+
+def ponteiro_valido(v) -> bool:
+    return isinstance(v, int) and v % 4 == 0 and faixa_valida(v)
+
+
+def _u32(d, a):
+    return struct.unpack(">I", d.read_bytes(a, 4))[0]
+
+
+def _u16(d, a):
+    return struct.unpack(">H", d.read_bytes(a, 2))[0]
+
+
+def _ler(d, a, n):
+    return d.read_bytes(a, n)
+
+
+# ------------------------------------------------------------ leitura do jogo
+def ler_lista_atores(d) -> dict:
+    """Percorre a lista de atores (no+0x08 = objeto) com validacao e limite."""
+    try:
+        contagem = _u32(d, LISTA_CONTAGEM)
+        cabeca = _u32(d, LISTA)
+    except Exception as erro:  # noqa: BLE001
+        return {"erro": repr(erro), "objetos": []}
+    objetos = []
+    no = cabeca
+    vistos = set()
+    while no and no not in vistos and len(objetos) < max(contagem, 1) + 8 and len(vistos) < 64:
+        if not ponteiro_valido(no):
+            return {"erro": f"no invalido 0x{no:08X}", "objetos": objetos,
+                    "cabeca": cabeca, "contagem": contagem}
+        vistos.add(no)
+        try:
+            proximo = _u32(d, no)
+            objeto = _u32(d, no + 8)
+        except Exception as erro:  # noqa: BLE001
+            return {"erro": repr(erro), "objetos": objetos,
+                    "cabeca": cabeca, "contagem": contagem}
+        objetos.append(objeto)
+        no = proximo
+    return {"cabeca": cabeca, "contagem": contagem, "objetos": objetos,
+            "erro": None}
+
+
+def recursos_slot(d, slot: int) -> dict:
+    """IDs e contadores mapeados do def da classe (NAO_MAPEADO se falhar)."""
+    resultado = {"status": "NAO_MAPEADO", "motivo": None, "classe": None,
+                 "ids": None, "l1_refcount": None, "l3_refcount": None,
+                 "l2_refcount": "NAO_MAPEADO"}
+    try:
+        classe = _u32(d, 0x8049B035 + slot * 0x38)
+        resultado["classe"] = classe
+        base_def = DEF_TABELA + classe * TAM_DEF
+        if not faixa_valida(base_def, TAM_DEF):
+            resultado["motivo"] = "def fora de MEM1/MEM2"
+            return resultado
+        idx12 = _u32(d, base_def + 8)
+        id_l3 = _u32(d, base_def + 0xC)
+        entrada12 = TABELA_L12 + idx12 * 4
+        if not faixa_valida(entrada12, 4):
+            resultado["motivo"] = "entrada L1/L2 fora de MEM1/MEM2"
+            return resultado
+        palavra = _u32(d, entrada12)
+        id_l1, id_l2 = palavra >> 16, palavra & 0xFFFF
+        resultado["ids"] = {"L1": id_l1, "L2": id_l2, "L3": id_l3}
+        l1_addr = GESTOR_L1 + id_l1 * 0xC + 0x20
+        l3_addr = GESTOR_L3 + id_l3 * 0x14 + 0xC
+        if faixa_valida(l1_addr):
+            resultado["l1_refcount"] = {"endereco": f"0x{l1_addr:08X}",
+                                        "valor": _u32(d, l1_addr)}
+        if faixa_valida(l3_addr):
+            resultado["l3_refcount"] = {"endereco": f"0x{l3_addr:08X}",
+                                        "valor": _u32(d, l3_addr)}
+        resultado["status"] = "PARCIAL" if resultado["l2_refcount"] == "NAO_MAPEADO" else "OK"
+    except Exception as erro:  # noqa: BLE001
+        resultado["motivo"] = repr(erro)
+    return resultado
+
+
+def ler_slot(d, slot: int) -> dict:
+    """Campos de UM slot, com os tres conceitos separados e rotulados."""
+    item = {"slot": slot, "estado_slot": None, "pool_ptr": None,
+            "vtable": None, "classe_0xAC": None, "raiz_0x70": None,
+            "interno_0x254": None, "flag_0x260": None, "ator_na_lista": None,
+            "erro": None}
+    try:
+        item["estado_slot"] = _u32(d, ESTADO_BASE + slot * ESTADO_STRIDE + ESTADO_OFF)
+        ator = _u32(d, POOL + slot * 4)
+        item["pool_ptr"] = ator
+        if ponteiro_valido(ator):
+            item["vtable"] = _u32(d, ator)
+            item["classe_0xAC"] = _u32(d, ator + ATOR_CLASSE)
+            item["raiz_0x70"] = _u32(d, ator + ATOR_RAIZ)
+            item["interno_0x254"] = _u32(d, ator + ATOR_254)
+            item["flag_0x260"] = _u32(d, ator + ATOR_260)
+        item["recursos"] = recursos_slot(d, slot)
+    except Exception as erro:  # noqa: BLE001
+        item["erro"] = repr(erro)
+    return item
+
+
+def amostrar(d) -> dict:
+    """Uma amostra completa (todos os 33 slots) - somente leitura."""
+    t = time.time()
+    try:
+        frame = _u32(d, FRAME)
+        erro = None
+    except Exception as e:  # noqa: BLE001
+        frame, erro = None, repr(e)
+    lista = ler_lista_atores(d)
+    slots = [ler_slot(d, i) for i in range(NOS)]
+    for s in slots:
+        s["ator_na_lista"] = (s["pool_ptr"] in lista["objetos"]
+                              if lista["objetos"] and s["pool_ptr"] else False)
+    return {"t": round(t, 3), "quando": datetime.now().isoformat(timespec="milliseconds"),
+            "frame": frame, "erro_global": erro,
+            "lista": {"cabeca": lista.get("cabeca"), "contagem": lista.get("contagem"),
+                      "objetos": len(lista["objetos"]), "erro": lista.get("erro")},
+            "slots": slots}
+
+
+def detectar_eventos(anterior: dict | None, atual: dict) -> list[dict]:
+    """Transicoes relevantes entre duas amostras (por slot)."""
+    if anterior is None:
+        return []
+    eventos = []
+    for a, b in zip(anterior["slots"], atual["slots"]):
+        i = b["slot"]
+        ea, eb = a.get("estado_slot"), b.get("estado_slot")
+        if ea != eb:
+            nome = {(0, 1): "carga_iniciada", (1, 2): "ativacao", (2, 0): "despawn",
+                    (0, 2): "ativacao_direta"}.get((ea, eb), f"estado_{ea}_{eb}")
+            eventos.append({"tipo": nome, "slot": i, "de": ea, "para": eb})
+        for campo, nome in (("pool_ptr", "pool_ptr_mudou"),
+                            ("raiz_0x70", "raiz_mudou"),
+                            ("interno_0x254", "254_mudou"),
+                            ("flag_0x260", "260_mudou"),
+                            ("ator_na_lista", "lista_mudou")):
+            if a.get(campo) != b.get(campo):
+                eventos.append({"tipo": nome, "slot": i, "de": a.get(campo),
+                                "para": b.get(campo)})
+    return eventos
+
+
+def atualizar_pausa(frame_anterior, frame_atual, t, pausa_inicio, pausas):
+    """Registra intervalo de pausa quando o frame counter para de avancar."""
+    if frame_atual is None or frame_anterior is None:
+        return pausa_inicio
+    if frame_atual == frame_anterior and pausa_inicio is None:
+        return t
+    if frame_atual != frame_anterior and pausa_inicio is not None:
+        pausas.append({"inicio": pausa_inicio, "fim": t,
+                       "duracao_s": round(t - pausa_inicio, 3)})
+        return None
+    return pausa_inicio
+
+
+def resumir(amostras: list[dict], eventos: list[dict], pausas: list[dict],
+            duracao_real: float) -> dict:
+    por_slot = {}
+    for ev in eventos:
+        por_slot.setdefault(ev["slot"], {}).setdefault(ev["tipo"], 0)
+        por_slot[ev["slot"]][ev["tipo"]] += 1
+    ciclos = {}
+    for slot, tipos in por_slot.items():
+        ciclos[slot] = {"carga": tipos.get("carga_iniciada", 0),
+                        "ativacao": tipos.get("ativacao", 0) + tipos.get("ativacao_direta", 0),
+                        "despawn": tipos.get("despawn", 0),
+                        "reutilizacao": min(tipos.get("despawn", 0), tipos.get("carga_iniciada", 0))}
+    return {
+        "amostras": len(amostras),
+        "duracao_real_s": round(duracao_real, 2),
+        "hz_efetivo": round(len(amostras) / duracao_real, 2) if duracao_real > 0 else 0,
+        "pausas": pausas,
+        "eventos_por_slot": por_slot,
+        "ciclos_por_slot": ciclos,
+        "slots_com_reutilizacao": [s for s, c in ciclos.items() if c["reutilizacao"] > 0],
+        "slot5_reutilizado": ciclos.get(5, {}).get("reutilizacao", 0) > 0,
+        "nota": "transicao nao capturada NAO prova ausencia (frequencia limitada)",
+    }
+
+
+# ------------------------------------------------------------------- execucao
+def validar_conexao(d, pid: int) -> dict:
+    """Confirma que a conexao e do PID pedido e que a instancia esta viva."""
+    if pid is None:
+        raise ValueError("--pid obrigatorio")
+    conectado = d.get_pid()
+    if conectado != pid:
+        raise RuntimeError(f"conectado ao PID {conectado}, esperado {pid}")
+    info = validar_instancia(d, pid)
+    if not info["avancando"]:
+        raise RuntimeError(f"instancia PID {pid} nao esta avancando: {info}")
+    return info
+
+
+def gravar_amostra(arquivo, amostra: dict, eventos: list[dict]) -> None:
+    arquivo.write(json.dumps({"amostra": amostra, "eventos": eventos},
+                             ensure_ascii=False) + "\n")
+    arquivo.flush()
+
+
+def observar(d, duracao: float, hz: float, saida: Path,
+             slots_filtro: list[int] | None = None) -> dict:
+    """Laco de captura. Retorna o resumo; grava JSONL em `saida`."""
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    intervalo = 1.0 / hz if hz > 0 else 0.05
+    amostras, eventos, pausas = [], [], []
+    anterior = None
+    t0 = time.monotonic()
+    proximo = t0
+    pausa_inicio = None
+    frame_anterior = None
+    with saida.open("w", encoding="utf-8") as arquivo:
+        cabecalho = {"cabecalho": {"inicio": datetime.now().isoformat(timespec="seconds"),
+                                  "hz_pedido": hz, "duracao_pedida_s": duracao,
+                                  "slots_apresentados": slots_filtro or list(range(NOS)),
+                                  "somente_leitura": True}}
+        arquivo.write(json.dumps(cabecalho, ensure_ascii=False) + "\n")
+        while time.monotonic() - t0 < duracao:
+            try:
+                amostra = amostrar(d)
+            except Exception as erro:  # noqa: BLE001
+                amostra = {"t": round(time.time(), 3), "erro_global": repr(erro), "slots": []}
+            if amostra.get("frame") is not None:
+                pausa_inicio = atualizar_pausa(frame_anterior, amostra.get("frame"),
+                                              amostra["t"], pausa_inicio, pausas)
+                frame_anterior = amostra["frame"]
+            eventos_novos = detectar_eventos(anterior, amostra)
+            gravar_amostra(arquivo, amostra, eventos_novos)
+            amostras.append(amostra)
+            eventos.extend(eventos_novos)
+            anterior = amostra
+            proximo += intervalo
+            atraso = proximo - time.monotonic()
+            if atraso > 0:
+                time.sleep(atraso)
+            else:
+                proximo = time.monotonic()
+    if pausa_inicio is not None:
+        pausas.append({"inicio": pausa_inicio, "fim": amostras[-1]["t"] if amostras else pausa_inicio,
+                       "duracao_s": round((amostras[-1]["t"] if amostras else pausa_inicio) - pausa_inicio, 3),
+                       "truncada": True})
+    duracao_real = max(time.monotonic() - t0, 1e-9)
+    res = resumir(amostras, eventos, pausas, duracao_real)
+    res.update({"saida": str(saida), "slots_filtrados_na_apresentacao": slots_filtro})
+    return res
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--pid", type=int, required=True)
+    p.add_argument("--duracao", type=float, default=60.0)
+    p.add_argument("--hz", type=float, default=20.0)
+    p.add_argument("--saida", type=Path, default=None)
+    p.add_argument("--slots", default=None, help="ex.: 0,5,7 (so apresentacao)")
+    p.add_argument("--json", type=Path, default=None, help="resumo final")
+    a = p.parse_args(argv)
+    if a.pid is None:
+        p.error("--pid obrigatorio")
+    filtro = [int(x) for x in a.slots.split(",")] if a.slots else None
+    saida = a.saida or (SAIDA_PADRAO /
+                        datetime.now().strftime("ciclo_vida_%Y%m%d_%H%M%S.jsonl"))
+    try:
+        d = conectar(a.pid)
+    except Exception as erro:  # noqa: BLE001
+        print(f"ERRO de conexao: {erro}")
+        return 1
+    try:
+        info = validar_conexao(d, a.pid)
+        print(f"PID {a.pid} validado: {info}")
+        res = observar(d, a.duracao, a.hz, saida, filtro)
+    except KeyboardInterrupt:
+        print("captura interrompida pelo operador")
+        return 130
+    except Exception as erro:  # noqa: BLE001
+        print(f"ERRO: {erro}")
+        return 1
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+    if a.json:
+        a.json.parent.mkdir(parents=True, exist_ok=True)
+        a.json.write_text(json.dumps(res, indent=1), encoding="utf-8")
+        print(f"resumo salvo em {a.json}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
