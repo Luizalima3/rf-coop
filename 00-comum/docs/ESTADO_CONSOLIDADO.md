@@ -1,5 +1,28 @@
 # ESTADO CONSOLIDADO - RF-Coop
 
+> **ATUALIZACAO (21/12/2026, Tarefa 40) - FECHAMENTO DOS RECURSOS PC00N E DECISAO DE ROTA:
+> auditados aquisicao/liberacao L1/L2/L3 (C): L2 = `FUN_80058314` (contador `0x80469958+id*0xC+0x20`),
+> L1 = `FUN_80057FD8` (`entry+0x18`), L3 = `FUN_80058D20` (`0x8046A200+id*0x14+0xC`);
+> `FUN_80057C10` libera L1+L2; despawn `FUN_80073390` libera TUDO em MODO 1 =
+> INCONDICIONAL (ignora refcount de outros titulares - C por codigo). IDs recalculados
+> (refuta L12[0]=(0,1) antigo): jogador classe 0x04 => idx 0 => **L1=0, L2=0, L3=2**;
+> PC00N via def trocado usa EXATAMENTE os mesmos ids => recursos 100% compartilhados
+> com o Player. O despawn do puppet com def trocado DESTRUIRIA recursos em uso pelo
+> Player (risco de crash) - mitigacao: restaurar def 0x1B ANTES de qualquer despawn
+> (aceita vazamento +1, nao corrupcao). A rota T39 e estaticamente segura para
+> CONSTRUIR (C); o bloqueio real e a LIBERACAO posterior (modo 1). Externo
+> RuneFactoryFrontierRecomp: boots ate titulo (som/teclado), gameplay/save/controle
+> NAO provados; SHA-256 do manifesto CONFERE com o DOL local (recalculado);
+> mapa de 15.727 funcoes APROVEITAVEL como fonte de simbolos (sem substituir o decomp).
+> ModernGekko interno: cadeia parada entre runtime-com-hooks (fonte OK) e modulo
+> recomp (sem HostCall, 0,5 FPS, hooks nunca executados) => CONGELAR. Estrategia:
+> manter frente Dolphin como principal; PC00N NAO bloqueia a evolucao do co-op;
+> proximo experimento de maior conhecimento/menor risco = captura somente-leitura dos
+> REFCOUNTS L1/L3 antes/depois do despawn nativo de um slot secundario (valida o modo 1
+> sem nenhuma escrita). `REUTILIZACAO_SLOT5_COMPROVADA` continua False; `--apply`
+> bloqueado; nenhuma escrita nesta tarefa. Detalhe:
+> `investigacao/TAREFA_40_FECHAMENTO_RECURSOS_PC00N_DECISAO.md`.
+
 > **ATUALIZACAO (21/12/2026, Tarefa 31) - ENDURECIMENTO OFFLINE DO PUPPET
 > PC00N (sem execucao real):** auditoria e correcao de
 > `puppet_modelo_pc00n.py` APENAS offline (testes com mocks/memoria falsa).

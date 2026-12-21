@@ -13,6 +13,15 @@
 > consumidor das trilhas e ligacao ao esqueleto: P. Animacao do PUPPET:
 > NAO identificada (pipeline distinto, ator 0x80363E80).
 >
+> **TAREFA 40 (21/12/2026):** recursos/refcounts PC00N fechados estaticamente —
+> despawn `FUN_80073390` libera L1/L2/L3 em MODO 1 incondicional; PC00N compartilha
+> ids 0/0/2 com o Player => despawn com def trocado destruiria recursos do Player;
+> mitigacao = restaurar def antes de qualquer despawn. Rota T39 segura para
+> construir, bloqueada no ciclo completo. RFFRecomp externo: mapa de simbolos
+> aproveitavel, gameplay nao provado, SHA confere. ModernGekko interno: CONGELAR.
+> Proximo experimento: captura somente-leitura de refcounts L1/L3 no despawn nativo.
+> `REUTILIZACAO_SLOT5_COMPROVADA` False; `--apply` bloqueado. Detalhe:
+> `investigacao/TAREFA_40_FECHAMENTO_RECURSOS_PC00N_DECISAO.md`.
 > **TAREFA 31 (21/12/2026) - endurecimento do puppet PC00N, APENAS offline:
 > ** conexao por PID exato (`--apply` EXIGE `--pid`; `conectar_com_verificacao`
 > aborta em PID divergente; sem PID e rejeitado antes de conectar); preflight

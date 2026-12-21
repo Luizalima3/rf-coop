@@ -340,6 +340,23 @@
 
 # HISTÓRICO — ESTADO TÉCNICO CONSOLIDADO (11/12/2026, frente antiga)
 
+> **ATUALIZACAO (21/12/2026) - Tarefa 40:** fechamento dos recursos PC00N e decisao
+> entre Dolphin e recompilacao estatica. **Refcounts (C):** aquisicao L2/L1/L3 via
+> `FUN_80058314`/`FUN_80057FD8`/`FUN_80058D20`; despawn `FUN_80073390` libera
+> L1/L2/L3 em **MODO 1 incondicional** (ignora refcount de outros titulares).
+> **IDs recalculados:** jogador (classe 0x04, idx 0) => L1=0, L2=0, L3=2 — os MESMOS
+> do PC00N via def trocado (refuta L12[0]=(0,1) antigo). Consequencia: despawn do
+> puppet com def trocado destruiria recursos do Player; mitigacao = restaurar o def
+> 0x1B antes de qualquer despawn (vazamento +1 em vez de corrupcao). Rota T39:
+> segura para construir (C), bloqueada no ciclo completo pela liberacao. Externo
+> RFFRecomp: mapa 15.727 funcoes aproveitavel como simbolos; gameplay/save/controle
+> nao provados; SHA-256 do manifesto confere com o DOL local. ModernGekko interno:
+> congelado (modulo recomp sem HostCall; 0,5 FPS; hooks nunca executados).
+> Proximo experimento recomendado: captura somente-leitura de refcounts L1/L3 no
+> despawn nativo de um slot secundario. `REUTILIZACAO_SLOT5_COMPROVADA` continua
+> **False**; `--apply` **bloqueado**; nenhuma escrita nesta tarefa. Detalhe:
+> `00-comum/docs/investigacao/TAREFA_40_FECHAMENTO_RECURSOS_PC00N_DECISAO.md`.
+
 > **HISTÓRICO.** O bloco abaixo refere-se às frentes antigas (dois Player Objects
 > e spawn PC07). Não é o estado corrente; preserve as conclusões (valen como
 > base para as frentes atuais), mas não retome como caminho principal.

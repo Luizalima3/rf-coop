@@ -1,5 +1,13 @@
 # TAREFA 39 - ROTA NATIVA `FUN_800A4340 -> FUN_80072AC4` PARA O SLOT 5
 
+> **ADENDO (Tarefa 40, 21/12/2026):** o fechamento de refcounts refina o risco "modo 1"
+> do §7.1: o despawn `FUN_80073390` libera L1/L2/L3 em MODO 1 INCONDICIONAL, e os ids
+> do PC00N (idx 0 -> L1=0, L2=0, L3=2) sao EXATAMENTE os do jogador — o despawn do
+> puppet com def trocado destruiria recursos em uso pelo Player. Mitigacao obrigatoria:
+> restaurar o def 0x1B antes de QUALQUER despawn (aceitando vazamento +1). A rota
+> continua segura para CONSTRUIR; o bloqueio e a liberacao posterior. Detalhe:
+> `TAREFA_40_FECHAMENTO_RECURSOS_PC00N_DECISAO.md` §2.
+
 > HEAD: `cac1cb54ae99990caaccf5bc4b017d06fcd787a4`. Somente leitura: nenhum Dolphin
 > manipulado, nenhuma escrita, nenhuma chamada ao jogo, nenhum spawn.
 > Legenda: C = confirmado (codigo/assembly) · F = forte · H = hipotese · P = pendente · D = dinamico.
