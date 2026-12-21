@@ -1745,3 +1745,13 @@ offline.
 > - Falta: iniciar o Dolphin com o codigo Gecko habilitado (operador).
 > - Correcao conceitual: a flag de reutilizacao NAO bloqueia a primeira carga isolada.
 > - Detalhe: `investigacao/TAREFA_50_PREFLIGHT_PRIMEIRA_CARGA_SLOT5.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 51 (construcao nativa do slot 5): ROTA REFUTADA PARA SLOT VAZIO.**
+> - `FUN_800A7C60` so chama `FUN_800A4340(slot)` se `FUN_800A4500(slot) != 0`, e o getter
+>   retorna 0 para slot != 0 com `pool[slot]+0x260 == 0` (PPC `0x800A7C78`/`0x800A7C8C`).
+> - Um slot 5 VAZIO nunca entra na reconstrucao de area: nao houve `--arm`, nem escrita,
+>   nem transicao provocada.
+> - Recuperacao do PID 1456 ainda NECESSARIA (slot 5 residual em estado 2, classe 0xB7).
+> - DOL `6257218c...` conferido; hook e savestate `s07` conferidos.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; `--apply` bloqueado.
+> - Detalhe: `investigacao/TAREFA_51_CONSTRUCAO_NATIVA_SLOT5.md`.

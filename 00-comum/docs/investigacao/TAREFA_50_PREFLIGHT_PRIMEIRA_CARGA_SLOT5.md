@@ -110,3 +110,26 @@ reaplicado no boot) - acao do operador, nao desta tarefa.
 producao (`--apply` de `puppet_modelo_pc00n.py`). A **primeira carga isolada**
 (`primeira_carga_slot5.py`) tem ferramenta e precondicoes proprias e nao depende dessa
 flag.
+
+---
+
+## ADENDO DA TAREFA 51 (21/12/2026) - resultado real da primeira tentativa de carga
+
+- Instancia: PID **1456**, perfil **dolphin1**, hook Gecko confirmado (`0x800F35E8 = 0x48314A18` -> `b 0x80408000`).
+- Savestate de recuperacao: `RUFEMV.s07` (28.891.580 B,
+  sha256 `250075d4f155be0c46fe1df913e88d14bc810f97af5dc968b62791155e817a52`).
+- **Preflight passou** (na 5a tentativa: a lista de atores oscila durante transicoes).
+- **Uma unica tentativa** pela ferramenta `primeira_carga_slot5.py` (`--apply --confirm PRIMEIRA_CARGA`).
+- Escritas verificadas: def idx `0x19 -> 0`, def L3 `0xC -> 2`, mailbox `{1, 5, x+30, y, z}`.
+- **Mailbox consumida, mas SEM construcao visual.**
+- Estado final do slot 5: **estado 2**, classe **0xB7**, `+0x260 = 0`, raiz nula, fora da lista.
+- Def restaurado (`0x19` / `0xC`).
+- Backup: `00-comum/evidencias/puppet_pc00n/backup_pc00n_20261221_201729.json`
+  (sha256 `104e9656d6e730238bb700c2b63fad157c82690df5a2cc1beaa797a62cffb692`).
+- Recuperacao: `00-comum/evidencias/puppet_pc00n/backup_pc00n_20261221_201729_recuperacao.json`.
+- A mailbox apresentou **conflito** no rollback porque a engine ja consumiu o payload
+  (`00000000 00000005 ...`): nao foi sobrescrita. **Nao sobrescrever manualmente.**
+
+**Classificacao: a tentativa NAO foi uma construcao bem-sucedida.** Causa demonstrada:
+os recursos PC00N ja estavam residentes, entao `FUN_80072D2C:69` gravou estado 2 sem
+adquirir L1/L3, sem chamar `+0x48` e sem lista.
