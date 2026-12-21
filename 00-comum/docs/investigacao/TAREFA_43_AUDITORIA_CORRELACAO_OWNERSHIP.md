@@ -157,3 +157,9 @@ Nao existe captura dinamica (nenhum Dolphin nesta sessao). A matriz real fica:
   a assinatura "raiz mudou enquanto vivo" e **H** como identificador desse caminho.
 - `+0x254` e registrado como campo interno, sem valor semantico comprovado.
 - Modo 0 (Estrategia B) nao implementado nem validado.
+
+> **CORRECAO (Tarefa 44):** este documento usou `-1` como sentinela de L2 e tratou
+> entrada/saida de DECLARANTES como nascimento/morte. Representacao canonica agora e
+> unsigned (`L2 vazio = 0xFFFFFFFF`; `-1` legado normalizado) e a destruicao vem da
+> diferenca entre INSTANCIAS VIVAS, nao entre declarantes. Ver
+> `TAREFA_44_CORRECAO_CICLO_VIDA_E_HANDLES.md`.

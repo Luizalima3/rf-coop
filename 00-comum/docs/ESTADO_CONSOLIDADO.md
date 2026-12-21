@@ -1656,3 +1656,20 @@ offline.
 > - Sem captura dinamica: matriz real `DADOS_INSUFICIENTES`. `REUTILIZACAO_SLOT5_COMPROVADA`
 >   continua False; `--apply` bloqueado. Detalhe:
 >   `investigacao/TAREFA_43_AUDITORIA_CORRELACAO_OWNERSHIP.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 44 (falsos eventos de destruicao e handles L2):**
+> - L2: leitura e u32; sentinela canonico `0xFFFFFFFF` (o analisador usava `-1`).
+>   Legado `-1` e normalizado e marcado. L1 = 0 e L3 = 0 mantidos.
+> - Instancia viva (`+0x260` inteiro 1 + ponteiro validado) separada de declarante
+>   (ids 0/0/2) e de titular (aquisicao comprovada).
+> - Destruicao = diferenca entre instancias vivas; mudanca de IDs, troca de ponteiro,
+>   erro de leitura e ausencia em amostra parcial NAO sao morte.
+> - Sobreviventes = vivos antes ∩ vivos depois; titularidade por aquisicao comprovada
+>   ou baseline documentado (`--baseline-slots`).
+> - `BALANCEADO` exige handle nao sentinela antes/depois, igual, decremento de 1,
+>   sobrevivente estavel e titular.
+> - Observador: `declarantes_pc00n` (renomeado de `titulares_pc00n`), campos
+>   validados e `leitura_completa`.
+> - 27 testes sinteticos (32 casos da tarefa). Suite: **617 passed**.
+> - Sem captura dinamica; `REUTILIZACAO_SLOT5_COMPROVADA` continua False;
+>   `--apply` bloqueado. Detalhe: `investigacao/TAREFA_44_CORRECAO_CICLO_VIDA_E_HANDLES.md`.

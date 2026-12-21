@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Observador SOMENTE-LEITURA do ciclo de vida dos 33 slots de ator.
 
 Conecta exclusivamente pelo PID recebido (core/conexao_segura.py: hook_pid +
@@ -235,6 +235,11 @@ def ler_slot(d, slot: int) -> dict:
         item["recursos"] = recursos_slot(d, slot)
     except Exception as erro:  # noqa: BLE001
         item["erro"] = repr(erro)
+    item["leitura_completa"] = (not item["erro"] and item["flag_0x260"] is not None
+                                and item["id_l1_0xA4"] is not None
+                                and item["id_l2_0xA8"] is not None
+                                and item["id_l3_0xFC"] is not None
+                                and item["classe_0xAC"] is not None)
     return item
 
 
@@ -301,22 +306,31 @@ def ler_recursos_pc00n(d) -> dict:
     return r
 
 
-def titulares_pc00n(slots: list[dict]) -> list[dict]:
-    """Atores vivos que DECLARAM os ids do PC00N (nao basta o contador global).
+def declarantes_pc00n(slots: list[dict]) -> list[dict]:
+    """Atores VIVOS que declaram os ids do PC00N.
 
-    Vivo = ponteiro valido e +0x260 == 1 (nao usa estado 2 nem ponteiro nulo).
+    Nao comprova aquisicao: e apenas um declarante (ver analisador de ownership).
+    Exige ponteiro validado, +0x260 inteiro exatamente 1, ids inteiros lidos e
+    iguais a 0/0/2, e nenhum erro de leitura no slot.
     """
     donos = []
     for s in slots:
-        if not s.get("pool_ptr") or not s.get("flag_0x260"):
-            continue
+        ator = s.get("pool_ptr")
+        flag = s.get("flag_0x260")
         ids = (s.get("id_l1_0xA4"), s.get("id_l2_0xA8"), s.get("id_l3_0xFC"))
-        if ids == (RECURSOS_PC00N["L1"], RECURSOS_PC00N["L2"], RECURSOS_PC00N["L3"]):
-            donos.append({"slot": s["slot"], "ator": f"0x{s['pool_ptr']:08X}",
-                          "classe_0xAC": s.get("classe_0xAC"),
-                          "ids": {"L1": ids[0], "L2": ids[1], "L3": ids[2]},
-                          "na_lista": s.get("ator_na_lista"),
-                          "raiz_0x70": s.get("raiz_0x70")})
+        if not ponteiro_valido(ator) or s.get("erro"):
+            continue
+        if not (isinstance(flag, int) and not isinstance(flag, bool) and flag == 1):
+            continue
+        if not all(isinstance(x, int) and not isinstance(x, bool) for x in ids):
+            continue
+        if ids != (RECURSOS_PC00N["L1"], RECURSOS_PC00N["L2"], RECURSOS_PC00N["L3"]):
+            continue
+        donos.append({"slot": s["slot"], "ator": f"0x{ator:08X}",
+                      "classe_0xAC": s.get("classe_0xAC"),
+                      "ids": {"L1": ids[0], "L2": ids[1], "L3": ids[2]},
+                      "na_lista": s.get("ator_na_lista"),
+                      "raiz_0x70": s.get("raiz_0x70")})
     return donos
 
 
@@ -338,7 +352,7 @@ def amostrar(d) -> dict:
             "lista": {"cabeca": lista.get("cabeca"), "contagem": lista.get("contagem"),
                       "objetos": len(lista["objetos"]), "erro": lista.get("erro")},
             "recursos_pc00n": ler_recursos_pc00n(d),
-            "titulares_pc00n": titulares_pc00n(slots),
+            "declarantes_pc00n": declarantes_pc00n(slots),
             "slots": slots}
 
 
@@ -380,8 +394,8 @@ def amostrar_bloco5e9(d) -> dict:
             "contadores": {"hits": contadores[0], "total": contadores[1],
                            "ultimo_r3": f"0x{contadores[2]:08X}"},
             "recursos_pc00n": ler_recursos_pc00n(d),
-            "titulares_pc00n": titulares_pc00n(slots),
-            "titulares_parcial": True,
+            "declarantes_pc00n": declarantes_pc00n(slots),
+            "declarantes_parcial": True,
             "slots": slots}
 
 
@@ -575,3 +589,5 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
