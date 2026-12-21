@@ -519,3 +519,17 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 > - Estado residual 2: recuperacao por savestate/reinicio (NAO feita); sem
 >   recuperacao nativa segura demonstrada. `REUTILIZACAO_SLOT5_COMPROVADA` False.
 > - Suite: **578 passed**. Detalhe: `investigacao/TAREFA_38_SLOT5_ESTADO2_SEM_ATOR.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 39 (rota nativa FUN_800A4340 -> FUN_80072AC4):**
+> - Rota de construcao NATIVA e generica (usada por FUN_800A7C60 em transicoes de
+>   area, por slot): chama `+0x48`, cria raiz `+0x70`, poe `+0x260 = 1`, registra na
+>   lista e grava estado 2 - SEM depender dos callbacks de carga.
+> - A decisao em FUN_800A4340 depende de `pool[slot]+0x260` (FUN_80074E90), NAO do
+>   estado do slot: funciona com estado 2 sem raiz/lista quando `+0x260 == 0`.
+> - FUN_800622F8 le L1/L2/L3 do **def da classe** e adquire com refcount++: com o
+>   def PC00N a rota constroi o modelo PC00N (F).
+> - Refcounts compartilhados com o jogador: balanceamento **P** (nao validado em
+>   runtime); def 0x1B e global (exige nenhum outro ator 0x1B ativo).
+> - Nenhuma escrita autorizada: `REUTILIZACAO_SLOT5_COMPROVADA` continua False e
+>   `--apply` de producao bloqueado.
+> - Detalhe: `investigacao/TAREFA_39_ROTA_NATIVA_SLOT5.md`.

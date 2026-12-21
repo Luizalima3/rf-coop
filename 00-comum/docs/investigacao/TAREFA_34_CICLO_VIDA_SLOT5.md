@@ -348,7 +348,6 @@ a partir de t+57 s, em gameplay normal.
 - **Slot 5**: nunca saiu do estado 0 nesta captura - nao foi observado.
 
 ### Conclusao (secao 8 da Tarefa 35)
-
 - **Slot 5: D - inconclusivo** (nenhuma transicao).
 - **Mecanismo: B - reutilizacao demonstrada em outro slot secundario (9)**, o que
   fortalece a hipotese generica mas **NAO** comprova o slot 5.
@@ -362,3 +361,8 @@ O criterio sequencial passou a aceitar `ativacao_direta` (0 -> 2) apos um despaw
 como recarga + ativacao. O criterio anterior exigia `carga_iniciada` e teria
 classificado o slot 9 como reutilizacao 0 - a captura mostrou que a recarga
 legitima pode pular o estado 1.
+
+> **Nota (Tarefa 39, 21/12/2026):** as capturas posteriores (60 Hz com mundo
+> parcial e completa com slot 1 apenas) e a auditoria da rota nativa
+> `FUN_800A4340 -> FUN_80072AC4` estao em
+> `TAREFA_38_SLOT5_ESTADO2_SEM_ATOR.md` §5.2 e `TAREFA_39_ROTA_NATIVA_SLOT5.md`.

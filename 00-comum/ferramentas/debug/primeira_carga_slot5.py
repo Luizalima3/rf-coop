@@ -53,6 +53,17 @@ def resumo_savestate(caminho: Path) -> dict:
             "sha256": hashlib.sha256(dados).hexdigest()}
 
 
+def rota_nativa_slot5(flag_0x260: int) -> str:
+    """Ramo de FUN_800A4340 para slot != 0 (PPC 0x800A43B4-0x800A444C).
+
+    A decisao depende de FUN_80074E90(slot) = pool[slot]+0x260, NUNCA do
+    estado do slot: com +0x260 == 0 a rota constroi via FUN_80072AC4; com
+    +0x260 != 0 ela apenas reposiciona o ator existente.
+    """
+    return ("posicao_direta" if flag_0x260
+            else "construcao_via_FUN_80072AC4")
+
+
 def verificar_hook(d) -> dict:
     """Aceita `b` ou `bl` para a cave do trampolim (o trampolim restaura via LR).
 

@@ -84,6 +84,12 @@ def test_producao_continua_bloqueada():
     assert M.REUTILIZACAO_SLOT5_COMPROVADA is False
 
 
+def test_rota_nativa_decide_por_0x260_nao_pelo_estado():
+    """FUN_800A4340 usa FUN_80074E90 (+0x260); o estado do slot nao decide."""
+    assert P.rota_nativa_slot5(flag_0x260=0) == "construcao_via_FUN_80072AC4"
+    assert P.rota_nativa_slot5(flag_0x260=1) == "posicao_direta"
+
+
 # --- criterios de sucesso ------------------------------------------------------
 def _criterios(**mudancas):
     base = dict(estado=2, raiz=0x92A00000, flag_0x260=1, na_lista=True,

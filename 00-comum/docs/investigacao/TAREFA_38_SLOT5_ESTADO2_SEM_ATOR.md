@@ -144,3 +144,16 @@ verificado apos a restauracao; slot 5 bloqueado apos estado inconsistente.
   INVALIDA por um bug real (`MAILBOX`/`CONTADORES` indefinidos: 21.229/21.229
   amostras com erro). O resumo agora registra `erros_de_leitura` e
   `captura_valida`, e ha teste de regressao do modo.
+
+### 5.2 Capturas posteriores (21/12/2026) - reconciliacao
+
+| Captura | Modo | Valida | Mundo | Slots 5/9 |
+|---|---|---|---|---|
+| `bloco5e9_20261221_032706` | bloco5e9 59,99 Hz | sim (0 erros) | PARCIAL: lista vazia 9.786, 1 ator 7.804, 2 atores 406 | estado 0 sempre |
+| `completo_20261221_033238` | completo 14,99 Hz | sim (0 erros) | SIM: lista 1 em 4.498/4.498 (so slot 1 ativo) | estado 0 sempre |
+
+- Nenhuma transicao em nenhuma das capturas; slots 5 e 9 nunca ativos.
+- A lista foi conferida em TODAS as amostras (nao so no inicio/fim).
+- Ressalva: ausencia de transicao observada nao prova ausencia absoluta.
+- A captura de 120 Hz de 031445 continua INVALIDA (bug de constantes, corrigido);
+  a de 031938 e valida mas sem mundo carregado.
