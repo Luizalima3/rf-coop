@@ -11,6 +11,17 @@
 > nenhuma explica; mediana 166-180 graus). Carregador HXTB nao localizado no
 > DOL (literal "HXTB0001" em 0x8034c420 sem referencia estatica). Detalhe:
 > `investigacao/TAREFA_26_HXTB_REPURSO_RETOULO.md`.
+>
+> **ATUALIZACAO (21/12/2026) - Tarefa 27 (semantica de +0x70 ESCLARECIDA):**
+> `analisar_referencia_hxhb` refeito com 16 combinacoes independentes
+> (bind/invbind x 2 ordens de produto x wxyz/xyzw x conj): a ordem
+> **q=xyzw** (x,y,z,w) explica o campo — angulo mediano 0.000 graus
+> (PC00 56/56; PC07 65/71 < 5 graus), det bruto sem reflexao, erro de
+> escala 0. O registro +0x3C..+0x48 e um quaterniao unitario (x,y,z,w),
+> NAO (w,x,y,z). Paridade bind/invbind (0.000 em bind=Hc_x_invHp e
+> invbind=Hp_x_invHc) reflete que Hc x inv(Hp) = inv(inv(Hc) x Hp) para
+> esses dados; a distincao continua exigindo teste com o consumidor real
+> (FUN_80031620). Ver `investigacao/TAREFA_27_REVISAO_SEMANTICA_0x70.md`.
 
 > **CORRECAO (20/12/2026) - ver investigacao/AUDITORIA_CAMPOS_PLAYER_E_RELOGIO_ANIMACAO.md:**
 > Player+0x166C (= +0x59B) e ponteiro de emissor de efeito NW4R, NAO controlador de

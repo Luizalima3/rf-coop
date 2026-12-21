@@ -34,11 +34,11 @@
 > circularidade (faixa + alinhamento antes do indice; slot 7 73/73 pais, slot 0
 > inativo 59/59). Identidade individual dos 73 ossos por `+0x3C`: **P**.
 > HXHB `+0x70`: matriz estatica na cadeia GX; bind x inverse bind **P**.
-> Comparador separa equivalencia de seguranca TRS; retarget matematico testado
-> (`core/retarget_pose.py`). Suite **439 passed**. Ver §25 da auditoria.
+> Suite: **439 passed**. Detalhe: §25 da auditoria.
 >
-> **Tarefa 26 (21/12/2026):** ver bloco no topo do AGENTS.md e
-> `investigacao/TAREFA_26_HXTB_REPURSO_RETOULO.md`. Suite **452 passed**.
+> **Tarefa 27 (21/12/2026):** ver bloco no topo do AGENTS.md e
+> `investigacao/TAREFA_27_REVISAO_SEMANTICA_0x70.md`. Suite **453 passed,
+> 1 skipped**. Tarefa 26 (mesmo dia): `TAREFA_26_HXTB_REPURSO_RETOULO.md`.
 
 
 ## Projeto

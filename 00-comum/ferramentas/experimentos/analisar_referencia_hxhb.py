@@ -1,32 +1,17 @@
 """Testa a semantica da matriz HXHB +0x70 contra o quaterniao/escala guardados.
 
-Evidencia independente por registro de osso:
-  +0x3C..+0x48 : (w, x, y, z) candidato a quaterniao unitario
-  +0x4C..+0x54 : escala candidata (3 floats)
-  +0x70        : matriz 3x4 de referencia (a ser classificada)
-
-Hipoteses de interpretacao de +0x70 testadas (todas as combinacoes):
-  hipotese  bind  => candidatos  Hc x inv(Hp)  e inv(Hp) x Hc
-  hipotese  invbind => candidatos inv(Hc) x Hp e Hp x inv(Hc)
-
-Ordens de quaterniao testadas EXPLICITAMENTE (4 + conjugados = 8):
-  (w,x,y,z), (x,y,z,w), e o conjugado de cada um (w,-x,-y,-z / -x,-y,-z,w).
-
-Para cada combinacao mede-se por osso:
-  - angulo entre a rotacao candidata (polar, com correcao de reflexao) e a
-    rotacao do quaterniao;
-  - determinante da parte linear BRUTA (reflexao detectada e reportada
-    separadamente; nunca comparar angulo como rotação quando det < 0);
-  - erro de escala via valores singulares COMBINACOES DE ORDEM (sv vem
-    ordenado; os campos armazenados podem seguir outra ordem), reportando
-    o minimo sobre as 6 permutacoes.
+Desenho das combinacoes (Tarefa 27; cada dimensao independente):
+  - hipotese: "bind" (Hc x inv(Hp)) ou "invbind" (inv(Hc) x Hp);
+  - ordem de produto: fator de fora primeiro (0) ou segundo (1);
+  - ordem de componentes: wxyz ou xyzw;
+  - conjugado: sim ou nao.
+  => 16 combinacoes, resultados por osso + resumo por combinacao.
 
 Uso: python analisar_referencia_hxhb.py PC07N_L PC00N [--json saida]
 """
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import math
 import sys
@@ -41,12 +26,6 @@ from mapear_rig_hxhb import inv_afim, mul  # noqa: E402
 
 RAIZ = AQUI.parents[2]
 CHARA = RAIZ / "01-engenharia-reversa" / "assets" / "dat_extraido" / "Chara"
-
-# Hipoteses de ordem de componente do quaterniao armazenado em +0x3C..+0x48
-ORDENS = {
-    "wxyz": (0, 1, 2, 3),   # (w, x, y, z)
-    "xyzw": (1, 2, 3, 0),   # (x, y, z, w)
-}
 
 
 def rotacao_de_quat(w, x, y, z):
@@ -63,14 +42,8 @@ def linear(M):
                     dtype=float)
 
 
-def angulo(A, B):
-    c = (np.trace(A.T @ B) - 1) / 2
-    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
-
-
 def rotacao_polar(L):
-    """SVD polar: retorna (R, det_bruto). R sempre tem det=+1 (reflexao
-    corrigida); o det bruto e reportado a parte para NAO mascarar reflexao."""
+    """SVD polar: (R, det_bruto). R tem det=+1; reflexao reportada a parte."""
     U, _, Vt = np.linalg.svd(L)
     R = U @ Vt
     if np.linalg.det(R) < 0:
@@ -79,21 +52,47 @@ def rotacao_polar(L):
     return R, float(np.linalg.det(L))
 
 
+def angulo(A, B):
+    c = (np.trace(A.T @ B) - 1) / 2
+    return math.degrees(math.acos(max(-1.0, min(1.0, c))))
+
+
+def _rot_q(comps, nome_ordem, conj):
+    """Converte (w,x,y,z) armazenado em +0x3C..+0x48 para a rotacao.
+
+    nome_ordem:
+      "wxyz" - +0x3C=w, +0x40=x, +0x44=y, +0x48=z;
+      "xyzw" - +0x3C=x, +0x40=y, +0x44=z, +0x48=w.
+    conj: conjugado do quaterniao (inverte as componentes vetoriais).
+    """
+    w_, x_, y_, z_ = comps
+    if nome_ordem == "wxyz":
+        w, x, y, z = w_, x_, y_, z_
+    else:
+        w, x, y, z = z_, w_, x_, y_
+    if conj:
+        x, y, z = -x, -y, -z
+    return rotacao_de_quat(w, x, y, z)
+
+
 def erro_escala(sv, escala_armazenada):
-    """Valores singulares vem ORDENADOS; os campos +0x4C podem seguir outra
-    ordem. Erro = minimo sobre as 6 permutacoes dos 3 valores armazenados."""
-    alvo = sorted(escala_armazenada)
-    return min(max(abs(a - b) for a, b in zip(sv, p))
-               for p in itertools.permutations(alvo))
+    """(erro_minimo, permutacao) sobre as 6 ordenacoes dos valores singulares."""
+    perms = {
+        "xyz": (0, 1, 2), "xzy": (0, 2, 1), "yxz": (1, 0, 2),
+        "yzx": (1, 2, 0), "zxy": (2, 0, 1), "zyx": (2, 1, 0),
+    }
+    melhor = None
+    for nome, idx in perms.items():
+        err = max(abs(a - b) for a, b in zip(sv, [escala_armazenada[i] for i in idx]))
+        if melhor is None or err < melhor[1]:
+            melhor = (nome, err)
+    return melhor  # (nome_perm, erro)
 
 
 def analisar(modelo: str) -> dict:
     hxhb = parsear(CHARA / (modelo + "_model.bin"))
     ossos = hxhb["ossos"]
-    # chave: (hipotese_bind, ordem, conjugado) -> lista por osso
-    chaves = [(h, o, c) for h in ("bind", "invbind")
-              for o in ORDENS for c in (False, True)]
-    reg = {k: [] for k in chaves}
+    combs = {}  # chave -> lista de registros por osso
     for b in ossos:
         if b["parent_0x68"] is None or not b["matriz_ref_0x70"]:
             continue
@@ -106,60 +105,44 @@ def analisar(modelo: str) -> dict:
         if abs(norma - 1.0) > 1e-3:
             continue
         invHc, invHp = inv_afim(Hc), inv_afim(Hp)
-        pares = {
-            "bind": (mul(Hc, invHp), mul(invHp, Hc)),
-            "invbind": (mul(invHc, Hp), mul(Hp, invHc)),
+        candidatos = {
+            "bind": (("Hc_x_invHp", mul(Hc, invHp)), ("invHp_x_Hc", mul(invHp, Hc))),
+            "invbind": (("invHc_x_Hp", mul(invHc, Hp)), ("Hp_x_invHc", mul(Hp, invHc))),
         }
-        for hip, matrizes in pares.items():
-            for nome_ordem, (i0, i1, i2, i3) in ORDENS.items():
-                comps = (w_, x_, y_, z_)
-                for conj in (False, True):
-                    w, x, y, z = comps[i0], comps[i1], comps[i2], comps[i3]
-                    if conj:
-                        # conjugado do quaterniao: rotacao transposta.
-                        # Em (w,x,y,z): (-x,-y,-z); em (x,y,z,w): o sinal
-                        # invertido nas 3 primeiras posicoes armazenadas.
-                        if nome_ordem == "wxyz":
-                            x, y, z = -x, -y, -z
-                        else:
-                            x, y, z = -x, -y, -z  # mesmas componentes invertidas
-                    R_q = rotacao_de_quat(w, x, y, z)
-                    for j, M in enumerate(matrizes):
-                        L = linear(M)
-                        R_c, det_bruto = rotacao_polar(L)
-                        sv = np.linalg.svd(L, compute_uv=False)
-                        reg[(hip, nome_ordem, conj)].append({
+        for hip, matrizes in candidatos.items():
+            for nome_produto, M in matrizes:
+                L = linear(M)
+                sv = np.linalg.svd(L, compute_uv=False)
+                R_c, det_bruto = rotacao_polar(L)
+                perm, err_esc = erro_escala(sv, b["ref_0x4C"])
+                for nome_ordem in ("wxyz", "xyzw"):
+                    for conj in (False, True):
+                        R_q = _rot_q(b["ref_0x3C"], nome_ordem, conj)
+                        chave = f"{hip}|produto={nome_produto}|q={nome_ordem}|conj={conj}"
+                        combs.setdefault(chave, []).append({
                             "osso": b["indice"],
                             "nome": b["nome"],
                             "angulo_graus": round(angulo(R_c, R_q), 3),
                             "det_bruto": round(det_bruto, 5),
-                            "reflexao_bruta": det_bruto < 0,
-                            "erro_escala_perm": round(erro_escala(
-                                sv, b["ref_0x4C"]), 5),
-                            "ordem_produto": j,
+                            "erro_escala": round(err_esc, 5),
                         })
+    # resumo por combinacao
     resumo = {}
-    # cada combo bind/invbind gera as MESMAS matrizes em pares (0/1); dedup:
-    # manter apenas os registros reais (sem duplicar n).
-    for k in chaves:
-        v = reg[k]
-        if not v:
-            continue
-        angs = sorted(r["angulo_graus"] for r in v)
-        resumo[f"{k[0]}|{k[1]}|conj={k[2]}"] = {
-            "n": len(v),
+    for chave, regs in combs.items():
+        angs = sorted(r["angulo_graus"] for r in regs)
+        resumo[chave] = {
+            "n": len(regs),
             "mediana_angulo": round(angs[len(angs) // 2], 3),
             "p90_angulo": round(angs[int(len(angs) * 0.9)], 3),
-            "abaixo_5_graus": sum(1 for r in v if r["angulo_graus"] < 5),
-            "com_reflexao_bruta": sum(1 for r in v if r["reflexao_bruta"]),
-            "mediana_erro_escala_perm": round(float(np.median(
-                [r["erro_escala_perm"] for r in v])), 5),
+            "abaixo_5_graus": sum(1 for r in regs if r["angulo_graus"] < 5),
+            "com_reflexao_bruta": sum(1 for r in regs if r["det_bruto"] < 0),
+            "mediana_erro_escala": round(float(np.median(
+                [r["erro_escala"] for r in regs])), 5),
         }
-    return {"modelo": modelo, "quats_unitarios": sum(
-        1 for r in reg[chaves[0]]), "ossos": len(ossos),
-        "resumo": resumo,
-        "por_osso": {f"{k[0]}|{k[1]}|conj={k[2]}": reg[k] for k in chaves},
-        "sha256": hxhb["sha256"]}
+    return {"modelo": modelo, "ossos": len(ossos),
+            "combinacoes": resumo,
+            "por_osso": combs,
+            "sha256": hxhb["sha256"]}
 
 
 def main(argv=None) -> int:
@@ -171,13 +154,12 @@ def main(argv=None) -> int:
     for modelo in a.modelos:
         r = analisar(modelo)
         saida[modelo] = r
-        print(f"{modelo} ({r['ossos']} ossos, {r['quats_unitarios']} quats unitarios):")
-        ordem = sorted(r["resumo"].items(), key=lambda kv: kv[1]["mediana_angulo"])
-        for k, v in ordem:
-            print(f"   {k:24s} n={v['n']:3d} mediana={v['mediana_angulo']:8.3f} "
+        print(f"{modelo} ({r['ossos']} ossos):")
+        for chave, v in sorted(r["combinacoes"].items(),
+                               key=lambda kv: kv[1]["mediana_angulo"]):
+            print(f"   {chave:44s} n={v['n']:3d} mediana={v['mediana_angulo']:8.3f} "
                   f"p90={v['p90_angulo']:8.3f} <5deg={v['abaixo_5_graus']:3d} "
-                  f"reflexao={v['com_reflexao_bruta']:3d} "
-                  f"err_esc={v['mediana_erro_escala_perm']}")
+                  f"err_esc={v['mediana_erro_escala']}")
     if a.json:
         a.json.parent.mkdir(parents=True, exist_ok=True)
         a.json.write_text(json.dumps(saida, indent=1), encoding="utf-8")

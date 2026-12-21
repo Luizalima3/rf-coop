@@ -1,0 +1,108 @@
+{
+ "PC00N.Hvt": {
+  "versao_parser": "2.0",
+  "politica": "fim_implicito_por_proxima_entrada",
+  "arquivo": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N.Hvt",
+  "sha256": "230c1d01b91924fe0d773d16f65d7177d12a9ea57b7b523bfe826425201c4293",
+  "tamanho": 262304,
+  "magic": "HXTB0001",
+  "stride": "0x20",
+  "contagem": 2,
+  "campo_0x10": "0x0",
+  "campo_0x14": "0x0",
+  "tamanho_regiao_dados_cabecalho": "0x40080",
+  "tamanho_total_cabecalho": "0x400A0",
+  "erros": [],
+  "sobreposicoes": [],
+  "entradas": [
+   {
+    "indice": 0,
+    "nome": "PC00_00B",
+    "hash": "0x870192EC",
+    "hash_verificado_h137": true,
+    "inicio_bloco_bruto": "0x60",
+    "fim_bloco_bruto": "0x0",
+    "reservado_bruto": "0x0",
+    "offset_entrada": "0x20",
+    "inicio_bloco": "0x60",
+    "fim_bloco": "0x70",
+    "tamanho_bloco": 16,
+    "observacoes": []
+   },
+   {
+    "indice": 1,
+    "nome": "PC00_00S",
+    "hash": "0x870192FD",
+    "hash_verificado_h137": true,
+    "inicio_bloco_bruto": "0x70",
+    "fim_bloco_bruto": "0x0",
+    "reservado_bruto": "0x0",
+    "offset_entrada": "0x40",
+    "inicio_bloco": "0x70",
+    "fim_bloco": "0x400A0",
+    "tamanho_bloco": 262192,
+    "observacoes": []
+   }
+  ]
+ },
+ "PC07N_L.Hvt": {
+  "versao_parser": "2.0",
+  "politica": "fim_implicito_por_proxima_entrada",
+  "arquivo": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L.Hvt",
+  "sha256": "d9b80965aa3c4934f0b2b1839fce41433ecc84b489bd8777d288e0ea0bdf22c7",
+  "tamanho": 147680,
+  "magic": "HXTB0001",
+  "stride": "0x20",
+  "contagem": 3,
+  "campo_0x10": "0x0",
+  "campo_0x14": "0x0",
+  "tamanho_regiao_dados_cabecalho": "0x240C0",
+  "tamanho_total_cabecalho": "0x240E0",
+  "erros": [],
+  "sobreposicoes": [],
+  "entradas": [
+   {
+    "indice": 0,
+    "nome": "NPC_GOODS_01",
+    "hash": "0x787FF04C",
+    "hash_verificado_h137": true,
+    "inicio_bloco_bruto": "0x80",
+    "fim_bloco_bruto": "0x0",
+    "reservado_bruto": "0x0",
+    "offset_entrada": "0x20",
+    "inicio_bloco": "0x80",
+    "fim_bloco": "0x90",
+    "tamanho_bloco": 16,
+    "observacoes": []
+   },
+   {
+    "indice": 1,
+    "nome": "NPC_GOODS_02",
+    "hash": "0x787FF04D",
+    "hash_verificado_h137": true,
+    "inicio_bloco_bruto": "0x90",
+    "fim_bloco_bruto": "0x0",
+    "reservado_bruto": "0x0",
+    "offset_entrada": "0x40",
+    "inicio_bloco": "0x90",
+    "fim_bloco": "0xA0",
+    "tamanho_bloco": 16,
+    "observacoes": []
+   },
+   {
+    "indice": 2,
+    "nome": "PC07N_L",
+    "hash": "0x4192902B",
+    "hash_verificado_h137": true,
+    "inicio_bloco_bruto": "0xA0",
+    "fim_bloco_bruto": "0x0",
+    "reservado_bruto": "0x0",
+    "offset_entrada": "0x60",
+    "inicio_bloco": "0xA0",
+    "fim_bloco": "0x240E0",
+    "tamanho_bloco": 147520,
+    "observacoes": []
+   }
+  ]
+ }
+}
