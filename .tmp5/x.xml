@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.231" timestamp="2026-12-20T22:20:35.440581-03:00" hostname="DESKTOP-6NLGDMV"><testcase classname="00-comum.ferramentas.tests.test_parsear_hxtb" name="test_positivo_basico" time="0.002"><failure message="AssertionError: assert ['entrada 0 (...tamanho 0x7e'] == []&#10;  &#10;  Left contains 2 more items, first extra item: 'entrada 0 (BLOCO_A): fim do bloco fora do arquivo end=0x7000 &gt; tamanho 0x7e'&#10;  Use -v to get more diff">def test_positivo_basico():
+        dados = construir()
+        r = parsear_bytes(dados)
+&gt;       assert r["erros"] == []
+E       AssertionError: assert ['entrada 0 (...tamanho 0x7e'] == []
+E         
+E         Left contains 2 more items, first extra item: 'entrada 0 (BLOCO_A): fim do bloco fora do arquivo end=0x7000 &gt; tamanho 0x7e'
+E         Use -v to get more diff
+
+00-comum\ferramentas\tests\test_parsear_hxtb.py:44: AssertionError</failure></testcase></testsuite></testsuites>

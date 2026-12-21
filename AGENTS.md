@@ -1,5 +1,17 @@
 # Regras técnicas do RF-Coop (atualizado 19/12/2026)
 
+> **ATUALIZACAO (21/12/2026) - Tarefa 26 (HXTB decodificado parcialmente):**
+> Diretorio HXTB0001 confirmado (stride 0x20; fim dos blocos implicito nas
+> Chara: beg[i+1], ultimo ate 0x20+regiao; campos +0x18/+0x1C sempre 0).
+> **Hash de nome decifrado: h = h*137 + byte (mod 2^32)** — 121/121 entradas.
+> Blocos internos: 16 B = parametros de goods (nao matrizes); blocos grandes
+> com entropia ~7 (comprimidos/cifrados) — SEM matriz de repouso. Conclusao
+> do criterio: **C**. Semantica de HXHB +0x70 continua **P** (revisao com 8
+> combinacoes quaternion/produto por osso, det bruto e permutacoes de escala:
+> nenhuma explica; mediana 166-180 graus). Carregador HXTB nao localizado no
+> DOL (literal "HXTB0001" em 0x8034c420 sem referencia estatica). Detalhe:
+> `investigacao/TAREFA_26_HXTB_REPURSO_RETOULO.md`.
+
 > **CORRECAO (20/12/2026) - ver investigacao/AUDITORIA_CAMPOS_PLAYER_E_RELOGIO_ANIMACAO.md:**
 > Player+0x166C (= +0x59B) e ponteiro de emissor de efeito NW4R, NAO controlador de
 > animacao nem contador de quadro; Player+0x1668 (= +0x59A) e o handle/modelo visual.
@@ -100,6 +112,9 @@
 ---
 
 # ESTADO TÉCNICO CORRENTE (19/12/2026) — ARQUITETURA DE DOIS DOLPHINS
+
+> **Tarefa 26 (21/12/2026):** HXTB decodificado parcialmente (ver topo do
+> AGENTS.md); criterio C; hash h*137+c decifrado; blocos grandes opacos.
 
 ## A. Arquitetura vigente
 
