@@ -134,3 +134,9 @@ Nao ha preenchimento por default.
   em uma captura nova eles podem mudar (o baseline deve entao ser atualizado com evidencia).
 - `FUN_80064D84` como caminho de reconstrucao visual e **H** (a assinatura raiz mudou nao prova o caminho).
 - Modo 0 (Estrategia B) nao implementado nem validado.
+
+> **CORRECAO (Tarefa 46):** endurecido de novo: ledger por recurso com casamento 1:1
+> aquisicao<->destruicao, eventos nao atribuidos explicitos, captura parcial sem prova,
+> reconstrucao concorrente bloqueando aquisicao, baseline obrigatorio com identidade
+> completa e janela de perda por frames DISTINTOS. Ver
+> `TAREFA_46_LEDGER_COMPLETO_E_PROVA_CAUSAL.md`.

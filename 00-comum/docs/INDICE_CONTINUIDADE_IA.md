@@ -624,3 +624,15 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 > - 32 testes. Suite: **622 passed**.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; `--apply` bloqueado.
 >   Detalhe: `investigacao/TAREFA_45_FECHAMENTO_CAUSALIDADE_OWNERSHIP.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 46 (ledger causal completo):**
+> - Ledger por recurso: aquisicoes, destruicoes, nao atribuidos, casamentos 1:1 e ciclos abertos.
+> - Captura parcial = modo diagnostico: NAO prova aquisicao, destruicao, liberacao nem sobrevivente.
+> - Reconstrucao visual/classe/IDs de OUTRO ator bloqueiam a atribuicao da aquisicao.
+> - Baseline exige slot + classe + vtable + justificativa, fixado a instancia.
+> - Perda persistente exige 3 FRAMES DISTINTOS posteriores; recuperacao cancela.
+> - Delta nao explicado (ex.: +2, -2, contador sem evento) vira registro proprio.
+> - Geral = BALANCEADO so com L1, L2 e L3 balanceados e todos os ciclos fechados.
+> - 33 testes. Suite: **623 passed**.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; `--apply` bloqueado.
+>   Detalhe: `investigacao/TAREFA_46_LEDGER_COMPLETO_E_PROVA_CAUSAL.md`.

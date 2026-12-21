@@ -1,23 +1,18 @@
-"""Analise CAUSAL de ownership dos recursos L1/L2/L3 do PC00N (Tarefa 45).
+"""Ledger causal de ownership dos recursos L1/L2/L3 do PC00N (Tarefa 46).
 
-Conceitos independentes:
+Conceitos:
   INSTANCIA VIVA  ator com ponteiro validado e +0x260 lido como INTEIRO 1.
-  DECLARANTE      instancia viva que declara IDs 0/0/2.
-  TITULAR         instancia com AQUISICAO COMPROVADA de um recurso ESPECIFICO.
+  DECLARANTE      instancia viva com IDs 0/0/2.
+  TITULAR         instancia com AQUISICAO COMPROVADA de um recurso especifico.
 
-+0x260: 1 = vivo; 0 = inativo (leitura completa); 2 ou outro inteiro = desconhecido;
-bool = invalido; ausente/ilegivel = desconhecido. 1->2 NAO e destruicao.
+Prova causal exige captura COMPLETA (33 slots em todas as amostras). Captura
+parcial gera apenas diagnostico: nao prova aquisicao, destruicao, liberacao
+nem sobrevivente.
 
-Aquisicao e provada por recurso e por instancia: o candidato precisa declarar o ID
-daquele recurso (L1=0, L2=0, L3=2), ser o unico candidato relevante, sem evento
-concorrente, com contador +1, handle nao sentinela preservado e estabilidade numa
-amostra posterior valida.
+Ledger por recurso: cada aquisicao comprovada e casada com NO MAXIMO uma
+destruicao da MESMA instancia; deltas nao explicados viram registros proprios.
 
-Handle: u32 sem sinal. Sentinela L1=0, L2=0xFFFFFFFF, L3=0; legado L2=-1 e
-normalizado. Negativos (exceto o legado) e valores > 0xFFFFFFFF sao invalidos.
-
-`BALANCEADO` geral so quando os TRES recursos sao balanceados, sem evento
-inconclusivo/ambiguo/forcado/corrompido concorrente.
+Handle: u32. Sentinela L1=0, L2=0xFFFFFFFF, L3=0 (legado L2=-1 normalizado).
 """
 from __future__ import annotations
 
@@ -48,7 +43,6 @@ def ponteiro_valido(v) -> bool:
 
 
 def normalizar_handle(recurso: str, h) -> tuple:
-    """(valor canonico, legado_normalizado). None se invalido/ilegivel."""
     if h is None or not inteiro(h):
         return None, False
     if h == SENTINELA_LEGADO.get(recurso):
@@ -79,21 +73,19 @@ def tipo_transicao_handle(recurso: str, antes, depois) -> str:
 
 
 def _valor_recurso(amostra: dict, nome: str) -> dict:
-    recursos = amostra.get("recursos_pc00n")
+    recursos = amostra.get("recursos_pc00n") if isinstance(amostra, dict) else None
     r = (recursos.get(nome) if isinstance(recursos, dict) else None) or {}
     if not isinstance(r, dict):
         r = {}
-    status = r.get("status")
     contador = r.get("contador")
     bruto = r.get("handle", r.get("recurso"))
     handle, legado = normalizar_handle(nome, bruto)
-    fora_da_faixa = inteiro(bruto) and bruto != SENTINELA_LEGADO.get(nome) and \
-        not 0 <= bruto <= MAX_U32
-    out = {"status": status, "contador": contador if inteiro(contador) else None,
+    out = {"status": r.get("status"), "contador": contador if inteiro(contador) else None,
            "handle": handle, "handle_bruto": bruto, "legado_normalizado": legado,
-           "fora_da_faixa_unsigned": fora_da_faixa}
+           "fora_da_faixa_unsigned": inteiro(bruto) and bruto != SENTINELA_LEGADO.get(nome)
+           and not 0 <= bruto <= MAX_U32}
     out["legivel"] = out["contador"] is not None and out["handle"] is not None
-    out["inconsistente"] = status == "ok" and not out["legivel"]
+    out["inconsistente"] = out["status"] == "ok" and not out["legivel"]
     out["contador_negativo"] = out["contador"] is not None and out["contador"] < 0
     return out
 
@@ -119,7 +111,7 @@ def _dados_slot(s) -> dict:
 
 
 def _amostra_tem_todos_os_slots(amostra: dict) -> bool:
-    slots = amostra.get("slots")
+    slots = amostra.get("slots") if isinstance(amostra, dict) else None
     if not isinstance(slots, list):
         return False
     indices = {s.get("slot") for s in slots if isinstance(s, dict) and inteiro(s.get("slot"))}
@@ -155,9 +147,8 @@ def validar_amostra(amostra) -> list[str]:
             erros.append(f"indice de slot invalido: {i!r}")
         else:
             indices.append(i)
-        flag = s.get("flag_0x260")
-        if flag is not None and not inteiro(flag):
-            erros.append(f"slot {i}: +0x260 nao inteiro ({flag!r})")
+        if s.get("flag_0x260") is not None and not inteiro(s.get("flag_0x260")):
+            erros.append(f"slot {i}: +0x260 nao inteiro")
     if len(set(indices)) != len(indices):
         erros.append("slot duplicado na amostra")
     for nome in RECURSOS:
@@ -174,9 +165,9 @@ def validar_amostra(amostra) -> list[str]:
 def validar_serie(amostras) -> dict:
     if not isinstance(amostras, list):
         return {"ok": False, "motivos": ["serie nao e lista"], "pid": None}
-    motivos = []
     if not amostras:
         return {"ok": False, "motivos": ["sem amostras"], "pid": None}
+    motivos = []
     for idx, a in enumerate(amostras):
         erros = validar_amostra(a)
         if erros:
@@ -192,14 +183,15 @@ def validar_serie(amostras) -> dict:
         motivos.append("frame retrocedeu (eventos fora de ordem)")
     if any(not a.get("recursos_pc00n") or
            any(_valor_recurso(a, r)["status"] != "ok" or not _valor_recurso(a, r)["legivel"]
-               for r in RECURSOS)
-           for a in amostras if isinstance(a, dict)):
+               for r in RECURSOS) for a in amostras if isinstance(a, dict)):
         motivos.append("recurso nao resolvido em alguma amostra")
     if any(a.get("erro_global") for a in amostras if isinstance(a, dict)):
         motivos.append("erro de leitura em alguma amostra")
+    completa = all(_amostra_tem_todos_os_slots(a) for a in amostras if isinstance(a, dict))
     return {"ok": not motivos, "motivos": motivos,
             "pid": pids.pop() if len(pids) == 1 else None,
             "amostras": len(amostras),
+            "captura_completa": completa,
             "frame_inicial": validos[0] if validos else None,
             "frame_final": validos[-1] if validos else None}
 
@@ -250,7 +242,6 @@ def preparar(amostras: list[dict]) -> dict:
                 mapa[slot] = {"dados": s, "chave": None, "declarante": False,
                               "situacao": "inativo"}
             elif s["leitura_completa"]:
-                # +0x260 = 2 ou outro inteiro: DESCONHECIDO (nao e morte)
                 chave = atual.get(slot)
                 if chave:
                     instancias[chave]["lacunas"].append(frame)
@@ -281,40 +272,44 @@ def _vivos(mapa: dict) -> set[str]:
     return {v["chave"] for v in mapa.values() if v["situacao"] == "vivo" and v["chave"]}
 
 
-def _presentes(mapa: dict) -> set[str]:
-    return {v["chave"] for v in mapa.values() if v["chave"]}
-
-
 def _declarantes(mapa: dict) -> set[str]:
     return {v["chave"] for v in mapa.values() if v["declarante"] and v["chave"]}
 
 
-# ------------------------------------------------------------------- eventos
+# ------------------------------------------------------------------- baseline
 def _baseline(prep: dict, amostras: list[dict], baseline: list[dict]) -> dict:
-    """Resolve o baseline para INSTANCIAS exatas; sem migrar em reutilizacao."""
     registros, avisos = [], []
     for pedido in baseline:
+        faltando = [c for c in ("slot", "classe", "vtable", "justificativa")
+                    if pedido.get(c) in (None, "")]
+        if faltando:
+            avisos.append(f"baseline rejeitado: faltam {faltando} em {pedido}")
+            continue
+        if not inteiro(pedido["slot"]) or not 0 <= pedido["slot"] < NOS:
+            avisos.append(f"baseline rejeitado: slot invalido {pedido.get('slot')!r}")
+            continue
         achado = None
         for idx, mapa in enumerate(prep["por_amostra"]):
             if amostras[idx].get("erro_global"):
                 continue
             for chave in sorted(_declarantes(mapa)):
                 inst = prep["instancias"][chave]
-                if inst["slot"] != pedido.get("slot"):
+                if inst["slot"] != pedido["slot"]:
                     continue
-                dados = mapa[inst["slot"]]["dados"]
-                if pedido.get("classe") is not None and dados.get("classe") != pedido["classe"]:
-                    continue
-                if pedido.get("vtable") is not None and dados.get("vtable") != pedido["vtable"]:
-                    continue
-                achado = {"chave": chave, "slot": inst["slot"], "ator": inst["ator"],
-                          "classe_0xAC": dados.get("classe"), "vtable": dados.get("vtable"),
-                          "ids": (dados.get("l1"), dados.get("l2"), dados.get("l3")),
-                          "primeiro_frame": inst["primeiro_frame"],
-                          "pid": amostras[idx].get("pid"),
-                          "justificativa": pedido.get("justificativa"),
-                          "evidencia": pedido.get("evidencia")}
-                break
+                d = mapa[inst["slot"]]["dados"]
+                # primeiro objeto da identidade validada, na geracao correspondente
+                if (d.get("classe") == pedido["classe"] and d.get("vtable") == pedido["vtable"]
+                        and (d.get("l1"), d.get("l2"), d.get("l3")) ==
+                        (IDS_PC00N["L1"], IDS_PC00N["L2"], IDS_PC00N["L3"])):
+                    achado = {"chave": chave, "slot": inst["slot"], "ator": inst["ator"],
+                              "geracao": inst["geracao"],
+                              "classe_0xAC": d.get("classe"), "vtable": d.get("vtable"),
+                              "ids": (d.get("l1"), d.get("l2"), d.get("l3")),
+                              "primeiro_frame": inst["primeiro_frame"],
+                              "pid": amostras[idx].get("pid"),
+                              "justificativa": pedido.get("justificativa"),
+                              "evidencia": pedido.get("evidencia")}
+                    break
             if achado:
                 break
         if achado:
@@ -324,6 +319,7 @@ def _baseline(prep: dict, amostras: list[dict], baseline: list[dict]) -> dict:
     return {"instancias": registros, "avisos": avisos}
 
 
+# ------------------------------------------------------------------- eventos
 def detectar_eventos(prep: dict, amostras: list[dict], baseline_spec=()) -> dict:
     ev = {k: [] for k in ("instancia_criada", "instancia_destruida",
                          "instancia_substituida", "declarante_entrou",
@@ -337,7 +333,10 @@ def detectar_eventos(prep: dict, amostras: list[dict], baseline_spec=()) -> dict
             continue
         ma, mb = prep["por_amostra"][i], prep["por_amostra"][i + 1]
         vivos_a, vivos_b = _vivos(ma), _vivos(mb)
-        presentes_a = _presentes(ma)
+        presentes_a = set()
+        for v in ma.values():
+            if v["chave"]:
+                presentes_a.add(v["chave"])
         novos = {k for k in vivos_b if k not in presentes_a}
         substituidas = set()
         for slot in set(ma) & set(mb):
@@ -360,6 +359,7 @@ def detectar_eventos(prep: dict, amostras: list[dict], baseline_spec=()) -> dict
         entrou = declarantes_b - declarantes_a
         saiu = declarantes_a - declarantes_b
         ids_mudaram = {}
+        classe_mudou, raiz_mudou = set(), set()
         for chave in vivos_a & vivos_b:
             slot = prep["instancias"][chave]["slot"]
             da, db = ma[slot]["dados"], mb[slot]["dados"]
@@ -367,14 +367,14 @@ def detectar_eventos(prep: dict, amostras: list[dict], baseline_spec=()) -> dict
                 ids_mudaram[chave] = {"antes": (da.get("l1"), da.get("l2"), da.get("l3")),
                                       "depois": (db.get("l1"), db.get("l2"), db.get("l3"))}
             if da.get("classe") != db.get("classe"):
+                classe_mudou.add(chave)
                 ev["classe_mudou"].append({"instancia": chave, "antes": da.get("classe"),
                                            "depois": db.get("classe"), "frame": b.get("frame")})
             if da.get("raiz") != db.get("raiz"):
+                raiz_mudou.add(chave)
                 ev["raiz_mudou"].append({"instancia": chave, "antes": da.get("raiz"),
                                          "depois": db.get("raiz"), "frame": b.get("frame")})
                 ev["reconstrucao_possivel"].append({"instancia": chave, "frame": b.get("frame")})
-        for chave, info in ids_mudaram.items():
-            ev["ids_mudaram"].append({"instancia": chave, "frame": b.get("frame"), **info})
         for chave in sorted(novos):
             ev["instancia_criada"].append({"instancia": chave, "frame": b.get("frame")})
         for chave in sorted(destruidas):
@@ -405,19 +405,15 @@ def detectar_eventos(prep: dict, amostras: list[dict], baseline_spec=()) -> dict
             ev["handles"].append(h)
         intervalos.append({
             "i": i, "frame_antes": a.get("frame"), "frame_depois": b.get("frame"),
+            "prova": _amostra_tem_todos_os_slots(a) and _amostra_tem_todos_os_slots(b),
             "vivos_antes": sorted(vivos_a), "vivos_depois": sorted(vivos_b),
             "novos": sorted(novos), "destruidas": sorted(destruidas),
             "desconhecidas": sorted(desconhecidas),
             "substituidas": sorted(substituidas),
-            "slots_incompletos": sorted(
-                {slot for mapa in (ma, mb) for slot, v in mapa.items()
-                 if v["situacao"] in ("incompleto", "desconhecido")}),
             "sobreviventes_estaveis": sorted(vivos_a & vivos_b),
             "ids_mudaram": sorted(ids_mudaram),
-            "classe_mudou": sorted({x["instancia"] for x in ev["classe_mudou"]
-                                    if x["frame"] == b.get("frame")}),
-            "raiz_mudou": sorted({x["instancia"] for x in ev["raiz_mudou"]
-                                  if x["frame"] == b.get("frame")}),
+            "classe_mudou": sorted(classe_mudou),
+            "raiz_mudou": sorted(raiz_mudou),
             "handles": handles,
             "valores_antes": {r: _valor_recurso(a, r) for r in RECURSOS},
             "valores_depois": {r: _valor_recurso(b, r) for r in RECURSOS},
@@ -428,91 +424,41 @@ def detectar_eventos(prep: dict, amostras: list[dict], baseline_spec=()) -> dict
 
 
 def _perda_persistente(amostras: list[dict], inicio: int, nome: str) -> str:
-    vistas = 0
+    """Persistente exige 3 observacoes validas com FRAMES DISTINTOS e mesmo PID.
+
+    Interpretacao registrada: a perda e o handle VAZIO (sentinela) repetido.
+    Uma leitura com handle valido cancela (handle_recuperado).
+    """
+    frames = set()
+    pid = None
     for j in range(inicio, len(amostras)):
-        if not isinstance(amostras[j], dict) or amostras[j].get("erro_global"):
+        a = amostras[j]
+        if not isinstance(a, dict) or a.get("erro_global"):
             continue
-        v = _valor_recurso(amostras[j], nome)
-        if not v["legivel"]:
+        if pid is None:
+            pid = a.get("pid")
+        elif a.get("pid") != pid:
+            break
+        v = _valor_recurso(a, nome)
+        if v["status"] != "ok" or v["contador"] is None:
             continue
-        vistas += 1
+        frame = a.get("frame")
+        if not inteiro(frame) or frame in frames:
+            continue
+        frames.add(frame)
         if handle_valido(nome, v["handle"]):
             return "transitoria"
-        if vistas >= MIN_AMOSTRAS_POS:
+        if len(frames) >= MIN_AMOSTRAS_POS:
             return "persistente"
     return "inconclusiva"
 
 
-# ---------------------------------------------------------------- aquisicoes
-def _comprovar_aquisicoes(ev: dict, prep: dict, amostras: list[dict]) -> list[dict]:
-    registros = []
-    for intervalo in ev["intervalos"]:
-        i = intervalo["i"]
-        for nome in RECURSOS:
-            va = intervalo["valores_antes"][nome]
-            vb = intervalo["valores_depois"][nome]
-            subiu = (va["contador"] is not None and vb["contador"] is not None
-                     and vb["contador"] == va["contador"] + 1)
-            if not subiu:
-                continue
-            campo, id_esperado = CAMPO_ID[nome], IDS_PC00N[nome]
-            novos = set(intervalo["novos"])
-            candidatos = []
-            for chave in novos:
-                slot = prep["instancias"][chave]["slot"]
-                dados = prep["por_amostra"][i + 1][slot]["dados"]
-                if dados.get(campo) == id_esperado:
-                    candidatos.append(chave)
-            reg = {"recurso": nome, "frame_antes": intervalo["frame_antes"],
-                   "frame_depois": intervalo["frame_depois"],
-                   "contador_antes": va["contador"], "contador_depois": vb["contador"],
-                   "handle_antes": va["handle"], "handle_depois": vb["handle"],
-                   "novos": sorted(novos), "candidatos_relevantes": sorted(candidatos),
-                   "status": None, "motivos": []}
-            if len(novos) > 1:
-                reg["motivos"].append("multiplos_novos")
-            if len(candidatos) != 1:
-                reg["motivos"].append("sem_candidato_relevante" if not candidatos
-                                      else "multiplos_candidatos_relevantes")
-            if intervalo["destruidas"] or intervalo["substituidas"]:
-                reg["motivos"].append("saida_concorrente")
-            if intervalo["ids_mudaram"]:
-                reg["motivos"].append("ids_concorrentes")
-            if intervalo["classe_mudou"]:
-                reg["motivos"].append("classe_concorrente")
-            if intervalo["desconhecidas"]:
-                reg["motivos"].append("transicao_desconhecida_concorrente")
-            if len(candidatos) == 1 and not reg["motivos"]:
-                chave = candidatos[0]
-                reg["instancia"] = chave
-                if not handle_valido(nome, va["handle"]):
-                    reg["motivos"].append("handle_antes_invalido")
-                if va["handle"] != vb["handle"] or not handle_valido(nome, vb["handle"]):
-                    reg["motivos"].append("handle_mudou")
-                # estabilidade posterior: proxima amostra valida
-                estavel, motivo = _estabilidade_posterior(prep, amostras, i + 1, chave, campo,
-                                                          id_esperado)
-                reg["estabilidade_posterior"] = {"ok": estavel, "motivo": motivo}
-                if not estavel:
-                    reg["motivos"].append(motivo)
-            reg["status"] = "comprovada" if not reg["motivos"] else (
-                "ambigua" if any(x in reg["motivos"] for x in
-                                 ("multiplos_novos", "multiplos_candidatos_relevantes",
-                                  "saida_concorrente", "ids_concorrentes", "classe_concorrente",
-                                  "transicao_desconhecida_concorrente", "handle_mudou"))
-                else "nao_comprovada")
-            registros.append(reg)
-    return registros
-
-
 def _estabilidade_posterior(prep: dict, amostras: list[dict], depois: int, chave: str,
                             campo: str, id_esperado: int) -> tuple[bool, str]:
-    """Confirma a instancia numa amostra POSTERIOR valida (mesma chave e ID)."""
     for j in range(depois + 1, len(amostras)):
         if not _par_valido(amostras[j - 1], amostras[j]):
             continue
-        mapa = prep["por_amostra"][j]
-        for v in mapa.values():
+        for v in prep["por_amostra"][j].values():
             if v.get("chave") == chave and v["situacao"] == "vivo":
                 if v["dados"].get(campo) == id_esperado:
                     return True, None
@@ -521,152 +467,249 @@ def _estabilidade_posterior(prep: dict, amostras: list[dict], depois: int, chave
     return False, "sem_amostra_posterior"
 
 
-# ---------------------------------------------------------------- destruicoes
-def _classificar_destruicoes(ev: dict, aquisicoes: list[dict],
-                            baseline: dict) -> list[dict]:
-    registros = []
-    baseline_chaves = {b["chave"] for b in baseline["instancias"]}
+# --------------------------------------------------------------------- ledger
+def construir_ledger(ev: dict, prep: dict, amostras: list[dict]) -> dict:
+    """Ledger por recurso: aquisicoes, destruicoes, nao atribuidos e casamento 1:1."""
+    baseline_chaves = {b["chave"] for b in ev["baseline_inicial"]["instancias"]}
+    ledger = {r: {"aquisicoes": [], "destruicoes": [], "nao_atribuidos": [],
+                  "casamentos": [], "abertas": []} for r in RECURSOS}
     for intervalo in ev["intervalos"]:
-        if not intervalo["destruidas"]:
-            continue
-        sobreviventes = set(intervalo["sobreviventes_estaveis"])
-        motivos_concorrentes = []
-        if intervalo["desconhecidas"]:
-            motivos_concorrentes.append("transicao_desconhecida")
-        if intervalo["slots_incompletos"]:
-            motivos_concorrentes.append("falha_de_leitura")
-        if intervalo["novos"]:
-            motivos_concorrentes.append("nova_instancia")
-        if intervalo["substituidas"]:
-            motivos_concorrentes.append("substituicao")
-        if len(intervalo["destruidas"]) > 1:
-            motivos_concorrentes.append("multiplas_destruicoes")
-        if intervalo["ids_mudaram"]:
-            motivos_concorrentes.append("ids_alterados")
-        if intervalo["classe_mudou"]:
-            motivos_concorrentes.append("classe_alterada")
-        if intervalo["raiz_mudou"]:
-            motivos_concorrentes.append("raiz_alterada_em_vivo")
+        i = intervalo["i"]
         for nome in RECURSOS:
             va = intervalo["valores_antes"][nome]
             vb = intervalo["valores_depois"][nome]
+            if va["contador"] is None or vb["contador"] is None:
+                continue
+            delta = vb["contador"] - va["contador"]
+            # ---- aquisicao -------------------------------------------------------
+            reg_aq = None
+            if delta > 0:
+                reg_aq = _avaliar_aquisicao(intervalo, prep, amostras, nome, i, va, vb)
+                ledger[nome]["aquisicoes"].append(reg_aq)
+            # ---- destruicao ------------------------------------------------------
+            reg_dest = []
             for chave in intervalo["destruidas"]:
-                adquiriu = any(x.get("instancia") == chave and x["recurso"] == nome
-                               and x["status"] == "comprovada" for x in aquisicoes)
-                titularidade = {
-                    s: ("aquisicao_comprovada"
-                        if any(x.get("instancia") == s and x["recurso"] == nome
-                               and x["status"] == "comprovada" for x in aquisicoes)
-                        else ("baseline" if s in baseline_chaves else None))
-                    for s in sobreviventes}
-                h = intervalo["handles"].get(nome) or {}
-                reg = {"recurso": nome, "instancia": chave,
-                       "frame_antes": intervalo["frame_antes"],
-                       "frame_depois": intervalo["frame_depois"],
-                       "contador_antes": va["contador"], "contador_depois": vb["contador"],
-                       "handle_antes": va["handle"], "handle_depois": vb["handle"],
-                       "sobreviventes_estaveis": sorted(sobreviventes),
-                       "titularidade_sobrevivente": titularidade,
-                       "motivos_concorrentes": list(motivos_concorrentes),
-                       "perda": h.get("perda"), "status": None, "motivos": []}
-                if not adquiriu:
-                    reg["motivos"].append("sem_aquisicao_comprovada")
-                    reg["status"] = "sem_aquisicao"
-                    registros.append(reg)
-                    continue
-                if motivos_concorrentes:
-                    reg["motivos"].extend(motivos_concorrentes)
-                    reg["status"] = "inconclusivo"
-                    registros.append(reg)
-                    continue
-                if not sobreviventes:
-                    reg["motivos"].append("sem_sobrevivente")
-                    reg["status"] = "inconclusivo"
-                    registros.append(reg)
-                    continue
-                if va["contador"] is None or vb["contador"] is None or \
-                        va["handle"] is None or vb["handle"] is None:
-                    reg["motivos"].append("leitura_incompleta")
-                    reg["status"] = "dados_insuficientes"
-                    registros.append(reg)
-                    continue
-                delta = vb["contador"] - va["contador"]
-                if delta > 0 or delta < -1:
-                    reg["motivos"].append("DECREMENTO_REFCOUNT_INESPERADO" if delta < -1
-                                          else "CONTADOR_AUMENTOU")
-                if delta == 0:
-                    reg["motivos"].append("contador_nao_mudou")
-                    reg["status"] = "inconclusivo"
-                    registros.append(reg)
-                    continue
-                if va["handle"] == vb["handle"] and handle_valido(nome, va["handle"]) \
-                        and handle_valido(nome, vb["handle"]):
-                    if delta == -1 and all(titularidade.values()):
-                        reg["status"] = "balanceado"
-                    elif delta != -1:
-                        reg["status"] = "delta_inesperado"
-                    else:
-                        reg["motivos"].append("titularidade_sobrevivente_nao_demonstrada")
-                        reg["status"] = "inconclusivo"
-                else:
-                    perda = reg["perda"]
-                    if perda == "persistente":
-                        reg["status"] = ("corrompido" if any(titularidade.values())
-                                         else "forcado")
-                    elif perda == "transitoria":
-                        reg["motivos"].append("handle_recuperado")
-                        reg["status"] = "inconclusivo"
-                    else:
-                        reg["motivos"].append("janela_posterior_insuficiente")
-                        reg["status"] = "inconclusivo"
-                registros.append(reg)
-    return registros
+                reg_dest.append(_avaliar_destruicao(intervalo, nome, chave, va, vb, ledger,
+                                                   baseline_chaves))
+            ledger[nome]["destruicoes"].extend(reg_dest)
+            # ---- delta nao atribuido --------------------------------------------
+            explicado = (1 if reg_aq and reg_aq["status"] == "comprovada" else 0) - len(reg_dest)
+            residual = delta - explicado
+            if residual != 0:
+                ledger[nome]["nao_atribuidos"].append(
+                    {"recurso": nome, "frame_antes": intervalo["frame_antes"],
+                     "frame_depois": intervalo["frame_depois"], "delta": delta,
+                     "residual": residual,
+                     "motivo": ("incremento nao atribuido" if residual > 0
+                                else "decremento nao atribuido"),
+                     "prova": intervalo["prova"]})
+    # ---- casamento 1:1 ------------------------------------------------------
+    for nome in RECURSOS:
+        usadas = set()
+        for aq in ledger[nome]["aquisicoes"]:
+            if aq["status"] != "comprovada":
+                continue
+            candidatas = [k for k, des in enumerate(ledger[nome]["destruicoes"])
+                          if des["instancia"] == aq["instancia"] and k not in usadas
+                          and des["frame_antes"] >= aq["frame_depois"]]
+            if len(candidatas) == 1:
+                k = candidatas[0]
+                usadas.add(k)
+                ledger[nome]["casamentos"].append(
+                    {"aquisicao": aq, "destruicao": ledger[nome]["destruicoes"][k]})
+            elif len(candidatas) == 0:
+                ledger[nome]["abertas"].append(aq)
+            else:
+                ledger[nome]["nao_atribuidos"].append(
+                    {"recurso": nome, "delta": 0, "residual": 0,
+                     "motivo": f"aquisicao de {aq['instancia']} com {len(candidatas)} destruicoes possiveis",
+                     "prova": aq.get("prova", False)})
+        for k, des in enumerate(ledger[nome]["destruicoes"]):
+            if k not in usadas:
+                ledger[nome]["nao_atribuidos"].append(
+                    {"recurso": nome, "frame_antes": des["frame_antes"],
+                     "frame_depois": des["frame_depois"], "delta": 0, "residual": 0,
+                     "motivo": f"destruicao de {des['instancia']} sem aquisicao correspondente",
+                     "prova": des.get("prova", False)})
+    return ledger
+
+
+def _avaliar_aquisicao(intervalo, prep, amostras, nome, i, va, vb):
+    campo, id_esperado = CAMPO_ID[nome], IDS_PC00N[nome]
+    novos = set(intervalo["novos"])
+    candidatos = []
+    for chave in novos:
+        slot = prep["instancias"][chave]["slot"]
+        if prep["por_amostra"][i + 1][slot]["dados"].get(campo) == id_esperado:
+            candidatos.append(chave)
+    reg = {"recurso": nome, "frame_antes": intervalo["frame_antes"],
+           "frame_depois": intervalo["frame_depois"],
+           "contador_antes": va["contador"], "contador_depois": vb["contador"],
+           "delta_observado": vb["contador"] - va["contador"],
+           "handle_antes": va["handle"], "handle_depois": vb["handle"],
+           "prova": intervalo["prova"], "novos": sorted(novos),
+           "candidatos_relevantes": sorted(candidatos),
+           "instancia": None, "status": None, "motivos": []}
+    if not intervalo["prova"]:
+        reg["motivos"].append("captura_parcial")
+    if len(novos) > 1:
+        reg["motivos"].append("multiplos_novos")
+    if len(candidatos) != 1:
+        reg["motivos"].append("sem_candidato_relevante" if not candidatos
+                              else "multiplos_candidatos_relevantes")
+    if intervalo["destruidas"] or intervalo["substituidas"]:
+        reg["motivos"].append("saida_concorrente")
+    if intervalo["ids_mudaram"]:
+        reg["motivos"].append("ids_concorrentes")
+    if intervalo["classe_mudou"]:
+        reg["motivos"].append("classe_concorrente")
+    if intervalo["desconhecidas"]:
+        reg["motivos"].append("transicao_desconhecida_concorrente")
+    if len(candidatos) == 1:
+        chave = candidatos[0]
+        reg["instancia"] = chave
+        outras = set(intervalo["raiz_mudou"]) - {chave}
+        if outras:
+            reg["motivos"].append("reconstrucao_concorrente")
+        if chave in intervalo["raiz_mudou"]:
+            reg["motivos"].append("reconstrucao_no_candidato")
+    if not handle_valido(nome, va["handle"]):
+        reg["motivos"].append("handle_antes_invalido")
+    if va["handle"] != vb["handle"] or not handle_valido(nome, vb["handle"]):
+        reg["motivos"].append("handle_mudou")
+    if reg["instancia"]:
+        estavel, motivo = _estabilidade_posterior(prep, amostras, i + 1, reg["instancia"],
+                                                  campo, id_esperado)
+        reg["estabilidade_posterior"] = {"ok": estavel, "motivo": motivo}
+        if not estavel:
+            reg["motivos"].append(motivo)
+    if not reg["motivos"]:
+        reg["status"] = "comprovada"
+    elif any(x in reg["motivos"] for x in
+             ("multiplos_novos", "multiplos_candidatos_relevantes", "saida_concorrente",
+              "ids_concorrentes", "classe_concorrente", "transicao_desconhecida_concorrente",
+              "handle_mudou", "reconstrucao_concorrente", "reconstrucao_no_candidato")):
+        reg["status"] = "ambigua"
+    else:
+        reg["status"] = "nao_comprovada"
+    return reg
+
+
+def _avaliar_destruicao(intervalo, nome, chave, va, vb, ledger, baseline_chaves):
+    adquiriu = any(x.get("instancia") == chave and x["recurso"] == nome
+                   and x["status"] == "comprovada" for x in ledger[nome]["aquisicoes"])
+    reg = {"recurso": nome, "instancia": chave,
+           "frame_antes": intervalo["frame_antes"], "frame_depois": intervalo["frame_depois"],
+           "contador_antes": va["contador"], "contador_depois": vb["contador"],
+           "delta_observado": (vb["contador"] - va["contador"]
+                               if None not in (va["contador"], vb["contador"]) else None),
+           "handle_antes": va["handle"], "handle_depois": vb["handle"],
+           "prova": intervalo["prova"], "status": None, "motivos": []}
+    if not adquiriu:
+        reg["motivos"].append("sem_aquisicao_comprovada")
+        reg["status"] = "sem_aquisicao"
+        return reg
+    if not intervalo["prova"]:
+        reg["motivos"].append("captura_parcial")
+        reg["status"] = "inconclusivo"
+        return reg
+    if (intervalo["novos"] or intervalo["substituidas"] or intervalo["desconhecidas"]
+            or len(intervalo["destruidas"]) > 1 or intervalo["ids_mudaram"]
+            or intervalo["classe_mudou"]):
+        reg["motivos"].append("evento_concorrente")
+        reg["status"] = "inconclusivo"
+        return reg
+    sobreviventes = set(intervalo["sobreviventes_estaveis"])
+    if not sobreviventes:
+        reg["motivos"].append("sem_sobrevivente")
+        reg["status"] = "inconclusivo"
+        return reg
+    reg["sobreviventes_estaveis"] = sorted(sobreviventes)
+    titularidade = {
+        s: ("aquisicao_comprovada"
+            if any(x.get("instancia") == s and x["recurso"] == nome
+                   and x["status"] == "comprovada" for x in ledger[nome]["aquisicoes"])
+            else ("baseline" if s in baseline_chaves else None))
+        for s in sobreviventes}
+    reg["titularidade_sobrevivente"] = titularidade
+    if not all(titularidade.values()):
+        reg["motivos"].append("titularidade_sobrevivente_nao_demonstrada")
+        reg["status"] = "inconclusivo"
+        return reg
+    delta = reg["delta_observado"]
+    if delta is None:
+        reg["motivos"].append("leitura_incompleta")
+        reg["status"] = "dados_insuficientes"
+        return reg
+    if delta > 0 or delta < -1:
+        reg["motivos"].append("DECREMENTO_REFCOUNT_INESPERADO" if delta < -1
+                              else "CONTADOR_AUMENTOU")
+    if delta == 0:
+        reg["motivos"].append("contador_nao_mudou")
+        reg["status"] = "inconclusivo"
+        return reg
+    if va["handle"] == vb["handle"] and handle_valido(nome, va["handle"]) \
+            and handle_valido(nome, vb["handle"]) and delta == -1:
+        reg["status"] = "balanceado"
+    elif va["handle"] != vb["handle"] or delta != -1:
+        h = (intervalo["handles"].get(nome) or {})
+        reg["perda"] = h.get("perda")
+        if reg["perda"] == "persistente":
+            reg["status"] = "corrompido"
+        elif reg["perda"] == "transitoria":
+            reg["motivos"].append("handle_recuperado")
+            reg["status"] = "inconclusivo"
+        else:
+            reg["motivos"].append("janela_posterior_insuficiente")
+            reg["status"] = "inconclusivo"
+    else:
+        reg["status"] = "inconclusivo"
+    return reg
 
 
 # ---------------------------------------------------------------- resultado
-def _resultado_recurso(nome: str, serie_ok: bool, aquisicoes: list[dict],
-                       destruicoes: list[dict]) -> dict:
-    aq = [x for x in aquisicoes if x["recurso"] == nome]
-    des = [x for x in destruicoes if x["recurso"] == nome]
-    provadas = [x for x in aq if x["status"] == "comprovada"]
-    chaves = {x["instancia"] for x in provadas}
-    des_rel = [x for x in des if x["instancia"] in chaves]
-    status_des = {x["status"] for x in des_rel}
+def _resultado_recurso(nome: str, serie_ok: bool, ledger: dict) -> dict:
+    l = ledger[nome]
+    casamentos = l["casamentos"]
+    abertas = l["abertas"]
+    nao_atrib = l["nao_atribuidos"]
+    status_cas = {c["destruicao"]["status"] for c in casamentos}
     if not serie_ok:
         resultado = "DADOS_INSUFICIENTES"
-    elif "corrompido" in status_des:
+    elif "corrompido" in status_cas:
         resultado = "TITULAR_SOBREVIVENTE_CORROMPIDO"
-    elif "forcado" in status_des:
+    elif "forcado" in status_cas:
         resultado = "LIBERACAO_FORCADA"
-    elif provadas and des_rel and status_des <= {"balanceado"}:
-        resultado = "BALANCEADO"
-    elif provadas and any(x["status"] == "inconclusivo" for x in des_rel):
-        resultado = "INCONCLUSIVO"
-    elif provadas and not des_rel:
-        resultado = "LIBERACAO_NAO_COMPROVADA"
-    elif not provadas and any(x["status"] == "ambigua" for x in aq):
+    elif any(x["status"] == "ambigua" for x in l["aquisicoes"]):
         resultado = "AQUISICAO_AMBIGUA"
-    elif not provadas:
+    elif any(x.get("delta") is not None and x.get("delta", 0) < -1 for x in nao_atrib):
+        resultado = "DECREMENTO_REFCOUNT_INESPERADO"
+    elif not [x for x in l["aquisicoes"] if x["status"] == "comprovada"]:
         resultado = "AQUISICAO_NAO_COMPROVADA"
+    elif abertas:
+        resultado = "LIBERACAO_NAO_COMPROVADA"
+    elif nao_atrib:
+        resultado = "INCONCLUSIVO"
+    elif casamentos and all(c["destruicao"]["status"] == "balanceado" for c in casamentos):
+        resultado = "BALANCEADO"
     else:
         resultado = "INCONCLUSIVO"
     return {"recurso": nome, "id": IDS_PC00N[nome],
-            "incremento_comprovado": bool(provadas),
-            "decremento_comprovado": bool(des_rel) and status_des == {"balanceado"},
-            "handle_preservado": bool(des_rel) and all(
-                x["handle_antes"] == x["handle_depois"]
-                and handle_valido(nome, x["handle_antes"]) for x in des_rel),
-            "instancias_adquirentes": sorted(chaves),
-            "status_destruicoes": sorted(status_des),
+            "incremento_comprovado": bool([x for x in l["aquisicoes"] if x["status"] == "comprovada"]),
+            "decremento_comprovado": bool(casamentos) and status_cas == {"balanceado"},
+            "handle_preservado": bool(casamentos) and all(
+                c["destruicao"]["handle_antes"] == c["destruicao"]["handle_depois"]
+                and handle_valido(nome, c["destruicao"]["handle_antes"]) for c in casamentos),
+            "ciclos_casados": len(casamentos), "ciclos_abertos": len(abertas),
+            "nao_atribuidos": len(nao_atrib),
             "resultado": resultado}
 
 
 def analisar(amostras, baseline_spec=()) -> dict:
     prep = preparar(amostras)
     ev = detectar_eventos(prep, amostras, baseline_spec)
-    aquisicoes = _comprovar_aquisicoes(ev, prep, amostras)
-    destruicoes = _classificar_destruicoes(ev, aquisicoes, ev["baseline_inicial"])
-    classificacao = {r: _resultado_recurso(r, prep["serie"]["ok"], aquisicoes, destruicoes)
+    ledger = construir_ledger(ev, prep, amostras)
+    classificacao = {r: _resultado_recurso(r, prep["serie"]["ok"], ledger)
                      for r in RECURSOS}
     resultados = {c["resultado"] for c in classificacao.values()}
     if resultados == {"BALANCEADO"}:
@@ -677,18 +720,22 @@ def analisar(amostras, baseline_spec=()) -> dict:
         geral = "LIBERACAO_FORCADA"
     elif "AQUISICAO_AMBIGUA" in resultados:
         geral = "AQUISICAO_AMBIGUA"
+    elif "DECREMENTO_REFCOUNT_INESPERADO" in resultados:
+        geral = "DECREMENTO_REFCOUNT_INESPERADO"
     elif "DADOS_INSUFICIENTES" in resultados:
         geral = "DADOS_INSUFICIENTES"
-    elif resultados == {"INCONCLUSIVO"}:
-        geral = "INCONCLUSIVO"
+    elif len(resultados) == 1:
+        geral = resultados.pop()
     else:
         geral = "MISTO_INCONCLUSIVO"
-    return {"serie": prep["serie"], "instancias": list(prep["instancias"].values()),
+    return {"serie": prep["serie"], "modo": "prova" if prep["serie"].get("captura_completa")
+            else "diagnostico",
+            "instancias": list(prep["instancias"].values()),
             "baseline": ev["baseline_inicial"],
             "eventos": {k: v for k, v in ev.items() if k != "intervalos"},
             "intervalos": len(ev["intervalos"]),
-            "aquisicoes": aquisicoes, "destruicoes": destruicoes,
-            "classificacao": classificacao, "resultado_geral": geral,
+            "ledger": ledger, "classificacao": classificacao,
+            "resultado_geral": geral,
             "aviso": "modelo de analise; nao e validacao dinamica do jogo"}
 
 
@@ -696,20 +743,20 @@ def relatorio_markdown(analise: dict) -> str:
     s = analise["serie"]
     linhas = ["# Analise causal de ownership L1/L2/L3 (PC00N)", "",
               f"- Serie valida: **{s['ok']}** ({s.get('motivos')})",
+              f"- Modo: **{analise['modo']}** (captura_completa={s.get('captura_completa')})",
               f"- PID: {s.get('pid')} | amostras: {s.get('amostras')} | "
               f"frame {s.get('frame_inicial')} -> {s.get('frame_final')}",
-              f"- Baseline documentado: {analise['baseline'].get('instancias')}",
-              f"- Avisos de baseline: {analise['baseline'].get('avisos')}",
-              f"- Aquisicoes: {len(analise['aquisicoes'])} | "
-              f"Destruicoes: {len(analise['destruicoes'])}",
+              f"- Baseline: {[b['chave'] for b in analise['baseline']['instancias']]} "
+              f"| avisos: {analise['baseline']['avisos']}",
               f"- Resultado geral: **{analise['resultado_geral']}**", "",
-              "| Recurso | ID | Incremento | Decremento | Handle preservado | Resultado |",
-              "|---|---|---|---|---|---|"]
+              "| Recurso | ID | Incremento | Decremento | Handle preservado | Ciclos casados | Abertos | Nao atribuidos | Resultado |",
+              "|---|---|---|---|---|---|---|---|---|"]
     for nome in RECURSOS:
         c = analise["classificacao"][nome]
         linhas.append(f"| {nome} | {c['id']} | {c['incremento_comprovado']} | "
                       f"{c['decremento_comprovado']} | {c['handle_preservado']} | "
-                      f"**{c['resultado']}** |")
+                      f"{c['ciclos_casados']} | {c['ciclos_abertos']} | "
+                      f"{c['nao_atribuidos']} | **{c['resultado']}** |")
     linhas += ["", f"> {analise['aviso']}"]
     return "\n".join(linhas) + "\n"
 
@@ -718,8 +765,7 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("captura", type=Path)
     p.add_argument("--baseline", action="append", default=[],
-                   help='identidade do baseline: slot=<n>,classe=<hex>,vtable=<hex>,'
-                        'justificativa=<texto>')
+                   help="slot=<n>,classe=<hex>,vtable=<hex>,justificativa=<texto>[,evidencia=<texto>]")
     p.add_argument("--json", type=Path, default=None)
     p.add_argument("--markdown", type=Path, default=None)
     a = p.parse_args(argv)
@@ -730,10 +776,11 @@ def main(argv=None) -> int:
     baseline = []
     for espec in a.baseline:
         campos = dict(parte.split("=", 1) for parte in espec.split(",") if "=" in parte)
-        baseline.append({"slot": int(campos["slot"], 0),
+        baseline.append({"slot": int(campos["slot"], 0) if "slot" in campos else None,
                          "classe": int(campos["classe"], 0) if "classe" in campos else None,
                          "vtable": int(campos["vtable"], 0) if "vtable" in campos else None,
-                         "justificativa": campos.get("justificativa")})
+                         "justificativa": campos.get("justificativa"),
+                         "evidencia": campos.get("evidencia")})
     analise = analisar(amostras, baseline)
     texto = relatorio_markdown(analise)
     print(texto)
