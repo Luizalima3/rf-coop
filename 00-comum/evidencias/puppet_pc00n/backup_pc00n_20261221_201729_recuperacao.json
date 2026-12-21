@@ -1,0 +1,39 @@
+{
+  "quando": "2026-12-21T20:17:49",
+  "instrucao": "reescreva 'original_hex' no endereco de cada regiao pendente (somente com autorizacao) e verifique",
+  "regioes": [
+    {
+      "regiao": "def_idx",
+      "endereco": "0x80336C68",
+      "original_hex": "00000019",
+      "esperado_hex": "00000000",
+      "status": "restaurado",
+      "erro": null,
+      "valor_antes_da_restauracao": "00000000",
+      "atual_hex": "00000000",
+      "valor_verificado_depois_da_escrita": "00000019"
+    },
+    {
+      "regiao": "def_l3",
+      "endereco": "0x80336C6C",
+      "original_hex": "0000000c",
+      "esperado_hex": "00000002",
+      "status": "restaurado",
+      "erro": null,
+      "valor_antes_da_restauracao": "00000002",
+      "atual_hex": "00000002",
+      "valor_verificado_depois_da_escrita": "0000000c"
+    },
+    {
+      "regiao": "mailbox",
+      "endereco": "0x80408220",
+      "original_hex": "0000000000000000000000000000000000000000",
+      "esperado_hex": "0000000100000005c50720004430405345142000",
+      "status": "conflito",
+      "erro": "valor atual difere do original E do esperado: alteracao externa - nao sobrescrita",
+      "valor_antes_da_restauracao": "0000000000000005c50720004430405345142000",
+      "atual_hex": "0000000000000005c50720004430405345142000",
+      "valor_verificado_depois_da_escrita": null
+    }
+  ]
+}

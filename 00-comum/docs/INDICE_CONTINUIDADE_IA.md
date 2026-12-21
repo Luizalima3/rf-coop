@@ -660,3 +660,17 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 > - Padrao de drenagem mantido em **1** por ausencia de evidencia A/B.
 > - Metadata da T48 reconciliada (commit `adadf4a8` publicado).
 > - Detalhe: `investigacao/TAREFA_49_TESTE_AB_MEMORY_SYNC.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 50 (preflight da primeira carga do slot 5): C - BLOQUEADO.**
+> - PID 24664 reconfirmado; frame avancando (+90 em 1,5 s), **dispatcher = 0**.
+> - Hook `0x800F35E8 = 0x4BF70F65` (instrucao ORIGINAL, `bl 0x8006454C`) - o hook Gecko
+>   NAO esta instalado nesta sessao; destino calculado `0x8006454C`, esperado `0x80408000`.
+> - Slot 5 impecavel: estado 0, `pool[5]=0x929E8CE0`, vtable `0x80363E80`, `+0x260=0`,
+>   `+0x70=0`, fora da lista, mailbox zerada; cena 12, mapa 33.
+> - Savestates: `dolphin1/RUFEMV.s07` (28.891.580 B, sha256 `250075d4...`) = recuperacao
+>   pre-carga; `dolphin1/RUFEMV.s05` (30/11) com conteudo contraditorio na documentacao (P);
+>   `dolphin2` sem s05/s07.
+> - `--check` abortou: "hook 0x800F35E8 aponta para 0x8006454C (esperado 0x80408000)".
+> - Falta: iniciar o Dolphin com o codigo Gecko habilitado (operador).
+> - Correcao conceitual: a flag de reutilizacao NAO bloqueia a primeira carga isolada.
+> - Detalhe: `investigacao/TAREFA_50_PREFLIGHT_PRIMEIRA_CARGA_SLOT5.md`.

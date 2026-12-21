@@ -75,3 +75,17 @@ permanece intacto; esta nota apenas reconcilia a metadata.
 
 O teste A/B real continua pendente e depende do puppet no slot 5 (bloqueio de
 reutilizacao) e de uma segunda instancia. Nada foi validado em jogo nesta tarefa.
+
+---
+
+## ADENDO DA TAREFA 50 (21/12/2026) - correcoes
+
+1. **A flag nao bloqueia a primeira carga isolada.** `REUTILIZACAO_SLOT5_COMPROVADA = False`
+   bloqueia a REUTILIZACAO no caminho de producao (`puppet_modelo_pc00n.py --apply`).
+   A primeira carga tem ferramenta propria (`primeira_carga_slot5.py`) e precondicoes
+   proprias; a afirmacao de que o bloqueio deriva da flag de reutilizacao estava
+   imprecisa.
+2. **O contador do dispatcher nao foi verificado na T49**, portanto ela NAO concluiu se a
+   primeira carga estava operacionalmente disponivel. A T50 verificou: hook ausente
+   (`0x800F35E8 = 0x4BF70F65`, original) e dispatcher em zero - classificacao
+   **C - BLOQUEADO** (ver `TAREFA_50_PREFLIGHT_PRIMEIRA_CARGA_SLOT5.md`).
