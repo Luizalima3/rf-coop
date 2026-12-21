@@ -127,3 +127,12 @@ distintos de valor nulo: nao encerram instancia.
   "raiz mudou com ator vivo" nao prova o caminho).
 - A titularidade por baseline depende de identificacao documentada do Player em runtime.
 - Modo 0 (Estrategia B) nao implementado nem validado.
+
+> **CORRECAO (Tarefa 45):** os pontos abaixo foram endurecidos no analisador:
+> (a) aquisicao exige que o candidato declare o ID do recurso especifico;
+> (b) exige estabilidade numa amostra posterior valida;
+> (c) `+0x260 == 2` (ou outro inteiro) e DESCONHECIDO, nao inativo;
+> (d) a janela de perda comeca depois da transicao;
+> (e) o baseline e resolvido por identidade (slot+classe+vtable+IDs), nao pelo numero do slot;
+> (f) a agregacao geral so e BALANCEADO com os tres recursos balanceados.
+> Ver `TAREFA_45_FECHAMENTO_CAUSALIDADE_OWNERSHIP.md`.

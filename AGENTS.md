@@ -590,3 +590,19 @@ não nulo, `+0x260 = 0`, bloco zerado = livre/reutilizável).
 > - 27 testes sinteticos (32 casos da tarefa). Suite: **617 passed**.
 > - Sem captura dinamica; `REUTILIZACAO_SLOT5_COMPROVADA` continua False;
 >   `--apply` bloqueado. Detalhe: `investigacao/TAREFA_44_CORRECAO_CICLO_VIDA_E_HANDLES.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 45 (causalidade de aquisicao e decisao global):**
+> - Aquisicao provada POR RECURSO: o candidato precisa declarar o ID (L1=0, L2=0, L3=2),
+>   ser unico, sem evento concorrente, `+1` exato, handle nao sentinela preservado e
+>   estavel numa amostra posterior valida.
+> - `+0x260`: 1 vivo; 0 inativo; 2/outro = DESCONHECIDO (nao e morte); bool invalido.
+> - Destruicao bloqueada por transicao desconhecida, falha de leitura, novo ator,
+>   substituicao, multiplas destruicoes, IDs/classe alterados ou raiz alterada em vivo.
+> - Baseline por identidade (slot + classe + vtable + IDs), fixado a instancia; nao migra.
+> - Perda persistente (3 amostras) -> corrompido/forcado; transitoria -> inconclusivo;
+>   janela curta -> inconclusivo; decremento > 1 -> DECREMENTO_REFCOUNT_INESPERADO.
+> - Geral = BALANCEADO somente se L1, L2 e L3 forem balanceados; senao estado misto com a matriz.
+> - Handles limitados a u32 (legado L2 -1 normalizado).
+> - 32 testes. Suite: **622 passed**.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; `--apply` bloqueado.
+>   Detalhe: `investigacao/TAREFA_45_FECHAMENTO_CAUSALIDADE_OWNERSHIP.md`.
