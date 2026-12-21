@@ -1720,3 +1720,14 @@ offline.
 >   `drenados_igual_recebidos` no resumo, `--max-pacotes-ciclo` de volta a 1.
 > - 15 testes de integracao novos (drenagem + metricas). Suite: **645 passed**.
 > - Detalhe: `investigacao/TAREFA_48_CORRECAO_ENDPOINT_MEMORY_SYNC.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 49 (teste A/B real): BLOQUEADO, nao executado.**
+> - Duas instancias Dolphin necessarias: apenas **1** disponivel (PID 24664); nenhuma foi aberta/fechada.
+> - Pre-flight da instancia: memoria OK, gameplay OK (slot 7 ativo), cena 12 / mapa 33,
+>   frame avancando - mas **slot 5 sem puppet vivo** (`+0x260 = 0`, raiz `0`, estado `0`).
+> - Nenhum endpoint iniciado, nenhum JSONL, nenhuma escrita.
+> - Falta: segunda instancia independente + puppet vivo no slot 5 nas duas (hoje bloqueado
+>   por `REUTILIZACAO_SLOT5_COMPROVADA = False`) + mesma cena/mapa.
+> - Padrao de drenagem mantido em **1** por ausencia de evidencia A/B.
+> - Metadata da T48 reconciliada (commit `adadf4a8` publicado).
+> - Detalhe: `investigacao/TAREFA_49_TESTE_AB_MEMORY_SYNC.md`.

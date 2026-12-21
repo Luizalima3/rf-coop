@@ -113,3 +113,9 @@ transitorio nao reproduzido, nao como correcao.
 Teste A/B real do endpoint em dois Dolphins: sessao, sequencia, idade, rejeicoes e
 tamanho de lote (1 x 4) com dois clientes reais, registrando metricas finais - somente
 depois disso avaliar um padrao de drenagem maior.
+
+---
+
+> **NOTA DE RECONCILIACAO DOCUMENTAL (Tarefa 49):** este relatorio registrou "sem commit".
+> O commit `adadf4a8b6098cde58d70bf144e1748b463260bb` foi publicado no `main`. O conteudo
+> do relatorio permanece intacto; a nota apenas corrige a metadata.
