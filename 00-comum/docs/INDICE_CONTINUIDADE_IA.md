@@ -699,3 +699,18 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 >   decodificados) - **classificacao B**, nao A.
 > - Nenhuma escrita, nenhum spawn, nenhum hook. `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
 > - Detalhe: `investigacao/TAREFA_52_GATILHOS_NATIVOS_PRIMEIRA_CONSTRUCAO_SLOT5.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 53 (decodificacao de scripts para slot 5): D - INSUFICIENTE.**
+> - A T52 identificou TRES caminhos nativos de construcao (`FUN_800ED5F4` script,
+>   `FUN_8013DF88` vtable `+0x54`, `FUN_80212B5C` cena), mas NAO comprovou selecao do slot 5.
+> - Inventario: 12 recursos de script (ids DAT 912-923) + `FACE*.hvt` (visuais, nao scripts).
+> - Cadeia do DOL mapeada em parte: VM com pilha (`ctx+0x14/0x1C`) -> `FUN_8010D6F0` ->
+>   `FUN_8010EBD4` -> `FUN_800A2F2C` -> `FUN_8009F044/F094/F100`; handlers em
+>   `data5:0x8035BA88` -> `FUN_800ED694`.
+> - **Laco de fetch/decode do bytecode NAO localizado** => fronteiras de registro nao
+>   provadas => nenhuma ocorrencia de `0x4B/0xB/0xC` ou slot 5 pode ser classificada.
+>   Isso NAO prova ausencia (nao e classificacao C).
+> - `script.bin` (id 914, sha256 `5fd98dc8c3a9...`) tem header parcialmente lido
+>   (`+0x04 = tamanho-0x14`, `+0x08 = 1`) e uma regiao de pares inicio/fim nao decodificada.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; `--apply` bloqueado.
+> - Detalhe: `investigacao/TAREFA_53_DECODIFICACAO_SCRIPTS_SLOT5.md`.
