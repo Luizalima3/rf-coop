@@ -116,9 +116,24 @@ class MemFalsa:
 
 
 # ------------------------------------------------------------------ fixtures
+@pytest.fixture(autouse=True)
+def _evid_isolada(tmp_path_factory, monkeypatch):
+    """Nenhum teste escreve na pasta permanente de evidencias."""
+    monkeypatch.setattr(M, "EVID", tmp_path_factory.mktemp("evid"))
+
+
 @pytest.fixture()
 def d():
     return MemFalsa()
+
+
+def backup_valido(d, pid=111, mailbox=None):
+    """Backup v2 com valores esperados da operacao (payload real da mailbox)."""
+    mb = mailbox or struct.pack(">IIfff", 1, 5, 1.0, 2.0, 3.0)
+    esperado = {"def_idx": struct.pack(">I", M.IDX_NOVO).hex(),
+                "def_l3": struct.pack(">I", M.L3_NOVO).hex(),
+                "mailbox": mb.hex()}
+    return M.montar_backup(d, pid, esperado)
 
 
 # ------------------------------------------------------------------- conexao
@@ -250,80 +265,126 @@ def test_nao_zera_estado_do_slot(d):
 
 
 # ------------------------------------------------------------------ rollback
-def test_rollback_cobre_e_verifica_todas_as_regioes(d, tmp_path):
-    d.montar_cenario_ok()
-    snap = M._snapshot(d)
-    snap["sha256"] = M._sha(snap)
-    caminho = tmp_path / "backup.json"
+def u32_val(d, a):
+    return struct.unpack(">I", d.read_bytes(a, 4))[0]
+
+
+def _gravar_backup(tmp_path, snap, nome="backup.json"):
+    caminho = tmp_path / nome
     caminho.write_text(json.dumps(snap), encoding="utf-8")
-    # simula estado alterado em todas as regioes
+    return caminho
+
+
+def test_rollback_restaura_valores_esperados(d, tmp_path):
+    d.montar_cenario_ok()
+    snap = backup_valido(d)
+    caminho = _gravar_backup(tmp_path, snap)
+    # estado apos a operacao: exatamente os valores esperados
     d.definir(M.IDX_ADDR, struct.pack(">I", M.IDX_NOVO))
     d.definir(M.L3_ADDR, struct.pack(">I", M.L3_NOVO))
-    d.definir(M.MAILBOX, struct.pack(">IIfff", 1, 5, 1, 2, 3))
-    M.restaurar(d, caminho)
+    d.definir(M.MAILBOX, bytes.fromhex(snap["esperado"]["mailbox"]))
+    M.restaurar(d, caminho, pid=111)
     assert u32_val(d, M.IDX_ADDR) == M.IDX_ORIGINAL
     assert u32_val(d, M.L3_ADDR) == M.L3_ORIGINAL
     assert d.read_bytes(M.MAILBOX, 0x14) == bytes.fromhex(snap["mailbox"])
 
 
-def u32_val(d, a):
-    return struct.unpack(">I", d.read_bytes(a, 4))[0]
+def test_rollback_conflito_nao_sobrescreve(d, tmp_path):
+    """Valor inesperado (alteracao externa) => conflito, sem escrita."""
+    d.montar_cenario_ok()
+    snap = backup_valido(d)
+    caminho = _gravar_backup(tmp_path, snap)
+    externo = struct.pack(">I", 0x12345678)
+    d.definir(M.IDX_ADDR, externo)
+    with pytest.raises(RuntimeError, match="recuperacao"):
+        M.restaurar(d, caminho, pid=111)
+    assert d.read_bytes(M.IDX_ADDR, 4) == externo       # NAO sobrescreveu
+    rec = tmp_path / "backup_recuperacao.json"
+    assert rec.exists()
+    texto = json.loads(rec.read_text(encoding="utf-8"))
+    reg = [r for r in texto["regioes"] if r["regiao"] == "def_idx"][0]
+    assert reg["status"] == "conflito"
+    assert reg["atual_hex"] == externo.hex()
+
+
+def test_rollback_valor_original_nao_escreve(d, tmp_path):
+    d.montar_cenario_ok()
+    snap = backup_valido(d)
+    caminho = _gravar_backup(tmp_path, snap)
+    d.escritas.clear()
+    M.restaurar(d, caminho, pid=111)
+    assert d.escritas == []
+
+
+def test_restaurar_def_conflito_nao_sobrescreve(d, tmp_path):
+    d.montar_cenario_ok()
+    caminho = _gravar_backup(tmp_path, backup_valido(d))
+    externo = struct.pack(">I", 0xABCDEF01)
+    d.definir(M.IDX_ADDR, externo)
+    with pytest.raises(RuntimeError, match="recuperacao"):
+        M.restaurar_def(d, caminho, pid=111)
+    assert d.read_bytes(M.IDX_ADDR, 4) == externo
 
 
 def test_rollback_backup_corrompido(d, tmp_path):
     d.montar_cenario_ok()
-    snap = M._snapshot(d)
+    snap = backup_valido(d)
     snap["sha256"] = "0" * 64
-    caminho = tmp_path / "ruim.json"
-    caminho.write_text(json.dumps(snap), encoding="utf-8")
+    caminho = _gravar_backup(tmp_path, snap, "ruim.json")
     with pytest.raises(ValueError, match="sha256"):
-        M.restaurar(d, caminho)
+        M.restaurar(d, caminho, pid=111)
+
+
+def test_rollback_pid_divergente_bloqueia(d, tmp_path):
+    d.montar_cenario_ok()
+    snap = backup_valido(d, pid=111)
+    caminho = _gravar_backup(tmp_path, snap)
+    with pytest.raises(ValueError, match="PID"):
+        M.restaurar(d, caminho, pid=222)
+    # com autorizacao explicita passa
+    M.restaurar(d, caminho, pid=222, permitir_pid_divergente=True)
+
+
+def test_rollback_sem_pid_bloqueia(d, tmp_path):
+    d.montar_cenario_ok()
+    caminho = _gravar_backup(tmp_path, backup_valido(d))
+    with pytest.raises(ValueError, match="PID"):
+        M.restaurar(d, caminho, pid=None)
 
 
 def test_rollback_falha_de_leitura_gera_recuperacao(d, tmp_path):
     d.montar_cenario_ok()
-    snap = M._snapshot(d)
-    snap["sha256"] = M._sha(snap)
-    caminho = tmp_path / "b.json"
-    caminho.write_text(json.dumps(snap), encoding="utf-8")
+    caminho = _gravar_backup(tmp_path, backup_valido(d), "b.json")
     d.falha_leitura = True
     with pytest.raises(RuntimeError, match="recuperacao"):
-        M.restaurar(d, caminho)
-    rec = tmp_path / "b_recuperacao.json"
-    assert rec.exists()
+        M.restaurar(d, caminho, pid=111)
+    assert (tmp_path / "b_recuperacao.json").exists()
 
 
 def test_rollback_falha_de_escrita_gera_recuperacao(d, tmp_path):
     d.montar_cenario_ok()
-    snap = M._snapshot(d)
-    snap["sha256"] = M._sha(snap)
-    caminho = tmp_path / "b.json"
-    caminho.write_text(json.dumps(snap), encoding="utf-8")
+    caminho = _gravar_backup(tmp_path, backup_valido(d), "b.json")
     d.definir(M.IDX_ADDR, struct.pack(">I", M.IDX_NOVO))
     d.falha_escrita = True
     with pytest.raises(RuntimeError, match="recuperacao"):
-        M.restaurar(d, caminho)
+        M.restaurar(d, caminho, pid=111)
 
 
 def test_timeout_nao_deixa_alteracoes(d, tmp_path):
-    """Spawn que nunca acontece => rollback completo, sem sucesso."""
+    """Spawn que nunca acontece => rollback das regioes, sem sucesso."""
     d.montar_cenario_ok()
-    # confirmar() com timeout 0: mailbox nunca consumida
     res = M.confirmar(d, timeout=0.0)
     assert res["sucesso"] is False and res["mailbox_consumida"] is False
-    # aplicar() com confirmar stubado para falha => rollback
-    with patch.object(M, "confirmar", return_value={"sucesso": False,
-                                                    "mailbox_consumida": False,
-                                                    "novo_ator": False,
-                                                    "raiz_valida": False,
-                                                    "recurso": None}):
-        with patch.object(M.time, "sleep", lambda s: None):
-            with pytest.raises(RuntimeError, match="rollback completo"):
-                M.aplicar(d, 111, None, timeout=0.0)
+    with patch.object(M, "REUTILIZACAO_SLOT5_COMPROVADA", True):
+        with patch.object(M, "confirmar", return_value={
+                "sucesso": False, "mailbox_consumida": False, "novo_ator": False,
+                "raiz_valida": False, "recurso": None}):
+            with patch.object(M.time, "sleep", lambda s: None):
+                with pytest.raises(RuntimeError, match="regioes de RAM restauradas"):
+                    M.aplicar(d, 111, None, timeout=0.0, diretorio_backup=tmp_path)
     assert u32_val(d, M.IDX_ADDR) == M.IDX_ORIGINAL
     assert u32_val(d, M.L3_ADDR) == M.L3_ORIGINAL
-    assert any(d.read_bytes(M.MAILBOX, 0x14)) is False or \
-        d.read_bytes(M.MAILBOX, 0x14) == b"\x00" * 0x14
+    assert d.read_bytes(M.MAILBOX, 0x14) == b"\x00" * 0x14
 
 
 def test_escrita_parcial_rollback(d, tmp_path):
@@ -339,16 +400,11 @@ def test_escrita_parcial_rollback(d, tmp_path):
             raise RuntimeError("escrita parcial simulada")
         return original(dep, addr, dados, rotulo)
 
-    snap_json = {}
-    with patch.object(M, "_escrever_verificado", escrita_falhando):
-        with patch.object(M.time, "sleep", lambda s: None):
-            with patch.object(M, "confirmar", return_value={
-                    "sucesso": False, "mailbox_consumida": False,
-                    "novo_ator": False, "raiz_valida": False,
-                    "recurso": None}) as fake:
-                fake.side_effect = RuntimeError("abort")
-                with pytest.raises(RuntimeError, match="rollback completo"):
-                    M.aplicar(d, 111, None, timeout=0.0)
+    with patch.object(M, "REUTILIZACAO_SLOT5_COMPROVADA", True):
+        with patch.object(M, "_escrever_verificado", escrita_falhando):
+            with patch.object(M.time, "sleep", lambda s: None):
+                with pytest.raises(RuntimeError, match="regioes de RAM restauradas"):
+                    M.aplicar(d, 111, None, timeout=0.0, diretorio_backup=tmp_path)
     assert u32_val(d, M.IDX_ADDR) == M.IDX_ORIGINAL
 
 
@@ -358,6 +414,68 @@ def test_backup_exclusivo_sem_sobrescrever(d, tmp_path, monkeypatch):
     c1.write_text("x", encoding="utf-8")
     c2 = M._backup_path()
     assert c1 != c2 and not c2.exists()
+
+
+# ------------------------------------------------- ciclo de vida / PID
+def test_estado_2_aborta_sem_escrita(d):
+    d.montar_cenario_ok()
+    d.definir(M.ESTADO_BLOCO_BASE + M.SLOT * M.ESTADO_STRIDE + M.ESTADO_OFF,
+              struct.pack(">I", 2))
+    antes = dict(d.mem)
+    with patch.object(M.time, "sleep", lambda s: None):
+        with pytest.raises(M.Abortado, match="estado do slot 5 = 2"):
+            M.preflight(d, None)
+    assert d.mem == antes
+
+
+def test_estado_1_aborta_sem_escrita(d):
+    d.montar_cenario_ok()
+    d.definir(M.ESTADO_BLOCO_BASE + M.SLOT * M.ESTADO_STRIDE + M.ESTADO_OFF,
+              struct.pack(">I", 1))
+    antes = dict(d.mem)
+    with patch.object(M.time, "sleep", lambda s: None):
+        with pytest.raises(M.Abortado, match="estado do slot 5 = 1"):
+            M.preflight(d, None)
+    assert d.mem == antes
+
+
+def test_apply_bloqueado_sem_reutilizacao_comprovada(d):
+    d.montar_cenario_ok()
+    with patch.object(M.time, "sleep", lambda s: None):
+        with pytest.raises(M.Abortado, match="reutilizacao do slot"):
+            M.aplicar(d, 111, None, timeout=0.0)
+    assert d.escritas == []
+
+
+def test_rollback_sem_pid_rejeitado_antes_da_conexao():
+    with patch.object(M, "conectar") as fake:
+        with pytest.raises(SystemExit):
+            M.main(["--rollback", "x.json", "--confirm", "ROLLBACK"])
+    fake.assert_not_called()
+
+
+def test_restaurar_def_sem_pid_rejeitado_antes_da_conexao():
+    with patch.object(M, "conectar") as fake:
+        with pytest.raises(SystemExit):
+            M.main(["--restaurar-def", "x.json", "--confirm", "WRITE"])
+    fake.assert_not_called()
+
+
+def test_evid_permanente_nao_recebe_arquivos(d):
+    """A suite nao pode criar evidencias na pasta permanente."""
+    permanente = Path(M.__file__).resolve().parents[3] / "00-comum" / \
+        "evidencias" / "puppet_pc00n"
+    antes = set(permanente.glob("*.json")) if permanente.exists() else set()
+    d.montar_cenario_ok()
+    with patch.object(M, "REUTILIZACAO_SLOT5_COMPROVADA", True):
+        with patch.object(M, "confirmar", return_value={
+                "sucesso": False, "mailbox_consumida": False, "novo_ator": False,
+                "raiz_valida": False, "recurso": None}):
+            with patch.object(M.time, "sleep", lambda s: None):
+                with pytest.raises(RuntimeError):
+                    M.aplicar(d, 111, None, timeout=0.0)
+    depois = set(permanente.glob("*.json")) if permanente.exists() else set()
+    assert antes == depois
 
 
 def test_confirmacao_recurso_nao_confunde_classe_com_modelo(d):
@@ -424,8 +542,7 @@ def test_enderecos_contra_dol():
 
 def test_snapshot_sha_e_validacao(d):
     d.montar_cenario_ok()
-    snap = M._snapshot(d)
-    snap["sha256"] = M._sha(snap)
+    snap = backup_valido(d)
     M._validar_snapshot(snap)  # nao levanta
     with pytest.raises(ValueError, match="sha256"):
         snap2 = dict(snap, def_idx="00" * 4)

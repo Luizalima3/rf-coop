@@ -54,13 +54,23 @@ mocks/memoria falsa). Nenhuma escrita no Dolphin nesta tarefa.
 ### BLOQUEIO DE CICLO DE VIDA (obrigatorio)
 
 O teardown nativo e a reutilizacao segura de um ator ativo NAO foram
-comprovados (MAPA_CICLO_VIDA §5). Portanto:
+comprovados (MAPA_CICLO_VIDA: "Reutilizacao/liberacao segura = DESCONHECIDO").
+Portanto:
 
-- a ferramenta NAO zera o estado do slot 5;
-- usa o caminho nativo (estado 2 -> respawn via FUN_800A4260/FUN_800A4500);
-- ABORTA se o estado do slot 5 for diferente de 0/2;
+- a ferramenta NAO zera o estado do slot 5 e NAO implementa destruicao
+  seguida de nova carga;
+- **estado 2 NAO e respawn**: pela ABI confirmada, estado 0 inicia a carga,
+  estado 1 nao inicia outra e estado 2 DESTROI o ator (`FUN_800A4500`) e
+  retorna;
+- `--apply` exige o slot 5 LIVRE (estado 0) e ABORTA nos estados 1 e 2;
+- `--apply` permanece BLOQUEADO enquanto a carga/reutilizacao do slot 5 nao
+  for comprovada (`REUTILIZACAO_SLOT5_COMPROVADA = False`);
 - reset manual do slot ativo NAO e considerado seguro; NAO contornar este
   bloqueio para permitir o spawn.
+
+> **CORRECAO (Tarefa 32):** o texto anterior ("estado 2 -> respawn via
+> FUN_800A4260/FUN_800A4500"; "ABORTA se diferente de 0/2") interpretava a
+> destruicao nativa como respawn. ver `ABI_FUN_800A4260_CONFIRMADA.md` §2.
 
 ### Correcoes no teste (offline)
 
@@ -151,3 +161,56 @@ visual nem execução real no Dolphin.
 
 Sem ROM/save; sem hooks/dispatcher alterados; sem abrir/fechar Dolphin;
 escritas só com `--confirm WRITE` do operador.
+
+## Correcoes da Tarefa 32 (21/12/2026)
+
+Sem operacao no Dolphin: nenhuma escrita, nenhum spawn, `--apply` nao executado.
+
+### Ciclo de vida (ABI)
+
+- Estado 0 inicia a carga, 1 nao inicia outra, **2 DESTROI o ator**
+  (`FUN_800A4500`) e retorna. O preflight agora exige **estado 0** e aborta
+  nos estados 1 e 2 com mensagem que explica o significado real.
+- `REUTILIZACAO_SLOT5_COMPROVADA = False`: `--apply` aborta antes de qualquer
+  escrita. **O que falta para comprovar:** evidencia de que um slot secundario
+  liberado pode voltar a carregar o mesmo ator (captura viva de um ciclo
+  liberar -> reutilizar, ou documentacao do gerenciador de atores). Nao
+  existe no repositorio.
+
+### PID obrigatorio em toda escrita
+
+- `--apply`, `--rollback` e `--restaurar-def` exigem `--pid`; a rejeicao
+  acontece **antes** de qualquer conexao.
+- Toda escrita usa `core/conexao_segura.conectar(pid)` (hook_pid + get_pid) e
+  `main` reconfere `get_pid() == --pid`.
+- O backup v2 grava o PID; `restaurar`/`restaurar_def` **bloqueiam** se o PID do
+  backup divergir do conectado (override explicito:
+  `--permitir-pid-divergente`).
+
+### Rollback com valor esperado
+
+- Backup v2 contem `original`, `esperado` (valor que a operacao deveria gravar,
+  inclusive o payload da mailbox), `pid` e `sha256` sobre tudo.
+- `_restaurar_regiao`: atual == original -> nao escreve; atual == esperado ->
+  restaura o original (verificado); qualquer outro valor -> **conflito**, sem
+  sobrescrita, com arquivo de recuperacao.
+- Mesma protecao em `--restaurar-def`.
+
+### Significado do rollback (limitacao)
+
+O rollback restaura as **tres regioes de RAM** (def idx, def L3, mailbox). NAO
+desfaz o ciclo de vida do ator: se um ator foi criado ou destruido antes da
+falha, o resultado e **ESTADO DO ATOR NAO DETERMINADO** e nenhuma limpeza
+automatica nao comprovada e tentada.
+
+### Artefatos de teste
+
+- Os 8 `backup_pc00n_*.json` com PID 111 eram falsas evidencias geradas pelos
+  testes com memoria falsa e foram removidos da pasta de evidencias.
+- Um fixture `autouse` redireciona `EVID` para diretorio temporario: a suite
+  nao escreve mais na pasta permanente.
+
+### Suite
+
+`python -m pytest 00-comum/ferramentas/tests -q` -> **510 passed in 13.45s**
+(execucao local desta sessao; numero anterior nao reaproveitado).

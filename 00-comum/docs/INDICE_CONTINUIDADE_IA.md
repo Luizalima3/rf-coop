@@ -67,6 +67,12 @@
 > (PPC `0x80030FF8`); HXHB `+0x3C..+0x48` -> TRS runtime `+0xA4..+0xB0`
 > (`0x80030BD8..0x80030BF4`); ordem `xyzw` confirmada em `FUN_80233D84`;
 > `+0x70` bind/inverse bind continua **P**. Suite **472 passed**. Ver §27.
+
+> **ATUALIZACAO (21/12/2026, Tarefa 32):** puppet PC00N - estado 2 = DESTRUICAO
+> (nao respawn), `--apply` exige estado 0 e esta BLOQUEADO ate comprovar a
+> reutilizacao do slot 5; `--pid` obrigatorio em toda escrita; rollback com valor
+> esperado (conflito nao sobrescreve, gera recuperacao); 8 evidencias falsas
+> removidas. Suite **510 passed**. Ver `investigacao/TAREFA_30_PUPPET_PC00N.md`.
 >
 > **Tarefa 27 (21/12/2026):** ver bloco no topo do AGENTS.md e
 > `investigacao/TAREFA_27_REVISAO_SEMANTICA_0x70.md`. Suite **453 passed,

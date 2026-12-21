@@ -94,6 +94,18 @@
 > - `+0x70`: bind x inverse bind x correcao continua **P**.
 > - Suite: **472 passed**. Detalhe: §27 da auditoria.
 
+> **ATUALIZACAO (21/12/2026, Tarefa 32) - PUPPET PC00N: CICLO DE VIDA, PID E ROLLBACK:**
+> - Estado 2 do slot 5 = **DESTRUICAO** nativa (`FUN_800A4500`), NAO respawn;
+>   `--apply` exige estado 0 e ABORTA em 1/2.
+> - `--apply` BLOQUEADO enquanto a carga/reutilizacao do slot 5 nao for comprovada.
+> - `--apply`/`--rollback`/`--restaurar-def` exigem `--pid` (rejeicao antes da
+>   conexao); backup v2 com PID; PID divergente bloqueia a restauracao.
+> - Rollback com valor esperado: valor inesperado = conflito sem sobrescrita +
+>   arquivo de recuperacao; restaura 3 regioes de RAM (estado do ator NAO DETERMINADO).
+> - 8 backups falsos (PID 111) removidos; fixture autouse isola EVID.
+> - Suite: **510 passed**. `--apply` real NAO executado; PC00N visivel NAO
+>   CONFIRMADO; pose NAO IMPLEMENTADA.
+
 ## ESTADO CORRENTE (20/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
 
 > Esta frente substitui, como caminho principal, a investigacao de dois Player

@@ -15,14 +15,15 @@ SEGURANCA (Tarefa 31):
 - preflight completo antes da 1a escrita (frame, hook, defs, tabela L1/L2,
   estado/identidade do slot 5, outros atores da classe 0x1B, mailbox zerada,
   posição do jogador validada por correlação do operador);
-- CICLO DE VIDA: o script NAO zera o estado do slot 5. O caminho nativo
-  FUN_800A4260 destrói o ator ativo via FUN_800A4500/FUN_800A41B4 quando o
-  estado e 2 (ABI_CONFIRMADA.md §2) - o respawn e feito chamando o hook com
-  o slot 5 ATIVO, deixando o jogo fazer o teardown nativo. Se o slot estiver
-  em estado diferente de 0/2, ABORTA.
-- REUTILIZACAO DO SLOT: DESCONHECIDA no repositorio (MAPA_CICLO_VIDA §5);
-  a ferramenta depende do caminho nativo (estado 2 -> FUN_800A4500) e
-  registra a limitacao; se o respawn falhar, ROLLBACK COMPLETO.
+- CICLO DE VIDA (ABI_FUN_800A4260_CONFIRMADA.md §2): estado 0 inicia a carga,
+  estado 1 nao inicia outra carga, estado 2 DESTROI o ator (FUN_800A4500) e
+  retorna - estado 2 NAO e respawn. O script NAO zera o estado do slot e NAO
+  implementa destruicao seguida de nova carga: --apply exige o slot 5 LIVRE
+  (estado 0) e ABORTA nos estados 1 e 2.
+- REUTILIZACAO DO SLOT 5: NAO COMPROVADA (MAPA_CICLO_VIDA: DESCONHECIDO). Por
+  isso --apply permanece BLOQUEADO (REUTILIZACAO_SLOT5_COMPROVADA = False) ate
+  existir evidencia de carga/reuso do slot secundario; o que falta esta em
+  docs/investigacao/TAREFA_30_PUPPET_PC00N.md.
 - rollback compensatorio de TODAS as regioes com verificacao individual,
   deteccao de conflito e arquivo de recuperacao (referencia:
   spawn_mailbox_slot5.py);
@@ -81,6 +82,13 @@ ATOR_CLASSE = 0xAC
 # cada entrada +0x38 = nome do mesh; o HXHB (esqueleto) em no+0x4C
 # assinaturas: PC00N = 59 ossos; PC05N = 66 filhos no no de PC05.
 OSSOS_PC00N = 59
+
+# Carga/reutilizacao do slot secundario 5: NAO COMPROVADA no repositorio
+# (MAPA_CICLO_VIDA_RAGUNA.md: "Reutilizacao/liberacao segura = DESCONHECIDO").
+# Enquanto False, --apply aborta ANTES de qualquer escrita.
+REUTILIZACAO_SLOT5_COMPROVADA = False
+
+VERSAO_BACKUP = 2
 
 EVID = RAIZ / "00-comum" / "evidencias" / "puppet_pc00n"
 
@@ -225,12 +233,16 @@ def preflight(d, slot_jogador: int | None) -> dict:
         falhas.append(f"outros atores com classe 0x1B ativos: {conflitos}")
 
     # estado/identidade do slot 5
+    # ABI (ABI_FUN_800A4260_CONFIRMADA.md §2): 0 = inicia carga, 1 = nao inicia
+    # outra, 2 = DESTROI o ator (FUN_800A4500) e retorna. Estado 2 nao e respawn.
     estado5 = _estado_word(d, SLOT)
     p5 = u32(d, POOL + SLOT * 4)
-    if estado5 not in (0, 2):
-        falhas.append(f"estado do slot 5 = {estado5} (esperado 0 ou 2)")
-    if estado5 == 2 and (not p5 or u32(d, p5) != 0x80363E80):
-        falhas.append("slot 5 ativo sem vtable do ator humanoide")
+    if estado5 != 0:
+        significado = {1: "carga em andamento (nao inicia outra)",
+                       2: "ator ATIVO - o caminho nativo DESTROI (FUN_800A4500), nao recria"}.get(
+                           estado5, "desconhecido")
+        falhas.append(f"estado do slot 5 = {estado5} ({significado}); "
+                      f"--apply exige slot 5 LIVRE (estado 0)")
 
     # mailbox zerada
     mb = d.read_bytes(MAILBOX, 0x14)
@@ -253,48 +265,82 @@ def preflight(d, slot_jogador: int | None) -> dict:
 # ------------------------------------------------------- backup / restauracao
 REGIOES = ("def_idx", "def_l3", "mailbox")
 TAMANHOS = {"def_idx": 4, "def_l3": 4, "mailbox": 0x14}
+ENDERECOS = {"def_idx": IDX_ADDR, "def_l3": L3_ADDR, "mailbox": MAILBOX}
 
 
 def _snapshot(d) -> dict:
+    """Valores ORIGINAIS (antes de qualquer escrita)."""
     return {
         "quando": datetime.now().isoformat(timespec="seconds"),
-        "def_idx": d.read_bytes(IDX_ADDR, 4).hex(),
-        "def_l3": d.read_bytes(L3_ADDR, 4).hex(),
-        "mailbox": d.read_bytes(MAILBOX, 0x14).hex(),
-        "enderecos": {r: f"0x{a:08X}" for r, a in
-                      (("def_idx", IDX_ADDR), ("def_l3", L3_ADDR),
-                       ("mailbox", MAILBOX))},
-        "sha256": None,  # preenchido abaixo
+        **{r: d.read_bytes(ENDERECOS[r], TAMANHOS[r]).hex() for r in REGIOES},
+        "enderecos": {r: f"0x{ENDERECOS[r]:08X}" for r in REGIOES},
+        "sha256": None,  # preenchido por _sha apos montar o backup
     }
 
 
 def _sha(snap: dict) -> str:
-    return hashlib.sha256("".join(snap[r] for r in REGIOES).encode()
-                          ).hexdigest()
+    """Integridade sobre originais + esperados + PID (tudo o que o backup decide)."""
+    partes = [snap[r] for r in REGIOES]
+    if snap.get("esperado"):
+        partes += [snap["esperado"][r] for r in REGIOES]
+    if snap.get("pid") is not None:
+        partes.append(str(snap["pid"]))
+    return hashlib.sha256("".join(partes).encode()).hexdigest()
+
+
+def montar_backup(d, pid: int, esperado: dict) -> dict:
+    """Backup v2: originais, PID e valores ESPERADOS apos a operacao."""
+    faltando = set(REGIOES) - set(esperado)
+    if faltando:
+        raise ValueError(f"esperado incompleto: {sorted(faltando)}")
+    snap = _snapshot(d)
+    snap["versao"] = VERSAO_BACKUP
+    snap["pid"] = pid
+    snap["esperado"] = {r: esperado[r] for r in REGIOES}
+    snap["sha256"] = _sha(snap)
+    return snap
 
 
 def _validar_snapshot(snap: dict) -> None:
-    if set(snap) < {"quando", *REGIOES, "enderecos", "sha256"}:
+    if snap.get("versao") != VERSAO_BACKUP:
+        raise ValueError(f"backup incompativel: versao {snap.get('versao')!r} "
+                         f"(esperado {VERSAO_BACKUP}); backups antigos nao tem "
+                         f"valores esperados nem PID")
+    if set(snap) < {"quando", *REGIOES, "enderecos", "sha256", "pid", "esperado"}:
         raise ValueError("backup incompleto")
     for r in REGIOES:
         if len(bytes.fromhex(snap[r])) != TAMANHOS[r]:
             raise ValueError(f"backup: tamanho de {r} invalido")
-    esperado = {r: f"0x{a:08X}" for r, a in
-                (("def_idx", IDX_ADDR), ("def_l3", L3_ADDR),
-                 ("mailbox", MAILBOX))}
+        if len(bytes.fromhex(snap["esperado"][r])) != TAMANHOS[r]:
+            raise ValueError(f"backup: tamanho de esperado.{r} invalido")
+    esperado = {r: f"0x{ENDERECOS[r]:08X}" for r in REGIOES}
     if snap["enderecos"] != esperado:
         raise ValueError("backup: enderecos divergem do layout atual")
     if _sha(snap) != snap["sha256"]:
-        raise ValueError("backup corrompido: sha256 nao confere")
+        raise ValueError("backup corrompido ou alterado: sha256 nao confere")
 
 
-def _backup_path() -> Path:
-    EVID.mkdir(parents=True, exist_ok=True)
+def _validar_pid_backup(snap: dict, pid: int | None,
+                        permitir_divergencia: bool = False) -> None:
+    """O PID do backup tem de ser o PID conectado (bloqueia por padrao)."""
+    if permitir_divergencia:
+        return
+    if pid is None:
+        raise ValueError("PID conectado ausente: restauracao bloqueada")
+    if snap.get("pid") != pid:
+        raise ValueError(f"backup do PID {snap.get('pid')} != PID conectado {pid}: "
+                         f"restauracao BLOQUEADA (use --permitir-pid-divergente "
+                         f"somente se a divergencia for intencional)")
+
+
+def _backup_path(diretorio: Path | None = None) -> Path:
+    pasta = Path(diretorio) if diretorio is not None else EVID
+    pasta.mkdir(parents=True, exist_ok=True)
     base = datetime.now().strftime("backup_pc00n_%Y%m%d_%H%M%S")
-    caminho = EVID / f"{base}.json"
+    caminho = pasta / f"{base}.json"
     n = 1
     while caminho.exists():
-        caminho = EVID / f"{base}_{n}.json"
+        caminho = pasta / f"{base}_{n}.json"
         n += 1
     return caminho
 
@@ -307,10 +353,18 @@ def _escrever_verificado(d, addr: int, dados: bytes, rotulo: str) -> None:
                            f"esperado {dados.hex()}, lido {atual.hex()}")
 
 
-def _restaurar_regiao(d, nome: str, addr: int, original: bytes) -> dict:
-    """Restaura uma regiao com deteccao de conflito; nunca sobrescreve cego."""
+def _restaurar_regiao(d, nome: str, addr: int, original: bytes,
+                      esperado: bytes) -> dict:
+    """Restaura uma regiao so se o valor atual for o esperado da operacao.
+
+    Regras:
+      atual == original  -> nada a fazer (nao escreve);
+      atual == esperado  -> escreve o original (verificado);
+      outro valor        -> CONFLITO: nao sobrescreve e reporta.
+    """
     item = {"regiao": nome, "endereco": f"0x{addr:08X}",
-            "original_hex": original.hex(), "status": None, "erro": None}
+            "original_hex": original.hex(), "esperado_hex": esperado.hex(),
+            "status": None, "erro": None}
     try:
         atual = d.read_bytes(addr, len(original))
     except Exception as erro:
@@ -320,6 +374,11 @@ def _restaurar_regiao(d, nome: str, addr: int, original: bytes) -> dict:
     item["atual_hex"] = atual.hex()
     if atual == original:
         item["status"] = "ja_original"
+        return item
+    if atual != esperado:
+        item["status"] = "conflito"
+        item["erro"] = ("valor atual difere do original E do esperado: "
+                        "alteracao externa - nao sobrescrita")
         return item
     try:
         _escrever_verificado(d, addr, original, f"{nome}(rollback)")
@@ -341,25 +400,92 @@ def _arquivo_recuperacao(caminho_backup: Path, estados: list[dict]) -> Path:
     return destino
 
 
-def restaurar(d, caminho_backup: Path) -> None:
-    """Rollback compensatorio de TODAS as regioes com verificacao individual."""
+def restaurar(d, caminho_backup: Path, pid: int | None = None,
+              permitir_pid_divergente: bool = False) -> dict:
+    """Restaura as TRES regioes de RAM a partir do backup.
+
+    NAO desfaz o ciclo de vida do ator: restaura configuracao (def) e mailbox,
+    mas nao prova que um ator criado/destruido volte ao estado anterior. O
+    resultado do ator e registrado como NAO DETERMINADO.
+    """
     snap = json.loads(caminho_backup.read_text(encoding="utf-8"))
     _validar_snapshot(snap)
-    estados = [
-        _restaurar_regiao(d, "def_idx", IDX_ADDR, bytes.fromhex(snap["def_idx"])),
-        _restaurar_regiao(d, "def_l3", L3_ADDR, bytes.fromhex(snap["def_l3"])),
-        _restaurar_regiao(d, "mailbox", MAILBOX, bytes.fromhex(snap["mailbox"])),
-    ]
-    pendentes = [e for e in estados if e["status"] in ("pendente", None)]
-    if pendentes:
+    _validar_pid_backup(snap, pid, permitir_pid_divergente)
+    estados = [_restaurar_regiao(d, r, ENDERECOS[r], bytes.fromhex(snap[r]),
+                                 bytes.fromhex(snap["esperado"][r]))
+               for r in REGIOES]
+    problemas = [e for e in estados if e["status"] not in ("restaurado", "ja_original")]
+    if problemas:
         destino = _arquivo_recuperacao(caminho_backup, estados)
         raise RuntimeError(
-            "rollback INCOMPLETO: "
-            + json.dumps(pendentes) + f"; recuperacao em {destino}")
-    print("rollback completo:", json.dumps(estados))
+            "rollback INCOMPLETO (conflito/pendente): "
+            + json.dumps(problemas) + f"; recuperacao em {destino}")
+    print("regioes de RAM restauradas:", json.dumps(estados))
+    print("NOTA: estado do ator NAO DETERMINADO (o rollback nao desfaz spawn/teardown).")
+    return {"regioes": estados, "estado_ator": "NAO DETERMINADO"}
 
 
-# ------------------------------------------------------------ confirmacao
+# ------------------------------------------------------------------ aplicar
+def aplicar(d, pid: int, slot_jogador: int | None, timeout: float,
+            diretorio_backup: Path | None = None) -> Path:
+    pre = preflight(d, slot_jogador)
+    if not REUTILIZACAO_SLOT5_COMPROVADA:
+        raise Abortado(
+            "carga/reutilizacao do slot secundario 5 NAO comprovada no "
+            "repositorio (MAPA_CICLO_VIDA_RAGUNA: DESCONHECIDO) - --apply "
+            "bloqueado ate existir evidencia; ver TAREFA_30_PUPPET_PC00N.md")
+    x, y, z = pre["posicao_jogador"]
+    mb = struct.pack(">IIfff", 1, SLOT, x + 30.0, y, z)
+    esperado = {"def_idx": struct.pack(">I", IDX_NOVO).hex(),
+                "def_l3": struct.pack(">I", L3_NOVO).hex(),
+                "mailbox": mb.hex()}
+    snap = montar_backup(d, pid, esperado)
+    caminho = _backup_path(diretorio_backup)
+    caminho.write_text(json.dumps(snap, indent=2), encoding="utf-8")
+    # reler o backup do disco (requisito: backup gravado e relido)
+    _validar_snapshot(json.loads(caminho.read_text(encoding="utf-8")))
+    print("backup:", caminho, "sha256:", snap["sha256"], "pid:", pid)
+
+    try:
+        _escrever_verificado(d, IDX_ADDR, struct.pack(">I", IDX_NOVO), "def_idx")
+        _escrever_verificado(d, L3_ADDR, struct.pack(">I", L3_NOVO), "def_l3")
+        _escrever_verificado(d, MAILBOX, mb, "mailbox")
+        res = confirmar(d, timeout)
+        if not res["sucesso"]:
+            raise RuntimeError(f"spawn nao confirmou PC00N: {json.dumps(res)}")
+        print("SUCESSO:", json.dumps(res, indent=2))
+        print("NOTA: confirmacao visual humana ainda necessaria "
+              "(iniciar o jogo na janela do Dolphin).")
+        # restaurar o def da classe AGORA que os recursos foram adquiridos?
+        # NAO automaticamente: a reutilizaca futura do slot re-leria o def.
+        # O operador decide com --restaurar-def.
+        return caminho
+    except Exception as erro:
+        try:
+            restaurar(d, caminho, pid=pid)
+        except Exception as erro_rb:
+            raise RuntimeError(f"falha {erro!r}; rollback: {erro_rb}; "
+                               f"ESTADO DO ATOR NAO DETERMINADO") from erro
+        raise RuntimeError(f"falha {erro!r}; regioes de RAM restauradas "
+                           f"(ESTADO DO ATOR NAO DETERMINADO)") from erro
+
+
+def restaurar_def(d, caminho_backup: Path, pid: int | None = None,
+                  permitir_pid_divergente: bool = False) -> dict:
+    """Restaura SOMENTE o def (idx/L3), mantendo o ator vivo."""
+    snap = json.loads(caminho_backup.read_text(encoding="utf-8"))
+    _validar_snapshot(snap)
+    _validar_pid_backup(snap, pid, permitir_pid_divergente)
+    estados = [_restaurar_regiao(d, r, ENDERECOS[r], bytes.fromhex(snap[r]),
+                                 bytes.fromhex(snap["esperado"][r]))
+               for r in ("def_idx", "def_l3")]
+    problemas = [e for e in estados if e["status"] not in ("restaurado", "ja_original")]
+    if problemas:
+        destino = _arquivo_recuperacao(caminho_backup, estados)
+        raise RuntimeError(f"restauracao do def incompleta (conflito/pendente): "
+                           f"{problemas}; recuperacao em {destino}")
+    print("def da classe 0x1B restaurado (ator existente nao e afetado).")
+    return {"regioes": estados}
 def _ler_no_visual(d, ator: int) -> dict | None:
     """Le o no visual do ator (ator+0x70) e tenta identificar o esqueleto.
 
@@ -443,58 +569,6 @@ def confirmar(d, timeout: float) -> dict:
     return resultado
 
 
-# ------------------------------------------------------------------ aplicar
-def aplicar(d, pid: int, slot_jogador: int | None, timeout: float) -> Path:
-    pre = preflight(d, slot_jogador)
-    snap = _snapshot(d)
-    snap["sha256"] = _sha(snap)
-    snap["pid"] = pid
-    caminho = _backup_path()
-    caminho.write_text(json.dumps(snap, indent=2), encoding="utf-8")
-    # reler o backup do disco (requisito: backup gravado e relido)
-    _validar_snapshot(json.loads(caminho.read_text(encoding="utf-8")))
-    print("backup:", caminho, "sha256:", snap["sha256"])
-
-    try:
-        _escrever_verificado(d, IDX_ADDR, struct.pack(">I", IDX_NOVO), "def_idx")
-        _escrever_verificado(d, L3_ADDR, struct.pack(">I", L3_NOVO), "def_l3")
-        x, y, z = pre["posicao_jogador"]
-        mb = struct.pack(">IIfff", 1, SLOT, x + 30.0, y, z)
-        _escrever_verificado(d, MAILBOX, mb, "mailbox")
-        res = confirmar(d, timeout)
-        if not res["sucesso"]:
-            raise RuntimeError(f"spawn nao confirmou PC00N: {json.dumps(res)}")
-        print("SUCESSO:", json.dumps(res, indent=2))
-        print("NOTA: confirmacao visual humana ainda necessaria "
-              "(iniciar o jogo na janela do Dolphin).")
-        # restaurar o def da classe AGORA que os recursos foram adquiridos?
-        # NAO automaticamente: a reutilizaca futura do slot re-leria o def.
-        # O operador decide com --restaurar-def.
-        return caminho
-    except Exception as erro:
-        try:
-            restaurar(d, caminho)
-        except Exception as erro_rb:
-            raise RuntimeError(f"falha {erro!r}; rollback: {erro_rb}") from erro
-        raise RuntimeError(f"falha {erro!r}; rollback completo aplicado") from erro
-
-
-def restaurar_def(d, caminho_backup: Path) -> None:
-    """Restaura SOMENTE o def (idx/L3), mantendo o ator vivo."""
-    snap = json.loads(caminho_backup.read_text(encoding="utf-8"))
-    _validar_snapshot(snap)
-    estados = [
-        _restaurar_regiao(d, "def_idx", IDX_ADDR, bytes.fromhex(snap["def_idx"])),
-        _restaurar_regiao(d, "def_l3", L3_ADDR, bytes.fromhex(snap["def_l3"])),
-    ]
-    pendentes = [e for e in estados if e["status"] not in ("restaurado", "ja_original")]
-    if pendentes:
-        destino = _arquivo_recuperacao(caminho_backup, estados)
-        raise RuntimeError(f"restauracao do def incompleta: {pendentes}; "
-                           f"recuperacao em {destino}")
-    print("def da classe 0x1B restaurado (ator existente nao e afetado).")
-
-
 # -------------------------------------------------------------------- main
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -502,7 +576,9 @@ def main(argv=None) -> int:
     p.add_argument("--apply", action="store_true")
     p.add_argument("--confirm", default=None)
     p.add_argument("--pid", type=int, default=None,
-                   help="PID OBRIGATORIO para --apply (evita instância errada)")
+                   help="PID OBRIGATORIO para --apply, --rollback e --restaurar-def")
+    p.add_argument("--permitir-pid-divergente", action="store_true",
+                   help="permite restaurar backup de outro PID (bloqueado por padrao)")
     p.add_argument("--slot-jogador", type=int, default=None,
                    help="slot do jogador se a identificacao automatica for ambigua")
     p.add_argument("--timeout", type=float, default=30.0)
@@ -512,13 +588,18 @@ def main(argv=None) -> int:
                    help="restaura TODAS as regioes a partir do backup")
     a = p.parse_args(argv)
 
-    if a.apply and a.pid is None:
-        p.error("--apply exige --pid (duas instâncias podem estar abertas)")
+    operacoes_de_escrita = bool(a.apply or a.rollback or a.restaurar_def)
+    if operacoes_de_escrita and a.pid is None:
+        p.error("--apply, --rollback e --restaurar-def exigem --pid "
+                "(toda operacao de escrita precisa do PID exato)")
 
     try:
         d = conectar(a.pid) if a.pid is not None else _conectar_sem_pid()
     except Exception as erro:
         print(f"ERRO de conexao: {erro}")
+        return 1
+    if a.pid is not None and d.get_pid() != a.pid:
+        print(f"ERRO: conectado ao PID {d.get_pid()}, esperado {a.pid}")
         return 1
     print(f"PID conectado: {d.get_pid()}")
 
@@ -526,7 +607,8 @@ def main(argv=None) -> int:
         if a.confirm != "ROLLBACK":
             p.error("--rollback exige --confirm ROLLBACK")
         try:
-            restaurar(d, a.rollback)
+            restaurar(d, a.rollback, pid=a.pid,
+                      permitir_pid_divergente=a.permitir_pid_divergente)
         except Exception as erro:
             print("ERRO:", erro)
             return 1
@@ -535,7 +617,8 @@ def main(argv=None) -> int:
         if a.confirm != "WRITE":
             p.error("--restaurar-def exige --confirm WRITE")
         try:
-            restaurar_def(d, a.restaurar_def)
+            restaurar_def(d, a.restaurar_def, pid=a.pid,
+                          permitir_pid_divergente=a.permitir_pid_divergente)
         except Exception as erro:
             print("ERRO:", erro)
             return 1
@@ -562,9 +645,10 @@ def main(argv=None) -> int:
         print("para restaurar o def depois: --restaurar-def", caminho,
               "--confirm WRITE")
         return 0
-    print("\nPLANO (nada gravado): idx->0x00, L3->0x02 no def 0x1B; "
-          "respawn nativo do slot 5 ativo (FUN_800A4260 destrói o ator via "
-          "FUN_800A4500). Executar: --apply --confirm WRITE --pid <PID>")
+    print("\nPLANO (nada gravado): idx->0x00, L3->0x02 no def 0x1B. "
+          "--apply exige slot 5 LIVRE (estado 0), --pid e --confirm WRITE, e "
+          "permanece BLOQUEADO enquanto a reutilizacao do slot 5 nao for "
+          "comprovada (estado 2 = destruicao nativa, nao respawn).")
     return 0
 
 

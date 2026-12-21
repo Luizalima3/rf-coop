@@ -135,6 +135,20 @@
 >   x,y,z,w), não apenas por geometria.
 > - `+0x70`: bind x inverse bind x correção continua **P**.
 > - Suite: ver §27 da auditoria.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 32 (puppet PC00N: ciclo de vida, PID e rollback):**
+> - Estado 2 do slot 5 = **DESTRUICAO** nativa (`FUN_800A4500`), NAO respawn;
+>   `--apply` exige estado 0 e ABORTA em 1/2.
+> - `--apply` BLOQUEADO enquanto a carga/reutilizacao do slot 5 nao for comprovada
+>   (`REUTILIZACAO_SLOT5_COMPROVADA = False`).
+> - `--apply`, `--rollback` e `--restaurar-def` exigem `--pid` (rejeicao ANTES da
+>   conexao); backup v2 grava PID; PID divergente bloqueia a restauracao.
+> - Rollback compara o valor ESPERADO da operacao: valor inesperado = conflito,
+>   sem sobrescrita, com arquivo de recuperacao. Restaura 3 regioes de RAM; o
+>   estado do ator fica NAO DETERMINADO.
+> - 8 backups falsos (PID 111) removidos de `evidencias/puppet_pc00n/`; fixture
+>   autouse isola EVID. Suite: **510 passed**. Primeira execucao real de
+>   `--apply`: NAO REALIZADA; PC00N visivel: NAO CONFIRMADO; pose: NAO IMPLEMENTADA.
 >
 > **Tarefa 30 (21/12/2026) - PUPPET PC00N preparado (sem executar):** a classe
 > do slot 5 (`0x1B`) pega recursos PC05N via def `0x803369D8 + 0x1B*0x18`
