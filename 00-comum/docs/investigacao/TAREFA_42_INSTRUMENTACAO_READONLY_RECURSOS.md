@@ -121,3 +121,8 @@ python 00-comum/ferramentas/debugger_dolphin/analisar_ownership_recursos.py <cap
   sem base empirica.
 - O modo 0 **nao** foi validado nesta tarefa: o experimento futuro observa a implementacao
   atual (modo 1).
+
+> **NOTA (Tarefa 43):** o termo "titulares" usado aqui foi refinado. **DECLARANTE** e o
+> ator vivo (`+0x260 == 1`) com ids `0/0/2`; **TITULAR COM AQUISICAO COMPROVADA** e a
+> instancia cuja aquisicao foi correlacionada ao incremento de um recurso especifico.
+> A T42 tratava os declarantes como titulares. Ver `TAREFA_43_AUDITORIA_CORRELACAO_OWNERSHIP.md`.

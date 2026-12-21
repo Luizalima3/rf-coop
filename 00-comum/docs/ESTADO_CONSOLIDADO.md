@@ -1639,3 +1639,20 @@ offline.
 >   dois titulares **PENDENTE**. `REUTILIZACAO_SLOT5_COMPROVADA = False`;
 >   `--apply` bloqueado; nenhuma solucao de destruicao segura comprovada.
 > - Detalhe: `investigacao/TAREFA_42_INSTRUMENTACAO_READONLY_RECURSOS.md`.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 43 (correlacao causal de ownership):**
+> - Analisador reescrito: DECLARANTE != TITULAR COM AQUISICAO COMPROVADA; exige
+>   `+0x260 == 1` exato, ponteiro validado no proprio analisador e ids `0/0/2`.
+> - Identidade por INSTANCIA (`slot:ator:geracao`) - reutilizacao do slot ou troca de
+>   ponteiro gera nova geracao; aquisicao e destruicao so se correlacionam na mesma
+>   instancia.
+> - Aquisicao comprovada: um unico novo candidato, sem saida concorrente, `+1` exato,
+>   handle preservado, sem troca de classe/reconstrucao visual. Caso contrario
+>   `AQUISICAO_AMBIGUA`.
+> - Handle: 5 categorias; `valido_para_outro_valido` e INCONCLUSIVO (nao forcado
+>   automaticamente); perda persistente exige janela posterior de 3 amostras.
+> - Sentinela documentado: L1 vazio = 0, L2 = -1, L3 = 0.
+> - 26 testes sinteticos cobrindo os 24 casos pedidos. Suite: **616 passed**.
+> - Sem captura dinamica: matriz real `DADOS_INSUFICIENTES`. `REUTILIZACAO_SLOT5_COMPROVADA`
+>   continua False; `--apply` bloqueado. Detalhe:
+>   `investigacao/TAREFA_43_AUDITORIA_CORRELACAO_OWNERSHIP.md`.
