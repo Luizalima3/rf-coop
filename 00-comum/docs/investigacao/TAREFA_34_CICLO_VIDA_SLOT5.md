@@ -332,6 +332,10 @@ a partir de t+57 s, em gameplay normal.
 - **Slot 9**: o MESMO objeto pre-alocado (`raiz` no mesmo endereco) foi carregado,
   ativado, despawnado, recarregado e despawnado de novo - reutilizacao dinamica
   de um slot secundario. O padrao 0 -> 2 direto e o caminho de `FUN_80072D2C:69`
+> **CORRECAO (T38):** `0 -> 2` em amostras consecutivas a 14,99 Hz NAO prova que
+> o estado 1 foi pulado nem que o ramo `FUN_80072D2C:69` foi usado - apenas que a
+> amostragem nao viu o 1. O evento passou a se chamar `transicao_observada_0_2`.
+> A conclusao de reutilizacao do slot 9 nao depende disso.
   (recurso ja carregado), por isso nao houve estado 1.
 - No despawn: a word de estado do slot (`0x804866FC + slot*0x34`, equivalente a
   `0x804866E4 + slot*0x34 + 0x18`) passou de 2 para 0, a raiz `+0x70` foi para 0,
@@ -353,6 +357,8 @@ a partir de t+57 s, em gameplay normal.
 ### Correcao do analisador
 
 O criterio sequencial passou a aceitar `ativacao_direta` (0 -> 2) apos um despawn
+> **CORRECAO (T38):** o nome `ativacao_direta` foi substituido por
+> `transicao_observada_0_2`; nao se afirma que a recarga pulou o estado 1.
 como recarga + ativacao. O criterio anterior exigia `carga_iniciada` e teria
 classificado o slot 9 como reutilizacao 0 - a captura mostrou que a recarga
 legitima pode pular o estado 1.

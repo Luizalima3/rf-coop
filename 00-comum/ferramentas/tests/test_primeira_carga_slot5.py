@@ -84,6 +84,45 @@ def test_producao_continua_bloqueada():
     assert M.REUTILIZACAO_SLOT5_COMPROVADA is False
 
 
+# --- criterios de sucesso ------------------------------------------------------
+def _criterios(**mudancas):
+    base = dict(estado=2, raiz=0x92A00000, flag_0x260=1, na_lista=True,
+                vtable=0x80363E80, classe=0x1B,
+                recurso={"pc00n_confirmado": True})
+    base.update(mudancas)
+    return P.avaliar_sucesso(**base)
+
+
+def test_sucesso_somente_com_todos_os_criterios():
+    r = _criterios()
+    assert r["sucesso"] is True and r["faltando"] == []
+
+
+def test_estado_2_sem_raiz_nao_e_sucesso():
+    r = _criterios(raiz=0)
+    assert r["sucesso"] is False and "raiz_visual_valida" in r["faltando"]
+
+
+def test_estado_2_com_raiz_mas_sem_260_nao_e_sucesso():
+    r = _criterios(flag_0x260=0)
+    assert r["sucesso"] is False and "flag_0x260_1" in r["faltando"]
+
+
+def test_raiz_valida_sem_lista_nao_e_sucesso():
+    r = _criterios(na_lista=False)
+    assert r["sucesso"] is False and "ator_na_lista" in r["faltando"]
+
+
+def test_na_lista_com_recurso_errado_nao_e_sucesso():
+    r = _criterios(recurso={"pc00n_confirmado": False})
+    assert r["sucesso"] is False and "recurso_pc00n" in r["faltando"]
+
+
+def test_vtable_ou_classe_errada_nao_e_sucesso():
+    assert "vtable_ator" in _criterios(vtable=0x803500D0)["faltando"]
+    assert "classe_coerente_0x1B" in _criterios(classe=4)["faltando"]
+
+
 # --- dispatcher parado (achado do experimento real) ---------------------------
 def test_dispatcher_parado_bloqueia(monkeypatch):
     valores = iter([5, 5])

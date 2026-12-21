@@ -1,0 +1,21 @@
+{
+ "amostras": 4498,
+ "erros_de_leitura": 0,
+ "captura_valida": true,
+ "duracao_real_s": 300.03,
+ "hz_efetivo": 14.99,
+ "pausas": [
+  {
+   "inicio": 1797834949.191,
+   "fim": 1797834949.53,
+   "duracao_s": 0.339
+  }
+ ],
+ "eventos_por_slot": {},
+ "ciclos_por_slot": {},
+ "slots_com_reutilizacao": [],
+ "slot5_reutilizado": false,
+ "nota": "reutilizacao = sequencia despawn -> recarga -> ativacao; transicao nao capturada NAO prova ausencia",
+ "saida": "00-comum\\evidencias\\ciclo_vida\\completo_20261221_033238.jsonl",
+ "slots_filtrados_na_apresentacao": null
+}

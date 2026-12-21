@@ -479,3 +479,17 @@ não nulo, `+0x260 = 0`, bloco zerado = livre/reutilizável).
 > Guarda nova: `exigir_dispatcher_avancando` antes de escrever. Corrigido o
 > preflight: L12[0] = (0,0) (DOL + RAM) e hook validado pelo destino do branch.
 > `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
+
+> **ATUALIZACAO (21/12/2026) - Tarefa 38 (slot 5 em estado 2 sem ator):**
+> - A tentativa real consumiu a mailbox e gravou estado 2 SEM criar ator: o def
+>   PC00N pede L1/L2/L3 ja residentes (jogador), entao `FUN_800580A0` achou L2 e
+>   `FUN_80072D2C:69` gravou 2 sem adquirir L1/L3, sem `+0x48` e sem lista.
+> - `+0x48` NAO ocorre em todo caminho que poe estado 2 (C).
+> - Nomenclatura: `0->2` observado = `transicao_observada_0_2`; NAO prova que o
+>   estado 1 foi pulado.
+> - Observador ganhou `--modo bloco5e9` (bloco 0x34 inteiro de 5 e 9, 60-120 Hz).
+> - `primeira_carga_slot5.py`: sucesso so com estado 2 + raiz + `+0x260==1` +
+>   lista + vtable + classe + recurso PC00N (mesh PC00 e HXHB 59); falhas salvas.
+> - Estado residual 2: recuperacao por savestate/reinicio (NAO feita); sem
+>   recuperacao nativa segura demonstrada. `REUTILIZACAO_SLOT5_COMPROVADA` False.
+> - Suite: **578 passed**. Detalhe: `investigacao/TAREFA_38_SLOT5_ESTADO2_SEM_ATOR.md`.

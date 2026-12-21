@@ -65,7 +65,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "1": {
    "sequencia_estado": [
@@ -128,7 +129,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "2": {
    "sequencia_estado": [
@@ -150,7 +152,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "3": {
    "sequencia_estado": [
@@ -172,7 +175,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "4": {
    "sequencia_estado": [
@@ -194,7 +198,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "5": {
    "sequencia_estado": [
@@ -216,7 +221,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "6": {
    "sequencia_estado": [
@@ -238,7 +244,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "7": {
    "sequencia_estado": [
@@ -340,7 +347,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "8": {
    "sequencia_estado": [
@@ -362,7 +370,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "9": {
    "sequencia_estado": [
@@ -541,7 +550,8 @@
    "reutilizacoes": 1,
    "cargas_apos_despawn": 1,
    "ativacoes_apos_despawn": 1,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 1,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "10": {
    "sequencia_estado": [
@@ -563,7 +573,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "11": {
    "sequencia_estado": [
@@ -585,7 +596,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "12": {
    "sequencia_estado": [
@@ -607,7 +619,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "13": {
    "sequencia_estado": [
@@ -629,7 +642,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "14": {
    "sequencia_estado": [
@@ -731,7 +745,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "15": {
    "sequencia_estado": [
@@ -753,7 +768,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "16": {
    "sequencia_estado": [
@@ -775,7 +791,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "17": {
    "sequencia_estado": [
@@ -797,7 +814,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "18": {
    "sequencia_estado": [
@@ -819,7 +837,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "19": {
    "sequencia_estado": [
@@ -921,7 +940,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "20": {
    "sequencia_estado": [
@@ -943,7 +963,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "21": {
    "sequencia_estado": [
@@ -965,7 +986,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "22": {
    "sequencia_estado": [
@@ -987,7 +1009,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "23": {
    "sequencia_estado": [
@@ -1009,7 +1032,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "24": {
    "sequencia_estado": [
@@ -1031,7 +1055,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "25": {
    "sequencia_estado": [
@@ -1053,7 +1078,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "26": {
    "sequencia_estado": [
@@ -1075,7 +1101,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "27": {
    "sequencia_estado": [
@@ -1097,7 +1124,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "28": {
    "sequencia_estado": [
@@ -1119,7 +1147,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "29": {
    "sequencia_estado": [
@@ -1141,7 +1170,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "30": {
    "sequencia_estado": [
@@ -1163,7 +1193,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "31": {
    "sequencia_estado": [
@@ -1185,7 +1216,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   },
   "32": {
    "sequencia_estado": [
@@ -1207,7 +1239,8 @@
    "reutilizacoes": 0,
    "cargas_apos_despawn": 0,
    "ativacoes_apos_despawn": 0,
-   "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"
+   "transicoes_0_2_observadas": 0,
+   "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); 0->2 nao prova o caminho interno"
   }
  },
  "mecanismo_em_outro_slot": [

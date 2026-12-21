@@ -433,6 +433,9 @@ def _restaurar_regiao(d, nome: str, addr: int, original: bytes,
       atual == original  -> nada a fazer (nao escreve);
       atual == esperado  -> escreve o original (verificado);
       outro valor        -> CONFLITO: nao sobrescreve e reporta.
+
+    O relatorio separa `valor_antes_da_restauracao` de
+    `valor_verificado_depois_da_escrita` (releitura apos gravar).
     """
     item = {"regiao": nome, "endereco": f"0x{addr:08X}",
             "original_hex": original.hex(), "esperado_hex": esperado.hex(),
@@ -443,17 +446,22 @@ def _restaurar_regiao(d, nome: str, addr: int, original: bytes,
         item["status"] = "pendente"
         item["erro"] = repr(erro)
         return item
-    item["atual_hex"] = atual.hex()
+    item["valor_antes_da_restauracao"] = atual.hex()
+    item["atual_hex"] = atual.hex()  # compatibilidade; NAO e o valor final
     if atual == original:
         item["status"] = "ja_original"
+        item["valor_verificado_depois_da_escrita"] = atual.hex()
         return item
     if atual != esperado:
         item["status"] = "conflito"
         item["erro"] = ("valor atual difere do original E do esperado: "
                         "alteracao externa - nao sobrescrita")
+        item["valor_verificado_depois_da_escrita"] = None  # nada foi escrito
         return item
     try:
         _escrever_verificado(d, addr, original, f"{nome}(rollback)")
+        item["valor_verificado_depois_da_escrita"] = d.read_bytes(
+            addr, len(original)).hex()
         item["status"] = "restaurado"
     except Exception as erro:
         item["status"] = "pendente"
@@ -594,29 +602,39 @@ def _ler_no_visual(d, ator: int) -> dict | None:
 
 
 def _recurso_pc00n(d, ator: int) -> dict:
-    """Tenta identificar o RECURSO carregado (nao a classe)."""
+    """Tenta identificar o RECURSO carregado (nao a classe).
+
+    Confirmacao exige: primeiro mesh com prefixo PC00 E contagem de ossos do
+    HXHB (no+0x4C -> +0x08) igual a 59 (PC00N). Raiz/classe sozinhas nao provam.
+    """
     no = _ler_no_visual(d, ator)
     if not no:
         return {"pc00n_confirmado": False, "motivo": "sem raiz visual"}
     nomes = no.get("nomes") or []
     primeiro = next((n for n in nomes if n), None)
     eh_pc00 = bool(primeiro) and primeiro.startswith("PC00")
-    # assinatura secundaria: contagem de ossos do HXHB (59 = PC00N)
     ossos = None
     try:
-        hxhb = u32(d, no["raiz"] and int(no["raiz"], 16) + 0x4C)
-        if 40 <= hxhb <= 120:
-            ossos = hxhb
-    except Exception:
+        raiz = int(no["raiz"], 16)
+        hxhb_ptr = u32(d, raiz + 0x4C)
+        if hxhb_ptr and 0x80000000 <= hxhb_ptr < 0x94000000:
+            ossos = u32(d, hxhb_ptr + 0x08)
+    except Exception:  # noqa: BLE001
         pass
+    confirmado = eh_pc00 and ossos == OSSOS_PC00N
+    if confirmado:
+        motivo = None
+    elif not eh_pc00:
+        motivo = f"primeiro mesh = {primeiro!r} (esperado prefixo PC00)"
+    else:
+        motivo = f"contagem HXHB = {ossos!r} (esperado {OSSOS_PC00N} do PC00N)"
     return {
-        "pc00n_confirmado": eh_pc00,
+        "pc00n_confirmado": confirmado,
         "primeiro_mesh": primeiro,
         "nomes": nomes[:8],
         "contagem_filhos": no["contagem"],
-        "ossos_hxhb_candidato": ossos,
-        "motivo": None if eh_pc00 else
-        f"primeiro mesh = {primeiro!r} (esperado prefixo PC00)",
+        "ossos_hxhb": ossos,
+        "motivo": motivo,
     }
 
 

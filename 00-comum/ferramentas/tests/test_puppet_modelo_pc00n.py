@@ -369,6 +369,52 @@ def test_restaurar_def_conflito_nao_sobrescreve(d, tmp_path):
     assert d.read_bytes(M.IDX_ADDR, 4) == externo
 
 
+def test_restauracao_parcial_de_configuracao(d, tmp_path):
+    """def_idx no valor esperado (restaura) e def_l3 no original (nao escreve)."""
+    d.montar_cenario_ok()
+    caminho = _gravar_backup(tmp_path, backup_valido(d))
+    d.definir(M.IDX_ADDR, struct.pack(">I", M.IDX_NOVO))
+    d.escritas.clear()
+    r = M.restaurar(d, caminho, pid=111)
+    status = {x["regiao"]: x["status"] for x in r["regioes"]}
+    assert status["def_idx"] == "restaurado"
+    assert status["def_l3"] == "ja_original"
+    assert status["mailbox"] == "ja_original"
+    assert len(d.escritas) == 1
+
+
+def test_mailbox_consumida_pela_engine_nao_e_sobrescrita(d, tmp_path):
+    """A engine consome a mailbox (flag -> 0): nao e original nem esperado."""
+    d.montar_cenario_ok()
+    caminho = _gravar_backup(tmp_path, backup_valido(d))
+    consumida = struct.pack(">IIfff", 0, 5, 1.0, 2.0, 3.0)
+    d.definir(M.MAILBOX, consumida)
+    with pytest.raises(RuntimeError, match="recuperacao"):
+        M.restaurar(d, caminho, pid=111)
+    assert d.read_bytes(M.MAILBOX, 0x14) == consumida   # nao sobrescreveu
+
+
+def test_registro_do_valor_verificado_apos_restauracao(d, tmp_path):
+    d.montar_cenario_ok()
+    caminho = _gravar_backup(tmp_path, backup_valido(d))
+    d.definir(M.IDX_ADDR, struct.pack(">I", M.IDX_NOVO))
+    r = M.restaurar(d, caminho, pid=111)
+    item = [x for x in r["regioes"] if x["regiao"] == "def_idx"][0]
+    assert item["valor_antes_da_restauracao"] == struct.pack(">I", M.IDX_NOVO).hex()
+    assert item["valor_verificado_depois_da_escrita"] == \
+        struct.pack(">I", M.IDX_ORIGINAL).hex()
+
+
+def test_apply_bloqueado_apos_estado_inconsistente(d):
+    d.montar_cenario_ok()
+    d.definir(M.ESTADO_BLOCO_BASE + M.SLOT * M.ESTADO_STRIDE + M.ESTADO_OFF,
+              struct.pack(">I", 2))
+    with patch.object(M.time, "sleep", lambda s: None):
+        with pytest.raises(M.Abortado, match="estado do slot 5 = 2"):
+            M.aplicar(d, 111, None, timeout=0.0)
+    assert d.escritas == []
+
+
 def test_rollback_backup_corrompido(d, tmp_path):
     d.montar_cenario_ok()
     snap = backup_valido(d)
@@ -600,9 +646,35 @@ def test_confirmacao_recurso_pc00n_positivo(d):
     nome = 0x92A04000
     d.definir(e0 + 0x38, struct.pack(">I", nome))
     d.definir(nome, b"PC00N\x00\x00\x00")
+    hxhb = 0x92A05000
+    d.definir(raiz + 0x4C, struct.pack(">I", hxhb))
+    d.definir(hxhb + 8, struct.pack(">I", M.OSSOS_PC00N))
     rec = M._recurso_pc00n(d, ator)
     assert rec["pc00n_confirmado"] is True
     assert rec["primeiro_mesh"] == "PC00N"
+    assert rec["ossos_hxhb"] == M.OSSOS_PC00N
+
+
+def test_nome_pc00_com_esqueleto_errado_nao_confirma(d):
+    """Prefixo PC00 sozinho nao basta: a contagem HXHB precisa ser a do PC00N."""
+    ator = 0x92A00000
+    d.definir(M.POOL + M.SLOT * 4, struct.pack(">I", ator))
+    raiz = 0x92A01000
+    d.definir(ator + M.ATOR_RAIZ, struct.pack(">I", raiz))
+    d.definir(raiz + 0x78, struct.pack(">I", 1))
+    arr = 0x92A02000
+    d.definir(raiz + 0x7C, struct.pack(">I", arr))
+    e0 = 0x92A03000
+    d.definir(arr, struct.pack(">I", e0))
+    nome = 0x92A04000
+    d.definir(e0 + 0x38, struct.pack(">I", nome))
+    d.definir(nome, b"PC00W\x00\x00\x00")
+    hxhb = 0x92A05000
+    d.definir(raiz + 0x4C, struct.pack(">I", hxhb))
+    d.definir(hxhb + 8, struct.pack(">I", 73))
+    rec = M._recurso_pc00n(d, ator)
+    assert rec["pc00n_confirmado"] is False
+    assert "contagem HXHB" in rec["motivo"]
 
 
 def test_confirmar_timeout_sem_sucesso(d):

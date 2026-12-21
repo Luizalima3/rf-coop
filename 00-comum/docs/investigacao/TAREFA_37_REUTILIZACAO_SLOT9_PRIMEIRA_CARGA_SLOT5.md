@@ -70,7 +70,8 @@ cenarios. L2 segue `NAO_MAPEADO` no observador (lista ligada).
 - Cada transicao preserva: `pool_ptr`, `raiz_0x70`, `+0x254`, `+0x260`,
   presenca na lista, recursos/IDs/refcounts disponiveis, timestamp e frame.
 - `ciclos_sequenciais`: reutilizacao exige `despawn -> recarga -> ativacao`; a
-  recarga aceita `0->1->2` **ou** `0->2` direto (`FUN_80072D2C:69`, recursos ja
+  recarga aceita `0->1->2` **ou** `0->2` observado (`transicao_observada_0_2`;
+  o caminho interno NAO esta comprovado - ver TAREFA_38; recursos ja
   disponiveis). Contagens acumuladas sozinhas **nao** inferem reutilizacao.
 - A conclusao A so e atribuida ao slot 5.
 

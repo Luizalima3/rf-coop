@@ -87,8 +87,40 @@ def exigir_dispatcher_avancando(d, intervalo: float = 1.0) -> int:
     return depois - antes
 
 
+def avaliar_sucesso(*, estado, raiz, flag_0x260, na_lista, vtable, classe,
+                    recurso) -> dict:
+    """Criterios MINIMOS de sucesso de uma primeira carga (nada isolado basta)."""
+    criterios = {
+        "estado_slot_2": estado == 2,
+        "raiz_visual_valida": bool(raiz),
+        "flag_0x260_1": flag_0x260 == 1,
+        "ator_na_lista": bool(na_lista),
+        "vtable_ator": vtable == 0x80363E80,
+        "classe_coerente_0x1B": classe == 0x1B,
+        "recurso_pc00n": bool(recurso and recurso.get("pc00n_confirmado")),
+    }
+    faltando = [k for k, v in criterios.items() if not v]
+    return {"sucesso": not faltando, "criterios": criterios, "faltando": faltando}
+
+
+def _estado_completo_slot5(d) -> dict:
+    p5 = M.u32(d, M.POOL + M.SLOT * 4)
+    parametros = {"estado": M._estado_word(d, M.SLOT), "raiz": 0, "flag_0x260": 0,
+                  "na_lista": False, "vtable": 0, "classe": 0, "recurso": None}
+    if p5:
+        parametros.update({
+            "raiz": M.u32(d, p5 + M.ATOR_RAIZ),
+            "flag_0x260": M.u32(d, p5 + 0x260),
+            "vtable": M.u32(d, p5),
+            "classe": M.u32(d, p5 + M.ATOR_CLASSE),
+            "na_lista": M._na_lista_de_atores(d, p5),
+            "recurso": M._recurso_pc00n(d, p5),
+        })
+    return parametros
+
+
 def executar(d, pid: int, slot_jogador: int | None, timeout: float,
-             savestate: dict) -> dict:
+             savestate: dict, json_path: Path | None = None) -> dict:
     """Uma unica tentativa de primeira carga, com backup e restauracao segura."""
     pre = M.preflight(d, slot_jogador)
     hook = verificar_hook(d)
@@ -107,42 +139,57 @@ def executar(d, pid: int, slot_jogador: int | None, timeout: float,
           f"({savestate['sha256'][:16]}...)")
 
     resultado = {"backup": str(caminho), "hook": hook, "savestate": savestate,
-                 "mailbox_consumida": False, "slot5_ativado": False,
-                 "raiz_valida": False, "estado": None}
+                 "chamadas_dispatcher_em_1s": chamadas,
+                 "mailbox_consumida": False, "avaliacao": None,
+                 "slot5_ativado": False, "erro": None, "restauracao": None,
+                 "estado_ator": "NAO DETERMINADO"}
+
+    def _salvar():
+        if json_path:
+            json_path.parent.mkdir(parents=True, exist_ok=True)
+            json_path.write_text(json.dumps(resultado, indent=1), encoding="utf-8")
+
     try:
         M._escrever_verificado(d, M.IDX_ADDR, struct.pack(">I", M.IDX_NOVO), "def_idx")
         M._escrever_verificado(d, M.L3_ADDR, struct.pack(">I", M.L3_NOVO), "def_l3")
         M._escrever_verificado(d, M.MAILBOX, mb, "mailbox")
         fim = time.time() + timeout
         while time.time() < fim:
-            time.sleep(0.5)
+            time.sleep(0.25)
             if M.u32(d, M.MAILBOX) == 0:
                 resultado["mailbox_consumida"] = True
-            estado = M._estado_word(d, M.SLOT)
-            p5 = M.u32(d, M.POOL + M.SLOT * 4)
-            raiz = M.u32(d, p5 + M.ATOR_RAIZ) if p5 else 0
-            if estado == 2 and raiz:
-                resultado.update({"slot5_ativado": True, "raiz_valida": True,
-                                  "estado": estado, "raiz": f"0x{raiz:08X}"})
+            estado = _estado_completo_slot5(d)
+            avaliacao = avaliar_sucesso(
+                estado=estado["estado"], raiz=estado["raiz"],
+                flag_0x260=estado["flag_0x260"], na_lista=estado["na_lista"],
+                vtable=estado["vtable"], classe=estado["classe"],
+                recurso=estado["recurso"])
+            resultado["avaliacao"] = {"estado": estado, **avaliacao}
+            if avaliacao["sucesso"]:
+                resultado["slot5_ativado"] = True
                 break
-        resultado["estado"] = M._estado_word(d, M.SLOT)
         if not resultado["slot5_ativado"]:
-            raise RuntimeError(f"slot 5 nao ativou: {resultado}")
-        # sucesso: devolver o def ao original (o ator carregado permanece)
+            raise RuntimeError("primeira carga NAO confirmou todos os criterios: "
+                               + json.dumps(resultado["avaliacao"], default=str))
+        # devolver o def ao original (o ator carregado permanece)
+        restauracao = {}
         for regiao in ("def_idx", "def_l3"):
             item = M._restaurar_regiao(d, regiao, M.ENDERECOS[regiao],
                                        bytes.fromhex(snap[regiao]),
                                        bytes.fromhex(snap["esperado"][regiao]))
-            resultado[f"def_{regiao}"] = item["status"]
-        print("SUCESSO: slot 5 ativado e def restaurado. Validar visualmente.")
+            restauracao[regiao] = item
+        resultado["restauracao"] = restauracao
+        _salvar()
+        print("SUCESSO confirmado: " + json.dumps(resultado["avaliacao"], default=str))
+        print("def restaurado; o ator carregado permanece. Validar visualmente.")
         return resultado
     except Exception as erro:
-        try:
-            r = M.restaurar(d, caminho, pid=pid)
-            resultado["restauracao"] = r
-        except Exception as erro_rb:  # noqa: BLE001
-            resultado["restauracao"] = f"FALHOU: {erro_rb}"
         resultado["erro"] = repr(erro)
+        try:
+            resultado["restauracao"] = M.restaurar(d, caminho, pid=pid)
+        except Exception as erro_rb:  # noqa: BLE001
+            resultado["restauracao"] = {"falhou": str(erro_rb)}
+        _salvar()  # nao perder o contexto do experimento
         raise RuntimeError(
             f"falha {erro!r}; ESTADO DO ATOR NAO DETERMINADO - recuperar pelo "
             f"savestate {savestate['caminho']}. restauracao: {resultado['restauracao']}"

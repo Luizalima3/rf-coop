@@ -13,6 +13,7 @@ sys.path.insert(0, str(RAIZ / "00-comum/ferramentas/debugger_dolphin"))
 sys.path.insert(0, str(RAIZ / "00-comum/ferramentas/core"))
 
 import observar_ciclo_vida_slots as O  # noqa: E402
+import analisar_captura_ciclo_vida as A  # noqa: E402
 
 
 class MemFalsa:
@@ -124,11 +125,40 @@ def test_observador_nao_contem_chamadas_de_escrita():
 
 
 def test_resumir_usa_criterio_sequencial():
-    eventos = [{"tipo": "despawn", "slot": 9}, {"tipo": "ativacao_direta", "slot": 9}]
+    eventos = [{"tipo": "despawn", "slot": 9}, {"tipo": "transicao_observada_0_2", "slot": 9}]
     r = O.resumir([{}], eventos, [], 1.0)
     assert r["ciclos_por_slot"][9]["reutilizacao"] == 1
     assert r["slots_com_reutilizacao"] == [9]
     assert r["slot5_reutilizado"] is False
+
+
+def test_amostrar_bloco5e9_le_bloco_inteiro(d):
+    """Regressao: constantes MAILBOX/CONTADORES e leitura unica do bloco."""
+    d.definir(O.FRAME, struct.pack(">I", 1234))
+    d.definir(O.LISTA, struct.pack(">I", 0))
+    d.definir(O.LISTA_CONTAGEM, struct.pack(">I", 0))
+    d.definir(O.MAILBOX, b"\x00" * 0x14)
+    d.definir(O.CONTADORES, struct.pack(">III", 1, 2, 3))
+    for slot in (5, 9):
+        bloco = struct.pack(">13I", *range(slot * 100, slot * 100 + 13))
+        d.definir(O.ESTADO_BASE + slot * O.ESTADO_STRIDE, bloco)
+        ator = 0x92A00000 + slot * 0x1000
+        d.definir(O.POOL + slot * 4, struct.pack(">I", ator))
+        d.definir(ator + O.ATOR_RAIZ, struct.pack(">I", 0x92B00000 + slot))
+        d.definir(ator + O.ATOR_254, struct.pack(">I", 4))
+        d.definir(ator + O.ATOR_260, struct.pack(">I", 0))
+    a = O.amostrar_bloco5e9(d)
+    assert a["frame"] == 1234
+    assert a["contadores"] == {"hits": 1, "total": 2, "ultimo_r3": "0x00000003"}
+    assert a["mailbox"] == "00" * 0x14
+    s5 = a["slots"][0]
+    assert s5["slot"] == 5
+    assert len(s5["bloco_0x00_0x30"]) == 13
+    assert s5["estado_slot"] == 506          # word +0x18 = indice 6
+    assert s5["bloco_0x00_0x30"]["0x18"] == 506
+    assert s5["raiz_0x70"] == 0x92B00005
+    assert s5["interno_0x254"] == 4
+    assert a["slots"][1]["pool_ptr"] == 0x92A09000
 
 
 # --------------------------------------------------------------- transicoes
@@ -150,6 +180,29 @@ def test_transicoes_0_1_2():
     assert "despawn" in tipos
 
 
+def test_sequencia_0_1_2_capturada_integralmente():
+    e1 = O.detectar_eventos(_amostra(0), _amostra(1))
+    e2 = O.detectar_eventos(_amostra(1), _amostra(2, lista=True))
+    tipos = [e["tipo"] for e in e1 + e2 if e["slot"] == 5]
+    assert "carga_iniciada" in tipos and "ativacao" in tipos
+
+
+def test_0_1_2_visto_como_0_2_quando_frequencia_insuficiente():
+    """Duas amostras 0 e 2 nao provam que o estado 1 foi pulado."""
+    eventos = O.detectar_eventos(_amostra(0), _amostra(2, lista=True))
+    tipos = [e["tipo"] for e in eventos if e["slot"] == 5]
+    assert "transicao_observada_0_2" in tipos
+    assert "ativacao" not in tipos and "carga_iniciada" not in tipos
+
+
+def test_nome_antigo_ativacao_direta_aceito_no_criterio():
+    r = A.ciclos_sequenciais([{"tipo": "despawn", "slot": 5},
+                              {"tipo": "transicao_observada_0_2", "slot": 5}])
+    assert r["reutilizacoes"] == 1
+    assert r["transicoes_0_2_observadas"] == 1
+    assert "nao prova" in r["criterio"]
+
+
 def test_reutilizacao_no_resumo():
     eventos = [{"tipo": "despawn", "slot": 5}, {"tipo": "carga_iniciada", "slot": 5},
                {"tipo": "ativacao", "slot": 5}]
@@ -167,6 +220,14 @@ def test_pausa_do_dolphin():
     assert inicio == 10.0 and pausas == []
     inicio = O.atualizar_pausa(100, 101, 11.0, inicio, pausas)
     assert inicio is None and pausas == [{"inicio": 10.0, "fim": 11.0, "duracao_s": 1.0}]
+
+
+def test_repique_de_frame_nao_e_pausa():
+    """A 120 Hz duas amostras leem o mesmo frame (~16,7 ms) - nao e pausa."""
+    pausas = []
+    inicio = O.atualizar_pausa(100, 100, 10.0, None, pausas)
+    inicio = O.atualizar_pausa(100, 101, 10.03, inicio, pausas)
+    assert inicio is None and pausas == []
 
 
 # ------------------------------------------------------------------- saida

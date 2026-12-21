@@ -1,0 +1,13 @@
+{
+ "amostras": 21229,
+ "duracao_real_s": 180.0,
+ "hz_efetivo": 117.94,
+ "pausas": [],
+ "eventos_por_slot": {},
+ "ciclos_por_slot": {},
+ "slots_com_reutilizacao": [],
+ "slot5_reutilizado": false,
+ "nota": "reutilizacao = sequencia despawn -> recarga -> ativacao; transicao nao capturada NAO prova ausencia",
+ "saida": "00-comum\\evidencias\\ciclo_vida\\bloco5e9_20261221_031445.jsonl",
+ "slots_filtrados_na_apresentacao": null
+}

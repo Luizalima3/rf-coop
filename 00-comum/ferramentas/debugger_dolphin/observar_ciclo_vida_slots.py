@@ -35,6 +35,8 @@ from conexao_segura import conectar, validar_instancia  # noqa: E402
 
 FRAME = 0x80570FF4
 POOL = 0x804863D8
+MAILBOX = 0x80408220
+CONTADORES = 0x80408260
 LISTA = 0x8046B7E4
 LISTA_CONTAGEM = 0x8046B7EC
 ESTADO_BASE = 0x804866E4
@@ -247,6 +249,46 @@ def amostrar(d) -> dict:
             "slots": slots}
 
 
+def amostrar_bloco5e9(d) -> dict:
+    """Modo de alta frequencia: le o BLOCO INTEIRO (0x34 B) de 5 e 9 de uma vez.
+
+    Nao substitui o observador completo dos 33 slots. Cada amostra traz os 13
+    words do bloco, o estado, ponteiro, raiz, +0x254, +0x260, lista, mailbox,
+    contadores do dispatcher e recursos (quando mapeaveis).
+    """
+    t = time.time()
+    frame = _u32(d, FRAME)
+    lista = ler_lista_atores(d)
+    mailbox = _ler(d, MAILBOX, 0x14)
+    contadores = struct.unpack(">III", _ler(d, CONTADORES, 0xC))
+    slots = []
+    for slot in (5, 9):
+        bloco = _ler(d, ESTADO_BASE + slot * ESTADO_STRIDE, ESTADO_STRIDE)
+        palavras = struct.unpack(">13I", bloco)
+        ator = _u32(d, POOL + slot * 4)
+        item = {"slot": slot, "estado_slot": palavras[6], "pool_ptr": ator,
+                "raiz_0x70": None, "interno_0x254": None, "flag_0x260": None,
+                "ator_na_lista": bool(lista["objetos"] and ator
+                                      and ator in lista["objetos"]),
+                "bloco_0x00_0x30": {f"0x{k * 4:02X}": v
+                                    for k, v in enumerate(palavras)},
+                "recursos": recursos_slot(d, slot)}
+        if ponteiro_valido(ator):
+            item.update({"raiz_0x70": _u32(d, ator + ATOR_RAIZ),
+                         "interno_0x254": _u32(d, ator + ATOR_254),
+                         "flag_0x260": _u32(d, ator + ATOR_260)})
+        slots.append(item)
+    return {"t": round(t, 3),
+            "quando": datetime.now().isoformat(timespec="milliseconds"),
+            "frame": frame, "modo": "bloco5e9",
+            "lista": {"cabeca": lista.get("cabeca"), "contagem": lista.get("contagem"),
+                      "objetos": len(lista["objetos"]), "erro": lista.get("erro")},
+            "mailbox": mailbox.hex(),
+            "contadores": {"hits": contadores[0], "total": contadores[1],
+                           "ultimo_r3": f"0x{contadores[2]:08X}"},
+            "slots": slots}
+
+
 def detectar_eventos(anterior: dict | None, atual: dict) -> list[dict]:
     """Transicoes relevantes entre duas amostras (por slot)."""
     if anterior is None:
@@ -256,8 +298,10 @@ def detectar_eventos(anterior: dict | None, atual: dict) -> list[dict]:
         i = b["slot"]
         ea, eb = a.get("estado_slot"), b.get("estado_slot")
         if ea != eb:
+            # 0 -> 2 observado em duas amostras consecutivas NAO prova que o
+            # estado 1 foi pulado (amostragem limitada); nome neutro de proposito.
             nome = {(0, 1): "carga_iniciada", (1, 2): "ativacao", (2, 0): "despawn",
-                    (0, 2): "ativacao_direta"}.get((ea, eb), f"estado_{ea}_{eb}")
+                    (0, 2): "transicao_observada_0_2"}.get((ea, eb), f"estado_{ea}_{eb}")
             eventos.append({"tipo": nome, "slot": i, "de": ea, "para": eb})
         for campo, nome in (("pool_ptr", "pool_ptr_mudou"),
                             ("raiz_0x70", "raiz_mudou"),
@@ -270,15 +314,21 @@ def detectar_eventos(anterior: dict | None, atual: dict) -> list[dict]:
     return eventos
 
 
-def atualizar_pausa(frame_anterior, frame_atual, t, pausa_inicio, pausas):
-    """Registra intervalo de pausa quando o frame counter para de avancar."""
+def atualizar_pausa(frame_anterior, frame_atual, t, pausa_inicio, pausas,
+                    min_duracao: float = 0.25):
+    """Registra pausa so quando o frame counter fica parado por >= min_duracao.
+
+    Acima de 60 Hz de amostragem e normal duas amostras lerem o mesmo frame
+    (~16,7 ms); isso NAO e pausa do emulador.
+    """
     if frame_atual is None or frame_anterior is None:
         return pausa_inicio
-    if frame_atual == frame_anterior and pausa_inicio is None:
-        return t
-    if frame_atual != frame_anterior and pausa_inicio is not None:
-        pausas.append({"inicio": pausa_inicio, "fim": t,
-                       "duracao_s": round(t - pausa_inicio, 3)})
+    if frame_atual == frame_anterior:
+        return t if pausa_inicio is None else pausa_inicio
+    if pausa_inicio is not None:
+        if t - pausa_inicio >= min_duracao:
+            pausas.append({"inicio": pausa_inicio, "fim": t,
+                           "duracao_s": round(t - pausa_inicio, 3)})
         return None
     return pausa_inicio
 
@@ -300,6 +350,8 @@ def resumir(amostras: list[dict], eventos: list[dict], pausas: list[dict],
                         "reutilizacao": c["reutilizacoes"]}
     return {
         "amostras": len(amostras),
+        "erros_de_leitura": sum(1 for a in amostras if a.get("erro_global")),
+        "captura_valida": sum(1 for a in amostras if not a.get("erro_global")) > 0,
         "duracao_real_s": round(duracao_real, 2),
         "hz_efetivo": round(len(amostras) / duracao_real, 2) if duracao_real > 0 else 0,
         "pausas": pausas,
@@ -335,9 +387,10 @@ def gravar_amostra(arquivo, amostra: dict, eventos: list[dict]) -> None:
 
 
 def observar(d, duracao: float, hz: float, saida: Path,
-             slots_filtro: list[int] | None = None) -> dict:
+             slots_filtro: list[int] | None = None, modo: str = "completo") -> dict:
     """Laco de captura. Retorna o resumo; grava JSONL em `saida`."""
     saida.parent.mkdir(parents=True, exist_ok=True)
+    amostrar_fn = amostrar_bloco5e9 if modo == "bloco5e9" else amostrar
     intervalo = 1.0 / hz if hz > 0 else 0.05
     amostras, eventos, pausas = [], [], []
     anterior = None
@@ -348,12 +401,13 @@ def observar(d, duracao: float, hz: float, saida: Path,
     with saida.open("w", encoding="utf-8") as arquivo:
         cabecalho = {"cabecalho": {"inicio": datetime.now().isoformat(timespec="seconds"),
                                   "hz_pedido": hz, "duracao_pedida_s": duracao,
+                                  "modo": modo,
                                   "slots_apresentados": slots_filtro or list(range(NOS)),
                                   "somente_leitura": True}}
         arquivo.write(json.dumps(cabecalho, ensure_ascii=False) + "\n")
         while time.monotonic() - t0 < duracao:
             try:
-                amostra = amostrar(d)
+                amostra = amostrar_fn(d)
             except Exception as erro:  # noqa: BLE001
                 amostra = {"t": round(time.time(), 3), "erro_global": repr(erro), "slots": []}
             if amostra.get("frame") is not None:
@@ -371,10 +425,12 @@ def observar(d, duracao: float, hz: float, saida: Path,
                 time.sleep(atraso)
             else:
                 proximo = time.monotonic()
-    if pausa_inicio is not None:
-        pausas.append({"inicio": pausa_inicio, "fim": amostras[-1]["t"] if amostras else pausa_inicio,
-                       "duracao_s": round((amostras[-1]["t"] if amostras else pausa_inicio) - pausa_inicio, 3),
-                       "truncada": True})
+    if pausa_inicio is not None and amostras:
+        fim_pausa = amostras[-1]["t"]
+        if fim_pausa - pausa_inicio >= 0.25:
+            pausas.append({"inicio": pausa_inicio, "fim": fim_pausa,
+                           "duracao_s": round(fim_pausa - pausa_inicio, 3),
+                           "truncada": True})
     duracao_real = max(time.monotonic() - t0, 1e-9)
     res = resumir(amostras, eventos, pausas, duracao_real)
     res.update({"saida": str(saida), "slots_filtrados_na_apresentacao": slots_filtro})
@@ -388,6 +444,8 @@ def main(argv=None) -> int:
     p.add_argument("--hz", type=float, default=20.0)
     p.add_argument("--saida", type=Path, default=None)
     p.add_argument("--slots", default=None, help="ex.: 0,5,7 (so apresentacao)")
+    p.add_argument("--modo", choices=("completo", "bloco5e9"), default="completo",
+                   help="completo = 33 slots; bloco5e9 = bloco inteiro de 5 e 9 em alta frequencia")
     p.add_argument("--json", type=Path, default=None, help="resumo final")
     a = p.parse_args(argv)
     if a.pid is None:
@@ -403,7 +461,7 @@ def main(argv=None) -> int:
     try:
         info = validar_conexao(d, a.pid)
         print(f"PID {a.pid} validado: {info}")
-        res = observar(d, a.duracao, a.hz, saida, filtro)
+        res = observar(d, a.duracao, a.hz, saida, filtro, modo=a.modo)
     except KeyboardInterrupt:
         print("captura interrompida pelo operador")
         return 130

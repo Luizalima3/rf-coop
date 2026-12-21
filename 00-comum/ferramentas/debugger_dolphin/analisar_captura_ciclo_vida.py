@@ -36,14 +36,18 @@ def ciclos_sequenciais(eventos_slot: list[dict]) -> dict:
 
     Um ciclo de reutilizacao e: `despawn` -> recarga -> ativacao.
     A recarga pode ser `carga_iniciada` (0->1, seguida de ativacao) OU
-    `ativacao_direta` (0->2: o recurso ja existia, FUN_80072D2C grava 2
-    diretamente), que ja conta como recarga + ativacao.
+    `transicao_observada_0_2` (`ativacao_direta` em capturas antigas), que
+    representa 0->2 em duas amostras consecutivas.
+
+    IMPORTANTE: `0 -> 2` observado NAO prova que o estado 1 foi pulado nem que o
+    ramo FUN_80072D2C:69 foi usado - apenas que a amostragem nao viu o 1.
     Um despawn antigo seguido de carga sem ativacao NAO conta.
     """
     fase = "inicial"   # inicial | despawnado | carregado | ativado
     cargas_apos_despawn = 0
     ativacoes_apos_despawn = 0
     reutilizacoes = 0
+    direto_observado = 0
     for ev in eventos_slot:
         tipo = ev["tipo"]
         if tipo == "despawn":
@@ -51,19 +55,23 @@ def ciclos_sequenciais(eventos_slot: list[dict]) -> dict:
         elif fase == "despawnado" and tipo == "carga_iniciada":
             fase = "carregado"
             cargas_apos_despawn += 1
-        elif fase == "despawnado" and tipo == "ativacao_direta":
+        elif fase == "despawnado" and tipo in ("transicao_observada_0_2", "ativacao_direta"):
             fase = "ativado"
             cargas_apos_despawn += 1
             ativacoes_apos_despawn += 1
             reutilizacoes += 1
-        elif fase == "carregado" and tipo in ("ativacao", "ativacao_direta"):
+            direto_observado += 1
+        elif fase == "carregado" and tipo in ("ativacao", "ativacao_direta",
+                                             "transicao_observada_0_2"):
             fase = "ativado"
             ativacoes_apos_despawn += 1
             reutilizacoes += 1
     return {"reutilizacoes": reutilizacoes,
             "cargas_apos_despawn": cargas_apos_despawn,
             "ativacoes_apos_despawn": ativacoes_apos_despawn,
-            "criterio": "sequencial: despawn -> (carga -> ativacao | ativacao_direta)"}
+            "transicoes_0_2_observadas": direto_observado,
+            "criterio": "sequencial: despawn -> (carga -> ativacao | 0->2 observado); "
+                        "0->2 nao prova o caminho interno"}
 
 
 def analisar(dados: dict) -> dict:
