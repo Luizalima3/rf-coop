@@ -1191,6 +1191,13 @@ provado que esse registro seja a entrada HXHB** (os chamadores de
 **Ponto exato da interrupção:** "qual registro de recurso é passado a
 `FUN_800309E0`".
 
+> **CORREÇÃO (T29, §27.3):** este ponto foi fechado. `FUN_80030F50` grava em
+> `container+0x4C` o `param_2` de `FUN_80031268` (PPC `0x80030FF8`) e
+> `FUN_80031268` lê a fonte desse mesmo `+0x13`. No caminho de montagem do modelo
+> (`FUN_800776B4`/`FUN_80087A64`) `param_2` é o HXHB - logo o registro é uma
+> entrada HXHB. E `FUN_80030B70` copia `+0x3C..+0x48` para o TRS runtime
+> `+0xA4..+0xB0`; a ordem `xyzw` foi confirmada em `FUN_80233D84`.
+
 Ordem `xyzw`: continua **evidência geométrica** (0° em 71/71 e 56/56 com
 conjugação), **não** comprovada pelo consumidor. E um fato independente e
 importante: o TRS de runtime **não** vem de HXHB `+0x3C` - `FUN_80035258` o escreve
@@ -1221,3 +1228,134 @@ python -m pytest 00-comum/ferramentas/tests -q -p no:cacheprovider
 462 passed in 14.38s
 ```
 (453 + 1 antes pulado + 6 do parser HXTB + 2 do retarget.)
+
+## 27. Endereçamento HXHB e consumidor do quaternião (Tarefa 29, 21/12)
+
+> HEAD `0cfface65d423745ef512a50d6bf190e7afea9e9`. Somente leitura; sem escrita,
+> spawn, hook ou commit.
+
+### 27.1 Endereço runtime corrigido - C
+
+Fórmula antiga (incorreta): `endereco = base_hxhb + indice*passo`.
+Fórmula corrigida:
+```
+base_entradas_runtime = base_hxhb_runtime + base_rel     (base_rel = HXHB+0x0C = 0x48)
+endereco_entrada      = base_entradas_runtime + indice*passo
+destino_0x70          = base_hxhb_runtime + ptr_0x70_rel   (relativo ao CABEÇALHO)
+```
+Conferência `modelo_0x4C.endereco + base_rel` x `modelo_0x4C.base` (captura
+`sonda_PID21252_20-12.json`):
+
+| Instância | Cabeçalho | + base_rel | Base da captura | Confere |
+|---|---|---|---|---|
+| PC07N_L (slot 7, ATIVO) | 0x91934B20 | 0x91934B68 | 0x91934B68 | **sim** |
+| PC00N (slot 0, INATIVO) | 0x919218C0 | 0x91921908 | 0x91921908 | **sim** |
+
+Endereços calculados (não observados - o script não lê RAM):
+
+| Modelo | Osso | Índice | Calculado | Referência da tarefa |
+|---|---|---|---|---|
+| PC07N_L | PELVIS | 1 | 0x91934BE0 | 0x91934BE0 (confere) |
+| PC07N_L | SPINE | 4 | 0x91934D48 | 0x91934D48 (confere) |
+| PC07N_L | HEAD | 36 | 0x91935C48 | 0x91935C48 (confere) |
+| PC00N | PELVIS | 1 | 0x91921980 | 0x91921980 (confere) |
+| PC00N | SPINE | 4 | **0x91921AE8** | 0x91921B18 (**não confere**) |
+| PC00N | HEAD | 37 | 0x91922A60 | 0x91922A60 (confere) |
+
+O valor de referência `0x91921B18` para PC00N SPINE não é atingível: subtraído da
+base da captura dá `0x210`, que não é múltiplo de `0x78` (4,4 índices); ele é
+`0x919218C0 + 5*0x78`, isto é, o cabeçalho somado a cinco passos - compatível com
+a fórmula antiga, não com a corrigida. O valor correto pela fórmula é
+**0x91921AE8** (índice 4). Não há leitura de RAM que sustente `0x91921B18`.
+
+### 27.2 Cadeia de carga do HXHB - C
+
+| Operação | Evidência PPC |
+|---|---|
+| `FUN_8003B444` recebe o cabeçalho | `0x8003B454 mr r31,r3`; `0x8003B45C lwz r0,4(r3)` |
+| `+0x0C` relativo → absoluto | `0x8003B46C lwz r0,0xC(r3)`; `0x8003B480 add r0,r3,r0`; `0x8003B488 stw r0,0xC(r3)` |
+| `+0x2C` relativo → absoluto | `0x8003B484`; `0x8003B49C add`; `0x8003B4A4 stw` |
+| `+0x44` relativo → absoluto | `0x8003B4A0 lwz`; `0x8003B4B8 add`; `0x8003B4BC stw` |
+| passo de `+0x28`, contagem de `+0x08` | `0x8003B4D8 lwz r0,0x28(r31)`; `0x8003B4E0 mullw`; `0x8003B4F4 lwz r0,8(r31)` |
+| cada registro → `FUN_8003B3E8` | `0x8003B4EC bl 0x8003B3E8` |
+| `+0x70/+0x74` relativos → absolutos | `0x8003B3E8 lwz r0,0x70(r3)`; `0x8003B3FC add r0,r4,r0`; `0x8003B404 stw r0,0x70(r3)`; `0x8003B400/418/41C` (`+0x74`) |
+| cadeias hash | `0x8003B500 lwz r3,0x2C(r31)`; `0x8003B508 bl 0x800427D0`; em `FUN_800427D0`: `0x800427F8 add r0,r4,r0`; `0x800427FC stw r0,4(r5)` |
+| bloco auxiliar do cabeçalho `+0x3C` | `0x8003B50C lwz r0,0x3C(r31)`; `0x8003B520 add r3,r31,r0`; `0x8003B534 bl 0x8003B424`; em `FUN_8003B424`: `0x8003B438 add r0,r4,r0`; `0x8003B43C stw r0,8(r3)` |
+
+Distinção obrigatória: o `+0x3C` do **cabeçalho** é um ponteiro relativo para um bloco auxiliar;
+o `+0x3C` de cada **entrada de osso** são 4 floats (quaternião candidato). Estruturas diferentes.
+
+### 27.3 Proveniência de `param_2` em `FUN_800309E0` - C
+
+`FUN_80030F50(param_1, param_2, param_3, param_4)` (PPC):
+- `0x80030F68 lwz r28,8(r4)` → contagem de `param_2`;
+- `0x80030FF8 stw r30,0x4C(r31)` → **container+0x4C = param_2**;
+- `0x80030FFC stw r26,0x50(r31)` → container+0x50 = param_3.
+
+`FUN_80031268` lê `pfVar1[0x13]` (= container+0x4C) e calcula
+`pcVar2 = *(fonte+0xC) + *(fonte+0x28)*i`, passando `pcVar2` como `param_2` de
+`FUN_800309E0`/`FUN_80030B04`/`FUN_80030B70`.
+
+No caminho de montagem do modelo (`FUN_800776B4`: `FUN_80031268(DAT_804865E0=HXHB,
+DAT_804865E4=HXGB,...)`; `FUN_80087A64`: `FUN_80031268(iVar9=HXHB, iVar10=HXGB,...)`),
+`param_2` do `FUN_80031268` é o **HXHB**. Portanto o registro lido por
+`FUN_800309E0` **é uma entrada HXHB** - a coincidência de layout é identidade comprovada
+no caminho demonstrável.
+
+Consequência: `HXHB +0x2C..+0x34` = translação de repouso, `+0x3C..+0x48` =
+quaternião de repouso, `+0x4C..+0x54` = escala de repouso, consumidos por
+`FUN_80233C84`/`FUN_80042250`/`FUN_80042190` (`0x80030A14/0x80030A20/0x80030A2C`)
+para a matriz inicial da entrada runtime.
+
+### 27.4 Consumidor do quaternião `+0x3C..+0x48` - LOCALIZADO (C)
+
+Duas rotas, ambas confirmadas por PPC:
+
+1. **Matriz de repouso** (`FUN_800309E0`):
+   `0x80030A20 bl FUN_80042250` → `0x80042268 bl FUN_80233D84`.
+   `FUN_80233D84(matriz, q)` usa `q[0..3]` como (x,y,z,w) - a fórmula mapeia
+   `matriz[1] = 2(xy - zw)`, `matriz[4] = 2(xy + zw)`, `matriz[6] = 2(yz - xw)`,
+   `matriz[8] = 2(xz - yw)` etc. Logo a ordem em memória é **xyzw**, confirmada
+   pelo consumidor (não só por geometria).
+2. **TRS runtime** (`FUN_80030B70`, PPC):
+   `0x80030BA8 lfs 0x2C(r31)` → `0x80030BAC stfs 0x98(r30)` … `0x80030BD8 lfs 0x3C(r31)`
+   → `0x80030BDC stfs 0xA4(r30)`; `+0x40→+0xA8`, `+0x44→+0xAC`, `+0x48→+0xB0`;
+   `+0x4C..+0x54 → +0xB4..+0xBC`.
+
+Cadeia completa:
+```
+HXHB entrada +0x3C..+0x48
+  -> FUN_80030B70 copia para entrada visual +0xA4..+0xB0  (TRS de repouso)
+  -> FUN_80041FC4 (na travessia) -> matriz local +0x68
+  -> FUN_80031520/callback +0x58 -> matriz acumulada +0x00
+```
+
+`procurar_quat_hxhb.py` continua **heurístico** (propagação linear de aliases por
+`addi`/`mr`/`psq`, sem compatibilidade de caminho de controle) e seus resultados
+**não são prova** de consumidor. A prova acima vem do fluxo de dados concreto no PPC,
+não da varredura.
+
+### 27.5 Cadeia HXAB → TRS runtime - C (separada da HXHB)
+
+- Identificador de `FUN_80042818`: chave de 5 palavras da entrada de trilha;
+  hash = `id % baldes` (`0x80042820 lwz r0,0x10(r4)`; `0x80042828 divwu`;
+  `0x8004282C mullw`; `0x80042830 subf`).
+- `FUN_80035740`: para cada trilha resolve o osso por `FUN_80042818` e grava
+  `osso_runtime+0xC0 = trilha` e `+0xC4 = escala`.
+- `FUN_80035258`: lê `*(entrada+0xC0)+4`; escreve translação (`FUN_80034D78`),
+  quaternião (`FUN_80035074`) e escala (`FUN_800351F4`); marca `+0x34 |= 0x400`.
+  **Não lê HXHB.**
+- `FUN_8003149C` consome `0x400` chamando `FUN_80041FC4(entrada+0x68, entrada+0x98)`.
+- Fallback: entradas **sem** trilha HXAB não são tocadas por `FUN_80035258` e mantêm
+  o TRS de repouso inicializado a partir do HXHB (§27.4) - F para o comportamento,
+  C para a inicialização.
+
+### 27.6 Testes - C
+
+`test_rastrear_osso_hxhb.py` (10 testes): `base_rel = 0x48`, índice 0, índice != 0,
+stride `0x78`, cabeçalho != base das entradas, `+0x70` relativo ao cabeçalho,
+separação entrada x destino de matriz, conferência base calculada x captura,
+índice fora da tabela e base/passo inválidos.
+
+`python -m pytest 00-comum/ferramentas/tests -q -p no:cacheprovider` →
+**472 passed in 13.18s** (462 anteriores + 10 do rastreador).

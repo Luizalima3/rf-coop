@@ -51,6 +51,18 @@
 > (inversa = matriz de normais), bind/inverse bind **P**; NPC_GOODS com
 > semantica diferente (F). Suite **462 passed**. Ver §26 da auditoria.
 
+> **ATUALIZACAO (21/12/2026, Tarefa 29) - ENDERECO HXHB E CONSUMIDOR DO QUATERNIAO:**
+> - Endereco runtime corrigido: `base_hxhb + base_rel (0x48) + indice*passo`;
+>   `+0x70` continua `base_hxhb + ptr_rel`. Conferido com a captura (bases
+>   0x91934B68 e 0x91921908).
+> - O registro consumido por `FUN_800309E0` **e** uma entrada HXHB (PPC
+>   `0x80030FF8`: `container+0x4C = param_2`; `FUN_80031268` le `+0x13`).
+> - Cadeia fechada: HXHB `+0x3C..+0x48` -> TRS runtime `+0xA4..+0xB0`
+>   (`FUN_80030B70`, `0x80030BD8..0x80030BF4`) -> `FUN_80041FC4` -> `+0x68`.
+> - Ordem `xyzw` **confirmada no consumidor** `FUN_80233D84`.
+> - `+0x70`: bind x inverse bind x correcao continua **P**.
+> - Suite: **472 passed**. Detalhe: §27 da auditoria.
+
 ## ESTADO CORRENTE (20/12/2026) - ARQUITETURA DE DOIS DOLPHINS (frente principal)
 
 > Esta frente substitui, como caminho principal, a investigacao de dois Player

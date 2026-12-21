@@ -40,6 +40,12 @@
 > modelos); quaterniao `+0x3C` sem consumidor comprovado (**P**); `+0x70` na
 > cadeia GX (posicao x normais), bind/inverse bind **P**; NPC_GOODS com semantica
 > distinta (F). Suite **462 passed**. Ver §26 da auditoria.
+
+> **ATUALIZACAO (21/12/2026, Tarefa 29):** endereco runtime HXHB corrigido
+> (`base_hxhb + base_rel + indice*passo`); `FUN_800309E0` consome entrada HXHB
+> (PPC `0x80030FF8`); HXHB `+0x3C..+0x48` -> TRS runtime `+0xA4..+0xB0`
+> (`0x80030BD8..0x80030BF4`); ordem `xyzw` confirmada em `FUN_80233D84`;
+> `+0x70` bind/inverse bind continua **P**. Suite **472 passed**. Ver §27.
 >
 > **Tarefa 27 (21/12/2026):** ver bloco no topo do AGENTS.md e
 > `investigacao/TAREFA_27_REVISAO_SEMANTICA_0x70.md`. Suite **453 passed,
