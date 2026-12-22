@@ -65,3 +65,19 @@ Justificado pelos dados da §3:
 - `decomp_003.c:20274` (`FUN_800A2854`), `decomp_008.c:11398-11473` (`FUN_80116698`), `decomp_010.c:2008-2089` (`FUN_8013DD20`), `:2209-2249` (`FUN_8013E2B4`).
 - Sonda runtime: `experimentos/sonda_botao_kpad.py` (KPAD anel 0x84 B; assinatura de S registrada).
 - Suite: 777 passed (nao alterada por esta tarefa).
+
+## 10. Continuacao - DAT_8049B738 (selecao de NPC)
+
+**Unico escritor no decomp:** `decomp_002.c:12808`, dentro de um sorteio:
+- percorre uma tabela por NPC de stride `0x70` em `0x8049B000` (17 iteracoes; indices 0..13 validos);
+- le um `ushort` por entrada (`&DAT_8049b000 + i*0x70`) e sorteia com `FUN_80040b64()`;
+- ao sortear o NPC, grava `DAT_8049B738 = indice`, chama `thunk_FUN_80163174`/`FUN_80163818` e `FUN_8010a6e0(-0x7fb46260)` (sistema de scripts).
+
+**Consumidores:**
+- `decomp_012.c:17859-17866`: usa `DAT_8049B738` como indice do pool (`(&DAT_804863D8)[DAT_8049B738]`) - leitura do ator.
+- `decomp_010.c:2166`: compara `ator+0x25C == DAT_8049B738` para iniciar o estado de conversa (`+0x2C8 = 1`, `+0x2CB = 1`).
+- `decomp_004.c:1204`, `decomp_011.c:15829/16845`: leituras adicionais.
+
+**Interpretacao (H):** este par parece ser o seletor de NPC da conversa/evento: o sorteio escolhe um NPC da cena (indice) e a rotina de interacao compara a identidade do ator (`+0x25C`) com ele. Como nesta cena o id de personagem coincide numericamente com o slot (Bianca 5 no slot 5, Raguna 7 no slot 7, T62), a comparacao funciona. Nao esta provado se este e o caminho do dialogo do jogador ou de conversa ambiente de NPC - exige watchpoint (P).
+
+**Nota de risco de interpretacao:** um mesmo offset (`+0x25C`, `+0x9C`) tem significados diferentes em structs diferentes (aviso recorrente do projeto); a coincidencia numerica id == slot nesta cena nao deve ser generalizada.
