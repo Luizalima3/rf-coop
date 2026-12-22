@@ -1,4 +1,10 @@
 # Regras técnicas do RF-Coop (atualizado 22/12/2026)
+> **ATUALIZACAO (22/12/2026) - Tarefa 69 (escritor real da locomocao) - ULTIMA ETAPA CONCLUIDA:**
+> - Stub GDB INDISPONIVEL nesta sessao (porta 2159 sem listener; reiniciar destruiria a sessao do operador) -> captura de PC/LR do escritor da posicao = **P**.
+> - `FUN_800F33F8` (C): tabela de motion em `def+0x0C`, registros 0x24 B, `ator+0x138` = motion selecionado, `ator+0x100` = indice anterior, `ator+0x20C` = handle; chama `FUN_80064C6C` com o ATOR humanoide.
+> - `FUN_80064C6C`: classificacao antiga (exclusiva do Player Object) segue em CONFLITO - P.
+> - Escritores da posicao local: `FUN_800ED694` (script) C; locomocao normal P.
+> - Detalhe: `investigacao/TAREFA_69_ESCRITOR_REAL_DA_LOCOMOCAO.md`.
 > **ATUALIZACAO (22/12/2026) - Tarefa 68 (movimento real do ator protagonista) - ULTIMA ETAPA CONCLUIDA:**
 > - Correcoes da T67: `FUN_8013DD20` = estado de interacao/efeito + `FUN_80093790` (relogio HXAB), NAO leitor do analogico/locomocao; `DAT_80571140=0` foi UMA captura; `DAT_805711C8=0` = canal ativo 0 (existem KPAD por canal); campo `canal1` da sonda removido (+2 testes).
 > - Separados 5 processos: interacao/efeito (C), relogio HXAB (C), avaliacao de trilhas (C), movimento fisico (P), transformacao visual (C).
