@@ -1,4 +1,14 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (22/12/2026, Tarefa 58 continuacao) - PUPPET PC00N CONSTRUIDO E POS/YAW SINCRONIZADOS (D):**
+> rota nativa `FUN_800A4340(5,&pos)` executada por cave propria com hook em DADOS
+> (vtable `0x80363E80+0x0C`); slot 5: estado 2, `+0x260=1`, raiz, lista; modelo
+> PC00N confirmado (HXHB 59). Posicao pela mailbox2 -> `+0x04/+0x84` e yaw em
+> `+0x14` provados; espelho jogador->puppet com erro mediano 0,00 por 45 s.
+> Identidade do dialogo continua sendo o NPC do slot (Bianca) - sem campo no ator
+> para sobrescrever; solucao = frente de Player Object. Def `0x1B` segue PC00N
+> (restaurar com ator vivo NAO e inerte, T41). `REUTILIZACAO_SLOT5_COMPROVADA`
+> continua **False** (primeira carga, nao reuso). Relogio HXAB avanca em gameplay
+> (D). Detalhe: `investigacao/TAREFA_58_FECHAMENTO_DESPACHO_ANIMACAO_HXAB.md` §12.
 > **ATUALIZACAO (22/12/2026, Tarefa 57) - AUDITORIA ESTRATEGICA E PROXIMO MARCO:**
 > veredito: caminho **parcialmente correto**. A arquitetura de dois Dolphins + puppet
 > continua sendo a frente principal (unica com evidencia dinamica real), mas o gargalo

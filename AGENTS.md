@@ -1,5 +1,38 @@
 # Regras técnicas do RF-Coop (atualizado 21/12/2026)
 
+> **ATUALIZACAO (22/12/2026) - Tarefa 58 (continuacao): puppet PC00N construido pela rota nativa + sincronizacao pos/yaw provada:**
+> - Cave de chamada nativa `FUN_800A4340(5,&pos)` por hook de DADOS na vtable
+>   `0x80363E80+0x0C` (patch de texto no retorno do trampolim ficou INERTE: o
+>   JIT64 nao invalida bloco por escrita externa; o Gecko reaplica
+>   `0x800F35E8` e a cave `0x80408000` a cada frame).
+> - Execucao autorizada no PID 1456 (savestate `RUFEMV.s01`): slot 5 de livre
+>   para estado 2, `+0x260=1`, raiz `0x92A07FC0`, na lista; modelo `PC00_B` /
+>   HXHB 59 ossos = **PC00N CONFIRMADO** (visivel na tela, confirmado pelo
+>   usuario; `hits` do dispatcher avancando).
+> - Def da classe `0x1B` segue em PC00N (idx 0/L3 2): restaurar com ator vivo
+>   NAO e inerte (T41). `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**
+>   (primeira carga, nao reuso).
+> - Posicao: mailbox2 -> `+0x04/+0x84` CONFIRMADO (D). Yaw: `+0x14`
+>   CONFIRMADO (D; `FUN_8006454C` normaliza em `[0,2*pi)`), persiste e nao
+>   exige cave para sincronizar.
+> - Identidade: ao conversar com o puppet o jogo mostra **Bianca** (NPC do
+>   slot 5 da cena). `+0xA4/+0xA8/+0xAC` iguais a zero no puppet e no jogador;
+>   nao ha campo no ator para sobrescrever - a solucao real e a frente de
+>   Player Object ("segundo Raguna").
+> - Relogio HXAB **avanca em gameplay (D)**; leituras "congeladas" anteriores
+>   eram aliasing (periodo ~1 s).
+> - **Replicacao de POSE CONFIRMADA (D)**: cave com hook na vtable `+0x4C`
+>   copia o TRS dos 59 ossos do jogador para o puppet; diferenca maxima
+>   **0,0000** com as duas animacoes rodando (contadores 482/241 em 8 s).
+>   Licao: cave deve usar ENDERECO NOVO por versao (JIT64 cacheia por
+>   endereco; escrita externa nao invalida) e contadores FORA do codigo.
+> - Ferramentas: `caves_hooks/gerar_spawn_call_v8.py` e
+>   `instalar_spawn_call_v8.py` (backup/rollback, `--confirm`, `--savestate`),
+>   `debugger_dolphin/inspecionar_pre_condicoes_t58.py`,
+>   `experimentos/sondar_yaw_ator.py`, `experimentos/espelhar_puppet.py`;
+>   suite **705 passed**. Detalhe:
+>   `investigacao/TAREFA_58_FECHAMENTO_DESPACHO_ANIMACAO_HXAB.md` §12.
+
 > **ATUALIZACAO (22/12/2026) - Tarefa 57 (auditoria estrategica; sem alterar o jogo):**
 > - Veredito: caminho **parcialmente correto**. Frente principal **A** (dois Dolphins +
 >   puppet) mantida; **B** (dois Player Objects) CONGELADA; **C** (RFFRecomp/ModernGekko)

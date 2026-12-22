@@ -1,0 +1,30 @@
+{
+  "quando": "2026-12-22T02:34:16",
+  "jogador": 1,
+  "pid": 27580,
+  "slot": 0,
+  "sessao_id": "rfcoop-t58-full",
+  "saida": "C:\\Users\\JAN\\rf coop\\00-comum\\evidencias\\ponte\\endpoint_1_27580_20261222_023356.jsonl",
+  "falhas": {
+    "puppet_invalido": 0
+  },
+  "estado_final_maquina": "NORMAL",
+  "transicoes_maquina": [],
+  "enviados": 385,
+  "recebidos": 385,
+  "unicos_aceitos": 385,
+  "sequencias_aplicadas": 385,
+  "ciclos_mailbox": 385,
+  "pacotes_drenados": 385,
+  "drenados_igual_recebidos": true,
+  "ciclos_limite_udp": 385,
+  "rejeitados": {
+    "origem": 0,
+    "sessao": 0,
+    "proprio": 0,
+    "ordem": 0,
+    "atrasado": 0,
+    "outro": 0
+  },
+  "tempo_desde_ultimo_pacote_s": 0.053
+}

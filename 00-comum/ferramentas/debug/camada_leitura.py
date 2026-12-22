@@ -62,6 +62,15 @@ class MBI(ctypes.Structure):
                 ("Type", ctypes.c_uint32)]
 
 
+# Handle PRIVADO de VirtualQueryEx: o dme_shim configura a MESMA funcao global
+# com a struct dele; usar o objeto compartilhado quebra com ArgumentError
+# quando SessaoLeitura e DME coexistem no processo. Um WinDLL novo tem
+# objetos de funcao proprios, sem conflito.
+_vq = ctypes.WinDLL("kernel32").VirtualQueryEx
+_vq.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.POINTER(MBI), ctypes.c_size_t]
+_vq.restype = ctypes.c_size_t
+
+
 def _snap_pids(nome="Dolphin.exe"):
     """Enumera PIDs de processos pelo nome exato (Toolhelp32)."""
     TH32CS_SNAPPROCESS = 0x2
@@ -95,8 +104,8 @@ def _regioes(handle):
     out, addr = [], 0
     while True:
         mbi = MBI()
-        r = kernel32.VirtualQueryEx(handle, ctypes.c_void_p(addr),
-                                    ctypes.byref(mbi), ctypes.sizeof(mbi))
+        r = _vq(handle, ctypes.c_void_p(addr),
+                ctypes.byref(mbi), ctypes.sizeof(mbi))
         if r != ctypes.sizeof(mbi):
             break
         base = mbi.BaseAddress or 0

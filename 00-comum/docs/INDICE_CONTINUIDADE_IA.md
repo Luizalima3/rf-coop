@@ -1,5 +1,14 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
+> **TAREFA 58 (continuacao, 22/12/2026) - PUPPET PC00N CONSTRUIDO (D): LEIA ANTES DA T57.**
+> Rota nativa `FUN_800A4340(5,&pos)` via cave com hook em DADOS (vtable
+> `0x80363E80+0x0C`); slot 5: estado 2, `+0x260=1`, raiz, lista; PC00N confirmado
+> (HXHB 59). Posicao (mailbox2 -> `+0x04/+0x84`) e yaw (`+0x14`) provados;
+> espelho jogador->puppet com erro mediano 0,00. Identidade do dialogo = NPC do
+> slot (Bianca); sem campo no ator para sobrescrever - solucao = Player Object.
+> Def `0x1B` segue PC00N (T41); `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
+> Detalhe: `investigacao/TAREFA_58_FECHAMENTO_DESPACHO_ANIMACAO_HXAB.md` §12.
+
 > **TAREFA 57 (22/12/2026) - AUDITORIA ESTRATEGICA: LEIA PRIMEIRO.**
 > Veredito: caminho **parcialmente correto**. Frente principal continua **A** (dois
 > Dolphins + puppet) porque e a unica com jogo real e evidencia dinamica; **B**

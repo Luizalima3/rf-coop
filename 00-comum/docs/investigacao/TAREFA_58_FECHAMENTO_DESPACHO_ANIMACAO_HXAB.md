@@ -170,3 +170,287 @@ e preciso, numa sessao dedicada:
 Requisitos: Dolphin com savestate de recuperacao, autorizacao de escrita por
 etapa e contexto suficiente para o ciclo completo. Nenhuma cave foi gerada ou
 instalada ate agora.
+
+## 12. Continuacao (22/12/2026): auditoria dos geradores e cave v8 (offline)
+
+Execucao da parte offline do plano da §11, com o decomp versionado
+(`01-engenharia-reversa/decomp/.../ghidra_dump`) e o disassembly real do DOL
+(`01-engenharia-reversa/executavel/main_dol_extraido/full_disasm.txt`).
+
+### 12.1 Auditoria dos geradores `gerar_spawn_call_v*.py` (etapa 1)
+
+| Gerador | Alvo da cave | ABI usada | Veredito |
+|---|---|---|---|
+| `gerar_spawn_call.py` (v2) | `FUN_80072D2C` | slot/&pos na **stack** (`r1+8/+12`), r3-r10 = 0 | **R**: ABI real e `r3/r4/r5` |
+| `gerar_spawn_call_direto.py` | `FUN_80072D2C` | slot/&pos na **stack** (`r1+120/+124`) | **R**: mesma ABI errada |
+| `gerar_spawn_call_v5.py` | `FUN_80072D2C` | "contexto herdado" `r23/r30/r31`, r3-r10 = 0 | **R e PERIGOSA**: sem contexto herdado, `r3=0` -> slot 0 (jogador) |
+| `gerar_spawn_call_v6.py` | idem v5 | idem | **R e PERIGOSA** |
+| `gerar_spawn_call_v7.py` | `FUN_80072D2C` | `r3=slot`, `r4=&pos`, `r5=&rot` | **C**: unica com a ABI correta; escolhida como base |
+
+Evidencia da ABI (asm real): `80072ac4: mr 25,3 / mr 27,4 / mr 26,5`;
+`80072d2c: mr 24,3 ... mulli 28,3,52`. Os helpers `FUN_80255A04`/
+`FUN_80255A48` sao pares `stmw/lmw` de salvamento de `r23-r31` dentro do
+proprio frame (`80072ad0: addi 11,1,64`; `80255a04: stw 25,-28(11) ...`),
+NAO contexto herdado - a premissa de v5/v6 esta refutada.
+
+Nenhum gerador chama `FUN_800A4340` (rota nativa da T39). Por isso foi criado
+`gerar_spawn_call_v8.py` (base v7): cave que chama `FUN_800A4340(r3=slot,
+r4=&pos)`.
+
+### 12.2 Ponto de injecao: o patch da §11.3 em `0x800F35E8` nao e viavel (C)
+
+O codigo Gecko `$RF-Coop spawn hook (auto)` no perfil `dolphin1` escreve,
+por tipo `04` (reaplicado a cada frame pelo Dolphin):
+`040F35E8 48314A18` e `04408074 4BC9C1ED` (entre outras linhas da cave
+`0x80408000`). Qualquer patch em `0x800F35E8` ou dentro da cave do
+trampolim e revertido no frame seguinte. Confirmado tambem em RAM na
+instancia PID 1456: `0x80408024=0x39800001`, `0x80408030=0x48000111`,
+`0x80408074=0x4BC9C1ED`.
+
+Sitio estavel escolhido: **`0x800F35EC`** (`lwz r0,0x1b8(r31)`, retorno do
+trampolim, .text do DOL, fora das regioes do Gecko - unica linha Gecko e a de
+`0x800F35E8`).
+
+**Resultado do teste com patch de texto: INERTE (R).** O patch foi instalado e
+verificado em RAM (`0x800F35EC = 0x48315A14`), mas o JIT64 nao reexecuta o
+bloco: escrita externa (DME) nao invalida a icache do JIT, e a limpeza por
+UIAutomation nao encontrou o menu (`Debug`/`JIT`/`Clear Cache` ausentes na
+arvore). A mailbox privada ficou intocada por 30 s com o laco ativo; o patch
+foi REVERTIDO pelo injetor.
+
+**Desenho final: hook em DADOS.** A entrada `+0x0C` da vtable do ator
+`0x80363E80` (`0x80363E8C = FUN_8013DD20`, conferida na RAM viva) e lida da
+memoria a cada chamada virtual - nao depende do JIT. A cave substitui essa
+entrada e faz cauda para `FUN_8013DD20` no caminho comum (preserva `r3` e
+`LR`); e chamada 1x por ator por frame pelo laco `FUN_80074EB8`.
+
+### 12.3 Cave v8 final gerada e verificada com Capstone (etapa 2)
+
+- `00-comum/evidencias/controller_v2/spawn_call_v8.bin` (76 B, 19
+  instrucoes), em `0x80409000`, entrada pela vtable:
+  `mflr r0 / stwu r1,-0x20(r1) / stw r0,0x24(r1) / stw r3,0x14(r1) /
+  lis r9,0x8040 / ori r9,r9,0x9060 / lwz r10,0(r9) / cmpwi r10,0 /
+  beq 0x80409038 / li r10,0 / stw r10,0(r9) / li r3,5 / addi r4,r9,4 /
+  bl 0x800A4340 / lwz r3,0x14(r1) / lwz r0,0x24(r1) / mtlr r0 /
+  addi r1,r1,0x20 / b 0x8013DD20`.
+- Verificado: `bl` decodifica exatamente `0x800A4340`; cauda `b 0x8013DD20`;
+  frame `0x20` restaurado antes da cauda; nenhum registrador nao-volatil
+  escrito (so `r0/r3/r4/r9/r10`, volateis); `r3` salvo/restaurado.
+- Mailbox privada em `0x80409060` (flag + 3 floats), separada da mailbox do
+  Gecko (`0x80408220`).
+
+### 12.4 Ferramentas e testes offline
+
+- `00-comum/ferramentas/caves_hooks/gerar_spawn_call_v8.py` (gerador).
+- `00-comum/ferramentas/caves_hooks/instalar_spawn_call_v8.py` (injetor com
+  `--verify` somente-leitura via `SessaoLeitura`, `--apply` exigindo `--pid`,
+  `--savestate` existente e `--confirm CHAMADA_NATIVA`, backup JSON com
+  sha256, verificacao pos-escrita, reversao automatica em falha,
+  `--rollback` com checagem de valor esperado, `--disparar` com
+  `--confirm DISPARO`, e `--def-pc00n`/`--restaurar-def` com backup proprio).
+- `00-comum/ferramentas/debugger_dolphin/inspecionar_pre_condicoes_t58.py`
+  (somente leitura; inclui `--observar` do slot 5).
+- `00-comum/ferramentas/tests/test_spawn_call_v8.py`: 23 testes offline
+  (cave, preflight, apply+rollback restaura a memoria, conflitos, def, CLI).
+- Suite completa: **700 passed**.
+
+### 12.5 Execucao dinamica (22/12/2026) - D
+
+Autorizada pelo usuario, com savestate de recuperacao `RUFEMV.s01` (criado
+22/12) na instancia PID 1456 (Gecko ativo, slot 5 livre, laco de update
+ativo, frame avancando):
+
+1. `--apply`: cave escrita em `0x80409000` e `vtable+0x0C
+   0x8013DD20 -> 0x80409000` (backup JSON
+   `backup_spawn_call_v8_1456_20261222_011123.json`).
+2. `--def-pc00n`: def da classe `0x1B` idx `0x19->0`, L3 `0x0C->2` (backup
+   `backup_def_1B_1456_20261222_010148.json`); nenhum outro ator vivo da
+   classe `0x1B`.
+3. `--disparar --pos 54 1 323` (mailbox privada `0x80409060`).
+4. Observacao somente-leitura: **estado `0->2`, `+0x260 0->1`, raiz
+   `0x92A07FC0` criada, ator na lista**, estavel. Modelo confirmado:
+   primeiro mesh `PC00_B`, HXHB com **59 ossos** =
+   **PC00N CONFIRMADO** (`_recurso_pc00n` da T31).
+5. Hook da vtable REVERTIDO (`vtable+0x0C = 0x8013DD20`, cave zerada) com o
+   ator vivo - ele nao depende mais do hook. O **def permanece PC00N**:
+   a T41 mostrou que restaurar o def com ator vivo NAO e inerte (o caminho
+   virtual `+0x8C -> FUN_800F3888 -> FUN_80064D84` reage a divergencia).
+
+**Fechamento da pergunta da §8:** o relogio HXAB **avanca em gameplay (D)**:
+amostrado a cada 0,3 s no puppet, `+0x54` percorre 32->41->50->59->8->... em
+ciclo de `HXAB+0x18 = 60`. A leitura anterior "congelada" era aliasing
+(amostragem em multiplos exatos do periodo de ~1 s); amostrar em intervalo
+nao multiplo resolve.
+
+### 12.6 Pendencias
+
+- Restaurar o def `0x1B` somente quando o slot 5 for destruido de forma
+  segura (T41 continua pendente; o despawn modo 1 libera recursos
+  compartilhados).
+- `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**: isto foi a PRIMEIRA
+  carga do slot 5, nao reuso.
+- Sincronizacao de posicao do puppet pela mailbox2 e rede: fora do escopo
+  desta execucao.
+
+### 12.7 Continuacao pos-spawn: identidade, posicao e yaw (22/12/2026) - D
+
+- **Identidade do interlocutor:** ao falar com o puppet o jogo mostra o
+  retrato/nome de Bianca (captura de tela da janela do PID 1456 + relato do
+  usuario). O puppet ocupa o NPC do slot 5 da cena; nos trocamos so o
+  RECURSO do modelo no def. Campos `+0xA4/+0xA8/+0xAC` sao `0` no puppet e no
+  jogador - nao ha campo limpo no ator para sobrescrever a identidade. A
+  solucao real e a frente de Player Object ("segundo Raguna"), ja registrada
+  no AGENTS.md.
+- **Posicao pela mailbox2 (mailbox2 -> `+0x04`/`+0x84`):** CONFIRMADO no
+  puppet PC00N com o laco ativo: `(54,1,323)` -> `(60,1,323)` nos dois
+  campos, `hits` avancando; mailbox2 desativada ao final
+  (`evidencias/puppet/mailbox2_20261222_012723.json`). Antes o teste ficou
+  inconclusivo com o dialogo aberto (laco pausado) - a pausa do dispatcher em
+  dialogo/menu se confirmou de novo.
+- **Yaw:** `+0x14` e o yaw em radianos. Estatico: `FUN_8006454C` le
+  `+0x10/+0x14/+0x18` para compor a matriz e normaliza `+0x14` em `[0,2*pi)`
+  (`stfs` em `0x80064AAC`). Dinamico: escrever `+0x14 = 1.5708` girou a matriz
+  composta em `+0x40` de identidade para base de 90 graus na hora, e o valor
+  PERSISTIU 5 s sem ser reescrito pelo jogo (NPC ocioso); restaurado com
+  verificacao (`sondar_yaw_ator.py`, backups JSON). Sincronizar yaw nao
+  exige cave - basta escrever o campo quando a origem girar.
+
+### 12.8 Co-op entre as duas instancias (22/12/2026) - D
+
+- A instancia que rodava SEM o perfil do projeto (PID 24664, `Dolphin.exe` sem
+  `-u`) foi encerrada (autorizado pelo usuario) e reiniciada como **PID
+  23780** com `-u ...\perfis\dolphin2 -b RFF_USA.rvz`; o Gecko do perfil ja
+  estava configurado e o hook subiu (`0x800F35E8 = 0x48314A18`).
+- O usuario carregou um save na instancia 2: jogador no slot 7 vivo em
+  `(52,1,323)`, mesmo mapa/cena da instancia 1 (`mapa 0x21`, `cena 0x0C`).
+- O **puppet PC00N foi construido tambem na instancia 2** pela mesma rotina
+  (cave v8 -> def PC00N -> disparo): estado 2, `+0x260=1`, raiz
+  `0x92A07FC0`, na lista - o procedimento e REPRODUTIVEL.
+- Endpoints UDP em localhost (portas 40101/40102, sessao
+  `rfcoop-t58-demo`, 60 s):
+
+| Lado | enviados | recebidos | aplicados | rejeitados | falhas puppet |
+|---|---|---|---|---|---|
+| jogador 0 (PID 1456) | 1151 | 1140 | 1140 | 0 | 0 |
+| jogador 1 (PID 23780) | 1155 | 1139 | 1138 | 0 | 0 |
+
+  Ambos terminaram em NORMAL; mailbox2 desativada ao final. Os dois jogadores
+  estavam parados na mesma posicao (mesmo save), entao a demonstracao foi
+  estatica, mas transporte + aplicacao no puppet ficaram provados de ponta a
+  ponta entre as duas instancias.
+- Repeticao (sessao `rfcoop-t58-mov`, 60 s, 0 rejeicoes dos dois lados):
+  jogador 0 1154 enviados/1140 recebidos/1139 aplicados; jogador 1
+  1151/1140/1139. Analise por amostra: `dist_erro` mediana **0,000** e
+  maxima **0,000** (1153 e 1140 amostras), 0 saltos remotos, 0 falhas.
+  A posicao remota nao variou durante a janela (personagem parado) - a
+  sincronizacao COM MOVIMENTO continua pendente de captura.
+- **Origem correta = slot 0, nao slot 7** (POC-1 ja registrava: o personagem
+  controlado em gameplay e `pool[0]`, vtable `0x803500D0`). As sessoes acima
+  leram o slot 7, que nao se move com o input; por isso o remoto ficou
+  estatico mesmo com o usuario andando.
+- **Sincronizacao COM MOVIMENTO (sessao `rfcoop-t58-mov5`, 60 s, slot 0):**
+  jogador 0 1155 enviados/1141 recebidos/1140 aplicados/0 rejeitados;
+  jogador 1 1156/1140/1139/0. Posicoes remotas distintas: 479 (x -429..973,
+  z -792..557) e 310 (x -299..526, z -276..242). `dist_erro` mediana
+  **0,000**; p90 ~39 (atraso de 1 pacote, 50 ms, com o remoto em movimento);
+  max 42,9 (lado A) e 569,9 (lado B, transiente inicial da 1a aplicacao).
+  Nenhuma falha de puppet, nenhuma transicao de mapa.
+
+### 12.9 Replicacao de POSE (animacao) - CONFIRMADA (D)
+
+- Origem e puppet compartilham o mesmo HXHB (59 ossos); as entradas de osso por
+  ator ficam em `raiz+0x38`, stride `0xC8`, TRS em `+0x98..0xBC`. Ordem por
+  ator no frame: `+0x0C` (avalia animacao -> `+0x4C`) e depois `+0x10`
+  (TRS -> matriz) - copiar no fim de `+0x4C` e consumido no mesmo frame.
+- Cave `pose_copy` (276 B, contadores proprios) com hook na entrada de vtable
+  `0x80363ECC` (`+0x4C`): chama o avaliador original e, se `ator == pool[5]` e
+  o estado do slot 5 == 2, copia 59 x 10 words de TRS do ator do jogador
+  (`pool[0]`) para o puppet.
+- Resultado (PID 10832, 8 s): contadores `entrada=482` / `copia=241` (~1
+  copia/frame); diferenca maxima de TRS entre jogador e puppet **0,0000**
+  (max 0,0117) com as duas animacoes rodando; baseline sem copia 0,639.
+- **Licoes de JIT (importantes para qualquer cave futura):** o JIT64 cacheia
+  blocos POR ENDERECO e escrita externa nao invalida a icache - a cave deve
+  usar um ENDERECO NOVO a cada versao (reusar o endereco reexecuta a traducao
+  antiga); contadores/estado devem ficar FORA do codigo da cave.
+- Entradas: `caves_hooks/gerar_pose_copy.py` (texto) e
+  `experimentos/experimento_pose_copy.py` (aplica, mede e restaura).
+
+### 12.10 Transporte de pose entre as duas instancias (22/12/2026) - D
+
+- A cave `pose_mailbox` (`0x8040C000`, 248 B; hook na mesma entrada
+  `0x80363ECC`) aplica no puppet a pose vinda de uma MAILBOX de 590 words
+  (`0x8040B400`, enable em `0x8040B3F0`, contador em `0x8040B3F4`) em vez de
+  copiar do jogador local. A fonte compacta e 40 B por osso; o destino e a
+  entrada do no visual (stride `0xC8`, TRS em `+0x98`).
+- `experimentos/sincronizar_pose_instancias.py`: le a pose do jogador de B
+  (SOMENTE leitura via `SessaoLeitura`) e escreve a mailbox de A (DME por
+  PID exato), com backup/restauracao da cave, mailbox e vtable.
+- Resultado (A=PID 10832, B=PID 27580, 15 s, 20 Hz): contador de copias
+  ~1/frame; diferenca maxima de TRS entre puppet de A e jogador de B
+  **mediana 0,294** (baseline sem transporte 1,29; max 36,5 = atraso de 1
+  frame quando o personagem se move).
+- Correcao de infraestrutura junto: `camada_leitura._regioes` passou a usar um
+  handle PRIVADO de `VirtualQueryEx` (o `dme_shim` configura a mesma funcao
+  global com a struct dele; os dois no mesmo processo quebravam com
+  `ArgumentError`).
+
+### 12.11 Pose pela rede UDP (22/12/2026) - D
+
+- `02-implementacao/C-dolphin/ponte-real/endpoint_pose.py`: canal SEPARADO do
+  RFCP de posicao. Cada lado le a pose do proprio jogador (59 x 10 words) e
+  envia num datagrama `RFP1` (magic, jogador, seq, ms u64 + 2360 B) a
+  ~15 Hz; o recebido e gravado na mailbox da cave `pose_mailbox`
+  (0x8040B400; enable 0x8040B3F0). A cave e instalada no inicio e restaurada
+  no fim (backup JSON de cave/mailbox/vtable).
+- Execucao (A=PID 10832 jogador 0, B=PID 27580 jogador 1, 25 s):
+  A 375 enviados/374 recebidos; B 375/375; **59/59 ossos estaveis** em
+  todas as amostras; `mailbox_aplicada` = **0,000** na maioria (max 0,692);
+  contador da cave avancando ~1 copia/frame. As duas direcoes funcionaram.
+- Correcoes: timestamp do cabecalho em u64 (nao cabia em u32) e tratamento de
+  `ConnectionResetError` (UDP Windows quando o datagrama anterior foi para
+  porta sem listener).
+
+### 12.12 Yaw no mesmo pacote de pose (22/12/2026) - D
+
+- O cabecalho virou `>4sIIQf` (magic, jogador, seq, ms u64, yaw float): o
+  remetente envia `jogador+0x14` e o receptor grava no puppet `+0x14` (yaw
+  confirmado na §12.7; `+0x14` do jogador conferido com a matriz composta
+  `[cos,0,-sin]`). A regiao `puppet+0x14` entrou no backup/restauracao.
+- Execucao (A=PID 10832, B=PID 27580, 20 s): A 300 enviados/299 recebidos com
+  yaw aplicado 0,000 (= yaw do jogador de B); B 300/299 com yaw -0,087
+  (= yaw do jogador de A). `mailbox_aplicada` 0,000 na maioria (picos
+  <= 6,9 quando a pose muda entre a escrita e a amostra); 59/59 ossos
+  estaveis. Com isso posicao, pose e yaw do outro jogador sao sincronizados.
+
+### 12.13 Execucao conjunta dos 4 endpoints (22/12/2026) - D
+
+Os canais ocupam regioes diferentes (posicao: mailbox2 -> `+0x04/+0x84`;
+pose/yaw: cave `+0x4C` + mailbox de pose + `+0x14`), entao rodaram ao mesmo
+tempo (20 s, sessao `rfcoop-t58-full`) sem conflito:
+
+| Canal | A (10832) | B (27580) |
+|---|---|---|
+| posicao (RFCP) | 385 env / 384 rec / 383 aplicados / **0 rejeitados** | 385/385/385/0 |
+| pose+yaw (RFP1) | 300 env / 298 rec, mailbox 0,000 | 300/299, mailbox 0,000 |
+
+Os jogadores estavam em posicoes diferentes nas duas instancias durante a
+execucao (ex.: A em `(-345.9,1,743.1)`, B em `(-403.2,1,806.4)`) e nenhuma
+transicao de mapa ocorreu. Estado final: puppets PC00N vivos nas duas
+instancias; todas as caves/hooks restaurados ao final.
+
+### 12.14 Repeticao a 30 Hz (22/12/2026) - D
+
+Mesma execucao conjunta com `--hz 30`:
+
+| Canal | A (10832) | B (27580) |
+|---|---|---|
+| posicao | 567 env / 565 rec / 564 aplicados / **0 rejeitados** | 567/566/566/0 |
+| pose+yaw | 600 env / 600 rec, mailbox 0,000 | 600/599, mailbox 0,000 |
+
+Erro de posicao por amostra nesta rodada: mediana 0, p90 0, p99 0 (max 96,0
+e 62,2 em picos isolados), contra p90 ~39 nas rodadas de 20 Hz. A comparacao
+NAO e controlada (o movimento do jogador remoto difere entre rodadas e a
+metrica mede, por construcao, o deslocamento desde o pacote anterior), entao
+nao se atribui a melhora somente a taxa; vale como observacao de que a 30 Hz
+o puppet acompanha com folga. Idade dos pacotes: <= 0,1 s.
