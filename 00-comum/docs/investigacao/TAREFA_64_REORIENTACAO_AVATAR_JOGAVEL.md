@@ -72,7 +72,7 @@ Estado dos componentes de animacao (`sondar_estado_animacao.py`, 1 amostra):
 | Jogador (slot 7) | `0x7` | `1` | `0x2E8` (12x) |
 | Slot 5 (NPC natural deste boot) | `0x21` | `3` | misto/lixo (`0x534B4731`, `0x320A`, ...) |
 
-**CONTRADICAO REGISTRADA (nao resolvida):** a T62 concluiu `ator+0x25C = def[classe]+4` (com puppet `0x1B` -> 5 e jogador `0x26` -> 7). Neste boot, o NPC natural do slot 5 apresenta `+0x25C = 0x21`, que nao corresponde a `def[0x1B]+4 = 5`. Ou o valor e escrito por outro caminho (carga de NPC) apos a ativacao, ou a conclusao da T62 vale so para o ator construido pela rota da mailbox. **O campo `+0x25C` precisa de nova prova antes de ser usado como base de arquitetura** (P).
+**DIFERENCA OBSERVADA (CORRIGIDO na T65: nao e contradicao provada, pois a classe do slot nao foi lida na mesma captura):** a T62 concluiu `ator+0x25C = def[classe]+4` (com puppet `0x1B` -> 5 e jogador `0x26` -> 7). Neste boot, o NPC natural do slot 5 apresenta `+0x25C = 0x21`, que nao corresponde a `def[0x1B]+4 = 5`. Ou o valor e escrito por outro caminho (carga de NPC) apos a ativacao, ou a conclusao da T62 vale so para o ator construido pela rota da mailbox. **O campo `+0x25C` precisa de nova prova antes de ser usado como base de arquitetura** (P).
 
 ### C.3 Implementacao preparada (NAO executada - escrita nao autorizada)
 
