@@ -91,3 +91,25 @@ Ordem obrigatoria: **armar o watchpoint ANTES** de o operador pressionar Y.
 ## 9. Proximo passo
 - **Operacional (operador):** reiniciar o Dolphin com `GDBPort=2159` para liberar o stub.
 - **Depois:** watchpoint Z3 em `0x8049287E` durante o Y (procedimento da §6) e, na sequencia, o watchpoint de animacao no endereco CORRETO `puppet+0x9BC`.
+
+## 10. Sonda do botao em runtime (somente leitura, PID 12884)
+
+Ferramenta nova: `experimentos/sonda_botao_kpad.py` (injeta a tecla e amostra o bloco KPAD do canal 0 + o bitmap de input a 120 Hz).
+
+**Resultado com a tecla `S` (botao Y do GCPad1 e botao 1 do Wiimote):**
+
+| Regiao | Endereco | Transicao |
+|---|---|---|
+| KPAD amostra atual | `0x803BF6E8` (+0x00) | `00 -> 80` |
+| KPAD | `0x803BF6EA` (+0x02) | `00 -> 02` |
+| KPAD | `0x803BF6EE` (+0x06) | `00 -> 02` |
+| KPAD | `0x803BF6F2` (+0x0A) | `00 -> 02` |
+| Struct de input do jogador | `0x803BFF2B` (+0x843) | `06 -> 07` |
+| Struct de input do jogador | `0x803C0013` (+0x92B) | `00 -> 01 -> 02 -> ...` |
+| Struct de input do jogador | `0x803C001B` (+0x933) | `00 -> 02` |
+
+- As repeticoes a cada `0x84` bytes (`+0x84`, `+0x108`, ...) confirmam que o bloco KPAD e um anel de amostras de `0x84` B.
+- **O bitmap global `0x8049287E` NAO mudou** com o aperto do botao. Consequencia: a hipotese de que o Y seta o bit `0x36` diretamente nesse bitmap **nao foi confirmada** (fica ainda mais fraca, nao provada em nenhum sentido). O caminho pelo qual `S` abre o dialogo com o puppet (D: screenshot) permanece **P**.
+- Nenhuma escrita na RAM; injeccao de tecla e input do jogo.
+
+**Limitacao da captura com o operador jogando:** enquanto o usuario conversa no chat do OpenCode, o foco de teclado esta na janela do chat e o Dolphin nao recebe input (a captura de 180 s nao registrou nenhuma variacao de posicao nem de KPAD apos a inicializacao). Para capturar o gameplay real do operador seria preciso o foco na janela do Dolphin - a sonda automatizada (que foca a janela) e o caminho atual.
