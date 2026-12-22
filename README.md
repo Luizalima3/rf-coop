@@ -33,6 +33,7 @@ O objetivo de longo prazo é permitir que duas pessoas cooperem com personagens 
 Cada marco precisa de validação apropriada: os testes offline não provam comportamento visual ou funcionamento dentro do Dolphin.
 
 ## Estado atual
+> **T70 (22/12/2026):** `capturar_watchpoint.py` ganhou `--tamanho-watchpoint` (4 B para campo float isolado; +7 testes). Origem do motion e escritor da locomocao seguem PENDENTES (sem stub GDB). Detalhe: `00-comum/docs/investigacao/TAREFA_70_ORIGEM_MOTION_E_ESCRITOR_LOCOMOCAO.md`.
 > **T69 (22/12/2026):** `FUN_800F33F8` seleciona o motion do ator (`ator+0x138`) a partir da tabela `def+0x0C`; o escritor real da posicao na locomocao normal segue PENDENTE (sem stub GDB nesta sessao). Detalhe: `00-comum/docs/investigacao/TAREFA_69_ESCRITOR_REAL_DA_LOCOMOCAO.md`.
 > **T68 (22/12/2026):** separados interacao/efeito, relogio HXAB, avaliacao de trilhas, movimento fisico e transformacao visual; selecao de motion rastreada ate `FUN_800F33F8`; escritores da posicao local da locomocao normal seguem PENDENTES. Detalhe: `00-comum/docs/investigacao/TAREFA_68_FLUXO_REAL_DE_MOVIMENTO_ATOR_PROTAGONISTA.md`.
 > **T67 (22/12/2026):** vtables revalidadas ao vivo; `DAT_80571140 = 0` em gameplay (o Player Object nao conduz o jogador visivel em gameplay livre - o corpo visivel e o ator do slot 7); veredito **D - INCONCLUSIVA com inclinacao para A (ator humanoide)**. Detalhe: `00-comum/docs/investigacao/TAREFA_67_DECISAO_OBJETO_REAL_DO_SEGUNDO_JOGADOR.md`.

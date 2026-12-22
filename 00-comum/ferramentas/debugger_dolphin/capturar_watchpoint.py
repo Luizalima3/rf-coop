@@ -32,6 +32,19 @@ class FalhaTransporte(RuntimeError):
     pass
 
 
+def calcular_tamanho(endereco: int, forcado: int | None = None) -> int:
+    """Tamanho do watchpoint: forcado (4/8) se dado; senao 8 se alinhado a 8, senao 4.
+
+    Para observar um unico campo de 4 bytes (ex.: ator+0x10) num endereco
+    alinhado a 8, `forcado=4` evita expandir para 8 bytes (T70).
+    """
+    if forcado is not None:
+        if forcado not in (1, 2, 4, 8):
+            raise ValueError("tamanho de watchpoint invalido: %r" % (forcado,))
+        return forcado
+    return 8 if endereco % 8 == 0 else 4
+
+
 class Sessao:
     def __init__(self, cliente, simb):
         self.cliente = cliente
@@ -97,15 +110,16 @@ class Sessao:
         self.registra("calibracao_ok", **dados)
         return dados
 
-    def armar(self, enderecos: list[int]) -> list[dict]:
+    def armar(self, enderecos: list[int], tamanho_forcado: int | None = None) -> list[dict]:
         instalados = []
         for endereco in enderecos:
-            tamanho = 8 if endereco % 8 == 0 else 4
+            tamanho = calcular_tamanho(endereco, tamanho_forcado)
+            base = endereco & ~(tamanho - 1)
             try:
-                self.z2(endereco, tamanho)
-                item = {"endereco": f"0x{endereco:08X}", "tamanho": tamanho, "status": "OK"}
+                self.z2(base, tamanho)
+                item = {"endereco": f"0x{base:08X}", "tamanho": tamanho, "status": "OK"}
             except Exception as erro:  # noqa: BLE001
-                item = {"endereco": f"0x{endereco:08X}", "tamanho": tamanho,
+                item = {"endereco": f"0x{base:08X}", "tamanho": tamanho,
                         "status": f"FALHA: {erro!r}"}
             self.registra("armar", **item)
             instalados.append(item)
@@ -193,6 +207,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--espera-conexao", type=float, default=600.0)
     parser.add_argument("--espera-hit", type=float, default=300.0)
     parser.add_argument("--sem-descoberta", action="store_true")
+    parser.add_argument("--tamanho-watchpoint", type=int, default=None,
+                        choices=[1, 2, 4, 8],
+                        help="forca o tamanho do watchpoint (4 para um float isolado)")
     parser.add_argument("--timeout-descoberta", type=float, default=240.0)
     args = parser.parse_args(argv)
 
@@ -243,7 +260,7 @@ def main(argv: list[str] | None = None) -> int:
         if calibracao.get("resposta", "").lower().find("watch") < 0:
             raise FalhaTransporte("calibracao sem motivo watch")
 
-        instalados = sessao.armar(enderecos)
+        instalados = sessao.armar(enderecos, args.tamanho_watchpoint)
         if not any(i["status"] == "OK" for i in instalados):
             raise FalhaTransporte("nenhum watchpoint candidato instalado")
         captura = sessao.capturar(args.espera_hit)

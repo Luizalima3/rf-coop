@@ -1,4 +1,10 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (22/12/2026) - Tarefa 70 (origem do motion e escritor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
+> - Stub GDB ausente de novo (porta 2159 sem listener; Dolphin do operador PID 22812 preservado) -> captura PC/LR = **P**.
+> - Ferramenta `capturar_watchpoint.py` corrigida: `--tamanho-watchpoint` permite forcar 4 B em enderecos alinhados a 8 (campo float isolado); continua Z2; +7 testes offline.
+> - `FUN_80064C6C`: chamada com o ATOR humanoide (C); classificacao 'exclusiva do Player Object' NAO mantida como fato (P, conflito aberto).
+> - `FUN_8013DF88`: registrador do ator, origem do indice de motion = **P** (assembly pendente); `DAT_8049912A/2E` usados como argumentos (C).
+> - Detalhe: `investigacao/TAREFA_70_ORIGEM_MOTION_E_ESCRITOR_LOCOMOCAO.md`.
 > **ATUALIZACAO (22/12/2026) - Tarefa 69 (escritor real da locomocao) - ULTIMA ETAPA CONCLUIDA:**
 > - Stub GDB INDISPONIVEL nesta sessao (porta 2159 sem listener; reiniciar destruiria a sessao do operador) -> captura de PC/LR do escritor da posicao = **P**.
 > - `FUN_800F33F8` (C): tabela de motion em `def+0x0C`, registros 0x24 B, `ator+0x138` = motion selecionado, `ator+0x100` = indice anterior, `ator+0x20C` = handle; chama `FUN_80064C6C` com o ATOR humanoide.
