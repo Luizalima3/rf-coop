@@ -18,6 +18,7 @@
 | `RECONCILIACAO_DOCS_PASTA_LEGADO.md` | Reconciliação da pasta `docs/` (legado) com `00-comum/docs/` | 🟡 Importante |
 | `LOG.md` | Cronologia completa de sessões (histórico bruto) | 🟢 Referência |
 | `ESTADO_ATUAL.md` | Registro histórico de sessões (preservado, não alterado) | 🟢 Histórico |
+| `investigacao/TAREFA_57_AUDITORIA_ESTRATEGICA_CONVERGENCIA_RF_COOP.md` | **Auditoria estratégica**: arquiteturas, bloqueios, ferramentas e próximo experimento | 🔴 **Decisão corrente** |
 | `investigacao/TAREFA_56_SMOKE_TEST_UDP_RFCP.md` | Teste real de transporte UDP bidirecional em loopback, sem jogo | 🟢 Implementação atual |
 | `investigacao/TAREFA_55_ROLLOVER_SEQUENCIA_RFCP.md` | Rollover modular da sequência RFCP | 🟢 Implementação atual |
 | `investigacao/TAREFA_54_REFERENCIAS_EXTERNAS_DAP.md` | Inventário externo e estado da integração DAP/MCP | 🟢 Investigação atual |
@@ -145,6 +146,7 @@
 │   ├── RELATORIO_SESSAO_20261215_FASE_B.md  # Execução 2 fase B: carga por teclado OK, jogo não chegou ao estado jogável (15/12)
 │
 ├── investigacao/                 # Investigações técnicas detalhadas
+│   ├── TAREFA_57_AUDITORIA_ESTRATEGICA_CONVERGENCIA_RF_COOP.md  # Auditoria estrategica e proximo marco
 │   ├── TAREFA_56_SMOKE_TEST_UDP_RFCP.md                # Smoke test UDP bidirecional real em loopback
 │   ├── TAREFA_55_ROLLOVER_SEQUENCIA_RFCP.md           # Receptor RFCP aceita rollover u32; offline
 │   ├── TAREFA_54_REFERENCIAS_EXTERNAS_DAP.md           # Referências, ferramentas e estado do debugger DAP

@@ -1,4 +1,23 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (22/12/2026, Tarefa 57) - AUDITORIA ESTRATEGICA E PROXIMO MARCO:**
+> veredito: caminho **parcialmente correto**. A arquitetura de dois Dolphins + puppet
+> continua sendo a frente principal (unica com evidencia dinamica real), mas o gargalo
+> **nao e rede/transporte**: e o **puppet reproduzivel** (construcao segura, ciclo de vida,
+> animacao, orientacao, IA). Sondagem somente-leitura das instancias abertas: PID 24664
+> slot 5 livre (estado 0, `+0x260=0`, raiz 0); PID 1456 slot 5 em **estado 2 residual**
+> (`+0x260=0`, raiz 0, classe `0xB7`) - recuperacao exige operador (savestate/reinicio).
+> Arquiteturas: manter **A**; congelar **B** (dois Player Objects, bloqueios estruturais);
+> monitorar **C** (RFFRecomp sem gameplay; ModernGekko congelado); **D** (autoridade) e o
+> destino de longo prazo, prematuro agora. Ferramentas: o caminho dinamico disponivel e o
+> **MCP GDB** ja configurado (read-only; `Z0` altera instrucao em RAM, watchpoints Z2/Z3/Z4
+> preferiveis; 1 conexao por boot), nao o DAP sem build (MSVC/Qt ausentes). Descoberta
+> estatica: o despachante de comandos usa o registro `0x804B8960` de objetos handler
+> (vtable de handler `0x8035BAB8`); `0x8035BA88` e regiao de vtables (papel exato H).
+> Proximo experimento escolhido: rastreio estatico do pipeline de animacao/direcao do
+> ator `0x80363E80`. Suite **682 passed**. `REUTILIZACAO_SLOT5_COMPROVADA` continua False;
+> nenhuma escrita no jogo. Detalhe:
+> `investigacao/TAREFA_57_AUDITORIA_ESTRATEGICA_CONVERGENCIA_RF_COOP.md`.
+>
 > **ATUALIZACAO (22/12/2026, Tarefa 56) - VALIDACAO UDP BIDIRECIONAL LOOPBACK:** novo
 > `02-implementacao/C-dolphin/ponte-real/teste_loopback_rfcp.py` cria sockets UDP reais
 > apenas em 127.0.0.1, testa emissor/receptor RFCP dos dois lados e valida origem,
@@ -8,6 +27,7 @@
 > `investigacao/TAREFA_56_SMOKE_TEST_UDP_RFCP.md`.
 >
 > **ATUALIZACAO (22/12/2026, reconciliacao T55) - COMMIT `8426470e`:** o commit esta no HEAD local e `origin/main`; a alteracao de codigo/testes T55 foi commitada em 21/12/2026 21:56 -0300. Nesta sessao, README/indices foram atualizados localmente e continuam sem commit/push.
+> **[RECONCILIADO NA T57]** A segunda frase esta SUPERADA: o commit `301f622b` (T56) incluiu README/indices e esta em `origin/main`; a arvore local estava limpa em `301f622b`. Ver T57 §B.
 >
 > **ATUALIZACAO (22/12/2026, Tarefa 55) - ROLLOVER DA SEQUENCIA RFCP:** receptor
 > compara `seq` u32 em aritmetica modular; aceita o rollover `0xFFFFFFFF -> 0`,

@@ -44,7 +44,7 @@ Cada marco precisa de validação apropriada: os testes offline não provam comp
 | Mundo/save coerentes entre instâncias | Não implementados |
 | Debugger Dolphin DAP | MCP preparado; fork DAP ainda sem build/handshake real (MSVC/Qt ausentes no ambiente registrado) |
 
-O mapa externo de recompilação e os achados estáticos ajudam a orientar investigação, mas endereço ou nome coincidente não prova semântica. A Tarefa 53 não localizou o laço de fetch/decode dos scripts; não interpretar bytes de comando isolados. A Tarefa 55 corrigiu a comparação modular da sequência u32 RFCP, com **673 testes offline aprovados**; ainda não houve novo teste dos dois endpoints em jogo.
+O mapa externo de recompilação e os achados estáticos ajudam a orientar investigação, mas endereço ou nome coincidente não prova semântica. A Tarefa 53 não localizou o laço de fetch/decode dos scripts; não interpretar bytes de comando isolados. A Tarefa 55 corrigiu a comparação modular da sequência u32 RFCP (**673 testes offline** na T55) e a Tarefa 56 adicionou o smoke test UDP bidirecional em loopback (**682 testes offline** na T56); ainda não houve novo teste dos dois endpoints em jogo. A Tarefa 57 (auditoria estratégica) mantém a frente Memory-Sync como principal e aponta o puppet reproduzível como o gargalo real.
 
 **Não comprovado como multiplayer jogável:** segundo personagem autônomo, animação/ações remotas, colisão cooperativa, mundo compartilhado, progressão comum, transições de área, HUD/câmera para dois jogadores ou instalação/release para usuários.
 

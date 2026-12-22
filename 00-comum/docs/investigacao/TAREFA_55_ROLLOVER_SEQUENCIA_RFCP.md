@@ -8,6 +8,8 @@
 > RAM/mailbox foi escrita. A suíte foi reexecutada em 22/12 e passou (673 testes).
 > As reconciliações documentais atuais do README/índice/estado deste workspace
 > são alterações locais posteriores e ainda não foram commitadas/pushadas.
+> **[RECONCILIADO NA T57]** SUPERADO: o commit `301f622b` (T56) publicou
+> README/índices em `origin/main`; em 22/12 a árvore local estava limpa.
 
 ## Problema
 

@@ -51,6 +51,9 @@ o formato RFCP, não somente uma fila mockada.
 
 Código, testes e documentação foram consolidados no commit local
 `test(net): add bidirectional RFCP loopback smoke test`. Commit verificado após
-a criação; nenhum push. A regra de
+a criação; nenhum push. **[RECONCILIADO NA T57]** O commit `301f622b` está
+publicado em `origin/main` (verificado por `git fetch origin main` em 22/12);
+a frase "nenhum push" descrevia o momento da escrita, não o estado atual.
+A regra de
 segurança permanece: nenhuma operação em jogo foi realizada nesta tarefa;
 `REUTILIZACAO_SLOT5_COMPROVADA` e o bloqueio de `--apply` não foram alterados.

@@ -1,5 +1,19 @@
 # Regras técnicas do RF-Coop (atualizado 21/12/2026)
 
+> **ATUALIZACAO (22/12/2026) - Tarefa 57 (auditoria estrategica; sem alterar o jogo):**
+> - Veredito: caminho **parcialmente correto**. Frente principal **A** (dois Dolphins +
+>   puppet) mantida; **B** (dois Player Objects) CONGELADA; **C** (RFFRecomp/ModernGekko)
+>   monitorada; **D** (autoridade unica) e destino de longo prazo.
+> - **Gargalo real = puppet reproduzivel** (construcao, ciclo de vida, animacao,
+>   orientacao, IA do NPC), NAO rede/transporte.
+> - Debug dinamico disponivel hoje = **MCP GDB** `rfcoop-dolphin` (read-only, ja no
+>   OpenCode); `Z0` altera instrucao em RAM -> preferir watchpoints Z2/Z3/Z4; 1 conexao
+>   por boot do stub. DAP segue SEM build (MSVC/Qt ausentes).
+> - Proximo experimento: rastreio estatico do pipeline de animacao/direcao do ator
+>   `0x80363E80`. Relatorio:
+>   `00-comum/docs/investigacao/TAREFA_57_AUDITORIA_ESTRATEGICA_CONVERGENCIA_RF_COOP.md`.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; nenhuma escrita no jogo.
+
 > **ATUALIZACAO (21/12/2026) - Tarefa 54 (referencias externas, ferramentas de RE
 > e debugger DAP; sem execucao no jogo):**
 > - DOL conferido: sha256 `6257218c...cae11` e sha1 `a6b300b1...435b`.

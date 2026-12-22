@@ -1,4 +1,22 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
+
+> **TAREFA 57 (22/12/2026) - AUDITORIA ESTRATEGICA: LEIA PRIMEIRO.**
+> Veredito: caminho **parcialmente correto**. Frente principal continua **A** (dois
+> Dolphins + puppet) porque e a unica com jogo real e evidencia dinamica; **B**
+> (dois Player Objects) fica CONGELADA; **C** (RFFRecomp/ModernGekko) apenas
+> monitorada; **D** (autoridade unica) e destino de longo prazo, prematuro.
+> **Gargalo real: puppet reproduzivel** (construcao, ciclo de vida, animacao,
+> orientacao, IA) - nao a rede UDP, que ja tem POC loopback e teste de 180 s.
+> Estado das instancias abertas (somente leitura): 24664 slot 5 livre; 1456 slot 5
+> em estado 2 residual sem ator (recuperacao exige operador).
+> Debug dinamico disponivel hoje: **MCP GDB** ja configurado e read-only
+> (`Z0` altera instrucao em RAM; preferir watchpoints Z2/Z3/Z4; 1 conexao por
+> boot). O DAP continua sem build (MSVC/Qt ausentes) - nao instalar sem tarefa.
+> Proximo experimento escolhido: rastreio estatico do pipeline de animacao/direcao
+> do ator `0x80363E80`. Detalhe completo:
+> `investigacao/TAREFA_57_AUDITORIA_ESTRATEGICA_CONVERGENCIA_RF_COOP.md`.
+> Suite **682 passed**. `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
+>
 > **TAREFA 56 (22/12/2026) - smoke test de rede local:** criado `teste_loopback_rfcp.py`,
 > troca UDP bidirecional em sockets reais `127.0.0.1`, passa cada datagrama no receptor
 > RFCP real e valida origem/seq/jogador/XYZ. Execucao 5.000 por sentido: 10.000 enviados,
@@ -12,6 +30,7 @@
 > build pendente; veja `GUIA_DEBUGGER_DOLPHIN_DAP.md`.
 >
 > **RECONCILIACAO (22/12/2026):** T55 esta incluida no HEAD `8426470e` (`main`/`origin/main`). O commit T55 tem data `2026-12-21 21:56 -0300`; `673 passed` foi reexecutado em 22/12. README e reconciliacoes documentais desta sessao estao locais e sem commit/push.
+> **[RECONCILIADO NA T57]** SUPERADO: `301f622b` (T56) publicou README/indices em `origin/main`; em 22/12 a arvore local estava limpa em `301f622b` e a suite real foi 682 passed. Ver T57 §B.
 >
 > **TAREFA 55 (22/12/2026) - ROLLOVER RFCP:** receptor agora compara `seq` u32 em
 > aritmetica modular; aceita `0xFFFFFFFF -> 0`, rejeita duplicatas/antigas e a
