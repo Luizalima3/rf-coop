@@ -363,7 +363,10 @@
 14. Central de documentação única: `00-comum/docs/` (índice em `00-comum/docs/INDEX.md`).
     Não criar segunda pasta `docs/` na raiz.
 15. Não abrir/fechar Dolphins automaticamente; cada Dolphin tem PID explícito e
-    perfil próprio (`perfis/dolphin1`, `dolphin2`).
+    perfil próprio (`perfis/dolphin1`, `dolphin2`). **Exceção (22/12/2026): o
+    usuário autorizou explicitamente o agente a reiniciar o Dolphin nesta sessão**
+    (para liberar o stub GDB). A autorização vale por sessão e deve ser citada no
+    registro da operação.
 16. Não executar `sincronizar_puppet.py` / `endpoint_coop.py` sem autorização:
     escrevem na mailbox2 (única escrita em jogo fora do spawn).
 17. Scripts de leitura usam `SessaoLeitura` (`00-comum/ferramentas/debug/`),

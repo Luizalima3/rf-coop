@@ -81,3 +81,28 @@ Justificado pelos dados da §3:
 **Interpretacao (H):** este par parece ser o seletor de NPC da conversa/evento: o sorteio escolhe um NPC da cena (indice) e a rotina de interacao compara a identidade do ator (`+0x25C`) com ele. Como nesta cena o id de personagem coincide numericamente com o slot (Bianca 5 no slot 5, Raguna 7 no slot 7, T62), a comparacao funciona. Nao esta provado se este e o caminho do dialogo do jogador ou de conversa ambiente de NPC - exige watchpoint (P).
 
 **Nota de risco de interpretacao:** um mesmo offset (`+0x25C`, `+0x9C`) tem significados diferentes em structs diferentes (aviso recorrente do projeto); a coincidencia numerica id == slot nesta cena nao deve ser generalizada.
+
+## 11. Captura dinamica com watchpoint (D) - sessao GDB real
+
+Apos autorizacao do usuario para reiniciar o Dolphin (registrada em AGENTS.md regra 15), o stub GDB foi habilitado (`GDBPort=2159`) e uma sessao persistente (`debugger_dolphin/rsp_watch.py`) manteve a conexao unica, armando watchpoints de ESCRITA em `0x804B9DC0`, `0x804B9DBC`, `0x8049B738` e `0x804B9E80` ANTES do boot e retomando a CPU.
+
+**Hits durante a interacao do jogador com NPC (D):**
+
+| PC do hit | LR | r3 | r4 (antes) | r5 (depois) | Cadeia de quadros |
+|---|---|---|---|---|---|
+| `0x8011F1F8` | `0x801CAE8C` | `0x804B9DB0` | `0x0D` | `0x13` | `0x801CAE58` -> `0x801CADF4` -> `0x801CAD38` |
+| `0x8011F1F8` | `0x801CAE8C` | `0x804B9DB0` | `0x12` | `0x13` | `0x801CAE64` -> `0x801CADF4` -> `0x801CAD38` |
+| `0x8011E570` | - | `0x92863000/60/E0` | - | - | `0x8011E5C4` -> `0x8011F4B4`/`0x801CAE8C` |
+
+**Resolucao em simbolos (C):**
+- `0x8011F1F8` esta dentro de `FUN_8011F1E0` (`0x8011F1E0`, 40 B): setter de estado - se `obj+0x58 != 0` e `obj+0xC != estado`: grava `obj+0xC = estado`, `obj+0x5C = (float)param`, chama `FUN_8011F1D8(obj,3)` (`decomp_008.c:17805-17818`).
+- O objeto base e `0x804B9DB0` (= `0x804B9DA0 + 0x10`, sub-objeto do gerenciador de scripts cujo endereco `-0x7fb46260` aparece em `FUN_8010A6F4`).
+- Chamador imediato: `FUN_801CAE20` (`decomp_015.c:10622-10643`) -> `FUN_8011F1E0(FLOAT_80575e60, 0x804B9DB0, uVar1)`; `uVar1` vem de `FUN_801CAE9C`/`FUN_801CB0A0`/`FUN_801CB2C4` conforme `param_3`.
+- Camadas: `FUN_801CAD04` (0x801CAD38) -> `FUN_801CADB0` (0x801CADF4) -> `FUN_801CAE20` (0x801CAE8C).
+- `0x8011E570` esta dentro de `FUN_8011E540` (`decomp_008.c:17249`): substitui um objeto numa estrutura (`*param_1 = param_2; (**(...)(*param_2 + 8))(param_2)`).
+
+**Interpretacao (H, nao provada):** a cadeia `FUN_801CAD04 -> FUN_801CADB0 -> FUN_801CAE20 -> FUN_8011F1E0` parece ser a maquina de estados da janela de texto/dialogo, alimentada pelo estado calculado em `FUN_801CB2C4`. Falta decompor essas funcoes a fundo para confirmar a semantica e achar onde o NPC e escolhido.
+
+**O que NAO foi observado:** nenhuma escrita em `0x8049B738` durante a conversa do jogador (o watchpoint da §10 nao disparou na interacao real) - reforca que aquele sorteio e de conversa ambiente, nao do dialogo do jogador.
+
+**Sessao GDB:** `rsp_watch.py` (PID 27640) mantem o stub; log em `.tmp5/watch_sessao2.log`. Nenhum `Z0` foi usado; apenas watchpoints Z2 de escrita.
