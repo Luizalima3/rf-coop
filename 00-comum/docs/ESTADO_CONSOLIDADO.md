@@ -1,4 +1,17 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (22/12/2026, Tarefa 64) - REORIENTACAO PARA O AVATAR REAL:**
+> Rota ESCOLHIDA **A** (ator derivado do protagonista, dirigido pelas ENTRADAS do grafo de
+> animacao, IA/input locais desligados). B (Player Object) CONGELADA; C (recomp) NAO AGORA
+> (RFFRecomp so chega ao titulo); D (NPC atual) apenas transporte/validacao.
+> Regra: pose copiada NAO prova animacao; pipeline do ator humanoide =
+> `FUN_80094864` -> `FUN_800F31D8` -> `FUN_800F2E7C`/`FUN_800F3044`.
+> CONTRADICAO aberta (P): `ator+0x25C` leu `0x21` no NPC natural do slot 5 (boot atual),
+> contra `def[0x1B]+4 = 5` (T62) - campo precisa nova prova.
+> Medicao read-only (PID 22812): jogador grupo `0x7`, gate `0x1`, ids globais `0x2E8`;
+> slot 5 grupo `0x21`, gate `3`, ids mistos.
+> Proximo marco: avatar reproduzir idle/andar/correr/direcao por entradas do grafo,
+> sem IA, sem input local, Player intacto. Suite **777 passed**. Detalhe:
+> `investigacao/TAREFA_64_REORIENTACAO_AVATAR_JOGAVEL.md`.
 > **ATUALIZACAO (22/12/2026, Tarefa 62) - IDENTIDADE DO INTERLOCUTOR RESOLVIDA (C+D):**
 > `ator+0x25C` = ID de personagem/NPC = campo `+4` da def da CLASSE do slot
 > (`FUN_8007DAD4(n)=0x803369D8+n*0x18`; escrita em `FUN_80093AD4`). Nao e o slot (R).

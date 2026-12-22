@@ -1,5 +1,11 @@
 # Regras técnicas do RF-Coop (atualizado 22/12/2026)
 
+> **ATUALIZACAO (22/12/2026) - Tarefa 64 (REORIENTACAO: avatar real do 2o jogador):**
+> - Rota ESCOLHIDA: **A** - ator derivado do protagonista (PC00N) dirigido pelas ENTRADAS do grafo de animacao, IA/input locais desligados. B (Player Object) CONGELADA; C (recomp) NAO AGORA (RFFRecomp so chega ao titulo); D (NPC atual) = ferramenta temporaria.
+> - Regra de animacao: pose copiada NAO prova animacao; o pipeline dos atores humanoides e `FUN_80094864` -> `FUN_800F31D8` -> `FUN_800F2E7C`/`FUN_800F3044` (NAO o do Player Object).
+> - CONTRADICAO aberta (P): `ator+0x25C` leu `0x21` no NPC natural do slot 5 neste boot, contra `def[0x1B]+4 = 5` da T62 -> o campo NAO pode ser base de arquitetura sem nova prova.
+> - Proximo marco: avatar reproduzir idle/andar/correr/direcao por entradas do grafo, sem IA, sem input local, Player intacto. Detalhe: `investigacao/TAREFA_64_REORIENTACAO_AVATAR_JOGAVEL.md`.
+>
 > **ATUALIZACAO (22/12/2026) - Tarefa 62 (validacao do caminho Y e da identidade; somente leitura):**
 > - **`ator+0x25C` RESOLVIDO (C+D):** e o **ID de personagem/NPC** = campo `+4` da entrada de def da CLASSE do slot (`FUN_8007DAD4(n)=0x803369D8+n*0x18`; escrita em `FUN_80093AD4`, `decomp_003.c:9333`). Nao e o numero do slot (R).
 > - Lido em RAM: puppet (classe 0x1B) -> `def[0x1B]+4 = 5` = `+0x25C = 5`; jogador (classe 0x26) -> `def[0x26]+4 = 7` = `+0x25C = 7`. A entrada por SLOT tem `+4 = 30` (nao bate).

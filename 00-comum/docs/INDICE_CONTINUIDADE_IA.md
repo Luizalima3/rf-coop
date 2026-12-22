@@ -1,5 +1,10 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
+> **TAREFA 64 (22/12/2026) - REORIENTACAO: AVATAR REAL DO 2o JOGADOR (LEIA PRIMEIRO):**
+> Rota ESCOLHIDA **A**: ator derivado do protagonista (PC00N) dirigido pelas ENTRADAS do grafo de animacao, IA/input locais desligados. B (Player Object) CONGELADA; C (recomp) NAO AGORA; D (NPC atual) apenas ferramenta.
+> Regra: pose copiada NAO prova animacao; pipeline do ator humanoide = `FUN_80094864` -> `FUN_800F31D8` -> `FUN_800F2E7C`/`FUN_800F3044` (NAO o do Player Object).
+> CONTRADICAO aberta (P): `ator+0x25C` = `0x21` no NPC natural do slot 5 vs `def[0x1B]+4 = 5` (T62).
+> Proximo marco: avatar reproduzir idle/andar/correr/direcao por entradas do grafo, sem IA, sem input local, Player intacto. Detalhe: `investigacao/TAREFA_64_REORIENTACAO_AVATAR_JOGAVEL.md`.
 > **TAREFA 62 (22/12/2026) - IDENTIDADE DO INTERLOCUTOR RESOLVIDA (C+D):**
 > `ator+0x25C` = ID de personagem/NPC da CLASSE do slot (`def[classe]+4`; `FUN_8007DAD4(n)=0x803369D8+n*0x18`; escrita em `FUN_80093AD4`). Nao e slot (R).
 > Puppet classe `0x1B` -> `+0x25C=5` (Bianca) -> `FUN_8013E2B4` -> script `0x1198`; jogador classe `0x26` -> `+0x25C=7` -> script `0x119A`.

@@ -33,6 +33,8 @@ O objetivo de longo prazo é permitir que duas pessoas cooperem com personagens 
 Cada marco precisa de validação apropriada: os testes offline não provam comportamento visual ou funcionamento dentro do Dolphin.
 
 ## Estado atual
+> **T64 (22/12/2026):** rota do 2º jogador reorientada para **A - ator derivado do protagonista** dirigido pelas entradas do grafo de animação (IA/input locais desligados). O puppet atual é NPC com pose copiada; não é o segundo jogador. Player Object (B) congelado. Detalhe: `00-comum/docs/investigacao/TAREFA_64_REORIENTACAO_AVATAR_JOGAVEL.md`.
+
 | Área | Situação |
 |---|---|
 | Dois Dolphins com perfis/controles independentes | Demonstrado; evidências em `SESSAO_18_12_DOIS_DOLPHINS.md` |
