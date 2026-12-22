@@ -149,3 +149,22 @@ def test_interpolacao_rejeita_atraso_negativo():
     r = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: 1000.0)
     with pytest.raises(pc.ProtocoloErro, match="atraso"):
         r.interpolado(atraso_ms=-1)
+
+
+def test_receptor_aceita_rollover_u32_e_rejeita_pacote_antigo():
+    r = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: 1000.0)
+    assert r.aceitar(_pacote(seq=0xFFFFFFFE)) is not None
+    assert r.aceitar(_pacote(seq=0xFFFFFFFF)) is not None
+    assert r.aceitar(_pacote(seq=0)) is not None
+    assert r.ultimo_seq == 0
+    assert r.aceitar(_pacote(seq=0xFFFFFFFF)) is None
+    assert r.aceitar(_pacote(seq=0)) is None
+    assert r.aceitar(_pacote(seq=1)) is not None
+    assert r.rejeitados["ordem"] == 2
+
+def test_receptor_rejeita_distancia_ambigua_de_meio_espaco_u32():
+    r = pc.Receptor(SESSAO, jogador_local=0, relogio=lambda: 1000.0)
+    assert r.aceitar(_pacote(seq=7)) is not None
+    assert r.aceitar(_pacote(seq=(7 + 0x80000000) & 0xFFFFFFFF)) is None
+    assert r.ultimo_seq == 7
+    assert r.rejeitados["ordem"] == 1

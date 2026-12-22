@@ -10,6 +10,11 @@ FORMATO = '>4sB16sBIQIHB3x3f'
 TAMANHO = struct.calcsize(FORMATO)
 JOGADORES = (0, 1)
 
+
+def _sequencia_mais_nova(candidata: int, referencia: int) -> bool:
+    # Compara u32 em aritmetica modular (RFC 1982, metade do espaco).
+    diferenca = (candidata - referencia) & 0xFFFFFFFF
+    return 0 < diferenca < 0x80000000
 class ProtocoloErro(Exception):
     pass
 @dataclass(frozen=True)
@@ -87,7 +92,8 @@ class Receptor:
         if msg.jogador == self.jogador_local:
             self.rejeitados['proprio'] += 1
             return None
-        if msg.seq <= self.ultimo_seq:
+        if (self.ultimo_seq >= 0
+                and not _sequencia_mais_nova(msg.seq, self.ultimo_seq)):
             self.rejeitados['ordem'] += 1
             return None
         agora_ms = int(self.relogio() * 1000)

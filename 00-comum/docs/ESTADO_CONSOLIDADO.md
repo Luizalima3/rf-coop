@@ -1,5 +1,13 @@
 # ESTADO CONSOLIDADO - RF-Coop
-
+> **ATUALIZACAO (22/12/2026, Tarefa 55) - ROLLOVER DA SEQUENCIA RFCP:** receptor
+> compara `seq` u32 em aritmetica modular; aceita o rollover `0xFFFFFFFF -> 0`,
+> rejeita duplicatas/antigas e a distancia ambigua de meia faixa. Testes novos
+> offline; suite completa **673 passed in 18.44s**, `py_compile` OK.
+> Nenhum Dolphin aberto/conectado, nenhuma escrita em RAM/mailbox; sem commit/push.
+> `REUTILIZACAO_SLOT5_COMPROVADA` continua False; bloqueio de `--apply` intacto.
+> Validacao com dois endpoints reais continua pendente (os endpoints escrevem
+> mailbox2). Detalhe: `investigacao/TAREFA_55_ROLLOVER_SEQUENCIA_RFCP.md`.
+>
 > **ATUALIZACAO (21/12/2026, Tarefa 54) - REFERENCIAS EXTERNAS, FERRAMENTAS DE RE E
 > DEBUGGER DAP:** preparo do ambiente de engenharia reversa reproduzivel. DOL
 > conferido (sha256 `6257218c...cae11`, sha1 `a6b300b1...435b`). Clones externos

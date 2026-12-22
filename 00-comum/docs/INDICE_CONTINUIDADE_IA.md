@@ -1,5 +1,10 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
-
+> **TAREFA 55 (22/12/2026) - ROLLOVER RFCP:** receptor agora compara `seq` u32 em
+> aritmetica modular; aceita `0xFFFFFFFF -> 0`, rejeita duplicatas/antigas e a
+> distancia ambigua de meia faixa. Testes offline: suite **673 passed**; sem
+> execucao nos Dolphins e sem escrita. Detalhe:
+> `investigacao/TAREFA_55_ROLLOVER_SEQUENCIA_RFCP.md`.
+>
 > **TAREFA 54 (21/12/2026) - REFERENCIAS EXTERNAS + DAP:** ambiente de RE preparado.
 > Clones fixados em `%LOCALAPPDATA%\rf-coop-cache` (RFFRecomp `ef3ad325`,
 > Wii-Kaitai `0582cb39`, miorom `0e0a5868`, dolphin-dap `ed0db509`,
