@@ -9,7 +9,7 @@ dialogo esta aberto.
 
 Metodo (SOMENTE LEITURA; as teclas sao input do jogo, nao escrita em RAM):
   1. varre MEM1 por "Bianca" em UTF-16-BE com o jogo OCIOSO (sem dialogo);
-  2. injeta A (tecla X, binding do GCPad1) para abrir o dialogo com o puppet;
+  2. injeta Y (tecla de interacao com NPCs) para abrir o dialogo com o puppet;
   3. varre de novo; enderecos NOVOS no dialogo = candidatos;
   4. fecha com B (Z) x3 e repete para filtrar ruido;
   5. revalida cada endereco sobrevivente lendo o texto e classificando
@@ -20,7 +20,9 @@ estaveis - entrada da Fase 2 (watchpoint GDB, capturar_escritor_talk.py).
 
 Uso:
   python localizar_buffer_nome_talk.py --pid 10832 --hwnd <handle>
+  python localizar_buffer_nome_talk.py --pid 10832 --hwnd <handle> --nao-assistido
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,11 +42,14 @@ user32 = ctypes.windll.user32
 user32.GetForegroundWindow.restype = ctypes.c_void_p
 user32.SetForegroundWindow.argtypes = [ctypes.c_void_p]
 user32.ShowWindow.argtypes = [ctypes.c_void_p, ctypes.c_int]
+user32.keybd_event.argtypes = [ctypes.c_uint, ctypes.c_uint, ctypes.c_uint, ctypes.c_uint]
+user32.keybd_event.restype = None
 
 NOME_PADRAO = "Bianca"
 CHUNK = 0x400000
-VK_X, SC_X = 0x58, 0x2D   # botao A
-VK_Z, SC_Z = 0x5A, 0x2C   # botao B
+VK_Y, SC_Y = 0x59, 0x15   # botao Y (interagir com NPCs / abrir dialogo)
+VK_X, SC_X = 0x58, 0x2D   # botao A (map/return)
+VK_Z, SC_Z = 0x5A, 0x2C   # botao B (cancelar/fechar)
 SAIDA_PADRAO = (Path(__file__).resolve().parents[3] / "00-comum" /
                 "evidencias" / "controller_v2")
 
@@ -110,13 +115,30 @@ DISPATCHER_TOTAL = 0x80408264  # contador do dispatcher (T58: para em dialogo)
 
 
 def dialogo_aberto(s) -> bool:
-    """True se o laco do dispatcher esta parado (dialogo/menu)."""
+    """True se o dispatcher esta parado (dialogo/menu pausa o jogo)."""
     t1 = s.u32(DISPATCHER_TOTAL)
     if t1 is None:
         return False
     time.sleep(0.6)
     t2 = s.u32(DISPATCHER_TOTAL)
     return t2 is not None and t2 == t1
+
+
+def confirmar_dialogo(s) -> bool:
+    """Confirma que o dialogo esta aberto buscando por texto Bianca em areas conhecidas."""
+    padrao = utf16be_padrao(NOME_PADRAO)
+    areas_interface = [
+        0x80D02020,  # Area conhecida de nomes de NPCs (T58)
+        0x80D02000,
+        0x80D03000,
+    ]
+    
+    for endereco in areas_interface:
+        chunk = 0x1000
+        dados = s.ler(endereco, chunk)
+        if dados and padrao in dados:
+            return True
+    return False
 
 
 def esperar_dialogo(s, timeout: float) -> bool:
@@ -137,13 +159,18 @@ def main(argv=None) -> int:
     p.add_argument("--repeticoes", type=int, default=2)
     p.add_argument("--saida", type=Path, default=None)
     p.add_argument("--assistido", action="store_true",
-                   help="nao injeta teclas: o OPERADOR abre o dialogo no controle; "
-                        "a ferramenta detecta a abertura pelo dispatcher")
+                   help="o OPERADOR abre o dialogo no controle; "
+                        "a ferramenta detecta a abertura e captura (padrao)")
+    p.add_argument("--nao-assistido", action="store_true",
+                   help="injeta teclas automaticamente (modo nao recomendado para automao)")
     a = p.parse_args(argv)
 
     s = SessaoLeitura(pid=a.pid)
     padrao = utf16be_padrao(a.nome)
-    if not a.assistido and not focar(a.hwnd):
+    
+    modo_assistido = a.assistido or not a.nao_assistido
+    
+    if not modo_assistido and not focar(a.hwnd):
         print("ERRO: sem foco na janela")
         return 1
 
@@ -152,21 +179,39 @@ def main(argv=None) -> int:
 
     acumulado: set[int] | None = None
     for rep in range(a.repeticoes):
-        if a.assistido:
-            print("  rep %d: ABRA O DIALOGO com o puppet (A no controle)..." % (rep + 1))
+        if modo_assistido:
+            print("  rep %d: ABRA O DIALOGO com o puppet (Y no controle)..." % (rep + 1))
             if not esperar_dialogo(s, timeout=120.0):
-                print("  dialogo nao abreu no tempo; pulando repeticao")
+                print("  dialogo nao abriu no tempo; pulando repeticao")
                 continue
+            # Confirmar que o dialogo realmente abriu (texto visivel)
+            if not confirmar_dialogo(s):
+                print("  AVISO: dispatcher parou mas texto do dialogo nao encontrado")
+                # Ainda assim consideramos aberto para prosseguir
         else:
-            tecla(VK_X, SC_X)
-            time.sleep(0.5)
+            print("  rep %d: injetando tecla Y para abrir dialogo..." % (rep + 1))
+            tecla(VK_Y, SC_Y)
+            time.sleep(1.0)
+            # Verificar se dispatcher parou apos injecao
+            if not dialogo_aberto(s):
+                print("  AVISO: dispatcher nao parou apos Y; tentando tecla X...")
+                tecla(VK_X, SC_X)
+                time.sleep(1.0)
+                if not dialogo_aberto(s):
+                    print("  ERRO: nenhuma tecla abriu dialogo; pulando repeticao")
+                    continue
+            # Confirmar que o dialogo esta aberto
+            if not confirmar_dialogo(s):
+                print("  AVISO: dispatcher parou mas texto do dialogo nao encontrado")
+        
         aberto = varrer_texto(s, padrao)
         novos = diff(aberto, ocioso)
         print("  rep %d: %d ocorrencias com dialogo, %d novas" %
               (rep + 1, len(aberto), len(novos)))
         novos_ids = set(novos)
         acumulado = novos_ids if acumulado is None else (acumulado & novos_ids)
-        if a.assistido:
+        
+        if modo_assistido:
             print("  FECHE o dialogo (B) e aguarde...")
             time.sleep(4.0)
         else:
@@ -190,7 +235,7 @@ def main(argv=None) -> int:
         },
     }
     destino = a.saida or (SAIDA_PADRAO / ("buffer_nome_talk_%s.json" %
-                                           datetime.now().strftime("%Y%m%d_%H%M%S")))
+                               datetime.now().strftime("%Y%m%d_%H%M%S")))
     destino.write_text(json.dumps(resultado, indent=2, ensure_ascii=False),
                        encoding="utf-8")
     print("candidatos estaveis: %s" %
