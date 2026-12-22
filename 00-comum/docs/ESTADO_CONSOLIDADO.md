@@ -1,4 +1,12 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (22/12/2026, Tarefa 61) - ENCERRAR BECO DA T60 + MAPEAR AVATAR REMOTO:**
+> Premissas da T60 REFUTADAS: botão A abre diálogo (R); heurística do dispatcher pausa (R); nova cópia de "Bianca" ao abrir diálogo (R).
+> FATOS (C/D): botão de interação = Y (perfil dolphin2 = tecla S via GCPadNew.ini); dispatcher NÃO pausa no diálogo; 170 ocorrências de "Bianca" ocioso / 0 novas; identidade = slot da cena via `ator+0x25C` → `FUN_8013E2B4`; `FUN_8013DD20` → `FUN_8014D9A4` → `FUN_8010A6F4`; nenhum ponteiro de nome nos atores/entrada de cena; watchpoint Z3 no componente de animação é o próximo passo decisivo.
+> Caminho de interação mapeado: Y (S) → `FUN_8013DD20` → `FUN_8014D9A4(0x36)` bitmap global → `FUN_8013E2B4(ator+0x25C=slot)` → `FUN_8010A6F4(script_id)` → diálogo lê tabela `0x80D02020`.
+> Rota A (ator de cutscene baseado no protagonista) RECOMENDADA: spawn nativo D, pose D, posição/yaw D; falta animação nativa + congelar IA + item.
+> Rota B (Player Object) CONGELADA: singleton global, 42 leitores não parametrizados, teardown modo 1.
+> Ferramentas T60 classificadas: `localizar_buffer_nome_talk.py` obsoleta; `diff_estruturas_talk.py`/`capturar_texto_ui.py` úteis; `capturar_escritor_talk.py` incompleta (sequência errada); `rsp_daemon.py` travado.
+> Suite **770 passed**. Detalhe: `investigacao/TAREFA_61_ENCERRAR_BECO_T60_MAPEAR_AVATAR.md`.
 > **ATUALIZACAO (22/12/2026, Tarefa 60) - GATE REAL DO TALK PREPARADO (nao executado):**
 > Fase 1 (localizar buffer do nome do interlocutor por varredura A/B ocioso x dialogo,
 > somente leitura) e Fase 2 (watchpoint de hardware Z2 no buffer via GDB stub) com 16
