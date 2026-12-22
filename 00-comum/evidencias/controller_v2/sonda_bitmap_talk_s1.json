@@ -1,0 +1,13 @@
+{
+  "quando": "2026-12-22T16:55:17",
+  "pid": 12884,
+  "bitmap": "0x8049287e",
+  "janela_bytes": 16,
+  "amostras": 533,
+  "hz": 30.0,
+  "bits_ligados": {},
+  "bit_0x36_esperado": {
+    "byte": 6,
+    "mascara": "0x40"
+  }
+}
