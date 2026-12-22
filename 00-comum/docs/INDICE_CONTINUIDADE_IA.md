@@ -1,4 +1,10 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
+> **ATUALIZACAO (22/12/2026) - Tarefa 66 (fluxo de locomocao, grafo e IA) - ULTIMA ETAPA: T65 (183442ca):**
+> - T65: slot 5 estava INATIVO; sem contradicao T62 x T64. Classe do jogador = **0x23** (de ator+0xAC; o 0x26 anterior era derivacao manual errada).
+> - T66 (C): FUN_80074EB8 despacha atores E Player Object pela MESMA interface de vtable (+0x54/+0x0C/+0x10); FUN_80094864 grava o id de animacao em **DAT_8049B004[grupo*0x38+comp*4]** (grupo = ator+0x25C); FUN_800F31D8 avalia o componente (gate ator+0x144; +0x98 = marcador 1/0); FUN_800F2E7C resolve trilhas HXAB por chave de 4 ints.
+> - Respostas: A) dados minimos = grupo, ids por componente, tempo/fase (P), pos+yaw - nao basta stick/TRS; B) PARCIAL - pipeline e por ator, mas separar IA sem desligar animacao segue P; C) classe 0x23 INCONCLUSIVA; D) Rota A INCONCLUSIVA (tabela de animacao e global por grupo - caminho tecnico, nao bloqueio).
+> - Detalhe: investigacao/TAREFA_66_FLUXO_LOCOMOCAO_GRAFO_IA.md. Suite 777 passed.
+
 
 > **TAREFA 64 (22/12/2026) - REORIENTACAO: AVATAR REAL DO 2o JOGADOR (LEIA PRIMEIRO):**
 > Rota ESCOLHIDA **A**: ator derivado do protagonista (PC00N) dirigido pelas ENTRADAS do grafo de animacao, IA/input locais desligados. B (Player Object) CONGELADA; C (recomp) NAO AGORA; D (NPC atual) apenas ferramenta.

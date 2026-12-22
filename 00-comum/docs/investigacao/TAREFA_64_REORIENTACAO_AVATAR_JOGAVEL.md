@@ -1,4 +1,5 @@
 # TAREFA 64 - REORIENTACAO: AVATAR REAL DO SEGUNDO JOGADOR
+> **CORRECAO (T65/T66):** a 'diferenca' registrada abaixo foi RESOLVIDA - o slot 5 estava INATIVO (template). Nao ha contradicao. A classe do jogador e `0x23` (de `ator+0xAC`), nao `0x26`.
 
 > Data: 22/12/2026. Natureza: reconciliacao documental, pesquisa externa (playbook local + consulta web), analise estatica (decomp) e leituras somente-leitura em instancia viva (PID 22812). Nenhuma escrita no jogo, nenhum spawn/despawn, nenhum hook.
 > Legenda: C = confirmado estaticamente · D = confirmado dinamicamente · O = apenas offline · H = hipotese · P = pendente · R = refutado.
