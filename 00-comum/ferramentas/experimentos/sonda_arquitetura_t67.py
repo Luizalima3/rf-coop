@@ -58,7 +58,6 @@ def main(argv=None) -> int:
         singleton = w("DAT_80571140 (Player Object)", SINGLETON)
         entrada = w("DAT_805711CC (input struct)", INPUT_STRUCT)
         indice = w("DAT_805711C8 (indice do jogador)", INPUT_INDICE)
-        canal1 = w("DAT_805711C8+4 (canal 1?)", INPUT_INDICE + 4)
 
         print("== pool ==")
         pool = [s.u32(POOL + i * 4) for i in range(33)]
@@ -90,7 +89,7 @@ def main(argv=None) -> int:
         destino.parent.mkdir(parents=True, exist_ok=True)
         destino.write_text(json.dumps({"pid": a.pid, "vivos": {str(k): "0x%08X" % v for k, v in vivos.items()},
                                        "singleton": singleton, "input": entrada, "indice": indice,
-                                       "canal1": canal1, "vtables": vt, "grupos": grupos},
+                                       "vtables": vt, "grupos": grupos},
                                       indent=2, ensure_ascii=False), encoding="utf-8")
         print("salvo:", destino)
         return 0

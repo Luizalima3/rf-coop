@@ -1,4 +1,10 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (22/12/2026) - Tarefa 68 (movimento real do ator protagonista) - ULTIMA ETAPA CONCLUIDA:**
+> - Correcoes da T67: `FUN_8013DD20` = estado de interacao/efeito + `FUN_80093790` (relogio HXAB), NAO leitor do analogico/locomocao; `DAT_80571140=0` foi UMA captura; `DAT_805711C8=0` = canal ativo 0 (existem KPAD por canal); campo `canal1` da sonda removido (+2 testes).
+> - Separados 5 processos: interacao/efeito (C), relogio HXAB (C), avaliacao de trilhas (C), movimento fisico (P), transformacao visual (C).
+> - Selecao de motion: `+0x54` -> `FUN_8013DF88` -> `FUN_800ED518`/`FUN_800ED39C` -> `FUN_800F33F8` (`ator+0x138`/`+0x100`, `FUN_80064C6C`) - C nas chamadas, P na semantica do indice.
+> - Escritores da posicao local: `FUN_800ED694` (script) C; locomocao normal PENDENTE. Sem captura PC/LR nesta sessao (sem stub/MCP).
+> - Detalhe: `investigacao/TAREFA_68_FLUXO_REAL_DE_MOVIMENTO_ATOR_PROTAGONISTA.md`.
 > **ATUALIZACAO (22/12/2026) - Tarefa 67 (decisao do objeto real do 2o jogador) - ULTIMA ETAPA CONCLUIDA:**
 > - Vtables revalidadas AO VIVO (D): ator 0x80363E80 +0x0C=0x8013DD20 / +0x10=0x800938DC; Player Object 0x80366250 +0x0C=0x800B3C44 / +0x10=0x800B5F28; entrada 0x803500D0 +0x0C=0x80067984 / +0x10=0x80067CF0.
 > - **DAT_80571140 = 0 em gameplay (D)** - o Player Object NAO conduz o jogador visivel em gameplay livre; o corpo visivel e o ator do slot 7 (vivo, classe 0x23, grupo 7).
