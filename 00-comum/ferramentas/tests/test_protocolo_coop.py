@@ -168,3 +168,40 @@ def test_receptor_rejeita_distancia_ambigua_de_meio_espaco_u32():
     assert r.aceitar(_pacote(seq=(7 + 0x80000000) & 0xFFFFFFFF)) is None
     assert r.ultimo_seq == 7
     assert r.rejeitados["ordem"] == 1
+
+
+import teste_loopback_rfcp as loopback  # noqa: E402
+
+
+def test_smoke_udp_real_bidirecional_loopback():
+    resultado = loopback.rodar_teste(amostras=64, seq_inicial=1234)
+    assert resultado.sucesso
+    assert resultado.enviadas == 128
+    assert resultado.pacotes_aceitos_lado_0 == resultado.pacotes_aceitos_lado_1 == 64
+    assert resultado.seq_inicial == 1234 and resultado.seq_final == 1297
+    assert not resultado.rollover_observado
+    assert resultado.endpoint_0.startswith("127.0.0.1:")
+    assert resultado.endpoint_1.startswith("127.0.0.1:")
+
+
+def test_smoke_udp_real_cobre_rollover_em_ambos_os_sentidos():
+    resultado = loopback.rodar_teste(amostras=4, seq_inicial=0xFFFFFFFE)
+    assert resultado.sucesso
+    assert resultado.enviadas == 8
+    assert resultado.pacotes_aceitos_lado_0 == resultado.pacotes_aceitos_lado_1 == 4
+    assert resultado.seq_final == 1
+    assert resultado.rollover_observado
+
+
+@pytest.mark.parametrize("kwargs, mensagem", [
+    ({"amostras": 0}, "amostras"),
+    ({"amostras": 100001}, "amostras"),
+    ({"amostras": 1.5}, "amostras"),
+    ({"seq_inicial": -1}, "seq_inicial"),
+    ({"seq_inicial": 0x1_0000_0000}, "seq_inicial"),
+    ({"timeout_s": 0}, "timeout_s"),
+    ({"timeout_s": float("inf")}, "timeout_s"),
+])
+def test_smoke_udp_valida_argumentos_sem_criar_socket(kwargs, mensagem):
+    with pytest.raises(ValueError, match=mensagem):
+        loopback.rodar_teste(**kwargs)

@@ -1,4 +1,18 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
+> **TAREFA 56 (22/12/2026) - smoke test de rede local:** criado `teste_loopback_rfcp.py`,
+> troca UDP bidirecional em sockets reais `127.0.0.1`, passa cada datagrama no receptor
+> RFCP real e valida origem/seq/jogador/XYZ. Execucao 5.000 por sentido: 10.000 enviados,
+> 5.000 aceitos por lado, rollover `0xFFFFFFFE -> 4997`, sem falha. Suite **682 passed**.
+> Nenhuma conexao/escrita no Dolphin; isso valida localhost, NAO LAN nem os endpoints
+> com escrita mailbox2. Detalhe `investigacao/TAREFA_56_SMOKE_TEST_UDP_RFCP.md`.
+>
+> **RECONCILIACAO DOCUMENTAL (22/12):** README e INDEX agora descrevem corretamente
+> a POC Memory-Sync com dois Dolphins (sem mundo compartilhado; endpoint não cria
+> puppet). Commit `8426470e` contém a T55. Estado DAP reconferido: sem MSVC/Qt,
+> build pendente; veja `GUIA_DEBUGGER_DOLPHIN_DAP.md`.
+>
+> **RECONCILIACAO (22/12/2026):** T55 esta incluida no HEAD `8426470e` (`main`/`origin/main`). O commit T55 tem data `2026-12-21 21:56 -0300`; `673 passed` foi reexecutado em 22/12. README e reconciliacoes documentais desta sessao estao locais e sem commit/push.
+>
 > **TAREFA 55 (22/12/2026) - ROLLOVER RFCP:** receptor agora compara `seq` u32 em
 > aritmetica modular; aceita `0xFFFFFFFF -> 0`, rejeita duplicatas/antigas e a
 > distancia ambigua de meia faixa. Testes offline: suite **673 passed**; sem

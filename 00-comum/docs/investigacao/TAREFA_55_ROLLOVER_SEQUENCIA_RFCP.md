@@ -1,8 +1,13 @@
 # TAREFA 55 — ROLLOVER DA SEQUÊNCIA RFCP
 >
-> 22/12/2026. Correção local/offline no receptor do protocolo Memory-Sync.
-> Nenhum Dolphin foi aberto, conectado ou manipulado; nenhuma RAM/mailbox foi
-> escrita. Sem commit/push.
+> A correção de código e os testes foram incluídos em `8426470ef5a916699a602548a783e68ca1427ec8`
+> (mensagem `casa`; autor/commit em 21/12/2026 21:56:16 -0300; HEAD local/remoto
+> verificado em 22/12). A data 22/12 abaixo é a data da verificação/teste nesta
+> sessão, não a data do commit. Correção local/offline no receptor do protocolo
+> Memory-Sync. Nenhum Dolphin foi aberto, conectado ou manipulado; nenhuma
+> RAM/mailbox foi escrita. A suíte foi reexecutada em 22/12 e passou (673 testes).
+> As reconciliações documentais atuais do README/índice/estado deste workspace
+> são alterações locais posteriores e ainda não foram commitadas/pushadas.
 
 ## Problema
 

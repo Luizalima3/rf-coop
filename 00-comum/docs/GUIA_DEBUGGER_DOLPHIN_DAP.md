@@ -52,18 +52,20 @@ Nunca substitua a instalação atual. Nunca modifique `dolphin1` ou
 Pré-requisitos do Dolphin: Visual Studio 2022 com carga de trabalho C++
 (x64), CMake, Qt 6 e um ambiente de linha de comando do desenvolvedor.
 
-Estado verificado neste ambiente (21/12/2026):
+Estado verificado neste ambiente em 21/12/2026 e reconferido em 22/12/2026:
 
 | Requisito | Estado |
 |---|---|
-| Windows 10 (10.0.19045), x64 | OK |
-| Git 2.49.0 | OK |
-| Node.js v24.11.1 / npm 11.6.1 | OK (MCP exige >= 22) |
-| Python 3.11.9 | OK |
-| CMake 4.0.2 | OK |
-| Espaço livre (C:) | ~101 GB |
-| Visual Studio / MSVC (`cl.exe`) | **AUSENTE** |
-| Qt | **AUSENTE** |
+| Windows x64 | OK |
+| Git / Python | Disponíveis |
+| CMake | Disponível (`cmake` encontrado no MSYS2 de devkitPro; gerador Visual Studio não disponível) |
+| Visual Studio Build Tools / MSVC (`cl.exe`, `vswhere`) | **AUSENTE** |
+| Qt 6 (`qmake`, `qtpaths`, `QT_DIR`, `CMAKE_PREFIX_PATH`) | **AUSENTE** |
+| Ninja / GCC MinGW | Disponíveis, mas não substituem automaticamente o toolchain/configuração Qt exigidos pelo preset validado |
+| Clone `dolphin-dap` | Presente no cache externo, HEAD `ed0db5096ed943c93d69e76a028f4880a73cdb9f` |
+| Submódulo `Externals/Qt` | Registrado no gitlink, porém não inicializado (status `-306289...`) |
+
+**Conclusão reconferida:** não executar configuração/build neste ambiente ainda. Faltam compilador e Qt; a pasta `Externals/Qt` vazia não fornece Qt. Não tentei inicializar submódulos nem alterar o cache do fork nesta verificação. Nenhuma instalação foi iniciada.
 
 Passos reproduzíveis [PENDENTE]:
 

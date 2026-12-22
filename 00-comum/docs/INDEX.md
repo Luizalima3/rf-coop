@@ -1,10 +1,9 @@
 # Documentação RF-Coop — Índice Oficial
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-15  
-> **Versão:** 2.1  
-> **Projeto:** RF-Coop — Cooperação local em Rune Factory Frontier NTSC-U  
-> **Arquitetura ativa:** Dolphin + PowerPC (Linha A) — ModernGekko não suporta hooks no estado atual
+> **Última atualização:** 2026-12-22 · **Versão:** 2.2
+> **Projeto:** RF-Coop — POC Memory-Sync para Rune Factory Frontier NTSC-U<br>
+> **Arquitetura ativa:** dois Dolphins independentes + bridge UDP + puppet local; não é multiplayer jogável ainda
 
 ---
 
@@ -13,11 +12,16 @@
 | Arquivo | Descrição | Prioridade |
 |---------|-----------|------------|
 | `ESTADO_CONSOLIDADO.md` | **Estado atual enxuto** — o que funciona, o que está pendente, próximos passos | 🔴 **LEIA PRIMEIRO** |
+| `INDICE_CONTINUIDADE_IA.md` | Estado corrente curto e como retomar a frente Memory-Sync | 🔴 Entrada rápida |
 | `PLANO_CONTINUACAO_RF_COOP.md` | Plano histórico detalhado (fases T1–T7) — **não ativo** | 🟢 Histórico |
 | `RECONCILIACAO_ESTADO_REPOSITORIO.md` | Estado do git, arquivos, divergências resolvidas | 🟡 Importante |
 | `RECONCILIACAO_DOCS_PASTA_LEGADO.md` | Reconciliação da pasta `docs/` (legado) com `00-comum/docs/` | 🟡 Importante |
 | `LOG.md` | Cronologia completa de sessões (histórico bruto) | 🟢 Referência |
 | `ESTADO_ATUAL.md` | Registro histórico de sessões (preservado, não alterado) | 🟢 Histórico |
+| `investigacao/TAREFA_56_SMOKE_TEST_UDP_RFCP.md` | Teste real de transporte UDP bidirecional em loopback, sem jogo | 🟢 Implementação atual |
+| `investigacao/TAREFA_55_ROLLOVER_SEQUENCIA_RFCP.md` | Rollover modular da sequência RFCP | 🟢 Implementação atual |
+| `investigacao/TAREFA_54_REFERENCIAS_EXTERNAS_DAP.md` | Inventário externo e estado da integração DAP/MCP | 🟢 Investigação atual |
+| `investigacao/SESSAO_18_12_DOIS_DOLPHINS.md` | Evidências da POC Memory-Sync XYZ | 🔴 Referência de estado |
 
 ---
 
@@ -27,6 +31,7 @@
 00-comum/docs/
 ├── INDEX.md                      ← Este arquivo
 ├── ESTADO_CONSOLIDADO.md         # Estado atual (entrada principal)
+├── INDICE_CONTINUIDADE_IA.md     # Estado corrente curto / retomada
 ├── PLANO_CONTINUACAO_RF_COOP.md  # HISTÓRICO (não ativo; ver PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER)
 ├── RECONCILIACAO_ESTADO_REPOSITORIO.md
 ├── LOG.md                        # Histórico cronológico
@@ -140,6 +145,10 @@
 │   ├── RELATORIO_SESSAO_20261215_FASE_B.md  # Execução 2 fase B: carga por teclado OK, jogo não chegou ao estado jogável (15/12)
 │
 ├── investigacao/                 # Investigações técnicas detalhadas
+│   ├── TAREFA_56_SMOKE_TEST_UDP_RFCP.md                # Smoke test UDP bidirecional real em loopback
+│   ├── TAREFA_55_ROLLOVER_SEQUENCIA_RFCP.md           # Receptor RFCP aceita rollover u32; offline
+│   ├── TAREFA_54_REFERENCIAS_EXTERNAS_DAP.md           # Referências, ferramentas e estado do debugger DAP
+│   ├── SESSAO_18_12_DOIS_DOLPHINS.md                   # Evidências da POC Memory-Sync XYZ
 │   ├── AUDITORIA_CRIACAO_ATOR_E_CONTROLADOR_11_12.md # Caminho nativo de criacao de ator + controlador P2 (AppHang congelado)
 │   ├── POC1_INPUT_ARENA_18_12.md                      # POC-1 executada 18/12: escrita ch1 OK; estrategia C negativa (gate um bit 0x20)
 │   ├── POC1_ESCOPO_PROVADO_18_12.md                   # (RETRATADO) tentativa de prova do escopo — ver rodada final

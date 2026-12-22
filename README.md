@@ -1,6 +1,7 @@
 ﻿# 🎮 RF-Coop
+**POC experimental de Memory-Sync Co-op para Rune Factory: Frontier (Wii, NTSC-U): duas instâncias Dolphin independentes trocam posição; cada uma representa o jogador remoto com um puppet local.**
 
-**Cooperação local verdadeira em Rune Factory: Frontier (Wii, NTSC-U), no Dolphin: dois personagens independentes, um único mundo compartilhado.**
+> Ainda não é multiplayer jogável: o mundo/save não é compartilhado e orientação, animação, interação cooperativa e transições coerentes continuam pendentes. O estado técnico atual e suas evidências estão em [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md).
 
 ![Status](https://img.shields.io/badge/status-experimental-yellow)
 ![Plataforma](https://img.shields.io/badge/plataforma-Dolphin%20%2F%20Wii-blue)
@@ -9,86 +10,43 @@
 ---
 
 ## Sobre o projeto
+O RF-Coop é um projeto de modding e engenharia reversa para **Rune Factory: Frontier**. A frente ativa é **Memory-Sync Co-op**: cada pessoa joga numa instância Dolphin independente, e uma bridge UDP transmite o estado de posição para um ator puppet na outra instância. A exploração antiga de dois Player Objects dentro de um Dolphin é histórica, não é o caminho principal.
 
-O RF-Coop é um projeto de modding e engenharia reversa para **Rune Factory: Frontier** com um objetivo simples de enunciar e difícil de realizar: permitir que **duas pessoas joguem juntas na mesma instância do jogo**, cada uma controlando um personagem de verdade, sem abrir dois emuladores e sem duplicar o mundo.
+Há uma POC real de sincronização bidirecional XYZ demonstrada durante 180 segundos. O endpoint lê a posição autoritativa do jogador local, recebe a posição remota e aplica XYZ ao puppet pela mailbox2; valida PID explícito, identidade do ator, vtable `0x80363E80`, estado vivo e raiz visual. **O endpoint não cria o puppet**: ele precisa já existir e ser válido no slot 5.
 
-> **Arquitetura vigente (18/12/2026) - Memory-Sync Co-op com dois Dolphins:**
-> a frente principal agora usa **duas instâncias independentes** do jogo (cada uma
-> com seu diretório de usuário e save) conectadas por uma bridge, com o jogador
-> remoto representado por um **puppet** (ator criado no jogo local). A
-> investigação anterior de dois Player Objects numa única instância permanece
-> como histórico.
+Esta POC prova sincronização de posição, não um jogo cooperativo completo. As duas instâncias mantêm seus próprios saves e mundos; não há autoridade ou reconciliação de cena/progressão compartilhada. Estado e evidências atualizados: [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md), [`00-comum/docs/INDICE_CONTINUIDADE_IA.md`](00-comum/docs/INDICE_CONTINUIDADE_IA.md) e [`00-comum/docs/investigacao/SESSAO_18_12_DOIS_DOLPHINS.md`](00-comum/docs/investigacao/SESSAO_18_12_DOIS_DOLPHINS.md).
 
-> **Atualização 19/12/2026:** a frente atual é de dois Dolphins independentes com puppet local
-> (posição XYZ sincronizada por UDP). O texto abaixo sobre "uma única instância" descreve a
-> frente histórica de dois Player Objects, preservada como histórico. Ainda **não** é
-> multiplayer jogável: rotação, animação, mundo compartilhado e interface continuam pendentes.
- Estado e evidências em `00-comum/docs/ESTADO_CONSOLIDADO.md`
-> (bloco corrente) e `00-comum/docs/relatorios/CONSOLIDADO_SESSAO_15_18_12.md`.
+## Roteiro para multiplayer jogável
+O objetivo de longo prazo é permitir que duas pessoas cooperem com personagens próprios e um mundo coerente. A arquitetura atualmente demonstrada usa dois Dolphins, portanto “mundo compartilhado” ainda é requisito de produto, não funcionalidade implementada.
 
-
-A meta não é netplay nem espelhar uma segunda tela. É fazer o jogo hospedar **dois jogadores simultâneos**: dois controles, dois estados de personagem, dois corpos visíveis, e um único mapa com os mesmos NPCs, eventos e progressão.
-
-O projeto está em **fase de investigação e planejamento técnico**. Ainda **não existe um segundo jogador funcional** nem uma POC aprovada.
-
-## Visão do resultado esperado
-
-```
-Controle 1 ──▶ Personagem 1 (Raguna) ─┐
-                                      ├──▶ Mundo único: mapa, NPCs, eventos, progressão
-Controle 2 ──▶ Personagem 2 ───────────┘
-```
-
-- Cada jogador tem **movimento, colisão, animação e ações próprios**.
-- Os dois personagens são **visíveis ao mesmo tempo**.
-- O mundo, o mapa e os NPCs são **compartilhados**.
-- As interações e a progressão devem continuar coerentes para ambos.
-
-A câmera dupla e a interface para dois jogadores ainda não têm solução definida.
-
-## Funcionalidades planejadas
-
-| Funcionalidade | Situação |
+| Marco | Estado real |
 |---|---|
-| Dois personagens independentes na mesma instância | Planejado |
-| Dois controles com input separado | Planejado |
-| Mundo, mapa e NPCs compartilhados | Planejado |
-| Interações e progressão compatíveis com coop | Planejado |
-| Câmera para dois jogadores | Em estudo |
-| Interface/HUD para dois jogadores | Em estudo |
+| Instâncias e controles independentes | Demonstrado em dois perfis Dolphin |
+| Bridge UDP e troca bidirecional XYZ | POC real, teste simultâneo de 180 s |
+| Puppet local | Visível e posicionado em evidências anteriores; endpoint valida, mas não cria |
+| Orientação e animação remotas | Não sincronizadas |
+| Puppet reproduzível e ciclo de vida seguro | Bloqueado; primeira construção/reutilização do slot 5 não comprovada |
+| Colisão, interação e ações cooperativas | Não implementadas como jogador remoto |
+| Mundo/save compartilhado e transições | Não implementados |
+| HUD/câmera para duas pessoas | Sem solução definida |
 
-> Planejado significa **projetado**, não implementado.
+Cada marco precisa de validação apropriada: os testes offline não provam comportamento visual ou funcionamento dentro do Dolphin.
 
 ## Estado atual
-
-| Etapa | Estado |
+| Área | Situação |
 |---|---|
-| Engenharia reversa do subsistema de input | ✅ Concluída (estática) |
-| Engenharia reversa do Player Object | ✅ Concluída (estática) |
-| Identidade do corpo visível de Raguna | 🔍 Em investigação |
-| Associação Player Object ↔ ator do mundo | 🔍 Em investigação |
-| Plano técnico de implementação | ✅ Concluído |
-| Implementação de um segundo Player | 🟡 Substituída na frente principal por puppet (ator remoto) em dois Dolphins; a duplicação de Player Object segue histórica |
-| Segundo controle funcional em runtime | ✅ POC: dois Dolphins independentes, controles exclusivos medidos (19/12) |
-| Validação dinâmica do coop | 🟡 POC de puppet: sincronização XYZ bidirecional (direta e UDP) validada por 180 s; não é multiplayer jogável |
+| Dois Dolphins com perfis/controles independentes | Demonstrado; evidências em `SESSAO_18_12_DOIS_DOLPHINS.md` |
+| UDP Memory-Sync bidirecional XYZ | Demonstrado em teste simultâneo de 180 s; não equivale a netcode completo |
+| Endpoint | PID explícito; lê posição local e escreve somente mailbox2 do puppet remoto após validações |
+| Criação do puppet pelo endpoint | Não existe; requer ator previamente vivo/válido no slot 5 |
+| Construção/reutilização segura do slot 5 | Não comprovada; `REUTILIZACAO_SLOT5_COMPROVADA = False`; ferramenta `--apply` permanece bloqueada |
+| Animação, orientação e ações do puppet | Não implementadas |
+| Mundo/save coerentes entre instâncias | Não implementados |
+| Debugger Dolphin DAP | MCP preparado; fork DAP ainda sem build/handshake real (MSVC/Qt ausentes no ambiente registrado) |
 
-**O que já está estabelecido (evidência estática):**
+O mapa externo de recompilação e os achados estáticos ajudam a orientar investigação, mas endereço ou nome coincidente não prova semântica. A Tarefa 53 não localizou o laço de fetch/decode dos scripts; não interpretar bytes de comando isolados. A Tarefa 55 corrigiu a comparação modular da sequência u32 RFCP, com **673 testes offline aprovados**; ainda não houve novo teste dos dois endpoints em jogo.
 
-- A infraestrutura nativa de input lê **quatro canais** de controle.
-- A **fábrica do Player Object** foi identificada, assim como o **caminho nativo de update** e o integrador de movimento.
-- A **lista de registro** de objetos aceita múltiplos nós.
-- A **tabela de ações** do Player: 36 ações e 76 métodos únicos; a auditoria de assembly não encontrou escrita no objeto de ação nem nos globais auditados, mas a profundidade dos callbacks continua pendente.
-- Existem **estado global** (ponteiro do Player, índice de input, bitmap de botões) e um problema de **identidade no teardown** que precisam ser resolvidos.
-
-**O que ainda não está comprovado:**
-
-- Dois Player Objects funcionando ao mesmo tempo.
-- Movimento independente para o segundo personagem.
-- Segundo controle funcionando em runtime no Dolphin.
-- Corpo visível independente para o segundo jogador.
-- Câmera dupla e transições de área com dois personagens.
-
-> Engenharia reversa concluída **não** significa implementação iniciada, e planejamento concluído **não** significa funcionalidade testada ou validada.
+**Não comprovado como multiplayer jogável:** segundo personagem autônomo, animação/ações remotas, colisão cooperativa, mundo compartilhado, progressão comum, transições de área, HUD/câmera para dois jogadores ou instalação/release para usuários.
 
 ## Arquitetura e tecnologias
 
@@ -102,7 +60,7 @@ A câmera dupla e a interface para dois jogadores ainda não têm solução defi
 | **C++** | Monitor de leitura (somente leitura) usado em medições |
 | **Gecko / ModernGekko / módulo PowerPC** | Frentes de implementação estudadas no repositório |
 
-A investigação é **somente leitura**: nenhuma modificação do jogo é aplicada nesta fase.
+O desenvolvimento combina engenharia reversa estática, testes offline e POCs de runtime controladas. Escritas no jogo são operações separadas, de risco e autorização explícita; a POC Memory-Sync já usou a mailbox2 em testes documentados, mas este README não autoriza novas operações.
 
 ## Estrutura do repositório
 
@@ -162,18 +120,17 @@ Toda a documentação técnica fica em `00-comum/docs/`.
 - Monitoramento somente leitura é sempre preferível.
 - Não use nada deste repositório em um save importante.
 
-## Próximos passos
+## Próximos passos da frente ativa
+O alvo imediato de engenharia é obter captura dinâmica somente leitura do construtor nativo `FUN_800A4340` quando `r3 == 5`, para descobrir quais chamadores realmente constroem o slot. O próximo salto para usuários, entretanto, depende também de fechar criação, atualização e destruição segura do puppet. Consulte o estado consolidado antes de executar qualquer ferramenta.
 
-O plano vigente está em [Plano de implementação do segundo Player](00-comum/docs/PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER.md).
-
-| Marco | Objetivo | Estado |
+| Prioridade | Objetivo | Bloqueio/critério |
 |---|---|---|
-| 1 | Segunda instância criada e destruída sem interferir em P1 | ⏭️ Próximo (requer autorização) |
-| 2 | Segunda instância atualizada de forma escopada | ⏳ Pendente |
-| 3 | Segundo controle físico independente | ⏳ Pendente |
-| 4 | Segundo personagem visível | ⏳ Pendente |
-| 5 | Interação com o mundo compartilhado | ⏳ Pendente |
-| 6 | Transições de área e estabilidade | ⏳ Pendente |
+| 1 | Build e handshake do fork Dolphin DAP em diretório/perfil isolado | Requer MSVC/Visual Studio C++ e Qt 6; não usar/tocar no Dolphin 2609b nem perfis existentes |
+| 2 | Captura condicional de `FUN_800A4340` (`r3 == 5`) e call stack | Breakpoint só de observação; sem chamada manual de função nem escrita de RAM |
+| 3 | Entender e provar construção nativa do slot 5 | Não inferir comandos de bytes soltos; evitar spawn/estado manual até haver plano aprovado |
+| 4 | Resolver ownership e teardown seguro dos recursos do puppet | Recursos podem ser compartilhados com Player; não despawnar experimentalmente |
+| 5 | Voltar a teste A/B de dois endpoints | Precisa de duas instâncias preparadas e autorização operacional, pois endpoint escreve mailbox2 |
+| 6 | Só então avançar animação/orientação e mundo coerente | Manter separadas as evidências offline e as validações em jogo |
 
 ## Avisos e créditos
 

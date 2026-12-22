@@ -1,4 +1,14 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (22/12/2026, Tarefa 56) - VALIDACAO UDP BIDIRECIONAL LOOPBACK:** novo
+> `02-implementacao/C-dolphin/ponte-real/teste_loopback_rfcp.py` cria sockets UDP reais
+> apenas em 127.0.0.1, testa emissor/receptor RFCP dos dois lados e valida origem,
+> seq, jogador e XYZ. Smoke 5.000 datagramas por sentido: 10.000 enviados, 5.000
+> aceitos por lado, rollover exercitado; suite **682 passed**. Nao e teste de LAN,
+> Dolphin, endpoint completo ou mailbox; nenhuma conexao/escrita no jogo. Detalhe:
+> `investigacao/TAREFA_56_SMOKE_TEST_UDP_RFCP.md`.
+>
+> **ATUALIZACAO (22/12/2026, reconciliacao T55) - COMMIT `8426470e`:** o commit esta no HEAD local e `origin/main`; a alteracao de codigo/testes T55 foi commitada em 21/12/2026 21:56 -0300. Nesta sessao, README/indices foram atualizados localmente e continuam sem commit/push.
+>
 > **ATUALIZACAO (22/12/2026, Tarefa 55) - ROLLOVER DA SEQUENCIA RFCP:** receptor
 > compara `seq` u32 em aritmetica modular; aceita o rollover `0xFFFFFFFF -> 0`,
 > rejeita duplicatas/antigas e a distancia ambigua de meia faixa. Testes novos
