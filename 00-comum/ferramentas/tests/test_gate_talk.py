@@ -138,12 +138,21 @@ def test_scripts_somente_leitura():
 
 
 # ------------------------------------------------------------- modo assistido (T60)
-def test_scripts_assistido_sem_teclas():
-    """O modo --assistido nao pode injetar tecla: quem abre o dialogo e o operador."""
+def test_scripts_assistido_confirma_com_operador():
+    """O modo padrao (assistido) espera confirmacao explicita: o contador do
+    dispatcher NAO e confiavel (o dialogo nao o pausa, provado em 22/12)."""
     fonte = Path(loc.__file__).read_text(encoding="utf-8")
-    assert "--assistido" in fonte
-    assert "esperar_dialogo" in fonte
+    assert "input(" in fonte
+    assert "esperar_dialogo" not in fonte  # heuristica do dispatcher removida
+    assert "DISPATCHER_TOTAL" not in fonte
 
 
-def test_constante_dispatcher():
-    assert loc.DISPATCHER_TOTAL == 0x80408264
+def test_botao_y_resolvido_do_ini(tmp_path):
+    """A tecla de interacao vem do GCPadNew.ini, nao de suposicao."""
+    ini = tmp_path / "GCPadNew.ini"
+    ini.write_text("[GCPad1]\nButtons/A = `X`\nButtons/Y = `S`\nButtons/B = `Z`\n",
+                   encoding="utf-8")
+    assert loc.ler_botao(ini, "Y") == "S"
+    assert loc.ler_botao(ini, "A") == "X"
+    assert loc.ler_botao(ini, "Z") is None
+    assert loc.ler_botao(tmp_path / "nao_existe.ini", "Y") is None

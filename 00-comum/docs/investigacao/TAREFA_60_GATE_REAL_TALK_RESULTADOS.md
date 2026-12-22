@@ -1,117 +1,84 @@
-# TAREFA 60 - GATE REAL DO TALK - RESULTADOS PARCIAS (atualizado 22/12/2026)
+# TAREFA 60 - GATE REAL DO TALK - RESULTADOS (atualizado 22/12/2026)
 
-## Estado Atual
+> Sessao com o Dolphin PID 12884 (perfil `dolphin2`) em gameplay, puppet PC00N vivo
+> no slot 5. Todas as operacoes foram SOMENTE LEITURA de memoria + input de teclas
+> (nao e escrita em RAM) + reposicionamento do puppet pela mailbox2 (escrita ja
+> autorizada no projeto). Nenhuma escrita nova nao autorizada foi feita.
 
-### Fase 1 - Localizar Buffer Nome Talk (FERRAMENTA CORRIGIDA E TESTADA)
+## 1. Correcoes de premissa (o que estava errado)
 
-- **Status**: ✅ Ferramenta corrigida e testada (18 testes offline passados)
-- **Execução real**: ✅ Funcionando com Dolphin PID 12884 (puppet vivo no slot 5)
-- **Correção principal**: O botão para abrir diálogo com NPC é **Y**, não **A**
-  - Botão A (0x58) = Map/Return no jogo
-  - Botão Y (0x59) = Interagir com NPC / abrir conversa
-- **Problema resolvido**: O script agora injeta a tecla Y correta e detecta a abertura do diálogo
+| Premissa antiga | Realidade medida |
+|---|---|
+| Botao A (tecla X) abre o dialogo com o NPC | **Falso.** A abre mapa/retorno (confirmado: pausa o jogo e Z fecha). O botao de interacao e o **Y** |
+| Tecla Y do teclado = botao Y do controle | **Falso.** O `GCPadNew.ini` do perfil `dolphin2` mapeia `Buttons/Y = S`. A tecla fisica Y nao esta mapeada |
+| `keybd_event(vk, scan)` com scan fixo | **Errado.** Dolphin usa DirectInput (scan codes); o scan deve vir de `MapVirtualKey(vk)` |
+| O contador do dispatcher (`0x80408264`) para no dialogo | **Falso para dialogo.** Com o dialogo REAL aberto (visto na tela) o contador continua avancando. Ele so para em menus/mapa |
+| Abrir o dialogo cria uma nova copia de "Bianca" em RAM | **Falso.** Nenhuma string nova aparece com o dialogo aberto (0 novas em 170) |
 
-### Fase 2 - Capturar Escritor Talk (PRONTA, mas depende do MCP GDB)
+A heuristica "dispatcher parado = dialogo aberto" foi removida das ferramentas.
 
-- **Status**: ✅ Ferramenta pronta e testada offline (todos os testes passados)
-- **Execução real**: ❌ Não pode ser executada sem o MCP GDB (rfcoop-dolphin)
-- **Bloqueio**: O servidor MCP GDB é iniciado pelo host do OpenCode a partir do opencode.json, não está disponível nesta sessão
+## 2. O que foi provado nesta sessao
 
-## Execução Real Concluída
+- **O dialogo com o puppet abre** pressionando o botao Y (tecla `S`), com o puppet a
+  1,5 unidade do jogador. **Evidencia visual (screenshot)**: caixa de dialogo com o
+  retrato da **Bianca** e a fala "The weather is nice today. Tabatha was happy
+  about it, too." - o interlocutor e a Bianca mesmo com o modelo PC00N (Raguna).
+- **O nome "Bianca" e permanente**: 170 ocorrencias em MEM1 ocioso; abrir o dialogo
+  nao cria nem altera copia (tabela de nomes carregada no boot; o dialogo so
+  referencia).
+- **Nenhum ponteiro para a tabela de nomes (0x80D00000-0x80D40000) existe nos
+  atores** (slot 5 puppet e slot 7 jogador): varredura palavra a palavra de 0x16A8 B.
+- **A entrada de cena do slot (`0x8049B035 + slot*0x38`) nao tem ponteiro de nome**:
+  so bytes de classe (slot 5 -> classe `0x1B`) e valores `0x0002E800`.
+- **As 18 referencias a strings de "Bianca" na MEM1** estao todas na regiao
+  `0x80CC0000-0x80CF0000`, em sequencias `ponteiro + FFFF0000` = tabela de falas de
+  texto, nao estrutura de identidade.
+- **Hash de nome (`h = h*137 + byte`) NAO aparece em MEM1** para "Bianca"/"Raguna":
+  esse hash e de nomes de modelos/assets, nao de identidade de NPC.
 
-### Dolphin em Execução
-- **PID**: 12884
-- **Puppet no slot 5**: Vivo (estado 2, +0x260 = 1)
-- **Dispatcher**: Avançando (jogo em gameplay)
-- **Acesso MEM1**: Funcionando perfeitamente
+## 3. Interpretacao
 
-### Testes de Injeção de Teclas (com script corrigido)
+A identidade do interlocutor NAO vive no ator e NAO e um ponteiro de nome na tabela
+de cena. Ela e derivada da **classe/NPC do slot** (slot 5 = classe `0x1B` = NPC da
+Bianca). Trocar o modelo visual (HXHB PC00N) nao muda a identidade - coerente com a
+T58 (§12.17: "identidade = NPC do slot da cena") e com a frente de Player Object ser
+a solucao real para "ser o Raguna".
 
-**Modo não-assistido** (`--nao-assistido`):
-- O script injeta automaticamente a tecla Y
-- Detecta se o dispatcher parou (dialogo aberto)
-- Confirma buscando por "Bianca" em areas de interface conhecidas
-- Resultado: 170 ocorrências de Bianca em MEM1 (idle state), sem mudanças ao abrir diálogo
+O elo exato classe -> nome/retrato ainda NAO foi capturado dinamicamente (ver §4).
 
-**Modo assistido** (`--assistido`, padrao):
-- O operador aperta Y no controle físico
-- O script detecta a abertura do diálogo via dispatcher
-- Captura os endereços de memória
-- (Aguardando operador na próxima sessão)
+## 4. Bloqueio restante: watchpoint no GDB stub
 
-### Varredura de "Bianca"
-- **MEM1**: 170 ocorrências de "Bianca" em UTF-16-BE
-- **Estado**: O nome "Bianca" já existe em 170 endereços MEM1 mesmo ocioso
-- **Conclusão**: O nome está armazenado em uma tabela permanente de NPCs (carregada no boot)
-- **Implicação**: Abrir o diálogo não cria nova cópia de Bianca nem modifica a tabela
-- **Isso explica por que** a Fase 1 originalmente não encontrou "novos" endereços: não há nova alocação - o diálogo apenas referencia a tabela existente
+O proximo passo decisivo e um **watchpoint de LEITURA** (Z3) na entrada de nome
+usada pelo dialogo, para capturar QUEM a le ao abrir a conversa. O stub GDB esta
+habilitado (porta 2159, Dolphin 12884), mas:
 
-## Correções Realizadas na Tarefa 60
+- a unica conexao do stub esta tomada pelo daemon RSP da sessao anterior (PID 24608);
+- o stub fica MUDO enquanto a CPU roda: `bp`/`halt` enviados pelo daemon deram
+  timeout (mesmo comportamento documentado na sessao anterior);
+- o MCP GDB (`rfcoop-dolphin`), que gerencia corretamente (parar, armar, retomar),
+  nao esta anexado a esta sessao do OpenCode.
 
-### 1. Botão de interação corrigido
-- **Antigo**: VK_X = 0x58 (tecla A do teclado -> botão A do controle)
-- **Novo**: VK_Y = 0x59 (tecla Y do teclado -> botão Y do controle / interagir com NPC)
-- O botão A (0x58) no jogo corresponde a Map/Return, NÃO a conversa com NPC
+Sem reiniciar o Dolphin (perderia o puppet vivo) nao ha como armar watchpoints
+agora.
 
-### 2. Dois modos de execução adicionados
-- **--assistido** (padrao): O operador aperta Y no controle; a ferramenta detecta e captura
-- **--nao-assistido**: O script injeta Y automaticamente, espera o dispatcher parar, confirma diálogo
+## 5. Ferramentas atualizadas
 
-### 3. Confirmação de diálogo adicionada
-- `dialogo_aberto()`: Detecta se o dispatcher parou (indicador principal)
-- `confirmar_dialogo()`: Confirma buscando por texto Bianca em areas conhecidas (0x80D02020, etc.)
-- Evita falsos positivos onde o dispatcher para por outro motivo (menus, pausas)
+- `experimentos/localizar_buffer_nome_talk.py`: resolve a tecla do botao Y pelo
+  `GCPadNew.ini`; modo assistido com confirmacao explicita do operador (sem
+  heuristica de dispatcher); modo `--nao-assistido` injeta o botao Y.
+- `experimentos/diff_estruturas_talk.py` (NOVA): snapshots A/A'/D da MEM1 e
+  classificacao de palavras estaveis-mas-mudadas, marcando ponteiros para MEM1 e
+  para a regiao de nomes.
+- `experimentos/capturar_texto_ui.py` (NOVA): extrai as strings UTF-16-BE NOVAS ao
+  apertar uma tecla (diagnostico do que a interface passou a exibir).
+- `tests/test_gate_talk.py`: 18 testes; os 2 que codificavam a heuristica antiga do
+  dispatcher foram substituidos por testes do comportamento corrigido.
 
-### 4. Sequência de execução corrigida
-1. Injetar tecla Y (modo automático) ou aguardar operador (modo assistido)
-2. Verificar dispatcher parado
-3. Confirmar texto de diálogo visível
-4. Varrer MEM1 em busca de candidatos estáveis
-5. Fechar diálogo com B
+## 6. Proximo passo (quando o MCP GDB estiver anexado)
 
-## Ferramentas Prontas
-
-### Fase 1 - `localizar_buffer_nome_talk.py`
-- ✅ 18 testes offline passados
-- ✅ Dois modos: assistido e não-assistido
-- ✅ Botão Y correto para interação com NPCs
-- ✅ Confirmação de diálogo antes da captura
-- ✅ Código robusto e testado
-
-### Fase 2 - `capturar_escritor_talk.py`
-- ✅ Todos os testes offline passados
-- ✅ Usa watchpoints de hardware Z2 (sem alterar instruções em RAM)
-- ❌ Requer servidor MCP GDB (rfcoop-dolphin)
-
-## Próximos Passos
-
-### Quando o MCP GDB estiver disponível:
-1. Habilitar stub GDB (`GDBPort = 2159` em `[General]` do Dolphin.ini)
-2. Iniciar o servidor MCP GDB (`rfcoop-dolphin`) a partir do host OpenCode
-3. Executar Fase 1 no modo assistido:
-   - Operador posiciona o jogador perto do puppet
-   - Aperta Y no controle para abrir diálogo
-   - Script captura os endereços estáveis
-4. Executar Fase 2 com watchpoints Z2 nos endereços encontrados
-5. Determinar quem escreve o nome do interlocutor
-
-### Melhorias possíveis (depois do gate do TALK):
-1. Investigar estrutura que seleciona o interlocutor (slot da cena vs campo redirecionável)
-2. Verificar se o nome pode ser alterado dinamicamente durante o diálogo
-3. Testar com outros NPCs para entender o padrão geral
-
-## Documentação
-
-- Ferramentas em: `00-comum/ferramentas/experimentos/`
-- Testes em: `00-comum/ferramentas/tests/test_gate_talk.py`
-- Evidências em: `00-comum/evidencias/controller_v2/`
-
-## Conclusão
-
-As ferramentas da Tarefa 60 estão prontas e corrigidas. O bloqueio principal foi identificado:
-
-**O botão A não abre o diálogo com NPC - o botão Y é o correto.**
-
-Além disso, a busca por "Bianca" em MEM1 mostra 170 ocorrências mesmo ocioso, o que significa que o nome está em uma tabela permanente e o diálogo apenas referencia essa tabela. Isso muda a abordagem da Fase 1: em vez de procurar "novos" endereços ao abrir o diálogo, devemos procurar por estruturas que **selecionam** o interlocutor (ponteiro, identificador ou slot).
-
-O próximo passo após conseguir o MCP GDB é investigar qual estrutura o jogo usa para decidir que o personagem do slot 5 é "Bianca" quando o modelo que colocamos lá é o Raguna.
+1. Reiniciar o Dolphin com o stub em estado limpo (1 conexao por boot).
+2. Abrir o dialogo com o puppet e, com `rwatch` (Z3) nas entradas de nome candidatas,
+   capturar o PC do leitor.
+3. Resolver o PC em simbolo: se a funcao indexa o NPC do slot -> identidade por slot
+   CONFIRMADA dinamicamente; se le um campo global redirecionavel -> abre a tecnica
+   de "conversar como Raguna" do playbook.
