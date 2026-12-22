@@ -191,7 +191,7 @@ Sistema de diálogos lê o script → seleciona texto "Bianca" da tabela carrega
 | 1 | Recuperar slot 5 (operador: savestate s07 / reinício PID 1456) | — | — | — |
 | 2 | Habilitar stub GDB (`GDBPort=2159`) + anexar MCP GDB | — | — | Host OpenCode sobe `rfcoop-dolphin` |
 | 3 | Construir puppet PC00N (cave v8 / rota nativa) | — | — | `instalar_spawn_call_v8.py --apply` |
-| 4 | Armar **rwatch Z3 (leitura, 8 bytes)** no primeiro componente de animação do ator humanoide: `puppet+0x26C + 10*0xAC + 0x98` (componente 10, onde o pipeline HXAB escreve o TRS) | `puppet+0x26C + 0x5B8` | Z3 read 8B | MCP: `watch` → operador pressiona Y → abre diálogo → MCP captura PC/LR |
+| 4 | Armar **rwatch Z3 (leitura, 8 bytes)** no primeiro componente de animação do ator humanoide: `puppet+0x26C + 10*0xAC + 0x98` (componente 10, onde o pipeline HXAB escreve o TRS) | `puppet+0x9BC` | Z3 read 8B | MCP: `watch` → operador pressiona Y → abre diálogo → MCP captura PC/LR |
 | 5 | Confirmar se a leitura vem do pipeline de atores humanoides: `FUN_80094864` → `FUN_800F31D8` (marcador de sucesso 1/0 em `+0x98` do componente) → `FUN_800F2E7C`/`FUN_800F3044` (trilhas HXAB) | PC resolvido | — | Se sim: pipeline do ator confirmado; Rota A viável (mesmo pipeline dos NPCs) |
 | 6 | Se pipeline distinto → instrumentar escrita em `+0x68` (matriz local via `FUN_80041FC4`) | `puppet+0x68` | Z2 write 16B | Identificar produtor do TRS |
 
@@ -286,9 +286,9 @@ Apos revisao, tres pontos da T61 foram corrigidos:
 - O watchpoint proposto em `puppet+0x26C+0x98` visava `FUN_800AE9B4/FUN_80040728/FUN_8004049C` (Player Object).
 - Atores humanoides (vtable `0x80363E80`) usam pipeline distinto:
   `FUN_80094864` (update componentes) -> `FUN_800F31D8` (escreve marcador 1/0 em `+0x98` do componente) -> `FUN_800F2E7C`/`FUN_800F3044` (trilhas HXAB).
-- O componente 10 do ator em `+0x26C + 10*0xAC + 0x98` = `+0x5B8` e onde o TRS e escrito.
+- O componente 10 do ator em `+0x26C + 10*0xAC + 0x98` = `+0x9BC` (CORRIGIDO na T62: o valor `+0x9BC` estava errado) e onde o TRS e escrito.
 - O componente 10 em `+0x98` recebe marcador de sucesso (1/0) de `FUN_800F31D8`, NAO quadro de animacao.
-- **Correcao no plano**: watchpoint Z3 em `puppet+0x26C + 10*0xAC + 0x98` (`+0x5B8`) mirando `FUN_80094864` -> `FUN_800F31D8` -> `FUN_800F2E7C`/`FUN_800F3044`.
+- **Correcao no plano**: watchpoint Z3 em `puppet+0x26C + 10*0xAC + 0x98` (`+0x9BC`) mirando `FUN_80094864` -> `FUN_800F31D8` -> `FUN_800F2E7C`/`FUN_800F3044`.
 
 ---
 
@@ -298,7 +298,7 @@ Apos revisao, tres pontos da T61 foram corrigidos:
 2. Operador recupera slot 5 (savestate s07 / reinício PID 1456)
 3. Habilita stub GDB (`GDBPort=2159`) + anexa MCP
 4. Constrói puppet PC00N (cave v8 / rota nativa)
-5. Arma **rwatch Z3 (leitura, 8 bytes)** no componente 10 do ator humanoide: `puppet+0x26C + 10*0xAC + 0x98` = `puppet+0x5B8`
+5. Arma **rwatch Z3 (leitura, 8 bytes)** no componente 10 do ator humanoide: `puppet+0x26C + 10*0xAC + 0x98` = `puppet+0x9BC` (CORRIGIDO na T62)
 6. Operador pressiona Y → abre diálogo → MCP captura PC/LR da leitura
 7. Se PC ∈ {`FUN_80094864`, `FUN_800F31D8`, `FUN_800F2E7C`, `FUN_800F3044`} → **pipeline do ator humanoide confirmado** → Rota A validada
 

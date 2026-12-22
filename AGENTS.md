@@ -1,5 +1,14 @@
 # Regras técnicas do RF-Coop (atualizado 22/12/2026)
 
+> **ATUALIZACAO (22/12/2026) - Tarefa 62 (validacao do caminho Y e da identidade; somente leitura):**
+> - **`ator+0x25C` RESOLVIDO (C+D):** e o **ID de personagem/NPC** = campo `+4` da entrada de def da CLASSE do slot (`FUN_8007DAD4(n)=0x803369D8+n*0x18`; escrita em `FUN_80093AD4`, `decomp_003.c:9333`). Nao e o numero do slot (R).
+> - Lido em RAM: puppet (classe 0x1B) -> `def[0x1B]+4 = 5` = `+0x25C = 5`; jogador (classe 0x26) -> `def[0x26]+4 = 7` = `+0x25C = 7`. A entrada por SLOT tem `+4 = 30` (nao bate).
+> - **Por que o puppet e Bianca:** classe do slot 5 = 0x1B -> personagem 5 -> `FUN_8013E2B4(5)` -> script `0x1198` -> dialogo/retrato da Bianca. O modelo visual (PC00N) nao participa.
+> - Caminho Y -> 0x36: `FUN_8013DD20` le `FUN_8014D9A4(0x36)` -> bitmap global `0x8049287E` -> `FUN_8013E2B4(+0x25C)` -> `FUN_8010A6F4(script)` (C). A ligacao fisica Y -> bit 0x36 continua **P** (watchpoint).
+> - **Correcao de endereco (T61 errada):** componente 10 = `+0x26C + 10*0xAC + 0x98` = **`+0x9BC`** (nao `+0x5B8`); pipeline do ator = `FUN_80094864` -> `FUN_800F31D8` -> `FUN_800F2E7C`/`FUN_800F3044` (NAO o do Player Object).
+> - Stub GDB: conexao unica consumida; `connect` recusado (WinError 10061). Watchpoint exige reinicio do Dolphin com `GDBPort=2159` (operador).
+> - Detalhe: `investigacao/TAREFA_62_VALIDACAO_CAMINHO_Y_IDENTIDADE.md`. Suite 770 passed.
+>
 > **ATUALIZACAO (22/12/2026) - Tarefa 61 (encerrar beco da T60 + mapear avatar remoto):**
 > - Premissas da T60 REFUTADAS: botão A abre diálogo (R); heurística do dispatcher pausa (R); nova cópia de "Bianca" ao abrir diálogo (R).
 > - FATOS (C/D): botão de interação = Y (perfil dolphin2 = tecla S via GCPadNew.ini); dispatcher NÃO pausa no diálogo; 170 ocorrências de "Bianca" ocioso / 0 novas; identidade = slot da cena via `ator+0x25C` → `FUN_8013E2B4`; `FUN_8013DD20` → `FUN_8014D9A4` → `FUN_8010A6F4`; nenhum ponteiro de nome nos atores/entrada de cena; watchpoint Z3 no componente de animação é o próximo passo decisivo.

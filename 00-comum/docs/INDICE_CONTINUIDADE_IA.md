@@ -1,5 +1,11 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
+> **TAREFA 62 (22/12/2026) - IDENTIDADE DO INTERLOCUTOR RESOLVIDA (C+D):**
+> `ator+0x25C` = ID de personagem/NPC da CLASSE do slot (`def[classe]+4`; `FUN_8007DAD4(n)=0x803369D8+n*0x18`; escrita em `FUN_80093AD4`). Nao e slot (R).
+> Puppet classe `0x1B` -> `+0x25C=5` (Bianca) -> `FUN_8013E2B4` -> script `0x1198`; jogador classe `0x26` -> `+0x25C=7` -> script `0x119A`.
+> Y -> bit `0x36` -> `FUN_8013DD20` -> `FUN_8014D9A4` (bitmap `0x8049287E`) -> `FUN_8013E2B4` -> `FUN_8010A6F4`: C estatico; ligacao fisica Y -> 0x36 = P (watchpoint).
+> Correcao: componente 10 = `+0x9BC` (nao `+0x5B8`); pipeline do ator = `FUN_80094864`/`FUN_800F31D8`/`FUN_800F2E7C`. Stub GDB sem conexao (exige reinicio com `GDBPort=2159`).
+> Detalhe: `investigacao/TAREFA_62_VALIDACAO_CAMINHO_Y_IDENTIDADE.md`.
 > **TAREFA 61 (22/12/2026) - ENCERRAR BECO DA T60 + MAPEAR AVATAR REMOTO:**
 > Premissas da T60 REFUTADAS: botão A abre diálogo (R); heurística do dispatcher pausa (R); nova cópia de "Bianca" ao abrir diálogo (R).
 > FATOS (C/D): botão de interação = Y (perfil dolphin2 = tecla S via GCPadNew.ini); dispatcher NÃO pausa no diálogo; 170 ocorrências de "Bianca" ocioso / 0 novas; identidade = slot da cena via `ator+0x25C` → `FUN_8013E2B4`; `FUN_8013DD20` → `FUN_8014D9A4` → `FUN_8010A6F4`; nenhum ponteiro de nome nos atores/entrada de cena; watchpoint Z3 no componente de animação é o próximo passo decisivo.
