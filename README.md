@@ -33,6 +33,7 @@ O objetivo de longo prazo é permitir que duas pessoas cooperem com personagens 
 Cada marco precisa de validação apropriada: os testes offline não provam comportamento visual ou funcionamento dentro do Dolphin.
 
 ## Estado atual
+> **T67 (22/12/2026):** vtables revalidadas ao vivo; `DAT_80571140 = 0` em gameplay (o Player Object nao conduz o jogador visivel em gameplay livre - o corpo visivel e o ator do slot 7); veredito **D - INCONCLUSIVA com inclinacao para A (ator humanoide)**. Detalhe: `00-comum/docs/investigacao/TAREFA_67_DECISAO_OBJETO_REAL_DO_SEGUNDO_JOGADOR.md`.
 > **T66 (22/12/2026) - ULTIMA ETAPA CONCLUIDA, revisao da T65:** o slot 5 inativo da T64 NAO contradiz a T62; a classe do jogador e **0x23** (lida de `ator+0xAC`). Fluxo de locomocao/animacao rastreado: `FUN_80074EB8` despacha atores e Player Object pela mesma interface; `FUN_80094864 -> FUN_800F31D8 -> FUN_800F2E7C/FUN_800F3044` avaliam as trilhas HXAB; o estado de animacao e a tabela global `DAT_8049B004` indexada pelo grupo `ator+0x25C`. Rota A segue INCONCLUSIVA. Detalhe: `00-comum/docs/investigacao/TAREFA_66_FLUXO_LOCOMOCAO_GRAFO_IA.md`.
 
 > **T64 (22/12/2026):** rota do 2º jogador reorientada para **A - ator derivado do protagonista** dirigido pelas entradas do grafo de animação (IA/input locais desligados). O puppet atual é NPC com pose copiada; não é o segundo jogador. Player Object (B) congelado. Detalhe: `00-comum/docs/investigacao/TAREFA_64_REORIENTACAO_AVATAR_JOGAVEL.md`.

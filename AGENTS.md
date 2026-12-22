@@ -1,4 +1,12 @@
 # Regras técnicas do RF-Coop (atualizado 22/12/2026)
+> **ATUALIZACAO (22/12/2026) - Tarefa 67 (decisao do objeto real do 2o jogador) - ULTIMA ETAPA CONCLUIDA:**
+> - Vtables revalidadas AO VIVO (D): ator 0x80363E80 +0x0C=0x8013DD20 / +0x10=0x800938DC; Player Object 0x80366250 +0x0C=0x800B3C44 / +0x10=0x800B5F28; entrada 0x803500D0 +0x0C=0x80067984 / +0x10=0x80067CF0.
+> - **DAT_80571140 = 0 em gameplay (D)** - o Player Object NAO conduz o jogador visivel em gameplay livre; o corpo visivel e o ator do slot 7 (vivo, classe 0x23, grupo 7).
+> - `DAT_805711CC = 0x803BFF2C`, `DAT_805711C8 = 0` (D): um unico canal de input.
+> - Tabela de animacao: grupos 0/5/7/32 validos (12x id 0x2E8); grupo 33 (`0x21`) FORA da faixa valida (lixo "SKG1") - R para tratar 0x21 como configuracao de animacao.
+> - VEREDITO: **D - INCONCLUSIVA com inclinacao para A (ator humanoide)**. Falta: isolamento de input e segundo ator animando sem IA.
+> - Detalhe: `investigacao/TAREFA_67_DECISAO_OBJETO_REAL_DO_SEGUNDO_JOGADOR.md`. Suite 777 passed.
+
 > **ATUALIZACAO (22/12/2026) - Tarefa 66 (fluxo de locomocao, grafo e IA) - ULTIMA ETAPA: T65 (183442ca):**
 > - T65: slot 5 estava INATIVO; sem contradicao T62 x T64. Classe do jogador = **0x23** (de ator+0xAC; o 0x26 anterior era derivacao manual errada).
 > - T66 (C): FUN_80074EB8 despacha atores E Player Object pela MESMA interface de vtable (+0x54/+0x0C/+0x10); FUN_80094864 grava o id de animacao em **DAT_8049B004[grupo*0x38+comp*4]** (grupo = ator+0x25C); FUN_800F31D8 avalia o componente (gate ator+0x144; +0x98 = marcador 1/0); FUN_800F2E7C resolve trilhas HXAB por chave de 4 ints.
