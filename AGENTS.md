@@ -1,5 +1,28 @@
 # Regras técnicas do RF-Coop (atualizado 21/12/2026)
 
+> **ATUALIZACAO (21/12/2026) - Tarefa 54 (referencias externas, ferramentas de RE
+> e debugger DAP; sem execucao no jogo):**
+> - DOL conferido: sha256 `6257218c...cae11` e sha1 `a6b300b1...435b`.
+> - Ferramentas novas em `00-comum/ferramentas/analise_externa/`:
+>   `comparar_mapa_recomp.py`, `validar_nlcm.py`, `verificar_referencias.py`,
+>   `preparar_referencias.ps1`.
+> - Cache externo (fora do Git): `%LOCALAPPDATA%\rf-coop-cache` com os clones
+>   fixados (RFFRecomp, Wii-Kaitai, miorom, dolphin-dap, dolphin-dap-mcp).
+>   NUNCA versionar esses clones.
+> - Mapa externo: 15.727 funcoes; 15.385 casam por endereco com o projeto.
+>   Endereco igual NAO confirma semantica - nao importar simbolos automaticamente.
+> - NLCM e o INDICE de arquivos (header 0x38), NAO o bytecode dos scripts.
+> - miorom: MANTER COMO REFERENCIA EXPERIMENTAL (sem XREF PPC real); nao adicionar
+>   dependencia.
+> - Dolphin DAP: fork fixado, mas **build NAO executado** (faltam MSVC e Qt).
+>   MCP construido/testado (5/5) e registrado no OpenCode local. Nao substituir o
+>   Dolphin 2609b nem tocar em `dolphin1`/`dolphin2`.
+> - Guias: `00-comum/docs/REFERENCIAS_EXTERNAS_RF_COOP.md`,
+>   `GUIA_ANALISE_MAPA_RECOMP.md`, `GUIA_DEBUGGER_DOLPHIN_DAP.md`,
+>   `METODOLOGIA_RASTREAMENTO_VM.md`; detalhe em
+>   `investigacao/TAREFA_54_REFERENCIAS_EXTERNAS_DAP.md`.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua False; nenhuma escrita no jogo.
+
 > **ATUALIZACAO (21/12/2026) - Tarefa 31 (endurecimento do puppet PC00N; sem
 > execucao real):** auditoria e correcao de `puppet_modelo_pc00n.py` APENAS
 > offline. Corrigido: conexao por PID exato (`core/conexao_segura.py`;

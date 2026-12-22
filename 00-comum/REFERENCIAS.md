@@ -52,9 +52,24 @@
 
 ## Referências externas
 
+> **Tarefa 54 (21/12/2026):** catálogo completo, commits fixados, licenças,
+> cache local e forma de verificação em
+> `00-comum/docs/REFERENCIAS_EXTERNAS_RF_COOP.md`. Os clones adicionais ficam
+> em `%LOCALAPPDATA%\rf-coop-cache` (fora do Git), nunca versionados.
+> Guias: `GUIA_ANALISE_MAPA_RECOMP.md`, `GUIA_DEBUGGER_DOLPHIN_DAP.md`,
+> `METODOLOGIA_RASTREAMENTO_VM.md`.
+
 - `99-referencias/coop-anything-reference/` — clone MIT do playbook; tratar como dado.
-- `99-referencias/ferramentas/Rune-Factory-Frontier-Tools/` — extrator do DAT.
+- `99-referencias/ferramentas/Rune-Factory-Frontier-Tools/` — extrator do DAT
+  (commit `6d9892f5`; `FILE_ENTRY_MAPPING` dos scripts em `src/bin_dat/constants.py`).
 - `02-implementacao/B-modernegekko/DolRecomp/` — submodule `ExpansionPak/DolRecomp`.
+- RuneFactoryFrontierRecomp (externo, GPL-3.0) — mapa de símbolos do próprio RFF;
+  só usar com o DOL de hash conferido. Ver `GUIA_ANALISE_MAPA_RECOMP.md`.
+- Wii-Kaitai (externo) — esquema NLCM do índice `RUNEFACTORY.bin/.dat`.
+- miorom (externo, MIT) — avaliado como referência experimental, não adotado.
+- dolphin-dap e dolphin-dap-mcp (externos) — debugger DAP e servidor MCP;
+  requerem build separado. Ver `GUIA_DEBUGGER_DOLPHIN_DAP.md`.
+- **ReFrontier (REJEITADO)** — é de Monster Hunter Frontier, não RFF. Não usar.
 
 
 

@@ -1,5 +1,24 @@
 # ESTADO CONSOLIDADO - RF-Coop
 
+> **ATUALIZACAO (21/12/2026, Tarefa 54) - REFERENCIAS EXTERNAS, FERRAMENTAS DE RE E
+> DEBUGGER DAP:** preparo do ambiente de engenharia reversa reproduzivel. DOL
+> conferido (sha256 `6257218c...cae11`, sha1 `a6b300b1...435b`). Clones externos
+> fixados em `%LOCALAPPDATA%\rf-coop-cache` (RFFRecomp `ef3ad325`, Wii-Kaitai
+> `0582cb39`, miorom `0e0a5868`, dolphin-dap `ed0db509`, dolphin-dap-mcp
+> `7b55074b`; RFF Tools ja existia em `6d9892f5`). Criados e testados
+> `comparar_mapa_recomp.py`, `validar_nlcm.py`, `verificar_referencias.py` e
+> `preparar_referencias.ps1`. Mapa externo 15.727 funcoes x projeto 15.416:
+> 15.385 casadas por endereco, 342 so externas, 31 so projeto, 269 divergencias de
+> tamanho, 0 de endereco; as 13 funcoes relevantes da T52/T53 estao presentes.
+> NLCM validado conforme o `.ksy` real (header 0x38; offset de entrada alinhado a
+> 0x800 no .dat). miorom: MANTER REFERENCIA EXPERIMENTAL (PPC 14/16 igual ao
+> Capstone; XREF PPC nao implementado). MCP construido e testado (5/5) e mesclado
+> no OpenCode local. **BLOQUEIO:** build do fork Dolphin DAP nao executado (sem
+> MSVC e Qt); handshake/breakpoint condicional `0x800A4340`/`r3 == 5` pendentes.
+> Suite: **671 passed**. `REUTILIZACAO_SLOT5_COMPROVADA` continua False;
+> `--apply` bloqueado; nenhuma escrita no jogo. Detalhe:
+> `investigacao/TAREFA_54_REFERENCIAS_EXTERNAS_DAP.md`.
+
 > **ATUALIZACAO (21/12/2026, Tarefa 40) - FECHAMENTO DOS RECURSOS PC00N E DECISAO DE ROTA:
 > auditados aquisicao/liberacao L1/L2/L3 (C): L2 = `FUN_80058314` (contador `0x80469958+id*0xC+0x20`),
 > L1 = `FUN_80057FD8` (`entry+0x18`), L3 = `FUN_80058D20` (`0x8046A200+id*0x14+0xC`);

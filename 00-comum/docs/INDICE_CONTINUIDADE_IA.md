@@ -1,5 +1,22 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
+> **TAREFA 54 (21/12/2026) - REFERENCIAS EXTERNAS + DAP:** ambiente de RE preparado.
+> Clones fixados em `%LOCALAPPDATA%\rf-coop-cache` (RFFRecomp `ef3ad325`,
+> Wii-Kaitai `0582cb39`, miorom `0e0a5868`, dolphin-dap `ed0db509`,
+> dolphin-dap-mcp `7b55074b`); DOL conferido (sha256 `6257218c...`, sha1
+> `a6b300b1...`). Ferramentas em `00-comum/ferramentas/analise_externa/`
+> (`comparar_mapa_recomp.py`, `validar_nlcm.py`, `verificar_referencias.py`,
+> `preparar_referencias.ps1`). Mapa externo 15.727 funcoes, 15.385 casadas por
+> endereco com o projeto; endereco igual NAO confirma semantica. NLCM = indice de
+> arquivos (header 0x38), NAO bytecode. miorom = referencia experimental (sem
+> XREF PPC real). MCP dolphin-dap construido/testado (5/5) e mesclado no OpenCode
+> local. **BLOQUEIO:** build do Dolphin DAP nao executado (sem MSVC/Qt) =>
+> handshake/breakpoint `0x800A4340`/`r3 == 5` pendentes. Proximos guias:
+> `REFERENCIAS_EXTERNAS_RF_COOP.md`, `GUIA_ANALISE_MAPA_RECOMP.md`,
+> `GUIA_DEBUGGER_DOLPHIN_DAP.md`, `METODOLOGIA_RASTREAMENTO_VM.md`; detalhe:
+> `investigacao/TAREFA_54_REFERENCIAS_EXTERNAS_DAP.md`. Suite **671 passed**.
+> `REUTILIZACAO_SLOT5_COMPROVADA` continua False.
+>
 > Ponto de entrada curto. Leia este arquivo primeiro e depois o documento central.
 > **FRENTE ATUAL (18/12/2026): dois Dolphins independentes (Memory-Sync Co-op).**
 > **TAREFA 47 (21/12/2026):** interpolacao temporal XYZ opcional no protocolo (`Receptor.interpolado`),
