@@ -1,0 +1,3515 @@
+{
+  "quando": "2026-12-22T15:04:04",
+  "pid": 12884,
+  "tecla": "y",
+  "dispatcher_pausou": false,
+  "resumo": {
+    "palavras_comparadas": 6291456,
+    "mudancas_estaveis": 1463,
+    "ponteiros_mem1_entre_mudancas": 113,
+    "ponteiros_para_regiao_nomes": 0
+  },
+  "top_mudancas_ponteiro_nomes": [],
+  "mudancas": [
+    {
+      "endereco": "0x803AEA54",
+      "antes": "0x60000000",
+      "depois": "0x803AEB00",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA68",
+      "antes": "0x3FE33333",
+      "depois": "0x20000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA6C",
+      "antes": "0x40000000",
+      "depois": "0x804F20A0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA70",
+      "antes": "0x3FE33333",
+      "depois": "0x000000C0",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA74",
+      "antes": "0x40000000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA78",
+      "antes": "0x3FD99999",
+      "depois": "0x804F1B43",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA7C",
+      "antes": "0x80000000",
+      "depois": "0x804E0DA0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA80",
+      "antes": "0x3FD99999",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA84",
+      "antes": "0x80000000",
+      "depois": "0x0011C664",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA88",
+      "antes": "0x00000000",
+      "depois": "0x0011C66C",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA8C",
+      "antes": "0x00000000",
+      "depois": "0x803AED28",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA90",
+      "antes": "0x00000000",
+      "depois": "0x80244C64",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA94",
+      "antes": "0x00000000",
+      "depois": "0x80578640",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA98",
+      "antes": "0x3FC70A3D",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEA9C",
+      "antes": "0x80000000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEAA0",
+      "antes": "0x3FC70A3D",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEAA4",
+      "antes": "0x80000000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEAA8",
+      "antes": "0xFFF80000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEAD8",
+      "antes": "0x43300000",
+      "depois": "0x803894B0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEADC",
+      "antes": "0x80000000",
+      "depois": "0x80389530",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEB08",
+      "antes": "0x00000000",
+      "depois": "0x803AECF8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEB0C",
+      "antes": "0x00000000",
+      "depois": "0x80227754",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEB10",
+      "antes": "0x00000000",
+      "depois": "0x80245ED8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEB14",
+      "antes": "0x00000000",
+      "depois": "0x40000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEB18",
+      "antes": "0x00000000",
+      "depois": "0xFFF80000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AEB1C",
+      "antes": "0x00000000",
+      "depois": "0x00007D00",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AED44",
+      "antes": "0x00000000",
+      "depois": "0x803AF118",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AF0B8",
+      "antes": "0x805483F8",
+      "depois": "0x8050B920",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x803AF0BC",
+      "antes": "0x804E0DA0",
+      "depois": "0x805483F8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804BB878",
+      "antes": "0x00000000",
+      "depois": "0x00000080",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E0DB0",
+      "antes": "0x805483F8",
+      "depois": "0x803AF0A8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E5EB4",
+      "antes": "0x3A718706",
+      "depois": "0x3A722706",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E5EC0",
+      "antes": "0x43F1AF34",
+      "depois": "0x542996E6",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E5EC8",
+      "antes": "0x3A719706",
+      "depois": "0x3A723706",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E5ED4",
+      "antes": "0x45900A8D",
+      "depois": "0x55C7F0A2",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E5EDC",
+      "antes": "0x3A71A706",
+      "depois": "0x3A71F706",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E5EE8",
+      "antes": "0x472E63D0",
+      "depois": "0x4F4BBD34",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E615C",
+      "antes": "0x00687E00",
+      "depois": "0x0071DE20",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E6164",
+      "antes": "0x00688300",
+      "depois": "0x0071E320",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E61D4",
+      "antes": "0x00687E00",
+      "depois": "0x0071DE20",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E61DC",
+      "antes": "0x00688300",
+      "depois": "0x0071E320",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E6260",
+      "antes": "0x80687E00",
+      "depois": "0x8071DE20",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E6264",
+      "antes": "0x00687E00",
+      "depois": "0x0071DE20",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E6268",
+      "antes": "0x00688300",
+      "depois": "0x0071E320",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E6494",
+      "antes": "0xFFFFFFFE",
+      "depois": "0x00000011",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E64B0",
+      "antes": "0x00000000",
+      "depois": "0x00000011",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E64BC",
+      "antes": "0xFFFFFFFD",
+      "depois": "0xFFFFFF98",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E6614",
+      "antes": "0xFFFFFFFE",
+      "depois": "0x00000016",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E6630",
+      "antes": "0x00000000",
+      "depois": "0x00000016",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E663C",
+      "antes": "0xFFFFFFFC",
+      "depois": "0xFFFFFF7D",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E7104",
+      "antes": "0x00000000",
+      "depois": "0x0000002F",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E7110",
+      "antes": "0x00000004",
+      "depois": "0x00000041",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E7130",
+      "antes": "0x00000001",
+      "depois": "0x0000000E",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E71B4",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFF80",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E71F4",
+      "antes": "0x00000002",
+      "depois": "0x00000014",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E72B0",
+      "antes": "0x00000001",
+      "depois": "0x00000012",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E7374",
+      "antes": "0x00000003",
+      "depois": "0x00000019",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E895C",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8960",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8964",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8968",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E896C",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8970",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8974",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8978",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E897C",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8980",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8984",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8988",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E898C",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8990",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8994",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8998",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E899C",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E89A0",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E89A4",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E89A8",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E89AC",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E89B0",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E89B4",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E89B8",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E89BC",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E89C0",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E89C4",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8ADC",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8AE0",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8AE4",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8AE8",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8AEC",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8AF0",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8AF4",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8AF8",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8AFC",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B00",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B04",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B08",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B0C",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B10",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B14",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B18",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B1C",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B20",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B24",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B28",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B2C",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B30",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B34",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B38",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B3C",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B40",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8B44",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8D40",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8D44",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8D48",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8D4C",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8EC0",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8EC4",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8EC8",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E8ECC",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91B0",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91B4",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91B8",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91BC",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91C0",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91C4",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91C8",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91CC",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91D0",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91D4",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91D8",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91DC",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91E0",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91E4",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91E8",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91EC",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91F0",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E91F4",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E928C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9290",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9294",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9298",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E929C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92A0",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92A4",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92A8",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92AC",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92B0",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92B4",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92B8",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92BC",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92C0",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92C4",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92C8",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E92CC",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9330",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9334",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9338",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E933C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9340",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9344",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9348",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E934C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9350",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9354",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9358",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E935C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9360",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9364",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9368",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E936C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9370",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9374",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E940C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9410",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9414",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9418",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E941C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9420",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9424",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9428",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E942C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9430",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9434",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9438",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E943C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9440",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9444",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9448",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E944C",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9644",
+      "antes": "0x97D0804E",
+      "depois": "0x9788804E",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9648",
+      "antes": "0x9938804E",
+      "depois": "0x98F0804E",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E964C",
+      "antes": "0x9AA0804E",
+      "depois": "0x9A58804E",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E9650",
+      "antes": "0x9C08000B",
+      "depois": "0x9BC0000B",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E96C4",
+      "antes": "0x97F4804E",
+      "depois": "0x97AC804E",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E96C8",
+      "antes": "0x995C804E",
+      "depois": "0x9914804E",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E96CC",
+      "antes": "0x9AC4804E",
+      "depois": "0x9A7C804E",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804E96D0",
+      "antes": "0x9C2C000B",
+      "depois": "0x9BE4000B",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804F17F4",
+      "antes": "0x00560000",
+      "depois": "0x00570000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804F1CF4",
+      "antes": "0x00370000",
+      "depois": "0x00760000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804FB654",
+      "antes": "0x00560000",
+      "depois": "0x00570000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x804FBBF4",
+      "antes": "0x00370000",
+      "depois": "0x00760000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8050C7C4",
+      "antes": "0x80511B60",
+      "depois": "0x80511440",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8050C7E4",
+      "antes": "0x80511B68",
+      "depois": "0x80511448",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80511150",
+      "antes": "0x170E0000",
+      "depois": "0x17040000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80511154",
+      "antes": "0x00000000",
+      "depois": "0x00000001",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80511364",
+      "antes": "0x170E0000",
+      "depois": "0x17040000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80511368",
+      "antes": "0x00000000",
+      "depois": "0x00000001",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805113F4",
+      "antes": "0x80511440",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80511440",
+      "antes": "0x8051148C",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80511444",
+      "antes": "0x00F00000",
+      "depois": "0x00020200",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805117D8",
+      "antes": "0x170E0000",
+      "depois": "0x17040000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805117DC",
+      "antes": "0x00000000",
+      "depois": "0x00000001",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805119EC",
+      "antes": "0x170E0000",
+      "depois": "0x17040000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805119F0",
+      "antes": "0x00000000",
+      "depois": "0x00000001",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80511B60",
+      "antes": "0x00000000",
+      "depois": "0x80511BAC",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80511B64",
+      "antes": "0x00020200",
+      "depois": "0x00F00000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80511C00",
+      "antes": "0x170E0000",
+      "depois": "0x17040000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80511C04",
+      "antes": "0x00000000",
+      "depois": "0x00000001",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805206AC",
+      "antes": "0x805214D4",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80539A30",
+      "antes": "0x80511B60",
+      "depois": "0x80511440",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80539A88",
+      "antes": "0x80511BAC",
+      "depois": "0x8051148C",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054840C",
+      "antes": "0x804E0DA0",
+      "depois": "0x803AF0A8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CDBC",
+      "antes": "0x8027B038",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CDC0",
+      "antes": "0x802BB134",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CDC4",
+      "antes": "0x20000000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CE78",
+      "antes": "0x8054CE98",
+      "depois": "0x41E00000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CE88",
+      "antes": "0x00004000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CE8C",
+      "antes": "0x8023AAE0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CE90",
+      "antes": "0x804E5FC0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CE98",
+      "antes": "0x8054CED8",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CE9C",
+      "antes": "0x8026FE88",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEA0",
+      "antes": "0x935E01A0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEBC",
+      "antes": "0x00000002",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEC0",
+      "antes": "0x00000001",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEC8",
+      "antes": "0x804E5E80",
+      "depois": "0x3FF00000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CECC",
+      "antes": "0x916A9AD4",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEDC",
+      "antes": "0x8023C8F8",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEE0",
+      "antes": "0x8055FDA0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEE4",
+      "antes": "0x0000001B",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEE8",
+      "antes": "0x0000001B",
+      "depois": "0x3FF00000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEEC",
+      "antes": "0x804E0670",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEF0",
+      "antes": "0x8054CF00",
+      "depois": "0x3FF00000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEF4",
+      "antes": "0x8026F008",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEF8",
+      "antes": "0x804E0670",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CEFC",
+      "antes": "0x8026EFCC",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CF00",
+      "antes": "0x8054CF20",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CF04",
+      "antes": "0x8022C9B8",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CF08",
+      "antes": "0x8055FDA0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CF0C",
+      "antes": "0x916A9AD4",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CF10",
+      "antes": "0x8055FDA0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CF14",
+      "antes": "0x00004000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8054CFA0",
+      "antes": "0x00360066",
+      "depois": "0x00570076",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550954",
+      "antes": "0x00000000",
+      "depois": "0x00002A80",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550958",
+      "antes": "0x000000F0",
+      "depois": "0x00008E68",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805509C4",
+      "antes": "0x00000000",
+      "depois": "0x0000B032",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805509FC",
+      "antes": "0x80000000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550A04",
+      "antes": "0x80000000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550A34",
+      "antes": "0x00000000",
+      "depois": "0x0000B032",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550A44",
+      "antes": "0x00000000",
+      "depois": "0x802FCF64",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550A48",
+      "antes": "0x00000000",
+      "depois": "0x805483F8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550A4C",
+      "antes": "0x00000000",
+      "depois": "0x80550D2C",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550A50",
+      "antes": "0x00000000",
+      "depois": "0x80226D8C",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550CA0",
+      "antes": "0x80550CC0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550CB0",
+      "antes": "0x80550CC0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550CC0",
+      "antes": "0x80550CF0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550CD0",
+      "antes": "0x80550CF0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550CE8",
+      "antes": "0x80278994",
+      "depois": "0x802FCF64",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550CEC",
+      "antes": "0x8050B920",
+      "depois": "0x805483F8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550D78",
+      "antes": "0x00000000",
+      "depois": "0x99000088",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550D7C",
+      "antes": "0x00000000",
+      "depois": "0x8027B038",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550D80",
+      "antes": "0x00000000",
+      "depois": "0x802BB134",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550D84",
+      "antes": "0x00000000",
+      "depois": "0x20000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550DA8",
+      "antes": "0x00000000",
+      "depois": "0x80550DB8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550DB0",
+      "antes": "0x80551020",
+      "depois": "0xFFF80000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550DB4",
+      "antes": "0x00000001",
+      "depois": "0x00008000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550DB8",
+      "antes": "0x00000000",
+      "depois": "0x80550F68",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550DBC",
+      "antes": "0x80000000",
+      "depois": "0x8030D5C8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550DD4",
+      "antes": "0x41F00000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550DDC",
+      "antes": "0x00009032",
+      "depois": "0x3F800000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550DE0",
+      "antes": "0x80550DE8",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550DE4",
+      "antes": "0x80002FFC",
+      "depois": "0x00002FFC",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550DEC",
+      "antes": "0x8022F45C",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550E28",
+      "antes": "0x41F00000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550E38",
+      "antes": "0x41E00000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550E58",
+      "antes": "0x00000000",
+      "depois": "0x00000001",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550E60",
+      "antes": "0x00000000",
+      "depois": "0x80558E3C",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550E64",
+      "antes": "0x00000000",
+      "depois": "0x80558E3C",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550E88",
+      "antes": "0x3FF00000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550E90",
+      "antes": "0x3FF00000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550EA8",
+      "antes": "0x3FF00000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550EB0",
+      "antes": "0x3FF00000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80550EC8",
+      "antes": "0x00000000",
+      "depois": "0x80550EE8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80551EFC",
+      "antes": "0x80552330",
+      "depois": "0x8054838C",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80552134",
+      "antes": "0x8055970C",
+      "depois": "0x80554964",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8055220C",
+      "antes": "0x80553688",
+      "depois": "0x80554EF0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8055229C",
+      "antes": "0x805538C0",
+      "depois": "0x805544F4",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805522E4",
+      "antes": "0x805539DC",
+      "depois": "0x80554A80",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805522E8",
+      "antes": "0x80552330",
+      "depois": "0x8054838C",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8055232C",
+      "antes": "0x80552FE0",
+      "depois": "0x80554CB8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80552330",
+      "antes": "0x80551EF8",
+      "depois": "0x80548380",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80552334",
+      "antes": "0x805522E8",
+      "depois": "0x805529F0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805545F0",
+      "antes": "0x3FAEA375",
+      "depois": "0x3F9FEF3D",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554A60",
+      "antes": "0x3F9E2EDA",
+      "depois": "0x3FA961AE",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554B7C",
+      "antes": "0x3FA53DFE",
+      "depois": "0x3FA6413B",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554B94",
+      "antes": "0x80554DCC",
+      "depois": "0x80563E20",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554CB8",
+      "antes": "0x00000000",
+      "depois": "0x805483E8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554CBC",
+      "antes": "0x00000000",
+      "depois": "0x916B1EBC",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554CC4",
+      "antes": "0x00000000",
+      "depois": "0x805522F0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554D44",
+      "antes": "0x00000000",
+      "depois": "0x00000001",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554D54",
+      "antes": "0x00000000",
+      "depois": "0x01010100",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554D58",
+      "antes": "0x00003C00",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554DB4",
+      "antes": "0x3FA1471A",
+      "depois": "0x3FAA2D50",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554DCC",
+      "antes": "0x80554EE8",
+      "depois": "0x80558F40",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554DD0",
+      "antes": "0x80554B94",
+      "depois": "0x80563E14",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554EEC",
+      "antes": "0x80554DCC",
+      "depois": "0x80563E20",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80554FEC",
+      "antes": "0x3FAB0D62",
+      "depois": "0x3FAE97E6",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8057167C",
+      "antes": "0x00000002",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80571680",
+      "antes": "0x00000002",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8057170C",
+      "antes": "0x80687E00",
+      "depois": "0x8071DE20",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80571860",
+      "antes": "0x0000006C",
+      "depois": "0x00000048",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587440",
+      "antes": "0x80587480",
+      "depois": "0x80587450",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587444",
+      "antes": "0x804E8580",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587448",
+      "antes": "0x804E8700",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058745C",
+      "antes": "0x80550000",
+      "depois": "0x8028C064",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805875CC",
+      "antes": "0x00000000",
+      "depois": "0x8055FD78",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587620",
+      "antes": "0x929E8CE0",
+      "depois": "0x80587640",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587630",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x80587640",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587634",
+      "antes": "0xFFFFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587650",
+      "antes": "0x00000000",
+      "depois": "0x80587670",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587654",
+      "antes": "0x00000000",
+      "depois": "0x807BE5C0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587658",
+      "antes": "0x00000000",
+      "depois": "0x91929440",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058765C",
+      "antes": "0x425C0000",
+      "depois": "0x91927A40",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587664",
+      "antes": "0x43A18000",
+      "depois": "0x804E0258",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587728",
+      "antes": "0x805877A8",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587738",
+      "antes": "0x80587AB8",
+      "depois": "0x0000000C",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058773C",
+      "antes": "0x00000008",
+      "depois": "0x800794D8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587740",
+      "antes": "0x00000000",
+      "depois": "0x80587750",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587744",
+      "antes": "0x00000000",
+      "depois": "0x804E0258",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587748",
+      "antes": "0x00000000",
+      "depois": "0x802FCF64",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058774C",
+      "antes": "0x00000000",
+      "depois": "0x805483F8",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587750",
+      "antes": "0x00000000",
+      "depois": "0x80587A30",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587754",
+      "antes": "0x00000000",
+      "depois": "0x80226D88",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587760",
+      "antes": "0x00000000",
+      "depois": "0x805877A0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587764",
+      "antes": "0x00000000",
+      "depois": "0x804E7F80",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587768",
+      "antes": "0x00000000",
+      "depois": "0x804E8100",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587770",
+      "antes": "0x00000000",
+      "depois": "0x80587790",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058777C",
+      "antes": "0x92A09D38",
+      "depois": "0x80550000",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587780",
+      "antes": "0x929E8CE0",
+      "depois": "0x802F0000",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587784",
+      "antes": "0x00000025",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058778C",
+      "antes": "0x00000000",
+      "depois": "0x805529B0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587790",
+      "antes": "0x00000000",
+      "depois": "0x805877D0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587794",
+      "antes": "0x00000000",
+      "depois": "0x802F2854",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058779C",
+      "antes": "0x00000000",
+      "depois": "0x80000000",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805877A8",
+      "antes": "0x41612A88",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805877B0",
+      "antes": "0x4B095440",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805877B4",
+      "antes": "0x3F800000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805877B8",
+      "antes": "0x805878A8",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805877BC",
+      "antes": "0x80065370",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805877C8",
+      "antes": "0x00000000",
+      "depois": "0x80558E3C",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805877D4",
+      "antes": "0x00000000",
+      "depois": "0x8030CE68",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805877E8",
+      "antes": "0x00000000",
+      "depois": "0x80563E14",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805877F8",
+      "antes": "0x00000000",
+      "depois": "0x000076A8",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587808",
+      "antes": "0x80587868",
+      "depois": "0x8055FD78",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587810",
+      "antes": "0xBFF7BC89",
+      "depois": "0x80587820",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587814",
+      "antes": "0xE0000000",
+      "depois": "0x80304BC0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587818",
+      "antes": "0x3FB65717",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058781C",
+      "antes": "0x44000000",
+      "depois": "0x8054827C",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587820",
+      "antes": "0x42200000",
+      "depois": "0x80587850",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587824",
+      "antes": "0x4B095440",
+      "depois": "0x802F1118",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587828",
+      "antes": "0x80587938",
+      "depois": "0x803894B0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058782C",
+      "antes": "0x8008C694",
+      "depois": "0x80389530",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587830",
+      "antes": "0xC190CD12",
+      "depois": "0x804E6A80",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587834",
+      "antes": "0x4223FFF6",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587838",
+      "antes": "0x80587888",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058783C",
+      "antes": "0xC2C43344",
+      "depois": "0x91C79808",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587840",
+      "antes": "0xC21C000A",
+      "depois": "0x80587860",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587844",
+      "antes": "0x443E0FC7",
+      "depois": "0x804E9700",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587848",
+      "antes": "0x80587898",
+      "depois": "0x804E8D00",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058784C",
+      "antes": "0x00000000",
+      "depois": "0x80571038",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587850",
+      "antes": "0x00000000",
+      "depois": "0x80587860",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587854",
+      "antes": "0x00000000",
+      "depois": "0x804E9FE0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587858",
+      "antes": "0x00000000",
+      "depois": "0x000076A8",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058785C",
+      "antes": "0x00000000",
+      "depois": "0x804E9700",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587860",
+      "antes": "0x00000000",
+      "depois": "0x80587890",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587864",
+      "antes": "0x00000000",
+      "depois": "0x80244BCC",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587868",
+      "antes": "0x805878A8",
+      "depois": "0x804E97D0",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058786C",
+      "antes": "0x425C0000",
+      "depois": "0x804E9938",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587874",
+      "antes": "0x00000000",
+      "depois": "0x804E9C08",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587884",
+      "antes": "0x00000025",
+      "depois": "0x00000005",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587888",
+      "antes": "0x00000000",
+      "depois": "0x804E0258",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058788C",
+      "antes": "0x00000000",
+      "depois": "0x804E0258",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587894",
+      "antes": "0x804E7F80",
+      "depois": "0x804E8580",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587898",
+      "antes": "0x804E8100",
+      "depois": "0x804E8700",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805879E0",
+      "antes": "0x80587CC0",
+      "depois": "0x80587A00",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587A30",
+      "antes": "0x005D0300",
+      "depois": "0x005D7A38",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587A34",
+      "antes": "0x00000001",
+      "depois": "0x80258730",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587B68",
+      "antes": "0x47EFFFFF",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587C94",
+      "antes": "0x00000000",
+      "depois": "0x0000001B",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587C98",
+      "antes": "0x00000000",
+      "depois": "0x0000001B",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587C9C",
+      "antes": "0x00000000",
+      "depois": "0x804E0670",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587CA4",
+      "antes": "0x00000000",
+      "depois": "0x8026F008",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587CC0",
+      "antes": "0x80587CE0",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80587EC4",
+      "antes": "0x00000000",
+      "depois": "0x7061C008",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805896F4",
+      "antes": "0x00000000",
+      "depois": "0xC228F0EF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80589B3C",
+      "antes": "0x00000000",
+      "depois": "0x83FD8761",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058A5A8",
+      "antes": "0x00000000",
+      "depois": "0x98CF3EAF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058A9CC",
+      "antes": "0x00000000",
+      "depois": "0x02801000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058ADD0",
+      "antes": "0x00000000",
+      "depois": "0x15615661",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058ADD4",
+      "antes": "0x00000000",
+      "depois": "0x213D5335",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058B958",
+      "antes": "0x10000010",
+      "depois": "0x0043DA00",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058B960",
+      "antes": "0x01100000",
+      "depois": "0x24000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058CE28",
+      "antes": "0x00100000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058DCEC",
+      "antes": "0x00000000",
+      "depois": "0x3F672AB0",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058DCFC",
+      "antes": "0x00000000",
+      "depois": "0x00800000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058DF04",
+      "antes": "0x00000000",
+      "depois": "0xBEDBFB2F",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058DF08",
+      "antes": "0x00000000",
+      "depois": "0x4339308E",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058E0BC",
+      "antes": "0x00000000",
+      "depois": "0x00086000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058E0D8",
+      "antes": "0x00000000",
+      "depois": "0x08900482",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058E0DC",
+      "antes": "0x00000000",
+      "depois": "0x41200010",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058E5CC",
+      "antes": "0x0000103F",
+      "depois": "0xCA3DE008",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058E5D0",
+      "antes": "0x00000001",
+      "depois": "0xB1000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058FDA8",
+      "antes": "0x00000000",
+      "depois": "0xFB310000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8058FDB0",
+      "antes": "0x00000000",
+      "depois": "0xFB313B67",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80590788",
+      "antes": "0x10000010",
+      "depois": "0xA411D93F",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80591768",
+      "antes": "0x10000010",
+      "depois": "0x040F48BE",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059178C",
+      "antes": "0x10000010",
+      "depois": "0xA0119387",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80592D94",
+      "antes": "0x00080400",
+      "depois": "0x21E43F38",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80592F1C",
+      "antes": "0x00000000",
+      "depois": "0x3AAFA35C",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80593978",
+      "antes": "0x3F800000",
+      "depois": "0x00000061",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059397C",
+      "antes": "0x00000000",
+      "depois": "0x11000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80593980",
+      "antes": "0x00000000",
+      "depois": "0x61120000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80593988",
+      "antes": "0x00000000",
+      "depois": "0x00006141",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80593D40",
+      "antes": "0x00000000",
+      "depois": "0x1B400042",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80593EA0",
+      "antes": "0x00000001",
+      "depois": "0x80000061",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80594004",
+      "antes": "0x00000000",
+      "depois": "0x65004200",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059429C",
+      "antes": "0x00000000",
+      "depois": "0x00610F00",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80595258",
+      "antes": "0x28000040",
+      "depois": "0x00101827",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805959CC",
+      "antes": "0x00000000",
+      "depois": "0xFFFFFFFF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805959E8",
+      "antes": "0x00000000",
+      "depois": "0x5598CB8B",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80595C10",
+      "antes": "0x00000000",
+      "depois": "0x3F7FF972",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80595E04",
+      "antes": "0x00000000",
+      "depois": "0xB4000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80595F50",
+      "antes": "0x00000000",
+      "depois": "0x8010000B",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596140",
+      "antes": "0x00000000",
+      "depois": "0xDBFB313F",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596750",
+      "antes": "0x00000308",
+      "depois": "0x00000461",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059675C",
+      "antes": "0x00000308",
+      "depois": "0x006188E7",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805968F4",
+      "antes": "0x00000308",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596900",
+      "antes": "0x00000461",
+      "depois": "0x3B672AB2",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059690C",
+      "antes": "0x006188E7",
+      "depois": "0x3ADBFB31",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596910",
+      "antes": "0xFDFF618C",
+      "depois": "0x3B672AB2",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596914",
+      "antes": "0x0D800061",
+      "depois": "0x61000044",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596924",
+      "antes": "0xFA8F61C1",
+      "depois": "0x02100000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596928",
+      "antes": "0x08F67061",
+      "depois": "0x10080000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059692C",
+      "antes": "0xC008FA8F",
+      "depois": "0x00150870",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596930",
+      "antes": "0x61C108F6",
+      "depois": "0x5EB64437",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596934",
+      "antes": "0x70612800",
+      "depois": "0x0880C824",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596938",
+      "antes": "0x004061E4",
+      "depois": "0x12090890",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059693C",
+      "antes": "0x84004C61",
+      "depois": "0x04824120",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596940",
+      "antes": "0xE584C04C",
+      "depois": "0x00100000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596944",
+      "antes": "0x61F6F3BF",
+      "depois": "0x103F0000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596948",
+      "antes": "0xF461F6F3",
+      "depois": "0x00010830",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059694C",
+      "antes": "0xBFF461C2",
+      "depois": "0x277BCF00",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596950",
+      "antes": "0x28F0EF61",
+      "depois": "0x10000010",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596954",
+      "antes": "0xC328E370",
+      "depois": "0x18277BCF",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596958",
+      "antes": "0x61C228F0",
+      "depois": "0x00084000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059695C",
+      "antes": "0xEF61C328",
+      "depois": "0xF3CF3C10",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596960",
+      "antes": "0xE3706128",
+      "depois": "0x00001019",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596964",
+      "antes": "0x00004061",
+      "depois": "0x00F3CF3C",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596968",
+      "antes": "0x300D01FF",
+      "depois": "0x4091C969",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059696C",
+      "antes": "0x61310101",
+      "depois": "0xA000000C",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596970",
+      "antes": "0xFF610000",
+      "depois": "0x6010000B",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596974",
+      "antes": "0x44110850",
+      "depois": "0x00003F80",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059697C",
+      "antes": "0x08600000",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596984",
+      "antes": "0x00100800",
+      "depois": "0x439B0000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059698C",
+      "antes": "0x705EB644",
+      "depois": "0x2AB0BEDB",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596994",
+      "antes": "0x24120908",
+      "depois": "0xEA280000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596998",
+      "antes": "0x90048241",
+      "depois": "0x00003EDB",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059699C",
+      "antes": "0x20001000",
+      "depois": "0xFB2F3F67",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805969B0",
+      "antes": "0x10000010",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805969C8",
+      "antes": "0x00040010",
+      "depois": "0xDBFB313F",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x805969D4",
+      "antes": "0x10000010",
+      "depois": "0x0008B000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80596C14",
+      "antes": "0x10000010",
+      "depois": "0xA008B200",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80599314",
+      "antes": "0x10000010",
+      "depois": "0xB1000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059931C",
+      "antes": "0x00100000",
+      "depois": "0xD93E8008",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x80599338",
+      "antes": "0x10000010",
+      "depois": "0x00900061",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059A318",
+      "antes": "0x10000010",
+      "depois": "0x88BE9042",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059A33C",
+      "antes": "0x10000010",
+      "depois": "0xB1000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059C10C",
+      "antes": "0x00000000",
+      "depois": "0x00105100",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059C514",
+      "antes": "0x00003F80",
+      "depois": "0x61100000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059C518",
+      "antes": "0x00000000",
+      "depois": "0x00611100",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059C51C",
+      "antes": "0x00000000",
+      "depois": "0x00006112",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059C8E0",
+      "antes": "0x00000000",
+      "depois": "0x0042CC00",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059C8EC",
+      "antes": "0x00000000",
+      "depois": "0xFF3F8000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059CA70",
+      "antes": "0x00000000",
+      "depois": "0x0D800061",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059CBBC",
+      "antes": "0x00000000",
+      "depois": "0x0D800061",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059CE3C",
+      "antes": "0x00000000",
+      "depois": "0x0F000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059D1D4",
+      "antes": "0x10000010",
+      "depois": "0x00000000",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059E400",
+      "antes": "0x00100000",
+      "depois": "0x80000000",
+      "ponteiro_mem1": true,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059E9D4",
+      "antes": "0x00000000",
+      "depois": "0x61C108F6",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059F08C",
+      "antes": "0x00000308",
+      "depois": "0x44370880",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    },
+    {
+      "endereco": "0x8059F428",
+      "antes": "0x00000000",
+      "depois": "0x3F672AB0",
+      "ponteiro_mem1": false,
+      "aponta_regiao_nomes": false
+    }
+  ]
+}

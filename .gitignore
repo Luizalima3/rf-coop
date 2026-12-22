@@ -161,6 +161,9 @@ build/
 dist/
 
 # ============================================================
+# Trocas temporarias do daemon RSP
+.tmp5/
+
 # ARQUIVOS TEMPORARIOS DO SISTEMA
 # ============================================================
 *.tmp
