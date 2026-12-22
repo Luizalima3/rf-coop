@@ -1,4 +1,11 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (22/12/2026) - Tarefa 71 (transformacao do ator e escritor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
+> - Offsets: `+0x10/+0x14/+0x18` = ROTACAO (o watchpoint da T70 mirava o campo errado); `+0x84..8C` = translacao da composicao; `+0x04..0C` = mundo.
+> - `FUN_800ED694` = estado ANGULAR por script (reclassificada; nao escreve posicao).
+> - `FUN_80064C6C` = compartilhada/polimorfica (vtable +0x50): Player +0x50 = `FUN_800B5018` (C); ator +0x50 = `FUN_80062998` (P).
+> - `capturar_watchpoint.py`: `--enderecos` tem precedencia, remocao garantida no `finally`, caminhos resolvidos pelo checkout; 11 testes offline.
+> - Captura dinamica NAO realizada (porta 2159 sem listener; Dolphin do operador preservado). Escritor real da translacao segue **P**.
+> - Detalhe: `investigacao/TAREFA_71_TRANSFORMACAO_ATOR_E_ESCRITOR_LOCOMOCAO.md`. Suite 790 passed.
 > **ATUALIZACAO (22/12/2026) - Tarefa 70 (origem do motion e escritor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
 > - Stub GDB ausente de novo (porta 2159 sem listener; Dolphin do operador PID 22812 preservado) -> captura PC/LR = **P**.
 > - Ferramenta `capturar_watchpoint.py` corrigida: `--tamanho-watchpoint` permite forcar 4 B em enderecos alinhados a 8 (campo float isolado); continua Z2; +7 testes offline.

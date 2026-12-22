@@ -1,4 +1,5 @@
 # TAREFA 69 - ESCRITOR REAL DA LOCOMOCAO
+> **CORRECAO (T71):** `FUN_800ED694` (comando 0x3C) escreve `+0x10/+0x14/+0x18`, que sao **ROTACOES** (FUN_8006454C) - nao posicao. Reclassificada como estado angular/transformacao por script. O watchpoint de posicao deve mirar `+0x84`, nao `+0x10`.
 
 > Data: 22/12/2026. Analise estatica (decomp) + verificacao do ambiente. Nenhum spawn, hook, cave, patch ou escrita no jogo. Nenhum input sintetico.
 > Legenda: C = confirmado estaticamente · D = confirmado dinamicamente · H = hipotese · P = pendente · R = refutado.

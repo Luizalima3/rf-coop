@@ -23,13 +23,25 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-MCP_PADRAO = Path(r"C:\Tools\rf-coop\dolphin-debugger-mcp")
-SIMBOLOS = Path(r"C:\Users\JAN\rf coop\01-engenharia-reversa\decomp\decomp_ruf\config\symbols.txt")
-GATILHO_PADRAO = Path(r"C:\Tools\rf-coop\watch.trigger")
+RAIZ_PROJETO = Path(__file__).resolve().parents[3]
+MCP_PADRAO = Path(os.environ.get("RFCOOP_MCP_DIR", r"C:\Tools\rf-coop\dolphin-debugger-mcp"))
+SIMBOLOS = Path(os.environ.get(
+    "RFCOOP_SYMBOLS",
+    RAIZ_PROJETO / "01-engenharia-reversa" / "decomp" / "decomp_ruf" / "config" / "symbols.txt"))
+GATILHO_PADRAO = Path(os.environ.get("RFCOOP_TRIGGER", r"C:\Tools\rf-coop\watch.trigger"))
 
 
 class FalhaTransporte(RuntimeError):
     pass
+
+
+def decidir_enderecos(explicitos, descobrir_end: bool, sem_descoberta: bool):
+    """Enderecos explicitos vencem sempre; None pede descoberta (T71)."""
+    if explicitos:
+        return list(explicitos)
+    if descobrir_end or not sem_descoberta:
+        return None
+    raise ValueError("--sem-descoberta sem --enderecos: nada a observar")
 
 
 def calcular_tamanho(endereco: int, forcado: int | None = None) -> int:
@@ -203,10 +215,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--calibrar", type=lambda x: int(x, 0), default=0x80570FF4)
     parser.add_argument("--gatilho", type=Path, default=GATILHO_PADRAO)
     parser.add_argument("--saida", type=Path,
-                        default=Path(r"C:\Users\JAN\rf coop\00-comum\evidencias\watchpoint_captura.json"))
+                        default=RAIZ_PROJETO / "00-comum" / "evidencias" / "watchpoint_captura.json")
     parser.add_argument("--espera-conexao", type=float, default=600.0)
     parser.add_argument("--espera-hit", type=float, default=300.0)
-    parser.add_argument("--sem-descoberta", action="store_true")
+    parser.add_argument("--sem-descoberta", action="store_true",
+                        help="(legado) nunca descobrir automaticamente")
+    parser.add_argument("--descobrir", action="store_true",
+                        help="descobrir enderecos nesta sessao (ignorado se --enderecos for dado)")
     parser.add_argument("--tamanho-watchpoint", type=int, default=None,
                         choices=[1, 2, 4, 8],
                         help="forca o tamanho do watchpoint (4 para um float isolado)")
@@ -245,11 +260,12 @@ def main(argv: list[str] | None = None) -> int:
     args.gatilho.unlink(missing_ok=True)
     sessao.registra("gatilho")
 
+    instalados: list[dict] = []
     try:
-        enderecos = list(args.enderecos or [])
-        if not args.sem_descoberta:
+        enderecos = decidir_enderecos(args.enderecos, args.descobrir, args.sem_descoberta)
+        if enderecos is None:
             print("descobrindo enderecos nesta sessao (alterne parado/andando)...", flush=True)
-            descobertos = descobrir(enderecos, Path(r"C:\Tools\rf-coop\scan_watch.json"),
+            descobertos = descobrir([], RAIZ_PROJETO / ".tmp5" / "scan_watch.json",
                                     args.timeout_descoberta)
             sessao.registra("descoberta", enderecos=[f"0x{e:08X}" for e in descobertos])
             enderecos = escolher(descobertos)
@@ -264,7 +280,6 @@ def main(argv: list[str] | None = None) -> int:
         if not any(i["status"] == "OK" for i in instalados):
             raise FalhaTransporte("nenhum watchpoint candidato instalado")
         captura = sessao.capturar(args.espera_hit)
-        sessao.remover(instalados)
         resultado.update(
             status="CAPTURADO" if captura else "SEM_HIT",
             calibracao=calibracao, watchpoints=instalados, captura=captura,
@@ -276,6 +291,11 @@ def main(argv: list[str] | None = None) -> int:
         resultado.update(status="FALHA_INESPERADA", erro=repr(erro))
         print("FALHA INESPERADA:", repr(erro), flush=True)
     finally:
+        if instalados:
+            try:
+                sessao.remover(instalados)
+            except Exception:  # noqa: BLE001
+                pass
         try:
             cliente.resume()
         except Exception:  # noqa: BLE001

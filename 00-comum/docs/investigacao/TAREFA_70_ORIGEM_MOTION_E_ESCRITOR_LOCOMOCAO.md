@@ -1,4 +1,5 @@
 # TAREFA 70 - ORIGEM DO MOTION E ESCRITOR DA LOCOMOCAO
+> **CORRECAO (T71):** `ator+0x10` e ROTACAO X, nao posicao. O alvo correto para o watchpoint de translacao e `ator+0x84` (com a ressalva de que FUN_8006454C tambem o escreve na composicao).
 
 > Data: 22/12/2026. Analise estatica + correcao de ferramenta + testes offline. Nenhum spawn, hook, patch ou escrita no jogo. Nenhum input sintetico.
 > Legenda: C = confirmado estaticamente · D = confirmado dinamicamente · H = hipotese · P = pendente · R = refutado.
