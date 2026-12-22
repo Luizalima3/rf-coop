@@ -191,11 +191,13 @@ Sistema de diálogos lê o script → seleciona texto "Bianca" da tabela carrega
 | 1 | Recuperar slot 5 (operador: savestate s07 / reinício PID 1456) | — | — | — |
 | 2 | Habilitar stub GDB (`GDBPort=2159`) + anexar MCP GDB | — | — | Host OpenCode sobe `rfcoop-dolphin` |
 | 3 | Construir puppet PC00N (cave v8 / rota nativa) | — | — | `instalar_spawn_call_v8.py --apply` |
-| 4 | Armar **rwatch Z3 (leitura, 8 bytes)** no primeiro componente de animação do puppet (`puppet+0x26C + 0x98`) | `puppet+0x26C + 0x98` | Z3 read 8B | MCP: `watch` → operador abre diálogo → MCP captura PC/LR |
-| 5 | Confirmar se a leitura vem do pipeline de trilhas HXAB (`FUN_80040728` → `FUN_8004049C`) | PC resolvido | — | Se sim: Rota A viável (mesmo pipeline do jogador) |
-| 6 | Se pipeline distinto → instrumentar escrita em `+0x68` (matriz local) | `puppet+0x68` | Z2 write 16B | Identificar produtor do TRS |
+| 4 | Armar **rwatch Z3 (leitura, 8 bytes)** no primeiro componente de animação do ator humanoide: `puppet+0x26C + 10*0xAC + 0x98` (componente 10, onde o pipeline HXAB escreve o TRS) | `puppet+0x26C + 0x5B8` | Z3 read 8B | MCP: `watch` → operador pressiona Y → abre diálogo → MCP captura PC/LR |
+| 5 | Confirmar se a leitura vem do pipeline de atores humanoides: `FUN_80094864` → `FUN_800F31D8` (marcador de sucesso 1/0 em `+0x98` do componente) → `FUN_800F2E7C`/`FUN_800F3044` (trilhas HXAB) | PC resolvido | — | Se sim: pipeline do ator confirmado; Rota A viável (mesmo pipeline dos NPCs) |
+| 6 | Se pipeline distinto → instrumentar escrita em `+0x68` (matriz local via `FUN_80041FC4`) | `puppet+0x68` | Z2 write 16B | Identificar produtor do TRS |
 
-**Condição de sucesso**: o puppet executa o mesmo código de animação do jogador (entradas de trilhas → componentes → TRS → matriz). Se sim, basta alimentar as mesmas entradas (stick/velocidade) para reproduzir a animação nativa.
+**Condição de sucesso**: o puppet executa o pipeline de animação do ator humanoide (`FUN_80094864` → `FUN_800F31D8` → `FUN_800F2E7C`/`FUN_800F3044`). Se sim, basta alimentar as mesmas entradas (stick/velocidade nos componentes `+0x26C+i*0xAC`) para reproduzir a animação nativa.
+
+**Nota**: o pipeline do Player Object (`FUN_800AE9B4` → `FUN_80040728` → `FUN_8004049C`) NÃO é chamado por atores humanoides (vtable `0x80363E80`).
 
 ### 6. Lista exata de funções, endereços, campos, arquivos
 
@@ -224,6 +226,7 @@ Sistema de diálogos lê o script → seleciona texto "Bianca" da tabela carrega
 - Premissas da T60 marcadas **R** (botão A, heurística dispatcher, nova string Bianca)
 - Adicionado: "Identidade = slot da cena via `ator+0x25C` → `FUN_8013E2B4`; botão Y = S no perfil dolphin2; dispatcher NÃO pausa no diálogo"
 - Rota A (ator de cutscene) recomendada como próximo avatar; Rota B congelada
+- **Correção pós-T61**: 3 pontos críticos (Y→DD20 não provado, +0x25C≠slot, pipeline errado)
 
 ### `ESTADO_CONSOLIDADO.md`
 - Bloco T60 reescrito: fatos C/D vs. premissas R; suite 770 passed
@@ -259,7 +262,33 @@ Sistema de diálogos lê o script → seleciona texto "Bianca" da tabela carrega
 | Caminho de seleção do interlocutor mapeado | ✅ Grafo completo Y → `FUN_8013DD20` → `FUN_8014D9A4` → `FUN_8013E2B4(ator+0x25C)` → `FUN_8010A6F4` |
 | Lacuna exata demonstrada | ✅ Watchpoint Z3 no componente de animação é o próximo passo decisivo |
 | Rota de ator de cutscene com veredito técnico | ✅ Rota A viável e recomendada; Rota B congelada com justificativa |
-| Próxima tarefa = hipótese específica testável | ✅ "O puppet executa o mesmo pipeline de animação do jogador? → rwatch Z3 em `puppet+0x26C+0x98`" |
+| Próxima tarefa = hipótese específica testável | ✅ "O puppet executa o mesmo pipeline de animação do ator humanoide? → rwatch Z3 em `puppet+0x26C+10*0xAC+0x98`" |
+
+---
+
+## CORRECAO (22/12/2026, pos-T61) — TRES PONTOS CRITICOS IDENTIFICADOS
+
+Apos revisao, tres pontos da T61 foram corrigidos:
+
+### 1. Y -> FUN_8013DD20 NAO PROVADO
+- O chamador documentado de `FUN_8013DD20` e `FUN_80074EB8` via vtable+0x0C (dispatcher de atores), nao `FUN_80116698`.
+- O ID 0x36 lido por `FUN_8014D9A4` e condicao de efeito/interacao do ator, nao binding de movimento.
+- A ligacao fisica Y (tecla S) -> bit 0x36 no bitmap `0x8049287E` precisa prova dinamica.
+- **Correcao no plano**: watchpoint Z3 no bitmap `0x8049287E` ou rastreamento do dispatcher `FUN_80074EB8` para confirmar a cadeia Y -> bit 0x36 -> FUN_8013DD20.
+
+### 2. ator+0x25C NAO E SLOT
+- O campo `ator+0x25C` aparece em `DAT_8049B004` (sistema de animacao/grupo).
+- Coincide com slots 5 e 7 na amostra, mas isso nao prova semantica de slot.
+- Precisa descobrir quem escreve esse campo (construtor? carregamento de cena? script?).
+- **Correcao no plano**: nao assumir "slot da cena"; tratar como identificador de grupo/classe ate prova contraria.
+
+### 3. PIPELINE DE ANIMACAO ERRADO
+- O watchpoint proposto em `puppet+0x26C+0x98` visava `FUN_800AE9B4/FUN_80040728/FUN_8004049C` (Player Object).
+- Atores humanoides (vtable `0x80363E80`) usam pipeline distinto:
+  `FUN_80094864` (update componentes) -> `FUN_800F31D8` (escreve marcador 1/0 em `+0x98` do componente) -> `FUN_800F2E7C`/`FUN_800F3044` (trilhas HXAB).
+- O componente 10 do ator em `+0x26C + 10*0xAC + 0x98` = `+0x5B8` e onde o TRS e escrito.
+- O componente 10 em `+0x98` recebe marcador de sucesso (1/0) de `FUN_800F31D8`, NAO quadro de animacao.
+- **Correcao no plano**: watchpoint Z3 em `puppet+0x26C + 10*0xAC + 0x98` (`+0x5B8`) mirando `FUN_80094864` -> `FUN_800F31D8` -> `FUN_800F2E7C`/`FUN_800F3044`.
 
 ---
 
@@ -269,9 +298,9 @@ Sistema de diálogos lê o script → seleciona texto "Bianca" da tabela carrega
 2. Operador recupera slot 5 (savestate s07 / reinício PID 1456)
 3. Habilita stub GDB (`GDBPort=2159`) + anexa MCP
 4. Constrói puppet PC00N (cave v8 / rota nativa)
-5. Arma **rwatch Z3** em `puppet+0x26C+0x98` (primeiro componente de animação)
+5. Arma **rwatch Z3 (leitura, 8 bytes)** no componente 10 do ator humanoide: `puppet+0x26C + 10*0xAC + 0x98` = `puppet+0x5B8`
 6. Operador pressiona Y → abre diálogo → MCP captura PC/LR da leitura
-7. Se PC ∈ {`FUN_80040728`, `FUN_8004049C`, `FUN_800AE9B4`} → **pipeline do jogador confirmado** → Rota A validada
+7. Se PC ∈ {`FUN_80094864`, `FUN_800F31D8`, `FUN_800F2E7C`, `FUN_800F3044`} → **pipeline do ator humanoide confirmado** → Rota A validada
 
 ---
 

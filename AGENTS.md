@@ -8,6 +8,11 @@
 > - Rota A (ator de cutscene baseado no protagonista) RECOMENDADA como próximo avatar: spawn nativo `FUN_800A4340` já D, pose D, posição/yaw D; falta animação nativa + congelar IA + item.
 > - Rota B (Player Object) CONGELADA: singleton global `DAT_80571140`, 42 leitores não parametrizados, teardown modo 1 incondicional.
 > - Suite 770 passed. Detalhe: `investigacao/TAREFA_61_ENCERRAR_BECO_T60_MAPEAR_AVATAR.md`.
+>
+> **CORRECAO (22/12/2026, pos-T61) - TRES PONTOS CRITICOS DA T61:**
+> 1. **Y -> FUN_8013DD20 NAO PROVADO**: o chamador documentado de `FUN_8013DD20` e `FUN_80074EB8` via vtable+0x0C, nao `FUN_80116698`. O ID 0x36 e condicao de efeito/interacao, nao binding de movimento. A ligacao fisica Y -> bit 0x36 precisa prova dinamica (watchpoint no bitmap `0x8049287E` ou rastreamento do dispatcher).
+> 2. **ator+0x25C NAO E SLOT**: o campo aparece em `DAT_8049B004` (sistema de animacao). Coincide com slots 5 e 7 na amostra, mas isso nao prova semantica de slot. Precisa descobrir quem escreve esse campo (construtor? carregamento de cena?).
+> 3. **PIPELINE DE ANIMACAO ERRADO**: o watchpoint proposto em `puppet+0x26C+0x98` visava `FUN_800AE9B4/FUN_80040728/FUN_8004049C` (Player Object). Atores humanoides usam `FUN_80094864` -> `FUN_800F31D8` -> `FUN_800F2E7C/FUN_800F3044`. O componente 10 do ator em `+0x26C+10*0xAC+0x98` e marcador de sucesso (1/0), nao quadro. Tarefa 62 deve mirar o pipeline correto.
 
 > **ATUALIZACAO (22/12/2026) - Tarefa 59 (ciclo de vida seguro do slot 5; sem executar despawn):**
 > - `FUN_800A41B4` NAO libera recursos (e som/evento); a liberacao esta em
