@@ -1,5 +1,27 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
+> **ATUALIZACAO (22/12/2026) - PESQUISA DE IDENTIDADE + MAPEAMENTO DO PLAYER OBJECT (read-only):**
+> `investigacao/PESQUISA_IDENTIDADE_RAGUNA_REFERENCIAS.md`. Referencias (playbook
+> coop-anything, RFFRecomp) nao trazem atalho para "realmente o Raguna": puppet NPC
+> continua util; solucao real = Player Object. Mapeado (C): objeto 0x16A8 B, construtor
+> `FUN_8014FB80` (vtable 0x80366250), fabrica `FUN_80075094` grava o singleton
+> `DAT_80571140` e registra em `DAT_8046AD74`; 53 funcoes referenciam o singleton
+> (42 leitores); teardown `FUN_800736DC`/`FUN_80073808` percorrem 0xAB entradas em
+> modo 1. Enderecos `kPlayerObject` do patch "foreign-game" do RFFRecomp NAO existem
+> no DOL do RFF - NAO usar. Frente B (segundo Player Object) segue CONGELADA: o
+> bloqueio real e criacao/teardown do singleton, nao os leitores.
+> Suite: **752 passed** (pytest.ini criado em `00-comum/ferramentas/` resolve o
+> conflito de coleta do `test_capturar_animacao_slot.py` duplicado em `debug/tests`).
+
+> **TAREFA 59 (22/12/2026) - CICLO DE VIDA SEGURO: LEIA ANTES DE DESPAWNAR.**
+> Estrategia D executada (D): despawn natural sem liberar recursos do Player e
+> recarga do slot 5 no mesmo ciclo; custo `+1` vazado por recurso por ciclo.
+> `FUN_800A41B4` nao libera recursos; a liberacao esta em `FUN_80073390`
+> (modo 1) e no ramo de substituicao de `FUN_80072AC4` (modo 0). Estrategias
+> A-E em `investigacao/TAREFA_59_CICLO_VIDA_SEGURO_PUPPET.md`; guardas offline
+> em `core/seguranca_slot5.py`; `REUTILIZACAO_SLOT5_COMPROVADA` continua False
+> no codigo de producao.
+
 > **TAREFA 58 (continuacao, 22/12/2026) - PUPPET PC00N CONSTRUIDO (D): LEIA ANTES DA T57.**
 > Rota nativa `FUN_800A4340(5,&pos)` via cave com hook em DADOS (vtable
 > `0x80363E80+0x0C`); slot 5: estado 2, `+0x260=1`, raiz, lista; PC00N confirmado

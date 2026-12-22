@@ -163,8 +163,14 @@ def test_disparar_escreve_mailbox():
 
 def test_disparar_recusa_mailbox_suja():
     d = MemFalsa(mapa_base(vtable=I.CAVE, mailbox=u32(1)))
-    with pytest.raises(I.Abortado, match="conteudo"):
+    with pytest.raises(I.Abortado, match="flag"):
         I.disparar(d, (0.0, 0.0, 0.0))
+
+
+def test_disparar_aceita_posicao_antiga_com_flag_zerada():
+    d = MemFalsa(mapa_base(vtable=I.CAVE, mailbox=struct.pack(">Ifff", 0, 1.0, 2.0, 3.0)))
+    I.disparar(d, (4.0, 5.0, 6.0))
+    assert d.read_bytes(I.MAILBOX_PRIV, 16) == struct.pack(">Ifff", 1, 4.0, 5.0, 6.0)
 
 
 # --- def da classe 0x1B -------------------------------------------------------

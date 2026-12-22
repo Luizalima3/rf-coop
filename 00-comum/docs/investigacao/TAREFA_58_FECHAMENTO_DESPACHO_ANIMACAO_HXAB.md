@@ -411,6 +411,66 @@ nao multiplo resolve.
   `ConnectionResetError` (UDP Windows quando o datagrama anterior foi para
   porta sem listener).
 
+### 12.15 Endurecimento do RFP1 (22/12/2026) - D
+
+Quatro limitacoes levantadas na revisao, tratadas em `endpoint_pose.py`:
+
+| Limitacao | Tratamento |
+|---|---|
+| 2360 B excediam o MTU | pose dividida em **2 fragmentos de aplicacao** de 1180 B; datagrama = 1205 B (abaixo dos 1464 uteis) - sem fragmentacao IP |
+| Porta de origem nao validada | `validar_pacote` exige **IP e porta** exatos do peer |
+| Sequencia sem rollover/reinicio | delta com sinal int32 (rollover u32) + aceita **reinicio** do remetente (seq menor com timestamp mais novo); fragmentos do MESMO seq sao aceitos e remontados |
+| Pacotes antigos nao descartados por idade | `--max-idade-ms` (2000 padrao): descarta `agora - ms` fora do limite (assume relogios sincronizados; exato na mesma maquina) |
+
+- Rejeicoes sao contabilizadas por motivo (`origem/tamanho/magic/proprio/parte/idade/ordem`).
+- Testes offline: `tests/test_endpoint_pose.py` (18) cobrem cada regra e a
+  remontagem; suite **746 passed**.
+- Ao vivo (30 s nas duas instancias): A 900 enviados/898 recebidos/**449 poses
+  aplicadas/0 rejeitados**; B 900/900/**450/0**. `mailbox_aplicada` 0,000 na
+  maioria (transientes <= 45,6 no instante em que a pose muda entre escrita e
+  amostra), 59/59 ossos estaveis.
+- Bug encontrado na validacao ao vivo e corrigido com teste: o segundo
+  fragmento do mesmo seq era rejeitado como "ordem" (a marca de sequencia
+  avancava a cada pacote aceito).
+
+### 12.16 Rodada conjunta final: posicao + pose + yaw (22/12/2026, 40 s) - D
+
+Quatro endpoints simultaneos (posicao a 30 Hz, pose/yaw a 15 Hz), jogadores em
+movimento nas duas instancias:
+
+| Canal | A (10832) | B (27580) |
+|---|---|---|
+| posicao (RFCP) | 1132 enviados / 1128 rec / 1127 aplicados / **0 rejeitados** | 1132/1129/1129/0 |
+| pose+yaw (RFP1) | 1200 enviados / 1194 rec / 597 poses / **0 rejeitados** | 1200/1196/598/0 |
+
+- `mailbox_aplicada` 0,000 na maioria das amostras (picos de 1-45 no instante em
+  que a pose muda entre a escrita do host e a amostra), 59/59 ossos estaveis.
+- Observacao do usuario resolvida: com o canal de posicao inativo o puppet
+  ANIMA mas nao anda pelo mapa; com os dois canais ativos ele anda e anima.
+- Nenhuma falha de puppet, nenhuma transicao de mapa, caves restauradas.
+
+### 12.17 Origem da identidade do interlocutor (22/12/2026) - investigacao
+
+O usuario observou que, ao conversar com o puppet, o jogo mostra **Bianca**
+(apesar do modelo PC00N).
+
+- Campos do ator: `+0xA4/+0xA8/+0xAC = 0` no puppet E no jogador; `+0xFC = 2`
+  (puppet) x `0x10` (jogador). Nao ha campo obvio de identidade no ator - **H**.
+- O nome "Bianca" existe em RAM como texto UTF-16-BE em tabelas/dialogos
+  (MEM1 0x80D02020 = lista de nomes de NPCs carregada de arquivo do disco;
+  demais ocorrencias sao textos de dialogo/item). Procura no DOL e nos dados
+  extraidos do disco nao encontra o nome em texto plano - o texto vem de
+  assets carregados - **C**.
+- Conclusao provavel: a identidade do interlocutor e atribuida pelo **slot da
+  cena** (slot 5 = Bianca nesta taverna), nao pelo ator nem pelo modelo - **F**.
+  Um ator NPC no slot 5 fala como Bianca mesmo com modelo PC00N.
+- Para ser "realmente o Raguna" seria preciso o sistema de **Player Object**
+  (frente B/D, congelada na T57) ou alterar os dados do script da cena
+  (bloqueado pelo formato de scripts, T53) - **P**.
+- Experimento proposto (nao executado): construir o puppet em outro slot sem
+  NPC atribuido e verificar qual identidade o dialogo mostra. Se mudar, prova
+  que a identidade e do slot; se nao mudar, a identidade vem de outro lugar.
+
 ### 12.12 Yaw no mesmo pacote de pose (22/12/2026) - D
 
 - O cabecalho virou `>4sIIQf` (magic, jogador, seq, ms u64, yaw float): o
@@ -454,3 +514,69 @@ NAO e controlada (o movimento do jogador remoto difere entre rodadas e a
 metrica mede, por construcao, o deslocamento desde o pacote anterior), entao
 nao se atribui a melhora somente a taxa; vale como observacao de que a 30 Hz
 o puppet acompanha com folga. Idade dos pacotes: <= 0,1 s.
+
+### 12.18 Fechamento dos 5 pontos do avatar (22/12/2026)
+
+| # | Ponto | Estado |
+|---|---|---|
+| 1 | Endpoint unico por jogador | **FEITO** - `ponte-real/endpoint_avatar.py`: um comando sobe posicao (RFCP) e pose/yaw (RFP1) com as portas cruzadas corretas, espera os dois e devolve o pior codigo (processos separados, sem compartilhar o singleton do DME) |
+| 2 | Interpolacao | **FEITO** - `--interpolar-ms` no endpoint de pose: `BufferPose` + `interpolar_pose` (nlerp de quaterniao com arco curto, pos/escala lineares), aplicada a 60 Hz; 6 testes offline |
+| 3 | Aparencia alem do esqueleto (item na mao/arma/equipamento) | **PENDENTE** - nao replicado; proxima investigacao (o node do item na mao e um anexo do esqueleto; precisa mapear o id do recurso e a troca) |
+| 4 | Desativar TALK com o puppet | **PARCIAL** - o bit `0x20000000` de `ator+0x9C` controla a EXIBICAO do balao "TALK" (A/B em capturas), mas **NAO** a abertura do dialogo: com o bit limpo o usuario ainda conseguiu falar com o puppet (22/12, relato do usuario). O gate real da interacao nao foi localizado; a varredura larga de BSS entre dialogo aberto/fechado ficou ruidosa (mundo vivo). Proximo: watchpoint no estado do dialogo (GDB/DAP em sessao dedicada). Backups `flag9c_backup_*.json` |
+| 5 | Stride (deslizamento dos pes) | **PENDENTE de medicao** - metodo: comparar a velocidade de translacao do osso raiz da pose com o delta de posicao enviado durante o espelhamento; posicao e pose vem da mesma fonte, entao a expectativa e coerencia, mas nao foi medido |
+
+Suite: **752 passed**.
+
+### 12.19 Item na mao / equipamento do avatar - investigacao (22/12/2026)
+
+- A arvore visual na raiz e IDENTICA entre jogador e puppet: 10 meshes
+  `PC00_*` e os mesmos callbacks por registro (`+0x58`
+  `0x8007B158` para os ossos, `0x800652E8` na entrada 37).
+- Onde os dois divergem: `jogador+0x644` aponta para um objeto com vtable
+  **`0x80355C70`** (e `+0x658` para `0x93102A10`); no puppet esses campos
+  contem lixo de animacao. Candidato a controlador do item/arma na mao - **H**.
+- Replicar no puppet exige INSTANCIAR esse objeto/recurso no ator remoto (nao
+  e copia de campo). Proximo passo: identificar a classe `0x80355C70`
+  (construtor, tamanho, recursos) e se ela pode ser criada para o puppet.
+- O campo `+0x650` (documentado no RFFRecomp como id do item) esta 0 nos dois
+  atores nesta captura - nao confirmou.
+- Continuacao (mesma sessao, item na mao): o objeto apontado por
+  `jogador+0x644` (`0x93102980`) se mostrou DINAMICO - numa leitura o 1o word
+  era a vtable `0x80355C70`, noutra um bloco tipo no visual com
+  `+0x30=2, +0x34=4, +0x38=0x93102A10, +0x3C=0xC8` (4 registros de stride
+  `0xC8`, como uma mini-arvore de modelo). A classe da vtable `0x80355C70` tem
+  construtor `FUN_800D5C2C` (chama `FUN_800D6BC8`; zera `[0x27..0x2A]`).
+- Interpretacao: H - pode ser o no visual do item (vassoura tem poucas
+  partes). Replicar no puppet continua exigindo INSTANCIAR o objeto/recurso;
+  proximo passo = identificar a semantica da classe `0x80355C70` e quem a
+  cria/associa ao ator.
+- REFUTACAO PARCIAL do candidato acima: o construtor `FUN_800D5C2C` e chamado
+  por muitos subsistemas (decomp_002/005/006/008/010/014/018) - e uma classe
+  GENERICA de no/animation, nao especifica do item. E `+0x644` significa
+  coisas diferentes em structs diferentes (float em decomp_013, ponteiro em
+  decomp_004). Conclusao: o vinculo item<->ator NAO foi identificado; o item
+  na mao precisa da mesma abordagem por watchpoint do TALK (sessao dedicada
+  com GDB/DAP).
+
+### 12.20 Tentativa de sessao GDB (22/12/2026) - fatos para a proxima
+
+- `powerpc-eabi-gdb.exe` existe em `C:\devkitPro\devkitPPC\bin`.
+- O stub GDB do Dolphin e habilitado por **`GDBPort = <porta>` em `[General]`**
+  do Dolphin.ini (o script do projeto `configurar_gdb_stub.py` usa 2159), NAO
+  por `GDBStubEnabled`. Conexao `target remote localhost:2159` FUNCIONOU
+  (PC, registradores e desmontagem ao vivo conferidos em `0x800D3568`).
+- **O stub e de uso unico**: apos o GDB desconectar, ele para de escutar
+  (netstat: so TIME_WAIT) e o jogo fica parado ate um novo boot. Iterar
+  watchpoints exigiria reiniciar o Dolphin e recarregar o estado a cada
+  tentativa.
+- Foco de janela por minimizar/restaurar e instavel (funcionou as vezes).
+- Conclusao: sem o servidor MCP GDB do projeto (que mantem a sessao
+  persistente), o trabalho de watchpoint do TALK/item nao e viavel neste
+  ambiente. A configuracao foi restaurada e as instancias seguem normais.
+
+Nota de validacao ao vivo do item 1 (22/12, apos corrigir `--sessao-id` obrigatorio no
+orquestrador): sessao `rfcoop-avatar-final` com os dois canais no mesmo comando -
+posicao 567 enviados/566 recebidos/565 aplicados/**0 rejeitados**; pose 600/600/300,
+**0 rejeitados**, com interpolacao de 100 ms (erro da mailbox 0,0-0,5 na maior parte).
+Na primeira execucao do orquestrador as sessoes divergiram (cada lado gerava um id
+proprio) e o canal de posicao rejeitou tudo - corrigido exigindo `--sessao-id`.

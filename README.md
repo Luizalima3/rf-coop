@@ -1,7 +1,7 @@
 ﻿# 🎮 RF-Coop
-**POC experimental de Memory-Sync Co-op para Rune Factory: Frontier (Wii, NTSC-U): duas instâncias Dolphin independentes trocam posição; cada uma representa o jogador remoto com um puppet local.**
+**POC experimental de Memory-Sync Co-op para Rune Factory: Frontier (Wii, NTSC-U): duas instâncias Dolphin independentes trocam posição, pose e orientação; cada uma representa o jogador remoto com um puppet local.**
 
-> Ainda não é multiplayer jogável: o mundo/save não é compartilhado e orientação, animação, interação cooperativa e transições coerentes continuam pendentes. O estado técnico atual e suas evidências estão em [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md).
+> Ainda não é multiplayer jogável: o mundo/save não é compartilhado e interação cooperativa, transições coerentes e o ciclo de vida seguro do puppet continuam pendentes. Posição, pose (animação) e orientação do outro jogador já são sincronizadas entre as duas instâncias em teste local (T58). O estado técnico atual e suas evidências estão em [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md).
 
 ![Status](https://img.shields.io/badge/status-experimental-yellow)
 ![Plataforma](https://img.shields.io/badge/plataforma-Dolphin%20%2F%20Wii-blue)
@@ -23,9 +23,9 @@ O objetivo de longo prazo é permitir que duas pessoas cooperem com personagens 
 |---|---|
 | Instâncias e controles independentes | Demonstrado em dois perfis Dolphin |
 | Bridge UDP e troca bidirecional XYZ | POC real, teste simultâneo de 180 s |
-| Puppet local | Visível e posicionado em evidências anteriores; endpoint valida, mas não cria |
-| Orientação e animação remotas | Não sincronizadas |
-| Puppet reproduzível e ciclo de vida seguro | Bloqueado; primeira construção/reutilização do slot 5 não comprovada |
+| Puppet local | Construído pela rota nativa do jogo (`FUN_800A4340`) nas duas instâncias (T58); o endpoint valida, mas não cria |
+| Orientação e animação remotas | Sincronizadas entre as duas instâncias em teste local (T58, canal RFP1: pose + yaw); não validadas em rede real |
+| Puppet reproduzível e ciclo de vida seguro | Construção nativa comprovada e reprodutível (T58); destruição/ciclo de vida seguro ainda bloqueado (T59) |
 | Colisão, interação e ações cooperativas | Não implementadas como jogador remoto |
 | Mundo/save compartilhado e transições | Não implementados |
 | HUD/câmera para duas pessoas | Sem solução definida |
@@ -39,12 +39,12 @@ Cada marco precisa de validação apropriada: os testes offline não provam comp
 | UDP Memory-Sync bidirecional XYZ | Demonstrado em teste simultâneo de 180 s; não equivale a netcode completo |
 | Endpoint | PID explícito; lê posição local e escreve somente mailbox2 do puppet remoto após validações |
 | Criação do puppet pelo endpoint | Não existe; requer ator previamente vivo/válido no slot 5 |
-| Construção/reutilização segura do slot 5 | Não comprovada; `REUTILIZACAO_SLOT5_COMPROVADA = False`; ferramenta `--apply` permanece bloqueada |
-| Animação, orientação e ações do puppet | Não implementadas |
+| Construção/reutilização segura do slot 5 | Construção comprovada; reutilização não; `REUTILIZACAO_SLOT5_COMPROVADA = False`; guardas offline em `core/seguranca_slot5.py` (T59) |
+| Animação, orientação e ações do puppet | Animação e orientação sincronizadas entre instâncias (T58); ações não implementadas |
 | Mundo/save coerentes entre instâncias | Não implementados |
 | Debugger Dolphin DAP | MCP preparado; fork DAP ainda sem build/handshake real (MSVC/Qt ausentes no ambiente registrado) |
 
-O mapa externo de recompilação e os achados estáticos ajudam a orientar investigação, mas endereço ou nome coincidente não prova semântica. A Tarefa 53 não localizou o laço de fetch/decode dos scripts; não interpretar bytes de comando isolados. A Tarefa 55 corrigiu a comparação modular da sequência u32 RFCP (**673 testes offline** na T55) e a Tarefa 56 adicionou o smoke test UDP bidirecional em loopback (**682 testes offline** na T56); ainda não houve novo teste dos dois endpoints em jogo. A Tarefa 57 (auditoria estratégica) mantém a frente Memory-Sync como principal e aponta o puppet reproduzível como o gargalo real.
+O mapa externo de recompilação e os achados estáticos ajudam a orientar investigação, mas endereço ou nome coincidente não prova semântica. A Tarefa 53 não localizou o laço de fetch/decode dos scripts; não interpretar bytes de comando isolados. A Tarefa 55 corrigiu a comparação modular da sequência u32 RFCP e a Tarefa 56 adicionou o smoke test UDP bidirecional em loopback; a Tarefa 58 fechou a construção nativa do puppet e a sincronização de pose/yaw entre instâncias; a Tarefa 59 adicionou guardas offline do ciclo de vida (**718 testes offline**). A Tarefa 57 (auditoria estratégica) mantém a frente Memory-Sync como principal e aponta o puppet reproduzível como o gargalo real.
 
 **Não comprovado como multiplayer jogável:** segundo personagem autônomo, animação/ações remotas, colisão cooperativa, mundo compartilhado, progressão comum, transições de área, HUD/câmera para dois jogadores ou instalação/release para usuários.
 
@@ -121,7 +121,7 @@ Toda a documentação técnica fica em `00-comum/docs/`.
 - Não use nada deste repositório em um save importante.
 
 ## Próximos passos da frente ativa
-O alvo imediato de engenharia é obter captura dinâmica somente leitura do construtor nativo `FUN_800A4340` quando `r3 == 5`, para descobrir quais chamadores realmente constroem o slot. O próximo salto para usuários, entretanto, depende também de fechar criação, atualização e destruição segura do puppet. Consulte o estado consolidado antes de executar qualquer ferramenta.
+O construtor nativo `FUN_800A4340` foi exercitado com `r3 == 5` e criou o puppet PC00N nas duas instâncias (T58). O próximo salto para usuários depende de fechar o ciclo de vida seguro do puppet (T59) e de consolidar o transporte (RFCP/RFP1). Consulte o estado consolidado antes de executar qualquer ferramenta.
 
 | Prioridade | Objetivo | Bloqueio/critério |
 |---|---|---|

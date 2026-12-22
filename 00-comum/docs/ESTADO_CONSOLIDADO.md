@@ -1,4 +1,24 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (22/12/2026) - PESQUISA DE IDENTIDADE + PLAYER OBJECT (read-only):**
+> `investigacao/PESQUISA_IDENTIDADE_RAGUNA_REFERENCIAS.md`: referencias nao trazem
+> atalho para a identidade do interlocutor; solucao real = Player Object. Mapeado (C):
+> objeto 0x16A8 B, construtor `FUN_8014FB80` (vtable 0x80366250), fabrica
+> `FUN_80075094` -> singleton `DAT_80571140` + lista `DAT_8046AD74`; 53 funcoes
+> referenciam o singleton (42 leitores); teardown em modo 1 percorre 0xAB entradas.
+> Enderecos "foreign-game" do RFFRecomp nao existem no DOL do RFF (NAO usar).
+> Frente B segue CONGELADA; bloqueio real = criacao/teardown do singleton.
+> pytest.ini criado em `00-comum/ferramentas/` (suite local **752 passed**; +20 em
+> `debug/tests`, conflito de nome de modulo resolvido).
+> **ATUALIZACAO (22/12/2026, Tarefa 59) - CICLO DE VIDA SEGURO (analise, sem despawn):**
+> `FUN_800A41B4` nao libera recursos; a liberacao esta em `FUN_80073390` (modo 1)
+> e no ramo de substituicao de `FUN_80072AC4` (modo 0). Estrategias A-E avaliadas
+> (A vaza/arrisca outro 0x1B; B modo 0 guardado; C nunca destruir; D pular a
+> liberacao no slot 5; E recursos privados nao mapeada). Guardas offline
+> `core/seguranca_slot5.py` (13 testes) bloqueiam operacoes perigosas.
+> Executado (D): aquisicao `+1/+1/+1`, despawn NATURAL com D ativo (recursos do
+> Player preservados) e recarga do slot 5; custo `+1` vazado por ciclo.
+> `REUTILIZACAO_SLOT5_COMPROVADA` segue False no codigo de producao. Detalhe:
+> `investigacao/TAREFA_59_CICLO_VIDA_SEGURO_PUPPET.md`.
 > **ATUALIZACAO (22/12/2026, Tarefa 58 continuacao) - PUPPET PC00N CONSTRUIDO E POS/YAW SINCRONIZADOS (D):**
 > rota nativa `FUN_800A4340(5,&pos)` executada por cave propria com hook em DADOS
 > (vtable `0x80363E80+0x0C`); slot 5: estado 2, `+0x260=1`, raiz, lista; modelo

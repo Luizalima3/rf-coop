@@ -1,5 +1,23 @@
 # Regras técnicas do RF-Coop (atualizado 21/12/2026)
 
+> **ATUALIZACAO (22/12/2026) - Tarefa 59 (ciclo de vida seguro do slot 5; sem executar despawn):**
+> - `FUN_800A41B4` NAO libera recursos (e som/evento); a liberacao esta em
+>   `FUN_80073390` (modo 1) e no ramo de substituicao de `FUN_80072AC4` (modo 0).
+> - Estrategias: A (restaurar def) vaza PC00N e pode corromper outro ator 0x1B;
+>   B (modo 0 guardado no slot 5) e a semanticamente correta; C (nunca destruir)
+>   exige impedir o despawn nativo; **D (pular a liberacao no slot 5)** garante
+>   zero risco ao Player ao preco de vazamento; E (recursos privados) nao mapeada.
+> - Guardas offline: `core/seguranca_slot5.py` + 13 testes bloqueiam despawn
+>   modo 1 com recursos do Player, def divergente, contador zerado e restauracao
+>   de def com ator vivo.
+> - Executado (D): aquisicao medida (`+1/+1/+1`), despawn NATURAL com o patch D
+>   ativo (liberacoes puladas, recursos do Player preservados) e RECARGA do slot
+>   5 no mesmo ciclo. Custo: `+1` vazado por recurso por ciclo. A estrategia D
+>   fornece o procedimento justificado; `REUTILIZACAO_SLOT5_COMPROVADA` segue
+>   False no codigo de producao (que nao instala o D).
+> - Detalhe: `investigacao/TAREFA_59_CICLO_VIDA_SEGURO_PUPPET.md`; suite
+>   **718 passed**.
+
 > **ATUALIZACAO (22/12/2026) - Tarefa 58 (continuacao): puppet PC00N construido pela rota nativa + sincronizacao pos/yaw provada:**
 > - Cave de chamada nativa `FUN_800A4340(5,&pos)` por hook de DADOS na vtable
 >   `0x80363E80+0x0C` (patch de texto no retorno do trampolim ficou INERTE: o

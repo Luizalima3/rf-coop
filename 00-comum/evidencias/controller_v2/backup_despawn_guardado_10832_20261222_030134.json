@@ -1,0 +1,72 @@
+{
+  "versao": 1,
+  "pid": 10832,
+  "timestamp": "2026-12-22T03:01:34",
+  "savestate": {
+    "caminho": "02-implementacao\\C-dolphin\\perfis\\dolphin1\\StateSaves\\RUFEMV.s01",
+    "sha256": "162bc62134210ab280b3b55dba754c5a413095851a3d978231e6e5606e2ef774"
+  },
+  "caves": {
+    "2151731200": "2c1c00054182000c4bc4ac09480000183d2080406129d07081490000394a0001914900004bc66420",
+    "2151731264": "2c1c00054182000c4bc4bf31480000183d2080406129d07481490000394a0001914900004bc663fc"
+  },
+  "escrito": {
+    "2147955776": "0x48399BC0",
+    "2147955804": "0x48399BE4"
+  },
+  "guarda": {
+    "ids_def": [
+      0,
+      0,
+      2
+    ],
+    "ids_puppet": [
+      20,
+      128,
+      0
+    ],
+    "ids_player": [
+      114,
+      108,
+      0
+    ],
+    "contadores": {
+      "L1": 2,
+      "L2": 4294967295,
+      "L3": 1
+    },
+    "guarda": {
+      "permitido": false,
+      "riscos": [
+        "modo 1 libera o handle mesmo com contador/titulares",
+        "def corrente (0, 0, 2) diverge dos ids adquiridos (20, 128, 0)",
+        "L1 do def (0) difere do adquirido (20)",
+        "L2 do def (0) difere do adquirido (128)",
+        "L3 do def (2) difere do adquirido (0)"
+      ],
+      "avisos": [],
+      "modo": 1
+    },
+    "nota": "contadores tem layout P; guarda usa campos documentados (T41 §3)"
+  },
+  "regioes": [
+    {
+      "endereco": 2151731200,
+      "tamanho": 128,
+      "hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    {
+      "endereco": 2147955776,
+      "tamanho": 4,
+      "hex": "4bfe47d1",
+      "sha256": "a67efb6736df90c4bb8f5d198f5999d25913b3f881ca00b2a6cf8b823d6f6e0e"
+    },
+    {
+      "endereco": 2147955804,
+      "tamanho": 4,
+      "hex": "4bfe5b1d",
+      "sha256": "83b1b6637f72d34b8ab29e28211013464b972128c641fdedc1c839aa0dbe68a7"
+    }
+  ]
+}

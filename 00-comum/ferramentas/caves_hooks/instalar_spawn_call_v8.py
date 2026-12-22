@@ -273,8 +273,9 @@ def disparar(d, pos: tuple[float, float, float]) -> None:
     if u32(d, VTABLE_ENTRY) != CAVE:
         raise Abortado("cave v8 nao esta instalada (vtable+0x0C = 0x%08X)"
                        % u32(d, VTABLE_ENTRY))
-    if any(d.read_bytes(MAILBOX_PRIV, MAILBOX_PRIV_TAM)):
-        raise Abortado("mailbox privada ja tem conteudo (flag pendente?)")
+    if u32(d, MAILBOX_PRIV) != 0:
+        raise Abortado("mailbox privada com flag pendente (0x%08X)"
+                       % u32(d, MAILBOX_PRIV))
     dados = struct.pack(">Ifff", 1, *pos)
     d.write_bytes(MAILBOX_PRIV, dados)
     if bytes(d.read_bytes(MAILBOX_PRIV, len(dados))) != dados:

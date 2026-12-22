@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Endpoint UDP de POSE entre duas instancias (canal separado do RFCP).
+"""Endpoint UDP de POSE entre duas instancias (canal RFP1 endurecido).
 
-- Envia a cada ciclo a pose do jogador local (pool[0]): 59 ossos x 10 words
-  de TRS (2360 B) num datagrama `RFP1` (magic, jogador, seq, ms).
-- Recebe a pose do peer e grava na mailbox da cave `pose_mailbox`
-  (0x8040B400; enable em 0x8040B3F0), que aplica a pose no puppet a cada
-  frame (hook na vtable +0x4C).
-- A cave e instalada no inicio (com backup JSON de cave/mailbox/vtable) e
+- Envia a pose do jogador local (pool[0], 59 ossos x 10 words de TRS) e o yaw
+  (+0x14) em DOIS fragmentos de aplicacao, cada datagrama <= ~1205 B (abaixo
+  do MTU Ethernet com IP/UDP), evitando fragmentacao IP.
+- Recebe, valida e remonta os fragmentos; grava a pose na mailbox da cave
+  `pose_mailbox` (0x8040B400; enable 0x8040B3F0) e o yaw em puppet+0x14.
+- A cave e instalada no inicio (backup JSON de cave/mailbox/vtable/yaw) e
   restaurada no fim, inclusive em erro; `--manter` deixa instalada.
-- Metrica "mailbox aplicada": le o puppet de forma estavel e compara com a
-  ultima pose recebida - deve ficar ~0 (a cave copia a mailbox verbatim).
+
+Validacoes do receptor (funcao pura `validar_pacote`):
+  - origem: IP **e porta** exatos do peer;
+  - tamanho, magic, jogador diferente do local;
+  - idade: `agora_ms - ms` <= `--max-idade-ms` (relogios na mesma maquina;
+    em LAN assume relogios razoavelmente sincronizados);
+  - sequencia: aceita adiantada, rollover u32 e REINICIO do remetente
+    (seq menor com timestamp mais novo); descarta atrasada/duplicada.
 
 Uso:
   python endpoint_pose.py --pid 10832 --jogador 0 --port 40201 --peer-port 40202 --segundos 30
@@ -34,6 +40,7 @@ sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "core"))
 from conexao_segura import conectar, validar_instancia  # noqa: E402
 
 MAGIC = b"RFP1"
+CABECALHO = struct.Struct(">4sIIQfB")     # magic, jogador, seq, ms, yaw, parte
 VTABLE_ENTRADA = 0x80363ECC
 FUN_80064B54 = 0x80064B54
 CAVE = 0x8040C000
@@ -42,13 +49,14 @@ MB_ENABLE = 0x8040B3F0
 CONT_COPIA = 0x8040B3F4
 MB_POSE = 0x8040B400
 POSE_TAM = 2360
+OSSOS = 59
+TRS_BYTES = 40
+PARTES = 2
+TAM_PARTE = POSE_TAM // PARTES           # 1180 B por fragmento
 POOL = 0x804863D8
 SLOT_JOGADOR, SLOT_PUPPET = 0, 5
 STRIDE = 0xC8
 OFF_TRS = 0x98
-TRS_BYTES = 40
-OSSOS = 59
-CABECALHO = struct.Struct(">4sIIQf")
 CAVE_BIN = RAIZ / "00-comum" / "evidencias" / "controller_v2" / "pose_mailbox.bin"
 EVID = RAIZ / "00-comum" / "evidencias" / "controller_v2"
 
@@ -69,6 +77,132 @@ def ler_pose(d, base) -> bytes:
     bruto = d.read_bytes(base, OSSOS * STRIDE)
     return b"".join(bruto[i * STRIDE + OFF_TRS:i * STRIDE + OFF_TRS + TRS_BYTES]
                     for i in range(OSSOS))
+
+
+def montar_pacotes(jogador: int, seq: int, ms: int, yaw: float,
+                   pose: bytes) -> list[bytes]:
+    """Dois fragmentos de aplicacao (parte 0 e 1) do mesmo seq."""
+    if len(pose) != POSE_TAM:
+        raise ValueError("pose com %d bytes (esperado %d)" % (len(pose), POSE_TAM))
+    return [CABECALHO.pack(MAGIC, jogador, seq, ms, yaw, parte) +
+            pose[parte * TAM_PARTE:(parte + 1) * TAM_PARTE]
+            for parte in range(PARTES)]
+
+
+def _nlerp_quat(q1, q2, t):
+    """Interpolacao de quaterniao por nlerp com arco curto (1-2 frames)."""
+    dot = sum(a * b for a, b in zip(q1, q2))
+    if dot < 0:
+        q2 = tuple(-v for v in q2)
+    q = tuple(a + (b - a) * t for a, b in zip(q1, q2))
+    norma = sum(v * v for v in q) ** 0.5 or 1.0
+    return tuple(v / norma for v in q)
+
+
+def interpolar_pose(a: bytes, b: bytes, t: float) -> bytes:
+    """Interpola duas poses TRS (t=0 -> a, t=1 -> b), osso a osso."""
+    if len(a) != POSE_TAM or len(b) != POSE_TAM:
+        raise ValueError("poses com tamanho invalido")
+    t = min(max(float(t), 0.0), 1.0)
+    saida = bytearray()
+    for i in range(OSSOS):
+        o = i * TRS_BYTES
+        pa = struct.unpack(">10f", a[o:o + TRS_BYTES])
+        pb = struct.unpack(">10f", b[o:o + TRS_BYTES])
+        pos = [x + (y - x) * t for x, y in zip(pa[:3], pb[:3])]
+        qua = _nlerp_quat(pa[3:7], pb[3:7], t)
+        esc = [x + (y - x) * t for x, y in zip(pa[7:], pb[7:])]
+        saida += struct.pack(">10f", *pos, *qua, *esc)
+    return bytes(saida)
+
+
+class BufferPose:
+    """Buffer temporal de poses recebidas para render com atraso fixo."""
+
+    def __init__(self, atraso_ms: int, maximo: int = 64):
+        self.atraso_ms = atraso_ms
+        self.maximo = maximo
+        self.amostras: list[tuple[int, bytes]] = []
+
+    def adicionar(self, ms: int, pose: bytes) -> None:
+        if self.amostras and ms <= self.amostras[-1][0]:
+            self.amostras[-1] = (ms, pose)
+        else:
+            self.amostras.append((ms, pose))
+        while len(self.amostras) > self.maximo:
+            self.amostras.pop(0)
+
+    def pose_em(self, agora_ms: int) -> bytes | None:
+        """Pose interpolada para (agora - atraso), ou a mais nova se so houver uma."""
+        if not self.amostras:
+            return None
+        alvo = agora_ms - self.atraso_ms
+        if alvo <= self.amostras[0][0]:
+            return self.amostras[0][1]
+        if alvo >= self.amostras[-1][0]:
+            return self.amostras[-1][1]
+        for (m1, p1), (m2, p2) in zip(self.amostras, self.amostras[1:]):
+            if m1 <= alvo <= m2:
+                t = (alvo - m1) / (m2 - m1) if m2 > m1 else 1.0
+                return interpolar_pose(p1, p2, t)
+        return self.amostras[-1][1]
+
+
+def _seq_mais_nova(seq: int, ultima: int) -> int:
+    """Delta com sinal (int32) - cobre rollover u32."""
+    return ((seq - ultima + 0x80000000) & 0xFFFFFFFF) - 0x80000000
+
+
+def validar_pacote(dados: bytes, *, origem, peer: str, peer_port: int,
+                   jogador_local: int, agora_ms: int, max_idade_ms: int,
+                   ultima_seq: int | None, ultimo_ms: int | None) -> tuple[dict | None, str]:
+    """Valida um datagrama recebido. Retorna (info, motivo); info None se invalido."""
+    if origem[0] != peer or origem[1] != peer_port:
+        return None, "origem"
+    if len(dados) != CABECALHO.size + TAM_PARTE:
+        return None, "tamanho"
+    magic, jog, seq, ms, yaw, parte = CABECALHO.unpack(dados[:CABECALHO.size])
+    if magic != MAGIC:
+        return None, "magic"
+    if jog == jogador_local:
+        return None, "proprio"
+    if parte >= PARTES:
+        return None, "parte"
+    idade = agora_ms - ms
+    if idade > max_idade_ms or idade < -max_idade_ms:
+        return None, "idade"
+    if ultima_seq is not None:
+        delta = _seq_mais_nova(seq, ultima_seq)
+        reinicio = delta < 0 and ultimo_ms is not None and ms > ultimo_ms
+        if delta < 0 and not reinicio:
+            return None, "ordem"
+        novo = delta > 0 or reinicio
+    else:
+        novo = True
+    return {"jogador": jog, "seq": seq, "ms": ms, "yaw": yaw, "parte": parte,
+            "payload": dados[CABECALHO.size:], "idade_ms": idade,
+            "novo": novo}, "ok"
+
+
+class Remontador:
+    """Guarda os fragmentos do seq corrente e devolve a pose completa."""
+
+    def __init__(self):
+        self.seq = None
+        self.partes: dict[int, bytes] = {}
+        self.yaw = None
+
+    def receber(self, info: dict) -> bytes | None:
+        if self.seq != info["seq"]:
+            self.seq = info["seq"]
+            self.partes = {}
+        self.partes[info["parte"]] = info["payload"]
+        self.yaw = info["yaw"]
+        if len(self.partes) == PARTES:
+            pose = b"".join(self.partes[k] for k in range(PARTES))
+            self.partes = {}
+            return pose if len(pose) == POSE_TAM else None
+        return None
 
 
 def diferenca_mailbox(d, base_puppet, mailbox: bytes) -> tuple[float, int]:
@@ -121,6 +255,9 @@ def main(argv=None) -> int:
     p.add_argument("--peer-port", type=int, required=True)
     p.add_argument("--segundos", type=float, default=30.0)
     p.add_argument("--hz", type=float, default=15.0)
+    p.add_argument("--max-idade-ms", type=int, default=2000)
+    p.add_argument("--interpolar-ms", type=int, default=0,
+                   help="atraso do buffer de interpolacao de pose (0 = desligado)")
     p.add_argument("--manter", action="store_true")
     a = p.parse_args(argv)
 
@@ -160,9 +297,16 @@ def main(argv=None) -> int:
         restaurar(d, backup)
         print("ERRO: hook nao persistiu")
         return 1
-    print("cave instalada: vtable 0x%08X -> 0x%08X" % (VTABLE_ENTRADA, CAVE))
+    print("cave instalada: vtable 0x%08X -> 0x%08X (pacotes de %d B)"
+          % (VTABLE_ENTRADA, CAVE, CABECALHO.size + TAM_PARTE))
 
-    seq, enviados, recebidos, ultima, ultima_seq, idade_ms = 0, 0, 0, None, None, 0
+    seq, enviados, recebidos, aplicados = 0, 0, 0, 0
+    ultima_seq, ultimo_ms = None, None
+    remontador = Remontador()
+    buffer = BufferPose(a.interpolar_ms) if a.interpolar_ms > 0 else None
+    yaw_pendente = None
+    ultima = None
+    rejeitados: dict[str, int] = {}
     t0 = time.time()
     proximo_log, proximo_envio = 0.0, 0.0
     try:
@@ -171,48 +315,61 @@ def main(argv=None) -> int:
             if agora >= proximo_envio:
                 pose = ler_pose(d, base_j)
                 yaw = struct.unpack(">f", d.read_bytes(p0 + 0x14, 4))[0]
-                pacote = CABECALHO.pack(MAGIC, a.jogador, seq,
-                                       int(time.time() * 1000), yaw) + pose
-                sock.sendto(pacote, (a.peer, a.peer_port))
+                for pacote in montar_pacotes(a.jogador, seq, int(time.time() * 1000),
+                                            yaw, pose):
+                    sock.sendto(pacote, (a.peer, a.peer_port))
+                    enviados += 1
                 seq += 1
-                enviados += 1
                 proximo_envio += 1.0 / a.hz
             try:
                 while True:
                     dados, origem = sock.recvfrom(4096)
-                    if origem[0] != a.peer:
+                    info, motivo = validar_pacote(
+                        dados, origem=origem, peer=a.peer, peer_port=a.peer_port,
+                        jogador_local=a.jogador, agora_ms=int(time.time() * 1000),
+                        max_idade_ms=a.max_idade_ms, ultima_seq=ultima_seq,
+                        ultimo_ms=ultimo_ms)
+                    if info is None:
+                        rejeitados[motivo] = rejeitados.get(motivo, 0) + 1
                         continue
-                    if len(dados) != CABECALHO.size + POSE_TAM:
-                        continue
-                    magic, jog, s, ms, yaw = CABECALHO.unpack(dados[:CABECALHO.size])
-                    if magic != MAGIC or jog == a.jogador:
-                        continue
-                    if ultima_seq is not None and s <= ultima_seq:
-                        continue
-                    ultima_seq = s
-                    ultima = dados[CABECALHO.size:]
-                    idade_ms = int(time.time() * 1000) - ms
+                    if info["novo"]:
+                        ultima_seq, ultimo_ms = info["seq"], info["ms"]
                     recebidos += 1
-                    d.write_bytes(MB_POSE, ultima)
-                    d.write_bytes(p5 + 0x14, struct.pack(">f", yaw))
+                    completa = remontador.receber(info)
+                    if completa is not None:
+                        ultima = completa
+                        aplicados += 1
+                        if buffer is None:
+                            d.write_bytes(MB_POSE, completa)
+                            d.write_bytes(p5 + 0x14, struct.pack(">f", remontador.yaw))
+                        else:
+                            buffer.adicionar(info["ms"], completa)
+                            yaw_pendente = remontador.yaw
             except socket.timeout:
                 pass
             except ConnectionResetError:
                 # Windows: datagrama anterior para porta sem listener
                 pass
+            if buffer is not None:
+                agora_ms = int(time.time() * 1000)
+                suave = buffer.pose_em(agora_ms)
+                if suave is not None:
+                    d.write_bytes(MB_POSE, suave)
+                    if yaw_pendente is not None:
+                        d.write_bytes(p5 + 0x14, struct.pack(">f", yaw_pendente))
+                ultima = suave or ultima
             if agora >= proximo_log:
                 if ultima is not None:
                     dif = diferenca_mailbox(d, base_p, ultima)
-                    yaw_p = struct.unpack(">f", d.read_bytes(p5 + 0x14, 4))[0]
-                    print("  t=%4.1fs env=%d rec=%d copias=%d idade=%dms "
-                          "mailbox_aplicada=%.3f (estaveis %d) yaw=%.3f"
-                          % (agora, enviados, recebidos, _u32(d, CONT_COPIA), idade_ms,
-                             dif[0], dif[1], yaw_p), flush=True)
+                    print("  t=%4.1fs env=%d rec=%d apl=%d rej=%s copias=%d "
+                          "mailbox_aplicada=%.3f (estaveis %d)"
+                          % (agora, enviados, recebidos, aplicados, rejeitados or {},
+                             _u32(d, CONT_COPIA), dif[0], dif[1]), flush=True)
                 else:
-                    print("  t=%4.1fs env=%d rec=%d aguardando peer"
-                          % (agora, enviados, recebidos), flush=True)
+                    print("  t=%4.1fs env=%d rec=%d rej=%s aguardando peer"
+                          % (agora, enviados, recebidos, rejeitados or {}), flush=True)
                 proximo_log += 0.5
-            time.sleep(0.001)
+            time.sleep(1.0 / 60.0 if buffer is not None else 0.001)
     finally:
         sock.close()
         d.write_bytes(MB_ENABLE, struct.pack(">I", 0))
@@ -220,8 +377,8 @@ def main(argv=None) -> int:
             print("MANTIDO; backup: %s" % caminho)
         else:
             restaurar(d, backup)
-    print("resumo: enviados=%d recebidos=%d copias_cave=%d"
-          % (enviados, recebidos, _u32(d, CONT_COPIA) if a.manter else -1))
+    print("resumo: enviados=%d recebidos=%d aplicados=%d rejeitados=%s"
+          % (enviados, recebidos, aplicados, rejeitados or {}))
     return 0
 
 

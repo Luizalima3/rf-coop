@@ -1,0 +1,37 @@
+{
+  "quando": "2026-12-22T03:44:13",
+  "jogador": 1,
+  "pid": 27580,
+  "slot": 0,
+  "sessao_id": "4a2062a770df494aac2d4edbd709a08a",
+  "saida": "C:\\Users\\JAN\\rf coop\\00-comum\\evidencias\\ponte\\endpoint_1_27580_20261222_034353.jsonl",
+  "falhas": {
+    "puppet_invalido": 0
+  },
+  "estado_final_maquina": "PAUSA",
+  "transicoes_maquina": [
+    {
+      "t": 1797921833.874,
+      "de": "NORMAL",
+      "para": "PAUSA",
+      "motivo": "sem_estado_remoto"
+    }
+  ],
+  "enviados": 572,
+  "recebidos": 569,
+  "unicos_aceitos": 0,
+  "sequencias_aplicadas": 0,
+  "ciclos_mailbox": 0,
+  "pacotes_drenados": 569,
+  "drenados_igual_recebidos": true,
+  "ciclos_limite_udp": 569,
+  "rejeitados": {
+    "origem": 0,
+    "sessao": 569,
+    "proprio": 0,
+    "ordem": 0,
+    "atrasado": 0,
+    "outro": 0
+  },
+  "tempo_desde_ultimo_pacote_s": null
+}
