@@ -103,6 +103,13 @@ Apos autorizacao do usuario para reiniciar o Dolphin (registrada em AGENTS.md re
 
 **Interpretacao (H, nao provada):** a cadeia `FUN_801CAD04 -> FUN_801CADB0 -> FUN_801CAE20 -> FUN_8011F1E0` parece ser a maquina de estados da janela de texto/dialogo, alimentada pelo estado calculado em `FUN_801CB2C4`. Falta decompor essas funcoes a fundo para confirmar a semantica e achar onde o NPC e escolhido.
 
+**Continuacao (C) - raiz da cadeia e indice de CENA:**
+- `FUN_801CAD04(obj, param_2)` e chamada por `FUN_8010B398(..., -0x7fb46260, param_9)` (`decomp_008.c:1882`).
+- `FUN_8010B398` e chamada por `FUN_80074640(..., DAT_805706e8)` (`decomp_002.c:12207`) - isto e, `param_9` = **id da cena corrente**, nao indice de NPC.
+- `FUN_801CB2C4(obj, cena) = *(ushort*)(*obj + cena*8)` (`decomp_015.c:10801-10805`): tabela por cena.
+- `FUN_801CAD04` tambem chama `FUN_801CB5D0(obj, cena, 0/1/2)` e `FUN_801CBAE8(-0x7fb44830, ...)` (`decomp_015.c:10582-10598`).
+- Portanto a cadeia capturada e o **gerenciador de mensagens/dialogo da cena**; o sitio exato que escolhe o NPC interlocutor **nao** foi identificado por esta cadeia (P). A hipotese anterior de "param_2 = indice de NPC" esta **corrigida/refutada**.
+
 **O que NAO foi observado:** nenhuma escrita em `0x8049B738` durante a conversa do jogador (o watchpoint da §10 nao disparou na interacao real) - reforca que aquele sorteio e de conversa ambiente, nao do dialogo do jogador.
 
 **Sessao GDB:** `rsp_watch.py` (PID 27640) mantem o stub; log em `.tmp5/watch_sessao2.log`. Nenhum `Z0` foi usado; apenas watchpoints Z2 de escrita.
