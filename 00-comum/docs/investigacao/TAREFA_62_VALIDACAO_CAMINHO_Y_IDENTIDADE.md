@@ -61,15 +61,15 @@ O `+0x98` dentro do componente NAO e quadro de animacao; o TRS de entrada fica e
 
 O stub GDB do Dolphin aceita UMA conexao por boot e, apos a desconexao, para de escutar (R: `connect` recusado agora, `WinError 10061`). O daemon antigo (PID 24608) foi encerrado; nao ha listener.
 
+> **CORRECAO (T63):** o alvo proposto abaixo (`0x8049287E`) foi **REFUTADO** pela sonda de runtime (§10): o bitmap NAO muda quando o botao e apertado. Nao armar watchpoint nesse endereco. O alvo justificado passa a ser os campos do struct de input do jogador que mudaram (`0x803BFF2B`, `0x803C0013`, `0x803C001B`, `0x803C0035`) ou o codigo que os consome.
+
 **Procedimento exato quando o operador reiniciar o Dolphin com stub:**
 1. Operador: `configurar_gdb_stub.py --aplicar` (GDBPort=2159 em `[General]`) e reiniciar o Dolphin do perfil `dolphin2`.
 2. Agente: conectar (MCP `connect`), `resume`.
-3. Agente: armar **watchpoint de LEITURA Z3 (8 B)** em `0x8049287E` (bitmap global) - alvo justificado: e o que `FUN_8014D9A4(0x36)` le.
-4. Operador: aproximar do puppet e pressionar **Y (tecla S)**.
+3. Agente: armar **watchpoint de LEITURA Z3 (8 B)** nos campos do struct de input que mudaram com o aperto (`0x803BFF28` ou `0x803C0010`) - alvo justificado pela sonda da §10.
+4. Operador: pressionar **Y**.
 5. Agente: no stop, capturar PC/LR/stack, remover o watchpoint, `resume`.
-6. Criterio: PC dentro de `FUN_8014D9A4`/`FUN_800A3168`/`FUN_800A6ADC` confirma a cadeia Y -> 0x36.
-
-Ordem obrigatoria: **armar o watchpoint ANTES** de o operador pressionar Y.
+6. Criterio: PC dentro das funcoes que traduzem o botao em comando (ex.: `FUN_80116698`) ou da rotina de interacao.
 
 ## 7. Classificacao final
 
@@ -90,7 +90,7 @@ Ordem obrigatoria: **armar o watchpoint ANTES** de o operador pressionar Y.
 
 ## 9. Proximo passo
 - **Operacional (operador):** reiniciar o Dolphin com `GDBPort=2159` para liberar o stub.
-- **Depois:** watchpoint Z3 em `0x8049287E` durante o Y (procedimento da §6) e, na sequencia, o watchpoint de animacao no endereco CORRETO `puppet+0x9BC`.
+- **Depois:** watchpoint Z3 nos campos do input do jogador (nao no bitmap) e o watchpoint de animacao no endereco CORRETO `puppet+0x9BC`.
 
 ## 10. Sonda do botao em runtime (somente leitura, PID 12884)
 
