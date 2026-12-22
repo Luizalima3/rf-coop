@@ -1,5 +1,14 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
+> **TAREFA 60 (22/12/2026) - GATE REAL DO TALK: ferramentas prontas, execucao exige operador.**
+> Fase 1 `experimentos/localizar_buffer_nome_talk.py` (SOMENTE LEITURA; varre MEM1 por
+> "Bianca" UTF-16-BE ocioso x dialogo aberto, classifica estaveis/permanentes) e Fase 2
+> `experimentos/capturar_escritor_talk.py` (GDB stub, watchpoint de HARDWARE `Z2` write
+> no buffer do nome - nunca `Z0`; gatilho por arquivo `C:\Tools\rf-coop\watch_talk.trigger`).
+> 16 testes novos; suite **768 passed**. Procedimento em
+> `investigacao/TAREFA_60_GATE_REAL_TALK.md` §3 (fechar Dolphins, GDBPort=2159, 1 conexao
+> por boot, restaurar INI ao final). NAO executado ainda.
+
 > **ATUALIZACAO (22/12/2026) - PESQUISA DE IDENTIDADE + MAPEAMENTO DO PLAYER OBJECT (read-only):**
 > `investigacao/PESQUISA_IDENTIDADE_RAGUNA_REFERENCIAS.md`. Referencias (playbook
 > coop-anything, RFFRecomp) nao trazem atalho para "realmente o Raguna": puppet NPC

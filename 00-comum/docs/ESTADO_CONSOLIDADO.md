@@ -1,4 +1,10 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (22/12/2026, Tarefa 60) - GATE REAL DO TALK PREPARADO (nao executado):**
+> Fase 1 (localizar buffer do nome do interlocutor por varredura A/B ocioso x dialogo,
+> somente leitura) e Fase 2 (watchpoint de hardware Z2 no buffer via GDB stub) com 16
+> testes offline; suite **768 passed**. Execucao exige operador (fechar Dolphins,
+> GDBPort=2159, 1 conexao por boot, restaurar INI). Detalhe:
+> `investigacao/TAREFA_60_GATE_REAL_TALK.md`.
 > **ATUALIZACAO (22/12/2026) - PESQUISA DE IDENTIDADE + PLAYER OBJECT (read-only):**
 > `investigacao/PESQUISA_IDENTIDADE_RAGUNA_REFERENCIAS.md`: referencias nao trazem
 > atalho para a identidade do interlocutor; solucao real = Player Object. Mapeado (C):
