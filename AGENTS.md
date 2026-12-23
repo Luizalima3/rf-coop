@@ -1,4 +1,11 @@
 # Regras técnicas do RF-Coop (atualizado 22/12/2026)
+> **ATUALIZACAO (23/12/2026) - Tarefa 75 (confiabilidade do preflight de ownership) - ULTIMA ETAPA CONCLUIDA:**
+> - IDs do ator em `+0xA4/+0xA8/+0xFC` sao PALAVRAS u32 (`piVar5[0x29]/[0x2A]/[0x3F]`); os instaladores liam 1 byte e um id 2 virava 0. Corrigido + fixtures (P1).
+> - Identidade do ator (P2): slot + ponteiro + classe + vtable + raiz + `+0x260` + ids, validada e comparada entre leituras.
+> - Estabilidade (P3): 3 leituras reais (`capturar_leituras`), frame avancando e nenhum campo/contador/handle mudando; mudanca = evento concorrente.
+> - Aquisicao (P4): baseline ANTERIOR obrigatorio (`--snapshot` / `--baseline`), delta exato +1 por recurso, mesma identidade de recursos/Player, handle preservado ou sentinela->valido. Declarar `+0x260 == 1` NAO basta.
+> - Guardas estritas (`exigir_guardas_estrito`) abortam; `--apply` exige `--baseline` e savestate. Nao instalar B sem isso.
+> - Ao vivo (somente leitura, PID 22812): 3 leituras, frame avancando, sem puppet vivo -> `permitido: false` (recusa correta). `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite **849 passed**. Detalhe: `investigacao/TAREFA_75_CONFIABILIDADE_PREFLIGHT_OWNERSHIP.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 74 (pendencias da T73: ownership, guardas e L2) - ULTIMA ETAPA CONCLUIDA:**
 > - Layout canonico (C): L1 = lista ligada em `0x80469958` (no `+0`->`+8` objeto; `+0` handle, `+0x10` id, `+0x18` contador); L2 = `0x80469958+id*0xC` (`+0x1C` handle, `+0x20` contador, `+0x24` flag; id 0 -> `0x80469978`); L3 = `0x8046A200+id*0x14` (`+0xC` contador).
 > - Discrepancia L2 1007 x sentinela RESOLVIDA (C+D): o observador lia `0x80469994/0x80469998` (somava `0x20` duas vezes). Ao vivo (somente leitura, PID 22812): L2 id 0 = handle 1103, contador 1 em `0x80469974/78`; `0x80469998` = `0xFFFFFFFF`. O fato 1007/1->2 da T59/T73 fica R; L2 = P ate nova medicao.

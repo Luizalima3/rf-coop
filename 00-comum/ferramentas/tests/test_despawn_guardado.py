@@ -50,12 +50,12 @@ def mapa_base(site1=None, site2=None, cave=b""):
         I.DEF_TABELA + I.CLASSE_SLOT5 * I.TAM_DEF + 8: u32(0) + u32(2),
         I.TABELA_L12: u32(0),
         I.POOL: bytes(pool),
-        p0 + 0xA4: bytes([0, 0]),
-        p0 + 0xA8: bytes([0]),
-        p0 + 0xFC: bytes([2]),
-        p5 + 0xA4: bytes([0, 0]),
-        p5 + 0xA8: bytes([0]),
-        p5 + 0xFC: bytes([2]),
+        p0 + 0xA4: u32(0),                  # IDs sao palavras de 32 bits (T75)
+        p0 + 0xA8: u32(0),
+        p0 + 0xFC: u32(2),
+        p5 + 0xA4: u32(0),
+        p5 + 0xA8: u32(0),
+        p5 + 0xFC: u32(2),
         p5 + 0x260: u32(1),                 # puppet vivo
         # L1 id 0: lista ligada -> no 0x80489790 -> objeto 0x91934700
         I.GESTOR_L1: u32(0x80489790),

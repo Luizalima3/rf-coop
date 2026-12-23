@@ -73,17 +73,17 @@ def u32(d, a):
     return struct.unpack(">I", d.read_bytes(a, 4))[0]
 
 
-def _byte(d, a):
-    return d.read_bytes(a, 1)[0]
-
-
 def codificar_branch(origem, destino, link):
     return 0x48000000 | (1 if link else 0) | ((destino - origem) & 0x03FFFFFC)
 
 
 def _ids_guardados(d, ator):
-    """Ids L1/L2/L3 guardados no ator: byte offsets +0xA4/+0xA8/+0xFC (T60)."""
-    return (_byte(d, ator + 0xA4), _byte(d, ator + 0xA8), _byte(d, ator + 0xFC))
+    """Ids L1/L2/L3 guardados no ator: PALAVRAS u32 em +0xA4/+0xA8/+0xFC (T60/T75).
+
+    A decompilacao grava piVar5[0x29]/[0x2A]/[0x3F] (32 bits). Ler 1 byte
+    devolveria 0 para um id 2 em big-endian.
+    """
+    return (u32(d, ator + 0xA4), u32(d, ator + 0xA8), u32(d, ator + 0xFC))
 
 
 def avaliar_guardas(d) -> dict:

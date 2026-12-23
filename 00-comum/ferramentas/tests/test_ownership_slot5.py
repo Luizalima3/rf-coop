@@ -169,6 +169,103 @@ def test_guarda_contador_ilegivel():
     assert any("ilegivel" in m and "L1" in m for m in motivos)
 
 
+# -------------------------------------------- identidade / estabilidade / aquisicao
+def _ident(slot=5, ator=0x929E8CE0, vtable=0x80363E80, classe=0x1B,
+           raiz=0x92A08000, flag=1, ids=(0, 0, 2), valida=True):
+    return {"slot": slot, "ator": ator, "valida": valida, "motivo": None,
+            "vtable": vtable, "classe": classe, "raiz": raiz,
+            "flag_260": flag, "ids": ids}
+
+
+def _snap(frame=100, cont=(1, 1, 0), handles=None, puppet=None, player=None,
+          ids_def=(0, 0, 2)):
+    return {"frame": frame, "ids_def": ids_def,
+            "puppet": puppet if puppet is not None else _ident(),
+            "player": player if player is not None else _ident(
+                slot=0, ator=0x929E48E0, classe=0x23, raiz=0x92A00000),
+            "contadores": {"L1": cont[0], "L2": cont[1], "L3": cont[2]},
+            "handles": handles or {"L1": 0x91920000, "L2": 0xFFFFFFFF},
+            "recursos": {"motivos_leitura": []}}
+
+
+def test_identidade_le_ids_como_u32():
+    mapa = {O.POOL + 5 * 4: 0x929E8CE0, 0x929E8CE0: 0x80363E80,
+            0x929E8CE0 + O.OFF_ATOR_CLASSE: 0x1B,
+            0x929E8CE0 + O.OFF_ATOR_RAIZ: 0x92A08000,
+            0x929E8CE0 + O.OFF_ATOR_FLAG: 1,
+            0x929E8CE0 + 0xA4: 0, 0x929E8CE0 + 0xA8: 0, 0x929E8CE0 + 0xFC: 2}
+    i = O.ler_identidade(SessaoFalsa(mapa), 5)
+    assert i["valida"] is True
+    assert i["ids"] == (0, 0, 2)          # leitura de 1 byte devolveria 0
+    assert O.avaliar_identidade(i, exigir_vivo=True) == []
+
+
+@pytest.mark.parametrize("troca, trecho", [
+    ({"vtable": 0x12345678}, "vtable"),
+    ({"classe": 0x9999}, "classe"),
+    ({"flag": 2}, "+0x260"),
+    ({"raiz": 0x10}, "raiz"),
+])
+def test_identidade_invalida(troca, trecho):
+    i = _ident(**troca)
+    motivos = O.avaliar_identidade(i, exigir_vivo=True)
+    assert any(trecho in m for m in motivos)
+
+
+def test_estabilidade_exige_duas_leituras():
+    assert "menos de 2 leituras" in O.avaliar_estabilidade([_snap()])[0]
+
+
+def test_estabilidade_frame_parado():
+    m = O.avaliar_estabilidade([_snap(frame=100), _snap(frame=100)])
+    assert any("frame nao avancou" in x for x in m)
+
+
+def test_estabilidade_detecta_contador_mudando():
+    b = _snap(frame=101, cont=(2, 2, 1))
+    m = O.avaliar_estabilidade([_snap(frame=100), b])
+    assert any("contador L1 mudou" in x for x in m)
+
+
+def test_estabilidade_ok():
+    assert O.avaliar_estabilidade([_snap(frame=100), _snap(frame=101)]) == []
+
+
+def test_aquisicao_aprovada_preserva_handle_e_exige_mais_um():
+    base = _snap(cont=(1, 1, 0), handles={"L1": 0x91920000, "L2": 0xFFFFFFFF})
+    atual = _snap(frame=101, cont=(2, 2, 1), handles={"L1": 0x91920000, "L2": 1007})
+    assert O.avaliar_aquisicao(base, atual) == []
+
+
+def test_aquisicao_sem_delta_e_recusada():
+    base = _snap(cont=(2, 2, 1), handles={"L1": 0x91920000, "L2": 1007})
+    atual = _snap(frame=101, cont=(2, 2, 1), handles={"L1": 0x91920000, "L2": 1007})
+    m = O.avaliar_aquisicao(base, atual)
+    assert sum("esperado +1" in x for x in m) == 3
+
+
+def test_aquisicao_handle_trocado_e_recusado():
+    base = _snap(cont=(1, 1, 0), handles={"L1": 0x91920000, "L2": 0xFFFFFFFF})
+    atual = _snap(frame=101, cont=(2, 2, 1), handles={"L1": 0x91930000, "L2": 1007})
+    assert any("handle L1 mudou" in x for x in O.avaliar_aquisicao(base, atual))
+
+
+def test_aquisicao_player_trocado_e_recusado():
+    base = _snap()
+    atual = _snap(frame=101, player=_ident(slot=0, ator=0x929E4900, classe=0x23,
+                                          raiz=0x92A00000))
+    assert any("Player mudou" in x for x in O.avaliar_aquisicao(base, atual))
+
+
+def test_guardas_estrito_aprova_e_recusa_sem_baseline():
+    leituras = [_snap(frame=100, cont=(2, 2, 1), handles={"L1": 0x91920000, "L2": 1007}),
+                _snap(frame=101, cont=(2, 2, 1), handles={"L1": 0x91920000, "L2": 1007})]
+    base = _snap(cont=(1, 1, 0), handles={"L1": 0x91920000, "L2": 0xFFFFFFFF})
+    assert O.avaliar_guardas_estrito(leituras, baseline=base) == []
+    assert any("baseline ausente" in x
+               for x in O.avaliar_guardas_estrito(leituras))
+
+
 def test_exigir_guardas_levanta_abortado():
     with pytest.raises(O.Abortado, match="handle invalido"):
         O.exigir_guardas(handles={"L1": 0, "L2": 1007},

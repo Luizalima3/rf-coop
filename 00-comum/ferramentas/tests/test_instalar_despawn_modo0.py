@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Testes offline do instalador da estrategia B (despawn em modo 0) - T74."""
+"""Testes offline do instalador da estrategia B (despawn em modo 0) - T74/T75."""
 from __future__ import annotations
 
+import copy
 import json
 import struct
 import sys
@@ -45,47 +46,80 @@ def _caves():
 
 
 CAVES = _caves()
+P0, P5 = 0x929E48E0, 0x929E8CE0
 
 
-def mapa_base(site1=None, cave=b"", puppet_vivo=True, l2_handle=1007):
-    p0, p5 = 0x929E48E0, 0x929E8CE0
+def mapa_base(site1=None, cave=b"", puppet=True, contadores=(2, 2, 1),
+              l2_handle=1007, frame=100):
+    """Estado sintetico. IDs sao PALAVRAS u32 (T75)."""
     pool = bytearray(132)
-    pool[0:4] = u32(p0)
-    pool[20:24] = u32(p5)
-    return {
+    pool[0:4] = u32(P0)
+    pool[20:24] = u32(P5 if puppet else 0)
+    c_l1, c_l2, c_l3 = contadores
+    mapa = {
         I.SITES[0]["endereco"]: u32(site1 if site1 is not None else I.SITES[0]["original"]),
         I.SITES[1]["endereco"]: u32(I.SITES[1]["original"]),
         I.CAVE: cave.ljust(I.CAVE_TAM, b"\x00"),
         I.DEF_TABELA + I.CLASSE_SLOT5 * I.TAM_DEF + 8: u32(0) + u32(2),
         I.TABELA_L12: u32(0),
         I.POOL: bytes(pool),
-        p0 + 0xA4: bytes([0, 0]), p0 + 0xA8: bytes([0]), p0 + 0xFC: bytes([2]),
-        p5 + 0xA4: bytes([0, 0]), p5 + 0xA8: bytes([0]), p5 + 0xFC: bytes([2]),
-        p5 + 0x260: u32(1 if puppet_vivo else 0),
+        I.OWN.FRAME: u32(frame),
+        # Player: ids (0,0,2) como palavras de 32 bits
+        P0: u32(0x80363E80),
+        P0 + 0x70: u32(0x92A00000),
+        P0 + 0xAC: u32(0x23),
+        P0 + 0x260: u32(1),
+        P0 + 0xA4: u32(0), P0 + 0xA8: u32(0), P0 + 0xFC: u32(2),
+        # L1 id 0
+        I.OWN.BASE_LISTA: u32(0x80489790),
         0x80489790: u32(0) + u32(0) + u32(0x91934700),
         0x91934700: u32(0x91920000),
         0x91934700 + 0x10: u32(0),
-        0x91934700 + 0x18: u32(2),
+        0x91934700 + 0x18: u32(c_l1),
         0x91934700 + 0x1C: u32(1),
-        0x80469958: u32(0x80489790),
-        0x80469958 + 0x1C: u32(l2_handle),
-        0x80469958 + 0x20: u32(2),
-        0x80469958 + 0x24: u32(1),
-        0x8046A200 + 2 * 0x14: u32(0) + u32(0) + u32(0) + u32(1),
+        # L2 id 0
+        I.OWN.BASE_LISTA + 0x1C: u32(l2_handle),
+        I.OWN.BASE_LISTA + 0x20: u32(c_l2),
+        I.OWN.BASE_LISTA + 0x24: u32(1),
+        # L3 id 2
+        I.OWN.BASE_L3 + 2 * 0x14: u32(0) + u32(0) + u32(0) + u32(c_l3),
     }
+    if puppet:
+        mapa.update({
+            P5: u32(0x80363E80),
+            P5 + 0x70: u32(0x92A08000),
+            P5 + 0xAC: u32(0x1B),
+            P5 + 0x260: u32(1),
+            P5 + 0xA4: u32(0), P5 + 0xA8: u32(0), P5 + 0xFC: u32(2),
+        })
+    return mapa
 
 
-def test_carregar_caves_gera_quando_bin_ausente(tmp_path, monkeypatch):
-    monkeypatch.setattr(I, "BINS", tmp_path)
-    caves = I.carregar_caves()
-    assert caves[I.CAVE1] == CAVES[I.CAVE1]
-    assert caves[I.CAVE2] == CAVES[I.CAVE2]
+def _leituras(mapa, frames=(100, 101, 102)):
+    out = []
+    for f in frames:
+        m = dict(mapa)
+        m[I.OWN.FRAME] = u32(f)
+        out.append(I.ler_estado(MemFalsa(m)))
+    return out
+
+
+def _baseline(mapa_antes=None):
+    mapa = mapa_antes or mapa_base(puppet=False, contadores=(1, 1, 0),
+                                   l2_handle=0xFFFFFFFF, frame=90)
+    return I.ler_estado(MemFalsa(mapa))
+
+
+# --- IDs u32 (P1) -------------------------------------------------------------
+def test_ids_lidos_como_palavra_u32():
+    snap = I.ler_estado(MemFalsa(mapa_base()))
+    assert snap["puppet"]["ids"] == (0, 0, 2)   # byte a byte o 2 viraria 0
+    assert snap["player"]["ids"] == (0, 0, 2)
 
 
 # --- preflight ----------------------------------------------------------------
 def test_preflight_ok():
-    info = I.preflight(MemFalsa(mapa_base()), CAVES)
-    assert info["cave_zerada"] is True
+    assert I.preflight(MemFalsa(mapa_base()), CAVES)["cave_zerada"] is True
 
 
 def test_preflight_site_divergente_bloqueia():
@@ -98,38 +132,104 @@ def test_preflight_cave_ocupada_bloqueia():
         I.preflight(MemFalsa(mapa_base(cave=b"\x60\x00\x00\x00")), CAVES)
 
 
-# --- guardas ------------------------------------------------------------------
-def test_guardas_aprovam_estado_com_puppet():
-    g = I.avaliar_guardas(MemFalsa(mapa_base()))
-    assert g["ids_def"] == g["ids_puppet"] == (0, 0, 2)
+def test_carregar_caves_gera_quando_bin_ausente(tmp_path, monkeypatch):
+    monkeypatch.setattr(I, "BINS", tmp_path)
+    caves = I.carregar_caves()
+    assert caves[I.CAVE1] == CAVES[I.CAVE1]
+    assert caves[I.CAVE2] == CAVES[I.CAVE2]
+
+
+# --- guardas (P2-P4) ----------------------------------------------------------
+def test_guardas_aprovam_com_baseline_e_estabilidade():
+    mapa = mapa_base()
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=_leituras(mapa),
+                          baseline=_baseline())
+    assert g["ids_puppet"] == (0, 0, 2)
     assert g["contadores"] == {"L1": 2, "L2": 2, "L3": 1}
     assert g["handles"]["L2"] == 1007
-    assert g["permitido"] is True and g["motivos"] == []
+    assert g["permitido"] is True, g["motivos"]
+
+
+def test_guarda_aborta_sem_baseline():
+    mapa = mapa_base()
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=_leituras(mapa))
+    assert g["permitido"] is False
+    assert any("baseline ausente" in m for m in g["motivos"])
+
+
+def test_guarda_aborta_uma_unica_leitura():
+    mapa = mapa_base()
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=_leituras(mapa, (100,)),
+                          baseline=_baseline())
+    assert any("menos de 2 leituras" in m for m in g["motivos"])
+
+
+def test_guarda_aborta_frame_parado():
+    mapa = mapa_base()
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=_leituras(mapa, (100, 100)),
+                          baseline=_baseline())
+    assert any("frame nao avancou" in m for m in g["motivos"])
+
+
+def test_guarda_aborta_contador_instavel():
+    mapa = mapa_base()
+    leituras = _leituras(mapa)
+    leituras[1]["contadores"]["L2"] = 5
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=leituras, baseline=_baseline())
+    assert any("contador L2 mudou" in m for m in g["motivos"])
+
+
+def test_guarda_aborta_identidade_do_puppet_mudando():
+    mapa = mapa_base()
+    leituras = _leituras(mapa)
+    leituras[1]["puppet"]["raiz"] = 0x92A09000   # instancia diferente
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=leituras, baseline=_baseline())
+    assert any("puppet.raiz mudou" in m for m in g["motivos"])
+
+
+def test_guarda_aborta_aquisicao_sem_delta():
+    mapa = mapa_base(contadores=(2, 2, 1))
+    baseline = _baseline(mapa_base(puppet=False, contadores=(2, 2, 1),
+                                   l2_handle=0xFFFFFFFF, frame=90))
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=_leituras(mapa), baseline=baseline)
+    assert any("aquisicao L1 nao comprovada" in m for m in g["motivos"])
 
 
 def test_guarda_aborta_handle_l2_sentinela():
-    g = I.avaliar_guardas(MemFalsa(mapa_base(l2_handle=0xFFFFFFFF)))
-    assert g["permitido"] is False
+    mapa = mapa_base(l2_handle=0xFFFFFFFF)
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=_leituras(mapa),
+                          baseline=_baseline())
     assert any("handle invalido para L2" in m for m in g["motivos"])
 
 
 def test_guarda_aborta_puppet_nao_vivo():
-    g = I.avaliar_guardas(MemFalsa(mapa_base(puppet_vivo=False)))
+    mapa = mapa_base(puppet=False)
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=_leituras(mapa),
+                          baseline=_baseline())
     assert g["permitido"] is False
-    assert any("aquisicao" in m for m in g["motivos"])
+    assert any(("nao esta vivo" in m) or ("identidade invalida" in m)
+               for m in g["motivos"])
 
 
 # --- aplicar / reverter -------------------------------------------------------
+def _aplicar(d, tmp_path, mapa=None, **kwargs):
+    sav = tmp_path / "e.sav"
+    sav.write_bytes(b"x")
+    mapa = mapa or mapa_base()
+    kwargs.setdefault("leituras", _leituras(mapa))
+    kwargs.setdefault("baseline", _baseline())
+    return I.aplicar(d, 10832, CAVES, sav, **kwargs)
+
+
 def test_aplicar_e_reverter(tmp_path, monkeypatch):
     d = MemFalsa(mapa_base())
     antes = {a: bytes(v) for a, v in d.regioes.items()}
     monkeypatch.setattr(I, "validar_instancia", lambda d, pid: {"avancando": True})
     monkeypatch.setattr(I, "EVID", tmp_path)
-    sav = tmp_path / "e.sav"
-    sav.write_bytes(b"x")
 
-    backup = json.loads(I.aplicar(d, 10832, CAVES, sav).read_text())
+    backup = json.loads(_aplicar(d, tmp_path).read_text())
     assert backup["estrategia"] == "B"
+    assert backup["guarda"]["permitido"] is True
     assert I.u32(d, I.SITES[0]["endereco"]) == 0x48399C41
     assert I.u32(d, I.SITES[1]["endereco"]) == 0x48399C65
 
@@ -139,23 +239,29 @@ def test_aplicar_e_reverter(tmp_path, monkeypatch):
 
 
 def test_aplicar_aborta_quando_guarda_falha(tmp_path, monkeypatch):
-    d = MemFalsa(mapa_base(l2_handle=0xFFFFFFFF))
+    mapa = mapa_base(l2_handle=0xFFFFFFFF)
+    d = MemFalsa(mapa)
     monkeypatch.setattr(I, "validar_instancia", lambda d, pid: {"avancando": True})
     monkeypatch.setattr(I, "EVID", tmp_path)
+    with pytest.raises(I.Abortado, match="guardas"):
+        _aplicar(d, tmp_path, mapa=mapa)
+    assert I.u32(d, I.SITES[0]["endereco"]) == I.SITES[0]["original"]
+
+
+def test_aplicar_exige_baseline(tmp_path, monkeypatch):
+    d = MemFalsa(mapa_base())
+    monkeypatch.setattr(I, "validar_instancia", lambda d, pid: {"avancando": True})
     sav = tmp_path / "e.sav"
     sav.write_bytes(b"x")
-    with pytest.raises(I.Abortado, match="guardas"):
-        I.aplicar(d, 10832, CAVES, sav)
-    assert I.u32(d, I.SITES[0]["endereco"]) == I.SITES[0]["original"]
+    with pytest.raises(I.Abortado, match="baseline"):
+        I.aplicar(d, 10832, CAVES, sav, leituras=_leituras(mapa_base()))
 
 
 def test_reverter_recusa_conflito(tmp_path, monkeypatch):
     d = MemFalsa(mapa_base())
     monkeypatch.setattr(I, "validar_instancia", lambda d, pid: {"avancando": True})
     monkeypatch.setattr(I, "EVID", tmp_path)
-    sav = tmp_path / "e.sav"
-    sav.write_bytes(b"x")
-    backup = json.loads(I.aplicar(d, 10832, CAVES, sav).read_text())
+    backup = json.loads(_aplicar(d, tmp_path).read_text())
     d.write_bytes(I.SITES[0]["endereco"], u32(0x48000010))
     with pytest.raises(I.Abortado, match="conflito"):
         I.reverter(d, backup)
@@ -169,3 +275,10 @@ def test_cli_apply_sem_confirmacao():
 def test_cli_apply_sem_savestate(tmp_path):
     assert I.main(["--pid", "111", "--apply", "--confirm", "DESPAWN_MODO0",
                    "--savestate", str(tmp_path / "nada.sav")]) == 2
+
+
+def test_cli_apply_sem_baseline(tmp_path):
+    sav = tmp_path / "e.sav"
+    sav.write_bytes(b"x")
+    assert I.main(["--pid", "111", "--apply", "--confirm", "DESPAWN_MODO0",
+                   "--savestate", str(sav)]) == 2

@@ -18,9 +18,12 @@ SEGURANCA (as guardas ABORTAM - nao avisam):
     Cache).
 
 Uso:
-  python instalar_despawn_modo0.py --pid 10832 --verify
+  # baseline ANTES da construcao do puppet (somente leitura)
+  python instalar_despawn_modo0.py --pid 10832 --snapshot baseline.json
+  # verificacao com 3 leituras reais + prova de aquisicao contra o baseline
+  python instalar_despawn_modo0.py --pid 10832 --verify --baseline baseline.json
   python instalar_despawn_modo0.py --pid 10832 --apply --confirm DESPAWN_MODO0 \
-      --savestate <arquivo.sav>
+      --savestate <arquivo.sav> --baseline baseline.json
   python instalar_despawn_modo0.py --pid 10832 --rollback <backup.json>
 """
 from __future__ import annotations
@@ -30,6 +33,7 @@ import hashlib
 import json
 import struct
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -71,10 +75,6 @@ def u32(d, a):
     return struct.unpack(">I", d.read_bytes(a, 4))[0]
 
 
-def _byte(d, a):
-    return d.read_bytes(a, 1)[0]
-
-
 def codificar_branch(origem, destino, link):
     return 0x48000000 | (1 if link else 0) | ((destino - origem) & 0x03FFFFFC)
 
@@ -95,42 +95,65 @@ def carregar_caves() -> dict[int, bytes]:
     return caves
 
 
-def _ids_guardados(d, ator):
-    """Ids L1/L2/L3 guardados no ator: byte offsets +0xA4/+0xA8/+0xFC."""
-    return (_byte(d, ator + 0xA4), _byte(d, ator + 0xA8), _byte(d, ator + 0xFC))
-
-
-def avaliar_guardas(d) -> dict:
-    """Le os dados vivos e roda as guardas estritas; NAO escreve nada."""
+def ids_do_def(d) -> tuple[int, int, int]:
+    """Ids (L1, L2, L3) que o def da classe do slot 5 pede."""
     idx = u32(d, DEF_TABELA + CLASSE_SLOT5 * TAM_DEF + 0x08)
     l3 = u32(d, DEF_TABELA + CLASSE_SLOT5 * TAM_DEF + 0x0C)
     v = u32(d, TABELA_L12 + idx * 4)
-    ids_def = G.ids_do_def(idx, l3, {idx: (v >> 16, v & 0xFFFF)})
-    p5 = u32(d, POOL + SLOT_PUPPET * 4)
-    p0 = u32(d, POOL + SLOT_JOGADOR * 4)
-    ids_puppet = _ids_guardados(d, p5) if p5 else (0, 0, 0)
-    ids_player = _ids_guardados(d, p0) if p0 else (0, 0, 0)
-    snap = OWN.preflight(OWN.SessaoBytes(d), ids=ids_def)
-    contadores, handles = snap["contadores"], snap["handles"]
-    vivo = bool(p5) and u32(d, p5 + 0x260) == 1
-    identidade_ok = ids_def == ids_puppet and p5 != p0
-    aquisicao_comprovada = bool(vivo and ids_puppet == ids_def)
-    motivos = OWN.avaliar_guardas(
-        handles=handles, contadores_antes=contadores, contadores_depois=contadores,
-        identidade_ok=identidade_ok, aquisicao_comprovada=aquisicao_comprovada,
-        evento_concorrente=False)
-    motivos.extend(snap["motivos_leitura"])
-    titulares = [G.Titular("player", ids_player), G.Titular("puppet", ids_puppet)]
-    seg = G.avaliar_despawn(
-        ids_def=ids_def, ids_puppet=ids_puppet,
-        contadores={k: (v or 0) for k, v in contadores.items()},
-        titulares=titulares, ids_player=ids_player, modo=G.MODO_CONTADO)
-    if not seg["permitido"]:
-        motivos.extend(seg["riscos"])
-    return {"ids_def": ids_def, "ids_puppet": ids_puppet, "ids_player": ids_player,
-            "vivo": vivo, "recursos": snap, "contadores": contadores,
-            "handles": handles, "permitido": not motivos, "motivos": motivos,
-            "guarda": seg}
+    return G.ids_do_def(idx, l3, {idx: (v >> 16, v & 0xFFFF)})
+
+
+def ler_estado(d) -> dict:
+    """Uma leitura completa: frame, identidades (u32) e recursos canonicos."""
+    return OWN.ler_snapshot(OWN.SessaoBytes(d), ids_def=ids_do_def(d),
+                            slot_puppet=SLOT_PUPPET, slot_player=SLOT_JOGADOR)
+
+
+def capturar_leituras(d, n: int = 3, intervalo: float = 0.2) -> list[dict]:
+    """N leituras reais separadas no tempo (para provar estabilidade)."""
+    leituras = []
+    for i in range(n):
+        leituras.append(ler_estado(d))
+        if i + 1 < n:
+            time.sleep(intervalo)
+    return leituras
+
+
+def avaliar_guardas(d, *, leituras: list[dict] | None = None,
+                    baseline: dict | None = None, vtable_esperada=None) -> dict:
+    """Le/avalia as guardas estritas; NAO escreve nada.
+
+    Sem `leituras`, faz UMA leitura (a estabilidade sera bloqueada: exige 2+).
+    `baseline` e um snapshot ANTERIOR (ex.: antes da construcao do puppet).
+    """
+    if leituras is None:
+        leituras = [ler_estado(d)]
+    atual = leituras[-1]
+    motivos = OWN.avaliar_guardas_estrito(
+        leituras, baseline=baseline, vtable_esperada=vtable_esperada)
+
+    puppet, player = atual["puppet"], atual["player"]
+    ids_puppet = tuple(puppet.get("ids") or ())
+    ids_player = tuple(player.get("ids") or ())
+    vivo = puppet.get("flag_260") == 1
+    seg = {"permitido": False, "riscos": ["puppet sem ids L1/L2/L3 legiveis"],
+           "avisos": [], "modo": G.MODO_CONTADO}
+    if len(ids_puppet) == len(OWN.RECURSOS):
+        titulares = [G.Titular("player", ids_player),
+                     G.Titular("puppet", ids_puppet)]
+        seg = G.avaliar_despawn(
+            ids_def=atual["ids_def"], ids_puppet=ids_puppet,
+            contadores={k: (v or 0) for k, v in atual["contadores"].items()},
+            titulares=titulares, ids_player=ids_player, modo=G.MODO_CONTADO)
+        if not seg["permitido"]:
+            motivos.extend(seg["riscos"])
+    return {"ids_def": atual["ids_def"], "ids_puppet": ids_puppet,
+            "ids_player": ids_player, "vivo": vivo,
+            "recursos": atual["recursos"], "contadores": atual["contadores"],
+            "handles": atual["handles"], "leituras": len(leituras),
+            "baseline": bool(baseline), "permitido": not motivos,
+            "motivos": OWN._sem_repeticao(motivos), "guarda": seg,
+            "snapshot": atual}
 
 
 def _regiao(d, end, tam):
@@ -163,11 +186,15 @@ def _gravar_backup(backup) -> Path:
     return caminho
 
 
-def aplicar(d, pid, caves, savestate: Path) -> Path:
+def aplicar(d, pid, caves, savestate: Path, *, baseline: dict | None = None,
+            leituras: list[dict] | None = None, intervalo: float = 0.2) -> Path:
     preflight(d, caves)
     if not validar_instancia(d, pid)["avancando"]:
         raise Abortado("frame nao avanca")
-    guarda = avaliar_guardas(d)
+    if baseline is None:
+        raise Abortado("baseline de aquisicao ausente (--baseline)")
+    guarda = avaliar_guardas(
+        d, leituras=leituras or capturar_leituras(d, 3, intervalo), baseline=baseline)
     if not guarda["permitido"]:
         raise Abortado("guardas: " + "; ".join(guarda["motivos"]))
     # link=True mantem o valor publicado na T73 (0x48399C41/0x48399C65). A cave
@@ -246,8 +273,19 @@ def main(argv=None) -> int:
     p.add_argument("--apply", action="store_true")
     p.add_argument("--rollback", type=Path)
     p.add_argument("--savestate", type=Path)
+    p.add_argument("--baseline", type=Path,
+                   help="snapshot ANTERIOR da aquisicao (obrigatorio para --apply)")
+    p.add_argument("--snapshot", type=Path,
+                   help="grava o estado atual estavel como baseline (somente leitura)")
     p.add_argument("--confirm", choices=("DESPAWN_MODO0",))
     a = p.parse_args(argv)
+
+    baseline = None
+    if a.baseline:
+        if not a.baseline.is_file():
+            print("ERRO: baseline inexistente:", a.baseline)
+            return 2
+        baseline = json.loads(a.baseline.read_text(encoding="utf-8"))
 
     if a.apply:
         if a.confirm != "DESPAWN_MODO0":
@@ -256,10 +294,13 @@ def main(argv=None) -> int:
         if not a.savestate or not a.savestate.is_file():
             print("ERRO: --apply exige --savestate EXISTENTE")
             return 2
+        if baseline is None:
+            print("ERRO: --apply exige --baseline (prova de aquisicao)")
+            return 2
         caves = carregar_caves()
         d = conectar(a.pid)
         try:
-            aplicar(d, a.pid, caves, a.savestate)
+            aplicar(d, a.pid, caves, a.savestate, baseline=baseline)
         except Abortado as exc:
             print("ABORTADO:", exc)
             return 1
@@ -288,10 +329,25 @@ def main(argv=None) -> int:
             print("preflight DIVERGE:", exc)
             return 1
         print("preflight OK (somente leitura):", info)
-        g = avaliar_guardas(d)
+        leituras = capturar_leituras(d, 3)
+        if a.snapshot:
+            instavel = OWN.avaliar_estabilidade(leituras)
+            if instavel:
+                print("SEM SNAPSHOT (instavel):", "; ".join(instavel))
+                return 1
+            a.snapshot.parent.mkdir(parents=True, exist_ok=True)
+            a.snapshot.write_text(json.dumps(
+                {"versao": 1, "pid": a.pid,
+                 "timestamp": datetime.now().isoformat(timespec="seconds"),
+                 "snapshot": leituras[-1], "leituras": leituras},
+                indent=2, ensure_ascii=False), encoding="utf-8")
+            print("snapshot salvo em", a.snapshot)
+            return 0
+        g = avaliar_guardas(d, leituras=leituras, baseline=baseline)
         print("guardas:", json.dumps(
             {k: g[k] for k in ("ids_def", "ids_puppet", "ids_player", "vivo",
-                              "contadores", "handles", "permitido", "motivos")},
+                              "contadores", "handles", "leituras", "baseline",
+                              "permitido", "motivos")},
             ensure_ascii=False))
     finally:
         sessao.fechar()
