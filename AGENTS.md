@@ -6,6 +6,13 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 79 (correcao da integracao V2) - ULTIMA ETAPA CONCLUIDA:**
+> - RFP2: validacao de epoch por **POSE COMPLETA** (`ReceptorPoseV2`); os dois fragmentos compartilham a sequencia; repetido/cruzado recusado; a marca d'agua so avanca apos a pose validada (antes o fragmento 1 era recusado como duplicado).
+> - RFCP: modos explicitos **V1 (padrao)** e **V2 (`--epoch-v2`)**; V1 nao aceita V2 sem validacao e V2 nao faz downgrade para V1. O envio V2 usa `empacotar_v2` + `RastreadorGeracoes` (cena/ator); leitura falha NAO envia zeros.
+> - Epoch antes da sequencia: pacote recusado por geracao nao consome `ultimo_seq`.
+> - Ciclo de vida: `aceita` exige as DUAS geracoes; `erro()` invalida a geracao em `ALIVE`, `SPAWN_PENDING` e `DESPAWN_PENDING`.
+> - Monitor: UIA desatualizada -> pausa desconhecida (bruto preservado); CPU desconhecida -> `INDETERMINADO` (nao `NUCLEO_BLOQUEADO`).
+> - **V2 nao validada no Dolphin**; a bridge de producao em V1 continua sem geracoes. `REUTILIZACAO_SLOT5_COMPROVADA` = **False**. Suite **972 passed**. Detalhe: `investigacao/TAREFA_79_CORRECAO_INTEGRACAO_V2.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 78 (auditoria corretiva da T77) - ULTIMA ETAPA CONCLUIDA:**
 > - Monitor: pausa UIA por amostra (sem ficar presa), JSON estruturado do PowerShell (`ToggleState On/Off/None`), menu recolhido em `finally` sem `Toggle()`, UIA em thread com frequencia propria e idade, deltas de CPU por thread (novas/encerradas/5 mais ativas), logs incrementais (truncamento/rotacao), prioridade de `PROCESSO_ENCERRADO` e separacao `DME_PERDIDO`/`SEM_CONEXAO`/`SEM_DME`.
 > - Ciclo de vida FAIL-CLOSED: `ALIVE` exige validador obrigatorio + identidade completa (slot, ponteiro, vtable, classe, raiz, `+0x260=1`, `estado_bloco=2`, ids e recursos); despawn exige evidencia observada + contadores `2/2/1 -> 1/1/0`; transicao concorrente invalida identidade; geracoes de ator e cena separadas; `pode_spawn` exige evidencia positiva de slot livre.

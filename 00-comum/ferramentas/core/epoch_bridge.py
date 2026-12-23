@@ -22,6 +22,11 @@ def _seq_mais_nova(candidata: int, referencia: int) -> bool:
     return 0 < diferenca < 0x80000000
 
 
+def seq_mais_nova(candidata: int, referencia: int) -> bool:
+    """Versao publica da comparacao modular (usada pelo receptor de pose)."""
+    return _seq_mais_nova(candidata, referencia)
+
+
 @dataclass(frozen=True)
 class Envelope:
     sessao: bytes
@@ -120,41 +125,102 @@ class MarcaEpoch:
     aceitos: int = 0
     rejeitados: dict = field(default_factory=dict)
 
-    def _rejeitar(self, motivo: str) -> tuple[bool, str]:
-        self.rejeitados[motivo] = self.rejeitados.get(motivo, 0) + 1
-        return False, motivo
-
     def reiniciar(self) -> None:
         self.sessao = self.jogador = None
         self.geracao_cena = self.geracao_ator = None
         self.ultima_seq = -1
 
-    def aceitar(self, env: Envelope) -> tuple[bool, str]:
-        if self.sessao is None:
-            self.sessao, self.jogador = env.sessao, env.jogador
-        elif env.sessao != self.sessao:
-            return self._rejeitar("sessao")
-        elif env.jogador != self.jogador:
-            return self._rejeitar("jogador")
+    def avaliar(self, env: Envelope) -> tuple[bool, str]:
+        """Decide SEM mudar a marca d'agua (nada e consumido ao rejeitar)."""
+        if self.sessao is not None:
+            if env.sessao != self.sessao:
+                return False, "sessao"
+            if env.jogador != self.jogador:
+                return False, "jogador"
         if self.geracao_cena is not None:
             if env.geracao_cena < self.geracao_cena:
-                return self._rejeitar("cena_antiga")
-            if env.geracao_cena > self.geracao_cena:
-                self.geracao_cena = env.geracao_cena
-                self.geracao_ator = env.geracao_ator
-                self.ultima_seq = -1
-            elif env.geracao_ator < (self.geracao_ator or 0):
-                return self._rejeitar("ator_antigo")
-            elif env.geracao_ator > (self.geracao_ator or 0):
-                self.geracao_ator = env.geracao_ator
-                self.ultima_seq = -1
+                return False, "cena_antiga"
+            if env.geracao_cena == self.geracao_cena:
+                if env.geracao_ator < (self.geracao_ator or 0):
+                    return False, "ator_antigo"
+                if (env.geracao_ator == (self.geracao_ator or 0)
+                        and self.ultima_seq >= 0):
+                    if env.sequencia == self.ultima_seq:
+                        return False, "duplicada"
+                    if not _seq_mais_nova(env.sequencia, self.ultima_seq):
+                        return False, "ordem"
+        return True, "ok"
+
+    def confirmar(self, env: Envelope) -> None:
+        """Atualiza a marca d'agua - SO depois de a mensagem/pose ser validada."""
+        if self.sessao is None:
+            self.sessao, self.jogador = env.sessao, env.jogador
+        if (self.geracao_cena is None or env.geracao_cena > self.geracao_cena
+                or env.geracao_ator > (self.geracao_ator or 0)):
+            self.ultima_seq = -1
         self.geracao_cena = env.geracao_cena
         self.geracao_ator = env.geracao_ator
-        if self.ultima_seq >= 0:
-            if env.sequencia == self.ultima_seq:
-                return self._rejeitar("duplicada")
-            if not _seq_mais_nova(env.sequencia, self.ultima_seq):
-                return self._rejeitar("ordem")
         self.ultima_seq = env.sequencia
-        self.aceitos += 1
-        return True, "ok"
+
+    def aceitar(self, env: Envelope) -> tuple[bool, str]:
+        ok, motivo = self.avaliar(env)
+        if ok:
+            self.confirmar(env)
+            self.aceitos += 1
+        else:
+            self.rejeitados[motivo] = self.rejeitados.get(motivo, 0) + 1
+        return ok, motivo
+
+    # variantes por campos: deixam o receptor de protocolo independente do
+    # pacote `Envelope` (sem import cruzado entre ponte-real e core).
+    def avaliar_campos(self, sessao, jogador, geracao_cena, geracao_ator,
+                       sequencia, amostra_ms=None) -> tuple[bool, str]:
+        return self.avaliar(Envelope(sessao, jogador, geracao_cena, geracao_ator,
+                                     sequencia, amostra_ms))
+
+    def confirmar_campos(self, sessao, jogador, geracao_cena, geracao_ator,
+                         sequencia, amostra_ms=None) -> None:
+        self.confirmar(Envelope(sessao, jogador, geracao_cena, geracao_ator,
+                                sequencia, amostra_ms))
+
+
+@dataclass
+class RastreadorGeracoes:
+    """Deriva geracoes LOCAIS de cena/ator para o remetente V2.
+
+    Fontes ja documentadas: a cena do jogo (`cena`) e o ponteiro do ator no
+    pool. Uma mudanca de ponteiro e tratada como OUTRA instancia (conservador),
+    nao como prova de reconstrucao. Falha de leitura NAO incrementa geracao e
+    marca o estado invalido - o chamador nao deve enviar V2.
+    """
+    geracao_cena: int = 0
+    geracao_ator: int = 0
+    cena: int | None = None
+    ator: int | None = None
+    valido: bool = False
+    motivo: str = "sem leitura"
+
+    def observar(self, *, cena, ator, leitura_ok: bool) -> dict:
+        if not leitura_ok or cena is None or ator is None:
+            self.valido = False
+            self.motivo = "leitura invalida"
+        elif not isinstance(ator, int) or ator <= 0:
+            self.valido = False
+            self.motivo = "ator ilegivel (nao incrementa geracao)"
+        else:
+            if self.cena is None:
+                self.cena, self.ator = cena, ator
+            elif cena != self.cena:
+                self.geracao_cena += 1
+                self.geracao_ator += 1
+                self.cena, self.ator = cena, ator
+            elif ator != self.ator:
+                # outra instancia no slot; conservador para o epoch
+                self.geracao_ator += 1
+                self.ator = ator
+            self.valido = True
+            self.motivo = "ok"
+        return {"valido": self.valido, "motivo": self.motivo,
+                "geracao_cena": self.geracao_cena,
+                "geracao_ator": self.geracao_ator,
+                "cena": self.cena, "ator": self.ator}

@@ -1,5 +1,7 @@
 # TAREFA 78 - AUDITORIA CORRETIVA DA T77 (monitor, ciclo de vida e epoch)
 
+> **CORRECAO (T79):** a auditoria seguinte mostrou que o RFP2 validava o epoch por DATAGRAMA (o fragmento 1 era recusado como duplicado) e que o endpoint RFCP nao enviava V2 mesmo com `--epoch-v2`. Corrigido na T79 (`TAREFA_79_CORRECAO_INTEGRACAO_V2.md`); o limite "V1 de producao sem geracoes" permanece.
+
 > Data: 23/12/2026. Legenda: C = confirmado estaticamente · D = confirmado dinamicamente · H = hipotese · P = pendente · R = refutado.
 > **HEAD inicial:** `9c2f7688`. **HEAD final:** o commit que publica este relatorio.
 > **Exclusivamente offline:** nenhum Dolphin foi iniciado, reiniciado ou fechado; nenhuma RAM do jogo foi escrita; nenhuma cave/hook foi instalada; nenhum savestate foi carregado. `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**.

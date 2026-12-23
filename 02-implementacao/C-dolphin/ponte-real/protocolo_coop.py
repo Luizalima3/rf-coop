@@ -120,25 +120,40 @@ class Receptor:
     'Valida datagramas e mantém uma pequena janela temporal de estados.'
 
     def __init__(self, sessao: bytes, jogador_local: int, max_idade_ms: int = 2000,
-                 relogio=time.time):
+                 relogio=time.time, *, modo: str = 'v1', epoch=None):
         if len(sessao) != 16:
             raise ProtocoloErro('sessao deve ter 16 bytes')
         if jogador_local not in JOGADORES:
             raise ProtocoloErro(f'jogador_local invalido: {jogador_local}')
+        if modo not in ('v1', 'v2'):
+            raise ProtocoloErro(f'modo invalido: {modo!r}')
+        if epoch is not None and modo != 'v2':
+            raise ProtocoloErro('epoch exige modo v2')
         self.sessao = sessao
         self.jogador_local = jogador_local
         self.max_idade_ms = max_idade_ms
         self.relogio = relogio
+        self.modo = modo
+        self.epoch = epoch
         self.ultimo_seq = -1
         self.ultimo: EstadoRemoto | None = None
         self.recebido_em: float | None = None
         self.historico: list[tuple[float, EstadoRemoto]] = []
         self.rejeitados = {'sessao': 0, 'proprio': 0, 'ordem': 0,
-                           'atrasado': 0, 'outro': 0}
+                           'atrasado': 0, 'outro': 0, 'versao': 0}
+
+    def _rejeitar_epoch(self, motivo: str) -> None:
+        self.rejeitados[motivo] = self.rejeitados.get(motivo, 0) + 1
 
     def aceitar(self, dados: bytes) -> EstadoRemoto | None:
         try:
-            msg = desempacotar_compat(dados)
+            if self.modo == 'v2':
+                msg = desempacotar_v2(dados)      # V1 em modo V2: ProtocoloErro
+            else:
+                if len(dados) == TAMANHO_V2 and dados[4] == VERSAO_V2:
+                    self.rejeitados['versao'] += 1  # sem downgrade silencioso
+                    return None
+                msg = desempacotar(dados)
         except ProtocoloErro:
             self.rejeitados['outro'] += 1
             return None
@@ -148,6 +163,14 @@ class Receptor:
         if msg.jogador == self.jogador_local:
             self.rejeitados['proprio'] += 1
             return None
+        # EPOCH antes de consumir a sequencia: rejeitado nao avanca ultimo_seq.
+        if self.epoch is not None:
+            ok, motivo = self.epoch.avaliar_campos(
+                msg.sessao, msg.jogador, msg.geracao_cena, msg.geracao_ator,
+                msg.seq, msg.timestamp_ms)
+            if not ok:
+                self._rejeitar_epoch(motivo)
+                return None
         if (self.ultimo_seq >= 0
                 and not _sequencia_mais_nova(msg.seq, self.ultimo_seq)):
             self.rejeitados['ordem'] += 1
@@ -156,6 +179,10 @@ class Receptor:
         if agora_ms - msg.timestamp_ms > self.max_idade_ms:
             self.rejeitados['atrasado'] += 1
             return None
+        if self.epoch is not None:
+            self.epoch.confirmar_campos(
+                msg.sessao, msg.jogador, msg.geracao_cena, msg.geracao_ator,
+                msg.seq, msg.timestamp_ms)
         agora = self.relogio()
         if (self.recebido_em is not None
                 and (agora - self.recebido_em) * 1000 > self.max_idade_ms):

@@ -277,8 +277,9 @@ class MaquinaCicloVida:
 
     def erro(self, motivo: str) -> None:
         anterior = self.estado
-        if anterior == Estado.ALIVE:
-            # identidade invalidada: mensagens da instancia antiga nao valem mais
+        if anterior in (Estado.ALIVE, Estado.SPAWN_PENDING,
+                        Estado.DESPAWN_PENDING):
+            # operacao/instancia interrompida: mensagens antigas nao valem mais
             self.geracao_ator += 1
         self._limpar_identidade()
         self._mover(Estado.ERROR_RECOVERY, "erro: " + motivo,
@@ -293,13 +294,20 @@ class MaquinaCicloVida:
         self._mover(destino, "recuperacao", {"destino": destino.value})
 
     # ---------------------------------------------------------------- epoch
-    def aceita(self, geracao_ator: int, geracao_cena: int | None = None) -> bool:
-        """Mensagem so vale para a instancia ATUAL e com puppet vivo."""
+    def aceita(self, geracao_ator: int | None = None,
+               geracao_cena: int | None = None) -> bool:
+        """Mensagem so vale para a instancia ATUAL e com puppet vivo.
+
+        As DUAS geracoes sao obrigatorias: ausencia ou tipo invalido rejeitam.
+        """
         if self.estado != Estado.ALIVE:
             return False
-        if geracao_ator != self.geracao_ator:
+        if not isinstance(geracao_ator, int) or isinstance(geracao_ator, bool):
             return False
-        return geracao_cena is None or geracao_cena == self.geracao_cena
+        if not isinstance(geracao_cena, int) or isinstance(geracao_cena, bool):
+            return False
+        return (geracao_ator == self.geracao_ator
+                and geracao_cena == self.geracao_cena)
 
     def modo0_permitido(self, slot: int) -> bool:
         return slot == SLOT_PUPPET and MODO_DESPAWN == 0

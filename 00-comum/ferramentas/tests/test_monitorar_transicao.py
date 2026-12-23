@@ -53,6 +53,39 @@ def test_estado_desconhecido_nao_vira_pausa():
                          pausa_conhecida=None) == "NUCLEO_BLOQUEADO"
 
 
+def test_uia_desatualizada_nao_classifica_pausado():
+    p = M.resolver_pausa(uia_ativo=True, uia_estado=True, pausa_cli=None,
+                         uia_desatualizado=True)
+    assert p is None
+    assert M.classificar(dme_ok=True, frame_antes=5, frame_agora=5,
+                         janela_responde=True, cpu_fracao=0.5,
+                         pausa_conhecida=p) == "ATIVO_SEM_FRAME"
+    assert M.classificar(dme_ok=True, frame_antes=5, frame_agora=5,
+                         janela_responde=True, cpu_fracao=None,
+                         pausa_conhecida=p) == "INDETERMINADO"
+
+
+def test_cpu_desconhecida_nao_e_nucleo_bloqueado():
+    assert M.classificar(dme_ok=True, frame_antes=5, frame_agora=5,
+                         janela_responde=True, cpu_fracao=None) == "INDETERMINADO"
+
+
+def test_cpu_zero_medida_e_nucleo_bloqueado():
+    assert M.classificar(dme_ok=True, frame_antes=5, frame_agora=5,
+                         janela_responde=True, cpu_fracao=0.0) == "NUCLEO_BLOQUEADO"
+
+
+def test_cpu_alta_medida_e_ativo_sem_frame():
+    assert M.classificar(dme_ok=True, frame_antes=5, frame_agora=5,
+                         janela_responde=True, cpu_fracao=0.5) == "ATIVO_SEM_FRAME"
+
+
+def test_processo_encerrado_tem_prioridade():
+    assert M.classificar(dme_ok=True, frame_antes=5, frame_agora=6,
+                         janela_responde=False, cpu_fracao=0.9,
+                         processo_vivo=False) == "PROCESSO_ENCERRADO"
+
+
 def test_pausa_detectada_e_depois_retomada():
     # o estado NAO e pegajoso: cada amostra resolve de novo
     seq = [M.resolver_pausa(uia_ativo=True, uia_estado=True, pausa_cli=None),

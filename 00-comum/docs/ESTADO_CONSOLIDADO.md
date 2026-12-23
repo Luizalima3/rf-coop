@@ -1,4 +1,10 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (23/12/2026) - Tarefa 79 (correcao da integracao V2) - ULTIMA ETAPA CONCLUIDA:**
+> - RFP2 valida epoch por pose completa; os dois fragmentos compartilham a sequencia e a marca d'agua so avanca depois da pose validada.
+> - RFCP com modos explicitos V1 (padrao) e V2 (`--epoch-v2`); o envio V2 agora usa `empacotar_v2` e `RastreadorGeracoes`, sem enviar zeros quando a leitura falha. Epoch e consultado antes de consumir a sequencia.
+> - Ciclo de vida: `aceita` exige geracao de ator E de cena; `erro()` invalida a geracao tambem em `SPAWN_PENDING`/`DESPAWN_PENDING`.
+> - Monitor: UIA vencida = pausa desconhecida; CPU desconhecida = `INDETERMINADO`, nao `NUCLEO_BLOQUEADO`.
+> - **V2 testada apenas em simulacao local; nao validada no Dolphin.** V1 de producao segue sem geracoes. `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite 972 passed. Detalhe: `investigacao/TAREFA_79_CORRECAO_INTEGRACAO_V2.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 78 (auditoria corretiva da T77) - ULTIMA ETAPA CONCLUIDA:**
 > - Monitor corrigido (offline): estado UIA por amostra (nao pegajoso), JSON `ToggleState`, menu recolhido, UIA em thread com frequencia separada, deltas de CPU por thread, logs incrementais, prioridade de processo encerrado e distincao DME perdido x sem conexao.
 > - Maquina de ciclo de vida FAIL-CLOSED (offline): validadores obrigatorios, identidade completa do slot 5 (`estado_bloco=2` incluso), despawn so com evidencia + `2/2/1 -> 1/1/0`, transicoes concorrentes invalidam identidade, geracoes de ator/cena separadas.

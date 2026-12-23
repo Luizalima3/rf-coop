@@ -49,7 +49,7 @@ import puppet_layout as L  # noqa: E402
 from camada_leitura import SessaoLeitura  # noqa: E402
 from conexao_segura import conectar  # noqa: E402
 import ownership_slot5 as OWN  # noqa: E402
-from epoch_bridge import Envelope, MarcaEpoch  # noqa: E402
+from epoch_bridge import Envelope, MarcaEpoch, RastreadorGeracoes  # noqa: E402
 from sincronizar_puppet import (  # noqa: E402
     IdentificacaoErro, LeitorDME, identificar_jogador, ler_coerente, validar_slot,
 )
@@ -116,6 +116,7 @@ class Metricas:
         # acumulados por ciclo: NAO confundir com escrita na mailbox
         self.pacotes_drenados = 0
         self.ciclos_limite_udp = 0
+        self.envios_bloqueados = 0
 
     def registrar_drenagem(self, drenados: int, limite: int) -> None:
         """Registra o lote de UM ciclo de drenagem UDP.
@@ -154,6 +155,7 @@ class Metricas:
                 "pacotes_drenados": self.pacotes_drenados,
                 "drenados_igual_recebidos": self.pacotes_drenados == self.recebidos,
                 "ciclos_limite_udp": self.ciclos_limite_udp,
+                "envios_bloqueados": self.envios_bloqueados,
                 "rejeitados": dict(self.rejeitados),
                 "tempo_desde_ultimo_pacote_s": self.tempo_desde_ultimo(agora)}
 
@@ -250,8 +252,10 @@ def main(argv=None) -> int:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind((a.bind, a.port))
     sock.settimeout(0.01)
-    receptor = pc.Receptor(sessao, a.jogador, max_idade_ms=a.max_idade_ms)
     marca = MarcaEpoch() if a.epoch_v2 else None
+    receptor = pc.Receptor(sessao, a.jogador, max_idade_ms=a.max_idade_ms,
+                           modo="v2" if a.epoch_v2 else "v1", epoch=marca)
+    rastreador = RastreadorGeracoes() if a.epoch_v2 else None
     metricas = Metricas()
     saida = a.saida or (SAIDA / f"endpoint_{a.jogador}_{a.pid}_{datetime.now():%Y%m%d_%H%M%S}.jsonl")
     saida.parent.mkdir(parents=True, exist_ok=True)
@@ -365,12 +369,30 @@ def main(argv=None) -> int:
             pos = [float(v) for v in pos] if pos else None
             frame_local = sl.u32(FRAME) or 0
             if pos and meta_pos["coerente"]:
-                pacote = pc.empacotar(
-                    sessao=sessao, jogador=a.jogador, seq=seq, frame=frame_local,
-                    cena=cena, mapa=mapa, xyz=(pos[0], pos[1], pos[2]))
-                sock.sendto(pacote, (a.peer, a.peer_port))
-                metricas.enviados += 1
-                seq = (seq + 1) & 0xFFFFFFFF
+                pacote = None
+                if a.epoch_v2:
+                    g = rastreador.observar(
+                        cena=cena, ator=p5,
+                        leitura_ok=bool(meta_ctr["coerente"] and p5
+                                        and identidade_ok))
+                    if not g["valido"]:
+                        # sem identidade confiavel NAO enviar zeros como se fossem
+                        metricas.envios_bloqueados += 1
+                    else:
+                        pacote = pc.empacotar_v2(
+                            sessao=sessao, jogador=a.jogador, seq=seq,
+                            frame=frame_local, cena=cena, mapa=mapa,
+                            xyz=(pos[0], pos[1], pos[2]),
+                            geracao_cena=g["geracao_cena"],
+                            geracao_ator=g["geracao_ator"])
+                else:
+                    pacote = pc.empacotar(
+                        sessao=sessao, jogador=a.jogador, seq=seq, frame=frame_local,
+                        cena=cena, mapa=mapa, xyz=(pos[0], pos[1], pos[2]))
+                if pacote is not None:
+                    sock.sendto(pacote, (a.peer, a.peer_port))
+                    metricas.enviados += 1
+                    seq = (seq + 1) & 0xFFFFFFFF
 
             # --- posicao real do puppet + evidencia por amostra ---
             p5 = struct.unpack(">I", da.read_bytes(L.ENDERECO_PUPPET, 4))[0]

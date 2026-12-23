@@ -78,18 +78,27 @@ def classificar(*, dme_ok: bool, frame_antes, frame_agora,
         return "TRAVADO_SO"
     if pausa_conhecida is True:
         return "PAUSADO"
-    if cpu_fracao is not None and cpu_fracao >= limiar_cpu:
+    if cpu_fracao is None:
+        # sem medicao de CPU NAO se pode afirmar nem atividade nem ociosidade
+        return "INDETERMINADO"
+    if cpu_fracao >= limiar_cpu:
         return "ATIVO_SEM_FRAME"
     return "NUCLEO_BLOQUEADO"
 
 
 def resolver_pausa(*, uia_ativo: bool, uia_estado: bool | None,
-                   pausa_cli: bool | None) -> bool | None:
+                   pausa_cli: bool | None,
+                   uia_desatualizado: bool = False) -> bool | None:
     """Estado de pausa DESTA amostra (sem memoria): nunca fica preso em True.
 
-    True = pausado, False = rodando, None = desconhecido.
+    True = pausado, False = rodando, None = desconhecido. Uma consulta UIA
+    vencida nao pode classificar como PAUSADO.
     """
-    return uia_estado if uia_ativo else pausa_cli
+    if not uia_ativo:
+        return pausa_cli
+    if uia_desatualizado:
+        return None
+    return uia_estado
 
 
 def _stalls(amostras: list[dict]) -> list[dict]:
@@ -151,6 +160,8 @@ def resumir(amostras: list[dict], *, referencia_longa: float = REFERENCIA_LONGA)
         veredito = "TRANSICAO_LENTA"
     elif em_curso >= referencia_longa:
         veredito = "EM_ANDAMENTO"
+    elif classes.get("INDETERMINADO"):
+        veredito = "INDETERMINADO"
     elif pausas:
         veredito = "TRANSICAO_CURTA"
     elif classes.get("DME_PERDIDO"):
@@ -540,6 +551,7 @@ def amostra(metricas: MetricasProcesso | None, d, anterior: dict | None,
             "janela_responde": janela,
             "pausa_conhecida": pausa_conhecida,
             "uia_estado": uia.get("estado"),
+            "uia_estado_bruto": uia.get("bruto"),
             "uia_idade_s": uia.get("idade_s"),
             "uia_desatualizado": uia.get("desatualizado"),
             "logs": logs,
@@ -547,7 +559,7 @@ def amostra(metricas: MetricasProcesso | None, d, anterior: dict | None,
             "classificacao": classificar(
                 dme_ok=(frame is not None), frame_antes=(anterior or {}).get("frame"),
                 frame_agora=frame, janela_responde=janela,
-                cpu_fracao=cpu_fracao or 0.0, pausa_conhecida=pausa_conhecida,
+                cpu_fracao=cpu_fracao, pausa_conhecida=pausa_conhecida,
                 processo_vivo=processo_vivo,
                 dme_ja_teve_frame=bool((anterior or {}).get("dme_ja_teve_frame")),
                 dme_desativado=sem_dme)}
@@ -598,12 +610,15 @@ def monitorar(pid: int, duracao: float, hz: float, saida: Path, *,
                 uia_estado, idade, desatualizado = (None, None, None)
                 if leitor is not None:
                     uia_estado, idade, desatualizado = leitor.estado()
+                uia_bruto = uia_estado
                 estado_pausa = resolver_pausa(
                     uia_ativo=leitor is not None, uia_estado=uia_estado,
-                    pausa_cli=pausa_conhecida)
+                    pausa_cli=pausa_conhecida,
+                    uia_desatualizado=bool(desatualizado))
                 a = amostra(metricas, d, anterior, pausa_conhecida=estado_pausa,
                             sem_dme=sem_dme, perfil=perfil,
-                            uia={"estado": estado_pausa, "idade_s": idade,
+                            uia={"estado": estado_pausa, "bruto": uia_bruto,
+                                 "idade_s": idade,
                                  "desatualizado": desatualizado},
                             logs=seguidor_log.atualizar())
                 # o mapa acumulado de threads fica so em memoria (proximo delta)

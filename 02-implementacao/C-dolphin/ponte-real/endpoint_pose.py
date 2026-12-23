@@ -38,7 +38,9 @@ RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "core"))
 
 from conexao_segura import conectar, validar_instancia  # noqa: E402
-from epoch_bridge import Envelope, MarcaEpoch, validar_fragmentos_pose  # noqa: E402
+from epoch_bridge import (  # noqa: E402
+    Envelope, MarcaEpoch, seq_mais_nova, validar_fragmentos_pose,
+)
 
 MAGIC = b"RFP1"
 CABECALHO = struct.Struct(">4sIIQfB")     # magic, jogador, seq, ms, yaw, parte
@@ -257,48 +259,65 @@ class Remontador:
         return None
 
 
-class RemontadorV2:
-    """Remonta fragmentos V2 exigindo a MESMA identidade e amostra temporal."""
+class ReceptorPoseV2:
+    """Epoch por POSE COMPLETA (nao por datagrama) + remontagem estrita.
 
-    def __init__(self):
-        self.chave = None
-        self.env: Envelope | None = None
-        self.partes: dict[int, bytes] = {}
-        self.yaw = None
+    - cada fragmento tem a identidade validada, mas a marca d'agua so avanca
+      DEPOIS de a pose completa ser remontada e validada;
+    - os dois fragmentos precisam casar sessao, jogador, geracoes, seq e ms;
+    - repeticao do mesmo fragmento e fragmentos cruzados sao recusados sem
+      contaminar o estado pendente;
+    - um fragmento invalido nunca consome a sequencia.
+    """
+
+    def __init__(self, marca: MarcaEpoch | None = None):
+        self.marca = marca or MarcaEpoch()
+        self.pendente: dict | None = None
         self.ultimo_motivo = "ok"
-        self.cruzados = 0
+        self.estatisticas = {"aceitas": 0, "rejeitadas": 0, "incompletas": 0}
 
     @staticmethod
     def _envelope(info: dict) -> Envelope:
         return Envelope(info["sessao"], info["jogador"], info["geracao_cena"],
                         info["geracao_ator"], info["seq"], info["ms"])
 
-    @staticmethod
-    def _chave(env: Envelope) -> tuple:
-        return (env.sessao, env.jogador, env.geracao_cena, env.geracao_ator,
-                env.sequencia, env.amostra_ms)
+    def _rejeitar(self, motivo: str) -> None:
+        self.ultimo_motivo = motivo
+        self.estatisticas["rejeitadas"] += 1
+        return None
 
-    def receber(self, info: dict) -> bytes | None:
+    def receber(self, info: dict) -> dict | None:
         env = self._envelope(info)
-        chave = self._chave(env)
-        if (self.chave is not None and env.sequencia == self.chave[4]
-                and chave != self.chave):
-            motivos = (validar_fragmentos_pose(self.env, env)
-                       if self.env is not None else ["fragmentos cruzados"])
-            self.ultimo_motivo = "; ".join(motivos)
-            self.cruzados += 1
-            self.partes = {}
-            self.chave, self.env = chave, env
-            return None
-        if self.chave != chave:
-            self.chave, self.env = chave, env
-            self.partes = {}
-        self.partes[info["parte"]] = info["payload"]
-        self.yaw = info["yaw"]
-        if len(self.partes) == PARTES:
-            pose = b"".join(self.partes[k] for k in range(PARTES))
-            self.partes = {}
-            return pose if len(pose) == POSE_TAM else None
+        ok, motivo = self.marca.avaliar(env)      # NAO muda a marca d'agua
+        if not ok:
+            return self._rejeitar(motivo)
+        if self.pendente is not None:
+            pend = self.pendente["env"]
+            if pend.sequencia == env.sequencia:
+                if pend != env:
+                    return self._rejeitar("fragmento_cruzado")
+            elif not seq_mais_nova(env.sequencia, pend.sequencia):
+                return self._rejeitar("ordem")
+            else:
+                # pose incompleta anterior e descartada; nunca misturar
+                self.estatisticas["incompletas"] += 1
+                self.pendente = None
+        if self.pendente is None:
+            self.pendente = {"env": env, "partes": {}, "yaw": None}
+        if info["parte"] in self.pendente["partes"]:
+            return self._rejeitar("fragmento_repetido")
+        self.pendente["partes"][info["parte"]] = info["payload"]
+        self.pendente["yaw"] = info["yaw"]
+        if len(self.pendente["partes"]) == PARTES:
+            pose = b"".join(self.pendente["partes"][k] for k in range(PARTES))
+            yaw = self.pendente["yaw"]
+            if len(pose) != POSE_TAM:
+                return self._rejeitar("tamanho_pose")
+            self.marca.confirmar(env)             # SO agora consome a sequencia
+            self.pendente = None
+            self.estatisticas["aceitas"] += 1
+            self.ultimo_motivo = "ok"
+            return {"pose": pose, "yaw": yaw, "envelope": env}
         return None
 
 
@@ -403,8 +422,8 @@ def main(argv=None) -> int:
 
     seq, enviados, recebidos, aplicados = 0, 0, 0, 0
     ultima_seq, ultimo_ms = None, None
-    remontador = RemontadorV2() if a.v2 else Remontador()
-    marca = MarcaEpoch() if a.v2 else None
+    remontador = Remontador()
+    receptor_v2 = ReceptorPoseV2() if a.v2 else None
     sessao_pose = None
     if a.v2:
         import uuid
@@ -456,36 +475,37 @@ def main(argv=None) -> int:
                     info, motivo = validador(
                         dados, origem=origem, peer=a.peer, peer_port=a.peer_port,
                         jogador_local=a.jogador, agora_ms=int(time.time() * 1000),
-                        max_idade_ms=a.max_idade_ms, ultima_seq=ultima_seq,
-                        ultimo_ms=ultimo_ms)
+                        max_idade_ms=a.max_idade_ms,
+                        # no V2 a ordem/epoch e responsabilidade do ReceptorPoseV2
+                        ultima_seq=None if a.v2 else ultima_seq,
+                        ultimo_ms=None if a.v2 else ultimo_ms)
                     if info is None:
                         rejeitados[motivo] = rejeitados.get(motivo, 0) + 1
                         continue
-                    if info["novo"]:
-                        ultima_seq, ultimo_ms = info["seq"], info["ms"]
                     if a.v2:
-                        env = Envelope(info["sessao"], info["jogador"],
-                                       info["geracao_cena"], info["geracao_ator"],
-                                       info["seq"], info["ms"])
-                        ok, motivo_epoch = marca.aceitar(env)
-                        if not ok:
-                            rejeitados[motivo_epoch] = rejeitados.get(motivo_epoch, 0) + 1
+                        resultado = receptor_v2.receber(info)
+                        if resultado is None:
+                            if receptor_v2.ultimo_motivo != "ok":
+                                k = receptor_v2.ultimo_motivo
+                                rejeitados[k] = rejeitados.get(k, 0) + 1
+                                receptor_v2.ultimo_motivo = "ok"
                             continue
-                    recebidos += 1
-                    completa = remontador.receber(info)
-                    if a.v2 and completa is None and remontador.ultimo_motivo != "ok":
-                        rejeitados["fragmento_cruzado"] = (
-                            rejeitados.get("fragmento_cruzado", 0) + 1)
-                        remontador.ultimo_motivo = "ok"
+                        recebidos += 1
+                        completa, yaw = resultado["pose"], resultado["yaw"]
+                    else:
+                        if info["novo"]:
+                            ultima_seq, ultimo_ms = info["seq"], info["ms"]
+                        recebidos += 1
+                        completa, yaw = remontador.receber(info), remontador.yaw
                     if completa is not None:
                         ultima = completa
                         aplicados += 1
                         if buffer is None:
                             d.write_bytes(MB_POSE, completa)
-                            d.write_bytes(p5 + 0x14, struct.pack(">f", remontador.yaw))
+                            d.write_bytes(p5 + 0x14, struct.pack(">f", yaw))
                         else:
                             buffer.adicionar(info["ms"], completa)
-                            yaw_pendente = remontador.yaw
+                            yaw_pendente = yaw
             except socket.timeout:
                 pass
             except ConnectionResetError:

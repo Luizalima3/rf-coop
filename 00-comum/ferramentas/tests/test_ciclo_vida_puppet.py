@@ -240,6 +240,47 @@ def test_identidade_da_geracao_anterior_rejeitada():
     assert m.aceita(antiga, m.geracao_cena) is False
 
 
+def test_aceita_exige_as_duas_geracoes():
+    m = _viva()
+    assert m.aceita(m.geracao_ator) is False                 # cena ausente
+    assert m.aceita(m.geracao_ator, None) is False
+    assert m.aceita("0", m.geracao_cena) is False            # tipo invalido
+    assert m.aceita(m.geracao_ator, m.geracao_cena - 1) is False   # cena antiga
+    assert m.aceita(m.geracao_ator - 1, m.geracao_cena) is False   # ator antigo
+    assert m.aceita(m.geracao_ator, m.geracao_cena) is True
+
+
+@pytest.mark.parametrize("preparar", ["alive", "spawn", "despawn"])
+def test_erro_invalida_geracao_da_operacao(preparar):
+    if preparar == "alive":
+        m = _viva()
+    elif preparar == "spawn":
+        m = _pronta()
+        m.solicitar_spawn()
+    else:
+        m = _viva()
+        m.observar_despawn({"slot_estado": 0, "ator_na_lista": False})
+    antiga = m.geracao_ator
+    m.erro("falha")
+    assert m.estado == C.Estado.ERROR_RECOVERY
+    assert m.geracao_ator == antiga + 1
+    assert m.identidade is None
+    assert m.aceita(antiga, m.geracao_cena) is False
+
+
+def test_recuperacao_seguida_de_novo_spawn():
+    m = _viva()
+    m.erro("falha")
+    m.registrar_leitura(True)
+    m.registrar_slot_livre(True)
+    m.marcar_cena(True)
+    m.recuperar()
+    assert m.estado == C.Estado.WAITING_SCENE
+    m.solicitar_spawn()
+    m.confirmar_vivo(_ident(ator=0x929E8D00))
+    assert m.estado == C.Estado.ALIVE
+
+
 def test_modo0_restrito_ao_slot5():
     m = C.MaquinaCicloVida()
     assert m.modo0_permitido(5) is True

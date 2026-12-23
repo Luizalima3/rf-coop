@@ -1,4 +1,10 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
+> **ATUALIZACAO (23/12/2026) - Tarefa 79 (correcao da integracao V2) - ULTIMA ETAPA CONCLUIDA:**
+> - RFP2: epoch por pose completa; dois fragmentos = uma sequencia; repetido/cruzado recusado; marca d'agua so avanca apos validar a pose.
+> - RFCP: V1 padrao x V2 opt-in (`--epoch-v2`), sem downgrade silencioso; envio V2 com `empacotar_v2` + `RastreadorGeracoes`; epoch antes de consumir sequencia.
+> - Ciclo de vida: `aceita` exige as duas geracoes; `erro()` invalida geracao em ALIVE/SPAWN_PENDING/DESPAWN_PENDING.
+> - Monitor: UIA vencida -> desconhecido; CPU desconhecida -> INDETERMINADO.
+> - **V2 nao validada no Dolphin**; V1 de producao sem geracoes. `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite 972 passed. Detalhe: `investigacao/TAREFA_79_CORRECAO_INTEGRACAO_V2.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 78 (auditoria corretiva da T77) - ULTIMA ETAPA CONCLUIDA:**
 > - Monitor corrigido (offline): pausa UIA por amostra, JSON `ToggleState`, menu recolhido, UIA em thread separada, deltas por thread, logs incrementais, classificacoes priorizadas.
 > - Ciclo de vida FAIL-CLOSED (offline): validadores obrigatorios, identidade completa do slot 5, despawn com evidencia e contadores `2/2/1 -> 1/1/0`, geracoes de ator/cena separadas.
