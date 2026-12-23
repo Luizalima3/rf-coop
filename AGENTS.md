@@ -7,6 +7,11 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
+> - Preflight GDB executado: NENHUM processo Dolphin, `GDBStubEnabled = False` (dolphin1; ausente em dolphin2), `GDBPort = 2159` configurado mas SEM listener em 2159/9090. Nenhuma captura foi feita.
+> - Watchpoint Z2 em `ator+0x90`: NAO configurado. Nenhum hit, PC/LR/registrador ou identidade de ator registrados. Produtor da locomocao continua **P**.
+> - Documento historico `RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md` corrigido com nota: a chamada `FUN_800F2C58 <- FUN_80067984` e C; a semantica do integrador e C; a identidade do objeto e o corpo controlado pelo jogador sao **P**.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite atual: 1010 passed. Detalhe: `investigacao/TAREFA_83_CAPTURA_PRODUTOR_LOCOMOCAO.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**
 > - Campo do deslocamento CONFIRMADO (C): `ator+0x90..0x98` e um delta por frame somado a `+0x84..0x8C` e propagado a `+0x04..0x0C` por `FUN_800625B8` (`0x80062870-0x800628E0`), que depois zera o delta para `DAT_804890C8` (`0x800628B8/C0/C8`).
 > - Contribuinte provado (C): `FUN_80063EF8` = resolucao de colisao entre atores, escreve o empurrao em `+0x90..0x98` (`0x800640E8`, `0x80064148`, `0x80064414`, `0x80064468`, `0x800644F4`).

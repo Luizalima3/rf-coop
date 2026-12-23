@@ -1,5 +1,9 @@
 # ESTADO CONSOLIDADO - RF-Coop
 > **ATUALIZACAO (23/12/2026) - Tarefa 81 (correcao estatica das guardas V2):** RFCP V2 coleta identidade/posição do slot local; continuidade presumida bloqueia por padrão. RFP2 revalida assinatura integral da origem/destino e cena; destino divergente interrompe e restaura. UIA preserva JSON bruto vencido. Suite offline **1010 passed**; `py_compile` e `git diff --check` sem erros. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório T81.
+> **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
+> - Preflight GDB: sem processo Dolphin, GDB stub desabilitado, sem listener em 2159/9090 -> **nenhuma captura**. Watchpoint Z2 em `ator+0x90` nao configurado; produtor da locomocao = **P**.
+> - Correcao documental da T82 aplicada em `relatorios/RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md`: chamada = C, semantica do integrador = C, identidade do objeto e corpo controlado = **P**.
+> - Procedimento exato para a proxima sessao registrado no relatorio T83. `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite atual: 1010 passed.
 > **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**
 > - `ator+0x90..0x98` = delta por frame; `FUN_800625B8` soma em `+0x84..0x8C`, propaga a `+0x04..0x0C` e zera para `DAT_804890C8` (C, instrucoes `0x80062870-0x800628E0`).
 > - `FUN_80063EF8` = colisao entre atores, escreve empurrao em `+0x90..0x98` (C).

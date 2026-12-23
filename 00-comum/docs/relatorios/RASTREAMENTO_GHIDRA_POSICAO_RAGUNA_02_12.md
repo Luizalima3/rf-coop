@@ -4,6 +4,18 @@
 `PowerPC:BE:32:Gekko_Broadway`, image base `0x80000000`, 13.232 funcoes.  
 **Modo:** somente leitura; nenhuma alteracao salva no Ghidra.
 
+> **NOTA DE CORRECAO (T83, 23/12/2026 - historico preservado):** as conclusoes
+> "CONFIRMADO" deste documento sobre a **identidade do objeto** em
+> `FUN_800F2C58 <- FUN_80067984` devem ser lidas em quatro niveis:
+> (a) a **existencia da chamada** e C (xref verificado);
+> (b) a **semantica do integrador** (`FUN_800625B8` soma `+0x90..98` em
+> `+0x84..8C`) e C (T82, com instrucoes PPC);
+> (c) a **identidade do objeto recebido** por esse caminho e **P**;
+> (d) a **confirmacao de que e o corpo controlado pelo jogador** e **P**
+> (a T67 foi inconclusiva entre `0x80363E80` e `0x803500D0`).
+> A T82 nao provou (c)/(d). Ver
+> `investigacao/TAREFA_82_ESCRITOR_REAL_DO_MOVIMENTO.md`.
+
 ---
 
 ## 1. Funcoes verificadas no executavel (CONFIRMADO)
@@ -63,6 +75,8 @@ FUN_80062af4();                            // ajuste por terreno/animacao
 | **`FUN_800F2C58`** | `0x800F2CA4` | **chamado por `FUN_80067984` (maquina de estados do jogador, `0x804B9DA0`)** |
 
 **CONFIRMADO:** a atualizacao de posicao do Raguna passa por `FUN_800F2C58 ← FUN_80067984`, ligando o ator logico do jogador ao vetor `+0x84/+88/+8C`.
+
+> **CORRECAO (T83):** o "CONFIRMADO" acima vale para a **existencia da chamada** e para a semantica do integrador. A **identidade do ator** recebido e a ligacao ao **corpo controlado pelo jogador** seguem **P** (T67/T82). Nao ler esta linha como prova de que o objeto e o Raguna jogavel.
 
 ### 2.4 Composicao da matriz final de desenho (CONFIRMADO)
 
