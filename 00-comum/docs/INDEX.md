@@ -1,7 +1,7 @@
 # Documentação RF-Coop — Índice Oficial
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-22 · **Versão:** 2.2
+> **Última atualização:** 2026-12-23 · **Versão:** 2.3
 > **Projeto:** RF-Coop — POC Memory-Sync para Rune Factory Frontier NTSC-U<br>
 > **Arquitetura ativa:** dois Dolphins independentes + bridge UDP + puppet local; não é multiplayer jogável ainda
 
@@ -18,6 +18,8 @@
 | `RECONCILIACAO_DOCS_PASTA_LEGADO.md` | Reconciliação da pasta `docs/` (legado) com `00-comum/docs/` | 🟡 Importante |
 | `LOG.md` | Cronologia completa de sessões (histórico bruto) | 🟢 Referência |
 | `ESTADO_ATUAL.md` | Registro histórico de sessões (preservado, não alterado) | 🟢 Histórico |
+| `investigacao/TAREFA_77_MONITOR_TRANSICAO_E_CICLO_VIDA_PUPPET.md` | **Estado mais recente**: monitor de transição/pausa, ciclo de vida do puppet com geração/epoch, matriz de teste e hook de lifecycle | 🔴 **Decisão corrente** |
+| `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md` | Sessão P4: despawn modo 0 medido `2/2/1 -> 1/1/0`; pausa da transição; reconstrução pendente | 🔴 Referência de estado |
 | `investigacao/TAREFA_57_AUDITORIA_ESTRATEGICA_CONVERGENCIA_RF_COOP.md` | **Auditoria estratégica**: arquiteturas, bloqueios, ferramentas e próximo experimento | 🔴 **Decisão corrente** |
 | `investigacao/TAREFA_56_SMOKE_TEST_UDP_RFCP.md` | Teste real de transporte UDP bidirecional em loopback, sem jogo | 🟢 Implementação atual |
 | `investigacao/TAREFA_55_ROLLOVER_SEQUENCIA_RFCP.md` | Rollover modular da sequência RFCP | 🟢 Implementação atual |
@@ -146,6 +148,8 @@
 │   ├── RELATORIO_SESSAO_20261215_FASE_B.md  # Execução 2 fase B: carga por teclado OK, jogo não chegou ao estado jogável (15/12)
 │
 ├── investigacao/                 # Investigações técnicas detalhadas
+│   ├── TAREFA_77_MONITOR_TRANSICAO_E_CICLO_VIDA_PUPPET.md  # Monitor de transicao + ciclo de vida com epoch (23/12)
+│   ├── TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md           # Sessao P4: despawn modo 0 medido (23/12)
 │   ├── TAREFA_57_AUDITORIA_ESTRATEGICA_CONVERGENCIA_RF_COOP.md  # Auditoria estrategica e proximo marco
 │   ├── TAREFA_56_SMOKE_TEST_UDP_RFCP.md                # Smoke test UDP bidirecional real em loopback
 │   ├── TAREFA_55_ROLLOVER_SEQUENCIA_RFCP.md           # Receptor RFCP aceita rollover u32; offline
@@ -254,6 +258,7 @@
 | Entidades × assets | `investigacao/CORRELACAO_ENTIDADES_CENA_ASSETS.md` | `MAPA_POOL_ESQUELETO.md` |
 | Síntese do estado | `ESTADO_CONSOLIDADO.md` (§28, “Reconciliação documental”, “Reconciliação da fase 6”, “Reconciliação da fase 8/9” e “Fase 10”) | blocos antigos preservados |
 | Fase 10 (auditoria completa) | `investigacao/FASE_10_AUDITORIA_COMPLETA.md` | relatórios por assunto acima |
+| Ciclo de vida do puppet / transição | `investigacao/TAREFA_77_MONITOR_TRANSICAO_E_CICLO_VIDA_PUPPET.md` | `TAREFA_59_CICLO_VIDA_SEGURO_PUPPET.md`, `TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md` |
 
 **POC do segundo Player Object: NÃO APROVADA.**
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Testes offline da maquina de ciclo de vida do puppet com epoch (T77)."""
+"""Testes offline da maquina de ciclo de vida do puppet (T77)."""
 from __future__ import annotations
 
 import sys
@@ -13,91 +13,129 @@ sys.path.insert(0, str(RAIZ / "00-comum/ferramentas/core"))
 import ciclo_vida_puppet as C  # noqa: E402
 
 
-def _vivo(m):
-    maquina = C.MaquinaCicloVida()
-    maquina.cenario_pronto()
-    maquina.iniciar_spawn()
-    maquina.confirmar_vivo({"ator": 0x929E8CE0, "ids": (0, 0, 2)})
-    return maquina
+def _pronta() -> C.MaquinaCicloVida:
+    m = C.MaquinaCicloVida()
+    m.registrar_leitura(True)
+    m.marcar_cena(True)
+    m.cena_disponivel()
+    return m
+
+
+def _viva() -> C.MaquinaCicloVida:
+    m = _pronta()
+    m.solicitar_spawn()
+    m.confirmar_vivo({"ator": 0x929E8CE0, "ids": (0, 0, 2)})
+    return m
 
 
 def test_ciclo_completo_incrementa_geracao():
-    m = _vivo(None)
-    assert m.estado == C.Estado.PUPPET_VIVO
-    m.pedir_despawn()
+    m = _viva()
+    assert m.estado == C.Estado.ALIVE
+    m.observar_despawn()
     m.confirmar_despawn({"L1": 1, "L2": 1, "L3": 0})
-    assert m.estado == C.Estado.AUSENTE
+    assert m.estado == C.Estado.ABSENT
     assert m.geracao == 1
     assert m.identidade is None
     passos = [(h["de"], h["para"]) for h in m.historico]
-    assert passos == [("AUSENTE", "AGUARDANDO_CENARIO"),
-                      ("AGUARDANDO_CENARIO", "SPAWN_NATIVO"),
-                      ("SPAWN_NATIVO", "PUPPET_VIVO"),
-                      ("PUPPET_VIVO", "DESPAWN_NATURAL"),
-                      ("DESPAWN_NATURAL", "AUSENTE")]
+    assert passos == [("ABSENT", "WAITING_SCENE"),
+                      ("WAITING_SCENE", "SPAWN_PENDING"),
+                      ("SPAWN_PENDING", "ALIVE"),
+                      ("ALIVE", "DESPAWN_PENDING"),
+                      ("DESPAWN_PENDING", "ABSENT")]
+
+
+def test_cena_disponivel_exige_leitura_e_cena():
+    m = C.MaquinaCicloVida()
+    with pytest.raises(C.TransicaoInvalida, match="nao prontas"):
+        m.cena_disponivel()
+    m.registrar_leitura(True)
+    with pytest.raises(C.TransicaoInvalida, match="nao prontas"):
+        m.cena_disponivel()
+    m.marcar_cena(True)
+    m.cena_disponivel()
+    assert m.estado == C.Estado.WAITING_SCENE
+
+
+def test_spawn_proibido_durante_transicao():
+    m = _pronta()
+    m.iniciar_transicao()
+    assert m.estado == C.Estado.SCENE_TRANSITION
+    with pytest.raises(C.TransicaoInvalida, match="nao pode spawnar"):
+        m.solicitar_spawn()
+
+
+def test_spawn_duplicado_recusado():
+    m = _pronta()
+    m.solicitar_spawn()
+    with pytest.raises(C.TransicaoInvalida, match="spawn pendente|ja vivo"):
+        m.solicitar_spawn()
+    m.confirmar_vivo({"ator": 1})
+    with pytest.raises(C.TransicaoInvalida, match="ja vivo|spawn pendente"):
+        m.solicitar_spawn()
+
+
+def test_confirmar_vivo_com_validador_recusando():
+    m = _pronta()
+    m.solicitar_spawn()
+    m.validador_vivo = lambda i: ["slot nao vivo"]
+    with pytest.raises(C.TransicaoInvalida, match="slot nao vivo"):
+        m.confirmar_vivo({"ator": 1})
+    assert m.estado == C.Estado.SPAWN_PENDING
+
+
+def test_despawn_sem_leitura_nao_vira_ausente():
+    m = _viva()
+    m.observar_despawn()
+    m.registrar_leitura(False)
+    with pytest.raises(C.TransicaoInvalida, match="leitura falhou"):
+        m.confirmar_despawn({"L1": 1, "L2": 1, "L3": 0})
+    assert m.estado == C.Estado.DESPAWN_PENDING
+
+
+def test_despawn_com_validador_recusando():
+    m = _viva()
+    m.observar_despawn()
+    m.validador_despawn = lambda c: ["L2 nao preservado"]
+    with pytest.raises(C.TransicaoInvalida, match="L2 nao preservado"):
+        m.confirmar_despawn({"L1": 1, "L2": 0, "L3": 0})
+    assert m.estado == C.Estado.DESPAWN_PENDING
+
+
+def test_transicao_de_cena():
+    m = _viva()
+    m.iniciar_transicao()
+    m.marcar_cena(True)
+    m.nova_cena_pronta()
+    assert m.estado == C.Estado.WAITING_SCENE
+
+
+def test_erro_e_recuperacao():
+    m = _pronta()
+    m.erro("falha do spawn")
+    assert m.estado == C.Estado.ERROR_RECOVERY
+    m.registrar_leitura(True)
+    m.marcar_cena(True)
+    m.recuperar()
+    assert m.estado == C.Estado.WAITING_SCENE
 
 
 def test_transicao_invalida_nao_muda_estado():
     m = C.MaquinaCicloVida()
     with pytest.raises(C.TransicaoInvalida):
-        m.iniciar_spawn()
-    assert m.estado == C.Estado.AUSENTE
-    assert m.historico == []
+        m.solicitar_spawn()
+    assert m.estado == C.Estado.ABSENT and m.historico == []
 
 
-def test_validador_vivo_recusa():
-    m = C.MaquinaCicloVida(validador_vivo=lambda i: ["nao vivo"])
-    m.cenario_pronto()
-    m.iniciar_spawn()
-    with pytest.raises(C.TransicaoInvalida, match="nao vivo"):
-        m.confirmar_vivo({"ator": 1})
-    assert m.estado == C.Estado.SPAWN_NATIVO
+def test_modo0_restrito_ao_slot5():
+    m = C.MaquinaCicloVida()
+    assert m.modo0_permitido(5) is True
+    assert m.modo0_permitido(7) is False
+    assert m.modo0_permitido(0) is False
 
 
-def test_validador_despawn_recusa():
-    m = _vivo(None)
-    m.validador_despawn = lambda c: ["L1 nao preservado"]
-    m.pedir_despawn()
-    with pytest.raises(C.TransicaoInvalida, match="L1 nao preservado"):
-        m.confirmar_despawn({"L1": 0, "L2": 1, "L3": 0})
-    assert m.estado == C.Estado.DESPAWN_NATURAL
-
-
-def test_evento_de_geracao_antiga_e_descartado():
-    m = _vivo(None)
-    m.pedir_despawn()
-    m.confirmar_despawn({"L1": 1, "L2": 1, "L3": 0})   # geracao 0 -> 1
-    antigo = C.Evento(geracao=0, tipo="pedir_despawn")
-    assert m.aceita(antigo) is False
-    assert m.aplicar(antigo) is False
-    assert m.estado == C.Estado.AUSENTE
-
-
-def test_evento_da_geracao_nova_e_aceito():
-    m = _vivo(None)
-    m.pedir_despawn()
+def test_epoch_por_geracao():
+    m = _viva()
+    assert m.aceita(0) is True
+    m.observar_despawn()
     m.confirmar_despawn({"L1": 1, "L2": 1, "L3": 0})
-    assert m.aplicar(C.Evento(geracao=1, tipo="cenario_pronto")) is True
-    assert m.estado == C.Estado.AGUARDANDO_CENARIO
-
-
-def test_abortar_so_sem_puppet_vivo():
-    m = C.MaquinaCicloVida()
-    m.cenario_pronto()
-    m.iniciar_spawn()
-    m.abortar("falha do spawn")
-    assert m.estado == C.Estado.AUSENTE
-    v = _vivo(None)
-    with pytest.raises(C.TransicaoInvalida):
-        v.abortar("nao pode")
-
-
-def test_tipo_desconhecido():
-    m = C.MaquinaCicloVida()
-    with pytest.raises(ValueError, match="desconhecido"):
-        m.aplicar(C.Evento(geracao=0, tipo="xyz"))
-
-
-def test_aceitar_mensagem():
-    assert C.aceitar_mensagem(3, 3) is True
-    assert C.aceitar_mensagem(3, 2) is False
+    assert m.aceita(0) is False and m.aceita(1) is True

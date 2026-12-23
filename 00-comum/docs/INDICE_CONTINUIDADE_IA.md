@@ -1,4 +1,11 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
+> **ATUALIZACAO (23/12/2026) - Tarefas 76/77 (sessao P4 + diagnostico da transicao) - ULTIMA ETAPA CONCLUIDA:**
+> - Despawn natural em modo 0 medido (D): `2/2/1 -> 1/1/0`; L1/L2 do Player preservados, L3 liberado. Reconstrucao `1/1/0 -> 2/2/1` = **P**; `REUTILIZACAO_SLOT5_COMPROVADA` = False.
+> - A pausa da transicao tambem ocorre SEM puppet e SEM patch B; no controle limpo retomou apos **57,31 s** (D). As execucoes com puppet foram truncadas (104 s e 218 s) - nao se pode afirmar que travaram.
+> - `monitorar_transicao.py`: monitor somente-leitura (frame, CPU processo/threads, janelas/modais, logs, pausa) que separa carregando/pausado/core bloqueado/janela travada/processo encerrado/DME perdido.
+> - `ciclo_vida_puppet.py` (ABSENT/WAITING_SCENE/SPAWN_PENDING/ALIVE/DESPAWN_PENDING/SCENE_TRANSITION/ERROR_RECOVERY) + `epoch_bridge.py` (sessao, jogador, geracao de cena/ator, sequencia) - mensagens antigas sao rejeitadas.
+> - Hook `vtable+0x4C`: funciona na cena de origem (D), cena de destino = **P**. Fallback: dispatcher `FUN_80074EB8` (C). Nada instalado.
+> - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`, `investigacao/TAREFA_77_MONITOR_TRANSICAO_E_CICLO_VIDA_PUPPET.md`. Suite 893 passed.
 > **ATUALIZACAO (22/12/2026) - Tarefa 72 (origem do deslocamento do ator) - ULTIMA ETAPA CONCLUIDA:**
 > - `FUN_800625B8` = **integrador de transformacao visual** (C): le a raiz visual `+0x70` via `FUN_80031CF8(...,0x1D)`, pega a translacao do no (`+0x48`), grava em `+0xD4..+0xDC` e atualiza a posicao; NAO e o produtor do deslocamento.
 > - Escritores de `+0x90`: resets para `DAT_804890C8` (pool[0] e atores), tabela estatica `0x803D1A04` (`decomp_007.c:44`), `param_2[2]` (`:63`), copia de `+0x1C` (`decomp_004.c:16053`). Qual roda por frame = **P**.

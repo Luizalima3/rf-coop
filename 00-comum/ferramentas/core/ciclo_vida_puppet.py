@@ -1,14 +1,23 @@
 # -*- coding: utf-8 -*-
-"""Maquina de estados do ciclo de vida do puppet do slot 5 com EPOCH (T77).
+"""Maquina de estados do ciclo de vida do puppet do slot 5 (T77).
 
 Estados:
-    AUSENTE -> AGUARDANDO_CENARIO -> SPAWN_NATIVO -> PUPPET_VIVO
-           -> DESPAWN_NATURAL -> AUSENTE (nova geracao)
+    ABSENT -> WAITING_SCENE -> SPAWN_PENDING -> ALIVE
+           -> DESPAWN_PENDING -> ABSENT (nova geracao)
+    (WAITING_SCENE|ALIVE) -> SCENE_TRANSITION -> WAITING_SCENE
+    qualquer estado sem puppet vivo -> ERROR_RECOVERY -> ABSENT/WAITING_SCENE
 
-Cada reconstrucao/transferencia de propriedade recebe uma GERACAO nova. A bridge
-so pode aplicar mensagens da geracao atual; mensagens atrasadas de uma geracao
-antiga sao descartadas (evita aplicar posicao velha a um ator recem-criado que
-reutilizou o mesmo slot).
+Regras:
+1. O JOGO destroi nativamente: a maquina nunca chama despawn nem destroy.
+2. O slot 5 usa modo 0 apenas nos dois pontos validados (T76); isso e do
+   instalador, nao desta maquina.
+3. A criacao e pela rota nativa (FUN_800A4340).
+4. Nao spawnar durante carregamento/transicao (`pode_spawn`).
+5. ALIVE so apos validar slot, ponteiro, vtable, classe, raiz, flag e recursos
+   (callback `validador_vivo`, fornecido por quem le a RAM).
+6. Sem duplicatas: recusa spawn com puppet vivo ou spawn pendente.
+7. Falha de leitura NUNCA significa slot livre.
+8. Instancia nova = geracao nova.
 
 Funcoes puras: nada aqui abre o Dolphin nem escreve memoria.
 """
@@ -17,21 +26,30 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 
+SLOT_PUPPET = 5
+MODO_DESPAWN = 0   # modo contado, restrito ao slot 5
+
 
 class Estado(str, Enum):
-    AUSENTE = "AUSENTE"
-    AGUARDANDO_CENARIO = "AGUARDANDO_CENARIO"
-    SPAWN_NATIVO = "SPAWN_NATIVO"
-    PUPPET_VIVO = "PUPPET_VIVO"
-    DESPAWN_NATURAL = "DESPAWN_NATURAL"
+    ABSENT = "ABSENT"
+    WAITING_SCENE = "WAITING_SCENE"
+    SPAWN_PENDING = "SPAWN_PENDING"
+    ALIVE = "ALIVE"
+    DESPAWN_PENDING = "DESPAWN_PENDING"
+    SCENE_TRANSITION = "SCENE_TRANSITION"
+    ERROR_RECOVERY = "ERROR_RECOVERY"
 
 
 TRANSICOES = {
-    Estado.AUSENTE: {Estado.AGUARDANDO_CENARIO},
-    Estado.AGUARDANDO_CENARIO: {Estado.SPAWN_NATIVO, Estado.AUSENTE},
-    Estado.SPAWN_NATIVO: {Estado.PUPPET_VIVO, Estado.AUSENTE},
-    Estado.PUPPET_VIVO: {Estado.DESPAWN_NATURAL},
-    Estado.DESPAWN_NATURAL: {Estado.AUSENTE},
+    Estado.ABSENT: {Estado.WAITING_SCENE, Estado.ERROR_RECOVERY},
+    Estado.WAITING_SCENE: {Estado.SPAWN_PENDING, Estado.SCENE_TRANSITION,
+                           Estado.ERROR_RECOVERY},
+    Estado.SPAWN_PENDING: {Estado.ALIVE, Estado.ERROR_RECOVERY},
+    Estado.ALIVE: {Estado.DESPAWN_PENDING, Estado.SCENE_TRANSITION,
+                   Estado.ERROR_RECOVERY},
+    Estado.DESPAWN_PENDING: {Estado.ABSENT, Estado.ERROR_RECOVERY},
+    Estado.SCENE_TRANSITION: {Estado.WAITING_SCENE, Estado.ERROR_RECOVERY},
+    Estado.ERROR_RECOVERY: {Estado.ABSENT, Estado.WAITING_SCENE},
 }
 
 
@@ -39,27 +57,17 @@ class TransicaoInvalida(RuntimeError):
     pass
 
 
-class MensagemAntiga(RuntimeError):
-    """Mensagem de uma geracao anterior: deve ser descartada pela bridge."""
-
-
-@dataclass(frozen=True)
-class Evento:
-    geracao: int
-    tipo: str
-    dados: dict = field(default_factory=dict)
-
-
 @dataclass
 class MaquinaCicloVida:
     """Ciclo de vida do puppet com geracao monotona.
 
     `validador_vivo(identidade)` e `validador_despawn(contadores)` sao callbacks
-    OPCIONAIS: quando fornecidos, a transicao so ocorre se devolverem [] (sem
-    motivos). Assim a maquina nao inventa leituras: quem le a RAM decide.
+    OPCIONAIS: devolvem lista de motivos; vazia = pode transicionar.
     """
-    estado: Estado = Estado.AUSENTE
+    estado: Estado = Estado.ABSENT
     geracao: int = 0
+    leitura_ok: bool = False
+    cena_pronta: bool = False
     historico: list[dict] = field(default_factory=list)
     identidade: dict | None = None
     contadores: dict | None = None
@@ -73,16 +81,46 @@ class MaquinaCicloVida:
                                     % (self.estado.value, destino.value, motivo))
         anterior = self.estado
         self.estado = destino
-        self.historico.append({"geracao": self.geracao,
-                               "de": anterior.value, "para": destino.value,
-                               "motivo": motivo, "dados": dados or {}})
+        self.historico.append({"geracao": self.geracao, "de": anterior.value,
+                               "para": destino.value, "motivo": motivo,
+                               "dados": dados or {}})
+
+    # ------------------------------------------------------------- contexto
+    def registrar_leitura(self, ok: bool) -> None:
+        """Atualiza a saude da leitura. Falha NAO torna o slot livre."""
+        self.leitura_ok = bool(ok)
+
+    def marcar_cena(self, pronta: bool) -> None:
+        self.cena_pronta = bool(pronta)
+
+    def pode_spawn(self) -> bool:
+        return (self.estado == Estado.WAITING_SCENE and self.leitura_ok
+                and self.cena_pronta)
 
     # ----------------------------------------------------------- comandos
-    def cenario_pronto(self, dados: dict | None = None) -> None:
-        self._mover(Estado.AGUARDANDO_CENARIO, "cenario pronto", dados)
+    def cena_disponivel(self, dados: dict | None = None) -> None:
+        """ABSENT -> WAITING_SCENE (somente com leitura ok e cena pronta)."""
+        if not (self.leitura_ok and self.cena_pronta):
+            raise TransicaoInvalida("cena/leitura nao prontas para WAITING_SCENE")
+        self._mover(Estado.WAITING_SCENE, "cena pronta", dados)
 
-    def iniciar_spawn(self, dados: dict | None = None) -> None:
-        self._mover(Estado.SPAWN_NATIVO, "spawn nativo iniciado", dados)
+    def iniciar_transicao(self, dados: dict | None = None) -> None:
+        """Entra em SCENE_TRANSITION: proibe spawn ate a nova cena ficar pronta."""
+        self._mover(Estado.SCENE_TRANSITION, "transicao de cena", dados)
+        self.cena_pronta = False
+
+    def nova_cena_pronta(self, dados: dict | None = None) -> None:
+        if not self.cena_pronta:
+            raise TransicaoInvalida("nova cena ainda nao validada")
+        self._mover(Estado.WAITING_SCENE, "nova cena pronta", dados)
+
+    def solicitar_spawn(self, dados: dict | None = None) -> None:
+        """Nao cria duplicata: recusa com puppet vivo ou spawn pendente."""
+        if self.estado in (Estado.ALIVE, Estado.SPAWN_PENDING):
+            raise TransicaoInvalida("puppet ja vivo ou spawn pendente")
+        if not self.pode_spawn():
+            raise TransicaoInvalida("nao pode spawnar agora (estado/cena/leitura)")
+        self._mover(Estado.SPAWN_PENDING, "spawn nativo solicitado", dados)
 
     def confirmar_vivo(self, identidade: dict) -> None:
         if self.validador_vivo is not None:
@@ -90,59 +128,41 @@ class MaquinaCicloVida:
             if motivos:
                 raise TransicaoInvalida("puppet invalido: " + "; ".join(motivos))
         self.identidade = dict(identidade)
-        self._mover(Estado.PUPPET_VIVO, "puppet vivo validado",
-                    {"ator": identidade.get("ator"),
-                     "ids": identidade.get("ids")})
+        self._mover(Estado.ALIVE, "puppet vivo validado",
+                    {"ator": identidade.get("ator"), "ids": identidade.get("ids")})
 
-    def pedir_despawn(self, dados: dict | None = None) -> None:
-        self._mover(Estado.DESPAWN_NATURAL, "despawn natural solicitado", dados)
+    def observar_despawn(self, dados: dict | None = None) -> None:
+        self._mover(Estado.DESPAWN_PENDING, "despawn nativo observado", dados)
 
     def confirmar_despawn(self, contadores: dict) -> None:
+        """DESPAWN_PENDING -> ABSENT. Exige leitura valida (regra 7)."""
+        if not self.leitura_ok:
+            raise TransicaoInvalida("despawn nao confirmado: leitura falhou")
         if self.validador_despawn is not None:
             motivos = list(self.validador_despawn(contadores))
             if motivos:
                 raise TransicaoInvalida("despawn invalido: " + "; ".join(motivos))
         self.contadores = dict(contadores)
-        self._mover(Estado.AUSENTE, "despawn confirmado; nova geracao",
+        self._mover(Estado.ABSENT, "despawn confirmado; nova geracao",
                     {"contadores": contadores})
-        # A geracao so muda quando o ciclo FECHOU: mensagens da geracao antiga
-        # durante o despawn ainda sao reconhecidas como antigas pela bridge.
         self.geracao += 1
         self.identidade = None
+        self.cena_pronta = False
 
-    def abortar(self, motivo: str) -> None:
-        """Volta a AUSENTE (somente de estados sem puppet vivo)."""
-        if self.estado == Estado.PUPPET_VIVO:
-            raise TransicaoInvalida("nao abortar com puppet vivo: use despawn")
-        self._mover(Estado.AUSENTE, "abortado: " + motivo)
+    def erro(self, motivo: str) -> None:
+        self._mover(Estado.ERROR_RECOVERY, "erro: " + motivo)
 
-    # ------------------------------------------------------------- epoch
-    def aceita(self, evento: Evento) -> bool:
-        """True se a mensagem e da geracao atual (a bridge deve descartar o resto)."""
-        return evento.geracao == self.geracao
+    def recuperar(self, *, cena_pronta: bool | None = None) -> None:
+        if cena_pronta is not None:
+            self.cena_pronta = bool(cena_pronta)
+        destino = Estado.WAITING_SCENE if (self.leitura_ok and self.cena_pronta) \
+            else Estado.ABSENT
+        self._mover(destino, "recuperacao", {"destino": destino.value})
 
-    def aplicar(self, evento: Evento) -> bool:
-        """Aplica um evento por tipo; False se for de geracao antiga.
+    # ---------------------------------------------------------------- epoch
+    def aceita(self, geracao: int) -> bool:
+        return geracao == self.geracao
 
-        Tipos: cenario_pronto, iniciar_spawn, confirmar_vivo (dados=identidade),
-        pedir_despawn, confirmar_despawn (dados=contadores), abortar.
-        """
-        if not self.aceita(evento):
-            return False
-        acoes = {
-            "cenario_pronto": lambda: self.cenario_pronto(evento.dados),
-            "iniciar_spawn": lambda: self.iniciar_spawn(evento.dados),
-            "confirmar_vivo": lambda: self.confirmar_vivo(evento.dados),
-            "pedir_despawn": lambda: self.pedir_despawn(evento.dados),
-            "confirmar_despawn": lambda: self.confirmar_despawn(evento.dados),
-            "abortar": lambda: self.abortar(evento.dados.get("motivo", "")),
-        }
-        if evento.tipo not in acoes:
-            raise ValueError("tipo de evento desconhecido: %r" % evento.tipo)
-        acoes[evento.tipo]()
-        return True
-
-
-def aceitar_mensagem(geracao_atual: int, geracao_mensagem: int) -> bool:
-    """Regra da bridge: so a geracao atual pode ser aplicada."""
-    return geracao_atual == geracao_mensagem
+    def modo0_permitido(self, slot: int) -> bool:
+        """O modo 0 do despawn e exclusivo do slot 5."""
+        return slot == SLOT_PUPPET and MODO_DESPAWN == 0

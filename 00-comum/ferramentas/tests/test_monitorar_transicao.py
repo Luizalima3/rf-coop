@@ -33,6 +33,15 @@ import monitorar_transicao as M  # noqa: E402
       "janela_responde": True, "cpu_fracao": 0.5}, "ATIVO_SEM_FRAME"),
     ({"dme_ok": True, "frame_antes": 5, "frame_agora": 5,
       "janela_responde": True, "cpu_fracao": 0.0}, "NUCLEO_BLOQUEADO"),
+    ({"dme_ok": True, "frame_antes": 5, "frame_agora": None,
+      "janela_responde": True, "cpu_fracao": 0.0,
+      "dme_ja_teve_frame": True}, "DME_PERDIDO"),
+    ({"dme_ok": True, "frame_antes": 5, "frame_agora": 5,
+      "janela_responde": True, "cpu_fracao": 0.0,
+      "processo_vivo": False}, "PROCESSO_ENCERRADO"),
+    ({"dme_ok": False, "frame_antes": None, "frame_agora": None,
+      "janela_responde": True, "cpu_fracao": 0.0,
+      "dme_desativado": True}, "SEM_DME"),
 ])
 def test_classificar(kw, esperado):
     assert M.classificar(**kw) == esperado
