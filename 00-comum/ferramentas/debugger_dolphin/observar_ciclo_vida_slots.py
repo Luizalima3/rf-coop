@@ -8,8 +8,8 @@ get_pid), valida a instancia pelo frame counter e amostra, a ~20 Hz:
             vtable, classe +0xAC, raiz visual +0x70, +0x254, +0x260,
             presenca na lista de atores;
   recursos (quando mapeaveis): ids L1/L2/L3 do def da classe e contadores
-            L1 (0x80469958+id*0xC+0x20) e L3 (0x8046A200+id*0x14+0xC);
-            L2 = NAO_MAPEADO (lista ligada, sem endereco fixo por id).
+            L1 (lista ligada em 0x80469958), L2 (0x80469958+id*0xC+0x20) e
+            L3 (0x8046A200+id*0x14+0xC).
 
 NUNCA escreve: sem write_bytes/write_word/write_memory, sem hook() automatico,
 sem GDB, sem breakpoints, sem chamar funcoes do jogo.
@@ -32,6 +32,7 @@ RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "core"))
 
 from conexao_segura import conectar, validar_instancia  # noqa: E402
+import ownership_slot5 as OWN  # noqa: E402
 
 FRAME = 0x80570FF4
 POOL = 0x804863D8
@@ -163,7 +164,7 @@ def recursos_slot(d, slot: int) -> dict:
     """IDs e contadores mapeados do def da classe (NAO_MAPEADO se falhar)."""
     resultado = {"status": "NAO_MAPEADO", "motivo": None, "classe": None,
                  "bytes_classe": None, "ids": None, "l1_refcount": None,
-                 "l3_refcount": None, "l2_refcount": "NAO_MAPEADO"}
+                 "l3_refcount": None, "l2_refcount": None}
     try:
         bruto = d.read_bytes(0x8049B035 + slot * 0x38, 2)
         if not bruto or len(bruto) < 2:
@@ -193,11 +194,17 @@ def recursos_slot(d, slot: int) -> dict:
             resultado["motivo"] = "id de recurso implausivel"
             return resultado
         resultado["ids"] = {"L1": id_l1, "L2": id_l2, "L3": id_l3}
-        l1_addr = GESTOR_L1 + id_l1 * 0xC + 0x20
+        # L1 mora na lista ligada; L2 na tabela fixa (base + id*0xC).
+        sessao = OWN.SessaoBytes(d)
+        l1 = OWN.ler_l1(sessao, id_l1)
+        l2 = OWN.ler_l2(sessao, id_l2)
         l3_addr = GESTOR_L3 + id_l3 * 0x14 + 0xC
-        if faixa_valida(l1_addr):
-            resultado["l1_refcount"] = {"endereco": f"0x{l1_addr:08X}",
-                                        "valor": _u32(d, l1_addr)}
+        if l1["encontrado"]:
+            resultado["l1_refcount"] = {"endereco": f"0x{int(l1['objeto'], 16) + 0x18:08X}",
+                                        "valor": l1["contador"]}
+        if l2["motivo"] is None:
+            resultado["l2_refcount"] = {"endereco": f"0x{int(l2['entrada'], 16) + 0x20:08X}",
+                                        "handle": l2["handle"], "valor": l2["contador"]}
         if faixa_valida(l3_addr):
             resultado["l3_refcount"] = {"endereco": f"0x{l3_addr:08X}",
                                         "valor": _u32(d, l3_addr)}
@@ -245,8 +252,10 @@ def ler_slot(d, slot: int) -> dict:
 
 # ------------------------------------------------- recursos L1/L2/L3 do PC00N
 RECURSOS_PC00N = {"L1": 0, "L2": 0, "L3": 2}
-L2_END_PC00N = GESTOR_L1 + RECURSOS_PC00N["L2"] * 0xC      # 0x80469978
-L3_END_PC00N = GESTOR_L3 + RECURSOS_PC00N["L3"] * 0x14     # 0x8046A234
+L2_BASE_PC00N = GESTOR_L1 + RECURSOS_PC00N["L2"] * 0xC     # 0x80469958
+L2_CONT_PC00N = L2_BASE_PC00N + 0x20                        # 0x80469978
+L3_END_PC00N = GESTOR_L3 + RECURSOS_PC00N["L3"] * 0x14     # 0x8046A228
+L3_CONT_PC00N = L3_END_PC00N + 0xC                          # 0x8046A234
 
 
 def ler_l1(d, id_alvo: int) -> dict:
@@ -284,16 +293,17 @@ def ler_l1(d, id_alvo: int) -> dict:
 def ler_recursos_pc00n(d) -> dict:
     """Snapshot validado dos tres recursos do PC00N (L1=0, L2=0, L3=2)."""
     r = {"L1": ler_l1(d, RECURSOS_PC00N["L1"]), "L2": {"id": RECURSOS_PC00N["L2"],
-         "endereco": L2_END_PC00N, "status": "desconhecido", "handle": None,
+         "endereco": L2_CONT_PC00N, "status": "desconhecido", "handle": None,
          "contador": None, "flag": None, "motivo": None},
-         "L3": {"id": RECURSOS_PC00N["L3"], "endereco": L3_END_PC00N,
+         "L3": {"id": RECURSOS_PC00N["L3"], "endereco": L3_CONT_PC00N,
                 "status": "desconhecido", "recurso": None, "ossos": None,
                 "contador": None, "motivo": None}}
+    # L2: base 0x80469958 + id*0xC; handle +0x1C, contador +0x20, flag +0x24.
     try:
         r["L2"].update({"status": "ok",
-                        "handle": _u32(d, L2_END_PC00N + 0x1C),
-                        "contador": _u32(d, L2_END_PC00N + 0x20),
-                        "flag": _u32(d, L2_END_PC00N + 0x24)})
+                        "handle": _u32(d, L2_BASE_PC00N + 0x1C),
+                        "contador": _u32(d, L2_BASE_PC00N + 0x20),
+                        "flag": _u32(d, L2_BASE_PC00N + 0x24)})
     except Exception as erro:  # noqa: BLE001
         r["L2"]["motivo"] = repr(erro)
     try:

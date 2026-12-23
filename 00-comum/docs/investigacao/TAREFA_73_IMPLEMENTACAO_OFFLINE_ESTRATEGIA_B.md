@@ -5,6 +5,7 @@
 
 ## 1. Fatos que sustentam a estrategia B
 - Aquisicao do puppet medida: `L1/L2/L3` de `1/1/0` para `2/2/1` (delta `+1/+1/+1`), handles validos, L2 = handle 1007 contador 1->2 (**D**, captura T59, 600 amostras).
+  > **CORRECAO (T74):** o L2 acima foi lido em `0x80469994/0x80469998` (o `0x20` somado duas vezes). O L2 do id 0 fica em `0x80469974/78/7C`; ao vivo o handle e 1103 e o contador 1 (`D`). O valor 1007/1->2 fica **R** e L2 volta a **P** ate nova medicao. Ver `TAREFA_74_RESOLUCAO_PENDENCIAS_T73.md` §3.
 - Dois call sites de liberacao no despawn `FUN_80073390`: `0x80073440` (`FUN_80057C10` = L2+L1) e `0x8007345C` (`FUN_80058F78` = L3), ambos em **modo 1** (**C**).
 - `FUN_80058468` NAO e terceira liberacao do despawn (correcao da T59) - pertence ao caminho de aquisicao de L2 (**C**).
 - Modo 0 = decremento contado (mesmo caminho que `FUN_80072AC4` usa); modo 1 forca liberacao.
@@ -32,6 +33,7 @@
 Depois de reconstruir: `2/2/1` de novo; a cada ciclo, volta a `1/1/0` sem crescimento. Player e slot 7 inalterados.
 
 ## 4. Guardas exigidas antes de instalar (P)
+> **RESOLVIDO na T74 (C + D de leitura):** preflight e guardas implementados em `core/ownership_slot5.py` (L1 pela lista; L2 em `0x80469978`), instalador B com aborto em `caves_hooks/instalar_despawn_modo0.py`, e a discrepancia do L2 identificada (leitor com offset duplo). A sessao dedicada (instalar e medir) segue **P**. Ver `TAREFA_74_RESOLUCAO_PENDENCIAS_T73.md`.
 - L1 lido pela LISTA LIGADA (`0x80469958`), nao por endereco fixo.
 - L2: contador em `0x80469978` (a formula atual soma `0x20` duas vezes).
 - Abortar (nao avisar) se: handle invalido, identidade da instancia divergente, aquisicao nao comprovada ou evento concorrente.

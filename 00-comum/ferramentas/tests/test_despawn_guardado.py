@@ -50,13 +50,26 @@ def mapa_base(site1=None, site2=None, cave=b""):
         I.DEF_TABELA + I.CLASSE_SLOT5 * I.TAM_DEF + 8: u32(0) + u32(2),
         I.TABELA_L12: u32(0),
         I.POOL: bytes(pool),
-        p0 + 0x29: bytes([0, 0]),
-        p0 + 0x3F: bytes([2]),
-        p5 + 0x29: bytes([0, 0]),
-        p5 + 0x3F: bytes([2]),
-        I.GESTOR_L1 + 0x20: u32(3),          # contador L1 id 0
-        I.GESTOR_L1 + 0x40: u32(3),          # contador L2 id 0
-        I.GESTOR_L3 + 2 * 0x14 + 0xC: u32(3),  # contador L3 id 2
+        p0 + 0xA4: bytes([0, 0]),
+        p0 + 0xA8: bytes([0]),
+        p0 + 0xFC: bytes([2]),
+        p5 + 0xA4: bytes([0, 0]),
+        p5 + 0xA8: bytes([0]),
+        p5 + 0xFC: bytes([2]),
+        p5 + 0x260: u32(1),                 # puppet vivo
+        # L1 id 0: lista ligada -> no 0x80489790 -> objeto 0x91934700
+        I.GESTOR_L1: u32(0x80489790),
+        0x80489790: u32(0) + u32(0) + u32(0x91934700),
+        0x91934700: u32(0x91920000),        # handle
+        0x91934700 + 0x10: u32(0),          # id
+        0x91934700 + 0x18: u32(3),          # contador
+        0x91934700 + 0x1C: u32(1),          # flag
+        # L2 id 0: base 0x80469958; handle +0x1C, contador +0x20
+        I.GESTOR_L1 + 0x1C: u32(1007),
+        I.GESTOR_L1 + 0x20: u32(3),
+        I.GESTOR_L1 + 0x24: u32(1),
+        # L3 id 2: entrada completa; contador em +0xC
+        I.GESTOR_L3 + 2 * 0x14: u32(0) + u32(0) + u32(0) + u32(3),
     }
 
 
@@ -101,6 +114,10 @@ def test_guarda_atual_bloqueia_modo1_compartilhado():
     assert g["ids_def"] == g["ids_puppet"] == g["ids_player"] == (0, 0, 2)
     assert g["guarda"]["permitido"] is False
     assert any("Player" in x for x in g["guarda"]["riscos"])
+    # Leituras canonicas: L1 pela lista e L2 em 0x80469958+0x20 (id 0).
+    assert g["contadores"] == {"L1": 3, "L2": 3, "L3": 3}
+    assert g["handles"]["L2"] == 1007
+    assert g["motivos"] == [] and g["permitido"] is True
 
 
 # --- aplicar / reverter -------------------------------------------------------
@@ -121,6 +138,19 @@ def test_aplicar_e_reverter(tmp_path, monkeypatch):
     I.reverter(d, backup)
     for a, v in antes.items():
         assert bytes(d.regioes[a]) == v
+
+
+def test_aplicar_aborta_ownership_invalido(tmp_path, monkeypatch):
+    mapa = mapa_base()
+    mapa[I.GESTOR_L1 + 0x1C] = u32(0xFFFFFFFF)   # handle L2 sentinela
+    d = MemFalsa(mapa)
+    monkeypatch.setattr(I, "validar_instancia", lambda d, pid: {"avancando": True})
+    monkeypatch.setattr(I, "EVID", tmp_path)
+    sav = tmp_path / "e.sav"
+    sav.write_bytes(b"x")
+    with pytest.raises(I.Abortado, match="ownership"):
+        I.aplicar(d, 10832, CAVES, sav)
+    assert I.u32(d, I.SITES[0]["endereco"]) == I.SITES[0]["original"]
 
 
 def test_reverter_recusa_conflito(tmp_path, monkeypatch):

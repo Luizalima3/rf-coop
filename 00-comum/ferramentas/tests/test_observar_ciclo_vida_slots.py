@@ -281,6 +281,7 @@ def test_recursos_nao_mapeado_quando_tabelas_ausentes(d):
     r = O.recursos_slot(d, 5)
     assert r["status"] == "NAO_MAPEADO"
     assert r["l1_refcount"] is None and r["l3_refcount"] is None
+    assert r["l2_refcount"] is None
 
 
 def test_recursos_slot_deriva_ids_e_contadores(d):
@@ -289,7 +290,16 @@ def test_recursos_slot_deriva_ids_e_contadores(d):
     base_def = O.DEF_TABELA + 0x23 * O.TAM_DEF
     d.definir(base_def, struct.pack(">6I", 0, 0, 2, 3, 0, 0))  # idx12=2, id L3=3
     d.definir(O.TABELA_L12 + 2 * 4, struct.pack(">I", 0x00040005))  # L1=4, L2=5
-    d.definir(O.GESTOR_L1 + 4 * 0xC + 0x20, struct.pack(">I", 2))
+    # L1 = lista ligada: no -> objeto (+0x10 id, +0x18 contador)
+    d.definir(O.GESTOR_L1, struct.pack(">I", 0x80489790))
+    d.definir(0x80489790, struct.pack(">III", 0, 0, 0x91934700))
+    d.definir(0x91934700, struct.pack(">I", 0x91920000))
+    d.definir(0x91934700 + 0x10, struct.pack(">I", 4))
+    d.definir(0x91934700 + 0x18, struct.pack(">I", 2))
+    # L2 id 5: base 0x80469958 + 5*0xC; contador +0x20
+    l2 = O.GESTOR_L1 + 5 * 0xC
+    d.definir(l2 + 0x1C, struct.pack(">I", 1007))
+    d.definir(l2 + 0x20, struct.pack(">I", 1))
     d.definir(O.GESTOR_L3 + 3 * 0x14 + 0xC, struct.pack(">I", 1))
     r = O.recursos_slot(d, slot)
     assert r["status"] == "PARCIAL"
@@ -297,4 +307,5 @@ def test_recursos_slot_deriva_ids_e_contadores(d):
     assert r["ids"] == {"L1": 4, "L2": 5, "L3": 3}
     assert r["l1_refcount"]["valor"] == 2
     assert r["l3_refcount"]["valor"] == 1
-    assert r["l2_refcount"] == "NAO_MAPEADO"
+    assert r["l2_refcount"]["valor"] == 1
+    assert r["l2_refcount"]["handle"] == 1007

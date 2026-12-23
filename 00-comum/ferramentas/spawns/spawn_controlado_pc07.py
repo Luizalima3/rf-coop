@@ -76,8 +76,8 @@ def ler_estado():
             d["rec_L1_id0"] = {"registro": reg, "refcount": u32(reg + 0x18)}
             break
         no = u32(no)
-    reg2 = 0x80846958 + 0 * 0xC
-    reg3 = 0x8084A200 + 16 * 0x14
+    reg2 = 0x80469958 + 0 * 0xC
+    reg3 = 0x8046A200 + 16 * 0x14
     d["rec_L2_id0"] = {"handle": u32(reg2 + 0x1C), "refcount": u32(reg2 + 0x20)}
     d["rec_L3_id16"] = {"handle": u32(reg3), "refcount": u32(reg3 + 0x0C)}
     return d

@@ -23,8 +23,8 @@ POOL7 = 0x804863D8 + 7 * 4
 LIMITE = 0x8046B7EC
 LISTA = 0x8046B7E4
 TAB_L1 = 0x80469958
-REG_L2 = 0x80846958
-REG_L3 = 0x8084A200
+REG_L2 = 0x80469958   # base da tabela L2 (0x80846958 era typo)
+REG_L3 = 0x8046A200   # base da tabela L3 (0x8084A200 era typo)
 
 EV = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                    "..", "..", "evidencias", "spawn_pc07_controlado"))

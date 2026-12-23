@@ -41,6 +41,7 @@ sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "debug"))
 
 from conexao_segura import conectar, validar_instancia  # noqa: E402
 from camada_leitura import SessaoLeitura  # noqa: E402
+import ownership_slot5 as OWN  # noqa: E402
 import seguranca_slot5 as G  # noqa: E402
 
 CAVE = 0x8040D000
@@ -81,11 +82,16 @@ def codificar_branch(origem, destino, link):
 
 
 def _ids_guardados(d, ator):
-    return (_byte(d, ator + 0x29), _byte(d, ator + 0x2A), _byte(d, ator + 0x3F))
+    """Ids L1/L2/L3 guardados no ator: byte offsets +0xA4/+0xA8/+0xFC (T60)."""
+    return (_byte(d, ator + 0xA4), _byte(d, ator + 0xA8), _byte(d, ator + 0xFC))
 
 
 def avaliar_guardas(d) -> dict:
-    """Le os dados vivos e roda as guardas da T59; NAO escreve nada."""
+    """Le os dados vivos e roda as guardas; NAO escreve nada.
+
+    L1 vem da LISTA LIGADA e L2 de 0x80469958+id*0xC (contador em +0x20 para o
+    id 0 = 0x80469978) - nao do endereco fixo antigo que somava 0x20 duas vezes.
+    """
     idx = u32(d, DEF_TABELA + CLASSE_SLOT5 * TAM_DEF + 0x08)
     l3 = u32(d, DEF_TABELA + CLASSE_SLOT5 * TAM_DEF + 0x0C)
     v = u32(d, TABELA_L12 + idx * 4)
@@ -94,18 +100,26 @@ def avaliar_guardas(d) -> dict:
     p0 = u32(d, POOL + SLOT_JOGADOR * 4)
     ids_puppet = _ids_guardados(d, p5) if p5 else (0, 0, 0)
     ids_player = _ids_guardados(d, p0) if p0 else (0, 0, 0)
-    contadores = {
-        "L1": u32(d, GESTOR_L1 + ids_def[0] * 0xC + 0x20),
-        "L2": u32(d, GESTOR_L1 + ids_def[1] * 0xC + 0x20 + 0x20),
-        "L3": u32(d, GESTOR_L3 + ids_def[2] * 0x14 + 0x0C),
-    }
+    snap = OWN.preflight(OWN.SessaoBytes(d), ids=ids_def)
+    contadores = snap["contadores"]
+    handles = snap["handles"]
+    vivo = bool(p5) and u32(d, p5 + 0x260) == 1
+    identidade_ok = ids_def == ids_puppet == ids_player
+    aquisicao_comprovada = bool(vivo and ids_puppet == ids_def)
+    motivos = OWN.avaliar_guardas(
+        handles=handles, contadores_antes=contadores, contadores_depois=contadores,
+        identidade_ok=identidade_ok, aquisicao_comprovada=aquisicao_comprovada,
+        evento_concorrente=False)
+    motivos.extend(snap["motivos_leitura"])
     titulares = [G.Titular("player", ids_player), G.Titular("puppet", ids_puppet)]
     r = G.avaliar_despawn(ids_def=ids_def, ids_puppet=ids_puppet,
-                          contadores=contadores, titulares=titulares,
-                          ids_player=ids_player, modo=G.MODO_FORCADO)
+                          contadores={k: (v or 0) for k, v in contadores.items()},
+                          titulares=titulares, ids_player=ids_player,
+                          modo=G.MODO_FORCADO)
     return {"ids_def": ids_def, "ids_puppet": ids_puppet, "ids_player": ids_player,
-            "contadores": contadores, "guarda": r,
-            "nota": "contadores tem layout P; guarda usa campos documentados (T41 §3)"}
+            "recursos": snap, "contadores": contadores, "handles": handles,
+            "permitido": not motivos, "motivos": motivos, "guarda": r,
+            "nota": "L1 pela lista; L2 em base+id*0xC (id 0: contador 0x80469978)"}
 
 
 def _regiao(d, end, tam):
@@ -143,6 +157,8 @@ def aplicar(d, pid, caves, savestate: Path) -> Path:
     if not validar_instancia(d, pid)["avancando"]:
         raise Abortado("frame nao avanca")
     guarda = avaliar_guardas(d)
+    if not guarda["permitido"]:
+        raise Abortado("guardas de ownership: " + "; ".join(guarda["motivos"]))
     escrito = {}
     for s in SITES:
         escrito[str(s["endereco"])] = codificar_branch(s["endereco"], s["cave"], link=False)

@@ -1,4 +1,10 @@
 # Regras técnicas do RF-Coop (atualizado 22/12/2026)
+> **ATUALIZACAO (23/12/2026) - Tarefa 74 (pendencias da T73: ownership, guardas e L2) - ULTIMA ETAPA CONCLUIDA:**
+> - Layout canonico (C): L1 = lista ligada em `0x80469958` (no `+0`->`+8` objeto; `+0` handle, `+0x10` id, `+0x18` contador); L2 = `0x80469958+id*0xC` (`+0x1C` handle, `+0x20` contador, `+0x24` flag; id 0 -> `0x80469978`); L3 = `0x8046A200+id*0x14` (`+0xC` contador).
+> - Discrepancia L2 1007 x sentinela RESOLVIDA (C+D): o observador lia `0x80469994/0x80469998` (somava `0x20` duas vezes). Ao vivo (somente leitura, PID 22812): L2 id 0 = handle 1103, contador 1 em `0x80469974/78`; `0x80469998` = `0xFFFFFFFF`. O fato 1007/1->2 da T59/T73 fica R; L2 = P ate nova medicao.
+> - `core/ownership_slot5.py` reescrito: L1 pela lista, L2/L3 canonicos, `preflight` e `exigir_guardas` (ABORTA). Novo `caves_hooks/instalar_despawn_modo0.py` (estrategia B) com guardas que abortam, backup/rollback. Diagnostos com `0x80846958/0x8084A200` corrigidos para `0x804...`.
+> - Sessao dedicada (P4) NAO executada: exige puppet vivo, savestate, despawn natural e limpeza de icache (escrita). Na instancia atual nao ha puppet (def `0x1B` -> ids `25/25/12`, L1 25 ausente) e as guardas abortam corretamente.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite **826 passed**. Detalhe: `investigacao/TAREFA_74_RESOLUCAO_PENDENCIAS_T73.md`.
 > **ATUALIZACAO (22/12/2026) - Tarefa 72 (origem do deslocamento do ator) - ULTIMA ETAPA CONCLUIDA:**
 > - `FUN_800625B8` = **integrador de transformacao visual** (C): le a raiz visual `+0x70` via `FUN_80031CF8(...,0x1D)`, pega a translacao do no (`+0x48`), grava em `+0xD4..+0xDC` e atualiza a posicao; NAO e o produtor do deslocamento.
 > - Escritores de `+0x90`: resets para `DAT_804890C8` (pool[0] e atores), tabela estatica `0x803D1A04` (`decomp_007.c:44`), `param_2[2]` (`:63`), copia de `+0x1C` (`decomp_004.c:16053`). Qual roda por frame = **P**.

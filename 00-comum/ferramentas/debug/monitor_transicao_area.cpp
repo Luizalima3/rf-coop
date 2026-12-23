@@ -54,8 +54,8 @@ static const uint32_t POOL7     = POOL + 7 * 4;       // 0x804863F4
 static const uint32_t LISTA     = 0x8046B7E4u;
 static const uint32_t CONTADOR  = LISTA + 8;          // 0x8046B7EC (count, NAO limite)
 static const uint32_t TAB_L1    = 0x80469958u;
-static const uint32_t TAB_L2    = 0x80846958u;
-static const uint32_t TAB_L3    = 0x8084A200u;
+static const uint32_t TAB_L2    = 0x80469958u;  // 0x80846958 era typo
+static const uint32_t TAB_L3    = 0x8046A200u;  // 0x8084A200 era typo
 static const uint32_t L2_STRIDE = 0xCu;
 static const uint32_t L3_STRIDE = 0x14u;
 

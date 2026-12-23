@@ -43,8 +43,8 @@ RAGUNA_SLOT = 7
 SLOT5       = 5
 # --- recursos (caminho B): contadores ---
 TAB_L1      = 0x80469958   # lista global; entry->[next,?,registro]; reg: id+0x10, ref+0x18
-REG_L2      = 0x80846958   # base L2 (param de FUN_80058314/583C8; id*0xC +0x20)
-REG_L3      = 0x8084A200   # base L3 (param de FUN_80058D20/58DEC; id*0x14 +0x0C)
+REG_L2      = 0x80469958   # base L2 (param de FUN_80058314/583C8; id*0xC +0x20)
+REG_L3      = 0x8046A200   # base L3 (param de FUN_80058D20/58DEC; id*0x14 +0x0C)
 ID_L1_23    = 0            # id modelo (T[0], classe 0x23)
 ID_L2_23    = 0            # id secundario (T[1])
 ID_L3_23    = 16           # def[0x23]+0xC
