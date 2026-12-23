@@ -1,4 +1,5 @@
-# Regras técnicas do RF-Coop (atualizado 22/12/2026)
+# Regras técnicas do RF-Coop (atualizado 23/12/2026)
+> **ATUALIZACAO (23/12/2026) - Tarefa 81 (correcao estatica V2):** RFCP V2 coleta identidade e posicao do mesmo ator local; `valido` nao equivale a `confiavel`, continuidade presumida bloqueia no modo seguro; sem sinal de lifecycle nao afirmar proteção completa. RFP2 revalida assinatura integral de origem/destino e cena; divergência interrompe, desativa mailbox e restaura backup. UIA preserva objeto JSON bruto quando vencida. **V2 não validada no Dolphin; reutilização slot 5 = False.** Suite completa T81: 1010 passed; py_compile passou. Sem herdar a contagem T80; sem validação no Dolphin.
 > **ATUALIZACAO (23/12/2026) - Tarefa 76 (sessao P4: estrategia B medida no despawn) - ULTIMA ETAPA CONCLUIDA:**
 > - Puppet PC00N vivo com aquisicao comprovada (baseline `1/1/0` -> `2/2/1`, `+1/+1/+1`, handles L1 `2442270368`/L2 `1103` preservados; guardas `permitido: true`).
 > - Com B instalado e icache do JIT limpa, o despawn NATURAL mediu **`2/2/1 -> 1/1/0`** (o Player manteve L1/L2; L3 liberado) - comportamento previsto do modo 0.
@@ -9,11 +10,11 @@
 > **ATUALIZACAO (23/12/2026) - Tarefa 80 (auditoria final dos endpoints V2) - ULTIMA ETAPA CONCLUIDA:**
 > - Dupla validacao do epoch removida: `drenar_datagramas` nao revalida; o `Receptor` e o unico responsavel (teste integrado do caminho de producao).
 > - `Receptor(modo="v2")` EXIGE epoch; V1 continua o padrao e nao aceita epoch. Reinicio de processo exige sessao nova (mesma sessao + seq reiniciada = `ordem`).
-> - Geracao do RFCP vem do ator do SLOT LOCAL transmitido (nao do puppet slot 5), com identidade e leitura antes/depois. Reuso no mesmo endereco so e detectado com sinal de ciclo de vida; sem sinal = continuidade `presumida` (nao demonstrada).
+> - Retificação T81: T80 afirmou incorretamente que a geração RFCP já usava o slot local; o código ainda passava o ponteiro do puppet slot 5. T81 corrige para o ator local serializado, mas sem evidência de lifecycle a continuidade permanece presumida e a proteção contra reuso silencioso não é completa.
 > - RFP2: `--v2` exige `--sessao-id`; sessao esperada comparada por fragmento; teste UDP valida a origem real (IP/porta).
 > - Pose: origem/destino revalidados por ciclo; mudanca de destino desativa a mailbox, interrompe e restaura o backup.
 > - Monitor: JSON bruto da UIA preservado; `EM_ANDAMENTO` exige CPU medida ativa, senao `INDETERMINADO`.
-> - **V2 nao validada no Dolphin**; V1 de producao sem geracoes. `REUTILIZACAO_SLOT5_COMPROVADA` = **False**. Suite **988 passed**. Detalhe: `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md`.
+> - **V2 não validada no Dolphin**; V1 de produção sem geração. `REUTILIZACAO_SLOT5_COMPROVADA` = **False**. `988 passed` é referência histórica da T80, não validação da T81. Detalhes: relatórios T80/T81.
 > **ATUALIZACAO (23/12/2026) - Tarefa 79 (correcao da integracao V2) - ULTIMA ETAPA CONCLUIDA:**
 > - RFP2: validacao de epoch por **POSE COMPLETA** (`ReceptorPoseV2`); os dois fragmentos compartilham a sequencia; repetido/cruzado recusado; a marca d'agua so avanca apos a pose validada (antes o fragmento 1 era recusado como duplicado).
 > - RFCP: modos explicitos **V1 (padrao)** e **V2 (`--epoch-v2`)**; V1 nao aceita V2 sem validacao e V2 nao faz downgrade para V1. O envio V2 usa `empacotar_v2` + `RastreadorGeracoes` (cena/ator); leitura falha NAO envia zeros.

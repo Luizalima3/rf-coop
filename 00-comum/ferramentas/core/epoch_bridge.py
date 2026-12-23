@@ -196,7 +196,23 @@ class RastreadorGeracoes:
     LIMITACAO: se um ator for destruido e reconstruido no MESMO endereco sem que
     nenhum campo observado mude, a continuidade nao e demonstravel - o campo
     `continuidade` fica "presumida" (nunca "demonstrada").
+
+    CONTRATO (T81):
+    - `valido`     = a leitura atual foi realizada e os campos sao legiveis;
+    - `confiavel`  = a geracao atual tem EVIDENCIA POSITIVA de ciclo de vida
+      (mudanca de cena, ponteiro diferente, reconstrucao observada ou campos de
+      instancia diferentes). "inicial" e "presumida" NAO sao confiaveis: nao ha
+      sinal observado, apenas ausencia de mudanca;
+    - portanto NAO se afirma protecao completa contra mensagens de uma instancia
+      antiga quando a reutilizacao no mesmo endereco nao pode ser detectada.
+    Amostras normais e estaveis mantêm a geracao (nunca sao tratadas como
+    reconstrucao nova); quem decide o que fazer com `confiavel=False` e
+    `politica_envio`.
     """
+    CONFIANCA_POSITIVA = frozenset({
+        "mudanca_de_cena", "ponteiro_diferente", "reconstrucao_observada",
+        "campos_de_instancia_diferentes",
+    })
     geracao_cena: int = 0
     geracao_ator: int = 0
     cena: int | None = None
@@ -209,12 +225,13 @@ class RastreadorGeracoes:
     motivo: str = "sem leitura"
 
     def estado(self) -> dict:
+        confiavel = self.valido and self.continuidade in self.CONFIANCA_POSITIVA
         return {"valido": self.valido, "motivo": self.motivo,
                 "geracao_cena": self.geracao_cena,
                 "geracao_ator": self.geracao_ator,
                 "cena": self.cena, "ator": self.ator,
                 "continuidade": self.continuidade,
-                "confiavel": self.continuidade != "presumida"}
+                "confiavel": confiavel}
 
     def observar(self, *, cena, ator, leitura_ok: bool, vtable=None, classe=None,
                  raiz=None, ids=None, flag_260=None,
@@ -255,6 +272,7 @@ class RastreadorGeracoes:
                 self.geracao_ator += 1
                 self.continuidade = "campos_de_instancia_diferentes"
             else:
+                # Continuidade estavel nao e uma reconstrucao nova.
                 self.continuidade = "presumida"
             self.ator, self.assinatura = ator, assinatura
             self.flag_260 = flag_260

@@ -39,6 +39,7 @@ sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "core"))
 
 from conexao_segura import conectar, validar_instancia  # noqa: E402
 import ownership_slot5 as OWN  # noqa: E402
+import puppet_layout as L  # noqa: E402
 from epoch_bridge import (  # noqa: E402
     Envelope, MarcaEpoch, seq_mais_nova, validar_fragmentos_pose,
 )
@@ -99,6 +100,11 @@ def base_do_ator(d, ator: int | None):
     return _u32(d, raiz + 0x38) if raiz else None
 
 
+def assinatura_identidade(i: dict) -> tuple:
+    return tuple(i.get(k) for k in
+                 ("slot", "ator", "vtable", "classe", "raiz", "ids", "flag_260", "estado_bloco"))
+
+
 def avaliar_origem(d, slot: int, base_esperada) -> tuple[dict, int | None, list[str]]:
     """Valida o ator de ORIGEM antes de ler pose/yaw."""
     i = identidade_do_slot(d, slot)
@@ -111,6 +117,36 @@ def avaliar_origem(d, slot: int, base_esperada) -> tuple[dict, int | None, list[
                        % (base or 0, base_esperada or 0))
     return i, base, motivos
 
+
+def validar_destino(d, identidade_esperada: dict, base_esperada) -> tuple[bool, list[str]]:
+    atual = identidade_do_slot(d, SLOT_PUPPET)
+    motivos = OWN.avaliar_identidade(atual, exigir_vivo=True)
+    if atual.get("estado_bloco") != 2:
+        motivos.append("estado do bloco %r != ativo 2" % atual.get("estado_bloco"))
+    if assinatura_identidade(atual) != assinatura_identidade(identidade_esperada):
+        motivos.append("identidade completa do destino mudou")
+    if base_do_ator(d, atual.get("ator")) != base_esperada:
+        motivos.append("base de entradas do destino mudou")
+    return not motivos, motivos
+
+def coletar_pose_origem(d, slot: int, base_esperada, leitor_cena):
+    # Coleta identidade, pose, yaw e cena da mesma amostra.
+    cena_antes = leitor_cena()
+    ident_antes, base, motivos = avaliar_origem(d, slot, base_esperada)
+    if motivos:
+        return None, None, ident_antes, cena_antes, motivos
+    ator = ident_antes["ator"]
+    pose = ler_pose(d, base)
+    yaw = struct.unpack(">f", d.read_bytes(ator + 0x14, 4))[0]
+    ident_depois = identidade_do_slot(d, slot)
+    cena_depois = leitor_cena()
+    if assinatura_identidade(ident_antes) != assinatura_identidade(ident_depois):
+        motivos.append("identidade completa mudou durante pose/yaw")
+    if cena_antes != cena_depois:
+        motivos.append("cena mudou durante pose/yaw")
+    if base_do_ator(d, ident_depois.get("ator")) != base:
+        motivos.append("base de entradas mudou durante pose/yaw")
+    return pose, yaw, ident_antes, cena_antes, motivos
 
 def ler_pose(d, base) -> bytes:
     bruto = d.read_bytes(base, OSSOS * STRIDE)
@@ -416,6 +452,8 @@ def main(argv=None) -> int:
                    help="experimental: cabecalho V2 com sessao/geracao de cena/ator")
     p.add_argument("--sessao-id", default=None,
                    help="id da sessao para o V2 (OBRIGATORIO com --v2; igual nos dois endpoints)")
+    p.add_argument("--slot", type=int, default=SLOT_JOGADOR,
+                   help="slot de origem local para capturar a pose (padrao 0)")
     p.add_argument("--manter", action="store_true")
     a = p.parse_args(argv)
     if a.v2 and not a.sessao_id:
@@ -428,7 +466,11 @@ def main(argv=None) -> int:
     if not validar_instancia(d, a.pid)["avancando"]:
         print("ERRO: frame nao avanca")
         return 1
-    base_j = _base_entradas(d, SLOT_JOGADOR)
+    slot = a.slot
+    if not 0 <= slot < 33 or slot == SLOT_PUPPET:
+        print("ERRO: --slot deve ser um slot de origem valido, diferente do puppet 5")
+        return 2
+    base_j = _base_entradas(d, slot)
     base_p = _base_entradas(d, SLOT_PUPPET)
     if not base_j or not base_p:
         print("ERRO: jogador ou puppet sem raiz/entradas (puppet vivo?)")
@@ -437,8 +479,27 @@ def main(argv=None) -> int:
         print("ERRO: vtable+0x4C = 0x%08X (esperado 0x%08X)"
               % (_u32(d, VTABLE_ENTRADA), FUN_80064B54))
         return 1
-    cave = CAVE_BIN.read_bytes()
     p5 = _u32(d, POOL + SLOT_PUPPET * 4)
+    identidade_destino = identidade_do_slot(d, SLOT_PUPPET)
+    base_destino_identidade = base_do_ator(d, identidade_destino.get("ator"))
+    identidade_origem_inicial = identidade_do_slot(d, slot)
+    if (OWN.avaliar_identidade(identidade_origem_inicial, exigir_vivo=True)
+            or identidade_origem_inicial.get("estado_bloco") != 2
+            or base_do_ator(d, identidade_origem_inicial.get("ator")) != base_j):
+        print("ERRO: identidade completa da origem invalida antes da instalacao")
+        return 1
+    if (assinatura_identidade(identidade_destino)[1] != p5
+            or base_destino_identidade != base_p
+            or OWN.avaliar_identidade(identidade_destino, exigir_vivo=True)
+            or identidade_destino.get("estado_bloco") != 2):
+        print("ERRO: identidade completa do destino mudou antes da instalação")
+        return 1
+    ok_destino_inicial, motivos_destino_inicial = validar_destino(
+        d, identidade_destino, base_destino_identidade)
+    if not ok_destino_inicial:
+        print("ERRO: destino mudou antes da instalação: " + "; ".join(motivos_destino_inicial))
+        return 1
+    cave = CAVE_BIN.read_bytes()
     backup = _backup(d, a.pid, p5)
     EVID.mkdir(parents=True, exist_ok=True)
     caminho = EVID / ("endpoint_pose_backup_%d_%s.json"
@@ -476,30 +537,14 @@ def main(argv=None) -> int:
     t0 = time.time()
     proximo_log, proximo_envio = 0.0, 0.0
     def destino_valido() -> tuple[bool, list[str]]:
-        i = identidade_do_slot(d, SLOT_PUPPET)
-        m = OWN.avaliar_identidade(i, exigir_vivo=True)
-        if i.get("estado_bloco") != 2:
-            m.append("estado do bloco %r != ativo 2" % (i.get("estado_bloco"),))
-        if i.get("ator") != p5 or base_do_ator(d, i.get("ator")) != base_p:
-            m.append("puppet/base mudou desde a instalacao")
-        return not m, m
+        return validar_destino(d, identidade_destino, base_destino_identidade)
 
     try:
         while time.time() - t0 < a.segundos:
             agora = time.time() - t0
             if agora >= proximo_envio:
-                cena_atual = _u32(d, CENA)
-                ident_antes, base_atual, motivos_origem = avaliar_origem(d, slot, base_j)
-                pose = yaw = None
-                if not motivos_origem:
-                    pose = ler_pose(d, base_atual)
-                    yaw = struct.unpack(
-                        ">f", d.read_bytes(ident_antes["ator"] + 0x14, 4))[0]
-                    ident_depois = identidade_do_slot(d, slot)
-                    if (ident_depois.get("ator") != ident_antes.get("ator")
-                            or base_do_ator(d, ident_depois.get("ator")) != base_atual):
-                        motivos_origem.append(
-                            "identidade mudou durante a leitura de pose/yaw")
+                pose, yaw, ident_antes, cena_atual, motivos_origem = coletar_pose_origem(
+                    d, slot, base_j, lambda: _u32(d, CENA))
                 origem_ok = not motivos_origem
                 ms_envio = int(time.time() * 1000)
                 pacotes: list[bytes] = []
@@ -511,7 +556,7 @@ def main(argv=None) -> int:
                         ids=ident_antes.get("ids"),
                         flag_260=ident_antes.get("flag_260"),
                         estado_bloco=ident_antes.get("estado_bloco"))
-                    if g["valido"]:
+                    if g["valido"] and g["confiavel"]:
                         pacotes = montar_pacotes_v2(
                             a.jogador, seq, ms_envio, yaw, pose,
                             geracao_cena=g["geracao_cena"],

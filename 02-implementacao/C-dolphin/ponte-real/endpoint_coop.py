@@ -53,6 +53,7 @@ from epoch_bridge import MarcaEpoch, RastreadorGeracoes  # noqa: E402
 from sincronizar_puppet import (  # noqa: E402
     IdentificacaoErro, LeitorDME, identificar_jogador, ler_coerente, validar_slot,
 )
+from ownership_slot5 import SessaoBytes  # noqa: E402
 from maquina_puppet import MaquinaPuppet  # noqa: E402
 
 CENA = 0x805706E8
@@ -117,6 +118,11 @@ class Metricas:
         self.pacotes_drenados = 0
         self.ciclos_limite_udp = 0
         self.envios_bloqueados = 0
+        self.bloqueios_envio: dict[str, int] = {}
+
+    def bloquear_envio(self, motivo: str) -> None:
+        self.envios_bloqueados += 1
+        self.bloqueios_envio[motivo] = self.bloqueios_envio.get(motivo, 0) + 1
 
     def registrar_drenagem(self, drenados: int, limite: int) -> None:
         """Registra o lote de UM ciclo de drenagem UDP.
@@ -156,6 +162,7 @@ class Metricas:
                 "drenados_igual_recebidos": self.pacotes_drenados == self.recebidos,
                 "ciclos_limite_udp": self.ciclos_limite_udp,
                 "envios_bloqueados": self.envios_bloqueados,
+                "bloqueios_envio": dict(self.bloqueios_envio),
                 "rejeitados": dict(self.rejeitados),
                 "tempo_desde_ultimo_pacote_s": self.tempo_desde_ultimo(agora)}
 
@@ -189,9 +196,56 @@ def _ler_pos(s, slot: int):
     ptr = s.u32(L.POOL + slot * 4) or 0
     if not ptr:
         return None
-    v = s.floats(ptr + L.ATOR_POS_AUTH, 3)
+    return _ler_pos_ator(s, ptr)
+
+# Position reader bound to the captured actor pointer.
+def _ler_pos_ator(s, ator: int | None):
+    if not ator:
+        return None
+    v = s.floats(ator + L.ATOR_POS_AUTH, 3)
     return [float(x) for x in v] if v else None
 
+def _identidade_coleta(d, slot: int) -> dict:
+    ident = OWN.ler_identidade(SessaoBytes(d), slot)
+    try:
+        ident["estado_bloco"] = struct.unpack(
+            ">I", d.read_bytes(L.ATOR_ESTADO_BLOCO + slot * L.ATOR_ESTADO_STRIDE
+                               + L.ATOR_ESTADO_OFF, 4))[0]
+    except Exception:  # noqa: BLE001
+        ident["estado_bloco"] = None
+    return ident
+
+def _assinatura_origem(ident: dict) -> tuple:
+    return tuple(ident.get(k) for k in
+                 ("slot", "ator", "vtable", "classe", "raiz", "ids", "flag_260", "estado_bloco"))
+
+
+def coletar_origem_v2(d, sessao_leitura, slot: int, leitor_frame, leitor_cena):
+    # Captura e valida identidade, cena, frame e posição do mesmo ator.
+    antes = _identidade_coleta(d, slot)
+    if not antes.get("valida") or not antes.get("ator"):
+        return None, antes, None, None, "identidade_inicial_ilegivel"
+    ptr = antes["ator"]
+    cena_antes = leitor_cena()
+    frame = None
+    def leitura():
+        nonlocal frame
+        frame_antes, cena_local = leitor_frame(), leitor_cena()
+        pos_local = _ler_pos_ator(sessao_leitura, ptr)
+        frame_depois, cena_depois = leitor_frame(), leitor_cena()
+        frame = frame_depois
+        return (pos_local if frame_antes == frame_depois
+                and cena_antes == cena_local == cena_depois else None)
+    pos, meta = ler_coerente(LeitorDME(d), leitura)
+    depois = _identidade_coleta(d, slot)
+    cena_depois = leitor_cena()
+    if not meta.get("coerente") or pos is None:
+        return None, antes, frame, cena_antes, "leitura_local_incoerente"
+    if cena_antes != cena_depois:
+        return None, antes, frame, cena_antes, "cena_mudou"
+    if _assinatura_origem(antes) != _assinatura_origem(depois):
+        return None, antes, frame, cena_antes, "identidade_origem_mudou"
+    return [float(v) for v in pos], antes, frame, cena_antes, None
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -224,8 +278,8 @@ def main(argv=None) -> int:
     p.add_argument("--interpolacao-atraso-ms", type=int, default=0,
                    help="atraso do buffer temporal XYZ (0 = desligado; teste offline antes de usar)")
     p.add_argument("--epoch-v2", action="store_true",
-                   help="experimental: filtra pacotes V2 por geracao de cena/ator "
-                        "(V1 nao carrega geracoes e continua sem essa protecao)")
+                   help="experimental: filtra pacotes V2 por geracao de cena/ator; "
+                        "modo seguro bloqueia continuidade presumida")
     a = p.parse_args(argv)
     if a.interpolacao_atraso_ms < 0:
         p.error("--interpolacao-atraso-ms deve ser >= 0")
@@ -357,34 +411,49 @@ def main(argv=None) -> int:
                 da.write_bytes(L.MAILBOX2, struct.pack(">I", 0))
 
             # --- leitura local coerente + envio ---
-            pos, meta_pos = ler_coerente(sl, lambda: _ler_pos(sl, slot))
-            pos = [float(v) for v in pos] if pos else None
-            frame_local = sl.u32(FRAME) or 0
-            if pos and meta_pos["coerente"]:
-                pacote = None
-                if a.epoch_v2:
+            pacote = None
+            origem_ident = None
+            origem_cena = None
+            frame_local = 0
+            motivo_bloqueio = None
+            if a.epoch_v2:
+                pos, origem_ident, frame_local, origem_cena, motivo_bloqueio = coletar_origem_v2(
+                    da, sl, slot, lambda: sl.u32(FRAME) or 0,
+                    lambda: struct.unpack(">I", da.read_bytes(CENA, 4))[0])
+                if motivo_bloqueio:
+                    metricas.bloquear_envio(motivo_bloqueio)
+                else:
                     g = rastreador.observar(
-                        cena=cena, ator=p5,
-                        leitura_ok=bool(meta_ctr["coerente"] and p5
-                                        and identidade_ok))
+                        cena=origem_cena, ator=origem_ident["ator"], leitura_ok=True,
+                        vtable=origem_ident["vtable"], classe=origem_ident["classe"],
+                        raiz=origem_ident["raiz"], ids=origem_ident["ids"],
+                        flag_260=origem_ident["flag_260"],
+                        estado_bloco=origem_ident["estado_bloco"])
                     if not g["valido"]:
-                        # sem identidade confiavel NAO enviar zeros como se fossem
-                        metricas.envios_bloqueados += 1
+                        metricas.bloquear_envio("geracao_invalida")
+                    elif not g["confiavel"]:
+                        metricas.bloquear_envio("continuidade_presumida")
                     else:
+                        mapa_local = da.read_bytes(MAPA, 1)[0]
                         pacote = pc.empacotar_v2(
                             sessao=sessao, jogador=a.jogador, seq=seq,
-                            frame=frame_local, cena=cena, mapa=mapa,
-                            xyz=(pos[0], pos[1], pos[2]),
-                            geracao_cena=g["geracao_cena"],
+                            frame=frame_local, cena=origem_cena, mapa=mapa_local,
+                            xyz=tuple(pos), geracao_cena=g["geracao_cena"],
                             geracao_ator=g["geracao_ator"])
-                else:
+            else:
+                pos, meta_pos = ler_coerente(sl, lambda: _ler_pos(sl, slot))
+                pos = [float(v) for v in pos] if pos else None
+                frame_local = sl.u32(FRAME) or 0
+                if pos and meta_pos["coerente"]:
                     pacote = pc.empacotar(
                         sessao=sessao, jogador=a.jogador, seq=seq, frame=frame_local,
                         cena=cena, mapa=mapa, xyz=(pos[0], pos[1], pos[2]))
-                if pacote is not None:
-                    sock.sendto(pacote, (a.peer, a.peer_port))
-                    metricas.enviados += 1
-                    seq = (seq + 1) & 0xFFFFFFFF
+                else:
+                    metricas.bloquear_envio("leitura_local_incoerente")
+            if pacote is not None:
+                sock.sendto(pacote, (a.peer, a.peer_port))
+                metricas.enviados += 1
+                seq = (seq + 1) & 0xFFFFFFFF
 
             # --- posicao real do puppet + evidencia por amostra ---
             p5 = struct.unpack(">I", da.read_bytes(L.ENDERECO_PUPPET, 4))[0]
@@ -429,7 +498,17 @@ def main(argv=None) -> int:
                 "contadores_coerentes": meta_ctr["coerente"],
                 "salto_remoto": round(decisao.salto, 2) if decisao.salto is not None else None,
                 "falha": falha,
-                "leitura_local_coerente": meta_pos["coerente"],
+                "leitura_local_coerente": (meta_pos["coerente"] if not a.epoch_v2 else motivo_bloqueio is None),
+                "origem_local": ({"slot": origem_ident.get("slot"),
+                                  "ator": origem_ident.get("ator"),
+                                  "vtable": origem_ident.get("vtable"),
+                                  "classe": origem_ident.get("classe"),
+                                  "raiz": origem_ident.get("raiz"),
+                                  "ids": origem_ident.get("ids"),
+                                  "flag_260": origem_ident.get("flag_260"),
+                                  "estado_bloco": origem_ident.get("estado_bloco"),
+                                  "cena": origem_cena,
+                                  "bloqueio": motivo_bloqueio} if a.epoch_v2 else None),
                 "leitura_real_coerente": meta_real["coerente"],
                 "tempo_desde_ultimo_pacote_s": metricas.tempo_desde_ultimo(agora),
             }, ensure_ascii=False) + "\n")

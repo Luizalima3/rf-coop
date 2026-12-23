@@ -1,12 +1,13 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (23/12/2026) - Tarefa 81 (correcao estatica das guardas V2):** RFCP V2 coleta identidade/posição do slot local; continuidade presumida bloqueia por padrão. RFP2 revalida assinatura integral da origem/destino e cena; destino divergente interrompe e restaura. UIA preserva JSON bruto vencido. Suite offline **1010 passed**; `py_compile` e `git diff --check` sem erros. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório T81.
 > **ATUALIZACAO (23/12/2026) - Tarefa 80 (auditoria final dos endpoints V2) - ULTIMA ETAPA CONCLUIDA:**
 > - Epoch validado UMA vez (no `Receptor`); `drenar_datagramas` nao revalida. Modo V2 exige epoch; V1 e o padrao.
-> - Geracao do RFCP associada ao ator do slot LOCAL transmitido, com identidade e leitura antes/depois; o puppet do slot 5 e validado como destino, nao como fonte.
+> - Retificação T81: a implementação então existente usava o puppet slot 5 para a geração, não o ator da posição transmitida; a alegação de associação ao slot local em T80 não correspondia ao código. Correção documentada em T81.
 > - Reuso de ator no mesmo endereco: detectado apenas com sinal de ciclo de vida; sem sinal a continuidade e `presumida` e NAO demonstrada.
 > - RFP2 com `--sessao-id` obrigatorio e sessao esperada por fragmento; teste UDP com origem real.
 > - Pose: origem/destino revalidados; destino invalido desativa mailbox, aborta e restaura backup.
 > - Monitor: UIA bruta preservada; `EM_ANDAMENTO` so com CPU medida ativa.
-> - **V2 nao validada no Dolphin**; V1 de producao segue sem geracoes. `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite 988 passed. Detalhe: `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md`.
+> - **V2 não validada no Dolphin**; V1 de produção segue sem geração. `REUTILIZACAO_SLOT5_COMPROVADA` = False. `988 passed` é referência da T80, não validação da T81. Detalhe: `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 79 (correcao da integracao V2) - ULTIMA ETAPA CONCLUIDA:**
 > - RFP2 valida epoch por pose completa; os dois fragmentos compartilham a sequencia e a marca d'agua so avanca depois da pose validada.
 > - RFCP com modos explicitos V1 (padrao) e V2 (`--epoch-v2`); o envio V2 agora usa `empacotar_v2` e `RastreadorGeracoes`, sem enviar zeros quando a leitura falha. Epoch e consultado antes de consumir a sequencia.

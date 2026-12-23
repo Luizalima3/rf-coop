@@ -18,7 +18,8 @@
 | `RECONCILIACAO_DOCS_PASTA_LEGADO.md` | Reconciliação da pasta `docs/` (legado) com `00-comum/docs/` | 🟡 Importante |
 | `LOG.md` | Cronologia completa de sessões (histórico bruto) | 🟢 Referência |
 | `ESTADO_ATUAL.md` | Registro histórico de sessões (preservado, não alterado) | 🟢 Histórico |
-| `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md` | **Estado mais recente**: epoch único, geração do ator local, sessão RFP2, revalidação de pose e telemetria | 🔴 **Decisão corrente** |
+| `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md` | **Estado mais recente**: correção da origem RFCP, continuidade presumida bloqueada e revalidação integral RFP2/UIA | 🔴 **Decisão corrente** |
+| `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md` | Auditoria V2; alegação de geração RFCP local retificada pela T81 | 🟡 Referência histórica |
 | `investigacao/TAREFA_79_CORRECAO_INTEGRACAO_V2.md` | RFP2 por pose completa, modos V1/V2 explícitos, epoch antes da sequência | 🟡 Referência |
 | `investigacao/TAREFA_78_AUDITORIA_CORRETIVA_T77.md` | Correções do monitor, ciclo de vida fail-closed, epoch V2 opt-in e limite da bridge | 🟡 Referência |
 | `investigacao/TAREFA_77_MONITOR_TRANSICAO_E_CICLO_VIDA_PUPPET.md` | Monitor de transição/pausa, ciclo de vida do puppet, matriz de teste e hook de lifecycle (corrigida pela T78) | 🟡 Referência |

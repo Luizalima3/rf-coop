@@ -1,5 +1,7 @@
 # TAREFA 80 - AUDITORIA FINAL DOS ENDPOINTS V2, IDENTIDADE DO ATOR E TELEMETRIA
 
+> Nota T81: a auditoria abaixo documenta a conclusao pretendida em T80; a inspecao corretiva detectou que RFCP em `endpoint_coop.py` ainda usava o ponteiro do puppet slot 5 como origem da geracao. A correcao e seu contrato estao registrados em `TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md`; nao considerar a afirmacao da secao 3 como prova de implementacao antes da T81.
+
 > Data: 23/12/2026. Legenda: C = confirmado estaticamente · D = confirmado dinamicamente · H = hipotese · P = pendente · R = refutado.
 > **HEAD inicial:** `0689e496`. **HEAD final:** o commit que publica este relatorio.
 > **Exclusivamente offline:** nenhum Dolphin/ROM/savestate; nenhuma escrita na RAM; nenhuma cave/hook; nenhum cache JIT. `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**.

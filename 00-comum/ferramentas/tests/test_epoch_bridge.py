@@ -94,3 +94,18 @@ def test_contadores_de_rejeicao():
     f.aceitar(_env(1))
     f.aceitar(_env(1, ator=0))
     assert f.rejeitados == {"duplicada": 1, "ator": 1}
+
+
+def test_rastreador_estavel_presume_sem_incrementar_geracao():
+    r = E.RastreadorGeracoes()
+    kw = dict(cena=4, ator=0x90001000, leitura_ok=True, vtable=0x80363E80,
+              classe=0x23, raiz=0x90002000, ids=(0, 0, 0), flag_260=1,
+              estado_bloco=2)
+    a = r.observar(**kw)
+    assert a["valido"] and not a["confiavel"] and a["continuidade"] == "inicial"
+    for _ in range(5):
+        b = r.observar(**kw)
+        assert b["valido"] and not b["confiavel"]
+        assert b["continuidade"] == "presumida"
+        assert b["geracao_ator"] == a["geracao_ator"]
+        assert b["geracao_cena"] == a["geracao_cena"]

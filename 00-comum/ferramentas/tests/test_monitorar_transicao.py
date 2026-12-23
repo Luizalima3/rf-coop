@@ -256,6 +256,35 @@ def test_uia_bruta_preservada_mesmo_desatualizada():
     assert a["uia_estado_bruto"] is True
     assert a["uia_desatualizado"] is True
 
+def test_snapshot_uia_mantem_json_bruto_e_estado_vencido_desconhecido(monkeypatch):
+    leitor = M.LeitorUIA(123, 0.1, funcao=lambda _pid: {
+        "pid": 123, "itens": [{"nome": "Pause", "ToggleState": "On",
+                                  "enabled": True}]})
+    leitor._dados = {"pid": 123, "itens": [{"nome": "Pause",
+                                              "ToggleState": "On", "enabled": True}]}
+    leitor._quando = 10.0
+    monkeypatch.setattr(M.time, "monotonic", lambda: 20.0)
+    snap = leitor.snapshot()
+    assert snap["bruto"]["itens"][0]["ToggleState"] == "On"
+    assert snap["estado"] is None and snap["desatualizado"]
+
+
+def test_monitorar_grava_json_uia_bruto_real_no_jsonl(tmp_path, monkeypatch):
+    bruto = {"pid": 123, "itens": [{"nome": "Pause", "ToggleState": "On",
+                                      "enabled": True}]}
+    leitor = M.LeitorUIA(123, 0.1, funcao=lambda _pid: bruto)
+    leitor._dados = bruto
+    leitor._quando = M.time.monotonic()
+    class MetricasIntegradas(MetricasFalsa):
+        def __init__(self, pid): self.pid = pid
+        def fechar(self): pass
+    monkeypatch.setattr(M, "MetricasProcesso", MetricasIntegradas)
+    out = tmp_path / "uia.jsonl"
+    M.monitorar(123, 0.05, 100, out, sem_dme=True, leitor_uia=leitor,
+                seguidor_log=M.SeguidorLog([]))
+    linhas = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
+    assert linhas[1]["uia_estado_bruto"] == bruto
+
 
 def test_resumo_transicao_curta():
     r = M.resumir([_s(0, 1, "INICIO"), _s(3, 1, "ATIVO_SEM_FRAME"),

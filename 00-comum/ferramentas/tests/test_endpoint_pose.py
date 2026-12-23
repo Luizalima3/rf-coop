@@ -137,6 +137,86 @@ def test_aceita_reinicio_do_remetente():
     info, motivo = validar(pacote(seq=0, ms=AGORA), ultima_seq=500, ultimo_ms=AGORA - 10)
     assert motivo == "ok"
 
+class MemoriaPose:
+    def __init__(self, slot_ator=0x90001000, destino=0x90003000):
+        self.mem = {}
+        self.slot_ator, self.destino = slot_ator, destino
+        self._u(E.POOL + E.SLOT_JOGADOR * 4, slot_ator)
+        self._u(E.POOL + E.SLOT_PUPPET * 4, destino)
+        self._ator(slot_ator, 0x80363E80, 0x23, 0x90002000, (1, 2, 3))
+        self._ator(destino, 0x80363E80, 0x23, 0x90004000, (4, 5, 6))
+        self._u(E.L.ATOR_ESTADO_BLOCO + E.SLOT_JOGADOR * E.L.ATOR_ESTADO_STRIDE + E.L.ATOR_ESTADO_OFF, 2)
+        self._u(E.L.ATOR_ESTADO_BLOCO + E.SLOT_PUPPET * E.L.ATOR_ESTADO_STRIDE + E.L.ATOR_ESTADO_OFF, 2)
+        self._u(0x90002000 + 0x38, 0x90005000)
+        self._u(0x90004000 + 0x38, 0x90006000)
+        self.mem[0x90001014] = struct.unpack(">I", struct.pack(">f", 0.25))[0]
+
+    def _u(self, a, v): self.mem[a] = v
+    def _ator(self, p, vt, cls, root, ids):
+        for off, v in ((0, vt), (0xAC, cls), (0x70, root), (0x260, 1),
+                       (0xA4, ids[0]), (0xA8, ids[1]), (0xFC, ids[2])):
+            self._u(p + off, v)
+    def read_bytes(self, a, n):
+        out = bytearray()
+        while len(out) < n:
+            out += struct.pack(">I", self.mem.get(a, 0) & 0xFFFFFFFF)
+            a += 4
+        return bytes(out[:n])
+
+
+def test_identidade_completa_detecta_destino_mesma_base_com_vtable_alterada():
+    d = MemoriaPose()
+    ident = E.identidade_do_slot(d, E.SLOT_PUPPET)
+    base = E.base_do_ator(d, ident["ator"])
+    d._u(ident["ator"], 0x80363E84)
+    ok, motivos = E.validar_destino(d, ident, base)
+    assert not ok and any("identidade completa" in m for m in motivos)
+
+@pytest.mark.parametrize("offset,valor", [(0xAC, 0x24), (0xA4, 9), (0xA8, 8),
+                                           (0xFC, 7), (0x70, 0x90004100),
+                                           (0x260, 0)])
+def test_identidade_destino_detecta_mudancas_campos(offset, valor):
+    d = MemoriaPose()
+    ident = E.identidade_do_slot(d, E.SLOT_PUPPET)
+    base = E.base_do_ator(d, ident["ator"])
+    d._u(ident["ator"] + offset, valor)
+    ok, motivos = E.validar_destino(d, ident, base)
+    assert not ok and motivos
+
+
+def test_coleta_pose_origem_descarta_mudanca_de_cena():
+    d = MemoriaPose()
+    cenas = iter((3, 4))
+    pose, yaw, ident, cena, motivos = E.coletar_pose_origem(
+        d, E.SLOT_JOGADOR, 0x90005000, lambda: next(cenas))
+    assert pose is not None and ident["ator"] == d.slot_ator
+    assert any("cena mudou" in m for m in motivos)
+
+@pytest.mark.parametrize("offset,valor", [(0, 0x80363E84), (0xAC, 0x24),
+                                           (0xA4, 9), (0xA8, 8), (0xFC, 7),
+                                           (0x70, 0x90002100), (0x260, 0)])
+def test_coleta_pose_origem_descarta_identidade_alterada(offset, valor):
+    d = MemoriaPose()
+    ler_original = d.read_bytes
+    alterado = {"feito": False}
+    def ler_memoria(endereco, tamanho):
+        if endereco == 0x90005000 and not alterado["feito"]:
+            d._u(d.slot_ator + offset, valor)
+            alterado["feito"] = True
+        return ler_original(endereco, tamanho)
+    d.read_bytes = ler_memoria
+    pose, yaw, ident, cena, motivos = E.coletar_pose_origem(
+        d, E.SLOT_JOGADOR, 0x90005000, lambda: 4)
+    assert pose is not None and motivos
+    assert any("identidade completa mudou" in m for m in motivos)
+
+
+def test_destino_valido_com_identidade_integral_permanece_valido():
+    d = MemoriaPose()
+    ident = E.identidade_do_slot(d, E.SLOT_PUPPET)
+    base = E.base_do_ator(d, ident["ator"])
+    assert E.validar_destino(d, ident, base) == (True, [])
+
 
 # --- remontagem ---------------------------------------------------------------
 def test_remontador_so_aplica_completa():

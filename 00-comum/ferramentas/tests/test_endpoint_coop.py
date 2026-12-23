@@ -83,6 +83,71 @@ def test_sessao_de_estavel_e_distinta():
     assert a == ep.sessao_de("teste1") and len(a) == 16
     assert a != ep.sessao_de("teste2")
 
+class LeitorFloats:
+    def __init__(self, d):
+        self.d = d
+    def floats(self, endereco, n):
+        return struct.unpack(">" + "f" * n, self.d.read_bytes(endereco, n * 4))
+
+
+def _mem_identidade(slot, ator, vtable=0x80363E80, classe=0x23,
+                    raiz=0x90002000, ids=(1, 2, 3), flag=1, estado=2,
+                    xyz=(4.0, 5.0, 6.0)):
+    mem = {L.POOL + slot * 4: ator, ator: vtable, ator + 0xAC: classe,
+           ator + 0x70: raiz, ator + 0x260: flag,
+           ator + 0xA4: ids[0], ator + 0xA8: ids[1], ator + 0xFC: ids[2],
+           L.ATOR_ESTADO_BLOCO + slot * L.ATOR_ESTADO_STRIDE + L.ATOR_ESTADO_OFF: estado}
+    raw = struct.pack(">3f", *xyz)
+    for off, val in zip((L.POOL + slot * 4, ator + L.ATOR_POS_AUTH),
+                        (struct.pack(">I", ator), raw)):
+        if isinstance(val, bytes):
+            for i in range(0, len(val), 4):
+                mem[off + i] = struct.unpack(">I", val[i:i + 4])[0]
+    return mem
+
+def test_coleta_origem_v2_usa_ator_local_capturado_e_identidade_completa():
+    slot, jogador, puppet = 2, 0x90001000, 0x90003000
+    mem = _mem_identidade(slot, jogador, xyz=(11.0, 22.0, 33.0))
+    mem[L.POOL + 5 * 4] = puppet
+    mem[puppet] = 0x80363E80
+    mem[puppet + 0x70] = 0x90004000
+    mem[puppet + 0x260] = 1
+    d = DME(mem)
+    frames = iter([100, 100, 100, 100])
+    cenas = iter([7, 7, 7, 7, 7])
+    pos, ident, frame, cena, motivo = ep.coletar_origem_v2(
+        d, LeitorFloats(d), slot, lambda: next(frames), lambda: next(cenas))
+    assert motivo is None
+    assert pos == pytest.approx([11.0, 22.0, 33.0])
+    assert ident["ator"] == jogador and ident["ator"] != puppet
+    assert (ident["slot"], ident["vtable"], ident["classe"], ident["raiz"],
+            ident["ids"], ident["flag_260"], ident["estado_bloco"]) == (
+                slot, 0x80363E80, 0x23, 0x90002000, (1, 2, 3), 1, 2)
+    assert frame == 100 and cena == 7
+
+
+def test_coleta_origem_v2_bloqueia_vtable_alterada_antes_depois():
+    slot, ator = 3, 0x90001000
+    d = DME(_mem_identidade(slot, ator))
+    chamadas = {"n": 0}
+    def cena(): return 8
+    def frame():
+        chamadas["n"] += 1
+        if chamadas["n"] == 2:
+            d.mem[ator] = 0x80363E84
+        return 100
+    pos, ident, _, _, motivo = ep.coletar_origem_v2(
+        d, LeitorFloats(d), slot, frame, cena)
+    assert pos is None and motivo == "identidade_origem_mudou"
+
+
+def test_metricas_registram_motivo_de_bloqueio_de_envio():
+    m = ep.Metricas()
+    m.bloquear_envio("continuidade_presumida")
+    r = m.resumo(1.0)
+    assert r["envios_bloqueados"] == 1
+    assert r["bloqueios_envio"] == {"continuidade_presumida": 1}
+
 class SocketFalso:
     def __init__(self, itens):
         self.itens = list(itens)

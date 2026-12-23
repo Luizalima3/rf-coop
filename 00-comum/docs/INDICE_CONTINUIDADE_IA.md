@@ -1,12 +1,13 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
+> **ATUALIZACAO (23/12/2026) - Tarefa 81:** correção estática: origem RFCP V2 é o slot local selecionado, continuidade presumida bloqueada por padrão; RFP2 revalida assinatura integral de origem/destino e cena; UIA mantém JSON bruto quando vencida. Suíte offline 1010 passed e py_compile aprovado. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 80 (auditoria final dos endpoints V2) - ULTIMA ETAPA CONCLUIDA:**
 > - Epoch validado uma unica vez no `Receptor`; `drenar_datagramas` sem revalidacao. V2 exige epoch; V1 e o padrao.
-> - Geracao do RFCP = ator do slot LOCAL transmitido (identidade e leitura antes/depois); puppet slot 5 = destino.
+> - Correção T81: a implementação analisada em T80 ainda usava o puppet slot 5 como origem da geração; a afirmação de slot local foi prematura e o código foi corrigido/documentado em T81.
 > - Reuso no mesmo endereco: so com sinal de ciclo de vida; sem sinal = `presumida` (nao demonstrada).
 > - RFP2 exige `--sessao-id`; sessao esperada por fragmento; teste UDP com origem real.
 > - Destino da pose revalidado; mudanca aborta, desativa mailbox e restaura backup.
 > - Monitor: UIA bruta preservada; `EM_ANDAMENTO` exige CPU medida ativa.
-> - **V2 nao validada no Dolphin**; V1 de producao sem geracoes. `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite 988 passed. Detalhe: `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md`.
+> - **V2 não validada no Dolphin**; V1 de produção sem geração. `988 passed` era referência T80, não resultado T81. `REUTILIZACAO_SLOT5_COMPROVADA` = False. Detalhe: `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 79 (correcao da integracao V2) - ULTIMA ETAPA CONCLUIDA:**
 > - RFP2: epoch por pose completa; dois fragmentos = uma sequencia; repetido/cruzado recusado; marca d'agua so avanca apos validar a pose.
 > - RFCP: V1 padrao x V2 opt-in (`--epoch-v2`), sem downgrade silencioso; envio V2 com `empacotar_v2` + `RastreadorGeracoes`; epoch antes de consumir sequencia.

@@ -337,12 +337,20 @@ class LeitorUIA:
 
     def estado(self) -> tuple[bool | None, float | None, bool]:
         """(pausado?, idade_s, desatualizado?)."""
+        snapshot = self.snapshot()
+        return snapshot["estado"], snapshot["idade_s"], snapshot["desatualizado"]
+
+    def snapshot(self) -> dict:
+        # raw original fica preservado mesmo quando vencido.
         with self._lock:
             dados, quando = self._dados, self._quando
         if quando is None:
-            return None, None, True
+            return {"bruto": dados, "estado": None, "idade_s": None,
+                    "desatualizado": True}
         idade = round(time.monotonic() - quando, 3)
-        return pausa_do_json(dados), idade, idade > max(3 * self.intervalo, 3.0)
+        vencido = idade > max(3 * self.intervalo, 3.0)
+        return {"bruto": dados, "estado": None if vencido else pausa_do_json(dados),
+                "idade_s": idade, "desatualizado": vencido}
 
 
 # ------------------------------------------------------------ metricas Windows
@@ -611,10 +619,19 @@ def monitorar(pid: int, duracao: float, hz: float, saida: Path, *,
                     [log_dir] if log_dir is not None else DIRS_LOG_PADRAO),
                 "somente_leitura": True}}) + "\n")
             while time.monotonic() - t0 < duracao:
-                uia_estado, idade, desatualizado = (None, None, None)
+                uia_estado, idade, desatualizado, uia_bruto = (None, None, None, None)
                 if leitor is not None:
-                    uia_estado, idade, desatualizado = leitor.estado()
-                uia_bruto = uia_estado
+                    if hasattr(leitor, "snapshot"):
+                        estado_uia = leitor.snapshot()
+                        uia_estado = estado_uia["estado"]
+                        idade = estado_uia["idade_s"]
+                        desatualizado = estado_uia["desatualizado"]
+                        uia_bruto = estado_uia["bruto"]
+                    else:
+                        uia_estado, idade, desatualizado = leitor.estado()
+                        uia_bruto = getattr(leitor, "_dados", None)
+                if desatualizado:
+                    uia_estado = None
                 estado_pausa = resolver_pausa(
                     uia_ativo=leitor is not None, uia_estado=uia_estado,
                     pausa_cli=pausa_conhecida,
