@@ -12,6 +12,7 @@ sys.path.insert(0, str(RAIZ / "02-implementacao/C-dolphin/ponte-real"))
 
 import protocolo_coop as P  # noqa: E402
 import endpoint_pose as E  # noqa: E402
+import endpoint_coop as EC  # noqa: E402
 from epoch_bridge import (  # noqa: E402
     Envelope, MarcaEpoch, RastreadorGeracoes, validar_fragmentos_pose,
 )
@@ -62,8 +63,41 @@ def _pacote(seq=1, cena=0, ator=0, ger_cena=0, ger_ator=0, ms=AGORA, versao=2,
 
 
 def _receptor(modo="v2", epoch=None, sessao=SESSAO):
+    if modo == "v2" and epoch is None:
+        epoch = MarcaEpoch()
     return P.Receptor(sessao, 0, relogio=lambda: AGORA / 1000.0, modo=modo,
                       epoch=epoch)
+
+
+def test_receptor_v2_sem_epoch_e_recusado():
+    import pytest
+    with pytest.raises(P.ProtocoloErro, match="epoch"):
+        P.Receptor(SESSAO, 0, modo="v2")
+
+
+def test_receptor_v2_com_epoch_e_permitido():
+    assert _receptor("v2", MarcaEpoch()) is not None
+
+
+def test_receptor_v1_sem_epoch_e_permitido():
+    assert _receptor("v1") is not None
+
+
+def test_receptor_v1_com_epoch_e_recusado():
+    import pytest
+    with pytest.raises(P.ProtocoloErro, match="epoch"):
+        P.Receptor(SESSAO, 0, modo="v1", epoch=MarcaEpoch())
+
+
+def test_processo_reiniciado_nao_reusa_sessao_silenciosamente():
+    r = _receptor("v2")
+    assert r.aceitar(_pacote(seq=500)) is not None
+    # mesmo sessao + sequencia reiniciada: recusado como ordem (nao ha reset oculto)
+    assert r.aceitar(_pacote(seq=0)) is None
+    assert r.rejeitados["ordem"] == 1
+    # reinicio real = nova sessao
+    novo = _receptor("v2", sessao=b"\x44" * 16)
+    assert novo.aceitar(_pacote(seq=0, sessao=b"\x44" * 16)) is not None
 
 
 def test_v2_nao_passa_sem_validacao_no_modo_v1():
@@ -94,6 +128,37 @@ def test_receptor_v2_rejeita_sessao_divergente():
     r = _receptor("v2")
     assert r.aceitar(_pacote(sessao=b"\x22" * 16)) is None
     assert r.rejeitados["sessao"] == 1
+
+
+def test_drenar_datagramas_caminho_de_producao_v2():
+    # socket UDP -> origem -> Receptor V2 com epoch -> drenagem -> remoto/metricas
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    peer = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.bind(("127.0.0.1", 0))
+        peer.bind(("127.0.0.1", 0))
+        sock.settimeout(0.05)
+        receptor = _receptor("v2")
+        metricas = EC.Metricas()
+
+        peer.sendto(_pacote(seq=7), sock.getsockname())
+        assert EC.drenar_datagramas(
+            sock, receptor, peer="127.0.0.1", peer_port=peer.getsockname()[1],
+            metricas=metricas, agora=AGORA / 1000.0) == 1
+        assert metricas.aceitos == 1
+        assert receptor.remoto() is not None
+        assert metricas.rejeitados.get("duplicada", 0) == 0
+
+        # duplicado REAL: a segunda recepcao e rejeitada
+        peer.sendto(_pacote(seq=7), sock.getsockname())
+        EC.drenar_datagramas(
+            sock, receptor, peer="127.0.0.1", peer_port=peer.getsockname()[1],
+            metricas=metricas, agora=AGORA / 1000.0)
+        assert metricas.rejeitados.get("duplicada", 0) == 1
+        assert metricas.aceitos == 1
+    finally:
+        sock.close()
+        peer.close()
 
 
 def test_epoch_rejeitado_nao_consome_sequencia():
@@ -183,7 +248,7 @@ def test_pose_v1_roundtrip():
 
 
 def test_pose_v2_fragmento_0_depois_1():
-    rec = E.ReceptorPoseV2()
+    rec = E.ReceptorPoseV2(SESSAO)
     a, b = _pacotes()
     assert _receber(rec, a) is None
     r = _receber(rec, b)
@@ -191,14 +256,14 @@ def test_pose_v2_fragmento_0_depois_1():
 
 
 def test_pose_v2_fragmento_1_depois_0():
-    rec = E.ReceptorPoseV2()
+    rec = E.ReceptorPoseV2(SESSAO)
     a, b = _pacotes()
     assert _receber(rec, b) is None
     assert _receber(rec, a) is not None
 
 
 def test_pose_v2_repetir_fragmento_0():
-    rec = E.ReceptorPoseV2()
+    rec = E.ReceptorPoseV2(SESSAO)
     a, _ = _pacotes()
     _receber(rec, a)
     assert _receber(rec, a) is None
@@ -206,7 +271,7 @@ def test_pose_v2_repetir_fragmento_0():
 
 
 def test_pose_v2_repetir_fragmento_1_apos_completa():
-    rec = E.ReceptorPoseV2()
+    rec = E.ReceptorPoseV2(SESSAO)
     a, b = _pacotes()
     _receber(rec, a)
     _receber(rec, b)
@@ -215,7 +280,7 @@ def test_pose_v2_repetir_fragmento_1_apos_completa():
 
 
 def test_pose_v2_geracoes_diferentes_rejeita():
-    rec = E.ReceptorPoseV2()
+    rec = E.ReceptorPoseV2(SESSAO)
     a, _ = _pacotes(ger_ator=5)
     _, b = _pacotes(ger_ator=6)
     _receber(rec, a)
@@ -224,16 +289,16 @@ def test_pose_v2_geracoes_diferentes_rejeita():
 
 
 def test_pose_v2_sessoes_diferentes_rejeita():
-    rec = E.ReceptorPoseV2()
+    rec = E.ReceptorPoseV2(SESSAO)
     a, _ = _pacotes(sessao=SESSAO)
     _, b = _pacotes(sessao=b"\x22" * 16)
     _receber(rec, a)
     assert _receber(rec, b) is None
-    assert rec.ultimo_motivo == "fragmento_cruzado"
+    assert rec.ultimo_motivo == "sessao"
 
 
 def test_pose_v2_timestamps_diferentes_rejeita():
-    rec = E.ReceptorPoseV2()
+    rec = E.ReceptorPoseV2(SESSAO)
     a, _ = _pacotes(ms=AGORA)
     _, b = _pacotes(ms=AGORA + 1)
     _receber(rec, a)
@@ -242,7 +307,7 @@ def test_pose_v2_timestamps_diferentes_rejeita():
 
 
 def test_pose_v2_fragmento_de_ator_anterior_rejeitado():
-    rec = E.ReceptorPoseV2()
+    rec = E.ReceptorPoseV2(SESSAO)
     for p in _pacotes(seq=5, ger_ator=6):
         _receber(rec, p)                       # fixa geracao 6
     for p in _pacotes(seq=6, ger_ator=5):
@@ -252,7 +317,7 @@ def test_pose_v2_fragmento_de_ator_anterior_rejeitado():
 
 
 def test_pose_v2_completa_duplicada_rejeitada():
-    rec = E.ReceptorPoseV2()
+    rec = E.ReceptorPoseV2(SESSAO)
     pacotes = _pacotes()
     for p in pacotes:
         _receber(rec, p)
@@ -261,7 +326,7 @@ def test_pose_v2_completa_duplicada_rejeitada():
 
 
 def test_pose_v2_wraparound_de_sequencia():
-    rec = E.ReceptorPoseV2()
+    rec = E.ReceptorPoseV2(SESSAO)
     for p in _pacotes(seq=0xFFFFFFFE):
         _receber(rec, p)
     r = None
@@ -278,12 +343,18 @@ def test_pose_v2_caminho_udp_completo():
         sa.bind(("127.0.0.1", 0))
         sb.bind(("127.0.0.1", 0))
         sb.settimeout(2)
+        peer_ip, peer_port = sa.getsockname()
         for pacote in _pacotes():
             sa.sendto(pacote, sb.getsockname())
-        rec, poses = E.ReceptorPoseV2(), []
+        rec, poses = E.ReceptorPoseV2(SESSAO), []
         for _ in range(2):
-            dados, _ = sb.recvfrom(4096)
-            info = _info(dados)
+            dados, origem = sb.recvfrom(4096)
+            assert origem == (peer_ip, peer_port)
+            info, motivo = E.validar_pacote_v2(
+                dados, origem=origem, peer=peer_ip, peer_port=peer_port,
+                jogador_local=0, agora_ms=AGORA, max_idade_ms=2000,
+                ultima_seq=None, ultimo_ms=None)
+            assert info is not None, motivo
             r = rec.receber(info)
             if r is not None:
                 poses.append(r)
@@ -293,6 +364,38 @@ def test_pose_v2_caminho_udp_completo():
     finally:
         sa.close()
         sb.close()
+
+
+def test_pose_v2_origem_divergente():
+    pacote = _pacotes()[0]
+    for origem in (("127.0.0.2", PEER_PORT), (PEER, PEER_PORT + 1)):
+        info, motivo = E.validar_pacote_v2(
+            pacote, origem=origem, peer=PEER, peer_port=PEER_PORT,
+            jogador_local=0, agora_ms=AGORA, max_idade_ms=2000,
+            ultima_seq=None, ultimo_ms=None)
+        assert info is None and motivo == "origem"
+
+
+def test_pose_v2_sessao_esperada_divergente():
+    rec = E.ReceptorPoseV2(b"\x22" * 16)
+    info = _info(_pacotes()[0])
+    assert rec.receber(info) is None
+    assert rec.ultimo_motivo == "sessao"
+
+
+def test_pose_v2_sessao_divergente_nao_contamina_pendente():
+    rec = E.ReceptorPoseV2(SESSAO)
+    a, b = _pacotes()
+    _receber(rec, a)
+    info_b = _info(_pacotes(sessao=b"\x22" * 16)[1])
+    assert rec.receber(info_b) is None
+    assert rec.ultimo_motivo == "sessao"
+    assert _receber(rec, b) is not None      # pendente da sessao correta intacto
+
+
+def test_pose_v2_cli_exige_sessao_id():
+    assert E.main(["--pid", "1", "--jogador", "0", "--port", "1",
+                   "--peer-port", "2", "--v2"]) == 2
 
 
 def test_validar_fragmentos_pose_campos():
@@ -371,3 +474,37 @@ def test_rastreador_falha_de_leitura_nao_incrementa():
     d = r.observar(cena=None, ator=0, leitura_ok=False)
     assert d["valido"] is False
     assert (d["geracao_cena"], d["geracao_ator"]) == (0, 0)
+
+
+def test_rastreador_mesmo_endereco_com_campos_diferentes_incrementa():
+    r = RastreadorGeracoes()
+    comum = dict(cena=1, ator=0x929E8CE0, leitura_ok=True, vtable=0x80363E80,
+                 classe=0x1B, ids=(0, 0, 2), flag_260=1, estado_bloco=2)
+    r.observar(raiz=0x92A08000, **comum)
+    d = r.observar(raiz=0x92A09000, **comum)
+    assert d["geracao_ator"] == 1
+    assert d["continuidade"] == "campos_de_instancia_diferentes"
+
+
+def test_rastreador_flag_1_0_1_incrementa():
+    r = RastreadorGeracoes()
+    comum = dict(cena=1, ator=0x929E8CE0, leitura_ok=True, vtable=0x80363E80,
+                 classe=0x1B, raiz=0x92A08000, ids=(0, 0, 2), estado_bloco=2)
+    r.observar(flag_260=1, **comum)
+    d = r.observar(flag_260=0, **comum)      # despawn observado
+    assert d["geracao_ator"] == 0
+    d = r.observar(flag_260=1, **comum)      # reconstrucao observada
+    assert d["geracao_ator"] == 1
+    assert d["continuidade"] == "reconstrucao_observada"
+
+
+def test_rastreador_sem_sinal_de_ciclo_marca_presumida():
+    r = RastreadorGeracoes()
+    comum = dict(cena=1, ator=0x929E8CE0, leitura_ok=True, vtable=0x80363E80,
+                 classe=0x1B, raiz=0x92A08000, ids=(0, 0, 2), flag_260=1,
+                 estado_bloco=2)
+    r.observar(**comum)
+    d = r.observar(**comum)
+    assert d["continuidade"] == "presumida"
+    assert d["confiavel"] is False      # nao prova reuso no mesmo endereco
+    assert d["geracao_ator"] == 0

@@ -218,6 +218,45 @@ def test_resumo_em_andamento_longo():
     assert r["veredito"] == "EM_ANDAMENTO"
 
 
+def test_resumo_longo_com_cpu_desconhecida_e_indeterminado():
+    r = M.resumir([_s(0, 1, "INICIO"), _s(70, 1, "INDETERMINADO")])
+    assert r["veredito"] == "INDETERMINADO"
+
+
+def test_resumo_processo_encerrado_tem_prioridade():
+    r = M.resumir([_s(0, 1, "INICIO"), _s(1, 1, "TRAVADO_SO"),
+                   _s(2, 1, "PROCESSO_ENCERRADO")])
+    assert r["veredito"] == "PROCESSO_ENCERRADO"
+
+
+class MetricasFalsa:
+    pid = 1
+
+    def vivo(self):
+        return True
+
+    def cpu_processo(self):
+        return 1.0
+
+    def cpu_threads_detalhe(self):
+        return {}
+
+    def janela_responde(self):
+        return True
+
+    def executavel(self):
+        return "Dolphin.exe"
+
+
+def test_uia_bruta_preservada_mesmo_desatualizada():
+    a = M.amostra(MetricasFalsa(), None, None, sem_dme=True,
+                  uia={"estado": None, "bruto": True, "idade_s": 99.0,
+                       "desatualizado": True})
+    assert a["uia_estado"] is None
+    assert a["uia_estado_bruto"] is True
+    assert a["uia_desatualizado"] is True
+
+
 def test_resumo_transicao_curta():
     r = M.resumir([_s(0, 1, "INICIO"), _s(3, 1, "ATIVO_SEM_FRAME"),
                    _s(4, 2, "CARREGANDO")])

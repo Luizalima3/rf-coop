@@ -6,6 +6,14 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 80 (auditoria final dos endpoints V2) - ULTIMA ETAPA CONCLUIDA:**
+> - Dupla validacao do epoch removida: `drenar_datagramas` nao revalida; o `Receptor` e o unico responsavel (teste integrado do caminho de producao).
+> - `Receptor(modo="v2")` EXIGE epoch; V1 continua o padrao e nao aceita epoch. Reinicio de processo exige sessao nova (mesma sessao + seq reiniciada = `ordem`).
+> - Geracao do RFCP vem do ator do SLOT LOCAL transmitido (nao do puppet slot 5), com identidade e leitura antes/depois. Reuso no mesmo endereco so e detectado com sinal de ciclo de vida; sem sinal = continuidade `presumida` (nao demonstrada).
+> - RFP2: `--v2` exige `--sessao-id`; sessao esperada comparada por fragmento; teste UDP valida a origem real (IP/porta).
+> - Pose: origem/destino revalidados por ciclo; mudanca de destino desativa a mailbox, interrompe e restaura o backup.
+> - Monitor: JSON bruto da UIA preservado; `EM_ANDAMENTO` exige CPU medida ativa, senao `INDETERMINADO`.
+> - **V2 nao validada no Dolphin**; V1 de producao sem geracoes. `REUTILIZACAO_SLOT5_COMPROVADA` = **False**. Suite **988 passed**. Detalhe: `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 79 (correcao da integracao V2) - ULTIMA ETAPA CONCLUIDA:**
 > - RFP2: validacao de epoch por **POSE COMPLETA** (`ReceptorPoseV2`); os dois fragmentos compartilham a sequencia; repetido/cruzado recusado; a marca d'agua so avanca apos a pose validada (antes o fragmento 1 era recusado como duplicado).
 > - RFCP: modos explicitos **V1 (padrao)** e **V2 (`--epoch-v2`)**; V1 nao aceita V2 sem validacao e V2 nao faz downgrade para V1. O envio V2 usa `empacotar_v2` + `RastreadorGeracoes` (cena/ator); leitura falha NAO envia zeros.

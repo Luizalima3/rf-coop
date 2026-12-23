@@ -188,39 +188,76 @@ class MarcaEpoch:
 class RastreadorGeracoes:
     """Deriva geracoes LOCAIS de cena/ator para o remetente V2.
 
-    Fontes ja documentadas: a cena do jogo (`cena`) e o ponteiro do ator no
-    pool. Uma mudanca de ponteiro e tratada como OUTRA instancia (conservador),
-    nao como prova de reconstrucao. Falha de leitura NAO incrementa geracao e
-    marca o estado invalido - o chamador nao deve enviar V2.
+    A geracao pertence ao ator cuja posicao e serializada (slot local), nao ao
+    puppet remoto. Sinais de ciclo de vida (ator, vtable/classe/raiz/ids, flag
+    +0x260 1->0->1) incrementam a geracao. Leitura invalida NAO incrementa e
+    marca o estado invalido (o chamador nao envia V2).
+
+    LIMITACAO: se um ator for destruido e reconstruido no MESMO endereco sem que
+    nenhum campo observado mude, a continuidade nao e demonstravel - o campo
+    `continuidade` fica "presumida" (nunca "demonstrada").
     """
     geracao_cena: int = 0
     geracao_ator: int = 0
     cena: int | None = None
     ator: int | None = None
+    assinatura: tuple | None = None
+    flag_260: int | None = None
+    aguardando_reconstrucao: bool = False
+    continuidade: str = "desconhecida"
     valido: bool = False
     motivo: str = "sem leitura"
 
-    def observar(self, *, cena, ator, leitura_ok: bool) -> dict:
-        if not leitura_ok or cena is None or ator is None:
-            self.valido = False
-            self.motivo = "leitura invalida"
-        elif not isinstance(ator, int) or ator <= 0:
-            self.valido = False
-            self.motivo = "ator ilegivel (nao incrementa geracao)"
-        else:
-            if self.cena is None:
-                self.cena, self.ator = cena, ator
-            elif cena != self.cena:
-                self.geracao_cena += 1
-                self.geracao_ator += 1
-                self.cena, self.ator = cena, ator
-            elif ator != self.ator:
-                # outra instancia no slot; conservador para o epoch
-                self.geracao_ator += 1
-                self.ator = ator
-            self.valido = True
-            self.motivo = "ok"
+    def estado(self) -> dict:
         return {"valido": self.valido, "motivo": self.motivo,
                 "geracao_cena": self.geracao_cena,
                 "geracao_ator": self.geracao_ator,
-                "cena": self.cena, "ator": self.ator}
+                "cena": self.cena, "ator": self.ator,
+                "continuidade": self.continuidade,
+                "confiavel": self.continuidade != "presumida"}
+
+    def observar(self, *, cena, ator, leitura_ok: bool, vtable=None, classe=None,
+                 raiz=None, ids=None, flag_260=None,
+                 estado_bloco=None) -> dict:
+        if not leitura_ok or cena is None or ator is None:
+            self.valido = False
+            self.motivo = "leitura invalida"
+            return self.estado()
+        if not isinstance(ator, int) or isinstance(ator, bool) or ator <= 0:
+            self.valido = False
+            self.motivo = "ator ilegivel (nao incrementa geracao)"
+            return self.estado()
+        assinatura = (vtable, classe, raiz,
+                      tuple(ids) if ids is not None else None, estado_bloco)
+        if self.cena is None:
+            self.cena, self.ator, self.assinatura = cena, ator, assinatura
+            self.flag_260 = flag_260
+            self.continuidade = "inicial"
+        elif cena != self.cena:
+            self.geracao_cena += 1
+            self.geracao_ator += 1
+            self.aguardando_reconstrucao = False
+            self.continuidade = "mudanca_de_cena"
+            self.cena, self.ator, self.assinatura = cena, ator, assinatura
+            self.flag_260 = flag_260
+        else:
+            if flag_260 == 0 and self.flag_260 == 1:
+                self.aguardando_reconstrucao = True
+            if ator != self.ator:
+                self.geracao_ator += 1
+                self.continuidade = "ponteiro_diferente"
+            elif self.aguardando_reconstrucao and flag_260 == 1:
+                self.geracao_ator += 1
+                self.continuidade = "reconstrucao_observada"
+                self.aguardando_reconstrucao = False
+            elif self.assinatura is not None and assinatura != self.assinatura:
+                # mesmos enderecos, campos de instancia diferentes: conservador
+                self.geracao_ator += 1
+                self.continuidade = "campos_de_instancia_diferentes"
+            else:
+                self.continuidade = "presumida"
+            self.ator, self.assinatura = ator, assinatura
+            self.flag_260 = flag_260
+        self.valido = True
+        self.motivo = "ok"
+        return self.estado()

@@ -38,6 +38,7 @@ RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "core"))
 
 from conexao_segura import conectar, validar_instancia  # noqa: E402
+import ownership_slot5 as OWN  # noqa: E402
 from epoch_bridge import (  # noqa: E402
     Envelope, MarcaEpoch, seq_mais_nova, validar_fragmentos_pose,
 )
@@ -78,6 +79,37 @@ def _base_entradas(d, slot):
         return None
     r = _u32(d, p + 0x70)
     return _u32(d, r + 0x38) if r else None
+
+
+def identidade_do_slot(d, slot: int) -> dict:
+    """Identidade + estado do bloco do ator no slot (leitura pura)."""
+    i = OWN.ler_identidade(OWN.SessaoBytes(d), slot)
+    try:
+        i["estado_bloco"] = _u32(
+            d, L.ATOR_ESTADO_BLOCO + slot * L.ATOR_ESTADO_STRIDE + L.ATOR_ESTADO_OFF)
+    except Exception:  # noqa: BLE001
+        i["estado_bloco"] = None
+    return i
+
+
+def base_do_ator(d, ator: int | None):
+    if not ator:
+        return None
+    raiz = _u32(d, ator + 0x70)
+    return _u32(d, raiz + 0x38) if raiz else None
+
+
+def avaliar_origem(d, slot: int, base_esperada) -> tuple[dict, int | None, list[str]]:
+    """Valida o ator de ORIGEM antes de ler pose/yaw."""
+    i = identidade_do_slot(d, slot)
+    motivos = OWN.avaliar_identidade(i, exigir_vivo=True)
+    if i.get("estado_bloco") != 2:
+        motivos.append("estado do bloco %r != ativo 2" % (i.get("estado_bloco"),))
+    base = base_do_ator(d, i.get("ator")) if i.get("valida") else None
+    if base != base_esperada:
+        motivos.append("base de entradas mudou (0x%08X != 0x%08X)"
+                       % (base or 0, base_esperada or 0))
+    return i, base, motivos
 
 
 def ler_pose(d, base) -> bytes:
@@ -270,8 +302,11 @@ class ReceptorPoseV2:
     - um fragmento invalido nunca consome a sequencia.
     """
 
-    def __init__(self, marca: MarcaEpoch | None = None):
+    def __init__(self, sessao_esperada: bytes, marca: MarcaEpoch | None = None):
+        if not isinstance(sessao_esperada, (bytes, bytearray)) or len(sessao_esperada) != 16:
+            raise ValueError("sessao_esperada deve ter 16 bytes (contrato RFP2)")
         self.marca = marca or MarcaEpoch()
+        self.sessao_esperada = bytes(sessao_esperada)
         self.pendente: dict | None = None
         self.ultimo_motivo = "ok"
         self.estatisticas = {"aceitas": 0, "rejeitadas": 0, "incompletas": 0}
@@ -288,6 +323,9 @@ class ReceptorPoseV2:
 
     def receber(self, info: dict) -> dict | None:
         env = self._envelope(info)
+        # sessao esperada ANTES de tocar no pendente
+        if env.sessao != self.sessao_esperada:
+            return self._rejeitar("sessao")
         ok, motivo = self.marca.avaliar(env)      # NAO muda a marca d'agua
         if not ok:
             return self._rejeitar(motivo)
@@ -377,9 +415,12 @@ def main(argv=None) -> int:
     p.add_argument("--v2", action="store_true",
                    help="experimental: cabecalho V2 com sessao/geracao de cena/ator")
     p.add_argument("--sessao-id", default=None,
-                   help="id da sessao para o V2 (igual nos dois endpoints)")
+                   help="id da sessao para o V2 (OBRIGATORIO com --v2; igual nos dois endpoints)")
     p.add_argument("--manter", action="store_true")
     a = p.parse_args(argv)
+    if a.v2 and not a.sessao_id:
+        print("ERRO: --v2 exige --sessao-id (contrato explicito de sessao)")
+        return 2
 
     d = conectar(a.pid)
     print("endpoint de pose: jogador=%d pid=%d bind=%s:%d peer=%s:%d"
@@ -398,7 +439,6 @@ def main(argv=None) -> int:
         return 1
     cave = CAVE_BIN.read_bytes()
     p5 = _u32(d, POOL + SLOT_PUPPET * 4)
-    p0 = _u32(d, POOL)
     backup = _backup(d, a.pid, p5)
     EVID.mkdir(parents=True, exist_ok=True)
     caminho = EVID / ("endpoint_pose_backup_%d_%s.json"
@@ -420,53 +460,73 @@ def main(argv=None) -> int:
     print("cave instalada: vtable 0x%08X -> 0x%08X (pacotes de %d B)"
           % (VTABLE_ENTRADA, CAVE, CABECALHO.size + TAM_PARTE))
 
-    seq, enviados, recebidos, aplicados = 0, 0, 0, 0
+    seq, enviados, recebidos, aplicados, bloqueados = 0, 0, 0, 0, 0
+    abortar = False
     ultima_seq, ultimo_ms = None, None
     remontador = Remontador()
-    receptor_v2 = ReceptorPoseV2() if a.v2 else None
     sessao_pose = None
     if a.v2:
-        import uuid
-        sessao_id = a.sessao_id or uuid.uuid4().hex
-        if not a.sessao_id:
-            print(f"AVISO: --sessao-id omitido; gerado {sessao_id!r}. "
-                  f"Use --sessao-id {sessao_id} no outro endpoint.", flush=True)
-        sessao_pose = hashlib.sha256(sessao_id.encode()).digest()[:16]
-    ger_cena_env = ger_ator_env = 0
-    p0_anterior = cena_anterior = None
+        sessao_pose = hashlib.sha256(a.sessao_id.encode()).digest()[:16]
+    receptor_v2 = ReceptorPoseV2(sessao_esperada=sessao_pose) if a.v2 else None
+    rastreador = RastreadorGeracoes() if a.v2 else None
     buffer = BufferPose(a.interpolar_ms) if a.interpolar_ms > 0 else None
     yaw_pendente = None
     ultima = None
     rejeitados: dict[str, int] = {}
     t0 = time.time()
     proximo_log, proximo_envio = 0.0, 0.0
+    def destino_valido() -> tuple[bool, list[str]]:
+        i = identidade_do_slot(d, SLOT_PUPPET)
+        m = OWN.avaliar_identidade(i, exigir_vivo=True)
+        if i.get("estado_bloco") != 2:
+            m.append("estado do bloco %r != ativo 2" % (i.get("estado_bloco"),))
+        if i.get("ator") != p5 or base_do_ator(d, i.get("ator")) != base_p:
+            m.append("puppet/base mudou desde a instalacao")
+        return not m, m
+
     try:
         while time.time() - t0 < a.segundos:
             agora = time.time() - t0
             if agora >= proximo_envio:
-                pose = ler_pose(d, base_j)
-                p0_atual = _u32(d, POOL)
                 cena_atual = _u32(d, CENA)
-                if cena_anterior is not None and cena_atual != cena_anterior:
-                    ger_cena_env += 1
-                    ger_ator_env += 1
-                cena_anterior = cena_atual
-                if p0_anterior is not None and p0_atual != p0_anterior:
-                    ger_ator_env += 1
-                p0_anterior = p0_atual
-                yaw = struct.unpack(">f", d.read_bytes(p0_atual + 0x14, 4))[0]
+                ident_antes, base_atual, motivos_origem = avaliar_origem(d, slot, base_j)
+                pose = yaw = None
+                if not motivos_origem:
+                    pose = ler_pose(d, base_atual)
+                    yaw = struct.unpack(
+                        ">f", d.read_bytes(ident_antes["ator"] + 0x14, 4))[0]
+                    ident_depois = identidade_do_slot(d, slot)
+                    if (ident_depois.get("ator") != ident_antes.get("ator")
+                            or base_do_ator(d, ident_depois.get("ator")) != base_atual):
+                        motivos_origem.append(
+                            "identidade mudou durante a leitura de pose/yaw")
+                origem_ok = not motivos_origem
                 ms_envio = int(time.time() * 1000)
+                pacotes: list[bytes] = []
                 if a.v2:
-                    pacotes = montar_pacotes_v2(
-                        a.jogador, seq, ms_envio, yaw, pose,
-                        geracao_cena=ger_cena_env, geracao_ator=ger_ator_env,
-                        sessao=sessao_pose)
-                else:
+                    g = rastreador.observar(
+                        cena=cena_atual, ator=ident_antes.get("ator"),
+                        leitura_ok=origem_ok, vtable=ident_antes.get("vtable"),
+                        classe=ident_antes.get("classe"), raiz=ident_antes.get("raiz"),
+                        ids=ident_antes.get("ids"),
+                        flag_260=ident_antes.get("flag_260"),
+                        estado_bloco=ident_antes.get("estado_bloco"))
+                    if g["valido"]:
+                        pacotes = montar_pacotes_v2(
+                            a.jogador, seq, ms_envio, yaw, pose,
+                            geracao_cena=g["geracao_cena"],
+                            geracao_ator=g["geracao_ator"], sessao=sessao_pose)
+                    else:
+                        bloqueados += 1
+                elif origem_ok:
                     pacotes = montar_pacotes(a.jogador, seq, ms_envio, yaw, pose)
+                else:
+                    bloqueados += 1
                 for pacote in pacotes:
                     sock.sendto(pacote, (a.peer, a.peer_port))
                     enviados += 1
-                seq += 1
+                if pacotes:
+                    seq += 1
                 proximo_envio += 1.0 / a.hz
             try:
                 while True:
@@ -498,6 +558,16 @@ def main(argv=None) -> int:
                         recebidos += 1
                         completa, yaw = remontador.receber(info), remontador.yaw
                     if completa is not None:
+                        ok_destino, motivos_destino = destino_valido()
+                        if not ok_destino:
+                            d.write_bytes(MB_ENABLE, struct.pack(">I", 0))
+                            d.write_bytes(MB_POSE, b"\x00" * POSE_TAM)
+                            rejeitados["destino_invalido"] = (
+                                rejeitados.get("destino_invalido", 0) + 1)
+                            print("ABORTANDO: destino da pose invalido: "
+                                  + "; ".join(motivos_destino), flush=True)
+                            abortar = True
+                            break
                         ultima = completa
                         aplicados += 1
                         if buffer is None:
@@ -511,10 +581,21 @@ def main(argv=None) -> int:
             except ConnectionResetError:
                 # Windows: datagrama anterior para porta sem listener
                 pass
+            if abortar:
+                break
             if buffer is not None:
                 agora_ms = int(time.time() * 1000)
                 suave = buffer.pose_em(agora_ms)
                 if suave is not None:
+                    ok_destino, motivos_destino = destino_valido()
+                    if not ok_destino:
+                        d.write_bytes(MB_ENABLE, struct.pack(">I", 0))
+                        d.write_bytes(MB_POSE, b"\x00" * POSE_TAM)
+                        rejeitados["destino_invalido"] = (
+                            rejeitados.get("destino_invalido", 0) + 1)
+                        print("ABORTANDO: destino da pose invalido: "
+                              + "; ".join(motivos_destino), flush=True)
+                        break
                     d.write_bytes(MB_POSE, suave)
                     if yaw_pendente is not None:
                         d.write_bytes(p5 + 0x14, struct.pack(">f", yaw_pendente))
@@ -538,8 +619,8 @@ def main(argv=None) -> int:
             print("MANTIDO; backup: %s" % caminho)
         else:
             restaurar(d, backup)
-    print("resumo: enviados=%d recebidos=%d aplicados=%d rejeitados=%s"
-          % (enviados, recebidos, aplicados, rejeitados or {}))
+    print("resumo: enviados=%d recebidos=%d aplicados=%d bloqueados=%d rejeitados=%s"
+          % (enviados, recebidos, aplicados, bloqueados, rejeitados or {}))
     return 0
 
 

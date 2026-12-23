@@ -49,7 +49,7 @@ import puppet_layout as L  # noqa: E402
 from camada_leitura import SessaoLeitura  # noqa: E402
 from conexao_segura import conectar  # noqa: E402
 import ownership_slot5 as OWN  # noqa: E402
-from epoch_bridge import Envelope, MarcaEpoch, RastreadorGeracoes  # noqa: E402
+from epoch_bridge import MarcaEpoch, RastreadorGeracoes  # noqa: E402
 from sincronizar_puppet import (  # noqa: E402
     IdentificacaoErro, LeitorDME, identificar_jogador, ler_coerente, validar_slot,
 )
@@ -162,8 +162,8 @@ class Metricas:
 
 def drenar_datagramas(sock, receptor: pc.Receptor, *, peer: str, peer_port: int,
                       metricas: Metricas, max_pacotes: int = 64,
-                      agora: float | None = None, marca=None) -> int:
-    """Drena um lote limitado, aplicando as validacoes de origem e sequencia."""
+                      agora: float | None = None) -> int:
+    """Drena um lote limitado. O epoch e responsabilidade UNICA do Receptor."""
     if max_pacotes < 1:
         raise ValueError("max_pacotes deve ser >= 1")
     processados = 0
@@ -177,14 +177,7 @@ def drenar_datagramas(sock, receptor: pc.Receptor, *, peer: str, peer_port: int,
         if (origem[0], origem[1]) != (peer, peer_port):
             metricas.rejeitados["origem"] += 1
             continue
-        msg = receptor.aceitar(dados)
-        if msg is not None and marca is not None and isinstance(msg, pc.EstadoRemotoV2):
-            ok, motivo = marca.aceitar(Envelope(
-                msg.sessao, msg.jogador, msg.geracao_cena, msg.geracao_ator,
-                msg.seq, msg.timestamp_ms))
-            if not ok:
-                metricas.rejeitados[motivo] = metricas.rejeitados.get(motivo, 0) + 1
-                continue
+        msg = receptor.aceitar(dados)   # inclui epoch/confirmacao uma unica vez
         if msg is not None:
             metricas.aceitar(msg, time.time() if agora is None else agora)
     for chave, valor in receptor.rejeitados.items():
@@ -299,8 +292,7 @@ def main(argv=None) -> int:
             # --- recepcao com validacao de origem ---
             pacotes_drenados = drenar_datagramas(
                 sock, receptor, peer=a.peer, peer_port=a.peer_port,
-                metricas=metricas, max_pacotes=a.max_pacotes_ciclo, agora=agora,
-                marca=marca)
+                metricas=metricas, max_pacotes=a.max_pacotes_ciclo, agora=agora)
             metricas.registrar_drenagem(pacotes_drenados, a.max_pacotes_ciclo)
 
             # --- estado remoto / decisao ---

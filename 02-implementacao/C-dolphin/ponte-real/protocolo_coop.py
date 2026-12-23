@@ -129,6 +129,8 @@ class Receptor:
             raise ProtocoloErro(f'modo invalido: {modo!r}')
         if epoch is not None and modo != 'v2':
             raise ProtocoloErro('epoch exige modo v2')
+        if modo == 'v2' and epoch is None:
+            raise ProtocoloErro('modo v2 exige epoch (fail-closed)')
         self.sessao = sessao
         self.jogador_local = jogador_local
         self.max_idade_ms = max_idade_ms

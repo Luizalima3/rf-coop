@@ -1,4 +1,12 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
+> **ATUALIZACAO (23/12/2026) - Tarefa 80 (auditoria final dos endpoints V2) - ULTIMA ETAPA CONCLUIDA:**
+> - Epoch validado uma unica vez no `Receptor`; `drenar_datagramas` sem revalidacao. V2 exige epoch; V1 e o padrao.
+> - Geracao do RFCP = ator do slot LOCAL transmitido (identidade e leitura antes/depois); puppet slot 5 = destino.
+> - Reuso no mesmo endereco: so com sinal de ciclo de vida; sem sinal = `presumida` (nao demonstrada).
+> - RFP2 exige `--sessao-id`; sessao esperada por fragmento; teste UDP com origem real.
+> - Destino da pose revalidado; mudanca aborta, desativa mailbox e restaura backup.
+> - Monitor: UIA bruta preservada; `EM_ANDAMENTO` exige CPU medida ativa.
+> - **V2 nao validada no Dolphin**; V1 de producao sem geracoes. `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite 988 passed. Detalhe: `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 79 (correcao da integracao V2) - ULTIMA ETAPA CONCLUIDA:**
 > - RFP2: epoch por pose completa; dois fragmentos = uma sequencia; repetido/cruzado recusado; marca d'agua so avanca apos validar a pose.
 > - RFCP: V1 padrao x V2 opt-in (`--epoch-v2`), sem downgrade silencioso; envio V2 com `empacotar_v2` + `RastreadorGeracoes`; epoch antes de consumir sequencia.

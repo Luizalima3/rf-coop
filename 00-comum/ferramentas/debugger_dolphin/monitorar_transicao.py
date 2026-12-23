@@ -159,7 +159,11 @@ def resumir(amostras: list[dict], *, referencia_longa: float = REFERENCIA_LONGA)
     elif retomadas and maior >= referencia_longa:
         veredito = "TRANSICAO_LENTA"
     elif em_curso >= referencia_longa:
-        veredito = "EM_ANDAMENTO"
+        # "em andamento" exige ATIVIDADE medida (CPU ativa); frame parado com
+        # CPU desconhecida NAO e progresso.
+        em = next((s for s in pausas if not s["retomou"]), None)
+        veredito = ("EM_ANDAMENTO" if em and "ATIVO_SEM_FRAME" in em["classes"]
+                    else "INDETERMINADO")
     elif classes.get("INDETERMINADO"):
         veredito = "INDETERMINADO"
     elif pausas:

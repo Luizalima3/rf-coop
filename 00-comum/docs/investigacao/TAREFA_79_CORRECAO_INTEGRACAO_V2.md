@@ -1,5 +1,7 @@
 # TAREFA 79 - CORRECAO DA INTEGRACAO V2, EPOCH E DIAGNOSTICOS
 
+> **CORRECAO (T80):** auditoria posterior removeu a dupla validacao do epoch em `drenar_datagramas`, exigiu epoch no modo V2, fixou a sessao esperada do RFP2 e ligou a geracao ao ator do slot LOCAL transmitido (nao ao puppet remoto). A V2 segue nao validada no Dolphin. Ver `TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md`.
+
 > Data: 23/12/2026. Legenda: C = confirmado estaticamente · D = confirmado dinamicamente · H = hipotese · P = pendente · R = refutado.
 > **HEAD inicial:** `82347217`. **HEAD final:** o commit que publica este relatorio.
 > **Exclusivamente offline:** nenhum Dolphin foi aberto; nenhuma ROM/savestate; nenhuma escrita na RAM; nenhuma cave/hook; nenhum cache JIT. `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**.

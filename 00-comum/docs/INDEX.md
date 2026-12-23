@@ -1,7 +1,7 @@
 # Documentação RF-Coop — Índice Oficial
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-23 · **Versão:** 2.5
+> **Última atualização:** 2026-12-23 · **Versão:** 2.6
 > **Projeto:** RF-Coop — POC Memory-Sync para Rune Factory Frontier NTSC-U<br>
 > **Arquitetura ativa:** dois Dolphins independentes + bridge UDP + puppet local; não é multiplayer jogável ainda
 
@@ -18,7 +18,8 @@
 | `RECONCILIACAO_DOCS_PASTA_LEGADO.md` | Reconciliação da pasta `docs/` (legado) com `00-comum/docs/` | 🟡 Importante |
 | `LOG.md` | Cronologia completa de sessões (histórico bruto) | 🟢 Referência |
 | `ESTADO_ATUAL.md` | Registro histórico de sessões (preservado, não alterado) | 🟢 Histórico |
-| `investigacao/TAREFA_79_CORRECAO_INTEGRACAO_V2.md` | **Estado mais recente**: RFP2 por pose completa, modos V1/V2 explícitos, epoch antes da sequência e correções do monitor | 🔴 **Decisão corrente** |
+| `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md` | **Estado mais recente**: epoch único, geração do ator local, sessão RFP2, revalidação de pose e telemetria | 🔴 **Decisão corrente** |
+| `investigacao/TAREFA_79_CORRECAO_INTEGRACAO_V2.md` | RFP2 por pose completa, modos V1/V2 explícitos, epoch antes da sequência | 🟡 Referência |
 | `investigacao/TAREFA_78_AUDITORIA_CORRETIVA_T77.md` | Correções do monitor, ciclo de vida fail-closed, epoch V2 opt-in e limite da bridge | 🟡 Referência |
 | `investigacao/TAREFA_77_MONITOR_TRANSICAO_E_CICLO_VIDA_PUPPET.md` | Monitor de transição/pausa, ciclo de vida do puppet, matriz de teste e hook de lifecycle (corrigida pela T78) | 🟡 Referência |
 | `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md` | Sessão P4: despawn modo 0 medido `2/2/1 -> 1/1/0`; pausa da transição; reconstrução pendente | 🔴 Referência de estado |
@@ -150,6 +151,7 @@
 │   ├── RELATORIO_SESSAO_20261215_FASE_B.md  # Execução 2 fase B: carga por teclado OK, jogo não chegou ao estado jogável (15/12)
 │
 ├── investigacao/                 # Investigações técnicas detalhadas
+│   ├── TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md     # Epoch unico, geracao do ator local, sessao RFP2 (23/12)
 │   ├── TAREFA_79_CORRECAO_INTEGRACAO_V2.md           # RFP2 por pose completa, modos V1/V2, epoch antes da sequencia (23/12)
 │   ├── TAREFA_78_AUDITORIA_CORRETIVA_T77.md          # Correcoes do monitor, ciclo de vida fail-closed e epoch V2 (23/12)
 │   ├── TAREFA_77_MONITOR_TRANSICAO_E_CICLO_VIDA_PUPPET.md  # Monitor de transicao + ciclo de vida com epoch (23/12)
