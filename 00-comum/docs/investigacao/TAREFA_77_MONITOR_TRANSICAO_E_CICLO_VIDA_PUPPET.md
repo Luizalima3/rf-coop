@@ -66,9 +66,10 @@ Respostas:
 - **Mensagem de Wii Remote?** Existiu (T76, D), mas **causalidade nao provada** (H).
 - **O frame voltou a avancar?** A: sim. B/C: nao observado (capturas truncadas).
 - **Duracao integral?** Somente A.
-- **Application Hang 1002?** Ocorreu apenas na tentativa POSTERIOR (T76 §8, 01:19:50), nao nestas tres capturas (D).
+- **Application Hang 1002?** **NAO** nas tres capturas. Consulta ao log de Aplicativos (23/12, 00:50-01:40): nenhum evento `Application Hang` nos intervalos das pausas (00:58, 01:07, 01:09). Os `AppHangB1`/1002 aparecem as **01:19:50** e **01:33:55**, nas tentativas POSTERIORES (D). Ou seja, as pausas de 57/104/218 s ocorreram **sem hang registrado pelo Windows**; a de 57 s retomou sozinha. Isso afasta "janela nao responsiva" como explicacao dessas pausas, mas nao a elimina (o evento pode nao ser registrado se o processo nao for encerrado).
+- **Logs do Dolphin?** O unico `dolphin.log` esta em `AppData/Roaming/Dolphin Emulator/Logs` e foi escrito em 22/12 00:59 - **nao cobre** a sessao de 23/12. Sem logs disponiveis (P).
 
-Conclusao: nao ha evidencia de que o patch B cause a pausa; ha uma transicao lenta (>= 57 s) que ainda nao foi esperada ate o fim nas condicoes com puppet. Faltam: CPU por processo/thread, responsividade da janela, janelas modais, logs do Dolphin, estado de pausa e captura longa o bastante para ver a retomada.
+Conclusao: nao ha evidencia de que o patch B cause a pausa; ha uma transicao lenta (>= 57 s) que ainda nao foi esperada ate o fim nas condicoes com puppet. Faltam: CPU por processo/thread, responsividade da janela em tempo real, janelas modais, estado de pausa e captura longa o bastante para ver a retomada. Logs do Dolphin nao existem para a sessao (P).
 
 ## 4. P3 - matriz de teste controlado (procedimento)
 Pre-requisitos: mesma ISO, mesmo executavel Dolphin, mesmo perfil/configuracao (salvo a variavel testada), mesmo savestate/ponto inicial e mesmo caminho de transicao.
