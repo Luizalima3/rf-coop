@@ -1,4 +1,11 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
+> **ATUALIZACAO (22/12/2026) - Tarefa 72 (origem do deslocamento do ator) - ULTIMA ETAPA CONCLUIDA:**
+> - `FUN_800625B8` = **integrador de transformacao visual** (C): le a raiz visual `+0x70` via `FUN_80031CF8(...,0x1D)`, pega a translacao do no (`+0x48`), grava em `+0xD4..+0xDC` e atualiza a posicao; NAO e o produtor do deslocamento.
+> - Escritores de `+0x90`: resets para `DAT_804890C8` (pool[0] e atores), tabela estatica `0x803D1A04` (`decomp_007.c:44`), `param_2[2]` (`:63`), copia de `+0x1C` (`decomp_004.c:16053`). Qual roda por frame = **P**.
+> - `DAT_804890C8..D0` sao usadas como ENDERECO de argumento (leitura), nao escrita -> provaveis constantes/defaults (H).
+> - `0x804B9DA0` = gerenciador de scripts/mensagens; NAO e o corpo do Raguna (separados).
+> - Evidencia historica de watchpoint em `pool[7]+0x84` PC `0x80062890` = dinamica HISTORICA, nao nova.
+> - Detalhe: `investigacao/TAREFA_72_ORIGEM_DESLOCAMENTO_ATOR.md`.
 > **ATUALIZACAO (22/12/2026) - Tarefa 71 (transformacao do ator e escritor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
 > - Offsets: `+0x10/+0x14/+0x18` = ROTACAO (o watchpoint da T70 mirava o campo errado); `+0x84..8C` = translacao da composicao; `+0x04..0C` = mundo.
 > - `FUN_800ED694` = estado ANGULAR por script (reclassificada; nao escreve posicao).

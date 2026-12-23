@@ -33,6 +33,7 @@ O objetivo de longo prazo é permitir que duas pessoas cooperem com personagens 
 Cada marco precisa de validação apropriada: os testes offline não provam comportamento visual ou funcionamento dentro do Dolphin.
 
 ## Estado atual
+> **T72 (22/12/2026):** `FUN_800625B8` e o integrador da transformacao visual (nó `+0x70`), não o produtor do deslocamento; os escritores de `+0x90` foram inventariados mas qual roda por frame segue PENDENTE. Detalhe: `00-comum/docs/investigacao/TAREFA_72_ORIGEM_DESLOCAMENTO_ATOR.md`.
 > **T71 (22/12/2026):** `+0x10/+0x14/+0x18` sao ROTACAO (nao posicao); o alvo do watchpoint e `+0x84`; `FUN_800ED694` = estado angular por script; `FUN_80064C6C` e polimorfica (Player +0x50 = `FUN_800B5018`); ferramenta de watchpoint corrigida (11 testes). Escritor real da translacao segue PENDENTE. Detalhe: `00-comum/docs/investigacao/TAREFA_71_TRANSFORMACAO_ATOR_E_ESCRITOR_LOCOMOCAO.md`.
 > **T70 (22/12/2026):** `capturar_watchpoint.py` ganhou `--tamanho-watchpoint` (4 B para campo float isolado; +7 testes). Origem do motion e escritor da locomocao seguem PENDENTES (sem stub GDB). Detalhe: `00-comum/docs/investigacao/TAREFA_70_ORIGEM_MOTION_E_ESCRITOR_LOCOMOCAO.md`.
 > **T69 (22/12/2026):** `FUN_800F33F8` seleciona o motion do ator (`ator+0x138`) a partir da tabela `def+0x0C`; o escritor real da posicao na locomocao normal segue PENDENTE (sem stub GDB nesta sessao). Detalhe: `00-comum/docs/investigacao/TAREFA_69_ESCRITOR_REAL_DA_LOCOMOCAO.md`.
