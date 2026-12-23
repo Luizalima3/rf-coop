@@ -38,9 +38,14 @@ RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "core"))
 
 from conexao_segura import conectar, validar_instancia  # noqa: E402
+from epoch_bridge import Envelope, MarcaEpoch, validar_fragmentos_pose  # noqa: E402
 
 MAGIC = b"RFP1"
 CABECALHO = struct.Struct(">4sIIQfB")     # magic, jogador, seq, ms, yaw, parte
+MAGIC_V2 = b"RFP2"
+# V2 opt-in: acrescenta geracao de cena, geracao de ator e sessao (16 B).
+CABECALHO_V2 = struct.Struct(">4sIIQfBII16s")
+CENA = 0x805706E8
 VTABLE_ENTRADA = 0x80363ECC
 FUN_80064B54 = 0x80064B54
 CAVE = 0x8040C000
@@ -85,6 +90,20 @@ def montar_pacotes(jogador: int, seq: int, ms: int, yaw: float,
     if len(pose) != POSE_TAM:
         raise ValueError("pose com %d bytes (esperado %d)" % (len(pose), POSE_TAM))
     return [CABECALHO.pack(MAGIC, jogador, seq, ms, yaw, parte) +
+            pose[parte * TAM_PARTE:(parte + 1) * TAM_PARTE]
+            for parte in range(PARTES)]
+
+
+def montar_pacotes_v2(jogador: int, seq: int, ms: int, yaw: float, pose: bytes, *,
+                      geracao_cena: int, geracao_ator: int,
+                      sessao: bytes) -> list[bytes]:
+    """V2 opt-in: os dois fragmentos carregam a MESMA identidade e amostra."""
+    if len(pose) != POSE_TAM:
+        raise ValueError("pose com %d bytes (esperado %d)" % (len(pose), POSE_TAM))
+    if len(sessao) != 16:
+        raise ValueError("sessao deve ter 16 bytes")
+    return [CABECALHO_V2.pack(MAGIC_V2, jogador, seq, ms, yaw, parte,
+                              geracao_cena, geracao_ator, sessao) +
             pose[parte * TAM_PARTE:(parte + 1) * TAM_PARTE]
             for parte in range(PARTES)]
 
@@ -184,6 +203,39 @@ def validar_pacote(dados: bytes, *, origem, peer: str, peer_port: int,
             "novo": novo}, "ok"
 
 
+def validar_pacote_v2(dados: bytes, *, origem, peer: str, peer_port: int,
+                      jogador_local: int, agora_ms: int, max_idade_ms: int,
+                      ultima_seq: int | None,
+                      ultimo_ms: int | None) -> tuple[dict | None, str]:
+    """V2: mesmas validacoes da V1 + identidade (sessao/cena/ator) por fragmento."""
+    if origem[0] != peer or origem[1] != peer_port:
+        return None, "origem"
+    if len(dados) != CABECALHO_V2.size + TAM_PARTE:
+        return None, "tamanho"
+    (magic, jog, seq, ms, yaw, parte, ger_cena, ger_ator,
+     sessao) = CABECALHO_V2.unpack(dados[:CABECALHO_V2.size])
+    if magic != MAGIC_V2:
+        return None, "magic"
+    if jog == jogador_local:
+        return None, "proprio"
+    if parte >= PARTES:
+        return None, "parte"
+    idade = agora_ms - ms
+    if idade > max_idade_ms or idade < -max_idade_ms:
+        return None, "idade"
+    novo = True
+    if ultima_seq is not None:
+        delta = _seq_mais_nova(seq, ultima_seq)
+        reinicio = delta < 0 and ultimo_ms is not None and ms > ultimo_ms
+        if delta < 0 and not reinicio:
+            return None, "ordem"
+        novo = delta > 0 or reinicio
+    return {"jogador": jog, "seq": seq, "ms": ms, "yaw": yaw, "parte": parte,
+            "payload": dados[CABECALHO_V2.size:], "idade_ms": idade,
+            "novo": novo, "geracao_cena": ger_cena,
+            "geracao_ator": ger_ator, "sessao": sessao}, "ok"
+
+
 class Remontador:
     """Guarda os fragmentos do seq corrente e devolve a pose completa."""
 
@@ -195,6 +247,51 @@ class Remontador:
     def receber(self, info: dict) -> bytes | None:
         if self.seq != info["seq"]:
             self.seq = info["seq"]
+            self.partes = {}
+        self.partes[info["parte"]] = info["payload"]
+        self.yaw = info["yaw"]
+        if len(self.partes) == PARTES:
+            pose = b"".join(self.partes[k] for k in range(PARTES))
+            self.partes = {}
+            return pose if len(pose) == POSE_TAM else None
+        return None
+
+
+class RemontadorV2:
+    """Remonta fragmentos V2 exigindo a MESMA identidade e amostra temporal."""
+
+    def __init__(self):
+        self.chave = None
+        self.env: Envelope | None = None
+        self.partes: dict[int, bytes] = {}
+        self.yaw = None
+        self.ultimo_motivo = "ok"
+        self.cruzados = 0
+
+    @staticmethod
+    def _envelope(info: dict) -> Envelope:
+        return Envelope(info["sessao"], info["jogador"], info["geracao_cena"],
+                        info["geracao_ator"], info["seq"], info["ms"])
+
+    @staticmethod
+    def _chave(env: Envelope) -> tuple:
+        return (env.sessao, env.jogador, env.geracao_cena, env.geracao_ator,
+                env.sequencia, env.amostra_ms)
+
+    def receber(self, info: dict) -> bytes | None:
+        env = self._envelope(info)
+        chave = self._chave(env)
+        if (self.chave is not None and env.sequencia == self.chave[4]
+                and chave != self.chave):
+            motivos = (validar_fragmentos_pose(self.env, env)
+                       if self.env is not None else ["fragmentos cruzados"])
+            self.ultimo_motivo = "; ".join(motivos)
+            self.cruzados += 1
+            self.partes = {}
+            self.chave, self.env = chave, env
+            return None
+        if self.chave != chave:
+            self.chave, self.env = chave, env
             self.partes = {}
         self.partes[info["parte"]] = info["payload"]
         self.yaw = info["yaw"]
@@ -258,6 +355,10 @@ def main(argv=None) -> int:
     p.add_argument("--max-idade-ms", type=int, default=2000)
     p.add_argument("--interpolar-ms", type=int, default=0,
                    help="atraso do buffer de interpolacao de pose (0 = desligado)")
+    p.add_argument("--v2", action="store_true",
+                   help="experimental: cabecalho V2 com sessao/geracao de cena/ator")
+    p.add_argument("--sessao-id", default=None,
+                   help="id da sessao para o V2 (igual nos dois endpoints)")
     p.add_argument("--manter", action="store_true")
     a = p.parse_args(argv)
 
@@ -302,7 +403,18 @@ def main(argv=None) -> int:
 
     seq, enviados, recebidos, aplicados = 0, 0, 0, 0
     ultima_seq, ultimo_ms = None, None
-    remontador = Remontador()
+    remontador = RemontadorV2() if a.v2 else Remontador()
+    marca = MarcaEpoch() if a.v2 else None
+    sessao_pose = None
+    if a.v2:
+        import uuid
+        sessao_id = a.sessao_id or uuid.uuid4().hex
+        if not a.sessao_id:
+            print(f"AVISO: --sessao-id omitido; gerado {sessao_id!r}. "
+                  f"Use --sessao-id {sessao_id} no outro endpoint.", flush=True)
+        sessao_pose = hashlib.sha256(sessao_id.encode()).digest()[:16]
+    ger_cena_env = ger_ator_env = 0
+    p0_anterior = cena_anterior = None
     buffer = BufferPose(a.interpolar_ms) if a.interpolar_ms > 0 else None
     yaw_pendente = None
     ultima = None
@@ -314,9 +426,25 @@ def main(argv=None) -> int:
             agora = time.time() - t0
             if agora >= proximo_envio:
                 pose = ler_pose(d, base_j)
-                yaw = struct.unpack(">f", d.read_bytes(p0 + 0x14, 4))[0]
-                for pacote in montar_pacotes(a.jogador, seq, int(time.time() * 1000),
-                                            yaw, pose):
+                p0_atual = _u32(d, POOL)
+                cena_atual = _u32(d, CENA)
+                if cena_anterior is not None and cena_atual != cena_anterior:
+                    ger_cena_env += 1
+                    ger_ator_env += 1
+                cena_anterior = cena_atual
+                if p0_anterior is not None and p0_atual != p0_anterior:
+                    ger_ator_env += 1
+                p0_anterior = p0_atual
+                yaw = struct.unpack(">f", d.read_bytes(p0_atual + 0x14, 4))[0]
+                ms_envio = int(time.time() * 1000)
+                if a.v2:
+                    pacotes = montar_pacotes_v2(
+                        a.jogador, seq, ms_envio, yaw, pose,
+                        geracao_cena=ger_cena_env, geracao_ator=ger_ator_env,
+                        sessao=sessao_pose)
+                else:
+                    pacotes = montar_pacotes(a.jogador, seq, ms_envio, yaw, pose)
+                for pacote in pacotes:
                     sock.sendto(pacote, (a.peer, a.peer_port))
                     enviados += 1
                 seq += 1
@@ -324,7 +452,8 @@ def main(argv=None) -> int:
             try:
                 while True:
                     dados, origem = sock.recvfrom(4096)
-                    info, motivo = validar_pacote(
+                    validador = validar_pacote_v2 if a.v2 else validar_pacote
+                    info, motivo = validador(
                         dados, origem=origem, peer=a.peer, peer_port=a.peer_port,
                         jogador_local=a.jogador, agora_ms=int(time.time() * 1000),
                         max_idade_ms=a.max_idade_ms, ultima_seq=ultima_seq,
@@ -334,8 +463,20 @@ def main(argv=None) -> int:
                         continue
                     if info["novo"]:
                         ultima_seq, ultimo_ms = info["seq"], info["ms"]
+                    if a.v2:
+                        env = Envelope(info["sessao"], info["jogador"],
+                                       info["geracao_cena"], info["geracao_ator"],
+                                       info["seq"], info["ms"])
+                        ok, motivo_epoch = marca.aceitar(env)
+                        if not ok:
+                            rejeitados[motivo_epoch] = rejeitados.get(motivo_epoch, 0) + 1
+                            continue
                     recebidos += 1
                     completa = remontador.receber(info)
+                    if a.v2 and completa is None and remontador.ultimo_motivo != "ok":
+                        rejeitados["fragmento_cruzado"] = (
+                            rejeitados.get("fragmento_cruzado", 0) + 1)
+                        remontador.ultimo_motivo = "ok"
                     if completa is not None:
                         ultima = completa
                         aplicados += 1

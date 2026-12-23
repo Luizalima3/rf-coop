@@ -169,6 +169,28 @@ def test_guarda_contador_ilegivel():
     assert any("ilegivel" in m and "L1" in m for m in motivos)
 
 
+# --------------------------------------------------- instancia do puppet (T78)
+def test_instancia_puppet_valida():
+    assert O.avaliar_instancia_puppet(
+        ator=0x929E8CE0, esperado=0x929E8CE0, vtable=0x80363E80, vivo=1,
+        raiz=0x92A08000, estado_bloco=2, vtable_esperada=0x80363E80) == []
+
+
+def test_instancia_puppet_invalida_acumula_motivos():
+    m = O.avaliar_instancia_puppet(
+        ator=0x929E8D00, esperado=0x929E8CE0, vtable=0, vivo=0, raiz=0,
+        estado_bloco=1, vtable_esperada=0x80363E80)
+    for trecho in ("ponteiro", "vtable", "nao vivo", "raiz", "estado do bloco"):
+        assert any(trecho in x for x in m), (trecho, m)
+
+
+def test_instancia_puppet_estado_ativo_obrigatorio():
+    m = O.avaliar_instancia_puppet(
+        ator=0x929E8CE0, esperado=0x929E8CE0, vtable=0x80363E80, vivo=1,
+        raiz=0x92A08000, estado_bloco=0, vtable_esperada=0x80363E80)
+    assert any("estado do bloco" in x for x in m)
+
+
 # -------------------------------------------- identidade / estabilidade / aquisicao
 def _ident(slot=5, ator=0x929E8CE0, vtable=0x80363E80, classe=0x1B,
            raiz=0x92A08000, flag=1, ids=(0, 0, 2), valida=True):

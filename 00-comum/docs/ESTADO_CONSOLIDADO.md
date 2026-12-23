@@ -1,4 +1,9 @@
 # ESTADO CONSOLIDADO - RF-Coop
+> **ATUALIZACAO (23/12/2026) - Tarefa 78 (auditoria corretiva da T77) - ULTIMA ETAPA CONCLUIDA:**
+> - Monitor corrigido (offline): estado UIA por amostra (nao pegajoso), JSON `ToggleState`, menu recolhido, UIA em thread com frequencia separada, deltas de CPU por thread, logs incrementais, prioridade de processo encerrado e distincao DME perdido x sem conexao.
+> - Maquina de ciclo de vida FAIL-CLOSED (offline): validadores obrigatorios, identidade completa do slot 5 (`estado_bloco=2` incluso), despawn so com evidencia + `2/2/1 -> 1/1/0`, transicoes concorrentes invalidam identidade, geracoes de ator/cena separadas.
+> - Epoch: **filtro isolado/experimental**. RFCP V1 segue sem geracoes; V2 (`RFCP V2`/`RFP2`) e opt-in e nao foi validada em partida real. **A bridge de producao NAO esta protegida por geracao.**
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**; reconstrucao `1/1/0 -> 2/2/1` nao medida. Suite 941 passed. Detalhe: `investigacao/TAREFA_78_AUDITORIA_CORRETIVA_T77.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefas 76/77 (sessao P4 + diagnostico da transicao) - ULTIMA ETAPA CONCLUIDA:**
 > - Despawn natural em modo 0 medido (D): `2/2/1 -> 1/1/0`; L1/L2 do Player preservados, L3 liberado. Reconstrucao `1/1/0 -> 2/2/1` = **P**; `REUTILIZACAO_SLOT5_COMPROVADA` = False.
 > - A pausa da transicao tambem ocorre SEM puppet e SEM patch B. No controle limpo retomou apos **57,31 s** (D, reanalise dos JSONL). As execucoes com puppet foram truncadas (104 s e 218 s) - nao se pode afirmar que travaram.

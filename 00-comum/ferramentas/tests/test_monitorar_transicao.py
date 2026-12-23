@@ -47,6 +47,97 @@ def test_classificar(kw, esperado):
     assert M.classificar(**kw) == esperado
 
 
+def test_estado_desconhecido_nao_vira_pausa():
+    assert M.classificar(dme_ok=True, frame_antes=5, frame_agora=5,
+                         janela_responde=True, cpu_fracao=0.0,
+                         pausa_conhecida=None) == "NUCLEO_BLOQUEADO"
+
+
+def test_pausa_detectada_e_depois_retomada():
+    # o estado NAO e pegajoso: cada amostra resolve de novo
+    seq = [M.resolver_pausa(uia_ativo=True, uia_estado=True, pausa_cli=None),
+           M.resolver_pausa(uia_ativo=True, uia_estado=False, pausa_cli=None),
+           M.resolver_pausa(uia_ativo=True, uia_estado=None, pausa_cli=None)]
+    assert seq == [True, False, None]
+
+
+@pytest.mark.parametrize("dados, esperado", [
+    ({"pid": 1, "itens": [{"nome": "Pause", "toggle": "On"}]}, True),
+    ({"pid": 1, "itens": [{"nome": "Pause", "toggle": "Off"}]}, False),
+    ({"pid": 1, "itens": [{"nome": "Play", "toggle": "On"}]}, True),
+    ({"pid": 1, "itens": [{"nome": "Pause", "toggle": None}]}, None),
+    ({"pid": 1, "itens": []}, None),
+    ({"pid": 1, "itens": [{"nome": "Outro", "toggle": "On"}]}, None),
+    (None, None),
+    ({}, None),
+])
+def test_pausa_do_json(dados, esperado):
+    assert M.pausa_do_json(dados) is esperado
+
+
+# ------------------------------------------------------------- threads
+def test_threads_top_por_delta_nao_por_acumulado():
+    r = M._deltas_threads(
+        {"threads_acumuladas": {10: 500.0, 11: 1.0}},
+        {10: 500.0, 11: 2.0, 12: 0.1})
+    assert r["threads_top"][0] == {"tid": 11, "delta_s": 1.0}
+    assert 10 not in [x["tid"] for x in r["threads_top"]]
+    assert r["threads_novas"] == [12]
+
+
+def test_threads_encerradas():
+    r = M._deltas_threads({"threads_acumuladas": {11: 2.0, 12: 0.1}}, {11: 3.0})
+    assert r["threads_encerradas"] == [12]
+    assert r["threads_novas"] == []
+
+
+# ------------------------------------------------------------------ logs
+def _seguidor(tmp_path):
+    return M.SeguidorLog([tmp_path])
+
+
+def test_log_recebendo_novas_linhas(tmp_path):
+    arq = tmp_path / "dolphin.log"
+    arq.write_text("a\nb\n", encoding="utf-8")
+    s = _seguidor(tmp_path)
+    r1 = s.atualizar()
+    assert r1["linhas_novas"] == ["a", "b"]
+    with arq.open("a", encoding="utf-8") as f:
+        f.write("c\n")
+    r2 = s.atualizar()
+    assert r2["linhas_novas"] == ["c"]
+
+
+def test_log_truncado(tmp_path):
+    arq = tmp_path / "dolphin.log"
+    arq.write_text("linha longa 1\nlinha longa 2\n", encoding="utf-8")
+    s = _seguidor(tmp_path)
+    s.atualizar()
+    arq.write_text("x\n", encoding="utf-8")
+    r = s.atualizar()
+    assert "truncado" in r["eventos"]
+    assert r["linhas_novas"] == ["x"]
+
+
+def test_log_rotacionado(tmp_path):
+    a = tmp_path / "a.log"
+    a.write_text("velho\n", encoding="utf-8")
+    s = _seguidor(tmp_path)
+    s.atualizar()
+    b = tmp_path / "b.log"
+    b.write_text("novo\n", encoding="utf-8")
+    import os
+    os.utime(b, (b.stat().st_atime + 10, b.stat().st_mtime + 10))
+    r = s.atualizar()
+    assert "rotacionado" in r["eventos"]
+    assert r["linhas_novas"] == ["novo"]
+
+
+def test_log_ausente(tmp_path):
+    r = _seguidor(tmp_path).atualizar()
+    assert r["status"] == "SEM_LOG"
+
+
 # ---------------------------------------------------------------------- resumo
 def _s(t, frame, cls):
     return {"t": t, "frame": frame, "classificacao": cls}

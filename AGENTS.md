@@ -6,12 +6,18 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 78 (auditoria corretiva da T77) - ULTIMA ETAPA CONCLUIDA:**
+> - Monitor: pausa UIA por amostra (sem ficar presa), JSON estruturado do PowerShell (`ToggleState On/Off/None`), menu recolhido em `finally` sem `Toggle()`, UIA em thread com frequencia propria e idade, deltas de CPU por thread (novas/encerradas/5 mais ativas), logs incrementais (truncamento/rotacao), prioridade de `PROCESSO_ENCERRADO` e separacao `DME_PERDIDO`/`SEM_CONEXAO`/`SEM_DME`.
+> - Ciclo de vida FAIL-CLOSED: `ALIVE` exige validador obrigatorio + identidade completa (slot, ponteiro, vtable, classe, raiz, `+0x260=1`, `estado_bloco=2`, ids e recursos); despawn exige evidencia observada + contadores `2/2/1 -> 1/1/0`; transicao concorrente invalida identidade; geracoes de ator e cena separadas; `pode_spawn` exige evidencia positiva de slot livre.
+> - Epoch: RFCP V1 inalterado; V2 opt-in com geracao de cena/ator (`protocolo_coop`), RFP2 com sessao/geracoes/amostra nos dois fragmentos (`endpoint_pose --v2`), `MarcaEpoch` no receptor; `endpoint_coop --epoch-v2` e `estado_ator=2` na identidade, e mailbox nao reativa apos reconstrucao.
+> - **A bridge de producao em V1 continua SEM protecao por geracao**; V2 e experimental. Nada validado com Dolphin nesta tarefa.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite **941 passed**. Detalhe: `investigacao/TAREFA_78_AUDITORIA_CORRETIVA_T77.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 77 (monitor de transicao e ciclo de vida do puppet) - ULTIMA ETAPA CONCLUIDA:**
 > - T76 deixou: despawn modo 0 medido `2/2/1 -> 1/1/0` (D); reconstrucao `1/1/0 -> 2/2/1` e repeticao = P; parada da transicao ocorre tambem SEM puppet/patch (controle retomou em ~57 s) -> nao atribuivel a B. Cave `+0x4C` funcionou; `+0x0C` refutada naquela cena.
 > - `debugger_dolphin/monitorar_transicao.py` (somente leitura): classifica `CARREGANDO/PAUSADO/ATIVO_SEM_FRAME/NUCLEO_BLOQUEADO/TRAVADO_SO/DME_PERDIDO/PROCESSO_ENCERRADO` com frame, CPU do processo/threads, janelas/modais, logs e estado de pausa; nao interrompe a captura.
 > - Reanalise dos JSONL da T76 (D): controle limpo retomou apos **57,31 s**; com puppet as capturas foram truncadas (104 s e 218 s) - sem prova de travamento permanente. Causa da pausa = **P** (faltam CPU/janela/modal/logs).
 > - `core/ciclo_vida_puppet.py`: `ABSENT -> WAITING_SCENE -> SPAWN_PENDING -> ALIVE -> DESPAWN_PENDING -> ABSENT` (+ `SCENE_TRANSITION`/`ERROR_RECOVERY`) com geracao; sem duplicata; falha de leitura nao e slot livre; modo 0 so no slot 5.
-> - `core/epoch_bridge.py`: envelope (sessao, jogador, geracao de cena, geracao de ator, sequencia) rejeita mensagem atrasada/duplicada/fora de ordem; formato de producao NAO alterado.
+> - `core/epoch_bridge.py`: envelope (sessao, jogador, geracao de cena, geracao de ator, sequencia) - filtro **isolado/experimental**; V1 de producao NAO aplica geracoes.
 > - Hook de lifecycle: `+0x4C` provado so na cena de origem; destino = **P**. Dispatcher `FUN_80074EB8` chama `+0x54/+0x0C/+0x10` por frame (C) e e o fallback. Nada instalado.
 > - Frente 3 (puppet visual x segundo jogador real) apenas delimitada: sem autonomia de animacao/movimento; Player Object segue congelado.
 > - Nenhum Dolphin aberto; sem captura dinamica nova. `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite **893 passed**. Detalhe: `investigacao/TAREFA_77_MONITOR_TRANSICAO_E_CICLO_VIDA_PUPPET.md`.

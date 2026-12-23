@@ -1,5 +1,7 @@
 # TAREFA 77 - DIAGNOSTICO DA TRANSICAO E PREPARACAO DO CICLO DE VIDA DO PUPPET
 
+> **CORRECAO (T78):** o monitor foi corrigido (estado UIA por amostra, deltas por thread, logs incrementais); a maquina de ciclo de vida passou a FAIL-CLOSED; o filtro epoch e **experimental/opt-in** e a bridge de producao em V1 **nao** aplica geracoes. Ver `TAREFA_78_AUDITORIA_CORRETIVA_T77.md`.
+
 > Data: 23/12/2026. Legenda: C = confirmado estaticamente · D = confirmado dinamicamente · H = hipotese · P = pendente · R = refutado.
 > **HEAD inicial desta execucao: `9dc6c01a`** (uma T77 parcial ja publicada sobre `3ecc6bb6`; a arvore foi lida antes de qualquer alteracao).
 > **Nenhuma escrita no Dolphin**: a tarefa inteira foi offline (nenhum Dolphin estava aberto no momento).

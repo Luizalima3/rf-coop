@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Monitor SOMENTE-LEITURA de transicao/pausa do Dolphin (T77).
+"""Monitor SOMENTE-LEITURA de transicao/pausa do Dolphin (T77/T78).
 
 Distingue (sem tratar ausencia de avanco como crash):
   CARREGANDO        - o frame avancou desde a amostra anterior;
-  PAUSADO           - frame parado e a emulacao esta pausada (--pausa-conhecida
-                      ou estado obtido pela UI Automation com --uia);
+  PAUSADO           - frame parado e emulacao EXPLICITAMENTE pausada
+                      (ToggleState On do item Pause/Play);
   ATIVO_SEM_FRAME   - frame parado, mas a CPU do processo avanca (carregando/ocupado);
   NUCLEO_BLOQUEADO  - frame parado, CPU ~0, janela respondendo;
   TRAVADO_SO        - a janela do Dolphin nao responde (IsHungAppWindow);
   DME_PERDIDO       - o processo vive, mas o frame deixou de ser legivel;
-  SEM_CONEXAO       - DME nunca conectou / --sem-dme;
-  PROCESSO_ENCERRADO- o processo do Dolphin terminou.
+  SEM_CONEXAO       - DME nunca conectou nesta captura;
+  SEM_DME           - monitor rodando sem DME (--sem-dme);
+  PROCESSO_ENCERRADO- o processo do Dolphin terminou (prioridade maxima).
 
-Registra por amostra: PID, executavel, perfil informado, frame, duracao sem
-avanco, CPU do processo e por thread, janelas (titulo/classe/estado/resposta),
-erros de leitura e logs recentes do Dolphin (quando acessiveis).
+Registra por amostra: PID, executavel, perfil, frame, tempo sem avanco, CPU do
+processo, deltas de CPU por thread (novas/encerradas/5 mais ativas), janelas,
+logs incrementais, estado UIA (com idade) e erros de leitura.
 
 NAO pausa, NAO despausa, NAO carrega savestate, NAO escreve memoria. A captura
-vai ate --duracao (nao e interrompida por parecer travada): a T76 mostrou
-retomada apos ~57 s.
+vai ate --duracao (nao e interrompida por parecer travada).
 
 Uso:
     python monitorar_transicao.py --pid 27100 --duracao 300 --hz 4 \
-        [--saida captura.jsonl] [--sem-dme] [--pausa-conhecida] [--uia] \
+        [--saida captura.jsonl] [--sem-dme] [--uia] [--uia-hz 0.5] \
         [--perfil dolphin2] [--log-dir <dir>]
 """
 from __future__ import annotations
@@ -34,6 +34,7 @@ import json
 import struct
 import subprocess
 import sys
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
@@ -46,17 +47,23 @@ SAIDA_PADRAO = RAIZ / "00-comum" / "evidencias" / "transicao"
 LIMIAR_CPU = 0.02          # fracao de um nucleo
 REFERENCIA_LONGA = 57.0    # pausa observada na T76 no controle limpo
 SCRIPT_UIA = RAIZ / "02-implementacao" / "C-dolphin" / "automacao" / "estado_pausa.ps1"
+DIRS_LOG_PADRAO = (Path.home() / "Documents" / "Dolphin Emulator" / "Logs",
+                   Path.home() / "AppData" / "Roaming" / "Dolphin Emulator" / "Logs")
 
 
 # --------------------------------------------------------------- classificacao
 def classificar(*, dme_ok: bool, frame_antes, frame_agora,
                 janela_responde, cpu_fracao: float,
-                pausa_conhecida: bool = False,
+                pausa_conhecida: bool | None = None,
                 limiar_cpu: float = LIMIAR_CPU,
                 processo_vivo: bool = True,
                 dme_ja_teve_frame: bool = False,
                 dme_desativado: bool = False) -> str:
-    """Rotulo de UMA amostra. Funcao pura (testada offline)."""
+    """Rotulo de UMA amostra. Funcao pura (testada offline).
+
+    `pausa_conhecida`: True = pausado, False = rodando, None = DESCONHECIDO
+    (nunca inferir pausa por texto ou por ausencia de frame).
+    """
     if not processo_vivo:
         return "PROCESSO_ENCERRADO"
     if dme_desativado:
@@ -69,11 +76,20 @@ def classificar(*, dme_ok: bool, frame_antes, frame_agora,
         return "CARREGANDO"
     if janela_responde is False:
         return "TRAVADO_SO"
-    if pausa_conhecida:
+    if pausa_conhecida is True:
         return "PAUSADO"
     if cpu_fracao is not None and cpu_fracao >= limiar_cpu:
         return "ATIVO_SEM_FRAME"
     return "NUCLEO_BLOQUEADO"
+
+
+def resolver_pausa(*, uia_ativo: bool, uia_estado: bool | None,
+                   pausa_cli: bool | None) -> bool | None:
+    """Estado de pausa DESTA amostra (sem memoria): nunca fica preso em True.
+
+    True = pausado, False = rodando, None = desconhecido.
+    """
+    return uia_estado if uia_ativo else pausa_cli
 
 
 def _stalls(amostras: list[dict]) -> list[dict]:
@@ -154,25 +170,164 @@ def resumir(amostras: list[dict], *, referencia_longa: float = REFERENCIA_LONGA)
 
 
 # ------------------------------------------------------------------ logs
-def ler_logs_recentes(diretorio: Path | None, linhas: int = 20) -> dict | None:
-    """Ultimas linhas do log mais recente do Dolphin (somente leitura)."""
-    if diretorio is None or not diretorio.is_dir():
+class SeguidorLog:
+    """Acompanha o log mais recente de forma INCREMENTAL (offset por arquivo).
+
+    Trata novo arquivo (rotacao), truncamento (tamanho menor que o offset) e
+    indisponibilidade. Nunca rele o arquivo inteiro a cada amostra.
+    """
+
+    def __init__(self, diretorios, max_linhas: int = 50):
+        self.diretorios = [Path(x) for x in diretorios if x]
+        self.max_linhas = max_linhas
+        self.arquivo: Path | None = None
+        self.offset = 0
+        self.identidade = None
+        self.eventos: list[str] = []
+        self.linhas: list[str] = []
+
+    def _melhor_arquivo(self) -> Path | None:
+        candidatos = []
+        for d in self.diretorios:
+            if d.is_dir():
+                candidatos.extend(p for p in d.glob("*.log") if p.is_file())
+        return max(candidatos, key=lambda p: p.stat().st_mtime) if candidatos else None
+
+    def atualizar(self) -> dict:
+        caminho = self._melhor_arquivo()
+        if caminho is None:
+            return {"status": "SEM_LOG", "arquivo": None,
+                    "linhas_novas": [], "eventos": self.eventos[-5:]}
+        st = caminho.stat()
+        ident = (caminho, getattr(st, "st_ino", None))
+        evento = None
+        if self.arquivo != caminho:
+            if self.arquivo is not None:
+                evento = "rotacionado"
+            self.offset = 0
+        elif st.st_size < self.offset:
+            evento = "truncado"
+            self.offset = 0
+        elif self.identidade is not None and self.identidade != ident:
+            evento = "substituido"
+            self.offset = 0
+        if evento:
+            self.eventos.append(evento)
+        if self.identidade is None and self.offset == 0 and st.st_size > 65536:
+            # primeira leitura de um log grande: so a cauda, nunca o arquivo todo
+            self.offset = st.st_size - 65536
+        self.arquivo, self.identidade = caminho, ident
+        novas: list[str] = []
+        try:
+            with caminho.open("rb") as f:
+                f.seek(self.offset)
+                dados = f.read()
+                self.offset = f.tell()
+            novas = dados.decode("utf-8", "replace").splitlines()
+        except OSError as erro:
+            return {"status": "ILEGIVEL", "arquivo": str(caminho),
+                    "linhas_novas": [], "eventos": self.eventos[-5:],
+                    "motivo": repr(erro)}
+        self.linhas = (self.linhas + novas)[-self.max_linhas:]
+        return {"status": "OK", "arquivo": str(caminho),
+                "linhas_novas": novas[-self.max_linhas:],
+                "eventos": self.eventos[-5:], "offset": self.offset}
+
+
+def ler_logs_recentes(diretorios, linhas: int = 20) -> dict | None:
+    """Snapshot inicial do log mais recente (somente leitura)."""
+    seg = SeguidorLog(diretorios, max_linhas=linhas)
+    r = seg.atualizar()
+    if r["status"] == "SEM_LOG":
         return None
-    arquivos = sorted((p for p in diretorio.glob("*.log") if p.is_file()),
-                      key=lambda p: p.stat().st_mtime, reverse=True)
-    if not arquivos:
+    return {"arquivo": r["arquivo"], "linhas": seg.linhas[-linhas:]}
+
+
+# ------------------------------------------------------------- estado UIA
+def pausa_do_json(dados: dict | None) -> bool | None:
+    """Traduz a saida JSON do PowerShell: ToggleState On = PAUSADO.
+
+    Nunca infere pausa pelo nome do item nem por texto livre. Sem toggle
+    legivel -> None (desconhecido).
+    """
+    if not dados:
         return None
-    caminho = arquivos[0]
+    itens = dados.get("itens") or []
+    for it in itens:
+        if it.get("nome") not in (None, "") and (
+                "pause" in it["nome"].lower() or "play" in it["nome"].lower()
+                or "pausa" in it["nome"].lower() or "reproduz" in it["nome"].lower()):
+            toggle = it.get("toggle")
+            if toggle == "On":
+                return True
+            if toggle == "Off":
+                return False
+            return None
+    return None
+
+
+def estado_uia(pid: int) -> dict | None:
+    """Le Pause/Play pela UI Automation (JSON), sem acionar Toggle."""
+    if not SCRIPT_UIA.is_file():
+        return None
     try:
-        texto = caminho.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
+        r = subprocess.run(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+             "-File", str(SCRIPT_UIA), "-AlvoPid", str(pid), "-Json"],
+            capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.SubprocessError):
         return None
-    return {"arquivo": str(caminho), "linhas": texto[-linhas:]}
+    for linha in reversed((r.stdout or "").strip().splitlines()):
+        try:
+            return json.loads(linha)
+        except json.JSONDecodeError:
+            continue
+    return None
 
 
-def diretorio_logs_padrao() -> Path | None:
-    candidato = Path.home() / "Documents" / "Dolphin Emulator" / "Logs"
-    return candidato if candidato.is_dir() else None
+class LeitorUIA:
+    """Consulta a UIA em thread separada, em frequencia propria.
+
+    O laco principal nunca espera a UIA: le o ultimo resultado e sua idade.
+    """
+
+    def __init__(self, pid: int, intervalo: float, funcao=estado_uia):
+        self.pid = pid
+        self.intervalo = max(float(intervalo), 0.1)
+        self._funcao = funcao
+        self._lock = threading.Lock()
+        self._dados: dict | None = None
+        self._quando: float | None = None
+        self._parar = threading.Event()
+        self._thread = threading.Thread(target=self._laco, daemon=True)
+        self.consultas = 0
+
+    def iniciar(self) -> None:
+        self._thread.start()
+
+    def parar(self) -> None:
+        self._parar.set()
+        self._thread.join(timeout=3)
+
+    def _laco(self) -> None:
+        while not self._parar.wait(self.intervalo):
+            try:
+                dados = self._funcao(self.pid)
+            except Exception:  # noqa: BLE001
+                dados = None
+            with self._lock:
+                self._dados = dados
+                self._quando = time.monotonic()
+                self.consultas += 1
+
+    def estado(self) -> tuple[bool | None, float | None, bool]:
+        """(pausado?, idade_s, desatualizado?)."""
+        with self._lock:
+            dados, quando = self._dados, self._quando
+        if quando is None:
+            return None, None, True
+        idade = round(time.monotonic() - quando, 3)
+        return pausa_do_json(dados), idade, idade > max(3 * self.intervalo, 3.0)
 
 
 # ------------------------------------------------------------ metricas Windows
@@ -241,6 +396,7 @@ class MetricasProcesso:
         return (kernel.value + user.value) / 1e7
 
     def cpu_threads_detalhe(self) -> dict[int, float]:
+        """CPU ACUMULADA por TID (segundos). O delta e calculado por quem amostra."""
         TH32CS_SNAPTHREAD = 0x00000004
 
         class THREADENTRY32(ctypes.Structure):
@@ -315,27 +471,6 @@ class MetricasProcesso:
             self._proc = None
 
 
-def estado_uia(pid: int) -> str | None:
-    """Le Pause/Play pela UI Automation usando o script existente (somente leitura)."""
-    if not SCRIPT_UIA.is_file():
-        return None
-    try:
-        r = subprocess.run(
-            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
-             "-File", str(SCRIPT_UIA), "-AlvoPid", str(pid)],
-            capture_output=True, text=True, timeout=15)
-    except (OSError, subprocess.SubprocessError):
-        return None
-    saida = (r.stdout or "").strip()
-    if not saida:
-        return None
-    if "Paused" in saida or "Pausado" in saida:
-        return "pausado"
-    if "Playing" in saida or "Play" in saida:
-        return "rodando"
-    return saida.splitlines()[-1][:200]
-
-
 def _ler_frame(d) -> tuple[int | None, str | None]:
     try:
         return struct.unpack(">I", d.read_bytes(FRAME, 4))[0], None
@@ -343,14 +478,39 @@ def _ler_frame(d) -> tuple[int | None, str | None]:
         return None, repr(erro)
 
 
+def _deltas_threads(anterior: dict | None, acumuladas: dict[int, float] | None) -> dict:
+    """Delta por TID entre amostras; identifica novas, encerradas e as 5 ativas."""
+    if not acumuladas:
+        return {"threads_delta": None, "threads_top": None,
+                "threads_novas": None, "threads_encerradas": None,
+                "threads_delta_indisponivel": True}
+    antes = (anterior or {}).get("threads_acumuladas") or {}
+    if not antes:
+        return {"threads_delta": {}, "threads_top": [],
+                "threads_novas": sorted(acumuladas), "threads_encerradas": [],
+                "threads_delta_indisponivel": False}
+    delta = {tid: round(max(cpu - antes[tid], 0.0), 7)
+             for tid, cpu in acumuladas.items() if tid in antes}
+    # so threads com atividade NO INTERVALO (acumulado alto nao e atividade)
+    top = sorted(((t, v) for t, v in delta.items() if v > 0),
+                 key=lambda kv: kv[1], reverse=True)[:5]
+    return {"threads_delta": delta,
+            "threads_top": [{"tid": t, "delta_s": v} for t, v in top],
+            "threads_novas": sorted(set(acumuladas) - set(antes)),
+            "threads_encerradas": sorted(set(antes) - set(acumuladas)),
+            "threads_delta_indisponivel": False}
+
+
 def amostra(metricas: MetricasProcesso | None, d, anterior: dict | None,
-            *, pausa_conhecida: bool = False, t: float | None = None,
-            sem_dme: bool = False, perfil: str | None = None) -> dict:
+            *, pausa_conhecida: bool | None = None, t: float | None = None,
+            sem_dme: bool = False, perfil: str | None = None,
+            uia: dict | None = None, logs: dict | None = None) -> dict:
     """Uma amostra rotulada (leitura pura)."""
     t = time.monotonic() if t is None else t
     frame, erro = _ler_frame(d) if d is not None else (None, None)
     processo_vivo = metricas.vivo() if metricas is not None else True
-    cpu = threads = janela = executavel = None
+    cpu = janela = executavel = None
+    threads: dict[int, float] | None = None
     if metricas is not None:
         try:
             cpu = metricas.cpu_processo()
@@ -358,13 +518,15 @@ def amostra(metricas: MetricasProcesso | None, d, anterior: dict | None,
             janela = metricas.janela_responde()
             executavel = metricas.executavel()
         except OSError:
-            cpu = threads = janela = executavel = None
+            cpu = janela = executavel = None
     cpu_fracao = None
     if anterior is not None and cpu is not None and anterior.get("cpu_processo_s") is not None:
         dt = max(t - anterior["t_mono"], 1e-9)
         cpu_fracao = max(cpu - anterior["cpu_processo_s"], 0.0) / dt
     teve_frame = bool((anterior or {}).get("dme_ja_teve_frame")) or frame is not None
-    return {"t": round(t, 3), "t_mono": t,
+    deltas = _deltas_threads(anterior, threads)
+    uia = dict(uia or {})
+    item = {"t": round(t, 3), "t_mono": t,
             "quando": datetime.now().isoformat(timespec="milliseconds"),
             "pid": metricas.pid if metricas else None,
             "executavel": executavel, "perfil": perfil,
@@ -372,11 +534,15 @@ def amostra(metricas: MetricasProcesso | None, d, anterior: dict | None,
             "processo_vivo": processo_vivo,
             "cpu_processo_s": cpu,
             "cpu_threads_s": (round(sum(threads.values()), 7) if threads else None),
-            "threads": ({str(k): round(v, 4) for k, v in
-                         sorted(threads.items(), key=lambda kv: kv[1], reverse=True)[:5]}
-                        if threads else None),
+            "threads_acumuladas": threads,
+            **deltas,
             "cpu_fracao": None if cpu_fracao is None else round(cpu_fracao, 4),
-            "janela_responde": janela, "pausa_conhecida": pausa_conhecida,
+            "janela_responde": janela,
+            "pausa_conhecida": pausa_conhecida,
+            "uia_estado": uia.get("estado"),
+            "uia_idade_s": uia.get("idade_s"),
+            "uia_desatualizado": uia.get("desatualizado"),
+            "logs": logs,
             "dme_ja_teve_frame": teve_frame,
             "classificacao": classificar(
                 dme_ok=(frame is not None), frame_antes=(anterior or {}).get("frame"),
@@ -385,17 +551,27 @@ def amostra(metricas: MetricasProcesso | None, d, anterior: dict | None,
                 processo_vivo=processo_vivo,
                 dme_ja_teve_frame=bool((anterior or {}).get("dme_ja_teve_frame")),
                 dme_desativado=sem_dme)}
+    item["threads_acumuladas_qtd"] = len(threads) if threads else 0
+    return item
 
 
 def monitorar(pid: int, duracao: float, hz: float, saida: Path, *,
-              sem_dme: bool = False, pausa_conhecida: bool = False,
+              sem_dme: bool = False, pausa_conhecida: bool | None = None,
               perfil: str | None = None, log_dir: Path | None = None,
-              uia: bool = False) -> dict:
+              uia: bool = False, uia_hz: float = 0.5,
+              leitor_uia=None, seguidor_log=None,
+              funcao_uia=estado_uia) -> dict:
     """Laco de captura somente-leitura; grava JSONL e devolve o resumo."""
     saida.parent.mkdir(parents=True, exist_ok=True)
     metricas = MetricasProcesso(pid)
     exe = metricas.executavel()
-    logs = ler_logs_recentes(log_dir if log_dir is not None else diretorio_logs_padrao())
+    seguidor_log = seguidor_log or SeguidorLog(
+        [log_dir] if log_dir is not None else DIRS_LOG_PADRAO)
+    leitor = leitor_uia
+    if leitor is None and uia:
+        leitor = LeitorUIA(pid, 1.0 / max(uia_hz, 0.1), funcao=funcao_uia)
+    if leitor is not None:
+        leitor.iniciar()
     d = None
     if not sem_dme:
         try:
@@ -414,16 +590,27 @@ def monitorar(pid: int, duracao: float, hz: float, saida: Path, *,
                 "pid": pid, "executavel": exe,
                 "inicio": datetime.now().isoformat(timespec="seconds"),
                 "hz": hz, "duracao_s": duracao, "sem_dme": sem_dme,
-                "perfil": perfil, "logs_recentes": logs,
+                "perfil": perfil, "uia_hz": uia_hz if (uia and leitor) else None,
+                "logs_snapshot": ler_logs_recentes(
+                    [log_dir] if log_dir is not None else DIRS_LOG_PADRAO),
                 "somente_leitura": True}}) + "\n")
             while time.monotonic() - t0 < duracao:
-                if uia:
-                    pausa_conhecida = (estado_uia(pid) == "pausado") or pausa_conhecida
-                a = amostra(metricas, d, anterior, pausa_conhecida=pausa_conhecida,
-                            sem_dme=sem_dme, perfil=perfil)
-                arq.write(json.dumps(a, ensure_ascii=False) + "\n")
+                uia_estado, idade, desatualizado = (None, None, None)
+                if leitor is not None:
+                    uia_estado, idade, desatualizado = leitor.estado()
+                estado_pausa = resolver_pausa(
+                    uia_ativo=leitor is not None, uia_estado=uia_estado,
+                    pausa_cli=pausa_conhecida)
+                a = amostra(metricas, d, anterior, pausa_conhecida=estado_pausa,
+                            sem_dme=sem_dme, perfil=perfil,
+                            uia={"estado": estado_pausa, "idade_s": idade,
+                                 "desatualizado": desatualizado},
+                            logs=seguidor_log.atualizar())
+                # o mapa acumulado de threads fica so em memoria (proximo delta)
+                registro = {k: v for k, v in a.items() if k != "threads_acumuladas"}
+                arq.write(json.dumps(registro, ensure_ascii=False) + "\n")
                 arq.flush()
-                amostras.append(a)
+                amostras.append(registro)
                 if not a["processo_vivo"]:
                     break
                 anterior = a
@@ -434,11 +621,15 @@ def monitorar(pid: int, duracao: float, hz: float, saida: Path, *,
                 else:
                     proximo = time.monotonic()
     finally:
+        if leitor is not None:
+            leitor.parar()
         metricas.fechar()
     res = resumir(amostras)
     res.update({"pid": pid, "saida": str(saida),
                 "duracao_real_s": round(time.monotonic() - t0, 2),
-                "executavel": exe})
+                "executavel": exe,
+                "uia_consultas": (leitor.consultas if leitor is not None else 0),
+                "logs_eventos": seguidor_log.eventos[-10:]})
     return res
 
 
@@ -451,9 +642,11 @@ def main(argv=None) -> int:
     p.add_argument("--sem-dme", action="store_true",
                    help="nao conecta ao DME (so CPU/janela)")
     p.add_argument("--pausa-conhecida", action="store_true",
-                   help="a emulacao esta pausada (menu Pause ativo)")
+                   help="a emulacao esta pausada (sem UIA); ausente = desconhecido")
     p.add_argument("--uia", action="store_true",
-                   help="tenta ler Pause/Play pela UI Automation a cada amostra")
+                   help="consulta Pause/Play pela UI Automation em thread separada")
+    p.add_argument("--uia-hz", type=float, default=0.5,
+                   help="frequencia da consulta UIA (independente do --hz)")
     p.add_argument("--perfil", default=None, help="perfil do Dolphin em uso")
     p.add_argument("--log-dir", type=Path, default=None)
     p.add_argument("--json", type=Path, default=None, help="grava o resumo")
@@ -461,8 +654,9 @@ def main(argv=None) -> int:
     saida = a.saida or (SAIDA_PADRAO /
                         datetime.now().strftime("transicao_%Y%m%d_%H%M%S.jsonl"))
     res = monitorar(a.pid, a.duracao, a.hz, saida, sem_dme=a.sem_dme,
-                    pausa_conhecida=a.pausa_conhecida, perfil=a.perfil,
-                    log_dir=a.log_dir, uia=a.uia)
+                    pausa_conhecida=(True if a.pausa_conhecida else None),
+                    perfil=a.perfil, log_dir=a.log_dir, uia=a.uia,
+                    uia_hz=a.uia_hz)
     print(json.dumps(res, indent=2, ensure_ascii=False))
     if a.json:
         a.json.parent.mkdir(parents=True, exist_ok=True)

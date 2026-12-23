@@ -29,6 +29,62 @@ class EstadoRemoto:
     xyz: tuple[float, float, float]
 
 
+# --- V2 (opt-in): o MESMO layout V1 + geracao de cena/ator --------------------
+VERSAO_V2 = 2
+FORMATO_V2 = '>4sB16sBIQIHB3x3fII'
+TAMANHO_V2 = struct.calcsize(FORMATO_V2)
+
+
+@dataclass(frozen=True)
+class EstadoRemotoV2(EstadoRemoto):
+    geracao_cena: int
+    geracao_ator: int
+
+
+def empacotar_v2(*, sessao: bytes, jogador: int, seq: int, frame: int, cena: int,
+                 mapa: int, xyz: tuple[float, float, float],
+                 geracao_cena: int, geracao_ator: int,
+                 timestamp_ms: int | None = None) -> bytes:
+    """V2 explicita: nao substitui `empacotar` (V1 continua o padrao)."""
+    if jogador not in JOGADORES:
+        raise ProtocoloErro(f'jogador invalido: {jogador}')
+    if len(sessao) != 16:
+        raise ProtocoloErro('sessao deve ter 16 bytes')
+    if not all(math.isfinite(v) for v in xyz):
+        raise ProtocoloErro('posicao nao finita')
+    if not (0 <= seq <= 0xFFFFFFFF and 0 <= geracao_cena <= 0xFFFFFFFF
+            and 0 <= geracao_ator <= 0xFFFFFFFF):
+        raise ProtocoloErro('seq/geracao fora de u32')
+    ts = int(time.time() * 1000) if timestamp_ms is None else int(timestamp_ms)
+    return struct.pack(FORMATO_V2, MAGIC, VERSAO_V2, sessao, jogador, seq, ts,
+                       frame & 0xFFFFFFFF, cena & 0xFFFF, mapa & 0xFF, *xyz,
+                       geracao_cena, geracao_ator)
+
+
+def desempacotar_v2(dados: bytes) -> EstadoRemotoV2:
+    if len(dados) != TAMANHO_V2:
+        raise ProtocoloErro(f'tamanho V2 invalido: {len(dados)} != {TAMANHO_V2}')
+    (magic, versao, sessao, jogador, seq, ts, frame, cena, mapa, x, y, z,
+     geracao_cena, geracao_ator) = struct.unpack(FORMATO_V2, dados)
+    if magic != MAGIC:
+        raise ProtocoloErro(f'magic invalido: {magic!r}')
+    if versao != VERSAO_V2:
+        raise ProtocoloErro(f'versao nao e V2: {versao}')
+    if jogador not in JOGADORES:
+        raise ProtocoloErro(f'jogador invalido: {jogador}')
+    if not all(math.isfinite(v) for v in (x, y, z)):
+        raise ProtocoloErro('posicao nao finita')
+    return EstadoRemotoV2(sessao, jogador, seq, ts, frame, cena, mapa, (x, y, z),
+                          geracao_cena, geracao_ator)
+
+
+def desempacotar_compat(dados: bytes) -> EstadoRemoto:
+    """V1 permanece identico; V2 e reconhecido pelo tamanho + byte de versao."""
+    if len(dados) == TAMANHO_V2 and len(dados) > 4 and dados[4] == VERSAO_V2:
+        return desempacotar_v2(dados)
+    return desempacotar(dados)
+
+
 def empacotar(*, sessao: bytes, jogador: int, seq: int, frame: int, cena: int,
               mapa: int, xyz: tuple[float, float, float],
               timestamp_ms: int | None = None) -> bytes:
@@ -82,7 +138,7 @@ class Receptor:
 
     def aceitar(self, dados: bytes) -> EstadoRemoto | None:
         try:
-            msg = desempacotar(dados)
+            msg = desempacotar_compat(dados)
         except ProtocoloErro:
             self.rejeitados['outro'] += 1
             return None

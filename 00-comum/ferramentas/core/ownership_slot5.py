@@ -237,6 +237,34 @@ def preflight(sessao, *, ids: tuple[int, int, int], base_lista: int = BASE_LISTA
 
 
 # --------------------------------------------------------------- identidade
+ESTADO_BLOCO_ATIVO = 2
+
+
+def avaliar_instancia_puppet(*, ator, esperado, vtable, vivo, raiz, estado_bloco,
+                             vtable_esperada=None) -> list[str]:
+    """Identidade do puppet do slot 5, fail-closed (T78).
+
+    Estado 2 = ativo comprovado (T58/T76): entrar na guarda, nao so no relatorio.
+    """
+    m: list[str] = []
+    if ator != esperado:
+        m.append("ponteiro do puppet mudou (0x%08X != 0x%08X)"
+                 % (ator or 0, esperado or 0))
+    elif not ator:
+        m.append("slot 5 sem ponteiro")
+    if vtable_esperada is not None and vtable != vtable_esperada:
+        m.append("vtable 0x%08X != esperada 0x%08X"
+                 % (vtable or 0, vtable_esperada))
+    if vivo != 1:
+        m.append("puppet nao vivo (+0x260=%r)" % (vivo,))
+    if not raiz:
+        m.append("sem raiz visual")
+    if estado_bloco != ESTADO_BLOCO_ATIVO:
+        m.append("estado do bloco %r != ativo %d"
+                 % (estado_bloco, ESTADO_BLOCO_ATIVO))
+    return m
+
+
 def ler_identidade(sessao, slot: int, pool: int = POOL) -> dict:
     """Identidade de UM ator do pool: ponteiro, vtable, classe, raiz, ids, flag."""
     r = {"slot": slot, "ator": None, "valida": False, "motivo": None,

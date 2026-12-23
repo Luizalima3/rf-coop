@@ -1,4 +1,9 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
+> **ATUALIZACAO (23/12/2026) - Tarefa 78 (auditoria corretiva da T77) - ULTIMA ETAPA CONCLUIDA:**
+> - Monitor corrigido (offline): pausa UIA por amostra, JSON `ToggleState`, menu recolhido, UIA em thread separada, deltas por thread, logs incrementais, classificacoes priorizadas.
+> - Ciclo de vida FAIL-CLOSED (offline): validadores obrigatorios, identidade completa do slot 5, despawn com evidencia e contadores `2/2/1 -> 1/1/0`, geracoes de ator/cena separadas.
+> - Epoch: **experimental/opt-in**. V1 de producao continua sem geracoes - **a bridge de producao nao esta protegida**. V2 (`RFCP V2`/`RFP2`) nao validada em partida real.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite 941 passed. Detalhe: `investigacao/TAREFA_78_AUDITORIA_CORRETIVA_T77.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefas 76/77 (sessao P4 + diagnostico da transicao) - ULTIMA ETAPA CONCLUIDA:**
 > - Despawn natural em modo 0 medido (D): `2/2/1 -> 1/1/0`; L1/L2 do Player preservados, L3 liberado. Reconstrucao `1/1/0 -> 2/2/1` = **P**; `REUTILIZACAO_SLOT5_COMPROVADA` = False.
 > - A pausa da transicao tambem ocorre SEM puppet e SEM patch B; no controle limpo retomou apos **57,31 s** (D). As execucoes com puppet foram truncadas (104 s e 218 s) - nao se pode afirmar que travaram.

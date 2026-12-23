@@ -48,6 +48,8 @@ import protocolo_coop as pc  # noqa: E402
 import puppet_layout as L  # noqa: E402
 from camada_leitura import SessaoLeitura  # noqa: E402
 from conexao_segura import conectar  # noqa: E402
+import ownership_slot5 as OWN  # noqa: E402
+from epoch_bridge import Envelope, MarcaEpoch  # noqa: E402
 from sincronizar_puppet import (  # noqa: E402
     IdentificacaoErro, LeitorDME, identificar_jogador, ler_coerente, validar_slot,
 )
@@ -158,7 +160,7 @@ class Metricas:
 
 def drenar_datagramas(sock, receptor: pc.Receptor, *, peer: str, peer_port: int,
                       metricas: Metricas, max_pacotes: int = 64,
-                      agora: float | None = None) -> int:
+                      agora: float | None = None, marca=None) -> int:
     """Drena um lote limitado, aplicando as validacoes de origem e sequencia."""
     if max_pacotes < 1:
         raise ValueError("max_pacotes deve ser >= 1")
@@ -174,6 +176,13 @@ def drenar_datagramas(sock, receptor: pc.Receptor, *, peer: str, peer_port: int,
             metricas.rejeitados["origem"] += 1
             continue
         msg = receptor.aceitar(dados)
+        if msg is not None and marca is not None and isinstance(msg, pc.EstadoRemotoV2):
+            ok, motivo = marca.aceitar(Envelope(
+                msg.sessao, msg.jogador, msg.geracao_cena, msg.geracao_ator,
+                msg.seq, msg.timestamp_ms))
+            if not ok:
+                metricas.rejeitados[motivo] = metricas.rejeitados.get(motivo, 0) + 1
+                continue
         if msg is not None:
             metricas.aceitar(msg, time.time() if agora is None else agora)
     for chave, valor in receptor.rejeitados.items():
@@ -219,6 +228,9 @@ def main(argv=None) -> int:
                    help="unidades/s no maximo por atualizacao na retomada (0 = desligado)")
     p.add_argument("--interpolacao-atraso-ms", type=int, default=0,
                    help="atraso do buffer temporal XYZ (0 = desligado; teste offline antes de usar)")
+    p.add_argument("--epoch-v2", action="store_true",
+                   help="experimental: filtra pacotes V2 por geracao de cena/ator "
+                        "(V1 nao carrega geracoes e continua sem essa protecao)")
     a = p.parse_args(argv)
     if a.interpolacao_atraso_ms < 0:
         p.error("--interpolacao-atraso-ms deve ser >= 0")
@@ -239,6 +251,7 @@ def main(argv=None) -> int:
     sock.bind((a.bind, a.port))
     sock.settimeout(0.01)
     receptor = pc.Receptor(sessao, a.jogador, max_idade_ms=a.max_idade_ms)
+    marca = MarcaEpoch() if a.epoch_v2 else None
     metricas = Metricas()
     saida = a.saida or (SAIDA / f"endpoint_{a.jogador}_{a.pid}_{datetime.now():%Y%m%d_%H%M%S}.jsonl")
     saida.parent.mkdir(parents=True, exist_ok=True)
@@ -282,7 +295,8 @@ def main(argv=None) -> int:
             # --- recepcao com validacao de origem ---
             pacotes_drenados = drenar_datagramas(
                 sock, receptor, peer=a.peer, peer_port=a.peer_port,
-                metricas=metricas, max_pacotes=a.max_pacotes_ciclo, agora=agora)
+                metricas=metricas, max_pacotes=a.max_pacotes_ciclo, agora=agora,
+                marca=marca)
             metricas.registrar_drenagem(pacotes_drenados, a.max_pacotes_ciclo)
 
             # --- estado remoto / decisao ---
@@ -299,8 +313,11 @@ def main(argv=None) -> int:
             estado_ator = struct.unpack(
                 ">I", da.read_bytes(L.ATOR_ESTADO_BLOCO + L.SLOT_PUPPET
                                     * L.ATOR_ESTADO_STRIDE + L.ATOR_ESTADO_OFF, 4))[0]
-            identidade_ok = (p5 == identidade["ptr"] and vt == identidade["vtable"]
-                             and vivo == 1 and raiz != 0)
+            motivos_identidade = OWN.avaliar_instancia_puppet(
+                ator=p5, esperado=identidade["ptr"], vtable=vt, vivo=vivo,
+                raiz=raiz, estado_bloco=estado_ator,
+                vtable_esperada=identidade["vtable"])
+            identidade_ok = not motivos_identidade
             falha = None
             if not identidade_ok:
                 falhas["puppet_invalido"] += 1
@@ -328,7 +345,8 @@ def main(argv=None) -> int:
                 print(f"  [{decisao.estado}] {decisao.transicao}", flush=True)
 
             cena_ok, motivo_cena = decidir_aplicacao(remoto, cena, mapa)
-            aplicar = decisao.aplicar and cena_ok
+            # nunca reativa a mailbox de uma mensagem antiga apos reconstrucao
+            aplicar = decisao.aplicar and cena_ok and identidade_ok
             motivo = decisao.motivo
             if decisao.aplicar and not cena_ok:
                 motivo = motivo_cena
