@@ -1,5 +1,11 @@
 # ESTADO CONSOLIDADO - RF-Coop
 > **ATUALIZACAO (23/12/2026) - Tarefa 81 (correcao estatica das guardas V2):** RFCP V2 coleta identidade/posição do slot local; continuidade presumida bloqueia por padrão. RFP2 revalida assinatura integral da origem/destino e cena; destino divergente interrompe e restaura. UIA preserva JSON bruto vencido. Suite offline **1010 passed**; `py_compile` e `git diff --check` sem erros. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório T81.
+> **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**
+> - `ator+0x90..0x98` = delta por frame; `FUN_800625B8` soma em `+0x84..0x8C`, propaga a `+0x04..0x0C` e zera para `DAT_804890C8` (C, instrucoes `0x80062870-0x800628E0`).
+> - `FUN_80063EF8` = colisao entre atores, escreve empurrao em `+0x90..0x98` (C).
+> - `FUN_800F6F6C/7018` = trilha de pontos, NAO ator (R); `FUN_800F31D8` = componente de animacao (R); `FUN_800D7D2C/8144` = emissores NW4R (R).
+> - Produtor da locomocao = **P** (sem GDB stub nesta sessao). Proximo: watchpoint Z2 em `ator+0x90` descartando reset (`0x800628B8`) e colisao (`0x800640E8+`).
+> - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite atual: 1010 passed. Detalhe: `investigacao/TAREFA_82_ESCRITOR_REAL_DO_MOVIMENTO.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 80 (auditoria final dos endpoints V2) - ULTIMA ETAPA CONCLUIDA:**
 > - Epoch validado UMA vez (no `Receptor`); `drenar_datagramas` nao revalida. Modo V2 exige epoch; V1 e o padrao.
 > - Retificação T81: a implementação então existente usava o puppet slot 5 para a geração, não o ator da posição transmitida; a alegação de associação ao slot local em T80 não correspondia ao código. Correção documentada em T81.

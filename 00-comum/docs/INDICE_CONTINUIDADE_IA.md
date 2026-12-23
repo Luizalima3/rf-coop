@@ -1,5 +1,11 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 > **ATUALIZACAO (23/12/2026) - Tarefa 81:** correção estática: origem RFCP V2 é o slot local selecionado, continuidade presumida bloqueada por padrão; RFP2 revalida assinatura integral de origem/destino e cena; UIA mantém JSON bruto quando vencida. Suíte offline 1010 passed e py_compile aprovado. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**
+> - `ator+0x90..0x98` = delta por frame somado a `+0x84..0x8C` e propagado a `+0x04..0x0C` por `FUN_800625B8`, que depois zera o delta (C).
+> - `FUN_80063EF8` = colisao entre atores (C). `FUN_800F6F6C/7018` (trilha), `FUN_800F31D8` (componente de animacao) e `FUN_800D7D2C/8144` (emissores NW4R) NAO escrevem no ator (R).
+> - Produtor da locomocao = **P**; exige watchpoint Z2 em `ator+0x90` com GDB stub. Vtable `0x80363E80` despejada do DOL.
+> - Pendencia separada (T81): `coletar_origem_v2()` sem validacao semantica completa da origem.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite atual: 1010 passed. Detalhe: `investigacao/TAREFA_82_ESCRITOR_REAL_DO_MOVIMENTO.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 80 (auditoria final dos endpoints V2) - ULTIMA ETAPA CONCLUIDA:**
 > - Epoch validado uma unica vez no `Receptor`; `drenar_datagramas` sem revalidacao. V2 exige epoch; V1 e o padrao.
 > - Correção T81: a implementação analisada em T80 ainda usava o puppet slot 5 como origem da geração; a afirmação de slot local foi prematura e o código foi corrigido/documentado em T81.

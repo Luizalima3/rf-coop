@@ -7,6 +7,14 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**
+> - Campo do deslocamento CONFIRMADO (C): `ator+0x90..0x98` e um delta por frame somado a `+0x84..0x8C` e propagado a `+0x04..0x0C` por `FUN_800625B8` (`0x80062870-0x800628E0`), que depois zera o delta para `DAT_804890C8` (`0x800628B8/C0/C8`).
+> - Contribuinte provado (C): `FUN_80063EF8` = resolucao de colisao entre atores, escreve o empurrao em `+0x90..0x98` (`0x800640E8`, `0x80064148`, `0x80064414`, `0x80064468`, `0x800644F4`).
+> - REFUTADO (R): `FUN_800F6F6C`/`FUN_800F7018` escrevem numa TRILHA de pontos (16 x 0xC, indice `+0x154`), nao no ator; `FUN_800F31D8` escreve no COMPONENTE de animacao; `FUN_800D7D2C/8144` sao emissores NW4R.
+> - Vtable `0x80363E80` despejada do DOL: `+0x0C=0x8013DD20`, `+0x10=0x800938DC`, `+0x28=0x800555B4`, `+0x2C=0x80062990`, `+0x4C=0x80064B54`, `+0x54=0x8013DF88`, `+0xB0=0x80065140`.
+> - Produtor da LOCOMOCAO (input/IA/fisica/script/root motion) segue **P**: exige watchpoint Z2 em `ator+0x90` com GDB stub, descartando reset e colisao. Nenhum Dolphin/GDB nesta sessao.
+> - Pendencia separada (T81) registrada: `coletar_origem_v2()` sem validacao semantica completa da origem.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite atual: 1010 passed. Detalhe: `investigacao/TAREFA_82_ESCRITOR_REAL_DO_MOVIMENTO.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 80 (auditoria final dos endpoints V2) - ULTIMA ETAPA CONCLUIDA:**
 > - Dupla validacao do epoch removida: `drenar_datagramas` nao revalida; o `Receptor` e o unico responsavel (teste integrado do caminho de producao).
 > - `Receptor(modo="v2")` EXIGE epoch; V1 continua o padrao e nao aceita epoch. Reinicio de processo exige sessao nova (mesma sessao + seq reiniciada = `ordem`).
