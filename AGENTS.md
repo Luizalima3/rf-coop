@@ -6,6 +6,12 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 77 (monitor de transicao e ciclo de vida do puppet) - ULTIMA ETAPA CONCLUIDA:**
+> - T76 deixou: despawn modo 0 medido `2/2/1 -> 1/1/0` (D); reconstrucao `1/1/0 -> 2/2/1` e repeticao = P; parada da transicao ocorre tambem SEM puppet/patch (controle retomou em ~57 s) -> nao atribuivel a B. Cave `+0x4C` funcionou; `+0x0C` refutada naquela cena.
+> - Novo `debugger_dolphin/monitorar_transicao.py` (somente leitura): classifica `CARREGANDO/PAUSADO/ATIVO_SEM_FRAME/NUCLEO_BLOQUEADO/TRAVADO_SO/SEM_CONEXAO` com frame, CPU do processo/threads, janela/hang; nao interrompe a captura.
+> - Novo `core/ciclo_vida_puppet.py`: maquina `AUSENTE -> AGUARDANDO_CENARIO -> SPAWN_NATIVO -> PUPPET_VIVO -> DESPAWN_NATURAL -> AUSENTE` com geracao/epoch; mensagens de geracao antiga sao descartadas; validadores opcionais de identidade/contadores.
+> - Frente 3 (puppet visual x segundo jogador real) apenas delimitada: sem autonomia de animacao/movimento; Player Object segue congelado.
+> - Nenhum Dolphin aberto no momento; sem captura dinamica nova. `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite **876 passed**. Detalhe: `investigacao/TAREFA_77_MONITOR_TRANSICAO_E_CICLO_VIDA_PUPPET.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 75 (confiabilidade do preflight de ownership) - ULTIMA ETAPA CONCLUIDA:**
 > - IDs do ator em `+0xA4/+0xA8/+0xFC` sao PALAVRAS u32 (`piVar5[0x29]/[0x2A]/[0x3F]`); os instaladores liam 1 byte e um id 2 virava 0. Corrigido + fixtures (P1).
 > - Identidade do ator (P2): slot + ponteiro + classe + vtable + raiz + `+0x260` + ids, validada e comparada entre leituras.
