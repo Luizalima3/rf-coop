@@ -5,6 +5,7 @@
 > **Nenhuma escrita no jogo, nenhum hook/cave/patch, nenhum spawn/despawn, nenhum savestate ou perfil alterado.** Nenhum Dolphin foi iniciado, reiniciado ou fechado.
 
 ## 1. Preflight GDB (executado)
+> **Continuacao (23/12/2026):** numa segunda tentativa, o stub foi habilitado por override de linha de comando (`GDBStubEnabled=True`, porta 2159) e o listener existiu (D). O core inicia PARADO com o stub ativo e foi retomado via RSP. Depois da desconexao do primeiro cliente, o listener sumiu e a reconexao foi recusada (`WinError 10061`).
 | Verificacao | Resultado |
 |---|---|
 | Processos Dolphin existentes | **NENHUM** (`Get-Process` sem Dolphin) |
@@ -16,10 +17,22 @@
 Conclusao do preflight: **sem stub GDB funcional**. Nao houve captura, watchpoint, breakpoint, leitura de RAM ou identificacao de ator nesta sessao. A T83 nao esta resolvida dinamicamente.
 
 ## 2. Identidade do ator observado
-**NAO EXECUTADO (P).** Nao havia sessao Dolphin. Nada de slot, ponteiro, vtable, classe, raiz, posicao, cena, mapa ou frame foi lido - e nada foi presumido (`pool[0]`/`pool[7]` continuam sem prova de identidade).
+**Primeira tentativa (sem sessao): P.** Nada foi lido nem presumido.
+
+**Sessao de continuacao (23/12/2026, D - somente leitura):**
+- Dolphin relancado com o perfil `dolphin2` e override de linha de comando para o stub GDB (`GDBStubEnabled=True`, porta 2159). Com o stub ativo o core **inicia parado**; foi retomado via RSP.
+- O jogo levou ~140 s para popular o pool e chegar ao gameplay (cena 9, mapa 33) - consistente com a transicao lenta da T76.
+- O overlay "Communications with the Wii Remote have been interrupted" estava presente. `Tools -> Connect Wii Remotes -> Connect Wii Remote 1` foi acionado por UI Automation; o overlay sumiu e o Raguna voltou a ser renderizado.
+- Pool no estado observado: `slot 0` = `0x929E48E0`, vtable `0x803500D0`, classe `0x04`, raiz `0x929FC940`, posicao `(-616.7, 15.2, -275.5)`, `+0x260 = 0`; slots 1-32 com ponteiros mas `+0x260 = 0`, raiz 0 e posicao 0 (aparentam dormentes). **Nenhum ator foi declarado "o controlado"** - a identidade segue **P**.
+- `dolphin_memory_engine` nao conectou enquanto o stub GDB estava anexado; a leitura foi feita por `SessaoLeitura` (acesso direto). Registrado como limitacao.
+- Entrada por teclado (`UP`, D-pad, `A`, clique na janela) nao alterou a posicao de NENHUM slot - o caminho de input nao foi comprovado. **P**.
 
 ## 3. Hits do watchpoint
-**NENHUM.** O watchpoint Z2 de 4 B em `ator+0x90` (e opcionalmente `+0x94/+0x98`) nao foi configurado. Nenhum PC, LR, GPR/FPR, valor antes/depois ou contexto foi registrado.
+**NENHUM.** O watchpoint Z2 de 4 B em `ator+0x90` (e opcionalmente `+0x94/+0x98`) nao chegou a ser armado na sessao de continuacao:
+- o stub GDB foi habilitado e o core retomado (D);
+- apos o primeiro cliente RSP desconectar, o stub **fechou o listener**: a tentativa de `capturar_watchpoint.py` em 2159 falhou com `WinError 10061` (conexao recusada) (D);
+- reconectar exigiria reiniciar a emulacao, o que nao foi feito.
+Nenhum PC, LR, GPR/FPR, valor antes/depois ou contexto foi registrado. Licao para a proxima sessao: **um unico cliente GDB** para toda a captura (o stub nao aceita reconexao depois da desconexao).
 
 ## 4. Separacao dos escritores conhecidos (estatico, da T82)
 - **Integrador/reset:** `FUN_800625B8`; stores `0x800628B8/C0/C8` (C).
@@ -59,7 +72,9 @@ Nao executada (P): parado, caminhada, corrida, mudanca de direcao e colisao natu
 10. Nao sintetizar input; nao alterar o valor observado; nao carregar savestate no meio da pausa.
 
 ## 9. Limitacoes
-- Sem sessao Dolphin/GDB nesta tarefa; nenhuma conclusao dinamica foi produzida.
+- Na continuacao houve sessao Dolphin com stub GDB (D), mas o watchpoint nao pode ser armado apos a perda do stub; nenhuma conclusao sobre o produtor foi produzida.
+- O personagem movia-se sozinho para a esquerda (posicao mudando na RAM, D); soltar/reciclar teclas nao parou. O operador descartou cutscene (o personagem esta em casa). `GetAsyncKeyState` nao mostra nenhuma tecla fisicamente pressionada; logo a causa mais provavel (H) e estado preso no controle EMULADO, provavelmente pelos eventos de teclado injetados. Reconectar o Wii Remote 1 e reciclar as direcoes NAO limpou o estado. A emulacao foi PAUSADA e o savestate s05 recarregado para tentar resetar o controle. Nao ha evidencia de que o patch/estrategia B participe disso.
+- Nenhuma escrita manual na RAM do jogo, save, ISO ou perfil foi feita; houve apenas resume via GDB, acoes de UI (conectar Wii Remote, pausar) e eventos de teclado.
 - A identidade do corpo controlado e o produtor da locomocao continuam **P**.
 - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**.
 - Suite completa executada: **1010 passed** (sem alterar contagens historicas).

@@ -8,8 +8,9 @@
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
-> - Preflight GDB executado: NENHUM processo Dolphin, `GDBStubEnabled = False` (dolphin1; ausente em dolphin2), `GDBPort = 2159` configurado mas SEM listener em 2159/9090. Nenhuma captura foi feita.
-> - Watchpoint Z2 em `ator+0x90`: NAO configurado. Nenhum hit, PC/LR/registrador ou identidade de ator registrados. Produtor da locomocao continua **P**.
+> - Preflight inicial: nenhum Dolphin, stub desabilitado, sem listener. Numa continuacao (D) o stub foi habilitado por override, o core (que inicia parado) foi retomado via RSP, o jogo levou ~140 s ao gameplay e o Wii Remote interrompido foi reconectado pela UI.
+> - Watchpoint Z2 em `ator+0x90`: **NAO obtido**. Apos o primeiro cliente RSP desconectar, o stub fechou o listener (`WinError 10061`); reconectar exigiria reiniciar a emulacao. Nenhum hit/PC/LR registrado. Produtor da locomocao continua **P**. Licao: um unico cliente GDB por sessao.
+> - O personagem movia-se sozinho (posicao mudando na RAM, D); teclas nao interromperam. Causa = input preso (H) ou script (H), nao distinguida; emulacao PAUSADA.
 > - Documento historico `RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md` corrigido com nota: a chamada `FUN_800F2C58 <- FUN_80067984` e C; a semantica do integrador e C; a identidade do objeto e o corpo controlado pelo jogador sao **P**.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite atual: 1010 passed. Detalhe: `investigacao/TAREFA_83_CAPTURA_PRODUTOR_LOCOMOCAO.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**

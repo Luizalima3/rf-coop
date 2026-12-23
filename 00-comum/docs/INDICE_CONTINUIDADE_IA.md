@@ -1,7 +1,7 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 > **ATUALIZACAO (23/12/2026) - Tarefa 81:** correção estática: origem RFCP V2 é o slot local selecionado, continuidade presumida bloqueada por padrão; RFP2 revalida assinatura integral de origem/destino e cena; UIA mantém JSON bruto quando vencida. Suíte offline 1010 passed e py_compile aprovado. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
-> - Sem Dolphin/GDB stub funcional nesta sessao (sem processo; stub desabilitado; sem listener) -> nenhuma captura, nenhum watchpoint. Produtor da locomocao = **P**.
+> - Numa continuacao (D) o stub GDB foi habilitado e o core retomado; sem watchpoint obtido (o stub fechou o listener apos a desconexao do primeiro cliente, `WinError 10061`). Produtor da locomocao = **P**. Personagem movia-se sozinho (posicao mudando na RAM) e a emulacao foi pausada; input preso x script = **P**.
 > - Procedimento completo para a proxima sessao (identificar ator, Z2 em `ator+0x90`, registrar PC/LR/regs, separar reset e colisao) no relatorio T83.
 > - Documento historico de posicao do Raguna corrigido: chamada C, semantica C, identidade do objeto/corpo controlado P.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite atual: 1010 passed. Detalhe: `investigacao/TAREFA_83_CAPTURA_PRODUTOR_LOCOMOCAO.md`.
