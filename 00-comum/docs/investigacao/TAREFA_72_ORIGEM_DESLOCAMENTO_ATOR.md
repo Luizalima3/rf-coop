@@ -23,8 +23,8 @@ Fatos lidos no corpo (C):
 | `decomp_008.c:12361` | `piVar5[0x24] = DAT_804890c8` | ator | reset | C |
 | `decomp_008.c:13318/13322` | idem | ator / pool[0] | reset | C |
 | `decomp_001.c:19157/19164` | `*(DAT_804863d8+0x90)`, `*(iVar1+0x90)` | pool[0] / ator | reset | C |
-| `decomp_007.c:44` | `*(param_3+0x90) = *(&DAT_803d1a04 + iVar1)` | objeto recebido | **tabela estatica** `0x803D1A04` | C |
-| `decomp_007.c:63/69` | `*(iVar1+0x90) = param_2[2]` | ator | parametro | C |
+| `decomp_007.c:44` (`FUN_800F6F6C`) | `*(param_3+0x90) = *(&DAT_803d1a04 + iVar1)` | objeto recebido | **tabela estatica** `0x803D1A04` | **R como escritor do ator** - base NAO provada (inicializa a partir de `param_3+0x80`, `FUN_8000443c(param_3+0x80,0,0xE4)`) |
+| `decomp_007.c:63/69` (`FUN_800F7018`) | `*(iVar1+0x90) = param_2[2]` | lista stride 0xC | parametro | **R como escritor do ator** - base NAO provada |
 | `decomp_004.c:16053` | `*(iVar5+0x90) = *(iVar5+0x1c)` | objeto | copia de `+0x1C` (fator) | C |
 
 - **Nao confundir:** `decomp_006.c:18145` `piVar4[0x24] = local_38` e dentro de `FUN_800F31D8` - componente de animacao, NAO o ator (R para "escritor do ator").
@@ -62,6 +62,11 @@ Nao provada. `FUN_800A86F0` -> `+0x90` nao foi demonstrado. Sem forcar explicaca
 | 6 | Deslocamento por instancia ou global? | `+0x90` e por ator (escrito em estruturas de ator); a FONTE do valor e **P** (pode depender de estado global) |
 | 7 | O que um segundo personagem precisaria | Segundo vetor `+0x90` alimentado para o segundo ator + seu proprio caminho de integracao; o isolamento do canal de input segue necessario (P) |
 | 8 | Falta de evidencia dinamica | Captura Z2 em `ator+0x90` + breakpoint em `FUN_800625B8` durante caminhada natural, com PC/LR |
+
+## 6b. Correcao (revisao pos-publicacao)
+- `FUN_800F6F6C` (`decomp_007.c:44`) e `FUN_800F7018` (`decomp_007.c:63/69`) escrevem em `base+0x90`, mas **nenhuma prova de que a base seja o ator humanoide** foi apresentada (`FUN_800F6F6C` inicializa uma estrutura propria a partir de `param_3+0x80` com `FUN_8000443c(...,0,0xE4)`; `FUN_800F7018` percorre uma lista de stride `0xC`). Reclassificados como **NAO confirmados** como escritores de `ator+0x90`.
+- Mantidos como confirmados apenas os escritores cuja base e estrutura de ator/pool: resets para `DAT_804890C8` em `pool[0]`/atores (`decomp_008.c:12358/12361/13318/13322`, `decomp_001.c:19157/19164`) e a copia de `+0x1C` (`decomp_004.c:16053`).
+- O caminho do Player Object (`FUN_800C677C -> FUN_800B00C0 -> +0xD30..+0xD38 -> FUN_800B3C44 -> FUN_8007E314 -> FUN_800B4428 -> +0xCF4..+0xCFC/+0x84..+0x8C -> FUN_800B5F28`) usa OUTRO conjunto de campos e NAO foi associado ao corpo humanoide visivel (P).
 
 ## 7. Proximo passo (unico)
 Sessao GDB dedicada: **Z2 (escrita, 4 B) em `ator+0x90`** + breakpoint de execucao em `FUN_800625B8`; durante caminhada natural, registrar PC/LR e o valor antes/depois. Criterio: identificar o escritor que roda por frame e se ele le input, IA ou física.
