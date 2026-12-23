@@ -1,4 +1,11 @@
 # Regras técnicas do RF-Coop (atualizado 22/12/2026)
+> **ATUALIZACAO (23/12/2026) - Tarefa 76 (sessao P4: estrategia B medida no despawn) - ULTIMA ETAPA CONCLUIDA:**
+> - Puppet PC00N vivo com aquisicao comprovada (baseline `1/1/0` -> `2/2/1`, `+1/+1/+1`, handles L1 `2442270368`/L2 `1103` preservados; guardas `permitido: true`).
+> - Com B instalado e icache do JIT limpa, o despawn NATURAL mediu **`2/2/1 -> 1/1/0`** (o Player manteve L1/L2; L3 liberado) - comportamento previsto do modo 0.
+> - A transicao de area paralisa o nucleo do emulador tambem SEM puppet e SEM B (controle limpo retomou apos ~57 s) - nao atribuivel ao patch B.
+> - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
+> - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
+> - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 75 (confiabilidade do preflight de ownership) - ULTIMA ETAPA CONCLUIDA:**
 > - IDs do ator em `+0xA4/+0xA8/+0xFC` sao PALAVRAS u32 (`piVar5[0x29]/[0x2A]/[0x3F]`); os instaladores liam 1 byte e um id 2 virava 0. Corrigido + fixtures (P1).
 > - Identidade do ator (P2): slot + ponteiro + classe + vtable + raiz + `+0x260` + ids, validada e comparada entre leituras.

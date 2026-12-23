@@ -282,3 +282,13 @@ def test_cli_apply_sem_baseline(tmp_path):
     sav.write_bytes(b"x")
     assert I.main(["--pid", "111", "--apply", "--confirm", "DESPAWN_MODO0",
                    "--savestate", str(sav)]) == 2
+
+
+def test_carregar_baseline_aceita_snapshot_aninhado_e_puro(tmp_path):
+    snap = {"ids_def": [0, 0, 2], "contadores": {"L1": 1, "L2": 1, "L3": 0}}
+    aninhado = tmp_path / "aninhado.json"
+    aninhado.write_text(json.dumps({"versao": 1, "pid": 1, "snapshot": snap}))
+    puro = tmp_path / "puro.json"
+    puro.write_text(json.dumps(snap))
+    assert I.carregar_baseline(aninhado) == snap
+    assert I.carregar_baseline(puro) == snap

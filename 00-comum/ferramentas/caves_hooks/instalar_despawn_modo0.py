@@ -266,6 +266,14 @@ class _LeituraSomente:
         return dados
 
 
+def carregar_baseline(caminho: Path) -> dict:
+    """Le o baseline aceitando o arquivo do --snapshot (snapshot aninhado) ou o snapshot puro."""
+    dados = json.loads(caminho.read_text(encoding="utf-8"))
+    if isinstance(dados, dict) and isinstance(dados.get("snapshot"), dict):
+        return dados["snapshot"]
+    return dados
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--pid", type=int, required=True)
@@ -285,7 +293,7 @@ def main(argv=None) -> int:
         if not a.baseline.is_file():
             print("ERRO: baseline inexistente:", a.baseline)
             return 2
-        baseline = json.loads(a.baseline.read_text(encoding="utf-8"))
+        baseline = carregar_baseline(a.baseline)
 
     if a.apply:
         if a.confirm != "DESPAWN_MODO0":

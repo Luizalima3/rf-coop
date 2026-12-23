@@ -1,9 +1,10 @@
-Add-Type -AssemblyName Microsoft.VisualBasic
-Add-Type -AssemblyName System.Windows.Forms
-$p = Get-Process -Name 'Dolphin' -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $p) { Write-Output 'Dolphin nao esta rodando'; exit 1 }
-[Microsoft.VisualBasic.Interaction]::AppActivate($p.Id)
-Start-Sleep -Milliseconds 500
-[System.Windows.Forms.SendKeys]::SendWait('{F12}')
-Start-Sleep -Seconds 2
-Write-Output "F12 enviado para PID $($p.Id)"
+Add-Type -AssemblyName UIAutomationClient
+Add-Type -AssemblyName UIAutomationTypes
+$root = [System.Windows.Automation.AutomationElement]::RootElement
+$cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NativeWindowHandleProperty, 0x150762)
+$win = $root.FindFirst([System.Windows.Automation.TreeScope]::Children, $cond)
+$c = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Play')
+$b = $win.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c)
+if (-not $b) { Write-Output 'botao Play nao encontrado'; exit 1 }
+$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+Write-Output 'Play invocado'

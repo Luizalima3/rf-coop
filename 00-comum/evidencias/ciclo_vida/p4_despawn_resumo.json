@@ -1,0 +1,57 @@
+{
+ "amostras": 4792,
+ "erros_de_leitura": 0,
+ "captura_valida": true,
+ "duracao_real_s": 240.02,
+ "hz_efetivo": 19.97,
+ "pausas": [
+  {
+   "inicio": 1797998284.944,
+   "fim": 1797998285.2,
+   "duracao_s": 0.256
+  },
+  {
+   "inicio": 1797998286.794,
+   "fim": 1797998504.705,
+   "duracao_s": 217.911,
+   "truncada": true
+  }
+ ],
+ "eventos_por_slot": {
+  "5": {
+   "lista_mudou": 1,
+   "raiz_mudou": 1,
+   "despawn": 1,
+   "260_mudou": 1
+  },
+  "7": {
+   "lista_mudou": 1,
+   "raiz_mudou": 1,
+   "despawn": 1,
+   "260_mudou": 1
+  }
+ },
+ "ciclos_por_slot": {
+  "5": {
+   "carga": 0,
+   "ativacao": 0,
+   "despawn": 1,
+   "reutilizacao": 0
+  },
+  "7": {
+   "carga": 0,
+   "ativacao": 0,
+   "despawn": 1,
+   "reutilizacao": 0
+  }
+ },
+ "slots_com_reutilizacao": [],
+ "slot5_reutilizado": false,
+ "nota": "reutilizacao = sequencia despawn -> recarga -> ativacao; transicao nao capturada NAO prova ausencia",
+ "saida": "00-comum\\evidencias\\ciclo_vida\\p4_despawn.jsonl",
+ "slots_filtrados_na_apresentacao": [
+  0,
+  5,
+  7
+ ]
+}

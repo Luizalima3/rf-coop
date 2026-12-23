@@ -1,0 +1,367 @@
+{
+  "versao": 1,
+  "pid": 22812,
+  "timestamp": "2026-12-23T00:30:22",
+  "snapshot": {
+    "frame": 1420062,
+    "ids_def": [
+      25,
+      25,
+      12
+    ],
+    "puppet": {
+      "slot": 5,
+      "ator": 2459864288,
+      "valida": true,
+      "motivo": null,
+      "vtable": 2151038592,
+      "classe": 183,
+      "raiz": 0,
+      "flag_260": 0,
+      "ids": [
+        1598177901,
+        898485087,
+        140
+      ]
+    },
+    "player": {
+      "slot": 0,
+      "ator": 2459846880,
+      "valida": true,
+      "motivo": null,
+      "vtable": 2150957264,
+      "classe": 0,
+      "raiz": 2459945280,
+      "flag_260": 0,
+      "ids": [
+        0,
+        0,
+        0
+      ]
+    },
+    "recursos": {
+      "L1": {
+        "encontrado": false,
+        "entrada": null,
+        "objeto": null,
+        "handle": null,
+        "contador": null,
+        "flag": null,
+        "motivo": "id 25 nao encontrado na lista"
+      },
+      "L2": {
+        "entrada": "0x80469A84",
+        "handle": 4294967295,
+        "contador": 0,
+        "flag": 1,
+        "motivo": null
+      },
+      "L3": {
+        "entrada": "0x8046A2F0",
+        "recurso": 0,
+        "ossos": 0,
+        "contador": 0,
+        "motivo": null
+      },
+      "ids": {
+        "L1": 25,
+        "L2": 25,
+        "L3": 12
+      },
+      "contadores": {
+        "L1": null,
+        "L2": 0,
+        "L3": 0
+      },
+      "handles": {
+        "L1": null,
+        "L2": 4294967295
+      },
+      "motivos_leitura": [
+        "L1: id 25 nao encontrado na lista",
+        "L1: id 25 ausente da lista"
+      ]
+    },
+    "contadores": {
+      "L1": null,
+      "L2": 0,
+      "L3": 0
+    },
+    "handles": {
+      "L1": null,
+      "L2": 4294967295
+    }
+  },
+  "leituras": [
+    {
+      "frame": 1420038,
+      "ids_def": [
+        25,
+        25,
+        12
+      ],
+      "puppet": {
+        "slot": 5,
+        "ator": 2459864288,
+        "valida": true,
+        "motivo": null,
+        "vtable": 2151038592,
+        "classe": 183,
+        "raiz": 0,
+        "flag_260": 0,
+        "ids": [
+          1598177901,
+          898485087,
+          140
+        ]
+      },
+      "player": {
+        "slot": 0,
+        "ator": 2459846880,
+        "valida": true,
+        "motivo": null,
+        "vtable": 2150957264,
+        "classe": 0,
+        "raiz": 2459945280,
+        "flag_260": 0,
+        "ids": [
+          0,
+          0,
+          0
+        ]
+      },
+      "recursos": {
+        "L1": {
+          "encontrado": false,
+          "entrada": null,
+          "objeto": null,
+          "handle": null,
+          "contador": null,
+          "flag": null,
+          "motivo": "id 25 nao encontrado na lista"
+        },
+        "L2": {
+          "entrada": "0x80469A84",
+          "handle": 4294967295,
+          "contador": 0,
+          "flag": 1,
+          "motivo": null
+        },
+        "L3": {
+          "entrada": "0x8046A2F0",
+          "recurso": 0,
+          "ossos": 0,
+          "contador": 0,
+          "motivo": null
+        },
+        "ids": {
+          "L1": 25,
+          "L2": 25,
+          "L3": 12
+        },
+        "contadores": {
+          "L1": null,
+          "L2": 0,
+          "L3": 0
+        },
+        "handles": {
+          "L1": null,
+          "L2": 4294967295
+        },
+        "motivos_leitura": [
+          "L1: id 25 nao encontrado na lista",
+          "L1: id 25 ausente da lista"
+        ]
+      },
+      "contadores": {
+        "L1": null,
+        "L2": 0,
+        "L3": 0
+      },
+      "handles": {
+        "L1": null,
+        "L2": 4294967295
+      }
+    },
+    {
+      "frame": 1420050,
+      "ids_def": [
+        25,
+        25,
+        12
+      ],
+      "puppet": {
+        "slot": 5,
+        "ator": 2459864288,
+        "valida": true,
+        "motivo": null,
+        "vtable": 2151038592,
+        "classe": 183,
+        "raiz": 0,
+        "flag_260": 0,
+        "ids": [
+          1598177901,
+          898485087,
+          140
+        ]
+      },
+      "player": {
+        "slot": 0,
+        "ator": 2459846880,
+        "valida": true,
+        "motivo": null,
+        "vtable": 2150957264,
+        "classe": 0,
+        "raiz": 2459945280,
+        "flag_260": 0,
+        "ids": [
+          0,
+          0,
+          0
+        ]
+      },
+      "recursos": {
+        "L1": {
+          "encontrado": false,
+          "entrada": null,
+          "objeto": null,
+          "handle": null,
+          "contador": null,
+          "flag": null,
+          "motivo": "id 25 nao encontrado na lista"
+        },
+        "L2": {
+          "entrada": "0x80469A84",
+          "handle": 4294967295,
+          "contador": 0,
+          "flag": 1,
+          "motivo": null
+        },
+        "L3": {
+          "entrada": "0x8046A2F0",
+          "recurso": 0,
+          "ossos": 0,
+          "contador": 0,
+          "motivo": null
+        },
+        "ids": {
+          "L1": 25,
+          "L2": 25,
+          "L3": 12
+        },
+        "contadores": {
+          "L1": null,
+          "L2": 0,
+          "L3": 0
+        },
+        "handles": {
+          "L1": null,
+          "L2": 4294967295
+        },
+        "motivos_leitura": [
+          "L1: id 25 nao encontrado na lista",
+          "L1: id 25 ausente da lista"
+        ]
+      },
+      "contadores": {
+        "L1": null,
+        "L2": 0,
+        "L3": 0
+      },
+      "handles": {
+        "L1": null,
+        "L2": 4294967295
+      }
+    },
+    {
+      "frame": 1420062,
+      "ids_def": [
+        25,
+        25,
+        12
+      ],
+      "puppet": {
+        "slot": 5,
+        "ator": 2459864288,
+        "valida": true,
+        "motivo": null,
+        "vtable": 2151038592,
+        "classe": 183,
+        "raiz": 0,
+        "flag_260": 0,
+        "ids": [
+          1598177901,
+          898485087,
+          140
+        ]
+      },
+      "player": {
+        "slot": 0,
+        "ator": 2459846880,
+        "valida": true,
+        "motivo": null,
+        "vtable": 2150957264,
+        "classe": 0,
+        "raiz": 2459945280,
+        "flag_260": 0,
+        "ids": [
+          0,
+          0,
+          0
+        ]
+      },
+      "recursos": {
+        "L1": {
+          "encontrado": false,
+          "entrada": null,
+          "objeto": null,
+          "handle": null,
+          "contador": null,
+          "flag": null,
+          "motivo": "id 25 nao encontrado na lista"
+        },
+        "L2": {
+          "entrada": "0x80469A84",
+          "handle": 4294967295,
+          "contador": 0,
+          "flag": 1,
+          "motivo": null
+        },
+        "L3": {
+          "entrada": "0x8046A2F0",
+          "recurso": 0,
+          "ossos": 0,
+          "contador": 0,
+          "motivo": null
+        },
+        "ids": {
+          "L1": 25,
+          "L2": 25,
+          "L3": 12
+        },
+        "contadores": {
+          "L1": null,
+          "L2": 0,
+          "L3": 0
+        },
+        "handles": {
+          "L1": null,
+          "L2": 4294967295
+        },
+        "motivos_leitura": [
+          "L1: id 25 nao encontrado na lista",
+          "L1: id 25 ausente da lista"
+        ]
+      },
+      "contadores": {
+        "L1": null,
+        "L2": 0,
+        "L3": 0
+      },
+      "handles": {
+        "L1": null,
+        "L2": 4294967295
+      }
+    }
+  ]
+}
