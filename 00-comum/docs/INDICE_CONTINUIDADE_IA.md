@@ -1,5 +1,8 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 > **ATUALIZACAO (23/12/2026) - Tarefa 81:** correção estática: origem RFCP V2 é o slot local selecionado, continuidade presumida bloqueada por padrão; RFP2 revalida assinatura integral de origem/destino e cena; UIA mantém JSON bruto quando vencida. Suíte offline 1010 passed e py_compile aprovado. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 88 (entrega ao puppet pelos setters) - ULTIMA ETAPA CONCLUIDA:**
+> - Entrega pelo setter mantida apos 6 s rodando, identidade intacta (D). Conducao continua = **P**.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Detalhe: `investigacao/TAREFA_88_ENTREGA_AO_PUPPET_PELOS_SETTERS.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 87 (experimento do objeto auxiliar) - ULTIMA ETAPA CONCLUIDA:**
 > - Calculo nativo sobre o auxiliar confirmado (D): desloca candidatos, scratch so no auxiliar, identidade do puppet intacta. Entrega pelos setters = **P**.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Detalhe: `investigacao/TAREFA_87_EXPERIMENTO_OBJETO_AUXILIAR.md`.

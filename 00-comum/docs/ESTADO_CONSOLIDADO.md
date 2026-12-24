@@ -1,5 +1,8 @@
 # ESTADO CONSOLIDADO - RF-Coop
 > **ATUALIZACAO (23/12/2026) - Tarefa 81 (correcao estatica das guardas V2):** RFCP V2 coleta identidade/posição do slot local; continuidade presumida bloqueia por padrão. RFP2 revalida assinatura integral da origem/destino e cena; destino divergente interrompe e restaura. UIA preserva JSON bruto vencido. Suite offline **1010 passed**; `py_compile` e `git diff --check` sem erros. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório T81.
+> **ATUALIZACAO (23/12/2026) - Tarefa 88 (entrega ao puppet pelos setters) - ULTIMA ETAPA CONCLUIDA:**
+> - Candidata do auxiliar aplicada ao PC00N pelos setters nativos e **mantida** apos 6 s rodando; identidade intacta (D). Conducao continua por rede = **P** (exige mecanismo em jogo).
+> - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Detalhe: `investigacao/TAREFA_88_ENTREGA_AO_PUPPET_PELOS_SETTERS.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 87 (experimento do objeto auxiliar) - ULTIMA ETAPA CONCLUIDA:**
 > - `FUN_80068044` executado via GDB somente sobre o auxiliar (`0x8040D200`): 60 frames/vetor deslocam o candidato (z 323->847); identidade do puppet inalterada. Arquitetura C **viavel (D)**; entrega pelos setters = **P**.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Detalhe: `investigacao/TAREFA_87_EXPERIMENTO_OBJETO_AUXILIAR.md`.
