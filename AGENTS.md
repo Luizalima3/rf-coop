@@ -7,6 +7,9 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 89 (conducao continua em bancada) - ULTIMA ETAPA CONCLUIDA:**
+> - Loop calc->setter em 120 iteracoes moveu o puppet (z 323->652 por segmento), identidade intacta (D). Mas o setter absoluto ignora colisao: o puppet saiu da casa (tela roxa).
+> - Correcao de rota: entregar o **delta em `+0x90`** e deixar o integrador colidir/terrainar. `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**.
 > **ATUALIZACAO (23/12/2026) - Tarefa 88 (entrega ao puppet pelos setters) - ULTIMA ETAPA CONCLUIDA:**
 > - Entrega demonstrada (D): candidata calculada no auxiliar aplicada ao puppet via `FUN_800661E8`/`FUN_8005D1BC`; puppet permaneceu em `(60,1,554.5)` apos 6 s rodando, identidade `(5,1,1)` intacta.
 > - Pendente: conducao continua por rede (exige mecanismo em jogo) e equivalencia fina com o jogador local. `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**.
