@@ -7,6 +7,10 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 86 (objeto auxiliar de movimento) - ULTIMA ETAPA CONCLUIDA:**
+> - Mapa de campos (C): `FUN_80068044` le `+0x14` e o scratch `+0x25C..+0x264`; `FUN_80068AE0` so o scratch; ambas escrevem apenas o scratch e chamam `+0x28/+0x2C`.
+> - Especificacao em `core/mover_aux.py` (+ testes): estrutura minima de 0x29C B com scratch/modo proprios e getters adaptados ao puppet; entrega pelos setters compartilhados. Nada alocado/executado no jogo (**P** dinamico).
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite 1015 passed. Detalhe: `investigacao/TAREFA_86_OBJETO_AUXILIAR_DE_MOVIMENTO_PARA_PC00N.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 85 (auditoria do pipeline de movimento) - ULTIMA ETAPA CONCLUIDA:**
 > - Cadeia (C/D): `FUN_800C677C` (KPAD `DAT_805711CC+0x58/+0x5C`, deadzone 0,1) -> `FUN_800C68F0` -> `FUN_80068AE0`(modo 1)/`FUN_80068044`(outros) -> setter `+0x1C` (`0x800661F4`) -> `FUN_800C234C` (+`0x24`, `FUN_800C05D0`).
 > - ABI (C): `FUN_80255A0C` so salva `r27-r31`; o "retorno undefined8" do Ghidra e artefato e `r3/r4` sao preservados.

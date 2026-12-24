@@ -1,5 +1,8 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 > **ATUALIZACAO (23/12/2026) - Tarefa 81:** correção estática: origem RFCP V2 é o slot local selecionado, continuidade presumida bloqueada por padrão; RFP2 revalida assinatura integral de origem/destino e cena; UIA mantém JSON bruto quando vencida. Suíte offline 1010 passed e py_compile aprovado. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 86 (objeto auxiliar de movimento) - ULTIMA ETAPA CONCLUIDA:**
+> - Mapa de campos do calculo (C) e especificacao offline do auxiliar (`core/mover_aux.py`): scratch/modo proprios, getters do puppet, setters compartilhados. Nada executado no jogo (**P**).
+> - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite 1015 passed. Detalhe: `investigacao/TAREFA_86_OBJETO_AUXILIAR_DE_MOVIMENTO_PARA_PC00N.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 85 (auditoria do pipeline de movimento) - ULTIMA ETAPA CONCLUIDA:**
 > - Pipeline (C/D) KPAD -> `FUN_800C677C` -> `FUN_800C68F0` -> `68044/68AE0` -> setter `+0x1C`. ABI do helper confirmada em assembly.
 > - Calculo direto no PC00N e **inseguro** (escreve grupo/flag de vida em `+0x25C..264`). Recomendado: objeto auxiliar de movimento.

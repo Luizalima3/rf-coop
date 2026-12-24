@@ -1,5 +1,8 @@
 # ESTADO CONSOLIDADO - RF-Coop
 > **ATUALIZACAO (23/12/2026) - Tarefa 81 (correcao estatica das guardas V2):** RFCP V2 coleta identidade/posição do slot local; continuidade presumida bloqueia por padrão. RFP2 revalida assinatura integral da origem/destino e cena; destino divergente interrompe e restaura. UIA preserva JSON bruto vencido. Suite offline **1010 passed**; `py_compile` e `git diff --check` sem erros. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório T81.
+> **ATUALIZACAO (23/12/2026) - Tarefa 86 (objeto auxiliar de movimento) - ULTIMA ETAPA CONCLUIDA:**
+> - Campos do calculo mapeados (C); especificacao offline em `core/mover_aux.py`: scratch/modo proprios (0x29C B min.), getters do puppet, entrega pelos setters compartilhados.
+> - Nada alocado ou executado no jogo; validacao dinamica = **P**. `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite 1015 passed.
 > **ATUALIZACAO (23/12/2026) - Tarefa 85 (auditoria do pipeline de movimento) - ULTIMA ETAPA CONCLUIDA:**
 > - Pipeline (C/D): KPAD -> `FUN_800C677C` (deadzone 0,1) -> `FUN_800C68F0` -> `FUN_80068AE0`/`FUN_80068044` -> setter `+0x1C` em `FUN_800C234C`.
 > - ABI (C): `FUN_80255A0C` nao retorna valor; `r3/r4` preservados.
