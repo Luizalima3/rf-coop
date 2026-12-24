@@ -7,6 +7,10 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 90 (delta para o integrador) - ULTIMA ETAPA CONCLUIDA:**
+> - Flags `+0x9C` ao vivo: slot0 `0x88000000`, slots 5/7 `0xA8000000` — todos tomam o ramo `+0x90` do integrador (bit 22 zerado).
+> - Entregar delta escrevendo `puppet+0x90` de fora (RSP ou stub PPC) NAO move o puppet (120 iteracoes, posicao cravada) — hipotese: o update do proprio puppet sobrescreve o delta antes do integrador consumir. Escrita RSP em MEM2 **persiste** (readback exato).
+> - Proximo: injecao intercalada por watchpoint (substituir o valor na escrita do puppet) ou cave em jogo. `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**.
 > **ATUALIZACAO (23/12/2026) - Tarefa 89 (conducao continua em bancada) - ULTIMA ETAPA CONCLUIDA:**
 > - Loop calc->setter em 120 iteracoes moveu o puppet (z 323->652 por segmento), identidade intacta (D). Mas o setter absoluto ignora colisao: o puppet saiu da casa (tela roxa).
 > - Correcao de rota: entregar o **delta em `+0x90`** e deixar o integrador colidir/terrainar. `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**.
