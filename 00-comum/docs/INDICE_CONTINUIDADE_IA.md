@@ -1,5 +1,10 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 > **ATUALIZACAO (23/12/2026) - Tarefa 81:** correção estática: origem RFCP V2 é o slot local selecionado, continuidade presumida bloqueada por padrão; RFP2 revalida assinatura integral de origem/destino e cena; UIA mantém JSON bruto quando vencida. Suíte offline 1010 passed e py_compile aprovado. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 84 (entradas do grafo e equivalencia Mario/Shadow) - ULTIMA ETAPA CONCLUIDA:**
+> - Grafo (C): `FUN_8013DF88 -> FUN_800ED518/ED39C -> FUN_800F33F8 (ator+0x138) -> FUN_80064C6C`; `FUN_80094864` grava em `DAT_8049B004` (global/grupo).
+> - Produtor de `+0x90` na locomocao = **P**; sem store em `+0x50`/`FUN_80064C6C`.
+> - Recomendacao: alimentar o grafo do puppet (Shadow), sem duplicar o singleton. Copia de pose ja funciona, mas nao e controle.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Detalhe: `investigacao/TAREFA_84_ENTRADAS_DO_GRAFO_E_EQUIVALENCIA_COM_MARIO_SHADOW.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
 > - Numa continuacao (D) o stub GDB foi habilitado e o core retomado; sem watchpoint obtido (o stub fechou o listener apos a desconexao do primeiro cliente, `WinError 10061`). Produtor da locomocao = **P**. Personagem movia-se sozinho (posicao mudando na RAM) e a emulacao foi pausada; input preso x script = **P**.
 > - Procedimento completo para a proxima sessao (identificar ator, Z2 em `ator+0x90`, registrar PC/LR/regs, separar reset e colisao) no relatorio T83.

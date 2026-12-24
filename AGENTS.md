@@ -7,6 +7,12 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 84 (entradas do grafo e equivalencia Mario/Shadow) - ULTIMA ETAPA CONCLUIDA:**
+> - Selecao de motion mapeada (C): `vtable+0x54 FUN_8013DF88 -> FUN_800ED518/FUN_800ED39C -> FUN_800F33F8(def+0x0C, ator+0x138) -> FUN_80064C6C`; `FUN_80094864` grava o id em `DAT_8049B004[grupo*0x38+comp*4]` (global por grupo `ator+0x25C`).
+> - Produtor do delta `+0x90` durante locomocao segue **P** - nao ha store isolado em `+0x50 FUN_80062998`/`FUN_80064C6C` e a cadeia `FUN_8007E314` usa voos `+0x140..+0x17C` que nao existem na vtable `0x80363E80`.
+> - Recomendacao: seguir o modelo Shadow (alimentar o grafo do puppet PC00N com indice de motion/intencao/velocidade e acoes) em vez de duplicar o `Player Object` (singleton `DAT_80571140` nulo em gameplay); a copia de pose funciona (T58, D) mas nao e controle.
+> - Proxima captura minima: watchpoint Z2 em `ator+0x90` descartando reset e colisao. Nenhuma escrita nesta tarefa.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Detalhe: `investigacao/TAREFA_84_ENTRADAS_DO_GRAFO_E_EQUIVALENCIA_COM_MARIO_SHADOW.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
 > - Preflight inicial: nenhum Dolphin, stub desabilitado, sem listener. Numa continuacao (D) o stub foi habilitado por override, o core (que inicia parado) foi retomado via RSP, o jogo levou ~140 s ao gameplay e o Wii Remote interrompido foi reconectado pela UI.
 > - Watchpoint Z2 em `ator+0x90`: **NAO obtido**. Apos o primeiro cliente RSP desconectar, o stub fechou o listener (`WinError 10061`); reconectar exigiria reiniciar a emulacao. Nenhum hit/PC/LR registrado. Produtor da locomocao continua **P**. Licao: um unico cliente GDB por sessao.
