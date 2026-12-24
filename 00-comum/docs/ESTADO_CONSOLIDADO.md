@@ -6,7 +6,7 @@
 > - Arquitetura recomendada: dois Dolphins (ja demonstrada) + puppet PC00N alimentado pelos parametros do grafo, NAO segundo Player Object. Copiar pose funciona, mas nao e controle.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Detalhe: `investigacao/TAREFA_84_ENTRADAS_DO_GRAFO_E_EQUIVALENCIA_COM_MARIO_SHADOW.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
-> - Preflight inicial sem Dolphin/stub. Numa continuacao (D) o stub foi habilitado, o core retomado, o jogo chegou ao gameplay (~140 s) e o Wii Remote foi reconectado. O watchpoint Z2 em `ator+0x90` **nao foi obtido**: o stub fechou o listener apos a desconexao do primeiro cliente (`WinError 10061`). Produtor da locomocao = **P**. O personagem movia-se sozinho (posicao mudando na RAM); emulacao pausada; causa nao distinguida (input preso H / script H).
+> - Sessao ao vivo (D): stub habilitado, core retomado, gameplay apos ~140 s, Wii Remote reconectado. Watchpoint Z2 em `slot7+0x90` obtido: em repouso, 400 hits TODOS de reset (`0x800628B8/C0/C8`), valores `(0,0,0)`. Movimento natural = **P** (teclas sinteticas nao moveram o ator; precisa do operador). Produtor da locomocao = **P**.
 > - Correcao documental da T82 aplicada em `relatorios/RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md`: chamada = C, semantica do integrador = C, identidade do objeto e corpo controlado = **P**.
 > - Procedimento exato para a proxima sessao registrado no relatorio T83. `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite atual: 1010 passed.
 > **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**

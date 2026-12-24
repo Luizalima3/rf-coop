@@ -15,8 +15,8 @@
 > - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Detalhe: `investigacao/TAREFA_84_ENTRADAS_DO_GRAFO_E_EQUIVALENCIA_COM_MARIO_SHADOW.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
 > - Preflight inicial: nenhum Dolphin, stub desabilitado, sem listener. Numa continuacao (D) o stub foi habilitado por override, o core (que inicia parado) foi retomado via RSP, o jogo levou ~140 s ao gameplay e o Wii Remote interrompido foi reconectado pela UI.
-> - Watchpoint Z2 em `ator+0x90`: **NAO obtido**. Apos o primeiro cliente RSP desconectar, o stub fechou o listener (`WinError 10061`); reconectar exigiria reiniciar a emulacao. Nenhum hit/PC/LR registrado. Produtor da locomocao continua **P**. Licao: um unico cliente GDB por sessao.
-> - O personagem movia-se sozinho (posicao mudando na RAM, D); teclas nao interromperam. Causa = input preso (H) ou script (H), nao distinguida; emulacao PAUSADA.
+> - Watchpoint Z2 em `slot7+0x90/+0x94/+0x98` finalmente obtido numa sessao RSP continua (D): em repouso, 400 hits em ~100 s, TODOS nos PCs de reset `0x800628B8/C0/C8` (LR `0x8006288C`), valores `(0,0,0)`. O stub fecha o listener apos a desconexao do cliente - um unico cliente por sessao.
+> - Movimento sozinho numa sessao anterior era input emulado preso (provavel, H); teclas sinteticas nao movem o ator nesta sessao - a caminhada precisa ser do operador durante a captura. Produtor de `+0x90` em movimento continua **P**.
 > - Documento historico `RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md` corrigido com nota: a chamada `FUN_800F2C58 <- FUN_80067984` e C; a semantica do integrador e C; a identidade do objeto e o corpo controlado pelo jogador sao **P**.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite atual: 1010 passed. Detalhe: `investigacao/TAREFA_83_CAPTURA_PRODUTOR_LOCOMOCAO.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**

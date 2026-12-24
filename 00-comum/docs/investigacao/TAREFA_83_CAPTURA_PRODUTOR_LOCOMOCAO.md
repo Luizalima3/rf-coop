@@ -19,6 +19,8 @@ Conclusao do preflight: **sem stub GDB funcional**. Nao houve captura, watchpoin
 ## 2. Identidade do ator observado
 **Primeira tentativa (sem sessao): P.** Nada foi lido nem presumido.
 
+**Captura em repouso (D, somente leitura):** com o stub reconectado numa unica sessao RSP continua, foram identificados DOIS atores vivos na cena 0xC/mapa 33: slot 5 `0x929E8CE0` (vtable `0x80363E80`, classe `0x1B`, ids `(0,0,2)`, pos `(60,1,323)` = puppet PC00N) e slot 7 `0x929EA3A0` (vtable `0x80363E80`, classe `0x23`, ids `(33,33,16)`, pos `(52,1,323)`). O watchpoint Z2 foi armado em `slot7+0x90/+0x94/+0x98`. Em repouso, **400 hits em ~100 s, TODOS nos PCs de reset do integrador** (`0x800628B8`: 134, `0x800628C0`: 133, `0x800628C8`: 133; LR `0x8006288C`), com valores `(0,0,0)`. Evidencia: `evidencias/watchpoint_t83_parado.json`. Uma segunda corrida com teclas sinteticas (scancode e PostMessage) **nao moveu o personagem** (`52,1,323` inalterado), logo nao houve hits de movimento - nao se afirma nada sobre eles. O movimento natural precisa ser do operador durante a captura.
+
 **Sessao de continuacao (23/12/2026, D - somente leitura):**
 - Dolphin relancado com o perfil `dolphin2` e override de linha de comando para o stub GDB (`GDBStubEnabled=True`, porta 2159). Com o stub ativo o core **inicia parado**; foi retomado via RSP.
 - O jogo levou ~140 s para popular o pool e chegar ao gameplay (cena 9, mapa 33) - consistente com a transicao lenta da T76.
@@ -28,7 +30,7 @@ Conclusao do preflight: **sem stub GDB funcional**. Nao houve captura, watchpoin
 - Entrada por teclado (`UP`, D-pad, `A`, clique na janela) nao alterou a posicao de NENHUM slot - o caminho de input nao foi comprovado. **P**.
 
 ## 3. Hits do watchpoint
-**NENHUM.** O watchpoint Z2 de 4 B em `ator+0x90` (e opcionalmente `+0x94/+0x98`) nao chegou a ser armado na sessao de continuacao:
+**Em repouso: 400 hits, todos de reset/integrador** (ver secao 2). **Em movimento: NENHUM** - o personagem nao se moveu com input sintetico nesta sessao. Na continuacao anterior, o watchpoint nao chegou a ser armado:
 - o stub GDB foi habilitado e o core retomado (D);
 - apos o primeiro cliente RSP desconectar, o stub **fechou o listener**: a tentativa de `capturar_watchpoint.py` em 2159 falhou com `WinError 10061` (conexao recusada) (D);
 - reconectar exigiria reiniciar a emulacao, o que nao foi feito.
@@ -40,7 +42,7 @@ Nenhum PC, LR, GPR/FPR, valor antes/depois ou contexto foi registrado. Licao par
 - Nenhum hit foi classificado como produtor da caminhada normal - nao houve hits.
 
 ## 5. Matriz de observacao
-Nao executada (P): parado, caminhada, corrida, mudanca de direcao e colisao natural exigem sessao viva e operador movendo o personagem.
+Parado: **capturado (D)** - so reset escreve `+0x90`. Caminhada/corrida/direcao/colisao: **P** - exigem o operador movendo o personagem durante a janela de captura com o stub conectado (teclas sinteticas nao moveram o ator).
 
 ## 6. Respostas tecnicas obrigatorias
 1. **Quem escreve `+0x90..+0x98` durante a caminhada?** **P** (contribuintes provados: colisao `FUN_80063EF8`, reset `FUN_800625B8`).
