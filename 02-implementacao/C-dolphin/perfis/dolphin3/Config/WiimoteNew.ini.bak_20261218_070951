@@ -1,0 +1,56 @@
+[Wiimote1]
+Device = SDL/0/Xbox 360 Wireless Controller
+Source = 1
+Buttons/A = `Button W`
+Buttons/B = `Button S`
+Buttons/1 = `Button N`
+Buttons/2 = `Button E`
+Buttons/- = Back
+Buttons/+ = Start
+Buttons/Home = `Thumb R`
+D-Pad/Up = `Left Y+`
+D-Pad/Down = `Left Y-`
+D-Pad/Left = `Left X-`
+D-Pad/Right = `Left X+`
+Extension = Classic
+Classic/D-Pad/Up = `Pad N`
+Classic/D-Pad/Down = `Pad S`
+Classic/D-Pad/Left = `Pad W`
+Classic/D-Pad/Right = `Pad E`
+Classic/Left Stick/Up = `Left Y+`
+Classic/Left Stick/Down = `Left Y-`
+Classic/Left Stick/Left = `Left X-`
+Classic/Left Stick/Right = `Left X+`
+Classic/Left Stick/Modifier = `Thumb L`
+Classic/Buttons/A = `Button W`
+Classic/Buttons/X = `Button N`
+Classic/Buttons/B = `Button S`
+Classic/Buttons/Y = `Button E`
+[Wiimote2]
+Device = DInput/0/Keyboard Mouse
+Source = 1
+Buttons/A = A
+Buttons/B = Z
+Buttons/1 = S
+Buttons/2 = X
+Buttons/- = Q
+Buttons/+ = W
+Buttons/Home = E
+D-Pad/Up = UP
+D-Pad/Down = DOWN
+D-Pad/Left = LEFT
+D-Pad/Right = RIGHT
+Extension = Nunchuk
+Nunchuk/Stick/Up = UP
+Nunchuk/Stick/Down = DOWN
+Nunchuk/Stick/Left = LEFT
+Nunchuk/Stick/Right = RIGHT
+[Wiimote3]
+Device = DInput/0/Keyboard Mouse
+Source = 0
+[Wiimote4]
+Device = DInput/0/Keyboard Mouse
+Source = 0
+[BalanceBoard]
+Device = DInput/0/Keyboard Mouse
+Source = 0
