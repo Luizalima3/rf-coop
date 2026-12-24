@@ -6,7 +6,7 @@
 > - Arquitetura recomendada: dois Dolphins (ja demonstrada) + puppet PC00N alimentado pelos parametros do grafo, NAO segundo Player Object. Copiar pose funciona, mas nao e controle.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Detalhe: `investigacao/TAREFA_84_ENTRADAS_DO_GRAFO_E_EQUIVALENCIA_COM_MARIO_SHADOW.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
-> - Sessao ao vivo (D): corpo controlado = **slot 0** (`0x803500D0`; posicao `+0x84` variou em 245 amostras, slots 5/7 cravados). Watchpoint Z2 em `slot0+0x90` durante caminhada real: 745 hits = 743 reset + 2 colisao (`0x800640E8`), delta `(0,0,0)`. **A locomocao nao escreve `+0x90`**; proximo alvo = escritor de `slot0+0x84`. Produtor da locomocao = **P**.
+> - Sessao ao vivo (D): corpo controlado = **slot 0** (`0x803500D0`). `+0x90` em movimento: so reset+colisao. **`+0x84` em movimento: 462 hits no setter `0x800661F4`** (`stfs f2,0x84(r3)`, LR `0x800C27E0` em `FUN_800C234C` <- `FUN_800C68F0`). Origem interna dos valores = **P**.
 > - Correcao documental da T82 aplicada em `relatorios/RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md`: chamada = C, semantica do integrador = C, identidade do objeto e corpo controlado = **P**.
 > - Procedimento exato para a proxima sessao registrado no relatorio T83. `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite atual: 1010 passed.
 > **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**

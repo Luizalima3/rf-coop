@@ -16,7 +16,7 @@
 > **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
 > - Preflight inicial: nenhum Dolphin, stub desabilitado, sem listener. Numa continuacao (D) o stub foi habilitado por override, o core (que inicia parado) foi retomado via RSP, o jogo levou ~140 s ao gameplay e o Wii Remote interrompido foi reconectado pela UI.
 > - Watchpoint Z2 (D): o corpo CONTROLADO e o **slot 0** (`0x929E48E0`, vtable `0x803500D0`) - sua posicao `+0x84` variou em 245 amostras enquanto slots 5/7 ficaram cravados. Em repouso no slot 7, 400 hits so de reset. **Em movimento real no slot 0: 745 hits = 743 reset (`0x800628B8`) + 2 colisao (`0x800640E8`, r31=slot0)**; delta sempre `(0,0,0)`. Conclusao (D): a locomocao normal NAO escreve `+0x90`.
-> - Proximo alvo dinamico: escritor de `slot0+0x84` durante a caminhada. Produtor da locomocao segue **P**.
+> - Produtor encontrado (D): Z2 em `slot0+0x84` durante caminhada = 997 hits: 535 integrador (`0x80062890`) + **462 no setter `0x800661F4`** (`stfs f2,0x84(r3)`, LR `0x800C27E0` em `FUN_800C234C`, apos `FUN_800C68F0`). Origem interna dos valores em `FUN_800C68F0` segue **P**.
 > - Documento historico `RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md` corrigido com nota: a chamada `FUN_800F2C58 <- FUN_80067984` e C; a semantica do integrador e C; a identidade do objeto e o corpo controlado pelo jogador sao **P**.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite atual: 1010 passed. Detalhe: `investigacao/TAREFA_83_CAPTURA_PRODUTOR_LOCOMOCAO.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**

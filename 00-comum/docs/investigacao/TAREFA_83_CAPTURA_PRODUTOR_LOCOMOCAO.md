@@ -43,7 +43,26 @@ Apos a amostragem provar que o corpo controlado e o **slot 0** (`0x929E48E0`, vt
 - a posicao do slot 0 mudou de `(-290.68, 1.24, -622.03)` para `(-426.93, -0.36, -129.76)` durante a janela.
 Conclusao (D): **a locomocao normal NAO escreve `slot0+0x90`** - so reset (todo frame) e colisao (2x) escrevem. O deslocamento entra por outro campo (candidato: escrita direta em `+0x84`, ou o ramo alternativo de `FUN_800625B8` em `0x80062840` via `+0x28..0x30`, que nao foi o ramo tomado - o LR dos hits de reset e o do ramo `+0x90`). Evidencia: `evidencias/watchpoint_t83_slot0_movimento.json`, `pos_slots_mostrando_slot0.jsonl`.
 
-## 5. Separacao dos escritores conhecidos (estatico, da T82)
+## 5. Captura em movimento em `slot0+0x84` - produtor identificado (D)
+Watchpoint Z2 em `slot0+0x84` (`0x929E4964`) com o operador andando:
+- **997 hits**: 535 no store do integrador `0x80062890` (LR `0x8006288C`) e **462 num PC novo `0x800661F4`** (LR constante `0x800C27E0`, `r31 = r3 = slot0`);
+- posicao do slot 0: `(-290.68, 1.24, -622.03)` -> `(447.02, 1.0, 289.26)`.
+Assembly (C) em `0x800661E8`:
+```
+800661E8  lfs  f2, 0(r4)
+800661EC  lfs  f1, 4(r4)
+800661F0  lfs  f0, 8(r4)
+800661F4  stfs f2, 0x84(r3)   ; <-- PC dos hits de movimento
+800661F8  stfs f1, 0x88(r3)
+800661FC  stfs f0, 0x8c(r3)
+80066200  blr
+```
+E o setter de posicao da vtable (`+0x1C`): copia um vetor de `r4` para `ator+0x84..0x8C`.
+Chamador (C/D): `FUN_800C234C` - em `0x800C27BC` chama `FUN_800C68F0(ator, &vec_candidata, ...)` e em `0x800C27DC` faz `bctrl` por `vtable+0x1C` (retorno `0x800C27E0` = LR dos hits). `FUN_800C68F0` calcula a candidata via `FUN_80068044`/`FUN_80068AE0` conforme `ator[0xa6]`, sob gate `DAT_805711EC`/`FUN_800C677C`.
+Resposta as perguntas: (1) quem escreve na caminhada = o setter `0x800661E8` via `FUN_800C234C`; (2) instrucao = `stfs f2, 0x84(r3)` em `0x800661F4`; (3) chamador = `FUN_800C234C` (dispatch do Player Object, regiao `0x800Cxxxx`); (4) valores = vetor candidato de `FUN_800C68F0`; (5) compartilhamento IA/script/fisica/root motion = **P** (origem interna de `FUN_800C68F0`); (6) colisao = caminho separado (D, hits em `0x800640E8` na captura de `+0x90`); (7) `FUN_800625B8` integra o slot 0 todo frame (D: LR dos resets), mas com delta zero - o deslocamento real entra pelo setter; (8) menor caminho para outro ator = chamar o mesmo setter/`FUN_800C68F0` com parametros do grafo - **H**, nao implementado.
+Evidencia: `evidencias/watchpoint_t83_slot0_84_movimento.json`.
+
+## 6. Separacao dos escritores conhecidos (estatico, da T82)
 - **Integrador/reset:** `FUN_800625B8`; stores `0x800628B8/C0/C8` (C).
 - **Colisao:** `FUN_80063EF8`; stores `0x800640E8`, `0x80064148`, `0x80064414`, `0x80064468`, `0x800644F4` (C).
 - Nenhum hit foi classificado como produtor da caminhada normal - nao houve hits.
