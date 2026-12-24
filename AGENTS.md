@@ -15,8 +15,8 @@
 > - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Detalhe: `investigacao/TAREFA_84_ENTRADAS_DO_GRAFO_E_EQUIVALENCIA_COM_MARIO_SHADOW.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
 > - Preflight inicial: nenhum Dolphin, stub desabilitado, sem listener. Numa continuacao (D) o stub foi habilitado por override, o core (que inicia parado) foi retomado via RSP, o jogo levou ~140 s ao gameplay e o Wii Remote interrompido foi reconectado pela UI.
-> - Watchpoint Z2 em `slot7+0x90/+0x94/+0x98` obtido numa sessao RSP continua (D): em repouso, 400 hits em ~100 s, TODOS nos PCs de reset `0x800628B8/C0/C8` (LR `0x8006288C`), valores `(0,0,0)`. Duas janelas de 300 s com o operador "andando": 744 hits, todos `0x800628B8`, posicao em memoria inalterada `(52,1,323)` - o ator nao se deslocou na RAM; input (sintetico ou do operador) nao chegou ao jogo nessas janelas.
-> - Produtor de `+0x90` em movimento continua **P**. Proxima tentativa exige confirmar o deslocamento VISUAL na tela durante a captura.
+> - Watchpoint Z2 (D): o corpo CONTROLADO e o **slot 0** (`0x929E48E0`, vtable `0x803500D0`) - sua posicao `+0x84` variou em 245 amostras enquanto slots 5/7 ficaram cravados. Em repouso no slot 7, 400 hits so de reset. **Em movimento real no slot 0: 745 hits = 743 reset (`0x800628B8`) + 2 colisao (`0x800640E8`, r31=slot0)**; delta sempre `(0,0,0)`. Conclusao (D): a locomocao normal NAO escreve `+0x90`.
+> - Proximo alvo dinamico: escritor de `slot0+0x84` durante a caminhada. Produtor da locomocao segue **P**.
 > - Documento historico `RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md` corrigido com nota: a chamada `FUN_800F2C58 <- FUN_80067984` e C; a semantica do integrador e C; a identidade do objeto e o corpo controlado pelo jogador sao **P**.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite atual: 1010 passed. Detalhe: `investigacao/TAREFA_83_CAPTURA_PRODUTOR_LOCOMOCAO.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 82 (escritor real do deslocamento) - ULTIMA ETAPA CONCLUIDA:**

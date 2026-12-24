@@ -36,7 +36,14 @@ Conclusao do preflight: **sem stub GDB funcional**. Nao houve captura, watchpoin
 - reconectar exigiria reiniciar a emulacao, o que nao foi feito.
 Nenhum PC, LR, GPR/FPR, valor antes/depois ou contexto foi registrado. Licao para a proxima sessao: **um unico cliente GDB** para toda a captura (o stub nao aceita reconexao depois da desconexao).
 
-## 4. Separacao dos escritores conhecidos (estatico, da T82)
+## 4. Captura em movimento no ator correto (D)
+Apos a amostragem provar que o corpo controlado e o **slot 0** (`0x929E48E0`, vtable `0x803500D0`; posicao `+0x84` variou em 245 amostras enquanto slots 5/7 ficaram cravados), o watchpoint foi armado em `slot0+0x90` (`0x929E4970`) com o operador andando durante a janela:
+- **745 hits**: 743 no reset `0x800628B8` (LR `0x8006288C`) e **2 na colisao `0x800640E8`** (LR `0x800640E0`, `r31 = 0x929E48E0` = slot 0);
+- delta lido `(0,0,0)` em todos os hits (o watchpoint para NO store; o valor lido e o pre-store);
+- a posicao do slot 0 mudou de `(-290.68, 1.24, -622.03)` para `(-426.93, -0.36, -129.76)` durante a janela.
+Conclusao (D): **a locomocao normal NAO escreve `slot0+0x90`** - so reset (todo frame) e colisao (2x) escrevem. O deslocamento entra por outro campo (candidato: escrita direta em `+0x84`, ou o ramo alternativo de `FUN_800625B8` em `0x80062840` via `+0x28..0x30`, que nao foi o ramo tomado - o LR dos hits de reset e o do ramo `+0x90`). Evidencia: `evidencias/watchpoint_t83_slot0_movimento.json`, `pos_slots_mostrando_slot0.jsonl`.
+
+## 5. Separacao dos escritores conhecidos (estatico, da T82)
 - **Integrador/reset:** `FUN_800625B8`; stores `0x800628B8/C0/C8` (C).
 - **Colisao:** `FUN_80063EF8`; stores `0x800640E8`, `0x80064148`, `0x80064414`, `0x80064468`, `0x800644F4` (C).
 - Nenhum hit foi classificado como produtor da caminhada normal - nao houve hits.
@@ -45,14 +52,14 @@ Nenhum PC, LR, GPR/FPR, valor antes/depois ou contexto foi registrado. Licao par
 Parado: **capturado (D)** - so reset escreve `+0x90`. Caminhada/corrida/direcao/colisao: **P** - exigem o operador movendo o personagem durante a janela de captura com o stub conectado (teclas sinteticas nao moveram o ator).
 
 ## 6. Respostas tecnicas obrigatorias
-1. **Quem escreve `+0x90..+0x98` durante a caminhada?** **P** (contribuintes provados: colisao `FUN_80063EF8`, reset `FUN_800625B8`).
+1. **Quem escreve `+0x90..+0x98` durante a caminhada?** **NINGUEM alem de reset e colisao (D, slot 0):** em movimento real, so `0x800628B8` (reset, 743x) e `0x800640E8` (colisao, 2x) escreveram. O deslocamento nao passa por `+0x90`.
 2. **Qual instrucao PPC realiza a escrita?** **P** para a locomocao; conhecidas as de reset (`0x800628B8/C0/C8`) e colisao (`0x800640E8+`).
 3. **Quem chama essa rotina?** **P**.
 4. **De onde vem os valores?** **P**.
 5. **Compartilhado com IA/script/fisica/root motion?** **P**; nao distinguido.
-6. **A colisao e um caminho separado?** **Sim (C)**: `FUN_80063EF8` escreve o empurrao de separacao, distinto do reset do integrador.
+6. **A colisao e um caminho separado?** **Sim (C/D)**: `FUN_80063EF8` escreve o empurrao de separacao (2 hits reais em `0x800640E8`, `r31` = slot 0), distinto do reset do integrador.
 7. **`FUN_800625B8` integra o ator humanoide controlado nessa cena?** **P**: o integrador aceita qualquer ator e e chamado por mais de uma classe; a identidade do corpo controlado segue a inconclusao da T67.
-8. **Menor caminho para alimentar outro ator independentemente?** **P/H**: o integrador e generico (`param_1`), mas sem o produtor conhecido nao ha como injetar a intencao correta. O minimo a provar antes e qual escritor produz o delta durante a caminhada.
+8. **Menor caminho para alimentar outro ator independentemente?** **P/H**: o integrador e generico (`param_1`), mas a locomocao nao passa por `+0x90`. O proximo alvo dinamico e o escritor de `slot0+0x84` (posicao da composicao) durante a caminhada; so depois disso faz sentido falar em alimentar outro ator.
 
 ## 7. Correcao documental (Parte 7)
 `00-comum/docs/relatorios/RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md` recebeu duas notas de correcao, preservando o texto historico:

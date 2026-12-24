@@ -6,7 +6,7 @@
 > - Recomendacao: alimentar o grafo do puppet (Shadow), sem duplicar o singleton. Copia de pose ja funciona, mas nao e controle.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Detalhe: `investigacao/TAREFA_84_ENTRADAS_DO_GRAFO_E_EQUIVALENCIA_COM_MARIO_SHADOW.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 83 (captura do produtor da locomocao) - ULTIMA ETAPA CONCLUIDA:**
-> - Watchpoint Z2 obtido em sessao RSP continua: repouso = 400 hits so de reset (`0x800628B8/C0/C8`), `(0,0,0)`. Movimento natural = **P** (operador anda durante a captura). Produtor da locomocao = **P**.
+> - Corpo controlado = **slot 0** (`0x803500D0`); Z2 em `slot0+0x90` em movimento real: 745 hits = 743 reset + 2 colisao, delta `(0,0,0)`. Locomocao nao passa por `+0x90`; proximo alvo = escritor de `slot0+0x84`. Produtor = **P**.
 > - Procedimento completo para a proxima sessao (identificar ator, Z2 em `ator+0x90`, registrar PC/LR/regs, separar reset e colisao) no relatorio T83.
 > - Documento historico de posicao do Raguna corrigido: chamada C, semantica C, identidade do objeto/corpo controlado P.
 > - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite atual: 1010 passed. Detalhe: `investigacao/TAREFA_83_CAPTURA_PRODUTOR_LOCOMOCAO.md`.
