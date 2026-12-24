@@ -7,6 +7,13 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 85 (auditoria do pipeline de movimento) - ULTIMA ETAPA CONCLUIDA:**
+> - Cadeia (C/D): `FUN_800C677C` (KPAD `DAT_805711CC+0x58/+0x5C`, deadzone 0,1) -> `FUN_800C68F0` -> `FUN_80068AE0`(modo 1)/`FUN_80068044`(outros) -> setter `+0x1C` (`0x800661F4`) -> `FUN_800C234C` (+`0x24`, `FUN_800C05D0`).
+> - ABI (C): `FUN_80255A0C` so salva `r27-r31`; o "retorno undefined8" do Ghidra e artefato e `r3/r4` sao preservados.
+> - PERIGO (C): as duas funcoes de calculo escrevem `obj+0x25C..+0x264` — no PC00N isso e **grupo/ID e flag de vida**. Chamada direta no puppet esta REFUTADA como segura.
+> - Vtables: callbacks `+0x1C/+0x24/+0x28/+0x2C/+0x50` identicos entre slot 0 e PC00N; so `+0x54` difere.
+> - Recomendacao: **arquitetura C** (objeto auxiliar de movimento com scratch proprio, getters adaptados do puppet e entrega pelos setters compartilhados). Nada implementado/instalado.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Detalhe: `investigacao/TAREFA_85_AUDITORIA_PIPELINE_MOVIMENTO_SLOT0.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 84 (entradas do grafo e equivalencia Mario/Shadow) - ULTIMA ETAPA CONCLUIDA:**
 > - Selecao de motion mapeada (C): `vtable+0x54 FUN_8013DF88 -> FUN_800ED518/FUN_800ED39C -> FUN_800F33F8(def+0x0C, ator+0x138) -> FUN_80064C6C`; `FUN_80094864` grava o id em `DAT_8049B004[grupo*0x38+comp*4]` (global por grupo `ator+0x25C`).
 > - Produtor do delta `+0x90` durante locomocao segue **P** - nao ha store isolado em `+0x50 FUN_80062998`/`FUN_80064C6C` e a cadeia `FUN_8007E314` usa voos `+0x140..+0x17C` que nao existem na vtable `0x80363E80`.

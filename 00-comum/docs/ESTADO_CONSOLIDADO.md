@@ -1,5 +1,10 @@
 # ESTADO CONSOLIDADO - RF-Coop
 > **ATUALIZACAO (23/12/2026) - Tarefa 81 (correcao estatica das guardas V2):** RFCP V2 coleta identidade/posição do slot local; continuidade presumida bloqueia por padrão. RFP2 revalida assinatura integral da origem/destino e cena; destino divergente interrompe e restaura. UIA preserva JSON bruto vencido. Suite offline **1010 passed**; `py_compile` e `git diff --check` sem erros. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório T81.
+> **ATUALIZACAO (23/12/2026) - Tarefa 85 (auditoria do pipeline de movimento) - ULTIMA ETAPA CONCLUIDA:**
+> - Pipeline (C/D): KPAD -> `FUN_800C677C` (deadzone 0,1) -> `FUN_800C68F0` -> `FUN_80068AE0`/`FUN_80068044` -> setter `+0x1C` em `FUN_800C234C`.
+> - ABI (C): `FUN_80255A0C` nao retorna valor; `r3/r4` preservados.
+> - Chamar o calculo no PC00N escreveria `+0x25C..+0x264` = grupo/flag de vida: **inseguro/refutado como direto**. Vtables compartilham `+0x1C/+0x24/+0x28/+0x2C/+0x50`.
+> - Recomendacao: **objeto auxiliar de movimento (arquitetura C)**; nada implementado. `REUTILIZACAO_SLOT5_COMPROVADA` = False.
 > **ATUALIZACAO (23/12/2026) - Tarefa 84 (entradas do grafo e equivalencia Mario/Shadow) - ULTIMA ETAPA CONCLUIDA:**
 > - Grafo mapeado (C): `FUN_8013DF88 -> FUN_800ED518/ED39C -> FUN_800F33F8 (ator+0x138) -> FUN_80064C6C`; `FUN_80094864` publica o motion em `DAT_8049B004[grupo*0x38+...]` (global por grupo).
 > - Produtor de `ator+0x90` na locomocao = **P**. Nenhum store isolado em `+0x50`/`FUN_80064C6C`; voos `+0x140..+0x17C` nao existem na vtable humanoide despejada.

@@ -1,5 +1,9 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 > **ATUALIZACAO (23/12/2026) - Tarefa 81:** correção estática: origem RFCP V2 é o slot local selecionado, continuidade presumida bloqueada por padrão; RFP2 revalida assinatura integral de origem/destino e cena; UIA mantém JSON bruto quando vencida. Suíte offline 1010 passed e py_compile aprovado. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md`.
+> **ATUALIZACAO (23/12/2026) - Tarefa 85 (auditoria do pipeline de movimento) - ULTIMA ETAPA CONCLUIDA:**
+> - Pipeline (C/D) KPAD -> `FUN_800C677C` -> `FUN_800C68F0` -> `68044/68AE0` -> setter `+0x1C`. ABI do helper confirmada em assembly.
+> - Calculo direto no PC00N e **inseguro** (escreve grupo/flag de vida em `+0x25C..264`). Recomendado: objeto auxiliar de movimento.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Detalhe: `investigacao/TAREFA_85_AUDITORIA_PIPELINE_MOVIMENTO_SLOT0.md`.
 > **ATUALIZACAO (23/12/2026) - Tarefa 84 (entradas do grafo e equivalencia Mario/Shadow) - ULTIMA ETAPA CONCLUIDA:**
 > - Grafo (C): `FUN_8013DF88 -> FUN_800ED518/ED39C -> FUN_800F33F8 (ator+0x138) -> FUN_80064C6C`; `FUN_80094864` grava em `DAT_8049B004` (global/grupo).
 > - Produtor de `+0x90` na locomocao = **P**; sem store em `+0x50`/`FUN_80064C6C`.
