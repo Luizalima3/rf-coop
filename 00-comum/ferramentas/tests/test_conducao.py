@@ -88,9 +88,36 @@ def test_cave_tem_modo_delta_e_validade():
     ins = list(md.disasm(I.montar_cave(), I.CAVE))
     texto = " ".join(i.mnemonic + " " + i.op_str for i in ins)
     assert "cmpwi r4, 1" in texto or "cmpwi r4,1" in texto.replace(" ", "")
-    assert any(i.op_str.startswith("0x110(r9)") or "0x110(r9)" in i.op_str
-               for i in ins if i.mnemonic == "lwz")
+    assert any("0x110(r9)" in i.op_str for i in ins if i.mnemonic == "lwz")
+    assert any("0x114(r9)" in i.op_str for i in ins if i.mnemonic == "lwz")
+    assert any("0x118(r9)" in i.op_str for i in ins if i.mnemonic == "lwz")
+    assert any("0x11c(r9)" in i.op_str for i in ins if i.mnemonic == "lwz")
+    assert any("0x120(r9)" in i.op_str for i in ins if i.mnemonic == "lwz")
+    assert any(i.mnemonic == "cmpw" and i.op_str == "r4, r5" for i in ins)
+    assert any(i.mnemonic == "beq" and i.address == I.CAVE + 0x130
+               and i.op_str == "0x8040d194" for i in ins)
+    assert any(i.mnemonic == "bne" and i.address == I.CAVE + 0x154
+               and i.op_str == "0x8040d194" for i in ins)
+    assert any(i.mnemonic == "cmpw" and i.op_str == "r4, r5" for i in ins)
+    assert any("0xd0(r1)" in i.op_str for i in ins if i.mnemonic == "stfs")
     assert any("0x90(r3)" in i.op_str for i in ins if i.mnemonic == "stfs")
+    consumidos = [i.address for i in ins if i.mnemonic == "stw" and i.op_str == "r4, 0x11c(r9)"]
+    assert len(consumidos) == 1
+    assert any(i.mnemonic == "li" and i.op_str == "r5, 1" for i in ins)
+
+
+def test_estado_consumidor_delta_fica_em_campos_privados_do_aux():
+    assert I.AUX_TAM >= 0x124
+    import struct
+    aux = bytearray(I.AUX_TAM)
+    struct.pack_into(">I", aux, 0x114, 0xFFFFFFFF)  # seq publicada
+    struct.pack_into(">I", aux, 0x118, 0)           # flag consumida
+    struct.pack_into(">I", aux, 0x11C, 0)           # ultima seq consumida
+    struct.pack_into(">I", aux, 0x120, 0)           # contador de deltas consumidos
+    assert struct.unpack_from(">I", aux, 0x114)[0] == 0xFFFFFFFF
+    assert struct.unpack_from(">I", aux, 0x118)[0] == 0
+    assert struct.unpack_from(">I", aux, 0x11C)[0] == 0
+    assert struct.unpack_from(">I", aux, 0x120)[0] == 0
 
 
 def test_delta_com_clamp():

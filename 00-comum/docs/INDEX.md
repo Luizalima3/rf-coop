@@ -1,7 +1,7 @@
 # Documentação RF-Coop — Índice Oficial
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-23 · **Versão:** 2.6
+> **Última atualização:** 2026-12-24 · **Versão:** 2.9
 > **Projeto:** RF-Coop — POC Memory-Sync para Rune Factory Frontier NTSC-U<br>
 > **Arquitetura ativa:** dois Dolphins independentes + bridge UDP + puppet local; não é multiplayer jogável ainda
 
@@ -18,7 +18,11 @@
 | `RECONCILIACAO_DOCS_PASTA_LEGADO.md` | Reconciliação da pasta `docs/` (legado) com `00-comum/docs/` | 🟡 Importante |
 | `LOG.md` | Cronologia completa de sessões (histórico bruto) | 🟢 Referência |
 | `ESTADO_ATUAL.md` | Registro histórico de sessões (preservado, não alterado) | 🟢 Histórico |
-| `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md` | **Estado mais recente**: correção da origem RFCP, continuidade presumida bloqueada e revalidação integral RFP2/UIA | 🔴 **Decisão corrente** |
+| `investigacao/TAREFA_96_CONSUMO_SEQ_UNICA_CAVE_E_AUDITORIA_E2E.md` | Bug T93: consumo repetido de delta corrigido offline; análise quantitativa das evidências E2E T94 | 🔴 **Código corrente; falta teste no Dolphin** |
+| `investigacao/TAREFA_95_PREFLIGHT_PREPARACAO_E2E.md` | Preflight somente-leitura para preparar e auditar duas instâncias antes do E2E | 🟡 Ferramenta de preparação |
+| `investigacao/TAREFA_94_TENTATIVA_E2E_REDE_CAVE_E_DOLPHIN.md` | T93 E2E bloqueada por inicialização dos Dolphins; causa da tela verde pendente | 🔴 **Decisão corrente** |
+| `investigacao/TAREFA_93_INTEGRACAO_REDE_CAVE.md` | Cave delta integrada ao endpoint RFCP; provada em uma instância com driver, dois Dolphins pendentes | 🔴 **Implementação corrente** |
+| `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md` | Correção da origem RFCP, continuidade presumida bloqueada e revalidação integral RFP2/UIA | 🟡 Histórico recente |
 | `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md` | Auditoria V2; alegação de geração RFCP local retificada pela T81 | 🟡 Referência histórica |
 | `investigacao/TAREFA_79_CORRECAO_INTEGRACAO_V2.md` | RFP2 por pose completa, modos V1/V2 explícitos, epoch antes da sequência | 🟡 Referência |
 | `investigacao/TAREFA_78_AUDITORIA_CORRETIVA_T77.md` | Correções do monitor, ciclo de vida fail-closed, epoch V2 opt-in e limite da bridge | 🟡 Referência |

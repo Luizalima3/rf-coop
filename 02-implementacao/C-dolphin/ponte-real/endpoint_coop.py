@@ -57,6 +57,7 @@ from ownership_slot5 import SessaoBytes  # noqa: E402
 from maquina_puppet import MaquinaPuppet  # noqa: E402
 
 AUX_CONDUCAO = 0x8040D200
+AUX_CONSUMIDOS = 0x8040D320
 ENTRY_CONDUCAO = 0x800625B8
 CAVE_CONDUCAO = 0x8040D000
 CENA = 0x805706E8
@@ -358,6 +359,7 @@ def main(argv=None) -> int:
 
         # identidade inicial do puppet: o ator NAO pode ser substituído no meio
         meter = {"ultima_seq": None, "prev_xyz": None, "ativo": False}
+        ultimo_delta_publicado = None
         identidade = {"ptr": int(info_puppet["ptr"], 16), "vtable": VT_PUPPET}
         maquina = MaquinaPuppet(limiar_pausa_s=a.limiar_pausa,
                                 suavizar_u_s=a.suavizar_retomada)
@@ -399,6 +401,10 @@ def main(argv=None) -> int:
                 falha = ("puppet_substituido" if p5 != identidade["ptr"]
                          else "puppet_invalido")
                 da.write_bytes(L.MAILBOX2, struct.pack(">I", 0))
+                if a.conducao:
+                    da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
+                    meter["ativo"] = False
+                    ultimo_delta_publicado = None
 
             # contadores e frame em leitura coerente (frame antes/depois)
             def _ler_contadores():
@@ -427,15 +433,32 @@ def main(argv=None) -> int:
                 if remoto is not None and cena_ok and identidade_ok:
                     if remoto.seq != meter.get("ultima_seq"):
                         delta = calcular_delta(meter.get("prev_xyz"), remoto.xyz)
+                        # Publicacao fail-closed: invalida antes de trocar o payload,
+                        # escreve a sequencia por ultimo e so entao volta a validar.
+                        da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
                         da.write_bytes(AUX_CONDUCAO + 0x100, struct.pack(">fff", *delta))
-                        da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 1))
                         da.write_bytes(AUX_CONDUCAO + 0x114, struct.pack(">I", remoto.seq & 0xFFFFFFFF))
+                        da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 1))
                         meter["ultima_seq"] = remoto.seq
+                        ultimo_delta_publicado = {
+                            "seq": remoto.seq & 0xFFFFFFFF,
+                            "xyz": [float(v) for v in delta],
+                            "validade": 1,
+                        }
                         meter["ativo"] = True
                     meter["prev_xyz"] = tuple(remoto.xyz)
                 elif meter.get("ativo"):
                     da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
                     meter["ativo"] = False
+                    ultimo_delta_publicado = {
+                        **(ultimo_delta_publicado or {}), "validade": 0,
+                    }
+                elif not cena_ok and meter.get("ultima_seq") is not None:
+                    da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
+                    meter["ativo"] = False
+                    ultimo_delta_publicado = {
+                        **(ultimo_delta_publicado or {}), "validade": 0,
+                    }
             motivo = decisao.motivo
             if decisao.aplicar and not cena_ok:
                 motivo = motivo_cena
@@ -550,6 +573,10 @@ def main(argv=None) -> int:
                                   "bloqueio": motivo_bloqueio} if a.epoch_v2 else None),
                 "leitura_real_coerente": meta_real["coerente"],
                 "tempo_desde_ultimo_pacote_s": metricas.tempo_desde_ultimo(agora),
+                "conducao_mailbox": ({
+                    **ultimo_delta_publicado,
+                    "consumidos": struct.unpack(">I", da.read_bytes(AUX_CONSUMIDOS, 4))[0],
+                } if a.conducao and ultimo_delta_publicado else None),
             }, ensure_ascii=False) + "\n")
             ultimo_real = real
 

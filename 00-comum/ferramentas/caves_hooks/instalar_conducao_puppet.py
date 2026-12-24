@@ -80,6 +80,9 @@ def montar_cave() -> bytes:
     def cmpwi(ra, imm):
         return W((11 << 26) | (ra << 16) | (imm & 0xFFFF))
 
+    def li(rd, imm):
+        return W(0x38000000 | (rd << 21) | (imm & 0xFFFF))
+
     def beq(off):
         return W((16 << 26) | (12 << 21) | (2 << 16) | (off & 0xFFFC))
 
@@ -172,14 +175,46 @@ def montar_cave() -> bytes:
     emit(lwz(4, 0x110, 9))
     emit(cmpwi(4, 0))
     pos_beq_valid = len(words)
-    emit(0)                        # beq fim se invalido (abaixo)
+    emit(0)                        # beq fim se invalido (preenchido abaixo)
+    emit(lwz(4, 0x114, 9))         # sequencia publicada pelo endpoint
+    emit(lwz(5, 0x118, 9))         # flag: ja consumimos alguma sequencia?
+    emit(cmpwi(5, 0))
+    pos_beq_primeira = len(words)
+    emit(0)                        # primeira sequencia -> aplicar
+    emit(lwz(5, 0x11C, 9))         # ultima sequencia consumida pelo integrador
+    emit(cmpw(4, 5))
+    pos_beq_duplicada = len(words)
+    emit(0)                        # sequencia repetida -> nao reaplicar delta
+    aplica_addr = CAVE + 4 * len(words)
+    # Snapshot privado do vetor; valida novamente seq+validade antes de tocar no ator.
     for comp in range(3):
         emit(lfs(0, 0x100 + 4 * comp, 9))
+        emit(stfs(0, 0xD0 + 4 * comp, 1))
+    emit(lwz(5, 0x114, 9))
+    emit(cmpw(4, 5))
+    pos_bne_seq_snapshot = len(words)
+    emit(0)                        # aborta se a mailbox mudou durante o snapshot
+    emit(lwz(5, 0x110, 9))
+    emit(cmpwi(5, 1))
+    pos_bne_valid_snapshot = len(words)
+    emit(0)                        # aborta se expirou durante o snapshot
+    for comp in range(3):
+        emit(lfs(0, 0xD0 + 4 * comp, 1))
         emit(stfs(0, 0x90 + 4 * comp, 3))
+    emit(stw(4, 0x11C, 9))         # marcar a sequencia depois dos stores
+    emit(li(5, 1))
+    emit(stw(5, 0x118, 9))
+    emit(lwz(5, 0x120, 9))         # contador observavel de deltas consumidos
+    emit(addi(5, 5, 1))
+    emit(stw(5, 0x120, 9))
     fim_addr = CAVE + 4 * len(words)
     words[pos_bne] = bne(fim_addr - (CAVE + 4 * pos_bne))
     words[pos_b_fim] = b(fim_addr, CAVE + 4 * pos_b_fim)
     words[pos_beq_valid] = beq(fim_addr - (CAVE + 4 * pos_beq_valid))
+    words[pos_beq_primeira] = beq(aplica_addr - (CAVE + 4 * pos_beq_primeira))
+    words[pos_beq_duplicada] = beq(fim_addr - (CAVE + 4 * pos_beq_duplicada))
+    words[pos_bne_seq_snapshot] = bne(fim_addr - (CAVE + 4 * pos_bne_seq_snapshot))
+    words[pos_bne_valid_snapshot] = bne(fim_addr - (CAVE + 4 * pos_bne_valid_snapshot))
     for i in range(14):
         emit(lfd(i, 0x40 + 8 * i, 1))
     for i in range(10):
@@ -272,11 +307,17 @@ def aplicar(d, pid, cave, modo: str = "calc", vec=(0.0, 0.0, 1.0)) -> Path:
     p5, motivos = validar_puppet(d)
     if motivos:
         raise Abortado("puppet invalido: " + "; ".join(motivos))
+    if modo == "delta" and AUX_TAM < 0x124:
+        raise Abortado("AUX_TAM nao cobre estado/contador do modo delta")
     aux = bytearray(AUX_TAM)
     struct.pack_into(">I", aux, 0x00, VT_PC00N)
     struct.pack_into(">fff", aux, 0x100, float(vec[0]), float(vec[1]), float(vec[2]))
     struct.pack_into(">I", aux, 0x10C, 1 if modo == "delta" else 0)
-    struct.pack_into(">I", aux, 0x110, 0)  # validade comeca desligada no modo delta
+    struct.pack_into(">I", aux, 0x110, 0)  # invalido ate a primeira publicacao atomica
+    struct.pack_into(">I", aux, 0x114, 0)  # sequencia publicada
+    struct.pack_into(">I", aux, 0x118, 0)  # ainda nao ha sequencia consumida
+    struct.pack_into(">I", aux, 0x11C, 0)  # ultima sequencia consumida
+    struct.pack_into(">I", aux, 0x120, 0)  # contador de deltas consumidos pela cave
     patch = _branch(ENTRY, CAVE)
     backup = _backup(d, pid, cave, patch)
     caminho = _gravar(backup)
