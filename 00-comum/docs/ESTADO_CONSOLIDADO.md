@@ -1,5 +1,8 @@
 # ESTADO CONSOLIDADO - RF-Coop
 > **ATUALIZACAO (23/12/2026) - Tarefa 81 (correcao estatica das guardas V2):** RFCP V2 coleta identidade/posição do slot local; continuidade presumida bloqueia por padrão. RFP2 revalida assinatura integral da origem/destino e cena; destino divergente interrompe e restaura. UIA preserva JSON bruto vencido. Suite offline **1010 passed**; `py_compile` e `git diff --check` sem erros. V2 não validada no Dolphin; reutilização do slot 5 não comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). Relatório T81.
+> **ATUALIZACAO (24/12/2026) - Tarefa 93 (integracao rede + cave) - ULTIMA ETAPA CONCLUIDA:**
+> - Cave modo delta + endpoint `--conducao` (delta RFCP -> mailbox, timeout para): provado em uma instancia (D). Dois Dolphins ponta-a-ponta = **P**.
+> - `REUTILIZACAO_SLOT5_COMPROVADA` = False. Suite 1019 passed. Detalhe: `investigacao/TAREFA_93_INTEGRACAO_REDE_CAVE.md`.
 > **ATUALIZACAO (24/12/2026) - Tarefa 92 (cave de conducao continua) - ULTIMA ETAPA CONCLUIDA:**
 > - Cave no entry do integrador conduz o puppet em jogo real (D): calculo no auxiliar + delta em `+0x90`, identidade intacta. Removida por rollback apos a prova.
 > - Pendente: vetor de rede a cada frame. `REUTILIZACAO_SLOT5_COMPROVADA` = False.

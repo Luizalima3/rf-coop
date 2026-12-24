@@ -77,6 +77,12 @@ def montar_cave() -> bytes:
     def cmpw(ra, rb):
         return W((31 << 26) | (ra << 16) | (rb << 11))
 
+    def cmpwi(ra, imm):
+        return W((11 << 26) | (ra << 16) | (imm & 0xFFFF))
+
+    def beq(off):
+        return W((16 << 26) | (12 << 21) | (2 << 16) | (off & 0xFFFC))
+
     def bne(off):
         return W((16 << 26) | (4 << 21) | (2 << 16) | (off & 0xFFFC))
 
@@ -132,6 +138,10 @@ def montar_cave() -> bytes:
         hi, lo = hi + 1, lo - 0x10000
     emit(lis(9, hi))
     emit(addi(9, 9, lo))
+    emit(lwz(4, 0x10C, 9))
+    emit(cmpwi(4, 1))
+    pos_beq_modo = len(words)
+    emit(0)                        # beq delta (preenchido abaixo)
     for off_p, off_a in ((0x84, 4), (0x88, 8), (0x8C, 0xC)):
         emit(lfs(0, off_p, 3))
         emit(stfs(0, off_a, 9))
@@ -155,8 +165,21 @@ def montar_cave() -> bytes:
         emit(lfs(1, offp, 3))
         emit(fsubs(0, 0, 1))
         emit(stfs(0, 0x90 + 4 * comp, 3))
+    pos_b_fim = len(words)
+    emit(0)                        # b fim (preenchido abaixo)
+    delta_addr = CAVE + 4 * len(words)
+    words[pos_beq_modo] = beq(delta_addr - (CAVE + 4 * pos_beq_modo))
+    emit(lwz(4, 0x110, 9))
+    emit(cmpwi(4, 0))
+    pos_beq_valid = len(words)
+    emit(0)                        # beq fim se invalido (abaixo)
+    for comp in range(3):
+        emit(lfs(0, 0x100 + 4 * comp, 9))
+        emit(stfs(0, 0x90 + 4 * comp, 3))
     fim_addr = CAVE + 4 * len(words)
     words[pos_bne] = bne(fim_addr - (CAVE + 4 * pos_bne))
+    words[pos_b_fim] = b(fim_addr, CAVE + 4 * pos_b_fim)
+    words[pos_beq_valid] = beq(fim_addr - (CAVE + 4 * pos_beq_valid))
     for i in range(14):
         emit(lfd(i, 0x40 + 8 * i, 1))
     for i in range(10):
@@ -217,17 +240,43 @@ def verificar(d) -> dict:
             "instalada": atual == _branch(ENTRY, CAVE)}
 
 
-def aplicar(d, pid, cave) -> Path:
+def validar_puppet(d) -> tuple[int, list[str]]:
+    """Identidade completa do puppet (T93): ponteiro, vtable, classe, raiz,
+    vivo, estado do bloco e ids. Lista vazia = apto."""
+    p5 = u32(d, POOL5)
+    if not p5:
+        return 0, ["slot 5 sem ponteiro"]
+    m: list[str] = []
+    if u32(d, p5) != VT_PC00N:
+        m.append("vtable 0x%08X != PC00N 0x%08X" % (u32(d, p5), VT_PC00N))
+    if u32(d, p5 + 0x260) != 1:
+        m.append("puppet nao vivo (+0x260=%r)" % (u32(d, p5 + 0x260),))
+    if not u32(d, p5 + 0x70):
+        m.append("sem raiz visual")
+    if u32(d, p5 + 0xAC) != 0x1B:
+        m.append("classe 0x%X != 0x1B" % u32(d, p5 + 0xAC))
+    estado = u32(d, 0x804866E4 + 5 * 0x34 + 0x18)
+    if estado != 2:
+        m.append("estado do bloco %r != 2" % (estado,))
+    ids = (u32(d, p5 + 0xA4), u32(d, p5 + 0xA8), u32(d, p5 + 0xFC))
+    if ids != (0, 0, 2):
+        m.append("ids %r != (0, 0, 2)" % (ids,))
+    return p5, m
+
+
+def aplicar(d, pid, cave, modo: str = "calc", vec=(0.0, 0.0, 1.0)) -> Path:
     if u32(d, ENTRY) != ENTRY_ORIG:
         raise Abortado("entry 0x%08X alterado: 0x%08X" % (ENTRY, u32(d, ENTRY)))
     if any(d.read_bytes(CAVE, CAVE_TAM)) and bytes(d.read_bytes(CAVE, len(cave))) != cave:
         raise Abortado("cave ocupada em 0x%08X" % CAVE)
-    p5 = u32(d, POOL5)
-    if not p5 or u32(d, p5 + 0x260) != 1:
-        raise Abortado("puppet do slot 5 nao vivo")
+    p5, motivos = validar_puppet(d)
+    if motivos:
+        raise Abortado("puppet invalido: " + "; ".join(motivos))
     aux = bytearray(AUX_TAM)
     struct.pack_into(">I", aux, 0x00, VT_PC00N)
-    struct.pack_into(">fff", aux, 0x100, 0.0, 0.0, 1.0)
+    struct.pack_into(">fff", aux, 0x100, float(vec[0]), float(vec[1]), float(vec[2]))
+    struct.pack_into(">I", aux, 0x10C, 1 if modo == "delta" else 0)
+    struct.pack_into(">I", aux, 0x110, 0)  # validade comeca desligada no modo delta
     patch = _branch(ENTRY, CAVE)
     backup = _backup(d, pid, cave, patch)
     caminho = _gravar(backup)
@@ -237,6 +286,10 @@ def aplicar(d, pid, cave) -> Path:
         d.write_bytes(ENTRY, struct.pack(">I", patch))
         if u32(d, ENTRY) != patch:
             raise Abortado("patch nao persistiu")
+        if bytes(d.read_bytes(CAVE, len(cave))) != cave:
+            raise Abortado("cave nao integro apos escrita")
+        if bytes(d.read_bytes(AUX, AUX_TAM)) != bytes(aux):
+            raise Abortado("auxiliar nao integro apos escrita")
     except Exception:
         for r in backup["regioes"]:
             d.write_bytes(r["endereco"], bytes.fromhex(r["hex"]))
@@ -267,12 +320,15 @@ def main(argv=None) -> int:
     g.add_argument("--verify", action="store_true")
     g.add_argument("--apply", action="store_true")
     g.add_argument("--rollback", type=Path)
+    p.add_argument("--modo", choices=("calc", "delta"), default="calc")
+    p.add_argument("--vec", type=float, nargs=3, metavar=("X", "Y", "Z"),
+                   default=(0.0, 0.0, 1.0))
     a = p.parse_args(argv)
     cave = montar_cave()
     d = conectar(a.pid)
     try:
         if a.apply:
-            caminho = aplicar(d, a.pid, cave)
+            caminho = aplicar(d, a.pid, cave, modo=a.modo, vec=tuple(a.vec))
             print("aplicado:", caminho)
         elif a.rollback:
             backup = json.loads(a.rollback.read_text(encoding="utf-8"))

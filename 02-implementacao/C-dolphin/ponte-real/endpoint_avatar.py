@@ -29,13 +29,15 @@ POSE = AQUI / "endpoint_pose.py"
 
 
 def argv_posicao(*, pid, jogador, slot, porta, peer, porta_peer, segundos, hz,
-                 sessao_id=None) -> list[str]:
+                 sessao_id=None, conducao=False) -> list[str]:
     argv = [sys.executable, str(POS), "--pid", str(pid), "--jogador", str(jogador),
             "--slot", str(slot), "--sem-correlacao", "--port", str(porta),
             "--peer", peer, "--peer-port", str(porta_peer),
             "--segundos", str(segundos), "--hz", str(hz)]
     if sessao_id:
         argv += ["--sessao-id", str(sessao_id)]
+    if conducao:
+        argv += ["--conducao"]
     return argv
 
 
@@ -62,6 +64,8 @@ def main(argv=None) -> int:
     p.add_argument("--hz-pos", type=float, default=30.0)
     p.add_argument("--hz-pose", type=float, default=15.0)
     p.add_argument("--interpolar-ms", type=int, default=0)
+    p.add_argument("--conducao", action="store_true",
+                   help="dirige o puppet pela cave T92/T93 (requer cave instalada no entry)")
     p.add_argument("--sessao-id", default=None,
                    help="id igual nos dois lados (obrigatorio para o canal de posicao)")
     a = p.parse_args(argv)
@@ -71,7 +75,8 @@ def main(argv=None) -> int:
     cmd_pos = argv_posicao(pid=a.pid, jogador=a.jogador, slot=a.slot,
                            porta=a.port_pos, peer=a.peer,
                            porta_peer=a.peer_port_pos, segundos=a.segundos,
-                           hz=a.hz_pos, sessao_id=a.sessao_id)
+                           hz=a.hz_pos, sessao_id=a.sessao_id,
+                           conducao=a.conducao)
     cmd_pose = argv_pose(pid=a.pid, jogador=a.jogador, porta=a.port_pose,
                          peer=a.peer, porta_peer=a.peer_port_pose,
                          segundos=a.segundos, hz=a.hz_pose,

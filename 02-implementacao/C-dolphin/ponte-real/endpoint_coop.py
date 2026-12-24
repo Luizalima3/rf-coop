@@ -56,6 +56,9 @@ from sincronizar_puppet import (  # noqa: E402
 from ownership_slot5 import SessaoBytes  # noqa: E402
 from maquina_puppet import MaquinaPuppet  # noqa: E402
 
+AUX_CONDUCAO = 0x8040D200
+ENTRY_CONDUCAO = 0x800625B8
+CAVE_CONDUCAO = 0x8040D000
 CENA = 0x805706E8
 MAPA = 0x8049912A
 FRAME = 0x80570FF4
@@ -65,6 +68,14 @@ VT_PUPPET = 0x80363E80
 
 def sessao_de(texto: str) -> bytes:
     return hashlib.sha256(texto.encode()).digest()[:16]
+
+
+def calcular_delta(anterior, novo, limite: float = 5.0):
+    """Delta de mundo por pacote, com clamp de seguranca por eixo."""
+    if anterior is None:
+        return (0.0, 0.0, 0.0)
+    return tuple(max(-limite, min(limite, float(novo[i]) - float(anterior[i])))
+                 for i in range(3))
 
 
 def decidir_aplicacao(remoto: pc.EstadoRemoto | None, cena_local: int, mapa_local: int):
@@ -275,6 +286,9 @@ def main(argv=None) -> int:
                    help="segundos de contadores parados para confirmar pausa")
     p.add_argument("--suavizar-retomada", type=float, default=0.0,
                    help="unidades/s no maximo por atualizacao na retomada (0 = desligado)")
+    p.add_argument("--conducao", action="store_true",
+                   help="dirige o puppet pela cave T92/T93 (mailbox delta); "
+                        "desliga a escrita de posicao absoluta na mailbox2")
     p.add_argument("--interpolacao-atraso-ms", type=int, default=0,
                    help="atraso do buffer temporal XYZ (0 = desligado; teste offline antes de usar)")
     p.add_argument("--epoch-v2", action="store_true",
@@ -312,6 +326,16 @@ def main(argv=None) -> int:
         if not ok:
             print("ABORTADO: puppet invalido:", info_puppet)
             return 2
+        if a.conducao:
+            patch_esperado = 0x48000000 | ((CAVE_CONDUCAO - ENTRY_CONDUCAO) & 0x03FFFFFC)
+            if struct.unpack(">I", da.read_bytes(ENTRY_CONDUCAO, 4))[0] != patch_esperado:
+                print("ABORTADO: cave de conducao nao instalada no entry")
+                return 2
+            modo_aux = struct.unpack(">I", da.read_bytes(AUX_CONDUCAO + 0x10C, 4))[0]
+            if modo_aux != 1:
+                print("ABORTADO: auxiliar nao esta no modo delta (modo=%r)" % modo_aux)
+                return 2
+            print("conducao T93 ativa: mailbox2 absoluta DESLIGADA")
         try:
             if a.sem_correlacao:
                 if a.slot is None:
@@ -333,6 +357,7 @@ def main(argv=None) -> int:
               f"peer={a.peer}:{a.peer_port} sessao={sessao_id} evid={saida}", flush=True)
 
         # identidade inicial do puppet: o ator NAO pode ser substituído no meio
+        meter = {"ultima_seq": None, "prev_xyz": None, "ativo": False}
         identidade = {"ptr": int(info_puppet["ptr"], 16), "vtable": VT_PUPPET}
         maquina = MaquinaPuppet(limiar_pausa_s=a.limiar_pausa,
                                 suavizar_u_s=a.suavizar_retomada)
@@ -397,6 +422,20 @@ def main(argv=None) -> int:
             cena_ok, motivo_cena = decidir_aplicacao(remoto, cena, mapa)
             # nunca reativa a mailbox de uma mensagem antiga apos reconstrucao
             aplicar = decisao.aplicar and cena_ok and identidade_ok
+            if a.conducao:
+                aplicar = False  # a cave conduz; mailbox2 absoluta nao escreve
+                if remoto is not None and cena_ok and identidade_ok:
+                    if remoto.seq != meter.get("ultima_seq"):
+                        delta = calcular_delta(meter.get("prev_xyz"), remoto.xyz)
+                        da.write_bytes(AUX_CONDUCAO + 0x100, struct.pack(">fff", *delta))
+                        da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 1))
+                        da.write_bytes(AUX_CONDUCAO + 0x114, struct.pack(">I", remoto.seq & 0xFFFFFFFF))
+                        meter["ultima_seq"] = remoto.seq
+                        meter["ativo"] = True
+                    meter["prev_xyz"] = tuple(remoto.xyz)
+                elif meter.get("ativo"):
+                    da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
+                    meter["ativo"] = False
             motivo = decisao.motivo
             if decisao.aplicar and not cena_ok:
                 motivo = motivo_cena
@@ -522,6 +561,11 @@ def main(argv=None) -> int:
                 ultimo_log = agora
             time.sleep(1.0 / a.hz)
     finally:
+        if a.conducao:
+            try:
+                da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
+            except Exception:
+                pass
         da.write_bytes(L.MAILBOX2, struct.pack(">I", 0))
         da.un_hook()
         sl.fechar()

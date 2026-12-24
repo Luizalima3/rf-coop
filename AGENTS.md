@@ -7,6 +7,11 @@
 > - Metade da RECONSTRUCAO (`1/1/0 -> 2/2/1`) e "sem crescimento" NAO medidas; `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Tentativa de repeticao encerrada por instabilidade do Dolphin (hang no SO).
 > - Correcao: `instalar_despawn_modo0.py` agora le o baseline aninhado do `--snapshot` (`carregar_baseline` + teste). Nova ferramenta `instalar_spawn_call_4c.py` (cave ancorada em vtable+0x4C). Suite **850 passed**.
 > - Detalhe: `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md`.
+> **ATUALIZACAO (24/12/2026) - Tarefa 93 (integracao rede + cave) - ULTIMA ETAPA CONCLUIDA:**
+> - Cave v2 com **modo delta**: consome vetor+validade+sequencia da mailbox (`AUX+0x100/+0x110/+0x114`); endpoint `--conducao` deriva delta do RFCP, alimenta a mailbox, desliga a mailbox2 absoluta e zera a validade no timeout. Avatar repassa a flag.
+> - Ao vivo (D, uma instancia): driver simulando o endpoint moveu o puppet (`z 323->368.5`) e ele **parou** no timeout; identidade intacta. Dois Dolphins ponta-a-ponta = **P**.
+> - Guardas do instalador completas (identidade total do puppet + integridade pos-escrita).
+> - `REUTILIZACAO_SLOT5_COMPROVADA` continua **False**. Suite 1019 passed. Detalhe: `investigacao/TAREFA_93_INTEGRACAO_REDE_CAVE.md`.
 > **ATUALIZACAO (24/12/2026) - Tarefa 92 (cave de conducao continua) - ULTIMA ETAPA CONCLUIDA:**
 > - Cave em `FUN_800625B8` (gate pool[5]): calcula no auxiliar e grava o delta em `+0x90` antes do corpo original. Ao vivo (D): puppet andou continuamente (z 323->925), identidade intacta. Ja removida por rollback.
 > - Bugs corrigidos no caminho: endereco do auxiliar (lis/addi com sinal), `mflr`/`mr` encodings, e o ajuste liquido de pilha `-0x60` ao voltar.
