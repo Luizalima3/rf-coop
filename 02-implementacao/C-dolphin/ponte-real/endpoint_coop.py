@@ -46,6 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "experimentos"))
 
 import pose_casa
+import estado_item_mao as item_mao  # noqa: E402
 import protocolo_coop as pc  # noqa: E402
 import puppet_layout as L  # noqa: E402
 from camada_leitura import SessaoLeitura  # noqa: E402
@@ -750,6 +751,7 @@ def main(argv=None) -> int:
                     "yaw_remoto": struct.unpack(">f", visual.extra[:4])[0] if remoto else None,
                     "yaw_real": struct.unpack(">f", da.read_bytes(p5 + 0x14, 4))[0],
                     "pose_crc": zlib.crc32(visual.extra[4:]) if remoto else None,
+                    **item_mao.resumo_telemetria(),
                     "ordem_recusada": receptor.rejeitados["ordem"],
                 } if visual else {}),
                 "copias_pose": pose_casa.pose._u32(da, pose_casa.pose.CONT_COPIA) if visual else None,
