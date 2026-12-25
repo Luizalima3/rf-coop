@@ -223,3 +223,15 @@ def test_atual_tempo_invalido_e_rejeicao_ordem_nao_avanca_relogio():
 def test_telemetria_declarada_desconhecido():
     assert im.resumo_telemetria() == {
         "item_mao": "desconhecido", "item_mao_fonte": "sem_coleta_comprovada"}
+
+def test_limite_timeout_e_recuperacao_apos_rajada():
+    r = im.ReceptorItemMao(timeout_s=2.0)
+    item = im.EstadoItemMao.com_item("A")
+    assert r.aceitar(env(10, item), 0.0)
+    assert r.atual(2.0) == item
+    assert r.atual(2.1) == im.EstadoItemMao.desconhecido()
+    assert not r.aceitar(env(9, im.EstadoItemMao.vazio()), 2.2)
+    assert r.atual(2.2) == im.EstadoItemMao.desconhecido()
+    assert r.aceitar(env(11, item), 2.3)
+    assert r.atual(2.3) == item
+    
