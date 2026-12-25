@@ -7,9 +7,9 @@
 | Teste | Comando |
 |---|---|
 | Fechar instâncias | `Get-Process Dolphin,Dolphin2,DolphinMapa,DolphinMapa2 -EA SilentlyContinue \| Stop-Process -Force` |
-| Boot normal (teste 3–4) | `E:\GAMES\Dolphin-x64\Dolphin.exe -u C:\USERS\JAN\RFCOOP~1\DOLPHIN1 E:\GAMES\Dolphin-x64\roms\RFF_USA.rvz` |
+| Boot normal (teste 3–4) | `E:\GAMES\Dolphin-x64\Dolphin.exe -u {HOME_LOCAL}\RFCOOP~1\DOLPHIN1 E:\GAMES\Dolphin-x64\roms\RFF_USA.rvz` |
 | Com debugger (teste 8) | idem + `-d` |
-| Com savestate (teste 9) | idem + `-d` + `-s C:\USERS\JAN\RFCOOP~1\SAVESN~1.SAV` |
+| Com savestate (teste 9) | idem + `-d` + `-s {HOME_LOCAL}\RFCOOP~1\SAVESN~1.SAV` |
 
 Nota: a missão pediu a ROM original com o nome completo
 `Rune Factory - Frontier (USA).rvz`. Esse caminho **quebra o parsing de
@@ -124,7 +124,7 @@ Isso é uma alteração de **cache derivado**, não de config/savestate/ROM.
 Confirmar comigo ou executar manualmente:
 
 ```
-Move-Item "C:\Users\JAN\rf coop\dolphin1\Cache\Shaders\D3D-specialized-*-RUFEMV-2461FF40.cache" "C:\Users\JAN\rf coop\00-comum\evidencias\backup_mapas\"
+Move-Item "{HOME_LOCAL}\rf coop\dolphin1\Cache\Shaders\D3D-specialized-*-RUFEMV-2461FF40.cache" "{HOME_LOCAL}\rf coop\00-comum\evidencias\backup_mapas\"
 ```
 
 ## 8. Estado deixado pelo diagnóstico

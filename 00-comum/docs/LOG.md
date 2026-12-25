@@ -3152,7 +3152,7 @@ animacao/controle proprios (depende de decomp, fora de alcance).
 
 ## 2026-12-06 (2) — Reorganização de perfis e correção de caminhos
 
-- **FATO:** a pasta `C:\Users\JAN\rf coop\dolphin1` (perfil antigo) **não
+- **FATO:** a pasta `{HOME_LOCAL}\rf coop\dolphin1` (perfil antigo) **não
   existe mais**. O perfil foi movido para
   `02-implementacao\C-dolphin\perfis\dolphin1` (com `dolphin2` ao lado).
 - **FATO:** savestates de teste agora em
@@ -3160,7 +3160,7 @@ animacao/controle proprios (depende de decomp, fora de alcance).
   `.s05` = snowstyletavern com Raguna 2 spawnado).
 - **FATO:** ROM continua em `E:\GAMES\Dolphin-x64\roms\RFF_USA.rvz`;
   Dolphin.exe em `E:\GAMES\Dolphin-x64\Dolphin.exe`.
-- **ERRO CORRIGIDO:** ao usar o caminho 8.3 `C:\USERS\JAN\RFCOOP~1\DOLPHIN1`
+- **ERRO CORRIGIDO:** ao usar o caminho 8.3 `{HOME_LOCAL}\RFCOOP~1\DOLPHIN1`
   no script de boot, o Windows criou um perfil NOVO e vazio
   (`rf coop\DOLPHIN1`), que confundiu os testes desta sessão. A pasta vazia
   foi apagada e o script refeito com caminhos completos:

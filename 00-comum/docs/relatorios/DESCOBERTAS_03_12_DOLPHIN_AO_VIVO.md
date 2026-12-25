@@ -57,7 +57,7 @@
 
 ## 4. Configuração de controle descoberta
 
-`C:\Users\JAN\AppData\Roaming\Dolphin Emulator\Config\WiimoteNew.ini`:
+`{HOME_LOCAL}\AppData\Roaming\Dolphin Emulator\Config\WiimoteNew.ini`:
 - `Wiimote1`, `Source = 1` (emulado), `Device = SDL/0/Xbox 360 Wireless Controller`
 - `Extension = Classic`
 - D-Pad mapeado: Up=N, Down=S, Left=W, Right=E

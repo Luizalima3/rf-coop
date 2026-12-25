@@ -21,7 +21,7 @@ SHA-256 `6257218c1bd7c86c648999d0510fed5c7b5ac341f9805fade5505013c99cae11` (conf
 | DME nativo (backup) | site-packages `dolphin_memory_engine_native` | 1.3.1 |
 | Dolphin Debugger MCP | `C:\Tools\rf-coop\dolphin-debugger-mcp` | clone `21f178ca` + adaptações locais RF-Coop |
 | Símbolos | `01-engenharia-reversa/decomp/decomp_ruf/config/symbols.txt` | 15.416 funções carregadas pelo MCP |
-| Config Dolphin | `C:\Users\JAN\AppData\Roaming\Dolphin Emulator\Config\Dolphin.ini` | sem `portable.txt` em `E:\GAMES\Dolphin-x64` |
+| Config Dolphin | `{HOME_LOCAL}\AppData\Roaming\Dolphin Emulator\Config\Dolphin.ini` | sem `portable.txt` em `E:\GAMES\Dolphin-x64` |
 | Backups de INI | `C:\Tools\rf-coop\backups\dolphin_ini` | criados por ferramenta |
 
 Ferramentas externas ficam **fora** do repositório (`C:\Tools\rf-coop`).
@@ -125,14 +125,14 @@ Servidor registrado globalmente como `rfcoop-dolphin`:
       "rfcoop-dolphin": {
         "type": "local",
         "command": [
-          "C:\\Users\\JAN\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
+          "{HOME_LOCAL}\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\\python.exe",
           "C:\\Tools\\rf-coop\\dolphin-debugger-mcp\\server.py"
         ],
         "environment": {
           "DOLPHIN_GDB_HOST": "127.0.0.1",
           "DOLPHIN_GDB_PORT": "2159",
           "DOLPHIN_GAMEID": "RUFEMV",
-          "DOLPHIN_SYMBOLS_FILE": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\decomp\\decomp_ruf\\config\\symbols.txt",
+          "DOLPHIN_SYMBOLS_FILE": "{HOME_LOCAL}\\rf coop\\01-engenharia-reversa\\decomp\\decomp_ruf\\config\\symbols.txt",
           "RFCOOP_READ_ONLY": "1"
         }
       }

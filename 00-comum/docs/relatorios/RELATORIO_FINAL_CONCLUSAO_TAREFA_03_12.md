@@ -111,7 +111,7 @@ Após G1/G2 confirmarem o caminho de dados:
 
 ```powershell
 # No venv do projeto
-cd "C:\Users\JAN\rf coop\00-comum\ferramentas"
+cd "{HOME_LOCAL}\rf coop\00-comum\ferramentas"
 .venv\Scripts\python.exe 02-implementacao/A-gecko-powerpc/ferramentas/injetar_cave_v4_final.py
 ```
 

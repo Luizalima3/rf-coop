@@ -111,7 +111,7 @@ Síntese: a evidência é obtível com o ambiente existente e o preço é uma se
 ### 9.1 Ambiente e isolamento (D = observado nesta sessão)
 
 - Gates pré-launch: `Dolphin.exe` SHA-256 `7D686BBE…A2A2`, ROM `ED5FFEA9…CC4`, s05 `7759D981…7954` (pin do lançador), nenhum Dolphin prévio.
-- Sessão temporária `C:\Users\JAN\AppData\Local\Temp\opencode\rfcoop_t97_20261225_035214\` (preservada ao fim desta etapa): manifesto prévio `manifesto_antes.json` (25 arquivos de Config/GameSettings/GC/StateSaves do dolphin3, SHA-256 `CA458F59…1EAE`), registro `sessao.json`, perfil copiado para `perfil\` com ajustes **só na cópia** (`GDBStubEnabled=False`, `BackgroundInput=False`, Wiimote2 `Source=0`).
+- Sessão temporária `{HOME_LOCAL}\AppData\Local\Temp\opencode\rfcoop_t97_20261225_035214\` (preservada ao fim desta etapa): manifesto prévio `manifesto_antes.json` (25 arquivos de Config/GameSettings/GC/StateSaves do dolphin3, SHA-256 `CA458F59…1EAE`), registro `sessao.json`, perfil copiado para `perfil\` com ajustes **só na cópia** (`GDBStubEnabled=False`, `BackgroundInput=False`, Wiimote2 `Source=0`).
 - Lançamentos preliminares encerrados após conferência de CommandLine: PID 38224 (`BackgroundInput=True`) e PID 26000 (token `-s` partido por espaço no caminho — savestate não presumido). Sessão válida final: **PID 33404**, `-u "<temp>\perfil" -e "<rom>" -s "<temp>\perfil\StateSaves\RUFEMV.s05"` (cópia do s05, hash idêntico ao original), `-C GDBStubEnabled=False`, `-C BackgroundInput=False`; janela com título do jogo; sem listener na 2159; sem patch, DME, endpoint ou escrita de memória. Encerrada ao fim desta etapa somente após revalidação de PID+CommandLine (ver §9.5).
 
 ### 9.2 Método de captura (somente leitura)

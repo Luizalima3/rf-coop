@@ -65,8 +65,8 @@
 ### Passo 1: Backup Completo
 ```powershell
 # Backup do Dolphin.ini atual
-Copy-Item "C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini" `
-  "C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini.backup_interpreter"
+Copy-Item "{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini" `
+  "{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini.backup_interpreter"
 ```
 
 ### Passo 2: Alterar CPUCore para JIT
@@ -103,8 +103,8 @@ ICache_Invalidate(0x800A2D40, 4);  // Controller hook
 Se JIT falhar:
 ```powershell
 # Restaurar Interpreter64
-Copy-Item "C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini.backup_interpreter" `
-  "C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini" -Force
+Copy-Item "{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini.backup_interpreter" `
+  "{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini" -Force
 ```
 Ou editar `CPUCore = 0` e `GDBStubEnabled = True` manualmente.
 
@@ -145,9 +145,9 @@ Ou editar `CPUCore = 0` e `GDBStubEnabled = True` manualmente.
 
 | Arquivo | Ação Necessária |
 |---------|-----------------|
-| `C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini` | `CPUCore = 2`, `GDBStubEnabled = False` |
-| `C:\Users\JAN\rf coop\02-implementacao\C-dolphin\injetores\inject_hook.py` | Reaplicar se hooks perdidos |
-| `C:\Users\JAN\rf coop\00-comum\ferramentas\spawn_com_registro.py` | Testar spawn pós-JIT |
+| `{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini` | `CPUCore = 2`, `GDBStubEnabled = False` |
+| `{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\injetores\inject_hook.py` | Reaplicar se hooks perdidos |
+| `{HOME_LOCAL}\rf coop\00-comum\ferramentas\spawn_com_registro.py` | Testar spawn pós-JIT |
 | `00-comum/ferramentas/coop_local.py` | Módulos de animação/controle |
 
 ---

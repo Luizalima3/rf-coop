@@ -23,7 +23,7 @@ Código-fonte oficial da tag `2609b` (baixado para
 Artefatos do projeto:
 
 - `00-comum/evidencias/varredura_condicionada_stick*.json`
-- logs de sessão em `C:\Users\JAN\.local\share\opencode\shell` (candidatos de
+- logs de sessão em `{HOME_LOCAL}\.local\share\opencode\shell` (candidatos de
   `0x8120AC68`)
 - `01-engenharia-reversa/decomp/decomp_ruf/config/symbols.txt`
 - `01-engenharia-reversa/decomp/decomp_ruf/build/asm/auto_fn_80055E28_text.s`

@@ -10,7 +10,7 @@
 | Executáveis | `Dolphin.exe` (host, user-dir `dolphin1`), `Dolphin2.exe` (guest, user-dir `dolphin2`), `DolphinMapa.exe`, `DolphinMapa2.exe`, `DolphinTool.exe` |
 | Última atualização | 07/11/2026 (versão de desenvolvimento recente) |
 | Processos rodando agora | **nenhum** (verificado por `Get-Process`) — Dolphin fechado |
-| User-dirs do projeto | `C:\Users\JAN\rf coop\dolphin1` e `...\dolphin2` (Config, Wii, StateSaves etc.) |
+| User-dirs do projeto | `{HOME_LOCAL}\rf coop\dolphin1` e `...\dolphin2` (Config, Wii, StateSaves etc.) |
 
 ## 2. Jogo e Game ID — ✅ CONFIRMADO (por histórico do projeto + arquivo presente)
 
@@ -83,8 +83,8 @@ são abertos apenas para leitura (`-s`).
 para executar:
 
 ```
-E:\GAMES\Dolphin-x64\Dolphin.exe -u "C:\Users\JAN\rf coop\dolphin1" -d ^
-  -s "C:\Users\JAN\rf coop\02-implementacao\C-dolphin\saves\save snowstyletavern.sav" ^
+E:\GAMES\Dolphin-x64\Dolphin.exe -u "{HOME_LOCAL}\rf coop\dolphin1" -d ^
+  -s "{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\saves\save snowstyletavern.sav" ^
   "E:\GAMES\Dolphin-x64\roms\Rune Factory - Frontier (USA).rvz"
 ```
 

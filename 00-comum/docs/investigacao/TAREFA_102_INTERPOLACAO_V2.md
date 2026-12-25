@@ -9,13 +9,13 @@ Testes novos: `00-comum/ferramentas/tests/test_interpolacao_geracao_t102.py`
 ## Evidência
 Antes da correção, três testes de regressão falharam na implementação anterior. Após a correção, 34 testes passaram (0,24 s) com o comando abaixo:
 
-`cd /d "C:\Users\JAN\rf coop\00-comum" && py -3 -m pytest -q ferramentas\tests\test_interpolacao_geracao_t102.py ferramentas\tests\test_endpoint_coop.py`
+`cd /d "{HOME_LOCAL}\rf coop\00-comum" && py -3 -m pytest -q ferramentas\tests\test_interpolacao_geracao_t102.py ferramentas\tests\test_endpoint_coop.py`
 
 Os casos incluem mudança independente de geração de cena ou ator, janela antiga, interpolação na mesma geração, V1 e recepção sintética com epoch falso. A execução anterior à correção é uma verificação de regressão, não um gêmeo mutante automatizado separado.
 
 Depois, um caso sintético com `MarcaEpoch` real exercitou o avanço de geração 1 para 2 e a rejeição de pacote antigo com sequência maior. Com T102, `test_epoch_bridge.py` e `test_endpoint_coop.py`, 47 testes passaram em 0,30 s:
 
-`cd /d "C:\Users\JAN\rf coop\00-comum" && py -3 -m pytest -q ferramentas\tests\test_interpolacao_geracao_t102.py ferramentas\tests\test_epoch_bridge.py ferramentas\tests\test_endpoint_coop.py`
+`cd /d "{HOME_LOCAL}\rf coop\00-comum" && py -3 -m pytest -q ferramentas\tests\test_interpolacao_geracao_t102.py ferramentas\tests\test_epoch_bridge.py ferramentas\tests\test_endpoint_coop.py`
 
 A suíte `ferramentas\tests`, executada em `00-comum` com `py -3 -m pytest -q ferramentas\tests`, passou: 1066 testes em 25,40 s.
 

@@ -46,7 +46,7 @@ Os ids seguintes (`Script/Face/FACE*.hvt`) sao recursos **visuais HXTB**, nao sc
 como a tarefa alerta, estar no diretorio `Script` nao os torna scripts.
 
 Hashes completos podem ser recalculados com o mesmo comando (script de inventario em
-`C:\Users\JAN\AppData\Local\Temp\opencode\inventario_scripts.py`, fora do Git). Nenhum binario
+`{HOME_LOCAL}\AppData\Local\Temp\opencode\inventario_scripts.py`, fora do Git). Nenhum binario
 proprietario foi copiado para o repositorio.
 
 ## 4. Formato binario identificado (parcial) - C apenas nos campos lidos

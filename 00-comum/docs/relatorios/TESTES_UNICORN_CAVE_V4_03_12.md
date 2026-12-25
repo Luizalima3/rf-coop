@@ -114,7 +114,7 @@ sha256: 8e8ef5aaad4c0a844b0caba8e0c14279f7b99b8095c8eb966b3d92e5831084aa
 25 sem colisão de offsets                            PASS funcao=[8,16,40] cave=[24,28,32,36]
 
 RESULTADO: 0 falhas de 35 testes
-Binario testado: C:\Users\JAN\rf coop\02-implementacao\B-modernegekko\binarios\hook_v4.bin
+Binario testado: {HOME_LOCAL}\rf coop\02-implementacao\B-modernegekko\binarios\hook_v4.bin
 SHA-256: 8e8ef5aaad4c0a844b0caba8e0c14279f7b99b8095c8eb966b3d92e5831084aa
 ```
 

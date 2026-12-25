@@ -1,6 +1,6 @@
 # Auditoria Ghidra — Cave do Epilogo 0x80233864
 
-**Data:** 02/12/2026 · **Projeto:** `C:\Users\JAN\RFF.gpr`, programa `/main.dol`  
+**Data:** 02/12/2026 · **Projeto:** `{HOME_LOCAL}\RFF.gpr`, programa `/main.dol`  
 **Linguagem:** PowerPC:BE:32:Gekko_Broadway · image base `0x80000000` · 13.232 funcoes  
 **Modo:** somente leitura. Nenhuma alteracao salva no Ghidra.
 
@@ -10,7 +10,7 @@
 
 `list_open_programs` retornou:
 - `name: main.dol`, `path: /main.dol`
-- `executable_path: /C:/Users/JAN/rf coop/01-engenharia-reversa/executavel/sys/main.dol`
+- `executable_path: /{HOME_LOCAL}/rf coop/01-engenharia-reversa/executavel/sys/main.dol`
 - `language: PowerPC:BE:32:Gekko_Broadway`
 - `image_base: 80000000`, `memory_size: 5731848`
 

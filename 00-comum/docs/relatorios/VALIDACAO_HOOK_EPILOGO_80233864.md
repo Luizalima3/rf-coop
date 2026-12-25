@@ -5,7 +5,7 @@ Raguna visível, sem savestate novo, sem reinício. A ferramenta
 `02-implementacao/C-dolphin/testes/teste_ram_epilogo.py` deve ser executada com o Python
 da Store (`python`, não `py`).
 
-Todos os comandos abaixo rodam em `c:\Users\JAN\rf coop`.
+Todos os comandos abaixo rodam em `{HOME_LOCAL}\rf coop`.
 
 ## Passo 0 — Status (somente leitura)
 

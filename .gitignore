@@ -184,3 +184,20 @@ Thumbs.db
 !00-comum/evidencias/dispatcher.bin
 !00-comum/evidencias/dispatcher_fix_v2_3/controller_hook.bin
 !00-comum/evidencias/dispatcher_fix_v2_3/dispatcher.bin
+
+# ============================================================
+# T105: dados locais de sessao (perfis de usuario, saves e logs)
+# ATENCAO: .gitignore NAO desrastreia arquivo ja versionado; os
+# caminhos abaixo foram destravados com `git rm --cached` (T105)
+# e o guard em test_auditoria_publicacao.py confere o INDICE real.
+# ============================================================
+02-implementacao/C-dolphin/perfis/
+**/StateSaves/
+*.s[0-9][0-9]
+00-comum/evidencias/ponte/
+**/evidencias/**/*.jsonl
+00-comum/evidencias/controller_v2/backup_*.json
+00-comum/evidencias/controller_v2/*_backup_*.json
+00-comum/evidencias/controller_v2/buffer_nome_talk_*.json
+00-comum/evidencias/controller_v2/captura_*.json
+00-comum/evidencias/controller_v2/diff_*.json

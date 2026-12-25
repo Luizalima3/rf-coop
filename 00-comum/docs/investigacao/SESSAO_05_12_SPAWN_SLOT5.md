@@ -118,7 +118,7 @@ o mecanismo genérico — falta a instância).
 | Item | Valor |
 |---|---|
 | Runner | `E:\GAMES\Dolphin-x64\Dolphin.exe` |
-| User dir | `c:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1` (movido em 06/12; o caminho antigo `rf coop\dolphin1` não existe mais) |
+| User dir | `{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1` (movido em 06/12; o caminho antigo `rf coop\dolphin1` não existe mais) |
 | CPUCore | 0 (Interpreter64 SC) |
 | GDBStubEnabled | False (removido do ini) |
 | DebugModeEnabled | False |

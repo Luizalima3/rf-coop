@@ -16,7 +16,7 @@ Dependências utilizadas no ambiente virtual:
 O README do extrator estava desatualizado para esta execução. O comando que funcionou, executado dentro da pasta `src`, foi:
 
 ```cmd
-python main_bin_dat.py --bin="C:\Users\JAN\rf coop\01-engenharia-reversa\assets\rom_extraida\DATA\files\RUNEFACTORY.bin" --dat="C:\Users\JAN\rf coop\01-engenharia-reversa\assets\rom_extraida\DATA\files\RUNEFACTORY.dat" --out="C:\Users\JAN\rf coop\01-engenharia-reversa\assets\dat_extraido" --mode EXTRACT
+python main_bin_dat.py --bin="{HOME_LOCAL}\rf coop\01-engenharia-reversa\assets\rom_extraida\DATA\files\RUNEFACTORY.bin" --dat="{HOME_LOCAL}\rf coop\01-engenharia-reversa\assets\rom_extraida\DATA\files\RUNEFACTORY.dat" --out="{HOME_LOCAL}\rf coop\01-engenharia-reversa\assets\dat_extraido" --mode EXTRACT
 ```
 
 **Resultado observado:** 1.931 entradas percorridas até a última sem erro. `FILE_ENTRY_MAPPING` contém 1.930 mapeamentos conhecidos; a diferença significa apenas que uma entrada não está coberta pelo mapeamento identificado.
@@ -24,9 +24,9 @@ python main_bin_dat.py --bin="C:\Users\JAN\rf coop\01-engenharia-reversa\assets\
 A inspeção de `src/bin_dat/extract.py` indicou que o BIN é aberto em `r+b`, mas o fluxo observado lê o DAT e grava os arquivos de saída. Não foi observada alteração intencional do BIN.
 
 Caminhos locais da pesquisa:
-- `C:\Users\JAN\rf coop\01-engenharia-reversa\assets\rom_extraida\DATA\files\RUNEFACTORY.bin`
-- `C:\Users\JAN\rf coop\01-engenharia-reversa\assets\rom_extraida\DATA\files\RUNEFACTORY.dat`
-- `C:\Users\JAN\rf coop\01-engenharia-reversa\assets\dat_extraido\`
+- `{HOME_LOCAL}\rf coop\01-engenharia-reversa\assets\rom_extraida\DATA\files\RUNEFACTORY.bin`
+- `{HOME_LOCAL}\rf coop\01-engenharia-reversa\assets\rom_extraida\DATA\files\RUNEFACTORY.dat`
+- `{HOME_LOCAL}\rf coop\01-engenharia-reversa\assets\dat_extraido\`
 
 São caminhos específicos da máquina e não devem ser tratados como portáveis.
 

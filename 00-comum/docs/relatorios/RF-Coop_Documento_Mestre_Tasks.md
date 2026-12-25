@@ -3,7 +3,7 @@
 **Objetivo:** desenvolver um mod de cooperação local verdadeira com dois Ragunas simultâneos.  
 **Data de referência:** 06/12/2026  
 **Repositório:** https://github.com/Luizalima3/rf-coop  
-**Diretório local informado:** `C:\Users\JAN\rf coop`
+**Diretório local informado:** `{HOME_LOCAL}\rf coop`
 
 ---
 
@@ -83,7 +83,7 @@ A meta deste projeto é o nível 3.
 | Dolphin | Build de desenvolvimento; versão exata deve ser reconfirmada |
 | Dolphin executável | `E:\GAMES\Dolphin-x64\Dolphin.exe` |
 | ROM | `E:\GAMES\Dolphin-x64\roms\RFF_USA.rvz` |
-| Perfil Dolphin | `C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1` |
+| Perfil Dolphin | `{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1` |
 | Savestate de referência | `...\StateSaves\RUFEMV.s05` |
 | Configuração | `...\Config\Dolphin.ini` |
 | CPUCore | `2` (JIT x86-64), conforme última migração relatada |

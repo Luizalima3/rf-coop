@@ -36,7 +36,7 @@
 
 ### Passo 1: Executar G1 (Breakpoint no Dolphin)
 ```powershell
-cd "C:\Users\JAN\rf coop\00-comum\ferramentas"
+cd "{HOME_LOCAL}\rf coop\00-comum\ferramentas"
 .venv\Scripts\python.exe 01-engenharia-reversa/experimentos/g1_leitura_campos_ator.py
 ```
 
@@ -56,7 +56,7 @@ cd "C:\Users\JAN\rf coop\00-comum\ferramentas"
 
 ### Passo 3: Injetar Cave v4
 ```powershell
-cd "C:\Users\JAN\rf coop\00-comum\ferramentas"
+cd "{HOME_LOCAL}\rf coop\00-comum\ferramentas"
 .venv\Scripts\python.exe 02-implementacao/A-gecko-powerpc/ferramentas/injetar_cave_v4_final.py
 ```
 

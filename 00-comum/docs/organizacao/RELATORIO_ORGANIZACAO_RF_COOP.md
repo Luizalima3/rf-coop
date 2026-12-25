@@ -1,11 +1,11 @@
 # Relatório de Reorganização — RF-Coop
 
 **Data:** 05/12/2026  
-**Repositório:** `C:\Users\JAN\rf coop` (working tree)  
+**Repositório:** `{HOME_LOCAL}\rf coop` (working tree)  
 **Branch/remote:** `main`, remote `https://github.com/Luizalima3/rf-coop`, HEAD base `a71373c7`  
 **Commit/push:** 1 commit executado localmente em `main` (à frente de `origin/main` por 1 commit). Nenhum push realizado.  
-**Backup:** bundle + logs em `C:\Users\JAN\AppData\Local\Temp\opencode\rf_coop_backup_20261205/` (inclui `rf_coop_history.bundle`, HEAD/branch/status, tracked/ignored lists, 33 arquivos ignorados copiados ~132 MB).  
-**Log de movimentos:** `C:\Users\JAN\AppData\Local\Temp\opencode\movimentos.csv`.
+**Backup:** bundle + logs em `{HOME_LOCAL}\AppData\Local\Temp\opencode\rf_coop_backup_20261205/` (inclui `rf_coop_history.bundle`, HEAD/branch/status, tracked/ignored lists, 33 arquivos ignorados copiados ~132 MB).  
+**Log de movimentos:** `{HOME_LOCAL}\AppData\Local\Temp\opencode\movimentos.csv`.
 
 ---
 

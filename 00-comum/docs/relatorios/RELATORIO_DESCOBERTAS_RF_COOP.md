@@ -25,7 +25,7 @@ Não é suficiente criar um clone visual, um NPC parecido, controlar o mesmo her
 - ROM informada anteriormente: E:\GAMES\Dolphin-x64\roms\Rune Factory - Frontier (USA).rvz.
 - Projeto Ghidra: RFF, arquivo main.dol.
 - Arquitetura: PowerPC:BE:32:Gekko_Broadway.
-- Projeto local informado: C:\Users\JAN\rf coop.
+- Projeto local informado: {HOME_LOCAL}\rf coop.
 - Ferramenta de inspeção de memória utilizada: dolphin_memory_engine.
 Os caminhos locais são informações fornecidas durante a investigação e podem precisar de confirmação se o ambiente tiver mudado.
 3. Estado de referência no último commit

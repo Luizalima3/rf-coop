@@ -13,12 +13,12 @@ core rodando e hooks prontos para teste. Não testar outras combinações.
 | --- | --- |
 | Dolphin.exe | `E:\GAMES\Dolphin-x64\Dolphin.exe` |
 | ROM | `E:\GAMES\Dolphin-x64\roms\RFF_USA.rvz` |
-| Perfil (user dir) | `C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1` |
-| Savestate do spawn | `C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\StateSaves\RUFEMV.s05` |
-| Config | `C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini` |
-| Backup de reversão | `C:\Users\JAN\rf coop\02-implementacao\C-dolphin\injetores\backup_injeção\` |
+| Perfil (user dir) | `{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1` |
+| Savestate do spawn | `{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\StateSaves\RUFEMV.s05` |
+| Config | `{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\Config\Dolphin.ini` |
+| Backup de reversão | `{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\injetores\backup_injeção\` |
 
-> O perfil antigo `C:\Users\JAN\rf coop\dolphin1` **não existe mais** (movido).
+> O perfil antigo `{HOME_LOCAL}\rf coop\dolphin1` **não existe mais** (movido).
 > NÃO passar caminhos 8.3 (`RFCOOP~1\DOLPHIN1`) — o Windows cria uma pasta
 > vazia nova e o Dolphin mostra "O arquivo especificado ... não existe".
 
@@ -43,16 +43,16 @@ RenderToMain = False  ; jogo em TELA SEPARADA do emulador (não docked)
 
 ```
 E:\GAMES\Dolphin-x64\Dolphin.exe
-  -u "C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1"
+  -u "{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1"
   -b
-  -s "C:\Users\JAN\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\StateSaves\RUFEMV.s05"
+  -s "{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\perfis\dolphin1\StateSaves\RUFEMV.s05"
   "E:\GAMES\Dolphin-x64\roms\RFF_USA.rvz"
 ```
 
 **Pontos críticos:**
 
 - **Cada caminho com espaço precisa de aspas EMBUTIDAS no argumento:**
-  `'-u', '"C:\Users\JAN\rf coop\..."'` (Start-Process do PowerShell colaria
+  `'-u', '"{HOME_LOCAL}\rf coop\..."'` (Start-Process do PowerShell colaria
   os argumentos sem aspas e o Dolphin leria `coop\02-...` → erro).
 - **`-b` = boot direto**: sem ele o Dolphin fica na lista de jogos e o
   savestate não carrega (janela mostra "0 game(s) in your collection").
@@ -108,18 +108,18 @@ Get-Process Dolphin -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # 2. boot (use o script pronto)
 powershell -NoProfile -ExecutionPolicy Bypass -File `
-  "C:\Users\JAN\rf coop\02-implementacao\C-dolphin\automacao\iniciar_sessao_slot5.ps1"
+  "{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\automacao\iniciar_sessao_slot5.ps1"
 # (aguardar ~50 s no total)
 
 # 3. retomar o core via GDB
-python "C:\Users\JAN\rf coop\02-implementacao\C-dolphin\automacao\gdb_resume.py"
+python "{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\automacao\gdb_resume.py"
 
 # 4. injetar o hook de frame (0x800F35E8 -> cave 0x80408000)
-cd "C:\Users\JAN\rf coop\02-implementacao\C-dolphin\injetores"
+cd "{HOME_LOCAL}\rf coop\02-implementacao\C-dolphin\injetores"
 python inject_hook.py --apply
 
 # 5. disparar o spawn do slot 5
-cd "C:\Users\JAN\rf coop"
+cd "{HOME_LOCAL}\rf coop"
 python -c "import struct, time; import dolphin_memory_engine as d; d.hook(); \
 u=lambda a: struct.unpack('>I', d.read_bytes(a,4))[0]; \
 B=0x8049B035+5*0x38; bak=d.read_bytes(B,2); d.write_bytes(B, b'\x02\x00'); \
