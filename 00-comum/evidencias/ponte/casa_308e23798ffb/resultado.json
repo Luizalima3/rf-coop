@@ -1,0 +1,80 @@
+{
+  "rede": [
+    {
+      "perdidos": 74,
+      "invertidos": 39,
+      "corte": 62
+    },
+    {
+      "perdidos": 74,
+      "invertidos": 39,
+      "corte": 62
+    }
+  ],
+  "perfis_antes": {
+    "dolphin2\\StateSaves\\RUFEMV.s01": "feca8c38e37f039a621fdac3a68cdf8ecb311951d540a918583a98f3dd17f1a5",
+    "dolphin2\\StateSaves\\RUFEMV.s02": "13ae4ea4d23c981584a86a6324a990b5abe4df96f90d64d009b14aa1487ee404",
+    "dolphin2\\StateSaves\\RUFEMV.s03": "3c452781e2d4f4d13bee469970c753993bfb8b5eb09d275c8df90022a04ded4b",
+    "dolphin2\\StateSaves\\RUFEMV.s04": "2f8f5ad91f0c08f9db121f9227de69a02359cd19239270dec51d5ca7b0195fd2",
+    "dolphin2\\StateSaves\\RUFEMV.s05": "7759d98190fc57bfd1c830455990dceb8b298ff6075a460a08d362bbefda7954",
+    "dolphin2\\Wii\\title\\00010000\\52554645\\data\\banner.bin": "c6c1b03f78e9c6f7702b903e53550f7e9264cd8a819ff44149a8526f0a2aaab9",
+    "dolphin2\\Wii\\title\\00010000\\52554645\\data\\RuneFF00": "9129dcc787f22afb16dbad83a1524c2eda3a99d7ced35ffa7de03a7bff7ed226",
+    "dolphin3\\StateSaves\\RUFEMV.s04": "2f8f5ad91f0c08f9db121f9227de69a02359cd19239270dec51d5ca7b0195fd2",
+    "dolphin3\\StateSaves\\RUFEMV.s05": "7759d98190fc57bfd1c830455990dceb8b298ff6075a460a08d362bbefda7954"
+  },
+  "perfis_depois": {
+    "dolphin2\\StateSaves\\RUFEMV.s01": "feca8c38e37f039a621fdac3a68cdf8ecb311951d540a918583a98f3dd17f1a5",
+    "dolphin2\\StateSaves\\RUFEMV.s02": "13ae4ea4d23c981584a86a6324a990b5abe4df96f90d64d009b14aa1487ee404",
+    "dolphin2\\StateSaves\\RUFEMV.s03": "3c452781e2d4f4d13bee469970c753993bfb8b5eb09d275c8df90022a04ded4b",
+    "dolphin2\\StateSaves\\RUFEMV.s04": "2f8f5ad91f0c08f9db121f9227de69a02359cd19239270dec51d5ca7b0195fd2",
+    "dolphin2\\StateSaves\\RUFEMV.s05": "7759d98190fc57bfd1c830455990dceb8b298ff6075a460a08d362bbefda7954",
+    "dolphin2\\Wii\\title\\00010000\\52554645\\data\\banner.bin": "c6c1b03f78e9c6f7702b903e53550f7e9264cd8a819ff44149a8526f0a2aaab9",
+    "dolphin2\\Wii\\title\\00010000\\52554645\\data\\RuneFF00": "9129dcc787f22afb16dbad83a1524c2eda3a99d7ced35ffa7de03a7bff7ed226",
+    "dolphin3\\StateSaves\\RUFEMV.s04": "2f8f5ad91f0c08f9db121f9227de69a02359cd19239270dec51d5ca7b0195fd2",
+    "dolphin3\\StateSaves\\RUFEMV.s05": "7759d98190fc57bfd1c830455990dceb8b298ff6075a460a08d362bbefda7954"
+  },
+  "lados": [
+    {
+      "falhas": [],
+      "janelas": {
+        "inicial": {
+          "amostras": 149,
+          "correlacao": 0.9976,
+          "erro_p95": 4.14
+        },
+        "retomada": {
+          "amostras": 213,
+          "correlacao": 0.9969,
+          "erro_p95": 4.14
+        },
+        "estavel": {
+          "amostras": 336,
+          "correlacao": 0.9991,
+          "erro_p95": 4.07
+        }
+      }
+    },
+    {
+      "falhas": [],
+      "janelas": {
+        "inicial": {
+          "amostras": 149,
+          "correlacao": 0.9962,
+          "erro_p95": 3.43
+        },
+        "retomada": {
+          "amostras": 213,
+          "correlacao": 0.9935,
+          "erro_p95": 3.43
+        },
+        "estavel": {
+          "amostras": 336,
+          "correlacao": 0.9971,
+          "erro_p95": 2.82
+        }
+      }
+    }
+  ],
+  "falhas": [],
+  "resultado": "PASS"
+}

@@ -129,9 +129,9 @@ def montar_cave() -> bytes:
         emit(stw(3 + i, 0x10 + 4 * i, 1))
     for i in range(14):            # f0..f13
         emit(stfd(i, 0x40 + 8 * i, 1))
-    emit(lis(4, POOL5 >> 16))
-    emit(addi(4, 4, POOL5 & 0xFFFF))
-    emit(lwz(4, 0, 4))
+    # lwz incorpora o deslocamento com sinal e economiza uma palavra.
+    emit(lis(4, (POOL5 + 0x8000) >> 16))
+    emit(lwz(4, POOL5 & 0xFFFF, 4))
     emit(cmpw(4, 3))
     pos_bne = len(words)
     emit(0)                        # bne fim (preenchido abaixo)
@@ -224,6 +224,7 @@ def montar_cave() -> bytes:
     emit(addi(1, 1, 0xC0))  # liquido -0x60: simula o stwu original pulado
     emit(b(VOLTA, CAVE + 4 * len(words)))
     dados = b"".join(struct.pack(">I", w) for w in words)
+    validar_tamanho(dados)
     # autoconferencia obrigatoria
     from capstone import Cs, CS_ARCH_PPC, CS_MODE_32, CS_MODE_BIG_ENDIAN
     md = Cs(CS_ARCH_PPC, CS_MODE_32 | CS_MODE_BIG_ENDIAN)
@@ -299,7 +300,13 @@ def validar_puppet(d) -> tuple[int, list[str]]:
     return p5, m
 
 
+def validar_tamanho(cave):
+    if not cave or len(cave) % 4 or len(cave) > CAVE_TAM or CAVE + len(cave) > AUX:
+        raise Abortado("tamanho de cave invalido ou sobreposicao com AUX")
+
+
 def aplicar(d, pid, cave, modo: str = "calc", vec=(0.0, 0.0, 1.0)) -> Path:
+    validar_tamanho(cave)
     if u32(d, ENTRY) != ENTRY_ORIG:
         raise Abortado("entry 0x%08X alterado: 0x%08X" % (ENTRY, u32(d, ENTRY)))
     if any(d.read_bytes(CAVE, CAVE_TAM)) and bytes(d.read_bytes(CAVE, len(cave))) != cave:

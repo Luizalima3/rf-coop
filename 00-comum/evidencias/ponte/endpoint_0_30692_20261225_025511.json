@@ -1,0 +1,52 @@
+{
+  "quando": "2026-12-25T02:55:11",
+  "jogador": 0,
+  "pid": 30692,
+  "slot": 0,
+  "sessao_id": "854a3c1253ea430395b3941d6ee4cefc",
+  "saida": "C:\\Users\\JAN\\rf coop\\00-comum\\evidencias\\ponte\\endpoint_0_30692_20261225_025421.jsonl",
+  "falhas": {
+    "puppet_invalido": 0
+  },
+  "estado_final_maquina": "NORMAL",
+  "transicoes_maquina": [
+    {
+      "t": 1798178061.72,
+      "de": "NORMAL",
+      "para": "PAUSA",
+      "motivo": "sem_estado_remoto"
+    },
+    {
+      "t": 1798178061.761,
+      "de": "PAUSA",
+      "para": "RECUPERANDO",
+      "motivo": "contadores_avancaram"
+    },
+    {
+      "t": 1798178061.779,
+      "de": "RECUPERANDO",
+      "para": "NORMAL",
+      "motivo": "retomada_revalidada"
+    }
+  ],
+  "enviados": 2409,
+  "recebidos": 2408,
+  "unicos_aceitos": 2408,
+  "sequencias_aplicadas": 0,
+  "ciclos_mailbox": 0,
+  "pacotes_drenados": 2408,
+  "drenados_igual_recebidos": true,
+  "ciclos_limite_udp": 2408,
+  "envios_bloqueados": 0,
+  "bloqueios_envio": {},
+  "rejeitados": {
+    "origem": 0,
+    "sessao": 0,
+    "proprio": 0,
+    "ordem": 0,
+    "atrasado": 0,
+    "outro": 0,
+    "versao": 0
+  },
+  "tempo_desde_ultimo_pacote_s": 0.022
+}

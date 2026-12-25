@@ -35,6 +35,7 @@ import struct
 import sys
 import time
 import uuid
+import zlib
 from datetime import datetime
 from pathlib import Path
 
@@ -44,6 +45,7 @@ sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "debug"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "experimentos"))
 
+import pose_casa
 import protocolo_coop as pc  # noqa: E402
 import puppet_layout as L  # noqa: E402
 from camada_leitura import SessaoLeitura  # noqa: E402
@@ -65,6 +67,9 @@ MAPA = 0x8049912A
 FRAME = 0x80570FF4
 SAIDA = RAIZ / "00-comum" / "evidencias" / "ponte"
 VT_PUPPET = 0x80363E80
+# dispatcher_v5.bin: 88 B documentados em info_v5.txt; hash conferido em disco.
+DISPATCHER_TAM = 88
+DISPATCHER_SHA256 = "8357619d503527ba7e4844c400b4bf4557f02e754e5be8f0713f61eef68d6e62"
 
 
 def sessao_de(texto: str) -> bytes:
@@ -77,6 +82,176 @@ def calcular_delta(anterior, novo, limite: float = 5.0):
         return (0.0, 0.0, 0.0)
     return tuple(max(-limite, min(limite, float(novo[i]) - float(anterior[i])))
                  for i in range(3))
+
+
+def deslocamento_casa(jogador):
+    return 105 if jogador == 0 else -105
+
+
+class VigiaFrame:
+    """Novas sequencias de rede nao demonstram avanco da emulacao."""
+    def __init__(self):
+        self.frame = self.t = None
+
+    def parado(self, frame, t):
+        if self.frame != frame:
+            self.frame, self.t = frame, t
+        return t - self.t >= .35
+
+
+def passo_casa(real, remoto, jogador):
+    """Referenciais locais separados por 105 unidades. A altura fica com o jogo."""
+    if not all(math.isfinite(v) for v in (*real, *remoto)):
+        raise ValueError("posicao nao finita")
+    alvo = (remoto[0] + deslocamento_casa(jogador), real[1], remoto[2])
+    return calcular_delta(real, alvo)
+
+
+class ConducaoDelta:
+    """Uma publicação em voo. O receptor conserva o estado remoto mais recente."""
+
+    def __init__(self):
+        self.base = None
+        self.ultima = None
+        self.pendente = None
+        self.log = None
+
+    def atualizar(self, da, remoto, *, casa=None):
+        validade = AUX_CONDUCAO + 0x110
+        if remoto is None:
+            da.write_bytes(validade, bytes(4))
+            self.base = self.pendente = None
+            if self.log:
+                self.log.update(validade=0, aguardando=False)
+            return self.log
+
+        flag, consumida, contador = struct.unpack(
+            ">III", da.read_bytes(AUX_CONDUCAO + 0x118, 12))
+        if flag not in (0, 1):
+            raise ValueError("flag de consumo invalida")
+        if self.pendente is not None:
+            if not flag or consumida != self.pendente:
+                return self.log
+            self.pendente = None
+            self.log.update(aguardando=False)
+
+        seq = remoto.seq & 0xFFFFFFFF
+        if remoto.seq == self.ultima:
+            return self.log
+        if flag and seq == consumida:
+            # Reinicio do endpoint com a mesma sequencia ainda marcada na cave.
+            da.write_bytes(validade, bytes(4))
+            self.base = None
+            return None
+
+        if casa is None:
+            delta = calcular_delta(self.base, remoto.xyz)
+        else:
+            ptr, jogador = casa
+            real = struct.unpack(">fff", da.read_bytes(ptr + L.ATOR_POS_AUTH, 12))
+            delta = passo_casa(real, remoto.xyz, jogador)
+        da.write_bytes(validade, bytes(4))
+        da.write_bytes(AUX_CONDUCAO + 0x100, struct.pack(">fff", *delta))
+        da.write_bytes(AUX_CONDUCAO + 0x114, struct.pack(">I", seq))
+        da.write_bytes(validade, struct.pack(">I", 1))
+        # Nao transformar saltos de cena em movimento prolongado.
+        self.base = tuple(remoto.xyz)
+        self.ultima = remoto.seq
+        self.pendente = seq
+        self.log = dict(seq=seq, xyz=list(delta), validade=1, aguardando=True,
+                        consumidos_antes=contador)
+        return self.log
+
+
+
+def destinos_de_limpeza(da) -> dict:
+    """Assinatura verificada NO MOMENTO da escrita, por destino (T104).
+
+    Endereco fixo sozinho nao prova posse: depois de troca de cena ou perda
+    da instalacao, so escrevemos onde a assinatura continua conferindo.
+    Retorna {"aux": bool, "pose": bool, "mailbox2": bool}; qualquer erro de
+    leitura vale False (fail-closed, sem escrever).
+    """
+    out = {"aux": False, "pose": False, "mailbox2": False}
+    try:
+        from instalar_conducao_puppet import montar_cave, _branch, ENTRY, CAVE
+        cave_bytes = montar_cave()
+        if (struct.unpack(">I", da.read_bytes(ENTRY, 4))[0] == _branch(ENTRY, CAVE)
+                and bytes(da.read_bytes(CAVE, len(cave_bytes))) == cave_bytes):
+            out["aux"] = True
+    except Exception:
+        pass
+    try:
+        import pose_casa as _pc
+        entrada = struct.unpack(">I", da.read_bytes(_pc.pose.VTABLE_ENTRADA, 4))[0]
+        # assinatura da cave de pose: entrada aponta para a cave e o hash confere
+        import hashlib as _hl
+        tamanho = len(_pc.pose.CAVE_BIN.read_bytes()) if _pc.pose.CAVE_BIN.is_file() else 0
+        if entrada == _pc.pose.CAVE and tamanho and                 _hl.sha256(bytes(da.read_bytes(_pc.pose.CAVE, tamanho))).hexdigest() == _pc.HASH:
+            out["pose"] = True
+    except Exception:
+        pass
+    try:
+        hook_ok = struct.unpack(">I", da.read_bytes(L.HOOK, 4))[0] == \
+            (0x48000000 | ((L.CAVE - L.HOOK) & 0x03FFFFFC))
+        # hook sozinho NAO basta: sem o binario do dispatcher nao ha como
+        # conferir a assinatura - falhar fechado (nao escrever).
+        disp = RAIZ / "00-comum" / "evidencias" / "controller_v2" / "dispatcher_v5.bin"
+        if hook_ok and disp.is_file():
+            esperado = disp.read_bytes()
+            # comprimento + hash referenciais: prefixo truncado NAO e assinatura
+            hook_ok = (len(esperado) == DISPATCHER_TAM
+                       and hashlib.sha256(esperado).hexdigest() == DISPATCHER_SHA256
+                       and hashlib.sha256(
+                           bytes(da.read_bytes(L.DISPATCHER, DISPATCHER_TAM))
+                       ).hexdigest() == DISPATCHER_SHA256)
+        elif hook_ok:
+            hook_ok = False   # binario ausente: sem assinatura, nao escrever
+        out["mailbox2"] = bool(hook_ok)
+    except Exception:
+        pass
+    return out
+def avaliar_saida_casa(cena_ok: bool, identidade_casa_ok: bool) -> int | None:
+    """Codigo de saida da casa: 5 = identidade (precedencia), 4 = cena, None = segue.
+
+    Identidade invalida prevalece sobre mudanca de cena: com os dois invalidos
+    o retorno e 5 (falha), nunca 4 (saida esperada).
+    """
+    if not identidade_casa_ok:
+        return 5
+    if not cena_ok:
+        return 4
+    return None
+
+
+def executar_limpeza(da, visual, delta_verificado) -> dict:
+    """Escritas de encerramento gated pela assinatura de CADA destino.
+
+    Cada destino e independente: excecao num nao impede os outros. Retorna
+    o que foi efetivamente escrito (para log/limite explicito). Nenhuma
+    escrita acontece onde a assinatura nao conferiu.
+    """
+    destinos = destinos_de_limpeza(da)
+    feitos = {"pose": False, "aux": False, "mailbox2": False}
+    if visual is not None and destinos["pose"]:
+        try:
+            visual.aplicar(da, None)
+            feitos["pose"] = True
+        except Exception:
+            pass
+    if delta_verificado and destinos["aux"]:
+        try:
+            da.write_bytes(AUX_CONDUCAO + 0x110, bytes(4))
+            feitos["aux"] = True
+        except Exception:
+            pass
+    if destinos["mailbox2"]:
+        try:
+            da.write_bytes(L.MAILBOX2, struct.pack(">I", 0))
+            feitos["mailbox2"] = True
+        except Exception:
+            pass
+    return feitos
 
 
 def decidir_aplicacao(remoto: pc.EstadoRemoto | None, cena_local: int, mapa_local: int):
@@ -181,7 +356,7 @@ class Metricas:
 
 def drenar_datagramas(sock, receptor: pc.Receptor, *, peer: str, peer_port: int,
                       metricas: Metricas, max_pacotes: int = 64,
-                      agora: float | None = None) -> int:
+                      agora: float | None = None, visual=None) -> int:
     """Drena um lote limitado. O epoch e responsabilidade UNICA do Receptor."""
     if max_pacotes < 1:
         raise ValueError("max_pacotes deve ser >= 1")
@@ -196,8 +371,16 @@ def drenar_datagramas(sock, receptor: pc.Receptor, *, peer: str, peer_port: int,
         if (origem[0], origem[1]) != (peer, peer_port):
             metricas.rejeitados["origem"] += 1
             continue
+        if visual is not None:
+            separado = pose_casa.separar(dados)
+            if separado is None:
+                metricas.rejeitados["pose"] = metricas.rejeitados.get("pose", 0) + 1
+                continue
+            dados, extra = separado
         msg = receptor.aceitar(dados)   # inclui epoch/confirmacao uma unica vez
         if msg is not None:
+            if visual is not None:
+                visual.seq, visual.extra = msg.seq, extra
             metricas.aceitar(msg, time.time() if agora is None else agora)
     for chave, valor in receptor.rejeitados.items():
         metricas.rejeitados[chave] = valor
@@ -295,7 +478,11 @@ def main(argv=None) -> int:
     p.add_argument("--epoch-v2", action="store_true",
                    help="experimental: filtra pacotes V2 por geracao de cena/ator; "
                         "modo seguro bloqueia continuidade presumida")
+    p.add_argument("--casa", action="store_true", help="aproximacao local no estado s05")
     a = p.parse_args(argv)
+    if a.casa and (a.epoch_v2 or a.interpolacao_atraso_ms or not a.conducao or a.slot != 0 or a.peer != "127.0.0.1"
+                   or a.bind != "127.0.0.1" or not a.sessao_id):
+        p.error("--casa exige conducao, slot 0, sessao e loopback")
     if a.interpolacao_atraso_ms < 0:
         p.error("--interpolacao-atraso-ms deve ser >= 0")
     if a.max_pacotes_ciclo < 1:
@@ -321,6 +508,8 @@ def main(argv=None) -> int:
     metricas = Metricas()
     saida = a.saida or (SAIDA / f"endpoint_{a.jogador}_{a.pid}_{datetime.now():%Y%m%d_%H%M%S}.jsonl")
     saida.parent.mkdir(parents=True, exist_ok=True)
+    visual = None
+    delta_verificado = False
     evid = saida.open("a", encoding="utf-8")
     try:
         ok, info_puppet = validar_puppet(da)
@@ -336,7 +525,15 @@ def main(argv=None) -> int:
             if modo_aux != 1:
                 print("ABORTADO: auxiliar nao esta no modo delta (modo=%r)" % modo_aux)
                 return 2
-            print("conducao T93 ativa: mailbox2 absoluta DESLIGADA")
+            sys.path.insert(0, str(RAIZ / "00-comum/ferramentas/caves_hooks"))
+            from instalar_conducao_puppet import montar_cave, validar_puppet as validar_pc00n
+            esperado = montar_cave()
+            if da.read_bytes(CAVE_CONDUCAO, len(esperado)) != esperado:
+                print("ABORTADO: cave divergente, consumo por sequencia nao garantido")
+                return 2
+            delta_verificado = True
+            da.write_bytes(AUX_CONDUCAO + 0x110, bytes(4))
+            print("conducao T96 ativa: mailbox2 absoluta DESLIGADA")
         try:
             if a.sem_correlacao:
                 if a.slot is None:
@@ -358,7 +555,8 @@ def main(argv=None) -> int:
               f"peer={a.peer}:{a.peer_port} sessao={sessao_id} evid={saida}", flush=True)
 
         # identidade inicial do puppet: o ator NAO pode ser substituído no meio
-        meter = {"ultima_seq": None, "prev_xyz": None, "ativo": False}
+        visual = pose_casa.PoseCasa(da) if a.casa else None
+        conducao = ConducaoDelta()
         ultimo_delta_publicado = None
         identidade = {"ptr": int(info_puppet["ptr"], 16), "vtable": VT_PUPPET}
         maquina = MaquinaPuppet(limiar_pausa_s=a.limiar_pausa,
@@ -366,6 +564,7 @@ def main(argv=None) -> int:
         ultimo_real = None
         falhas = {"puppet_invalido": 0}
         seq = 0
+        vigia_local, vigia_remota = VigiaFrame(), VigiaFrame()
         t0 = time.time()
         ultimo_log = 0.0
         while time.time() - t0 < a.segundos:
@@ -373,7 +572,7 @@ def main(argv=None) -> int:
             # --- recepcao com validacao de origem ---
             pacotes_drenados = drenar_datagramas(
                 sock, receptor, peer=a.peer, peer_port=a.peer_port,
-                metricas=metricas, max_pacotes=a.max_pacotes_ciclo, agora=agora)
+                metricas=metricas, max_pacotes=a.max_pacotes_ciclo, agora=agora, visual=visual)
             metricas.registrar_drenagem(pacotes_drenados, a.max_pacotes_ciclo)
 
             # --- estado remoto / decisao ---
@@ -395,6 +594,28 @@ def main(argv=None) -> int:
                 raiz=raiz, estado_bloco=estado_ator,
                 vtable_esperada=identidade["vtable"])
             identidade_ok = not motivos_identidade
+            if a.casa:
+                identidade_casa_ok = (
+                        identidade_ok
+                        and raiz == int(info_puppet["raiz"], 16)
+                        and validar_pc00n(da) == (p5, [])
+                        and sl.u32(L.POOL) == 0x929E48E0
+                        and sl.u32(0x929E48E0) == 0x803500D0
+                        and sl.u32(0x929E48E0 + 0x70) == 0x929FC940)
+                saida = avaliar_saida_casa((cena, mapa) == (12, 33), identidade_casa_ok)
+                if saida == 5:
+                    # FALHA de identidade: codigo 5 (terminal-falha no lancador).
+                    # NADA e escrito apos a invalidacao aqui; so o finally roda
+                    # (com revalidacao de assinatura antes de tocar cada destino).
+                    print("Encerrando: identidade fora do estado da casa", flush=True)
+                    return 5
+                if saida == 4:
+                    # Saida de cena ESPERADA (identidades conferidas):
+                    # neutraliza a conducao ANTES do retorno 4.
+                    if a.conducao and destinos_de_limpeza(da)["aux"]:
+                        conducao.atualizar(da, None)
+                    print("Encerrando: mudanca de cena detectada", flush=True)
+                    return 4
             falha = None
             if not identidade_ok:
                 falhas["puppet_invalido"] += 1
@@ -402,9 +623,7 @@ def main(argv=None) -> int:
                          else "puppet_invalido")
                 da.write_bytes(L.MAILBOX2, struct.pack(">I", 0))
                 if a.conducao:
-                    da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
-                    meter["ativo"] = False
-                    ultimo_delta_publicado = None
+                    conducao.atualizar(da, None)
 
             # contadores e frame em leitura coerente (frame antes/depois)
             def _ler_contadores():
@@ -417,6 +636,10 @@ def main(argv=None) -> int:
             (frame_atual, hit_atual, total_atual), meta_ctr = ler_coerente(
                 LeitorDME(da), _ler_contadores)
 
+            instante = time.monotonic()
+            local_parado = a.casa and vigia_local.parado(frame_atual, instante)
+            if a.casa and (local_parado or (remoto and vigia_remota.parado(remoto.frame, instante))):
+                remoto = None
             decisao = maquina.atualizar(
                 agora=agora, frame=frame_atual, hits=hit_atual, total=total_atual,
                 identidade_ok=identidade_ok,
@@ -429,36 +652,11 @@ def main(argv=None) -> int:
             # nunca reativa a mailbox de uma mensagem antiga apos reconstrucao
             aplicar = decisao.aplicar and cena_ok and identidade_ok
             if a.conducao:
-                aplicar = False  # a cave conduz; mailbox2 absoluta nao escreve
-                if remoto is not None and cena_ok and identidade_ok:
-                    if remoto.seq != meter.get("ultima_seq"):
-                        delta = calcular_delta(meter.get("prev_xyz"), remoto.xyz)
-                        # Publicacao fail-closed: invalida antes de trocar o payload,
-                        # escreve a sequencia por ultimo e so entao volta a validar.
-                        da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
-                        da.write_bytes(AUX_CONDUCAO + 0x100, struct.pack(">fff", *delta))
-                        da.write_bytes(AUX_CONDUCAO + 0x114, struct.pack(">I", remoto.seq & 0xFFFFFFFF))
-                        da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 1))
-                        meter["ultima_seq"] = remoto.seq
-                        ultimo_delta_publicado = {
-                            "seq": remoto.seq & 0xFFFFFFFF,
-                            "xyz": [float(v) for v in delta],
-                            "validade": 1,
-                        }
-                        meter["ativo"] = True
-                    meter["prev_xyz"] = tuple(remoto.xyz)
-                elif meter.get("ativo"):
-                    da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
-                    meter["ativo"] = False
-                    ultimo_delta_publicado = {
-                        **(ultimo_delta_publicado or {}), "validade": 0,
-                    }
-                elif not cena_ok and meter.get("ultima_seq") is not None:
-                    da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
-                    meter["ativo"] = False
-                    ultimo_delta_publicado = {
-                        **(ultimo_delta_publicado or {}), "validade": 0,
-                    }
+                if visual is not None:
+                    visual.aplicar(da, remoto if aplicar else None)
+                ultimo_delta_publicado = conducao.atualizar(
+                    da, remoto if aplicar else None, casa=(p5, a.jogador) if a.casa else None)
+                aplicar = False  # mailbox2 absoluta permanece desligada
             motivo = decisao.motivo
             if decisao.aplicar and not cena_ok:
                 motivo = motivo_cena
@@ -512,6 +710,11 @@ def main(argv=None) -> int:
                         cena=cena, mapa=mapa, xyz=(pos[0], pos[1], pos[2]))
                 else:
                     metricas.bloquear_envio("leitura_local_incoerente")
+            if local_parado:
+                pacote = None
+                metricas.bloquear_envio("frame_parado")
+            if pacote is not None and visual is not None:
+                pacote = visual.enviar(da, pacote)
             if pacote is not None:
                 sock.sendto(pacote, (a.peer, a.peer_port))
                 metricas.enviados += 1
@@ -540,6 +743,16 @@ def main(argv=None) -> int:
                 "timestamp_remoto": remoto.timestamp_ms if remoto else None,
                 "frame_local": frame_local, "frame_remoto": remoto.frame if remoto else None,
                 "pos_remota": desejava,
+                **({
+                    "tempo_casa": round(agora - t0, 4),
+                    "pose_ativa": pose_casa.pose._u32(da, pose_casa.pose.MB_ENABLE),
+                    "offset_x": deslocamento_casa(a.jogador),
+                    "yaw_remoto": struct.unpack(">f", visual.extra[:4])[0] if remoto else None,
+                    "yaw_real": struct.unpack(">f", da.read_bytes(p5 + 0x14, 4))[0],
+                    "pose_crc": zlib.crc32(visual.extra[4:]) if remoto else None,
+                    "ordem_recusada": receptor.rejeitados["ordem"],
+                } if visual else {}),
+                "copias_pose": pose_casa.pose._u32(da, pose_casa.pose.CONT_COPIA) if visual else None,
                 "desejado": desejava,
                 "real_04": [round(v, 2) for v in real],
                 "real_84": real_84,
@@ -588,17 +801,24 @@ def main(argv=None) -> int:
                 ultimo_log = agora
             time.sleep(1.0 / a.hz)
     finally:
-        if a.conducao:
-            try:
-                da.write_bytes(AUX_CONDUCAO + 0x110, struct.pack(">I", 0))
-            except Exception:
-                pass
-        da.write_bytes(L.MAILBOX2, struct.pack(">I", 0))
+        feitos_limpeza = executar_limpeza(da, visual, delta_verificado)
+        if visual is not None and not feitos_limpeza["pose"]:
+            print("LIMITE: assinatura da cave de pose nao conferida; "
+                  "MB_ENABLE nao limpo apos a saida", flush=True)
+        if delta_verificado and not feitos_limpeza["aux"]:
+            print("LIMITE: assinatura da cave de conducao nao conferida; "
+                  "validade nao limpa apos a saida", flush=True)
+        if not feitos_limpeza["mailbox2"]:
+            print("LIMITE: assinatura do dispatcher nao conferida; "
+                  "MAILBOX2 nao limpa apos a saida", flush=True)
         da.un_hook()
         sl.fechar()
         sock.close()
         evid.close()
-        print("mailbox2 desativada; DME desconectado", flush=True)
+        if feitos_limpeza["mailbox2"]:
+            print("mailbox2 desativada; DME desconectado", flush=True)
+        else:
+            print("mailbox2 NAO limpa (assinatura nao conferida); DME desconectado", flush=True)
 
     resumo = {"quando": datetime.now().isoformat(timespec="seconds"),
               "jogador": a.jogador, "pid": a.pid, "slot": slot,
@@ -607,7 +827,7 @@ def main(argv=None) -> int:
               "estado_final_maquina": maquina.estado,
               "transicoes_maquina": maquina.transicoes,
               **metricas.resumo(time.time())}
-    destino = SAIDA / f"endpoint_{a.jogador}_{a.pid}_{datetime.now():%Y%m%d_%H%M%S}.json"
+    destino = (saida.parent if a.casa else SAIDA) / f"endpoint_{a.jogador}_{a.pid}_{datetime.now():%Y%m%d_%H%M%S}.json"
     destino.write_text(json.dumps(resumo, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(resumo, ensure_ascii=False, indent=2))
     print("SALVO:", destino)

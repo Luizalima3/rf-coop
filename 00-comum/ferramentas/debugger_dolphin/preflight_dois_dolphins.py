@@ -70,6 +70,9 @@ def ler_config_perfil(perfil: Path) -> dict[str, Any]:
     try:
         resultado["gdb_porta"] = int(geral.get("gdbport", PORTA_GDB_PADRAO))
         resultado["gdb_porta_configurada"] = "gdbport" in geral
+        # Dolphin 2609b abriu o listener com GDBPort sem GDBStubEnabled.
+        if "gdbstubenabled" not in geral and "gdbport" in geral:
+            resultado["gdb_habilitado"] = resultado["gdb_porta"] > 0
     except (TypeError, ValueError):
         resultado["gdb_porta"] = None
         resultado["gdb_porta_invalida"] = geral.get("gdbport")
@@ -105,7 +108,7 @@ def _auditar_perfil(rotulo: str, perfil: Path, savestate: str
         checks.append(Checagem(f"{rotulo}: GDBPort numerica", False,
                                str(cfg.get("gdb_porta_invalida"))))
     elif cfg["gdb_habilitado"]:
-        checks.append(Checagem(f"{rotulo}: GDB ativo na porta {cfg['gdb_porta']}", True,
+        checks.append(Checagem(f"{rotulo}: GDB previsto na porta {cfg['gdb_porta']}", True,
                                "stub habilitado; exigir plano de cliente/porta antes de conectar",
                                "aviso"))
     else:
@@ -161,7 +164,7 @@ def executar_preflight(perfil_a: Path, perfil_b: Path, *, savestate: str,
     elif (ca["gdb_habilitado"] and cb["gdb_habilitado"]
             and ca["gdb_porta"] == cb["gdb_porta"]):
         checks.append(Checagem("stubs GDB sem conflito", False,
-                               f"ambos habilitados na porta {ca['gdb_porta']}"))
+                               f"possivel conflito na porta {ca['gdb_porta']}"))
     else:
         checks.append(Checagem("stubs GDB sem conflito", True,
                                "nao ha conflito conhecido entre os stubs dos perfis"))

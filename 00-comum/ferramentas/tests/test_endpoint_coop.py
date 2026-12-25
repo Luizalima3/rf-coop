@@ -359,3 +359,56 @@ def test_metricas_nao_dependem_de_atributo_inexistente():
 def test_padrao_conservador_de_drenagem():
     fonte = Path(ep.__file__).read_text(encoding="utf-8")
     assert '"--max-pacotes-ciclo", type=int, default=1' in fonte
+
+class MemDelta(DME):
+    def write_bytes(self, a, dados):
+        for i in range(0, len(dados), 4):
+            self.mem[a+i] = struct.unpack_from(">I", dados, i)[0]
+
+    def consumir(self):
+        aux = ep.AUX_CONDUCAO
+        assert self.mem[aux+0x110] == 1
+        self.mem[aux+0x118] = 1
+        self.mem[aux+0x11C] = self.mem[aux+0x114]
+        self.mem[aux+0x120] = self.mem.get(aux+0x120, 0) + 1
+        return struct.unpack(">fff", self.read_bytes(aux+0x100, 12))[0]
+
+
+def amostra(seq, x):
+    from types import SimpleNamespace
+    return SimpleNamespace(seq=seq, xyz=(x, 0, 0))
+
+
+def test_rede_mais_rapida_que_integrador():
+    d, c = MemDelta({}), ep.ConducaoDelta()
+    c.atualizar(d, amostra(0, 100))
+    c.atualizar(d, amostra(1, 102))
+    assert d.consumir() == 0
+    c.atualizar(d, amostra(2, 104))
+    c.atualizar(d, amostra(3, 106))
+    assert d.consumir() == 4
+    c.atualizar(d, amostra(3, 106))
+    assert d.consumir() == 2
+    assert not c.atualizar(d, amostra(3, 106))["aguardando"]
+
+
+def test_timeout_descarta_pendente_e_reinicia_referencia():
+    d, c = MemDelta({}), ep.ConducaoDelta()
+    c.atualizar(d, amostra(5, 10))
+    d.consumir()
+    c.atualizar(d, amostra(6, 12))
+    c.atualizar(d, None)
+    c.atualizar(d, amostra(6, 12))
+    assert d.mem[ep.AUX_CONDUCAO+0x110] == 0
+    c.atualizar(d, amostra(7, 900))
+    assert d.consumir() == 0
+
+
+def test_seq_anterior_no_aux_e_wrap():
+    d, c = MemDelta({}), ep.ConducaoDelta()
+    c.atualizar(d, amostra(0xffffffff, 1))
+    d.consumir()
+    c = ep.ConducaoDelta()
+    assert c.atualizar(d, amostra(0xffffffff, 1)) is None
+    c.atualizar(d, amostra(0, 4))
+    assert d.consumir() == 0

@@ -3,8 +3,9 @@ from __future__ import annotations
 import math
 import struct
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 MAGIC = b'RFCP'
+MAX_RENOVACOES_SESSAO = 10
 VERSAO = 1
 FORMATO = '>4sB16sBIQIHB3x3f'
 TAMANHO = struct.calcsize(FORMATO)
@@ -142,7 +143,35 @@ class Receptor:
         self.recebido_em: float | None = None
         self.historico: list[tuple[float, EstadoRemoto]] = []
         self.rejeitados = {'sessao': 0, 'proprio': 0, 'ordem': 0,
-                           'atrasado': 0, 'outro': 0, 'versao': 0}
+                           'atrasado': 0, 'outro': 0, 'versao': 0,
+                           'renovacao': 0}
+        self.renovacoes = 0
+
+    def renovar_sessao(self, nova_sessao: bytes) -> bool:
+        """Renovacao COORDENADA de sessao (operador/coordenador, nunca por pacote).
+
+        Troca a sessao esperada e zera sequencia/historico/epoch. Pacotes da
+        sessao anterior continuam rejeitados, inclusive atrasados que cheguem
+        depois. Renovar para a MESMA sessao nao reseta nada (evita replay).
+        Alem de MAX_RENOVACOES_SESSAO tentativas, recusa mantendo a sessao atual.
+        """
+        if len(nova_sessao) != 16:
+            raise ProtocoloErro('sessao deve ter 16 bytes')
+        if bytes(nova_sessao) == self.sessao:
+            self.rejeitados['renovacao'] += 1
+            return False
+        if self.renovacoes >= MAX_RENOVACOES_SESSAO:
+            self.rejeitados['renovacao'] += 1
+            return False
+        self.sessao = bytes(nova_sessao)
+        self.ultimo_seq = -1
+        self.ultimo = None
+        self.recebido_em = None
+        self.historico.clear()
+        if self.epoch is not None:
+            self.epoch.reiniciar()
+        self.renovacoes += 1
+        return True
 
     def _rejeitar_epoch(self, motivo: str) -> None:
         self.rejeitados[motivo] = self.rejeitados.get(motivo, 0) + 1
@@ -216,13 +245,18 @@ class Receptor:
             if t0 <= cursor <= t1:
                 if anterior.cena != seguinte.cena or anterior.mapa != seguinte.mapa:
                     return atual
+                if isinstance(atual, EstadoRemotoV2):
+                    chave = (atual.cena, atual.mapa, atual.geracao_cena, atual.geracao_ator)
+                    for estado in (anterior, seguinte):
+                        if not isinstance(estado, EstadoRemotoV2):
+                            return atual
+                        if (estado.cena, estado.mapa, estado.geracao_cena, estado.geracao_ator) != chave:
+                            return atual
                 intervalo = t1 - t0
                 if intervalo <= 0:
                     return atual
                 alpha = (cursor - t0) / intervalo
                 xyz = tuple(anterior.xyz[i] + (seguinte.xyz[i] - anterior.xyz[i]) * alpha
                             for i in range(3))
-                return EstadoRemoto(seguinte.sessao, seguinte.jogador, seguinte.seq,
-                                    seguinte.timestamp_ms, seguinte.frame, seguinte.cena,
-                                    seguinte.mapa, xyz)
+                return replace(seguinte, xyz=xyz)
         return atual

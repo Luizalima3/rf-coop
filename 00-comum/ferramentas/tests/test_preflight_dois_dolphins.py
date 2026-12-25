@@ -131,3 +131,13 @@ def test_gdb_port_invalida_bloqueia(tmp_path):
     ini.write_text("[General]\nGDBStubEnabled = True\nGDBPort = nope\n", encoding="utf-8")
     r = P.executar_preflight(a, b, savestate="RUFEMV.s05")
     assert "A: GDBPort numerica" in _falhas(r)
+
+
+def test_dolphin_2609b_porta_sem_flag_tambem_ativa_stub(tmp_path):
+    a, b = _perfil(tmp_path, "A"), _perfil(tmp_path, "B")
+    for perfil in (a, b):
+        (perfil / "Config/Dolphin.ini").write_text("[General]\nGDBPort = 2159\n")
+    r = P.executar_preflight(a, b, savestate="RUFEMV.s05")
+    assert "stubs GDB sem conflito" in _falhas(r)
+    (b / "Config/Dolphin.ini").write_text("[General]\nGDBPort = 0\n")
+    assert not _falhas(P.executar_preflight(a, b, savestate="RUFEMV.s05"))

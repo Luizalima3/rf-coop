@@ -1,4 +1,7 @@
-﻿# 🎮 RF-Coop
+# 🎮 RF-Coop
+
+**Modo local na casa (T101)** — [Como jogar](JOGAR_RF_COOP.md) · [Teste de recuperação e limites](00-comum/docs/investigacao/TAREFA_101_RECUPERACAO_CASA.md). No PC configurado, abra JOGAR_RF_COOP.cmd para jogar ou TESTAR_RF_COOP.cmd para testar.
+
 **POC experimental de Memory-Sync Co-op para Rune Factory: Frontier (Wii, NTSC-U): duas instâncias Dolphin independentes trocam posição, pose e orientação; cada uma representa o jogador remoto com um puppet local.**
 
 > Ainda não é multiplayer jogável: o mundo/save não é compartilhado e interação cooperativa, transições coerentes e o ciclo de vida seguro do puppet continuam pendentes. Posição, pose (animação) e orientação do outro jogador já são sincronizadas entre as duas instâncias em teste local (T58). O estado técnico atual e suas evidências estão em [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md).
