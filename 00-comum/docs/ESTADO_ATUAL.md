@@ -1,8 +1,8 @@
-﻿# ESTADO_ATUAL.md — REGISTRO HISTÓRICO DE SESSÕES (LEGADO)
+# ESTADO_ATUAL.md — REGISTRO HISTÓRICO DE SESSÕES (LEGADO)
 
 > ⚠️ **ESTE ARQUIVO É UM REGISTRO HISTÓRICO PRESERVADO**  
 > **Não reflete o estado atual do projeto.**  
-> **Para o estado atual enxuto, veja:** [`ESTADO_CONSOLIDADO.md`](ESTADO_CONSOLIDADO.md)  
+> **Para o estado corrente a partir da T108, veja:** [`ESTADO_CONSOLIDADO.md`](ESTADO_CONSOLIDADO.md)  
 > **Para o índice oficial, veja:** [`INDEX.md`](INDEX.md)  
 > **Para o plano de execução, veja:** [`PLANO_CONTINUACAO_RF_COOP.md`](PLANO_CONTINUACAO_RF_COOP.md)
 

@@ -1,5 +1,7 @@
 # TAREFA 97 — ITEM NA MÃO: FLUXO REAL, EVIDÊNCIA AUSENTE E CAMINHO CONSERVADOR
 
+**T97-B · item na mão**
+
 > Data: 25/12/2026. Legenda: C = confirmado no código/estático; O = teste offline; P = pendente.
 > **Nenhum Dolphin foi tocado (instâncias, perfis e saves intactos); nenhuma escrita em RAM/inventário; nenhum software instalado/removido; nenhum commit/push.** Árvore limpa antes da mudança (HEAD `b6f5452d`).
 

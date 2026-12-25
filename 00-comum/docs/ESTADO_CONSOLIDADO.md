@@ -1,7 +1,18 @@
-# ESTADO CONSOLIDADO - RF-Coop
-> **ATUALIZAÇÃO (25/12/2026) — T98–T105:** T98–T101 registram evidências dinâmicas dos dois personagens visíveis; T100 mostrou movimento em ambas as janelas, mas não demonstrou controle independente. T102–T104 são validações offline, não prova de transição completa em jogo. T97 não validou visibilidade de item na mão em coop.
-> **Publicação (T105, em andamento):** 262 arquivos de categorias locais foram retirados do índice e preservados no disco; o histórico/HEAD continua contendo dados anteriores. O `.gitignore` não limpa arquivos já rastreados. Sem commit ou push; auditoria final e triagem dos caminhos absolutos ainda pendentes. Consulte `investigacao/TAREFA_105_SANEAMENTO_PUBLICACAO.md`. Ainda há prefixos locais em evidências no índice; publicação não está pronta.
-> **Próximo ensaio:** no modo casa, mover P1 sem P2, P2 sem P1 e ambos simultaneamente, registrando separadamente posição dos atores locais e dos puppets. Só depois avançar para gameplay, item na mão e NPCs.
+# Estado consolidado do RF-Coop
+
+## T108 — estado corrente
+
+Dois Dolphins locais trocam posição, orientação e pose. O avatar remoto é um NPC PC00N no slot 5. A T83 mediu movimento no slot 0. A identidade do corpo renderizado permanece pendente. O slot 7 não está confirmado como jogador. O segundo Player Object segue suspenso.
+
+A travessia experimental pousada → exterior do s05 manteve os processos e renovou a sessão UDP em um ensaio com registros locais. A rede pausa na porta. Retorno, reuso repetido sem crescimento, colisões confiáveis, item visível, ataque nativo e mundo compartilhado continuam pendentes. `REUTILIZACAO_SLOT5_COMPROVADA = False`.
+
+**Próxima investigação** — correlacionar desenho, raiz e movimento dos slots 0 e 7 no mesmo quadro. Adiar ataque até identificar o ator e o alcance da tabela global. [Auditoria T108](investigacao/TAREFA_108_RECONCILIACAO.md) · [Modos e limites](../../JOGAR_RF_COOP.md).
+
+**Continuidade** — T94–T96 investigaram o consumo da ponte. T97-A trata do consumo e T97-B do item. T98–T101 registram ensaios locais. T102–T104 cobrem interpolação, recuperação e saída. T105 tem alterações em `2e65b948` e `101f957b`. Não há relatório T106 identificado nesta árvore. T107 combina relatório e mudanças de implementação em `2943fcb1`. A T108 revisa as evidências. O histórico Git ainda contém material local.
+
+## Histórico anterior à T108
+
+As recomendações datadas abaixo valem apenas para a etapa descrita.
 
 > **ATUALIZACAO (25/12/2026) - Tarefa 97 (item na mao, caminho conservador):** fluxo real (`jogar_casa -> endpoint_coop --casa -> pose_casa`, RFCP V1 + yaw/TRS) nao coleta, transporta nem aplica item segurado — explicacao da ausencia na tela do outro jogador. Sem evidencia de fonte/destino visual (0x80499094 = posse, nao item na mao; 0x804A8940 = dados, nao mesh), implementada apenas a camada fail-closed `estado_item_mao.py` (DESCONHECIDO != VAZIO != ITEM(token opaco), ordem u32, timeout->DESCONHECIDO preservando marca d'agua, IHM1 estrito, sem escrita sem destino explicito) + telemetria honesta no endpoint. Testes focados+casa: 38 passed. **Sem validacao no Dolphin; sem escrita em inventario/RAM.** Detalhe: `investigacao/TAREFA_97_ITEM_NA_MAO_CAMINHO_CONSERVADOR.md`.
 > **ATUALIZACAO (24/12/2026) - Tarefa 96:** auditoria da T94 nos JSONL/JSON locais mostrou tráfego aceito, zero mailbox absoluta (esperado em `--conducao`) e posição do puppet constante; a telemetria histórica não registra consumo da AUX. Frame remoto observado ficou 14671. Isso não prova movimento real no Dolphin A nem RFCP→movimento E2E. Bug C/O corrigido offline: cave T93 repetia o mesmo delta em cada frame enquanto válido; agora compara sequence, consome uma vez com snapshot/revalidação e incrementa AUX+0x120; endpoint publica validade-last e registra vetor/seq/consumo. 18 testes focados + py_compile passam; suíte completa **1033 passed** e `git diff --check` passou. Nova cave **não validada ao vivo** e requer nova autorização/backup antes de instalação. Relatório `investigacao/TAREFA_96_CONSUMO_SEQ_UNICA_CAVE_E_AUDITORIA_E2E.md`.

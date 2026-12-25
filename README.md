@@ -1,5 +1,13 @@
 # 🎮 RF-Coop
 
+**T108** · [Estado corrente](00-comum/docs/ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md)
+
+[Como jogar](JOGAR_RF_COOP.md) · Pousada e travessia experimental de ida. Movimento medido no slot 0, renderização pendente.
+
+## Referências anteriores à T108
+
+Prioridades antigas são históricas.
+
 **Modo local na casa (T101)** — [Como jogar](JOGAR_RF_COOP.md) · [Teste de recuperação e limites](00-comum/docs/investigacao/TAREFA_101_RECUPERACAO_CASA.md). No PC configurado, abra JOGAR_RF_COOP.cmd para jogar ou TESTAR_RF_COOP.cmd para testar.
 
 **POC experimental de Memory-Sync Co-op para Rune Factory: Frontier (Wii, NTSC-U): duas instâncias Dolphin independentes trocam posição, pose e orientação; cada uma representa o jogador remoto com um puppet local.**

@@ -259,3 +259,61 @@ def test_gitignore_cobre_categorias_duras():
                    "**/StateSaves/",
                    "00-comum/evidencias/ponte/"):
         assert padrao in texto, padrao
+
+
+@pytest.mark.parametrize("rel", [
+    "00-comum/evidencias/controller_v2/dupla_x/pousada/endpoint_1_100.json",
+    "00-comum/evidencias/controller_v2/endpoint_0_123.json",
+    "00-comum/evidencias/controller_v2/prova_externa_99.json",
+    "00-comum/evidencias/controller_v2/dupla_x/resumo.json",
+])
+def test_t108_dados_privados(rel):
+    assert ap.auditar([rel])["violacoes_duras"] == [rel]
+
+
+def test_t108_bloqueia_indice_mesmo_com_arvore_saneada(tmp_path):
+    _git(tmp_path, "init", "-q")
+    nome = "00-comum/evidencias/resumo.json"
+    f = tmp_path / nome
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b" " * 1000100 + br'{"p":"D:\\Users\\pessoa\\dados"}')
+    _git(tmp_path, "add", nome)
+    f.write_text("{}")
+    assert ap.caminhos_privados_indice(tmp_path) == [nome]
+    assert ap.main(["--raiz", str(tmp_path)]) == 1
+    _git(tmp_path, "add", nome)
+    assert ap.main(["--raiz", str(tmp_path)]) == 0
+
+
+def test_t108_separa_consumo_e_aplicacao_absoluta(tmp_path):
+    import json
+    import resumir_travessia as rt
+
+    for lado in (0, 1):
+        for pasta, sessao in [(tmp_path / "pousada", "primeira"), (tmp_path, "segunda")]:
+            pasta.mkdir(exist_ok=True)
+            d = dict(pid=10000 + lado, jogador=lado, sessao_id=sessao, unicos_aceitos=2,
+                     sequencias_aplicadas=0, ciclos_mailbox=0,
+                     limpeza=dict(aux=True, pose=True, mailbox2=True))
+            (pasta / f"endpoint_{lado}_x.json").write_text(json.dumps(d))
+            registros = [dict(pid=d["pid"], jogador_local=lado, identidade_ok=True,
+                              motivo="ok", pose_ativa=1, pos_remota=[1, 2, 3], offset_x=105,
+                              real_84=[106, 2, 3], copias_pose=i, conducao_mailbox=dict(consumidos=i))
+                         for i in (5, 9)]
+            (pasta / f"movimento_{lado}.jsonl").write_text("\n".join(map(json.dumps, registros)))
+        rota = []
+        for i, evento in enumerate(["origem", "livre"] + ["reconstruido"] * 5):
+            vivo = int(i != 1)
+            estado = dict(frame=i, handles=dict(L1=1, L2=2),
+                          contadores=dict(L1=1+vivo, L2=1+vivo, L3=vivo),
+                          puppet=dict(slot=5, flag_260=vivo, raiz=1 if not i else 2*vivo))
+            rota.append({"evento": evento, "base" if i == 1 else "estado": estado})
+        (tmp_path / f"rota_{lado}.jsonl").write_text("\n".join(map(json.dumps, rota)))
+    dados = rt.resumir(tmp_path)
+    assert dados[0]["exterior"]["consumo_observado"] == 4
+    assert dados[0]["exterior"]["sequencias_absolutas"] == 0
+    assert "pid" not in json.dumps(dados) and "sessao_id" not in json.dumps(dados)
+    d["sessao_id"] = "primeira"
+    (tmp_path / "endpoint_1_x.json").write_text(json.dumps(d))
+    with pytest.raises(ValueError):
+        rt.resumir(tmp_path)

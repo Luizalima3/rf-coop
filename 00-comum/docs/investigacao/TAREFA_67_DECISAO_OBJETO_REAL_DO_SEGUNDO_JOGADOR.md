@@ -1,4 +1,7 @@
 # TAREFA 67 - DECISAO: OBJETO REAL DO SEGUNDO JOGADOR (A/B/C/D)
+
+> [Retificação T108](TAREFA_108_RECONCILIACAO.md) — A caminhada da T83 foi medida no slot 0. A associação do modelo desenhado ao slot 0 ou 7 ainda requer uma captura correlacionada. As conclusões históricas abaixo não identificam o corpo renderizado.
+
 > **CORRECAO (T68):** `FUN_8013DD20` NAO e prova de leitor do analogico nem de locomocao - gerencia estado de interacao/efeito (`+0x2C8`) e chama `FUN_80093790` (relogio HXAB). `DAT_80571140 = 0` foi UMA captura (nao regra geral). `DAT_805711C8 = 0` = canal ATIVO era 0 (existem blocos KPAD por canal). O campo `canal1` da sonda era `DAT_805711CC` duplicado e foi removido. A T67 NAO provou controle independente do ator.
 
 > Data: 22/12/2026. Analise estatica (decomp) + leitura SOMENTE LEITURA na instancia viva (PID 22812). Nenhum spawn, hook, patch ou escrita.

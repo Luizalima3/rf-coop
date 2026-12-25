@@ -1,6 +1,6 @@
 # LEIA-ME — RF-Coop
 
-Estado técnico: `STATUS_PROJETO.md`. Plano: `PLANO_DE_TRABALHO.md`.
+[Estado técnico vigente](../ESTADO_CONSOLIDADO.md) · [Plano histórico](PLANO_DE_TRABALHO.md).
 Índice de fontes: `00-comum/REFERENCIAS.md`.
 
 ## Onde está cada coisa

@@ -1,5 +1,13 @@
 # Log de tentativas (uma mudanca por linha)
 
+**T108** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](investigacao/TAREFA_108_RECONCILIACAO.md)
+
+T105 — saneamento e auditor em `2e65b948` e `101f957b`. T107 — relatório e implementação experimental em `2943fcb1`. T108 — revisão offline dos slots, travessia e publicação. Sem nova execução no Dolphin.
+
+## Referências anteriores à T108
+
+Prioridades antigas são históricas.
+
 Formato: data | mudanca | resultado | evidencia | hipotese/teste que a decide.
 
 - 2026-12-23 | Tarefa 81 (correcao estatica V2): RFCP coleta identidade completa e posicao pelo ponteiro do ator no slot local selecionado e revalida cena/identidade; tracker distingue leitura valida de geracao confiavel e bloqueia presumida por padrao; RFP2 revalida assinatura integral origem/destino e cena; UIA preserva o JSON bruto mesmo vencido. A revisao encontrou e retificou afirmacao prematura na T80 sobre origem local. Validacao focalizada executada; suite completa: 1010 passed; py_compile dos quatro modulos alterados passou; `git diff --check` passou. Sem testes dinamicos, sem Dolphin/RAM/hooks/savestates. V2 nao validada no Dolphin; reutilizacao slot 5 nao comprovada (`REUTILIZACAO_SLOT5_COMPROVADA=False`). | VALIDACAO OFFLINE PARCIAL; conclusoes C/D/P no relatorio T81 | `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md`; testes relacionados | suite completa, diff integral e status final

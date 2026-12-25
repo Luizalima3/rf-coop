@@ -1,4 +1,13 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
+
+**T108** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](investigacao/TAREFA_108_RECONCILIACAO.md)
+
+[T97-A · consumo](investigacao/TAREFA_97_CONFIRMACAO_CONSUMO.md) · [T97-B · item](investigacao/TAREFA_97_ITEM_NA_MAO_CAMINHO_CONSERVADOR.md). Os nomes originais foram preservados para manter os links.
+
+## Referências anteriores à T108
+
+Prioridades antigas são históricas.
+
 > **ATUALIZACAO (24/12/2026) - Tarefa 96:** encontrada e corrigida offline a repetição do delta por frame na cave T93; cada `seq` agora é consumido uma vez, endpoint publica validity-last e loga contador AUX+0x120. Auditoria T94: endpoint aceitou tráfego, mas zero mailbox absoluta (esperado em `--conducao`); o JSONL não contém telemetria histórica da AUX. Frame remoto 14671 ficou congelado e puppet sem mudança nas capturas. E2E real segue não demonstrado; nova cave exige teste autorizado. Relatório `investigacao/TAREFA_96_CONSUMO_SEQ_UNICA_CAVE_E_AUDITORIA_E2E.md`.
 > **ATUALIZACAO (24/12/2026) - Tarefa 95:** preflight somente-leitura criado para conferir perfis, savestates, GDB, logs, processos e portas antes do E2E. Testes offline adicionados; a ferramenta não comprova boot, frame, input nem puppet. dolphin2/dolphin3 com s04 passam verificações básicas; logs vazios e nenhum processo/UDP no preflight. Relatório `investigacao/TAREFA_95_PREFLIGHT_PREPARACAO_E2E.md`.
 > **ATUALIZACAO (24/12/2026) - Tarefa 94:** tentativa E2E T93 bloqueada antes do teste: lado A relatado pausado no frame 14671; perfil dolphin3 abriu tela verde. Sem log útil/captura e sem Dolphin ativo no preflight; causa = **P**, não atribuída à T93. Não mexidos perfis, savestates ou caches. Antes de repetir, registrar linha de comando/PIDs/config/logs; estabilizar duas instâncias e confirmar frame/controle/puppet antes de instalar cave. Relatório `investigacao/TAREFA_94_TENTATIVA_E2E_REDE_CAVE_E_DOLPHIN.md`.

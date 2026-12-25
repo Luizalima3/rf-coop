@@ -30,17 +30,13 @@ como funcional sem evidência registrada.
 | Pergunta | Resposta curta |
 |---|---|
 | Arquitetura externa mais aplicável | **Co-op Anything** (método memory-sync + epoch de posse) e **OOT True Co-op** (pose por osso + supressão de update local) |
-| Caminho nativo do Player Object | Fechado ponta a ponta (C), mas o ciclo de vida do 2º Player Object tem bloqueios estruturais comprovados (singleton, gate `+0x9C`, teardown sem identidade) |
+| Caminho nativo do Player Object | Mapeamento parcial (C/P), mas o ciclo de vida do 2º Player Object tem bloqueios estruturais comprovados (singleton, gate `+0x9C`, teardown sem identidade) |
 | Segundo Player Object viável? | **Não recomendado agora** (C: criação sobrescreve `DAT_80571140`; teardown zera o global incondicionalmente; gate de update sem escritor localizado) |
 | Reutilizar objeto nativo? | **Parcial** — o puppet PC00N no slot 5 já é a reutilização nativa possível; ele NÃO é o jogador (identidade de diálogo = NPC do slot, C na T58) |
-| Adaptar o NPC atual? | **Sim, é o caminho mais curto** para a primeira ação de gameplay real |
-| Primeira ação demonstrável | **Ação de atacar do jogador remoto aplicada ao puppet como animação + efeito visual** — sem inventário, sem dano, sem mundo compartilhado |
+| Adaptar o NPC atual? | Hipótese para a primeira ação, sujeita à identificação do ator e do grupo |
+| Ação hipotética, ainda sem demonstração | **Ação de atacar do jogador remoto aplicada ao puppet como animação + efeito visual** — sem inventário, sem dano, sem mundo compartilhado |
 
-**Recomendação única prioritária:** manter a frente Memory-Sync (dois Dolphins) e
-adicionar a **ação de ataque remota ao puppet** por entrada do grafo de animação
-(`FUN_80094864` + id de animação), com o id originado no jogador local autoritativo.
-Esta é a menor alteração que produz gameplay observável do segundo jogador e segue
-exatamente o padrão OOT True Co-op/Co-op Anything já validado em parte no projeto.
+**Retificação T108.** As alternativas de ataque são hipóteses históricas. A prioridade vigente é correlacionar movimento e desenho. Ver [T108](TAREFA_108_RECONCILIACAO.md).
 
 ---
 
@@ -203,13 +199,9 @@ marcados (D), em medição de runtime somente-leitura registrada.
 | Contador | `DAT_8049E470[idx]--` é feito; `DAT_8049E2E0[idx]` **nunca é decrementado** (vazamento) | C |
 | Recursos | Liberação de modelo/subobjetos via `FUN_800E41CC`→`FUN_800AF8A0`; refcounts L1/L2/L3 compartilhados; despawn modo 1 é incondicional | C |
 
-### 3.7 Fato central para a decisão
+### 3.7 Movimento e desenho (retificação T108)
 
-**Em gameplay livre, `DAT_80571140 = 0` (D, T67).** O Player Object não conduz o
-corpo visível do jogador; o corpo é o **ator do slot 7** (vtable `0x80363E80`,
-classe `0x23`, grupo 7). Logo, o objeto que um segundo jogador remoto precisaria
-imitar **não é o Player Object**, e sim o ator humanoide — exatamente o que o
-puppet PC00N já é. A frente B (segundo Player Object) atacava o objeto errado.
+A T67 mediu `DAT_80571140 = 0` em uma captura. A T83 observou locomoção e o setter no slot 0, com 5 e 7 parados. A classe do slot 7 e o valor do singleton não identificam o modelo desenhado. O segundo Player Object segue suspenso pelas dependências globais e pelo teardown.
 
 ---
 
@@ -252,10 +244,8 @@ B congelada.)
   59 ossos) comprovados; condução contínua pelo integrador nativo com delta em
   `+0x90` demonstrada (T92, D) e integrada à rede em modo delta (T93, D em uma
   instância).
-- **Não existe segundo corpo nativo "de jogador" além deste**: o slot 7 é o
-  jogador local; o Player Object está nulo em gameplay (D); a família
-  `FUN_800AFB38` de entidades tem fábrica e construtor, mas registro/update/draw
-  comprovados estão ausentes (C de ausência).
+- **Segundo corpo pendente.** A família `FUN_800AFB38` ainda carece de prova de registro, atualização e desenho.
+
 - **Limitação fundamental do NPC reutilizado (C):** a identidade do diálogo é do
   NPC do slot (Bianca), resolvida por `ator+0x25C` → `FUN_8013E2B4` → script
   `0x1198`; **não há campo no ator para sobrescrever a identidade** (T58 §12).
@@ -284,79 +274,37 @@ O ponto-chave: **o caminho de aplicação de pose já está fechado (C)** —
 `FUN_80035258` sobrescreve `+0x98..+0xBC`, marca `+0x34 |= 0x400`, e
 `FUN_8003149C` consome a flag na travessia seguinte; escrever TRS + flag aplica a
 pose sem tocar no relógio (`FUN_80035500` é o único incrementador de `+0x54`).
-O mesmo mecanismo serve para **armar uma animação de ataque** no puppet se o id
-correto for entregue ao pipeline correto do ator.
+Uma pose TRS aplicada não demonstra seleção de ação pelo grafo nativo.
 
 ---
 
-## 5. Primeira ação de gameplay demonstrável com o menor número de alterações
+## 5. Hipótese de animação remota (revisada na T108)
 
-**Escolha: ataque (ou animação de ação) do jogador remoto aplicada ao puppet como
-animação nativa, sem dano, sem inventário e sem mundo compartilhado.**
+A chamada `FUN_80094864` ainda não foi correlacionada a um ataque local. A tabela `DAT_8049B004` é indexada por grupo e componente. Uma gravação pode atingir outros atores do mesmo grupo. Falta provar o ID, o componente, a origem visual, a ausência de efeitos em terceiros e a execução nativa no destino. Protocolo e cave ficam suspensos.
 
-Justificativa técnica (o que já existe e basta estender):
-
-1. **Transporte já fechado (D):** o canal de pose/yaw (RFP1) e o canal delta de
-   condução (T93/T96) já levam vetores de rede ao jogo; um campo novo
-   `id_de_acao` (u16/u32) no datagrama é uma extensão do protocolo existente, não
-   um subsistema novo.
-2. **Pipeline de aplicação já fechado (C):** `FUN_80094864(ator, id, byte, byte)`
-   é a porta de entrada única de animação do ator humanoide; os ids válidos estão
-   na faixa `0x287..0x2E7` validada por `FUN_800EF65C`; o componente dono vem da
-   tabela `DAT_8049F1B6[(id-0x287)*0x10]`; a pose é escrita por
-   `FUN_800F31D8`→`vtable+0x48` e resolvida por `FUN_800F2E7C` (tabela global de
-   animações, passo 0x64).
-3. **A origem do id é observável (C/D):** quando o jogador local executa um
-   ataque, `FUN_80094864` é chamada com o id; capturar esse id por watchpoint
-   Z2/read-only durante um ataque (sessão com GDB stub, sem escrita) fornece o
-   valor e o componente.
-4. **O puppet tem o pipeline (C/D):** o puppet PC00N possui os 12 componentes em
-   `ator+0x26C` e recursos HXAB/HXHB válidos; chamar `FUN_80094864(puppet, id, ...)`
-   é uma chamada nativa, análoga à chamada de spawn `FUN_800A4340(5,&pos)` já
-   demonstrada (T58).
-5. **Cave única:** a mesma cave de dispatcher (`0x80408140`, já operacional) pode
-   consumir o id da mailbox e executar a chamada antes da travessia do frame — o
-   mesmo ponto de aplicação validado para pose.
-
-O que **não** é necessário para esta primeira ação: inventário remoto, dano/HP
-compartilhado, colisão de ataque com inimigos, mundo compartilhado, HUD
-para dois jogadores, ciclo de vida completo do slot 5 (reutilização continua
-bloqueada e não bloqueia a demonstração enquanto o puppet vive na cena).
-
-Critério de aceitação (verificado por testes e captura visual):
-- jogador A ataca → id capturado no endpoint de A → transmitido;
-- jogador B: puppet PC00N executa a mesma animação de ataque, com pose recebida
-  durante a ação, e volta ao idle pela mesma via;
-- identidade do puppet intacta durante e após a ação (`(5,1,1)` e vtable
-  `0x80363E80`, sem escrita em `+0x25C..+0x264`);
-- o jogador local de B permanece jogável durante toda a demonstração;
-- sem crash em 10 minutos de execução com ataques repetidos nas duas pontas.
-
----
-
-## 6. Decisão técnica — comparação de três alternativas (mínimo exigido)
+## 6. Comparação histórica da T107 — comparação de três alternativas (mínimo exigido)
 
 ### 6.1 Alternativa 1 — Segundo Player Object real (frente B reaberta)
 
 | Item | Avaliação |
 |---|---|
 | Evidência favorável | Fábrica multi-instância (C); lista genérica (C); movimento/física por instância (C) |
-| Evidência contrária | Teardown incondicional do global (C); 42 leitores (C); gate `+0x9C` sem escritor (C de ausência); tabela de ações global (C); Player nulo em gameplay (D — o corpo real é o ator do slot 7) |
+| Evidência contrária | Teardown incondicional do global (C); 42 leitores (C); gate `+0x9C` sem escritor (C de ausência); tabela de ações global (C); singleton nulo na captura T67, corpo renderizado pendente |
 | Alterações mínimas | Corrigir teardown por identidade; escopar `DAT_80571140` em 42 leitores; provar gate em runtime; auditar 76 métodos de ação; registrar P2 sem `FUN_80075094` |
 | Risco | **Alto**: corrupção do P1 por zeragem do global; crashes históricos da frente B; meses de engenharia |
 | Ações de gameplay entregues | Potencialmente completas (ataque com dano, inventário), mas nada disso está provado |
 | Veredicto | **Rejeitada nesta etapa** — custo e risco máximos; bloqueios C comprovados; a própria auditoria de 12/12 a classificou como "não aprovada" |
 
-### 6.2 Alternativa 2 — Puppet NPC atual conduzido por animação nativa (rota A estendida) — **ESCOLHIDA**
+### 6.2 Alternativa 2 — Puppet NPC atual conduzido por animação nativa (rota A estendida) — **hipótese da T107**
 
 | Item | Avaliação |
 |---|---|
-| Evidência favorável | Construção nativa (D); pos/yaw (D); pose por osso (D); condução contínua pelo integrador (D); canal delta de rede (D); pipeline `FUN_80094864` fechado (C); mecanismo de aplicação TRS+flag fechado (C) |
+| Evidência favorável | Construção nativa (D); pos/yaw (D); pose por osso (D); condução contínua pelo integrador (D); canal delta de rede (D); chamadas de `FUN_80094864` mapeadas parcialmente; mecanismo de aplicação TRS+flag fechado (C) |
 | Evidência contrária | Identidade de diálogo = NPC do slot (C — o puppet não é "Raguna"); reutilização do slot 5 não comprovada (False); id de animação não capturado ainda (P) |
 | Alterações mínimas | 1 campo no protocolo (id de ação) + captura read-only do id + chamada nativa na cave existente |
 | Risco | **Baixo a médio**: chamada nativa já demonstrada (spawn); falha de id inválido é capturável por `FUN_800EF65C`; rollback por savestate |
-| Ações de gameplay entregues | Animação de ataque real do jogo no corpo remoto (observável); base para item na mão e dano depois |
-| Veredicto | **ESCOLHIDA** — menor alteração, maior aproveitamento do que já está provado, caminho para evoluir (item na mão → dano → posse de atores) sem reabrir a frente B |
+| Ações de gameplay entregues | Animação de ataque proposta, ainda não demonstrada; base para item na mão e dano depois |
+| Veredicto | **hipótese da T107** — menor alteração, maior aproveitamento do que já está provado, caminho para evoluir (item na mão → dano → posse de atores) sem reabrir a frente B |
 
 ### 6.3 Alternativa 3 — Marcador visual não nativo (sem animação)
 
@@ -375,7 +323,7 @@ Critério de aceitação (verificado por testes e captura visual):
 | Evidência prévia | Parcial, com bloqueios C | **Forte e recente (T58–T96)** | Forte, mas limitada |
 | Alterações novas | Muitas (42 leitores, teardown, gate, ações) | **1 campo de protocolo + 1 chamada nativa** | Nenhuma |
 | Risco ao P1 | Alto (C de corrupção) | **Baixo** | Nenhum |
-| Ação de gameplay real | Potencial, não provada | **Sim (animação de ataque)** | Não |
+| Ação de gameplay real | Potencial, não provada | Hipótese de animação | Não |
 | Tempo estimado | Meses | **Dias/sessões** | Já feito |
 | Depende de pendência aberta | Gate `+0x9C` em runtime (P) | **Captura do id de animação (P única)** | — |
 
@@ -386,7 +334,7 @@ permanece apenas como fallback visual se a captura do id falhar.
 
 ---
 
-## 7. Plano de implementação (marcos com critérios de saída)
+## 7. Plano histórico suspenso pela T108 (marcos com critérios de saída)
 
 ### Marco 0 — Captura do id de animação (read-only, sem escrita)
 
@@ -518,16 +466,6 @@ procedimento pronto.
 
 ---
 
-## 11. Recomendação única e próxima ação
+## 11. Próxima ação revisada
 
-**Prioridade única:** Alternativa 2 — puppet PC00N dirigido por animação nativa
-via `FUN_80094864`, com o id de ação originado no jogador local autoritativo e
-transportado pelo protocolo existente.
-
-**Próxima ação imediata (Marco 0):** sessão read-only com GDB stub para capturar
-o id de animação de um ataque do jogador local (watchpoint Z2 em
-`DAT_8049B004[...]`), produzindo a tabela id→componente→LR. Nenhum escrita, nenhum
-spawn, nenhum risco ao save.
-
-**Depois disso:** Marco 1 (protocolo) e Marco 2 (cave com guardas) seguem o
-padrão de backup/rollback já estabelecido nas tarefas T58–T96.
+A [T108](TAREFA_108_RECONCILIACAO.md) substitui a ordem de implementação proposta nesta auditoria. A declaração sobre ausência de escritas refere-se ao trabalho documental. O commit também reuniu código e registros de experimentos separados.

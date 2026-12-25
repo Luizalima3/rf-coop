@@ -1,5 +1,13 @@
 # Documentação RF-Coop — Índice Oficial
 
+**T108** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](investigacao/TAREFA_108_RECONCILIACAO.md)
+
+[T97-A · consumo](investigacao/TAREFA_97_CONFIRMACAO_CONSUMO.md) · [T97-B · item](investigacao/TAREFA_97_ITEM_NA_MAO_CAMINHO_CONSERVADOR.md). Os nomes originais foram preservados para manter os links.
+
+## Referências anteriores à T108
+
+Prioridades antigas são históricas.
+
 > **Central oficial:** `00-comum/docs/`  
 > **Última atualização:** 2026-12-24 · **Versão:** 2.9
 > **Projeto:** RF-Coop — POC Memory-Sync para Rune Factory Frontier NTSC-U<br>
@@ -18,17 +26,17 @@
 | `RECONCILIACAO_DOCS_PASTA_LEGADO.md` | Reconciliação da pasta `docs/` (legado) com `00-comum/docs/` | 🟡 Importante |
 | `LOG.md` | Cronologia completa de sessões (histórico bruto) | 🟢 Referência |
 | `ESTADO_ATUAL.md` | Registro histórico de sessões (preservado, não alterado) | 🟢 Histórico |
-| `investigacao/TAREFA_96_CONSUMO_SEQ_UNICA_CAVE_E_AUDITORIA_E2E.md` | Bug T93: consumo repetido de delta corrigido offline; análise quantitativa das evidências E2E T94 | 🔴 **Código corrente; falta teste no Dolphin** |
+| `investigacao/TAREFA_96_CONSUMO_SEQ_UNICA_CAVE_E_AUDITORIA_E2E.md` | Bug T93: consumo repetido de delta corrigido offline; análise quantitativa das evidências E2E T94 | 🔴 **Histórico da T96** |
 | `investigacao/TAREFA_95_PREFLIGHT_PREPARACAO_E2E.md` | Preflight somente-leitura para preparar e auditar duas instâncias antes do E2E | 🟡 Ferramenta de preparação |
-| `investigacao/TAREFA_94_TENTATIVA_E2E_REDE_CAVE_E_DOLPHIN.md` | T93 E2E bloqueada por inicialização dos Dolphins; causa da tela verde pendente | 🔴 **Decisão corrente** |
-| `investigacao/TAREFA_93_INTEGRACAO_REDE_CAVE.md` | Cave delta integrada ao endpoint RFCP; provada em uma instância com driver, dois Dolphins pendentes | 🔴 **Implementação corrente** |
+| `investigacao/TAREFA_94_TENTATIVA_E2E_REDE_CAVE_E_DOLPHIN.md` | T93 E2E bloqueada por inicialização dos Dolphins; causa da tela verde pendente | 🔴 **Decisão histórica** |
+| `investigacao/TAREFA_93_INTEGRACAO_REDE_CAVE.md` | Cave delta integrada ao endpoint RFCP; provada em uma instância com driver, dois Dolphins pendentes | 🔴 **Implementação histórica** |
 | `investigacao/TAREFA_81_CORRECAO_IDENTIDADE_ORIGEM_RFCP_E_GUARDAS_V2.md` | Correção da origem RFCP, continuidade presumida bloqueada e revalidação integral RFP2/UIA | 🟡 Histórico recente |
 | `investigacao/TAREFA_80_AUDITORIA_FINAL_ENDPOINTS_V2.md` | Auditoria V2; alegação de geração RFCP local retificada pela T81 | 🟡 Referência histórica |
 | `investigacao/TAREFA_79_CORRECAO_INTEGRACAO_V2.md` | RFP2 por pose completa, modos V1/V2 explícitos, epoch antes da sequência | 🟡 Referência |
 | `investigacao/TAREFA_78_AUDITORIA_CORRETIVA_T77.md` | Correções do monitor, ciclo de vida fail-closed, epoch V2 opt-in e limite da bridge | 🟡 Referência |
 | `investigacao/TAREFA_77_MONITOR_TRANSICAO_E_CICLO_VIDA_PUPPET.md` | Monitor de transição/pausa, ciclo de vida do puppet, matriz de teste e hook de lifecycle (corrigida pela T78) | 🟡 Referência |
 | `investigacao/TAREFA_76_SESSAO_P4_DESPAWN_MODO0.md` | Sessão P4: despawn modo 0 medido `2/2/1 -> 1/1/0`; pausa da transição; reconstrução pendente | 🔴 Referência de estado |
-| `investigacao/TAREFA_57_AUDITORIA_ESTRATEGICA_CONVERGENCIA_RF_COOP.md` | **Auditoria estratégica**: arquiteturas, bloqueios, ferramentas e próximo experimento | 🔴 **Decisão corrente** |
+| `investigacao/TAREFA_57_AUDITORIA_ESTRATEGICA_CONVERGENCIA_RF_COOP.md` | **Auditoria estratégica**: arquiteturas, bloqueios, ferramentas e próximo experimento | 🔴 **Decisão histórica** |
 | `investigacao/TAREFA_56_SMOKE_TEST_UDP_RFCP.md` | Teste real de transporte UDP bidirecional em loopback, sem jogo | 🟢 Implementação atual |
 | `investigacao/TAREFA_55_ROLLOVER_SEQUENCIA_RFCP.md` | Rollover modular da sequência RFCP | 🟢 Implementação atual |
 | `investigacao/TAREFA_54_REFERENCIAS_EXTERNAS_DAP.md` | Inventário externo e estado da integração DAP/MCP | 🟢 Investigação atual |

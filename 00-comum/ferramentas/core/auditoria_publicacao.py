@@ -18,7 +18,8 @@ duras cobre SOMENTE as categorias implementadas aqui — nao prova ausencia
 geral de dados locais em outras formas/pastas.
 
 Uso: python auditoria_publicacao.py [--raiz DIR]
-Exit 1 se houver violacao dura no indice; 0 caso contrario.
+Exit 1 para categoria dura ou caminho privado em evidencia no indice.
+A verificacao adicional por git grep --cached independe do limite de 1 MB.
 """
 from __future__ import annotations
 
@@ -49,6 +50,13 @@ def classificar(caminho: str) -> str:
     if "evidencias/ponte/" in p or (p.endswith(".jsonl") and "evidencias/" in p):
         return "runtime_log"
     nome = p.rsplit("/", 1)[-1]
+    local = p.lower()
+    if "evidencias/" in local and re.search(r"(?:^|/)endpoint_[^/]*[.]json$", local):
+        if "_backup_" not in local:
+            return "runtime_log"
+    if "evidencias/controller_v2/" in local and (
+            "/dupla_" in local or nome.lower().startswith("prova_externa_")):
+        return "dump_sessao"
     if "evidencias/controller_v2/" in p and nome.endswith(".json") and (
             nome.startswith(DUMP_PREFIXOS) or "_backup_" in nome):
         return "dump_sessao"
@@ -147,27 +155,55 @@ def contar_caminhos_absolutos_indice(raiz: Path, limite_bytes=1_000_000):
         estagios.setdefault(rel, []).append((partes[2].decode(), partes[1].decode()))
     conflitos = detectar_conflitos(estagios)
     em_conflito = set(conflitos)
-    for rel, lista in estagios.items():
-        if rel in em_conflito:
-            continue  # nao mesclado: sem contagem unica, nao publicavel
-        if not rel.endswith(EXTENSOES_TEXTO):
-            continue
-        sha = lista[0][1]
-        try:
-            tam = int(_git(raiz, "cat-file", "-s", sha).strip())
-            if tam > limite_bytes:
-                omitidos += 1
-                continue
-            dados = _git(raiz, "cat-file", "blob", sha, binario=True)
-        except (RuntimeError, ValueError):
+    # Uma consulta de tamanho e lotes limitados, sem criar dois processos por arquivo.
+    alvos = [(rel, lista[0][1]) for rel, lista in estagios.items()
+             if rel not in em_conflito and rel.endswith(EXTENSOES_TEXTO)]
+
+    def lote(opcao, itens):
+        consulta = "".join(sha + "\n" for _, sha in itens).encode("ascii")
+        return subprocess.run(["git", "cat-file", opcao], cwd=raiz, input=consulta,
+                              stdout=subprocess.PIPE, timeout=120, check=True).stdout
+
+    tamanhos = lote("--batch-check", alvos).splitlines()
+    if len(tamanhos) != len(alvos):
+        raise RuntimeError("Resposta parcial do indice")
+    pequenos = []
+    for (rel, sha), meta in zip(alvos, tamanhos):
+        partes = meta.split()
+        if (len(partes) != 3 or partes[0] != sha.encode() or partes[1] != b"blob"
+                or int(partes[2]) > limite_bytes):
             omitidos += 1
             continue
-        n = len(PADRAO_BYTES.findall(dados))
-        if n:
-            achados[rel] = n
+        pequenos.append((rel, sha))
+    for inicio in range(0, len(pequenos), 32):
+        itens = pequenos[inicio:inicio+32]
+        bruto = lote("--batch", itens)
+        pos = 0
+        for rel, sha in itens:
+            fim = bruto.index(b"\n", pos)
+            oid, tipo, tamanho = bruto[pos:fim].split()
+            pos = fim + 1
+            fim = pos + int(tamanho)
+            if oid != sha.encode() or tipo != b"blob" or bruto[fim:fim+1] != b"\n":
+                raise RuntimeError("Blob incompleto ou diferente do indice")
+            n = len(PADRAO_BYTES.findall(bruto[pos:fim]))
+            if n:
+                achados[rel] = n
+            pos = fim + 1
     return {"arquivos": achados, "omitidos": omitidos, "conflitos": sorted(conflitos),
             "extensoes": EXTENSOES_TEXTO, "limite_bytes": limite_bytes,
             "fonte": "blobs_do_indice"}
+
+
+def caminhos_privados_indice(raiz):
+    """Nao exibe conteudo sensivel. Inclui JSON com barras escapadas e arquivos grandes."""
+    padrao = r"([a-z]:[\\/]+(users|games)[\\/]+|/(home|users)/[^/]+/)"
+    proc = subprocess.run(["git", "grep", "--cached", "-a", "-i", "-l", "-z", "-E",
+                           padrao, "--", ":(glob,icase)**/evidencias/**/*"],
+                          cwd=raiz, capture_output=True, timeout=120)
+    if proc.returncode not in (0, 1):
+        raise RuntimeError("Falha na leitura das evidencias do indice")
+    return sorted(parsear_ls_files_z(proc.stdout))
 
 
 def main(argv=None):
@@ -196,7 +232,10 @@ def main(argv=None):
           "nao prova ausencia geral de dados locais.")
     if ind["conflitos"]:
         return 2
-    return 1 if rel["violacoes_duras"] else 0
+    privados = caminhos_privados_indice(raiz)
+    for nome in privados:
+        print("  CAMINHO_PRIVADO", nome)
+    return 1 if rel["violacoes_duras"] or privados else 0
 
 
 if __name__ == "__main__":

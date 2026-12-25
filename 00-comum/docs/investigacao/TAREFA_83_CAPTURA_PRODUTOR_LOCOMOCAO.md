@@ -1,5 +1,7 @@
 # TAREFA 83 - CAPTURA DINAMICA DO PRODUTOR DA LOCOMOCAO
 
+> [Retificação T108](TAREFA_108_RECONCILIACAO.md) — A caminhada da T83 foi medida no slot 0. A associação do modelo desenhado ao slot 0 ou 7 ainda requer uma captura correlacionada. As conclusões históricas abaixo não identificam o corpo renderizado.
+
 > Data: 23/12/2026. Legenda: C = confirmado estaticamente · D = confirmado dinamicamente · H = hipotese · P = pendente · R = refutado.
 > **HEAD inicial:** `e8c2cf83`. **HEAD final:** o commit que publica este relatorio.
 > **Nenhuma escrita no jogo, nenhum hook/cave/patch, nenhum spawn/despawn, nenhum savestate ou perfil alterado.** Nenhum Dolphin foi iniciado, reiniciado ou fechado.
