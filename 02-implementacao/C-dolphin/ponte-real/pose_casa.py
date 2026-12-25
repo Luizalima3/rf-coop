@@ -12,10 +12,10 @@ JOGADOR = 0x929E48E0
 PUPPET = 0x929E8CE0
 
 
-def bases(d):
+def bases(d, raiz_puppet=0x92A07FC0):
     # O corpo jogavel e o slot 0 de vtable propria. A flag NPC nao define sua vida.
     for slot, ator, vt, raiz in [(0, JOGADOR, 0x803500D0, 0x929FC940),
-                                 (5, PUPPET, 0x80363E80, 0x92A07FC0)]:
+                                 (5, PUPPET, 0x80363E80, raiz_puppet)]:
         if (pose._u32(d, pose.POOL + slot * 4) != ator or pose._u32(d, ator) != vt
                 or pose._u32(d, ator+0x70) != raiz):
             raise RuntimeError("Ator da casa substituido")
@@ -70,13 +70,15 @@ def separar(pacote):
 
 
 class PoseCasa:
-    def __init__(self, d):
-        self.bases = bases(d)
+    def __init__(self, d, raiz_exterior=None):
+        self.cena = 2 if raiz_exterior is not None else 12
+        self.raiz = raiz_exterior if raiz_exterior is not None else 0x92A07FC0
+        self.bases = bases(d, self.raiz)
         self.seq = self.extra = None
 
     def validar(self, d):
-        if (bases(d) != self.bases or pose._u32(d, pose.VTABLE_ENTRADA) != pose.CAVE
-                or pose._u32(d, pose.CENA) != 12 or d.read_bytes(0x8049912A, 1)[0] != 33):
+        if (bases(d, self.raiz) != self.bases or pose._u32(d, pose.VTABLE_ENTRADA) != pose.CAVE
+                or pose._u32(d, pose.CENA) != self.cena or d.read_bytes(0x8049912A, 1)[0] != 33):
             raise RuntimeError("Cena ou pose da casa alterada")
 
     def enviar(self, d, pacote):

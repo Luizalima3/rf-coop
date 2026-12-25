@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Recuperacao do par de endpoints: preflight, neutralizacao e supervisao (T103)."""
 from __future__ import annotations
 
@@ -57,6 +57,8 @@ def _memoria_valida(troca=None):
     cave_bytes = cave.montar_cave()
     for i in range(0, len(cave_bytes), 4):
         m[cave.CAVE + i] = struct.unpack(">I", cave_bytes[i:i + 4].ljust(4, b"\x00"))[0]
+    m.update(_memoria_destinos().palavras)
+    m[_pcasa.pose.MB_ENABLE] = 1
     m[0x805706E8] = 12
     m[0x8049912A] = 33 << 24
     m.update(troca or {})
@@ -85,7 +87,8 @@ def test_neutralizar_valido_zera_validade_e_mailbox():
     assert jogo.neutralizar_e_revalidar(d) is True
     assert d.palavras[cave.AUX + 0x110] == 0
     assert d.palavras[jogo.MAILBOX2_ENABLE] == 0
-    assert len(d.escritas) == 2
+    assert d.palavras[_pcasa.pose.MB_ENABLE] == 0
+    assert len(d.escritas) == 3
 
 
 def test_neutralizar_recusa_identidade_invalida_sem_escrever():
@@ -552,7 +555,7 @@ def _memoria_destinos(*, pose_corrompida=False, hook_ok=True, dispatcher_ok=True
     for i in range(0, len(pose_bytes), 4):
         m[_pcasa.pose.CAVE + i] = struct.unpack(
             ">I", bytes(pose_bytes[i:i + 4]).ljust(4, b"\x00"))[0]
-    disp = EC.RAIZ / "00-comum/evidencias/controller_v2/dispatcher_v5.bin"
+    disp = EC.RAIZ / "02-implementacao/A-gecko-powerpc/hooks/p2_puppet_dispatch.bin"
     if disp.is_file() and dispatcher_ok:
         db = bytearray(disp.read_bytes())
         for i in range(0, len(db), 4):
@@ -581,13 +584,13 @@ def test_destinos_hook_errado_dispatcher_cai():
 
 
 def test_destinos_sem_binario_dispatch_falha_fechado(tmp_path, monkeypatch):
-    monkeypatch.setattr(EC, "RAIZ", tmp_path)   # sem dispatcher_v5.bin disponivel
+    monkeypatch.setattr(EC, "RAIZ", tmp_path)   # sem p2_puppet_dispatch.bin disponivel
     d = _memoria_destinos()
     assert EC.destinos_de_limpeza(d)["mailbox2"] is False
 
 
 def test_destinos_binario_dispatch_vazio_falha_fechado(tmp_path, monkeypatch):
-    alvo = tmp_path / "00-comum/evidencias/controller_v2/dispatcher_v5.bin"
+    alvo = tmp_path / "02-implementacao/A-gecko-powerpc/hooks/p2_puppet_dispatch.bin"
     alvo.parent.mkdir(parents=True)
     alvo.write_bytes(b"")                        # vazio nao e assinatura
     monkeypatch.setattr(EC, "RAIZ", tmp_path)
@@ -666,10 +669,42 @@ def test_executar_limpeza_excecao_num_destino_nao_bloqueia_os_outros():
 
 def test_destinos_dispatcher_truncado_falha_fechado(tmp_path, monkeypatch):
     """Prefixo truncado do binario nao e assinatura: hash/comprimento mandam."""
-    real = (EC2.RAIZ / "00-comum/evidencias/controller_v2/dispatcher_v5.bin").read_bytes()
-    alvo = tmp_path / "00-comum/evidencias/controller_v2/dispatcher_v5.bin"
+    real = (EC2.RAIZ / "02-implementacao/A-gecko-powerpc/hooks/p2_puppet_dispatch.bin").read_bytes()
+    alvo = tmp_path / "02-implementacao/A-gecko-powerpc/hooks/p2_puppet_dispatch.bin"
     alvo.parent.mkdir(parents=True)
     alvo.write_bytes(real[:10])                    # truncado, mas nao vazio
     monkeypatch.setattr(EC2, "RAIZ", tmp_path)
     d = _memoria_destinos()                         # memoria tem o binario completo
     assert EC2.destinos_de_limpeza(d)["mailbox2"] is False
+
+
+def test_limpeza_recusa_ultimo_byte_alterado():
+    d = _memoria_limpeza()
+    d.palavras[_lay.DISPATCHER + 124] ^= 1
+    feitos = EC.executar_limpeza(d, _VisualFalso(), True)
+    assert feitos == {"aux": True, "pose": True, "mailbox2": False}
+    assert all(a != _lay.MAILBOX2 for a, _ in d.escritas)
+
+
+def test_limpeza_detecta_escrita_sem_efeito():
+    for chave, endereco in [("mailbox2", _lay.MAILBOX2), ("aux", cave.AUX + 0x110),
+                            ("pose", _pcasa.pose.MB_ENABLE)]:
+        d = _memoria_limpeza()
+        d.palavras[endereco] = 1
+        gravar = d.write_bytes
+        d.write_bytes = lambda a, b: None if a == endereco else gravar(a, b)
+        feitos = EC.executar_limpeza(d, _VisualFalso(), True)
+        assert feitos == {k: k != chave for k in ("mailbox2", "aux", "pose")}
+
+
+def test_limpeza_incompleta_nao_relanca():
+    assert jogo.fim_terminal([6, None])
+    assert not jogo.precisa_recuperar([6, None], True, 0)
+
+
+def test_recuperacao_recusa_dispatcher_ou_pose_divergente_antes_de_escrever():
+    for endereco in (_lay.DISPATCHER + 124, _pcasa.pose.CAVE):
+        d = _memoria_valida()
+        d.palavras[endereco] ^= 1
+        assert not jogo.neutralizar_e_revalidar(d)
+        assert not d.escritas

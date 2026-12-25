@@ -62,15 +62,15 @@ from maquina_puppet import MaquinaPuppet  # noqa: E402
 AUX_CONDUCAO = 0x8040D200
 AUX_CONSUMIDOS = 0x8040D320
 ENTRY_CONDUCAO = 0x800625B8
-CAVE_CONDUCAO = 0x8040D000
+CAVE_CONDUCAO = 0x8040D600
 CENA = 0x805706E8
 MAPA = 0x8049912A
 FRAME = 0x80570FF4
 SAIDA = RAIZ / "00-comum" / "evidencias" / "ponte"
 VT_PUPPET = 0x80363E80
 # dispatcher_v5.bin: 88 B documentados em info_v5.txt; hash conferido em disco.
-DISPATCHER_TAM = 88
-DISPATCHER_SHA256 = "8357619d503527ba7e4844c400b4bf4557f02e754e5be8f0713f61eef68d6e62"
+DISPATCHER_TAM = 128
+DISPATCHER_SHA256 = "b03bb1456ea4b3897bcd7e47938298a264c32b5a769a50c48761a0633f8b70c4"
 
 
 def sessao_de(texto: str) -> bytes:
@@ -83,6 +83,11 @@ def calcular_delta(anterior, novo, limite: float = 5.0):
         return (0.0, 0.0, 0.0)
     return tuple(max(-limite, min(limite, float(novo[i]) - float(anterior[i])))
                  for i in range(3))
+
+
+def perto_da_porta(pos):
+    x, y, z = pos
+    return -345 < x < 60 and -20 < y < 30 and 765 < z < 950
 
 
 def deslocamento_casa(jogador):
@@ -106,6 +111,36 @@ def passo_casa(real, remoto, jogador):
         raise ValueError("posicao nao finita")
     alvo = (remoto[0] + deslocamento_casa(jogador), real[1], remoto[2])
     return calcular_delta(real, alvo)
+
+
+def corrigir_exterior(real, remoto, jogador, corrigindo):
+    """Deixa o integrador cuidar do terreno enquanto o avatar segue perto."""
+    if not all(math.isfinite(v) for v in (*real, *remoto)):
+        raise ValueError("posicao externa nao finita")
+    x, y, z = remoto
+    distancia = math.hypot(real[0] - x - deslocamento_casa(jogador), real[2] - z)
+    altura = abs(real[1] - y)
+    # Margem para degraus e histerese para nao alternar a cada pacote.
+    return distancia > (8 if corrigindo else 20) or altura > (12 if corrigindo else 32)
+
+
+class ControleExterior:
+    """Uma retomada brusca pelo NPC apos convergencia exige posicao fixa na rede."""
+    def __init__(self):
+        self.convergiu = False
+        self.direto = False
+        self.corrigindo = False
+
+    def atualizar(self, real, remoto, jogador):
+        corrigir = corrigir_exterior(real, remoto, jogador, self.corrigindo)
+        erro = math.hypot(real[0] - remoto[0] - deslocamento_casa(jogador),
+                          real[2] - remoto[2])
+        if self.convergiu and erro > 100:
+            self.direto = True
+        if not corrigir:
+            self.convergiu = True
+        self.corrigindo = corrigir or self.direto
+        return self.corrigindo
 
 
 class ConducaoDelta:
@@ -197,7 +232,7 @@ def destinos_de_limpeza(da) -> dict:
             (0x48000000 | ((L.CAVE - L.HOOK) & 0x03FFFFFC))
         # hook sozinho NAO basta: sem o binario do dispatcher nao ha como
         # conferir a assinatura - falhar fechado (nao escrever).
-        disp = RAIZ / "00-comum" / "evidencias" / "controller_v2" / "dispatcher_v5.bin"
+        disp = RAIZ / "02-implementacao/A-gecko-powerpc/hooks/p2_puppet_dispatch.bin"
         if hook_ok and disp.is_file():
             esperado = disp.read_bytes()
             # comprimento + hash referenciais: prefixo truncado NAO e assinatura
@@ -237,19 +272,19 @@ def executar_limpeza(da, visual, delta_verificado) -> dict:
     if visual is not None and destinos["pose"]:
         try:
             visual.aplicar(da, None)
-            feitos["pose"] = True
+            feitos["pose"] = bytes(da.read_bytes(pose_casa.pose.MB_ENABLE, 4)) == bytes(4)
         except Exception:
             pass
     if delta_verificado and destinos["aux"]:
         try:
             da.write_bytes(AUX_CONDUCAO + 0x110, bytes(4))
-            feitos["aux"] = True
+            feitos["aux"] = bytes(da.read_bytes(AUX_CONDUCAO + 0x110, 4)) == bytes(4)
         except Exception:
             pass
     if destinos["mailbox2"]:
         try:
             da.write_bytes(L.MAILBOX2, struct.pack(">I", 0))
-            feitos["mailbox2"] = True
+            feitos["mailbox2"] = bytes(da.read_bytes(L.MAILBOX2, 4)) == bytes(4)
         except Exception:
             pass
     return feitos
@@ -480,7 +515,14 @@ def main(argv=None) -> int:
                    help="experimental: filtra pacotes V2 por geracao de cena/ator; "
                         "modo seguro bloqueia continuidade presumida")
     p.add_argument("--casa", action="store_true", help="aproximacao local no estado s05")
+    p.add_argument("--raiz-exterior", type=lambda s: int(s, 0))
+    p.add_argument("--ate-porta", action="store_true")
     a = p.parse_args(argv)
+    if a.ate_porta and (not a.casa or a.raiz_exterior is not None):
+        p.error("--ate-porta exige a pousada")
+    if a.raiz_exterior is not None and (not a.casa or not 0x90000000 <= a.raiz_exterior < 0x94000000
+                                        or a.raiz_exterior in (0x929FC940, 0x92A07FC0)):
+        p.error("Raiz externa invalida ou fora do modo local")
     if a.casa and (a.epoch_v2 or a.interpolacao_atraso_ms or not a.conducao or a.slot != 0 or a.peer != "127.0.0.1"
                    or a.bind != "127.0.0.1" or not a.sessao_id):
         p.error("--casa exige conducao, slot 0, sessao e loopback")
@@ -534,7 +576,7 @@ def main(argv=None) -> int:
                 return 2
             delta_verificado = True
             da.write_bytes(AUX_CONDUCAO + 0x110, bytes(4))
-            print("conducao T96 ativa: mailbox2 absoluta DESLIGADA")
+            print("Exterior via delta com correcao de desvio" if a.raiz_exterior else "Conducao T96 via delta")
         try:
             if a.sem_correlacao:
                 if a.slot is None:
@@ -556,8 +598,10 @@ def main(argv=None) -> int:
               f"peer={a.peer}:{a.peer_port} sessao={sessao_id} evid={saida}", flush=True)
 
         # identidade inicial do puppet: o ator NAO pode ser substituído no meio
-        visual = pose_casa.PoseCasa(da) if a.casa else None
+        visual = pose_casa.PoseCasa(da, a.raiz_exterior) if a.casa else None
         conducao = ConducaoDelta()
+        exterior = ControleExterior()
+        corrigindo = False
         ultimo_delta_publicado = None
         identidade = {"ptr": int(info_puppet["ptr"], 16), "vtable": VT_PUPPET}
         maquina = MaquinaPuppet(limiar_pausa_s=a.limiar_pausa,
@@ -568,6 +612,7 @@ def main(argv=None) -> int:
         vigia_local, vigia_remota = VigiaFrame(), VigiaFrame()
         t0 = time.time()
         ultimo_log = 0.0
+        porta = False
         while time.time() - t0 < a.segundos:
             agora = time.time()
             # --- recepcao com validacao de origem ---
@@ -598,25 +643,29 @@ def main(argv=None) -> int:
             if a.casa:
                 identidade_casa_ok = (
                         identidade_ok
-                        and raiz == int(info_puppet["raiz"], 16)
+                        and raiz == visual.raiz == int(info_puppet["raiz"], 16)
                         and validar_pc00n(da) == (p5, [])
                         and sl.u32(L.POOL) == 0x929E48E0
                         and sl.u32(0x929E48E0) == 0x803500D0
                         and sl.u32(0x929E48E0 + 0x70) == 0x929FC940)
-                saida = avaliar_saida_casa((cena, mapa) == (12, 33), identidade_casa_ok)
-                if saida == 5:
+                codigo_casa = avaliar_saida_casa((cena, mapa) == (visual.cena, 33), identidade_casa_ok)
+                if codigo_casa == 5:
                     # FALHA de identidade: codigo 5 (terminal-falha no lancador).
                     # NADA e escrito apos a invalidacao aqui; so o finally roda
                     # (com revalidacao de assinatura antes de tocar cada destino).
                     print("Encerrando: identidade fora do estado da casa", flush=True)
                     return 5
-                if saida == 4:
+                if codigo_casa == 4:
                     # Saida de cena ESPERADA (identidades conferidas):
                     # neutraliza a conducao ANTES do retorno 4.
                     if a.conducao and destinos_de_limpeza(da)["aux"]:
                         conducao.atualizar(da, None)
                     print("Encerrando: mudanca de cena detectada", flush=True)
                     return 4
+                if a.ate_porta and perto_da_porta(struct.unpack(
+                        ">fff", da.read_bytes(pose_casa.JOGADOR + L.ATOR_POS_AUTH, 12))):
+                    porta = True
+                    break
             falha = None
             if not identidade_ok:
                 falhas["puppet_invalido"] += 1
@@ -655,9 +704,19 @@ def main(argv=None) -> int:
             if a.conducao:
                 if visual is not None:
                     visual.aplicar(da, remoto if aplicar else None)
-                ultimo_delta_publicado = conducao.atualizar(
-                    da, remoto if aplicar else None, casa=(p5, a.jogador) if a.casa else None)
-                aplicar = False  # mailbox2 absoluta permanece desligada
+                corrigindo = bool(a.raiz_exterior is not None and aplicar and exterior.atualizar(
+                    struct.unpack(">fff", da.read_bytes(p5 + L.ATOR_POS_AUTH, 12)),
+                    remoto.xyz, a.jogador))
+                if not corrigindo:
+                    if a.raiz_exterior is not None:
+                        # Desarmar a posicao absoluta antes de publicar o delta.
+                        da.write_bytes(L.MAILBOX2, bytes(4))
+                    ultimo_delta_publicado = conducao.atualizar(
+                        da, remoto if aplicar else None, casa=(p5, a.jogador) if a.casa else None)
+                    aplicar = False
+                else:
+                    # No exterior o NPC anda sozinho mesmo com o delta de rede.
+                    ultimo_delta_publicado = conducao.atualizar(da, None)
             motivo = decisao.motivo
             if decisao.aplicar and not cena_ok:
                 motivo = motivo_cena
@@ -665,6 +724,10 @@ def main(argv=None) -> int:
                 motivo = falha
             if aplicar:
                 alvo = decisao.alvo or remoto.xyz
+                if a.raiz_exterior is not None:
+                    x, y, z = remoto.xyz
+                    alvo = (x + deslocamento_casa(a.jogador), y, z)
+                    da.write_bytes(L.MAILBOX2, bytes(4))
                 da.write_bytes(L.MAILBOX2 + L.MAILBOX2_XYZ, struct.pack(">fff", *alvo))
                 da.write_bytes(L.MAILBOX2, struct.pack(">I", 1))
                 metricas.registrar_mailbox(remoto.seq)
@@ -748,6 +811,8 @@ def main(argv=None) -> int:
                     "tempo_casa": round(agora - t0, 4),
                     "pose_ativa": pose_casa.pose._u32(da, pose_casa.pose.MB_ENABLE),
                     "offset_x": deslocamento_casa(a.jogador),
+                    "correcao_externa": corrigindo,
+                    "exterior_direto": exterior.direto,
                     "yaw_remoto": struct.unpack(">f", visual.extra[:4])[0] if remoto else None,
                     "yaw_real": struct.unpack(">f", da.read_bytes(p5 + 0x14, 4))[0],
                     "pose_crc": zlib.crc32(visual.extra[4:]) if remoto else None,
@@ -805,13 +870,13 @@ def main(argv=None) -> int:
     finally:
         feitos_limpeza = executar_limpeza(da, visual, delta_verificado)
         if visual is not None and not feitos_limpeza["pose"]:
-            print("LIMITE: assinatura da cave de pose nao conferida; "
+            print("LIMITE: limpeza da pose nao confirmada; "
                   "MB_ENABLE nao limpo apos a saida", flush=True)
         if delta_verificado and not feitos_limpeza["aux"]:
-            print("LIMITE: assinatura da cave de conducao nao conferida; "
+            print("LIMITE: limpeza da conducao nao confirmada; "
                   "validade nao limpa apos a saida", flush=True)
         if not feitos_limpeza["mailbox2"]:
-            print("LIMITE: assinatura do dispatcher nao conferida; "
+            print("LIMITE: limpeza do dispatcher nao confirmada; "
                   "MAILBOX2 nao limpa apos a saida", flush=True)
         da.un_hook()
         sl.fechar()
@@ -820,12 +885,12 @@ def main(argv=None) -> int:
         if feitos_limpeza["mailbox2"]:
             print("mailbox2 desativada; DME desconectado", flush=True)
         else:
-            print("mailbox2 NAO limpa (assinatura nao conferida); DME desconectado", flush=True)
+            print("limpeza da mailbox2 NAO confirmada; DME desconectado", flush=True)
 
     resumo = {"quando": datetime.now().isoformat(timespec="seconds"),
               "jogador": a.jogador, "pid": a.pid, "slot": slot,
               "sessao_id": sessao_id, "saida": str(saida),
-              "falhas": falhas,
+              "limpeza": feitos_limpeza, "falhas": falhas,
               "estado_final_maquina": maquina.estado,
               "transicoes_maquina": maquina.transicoes,
               **metricas.resumo(time.time())}
@@ -833,7 +898,9 @@ def main(argv=None) -> int:
     destino.write_text(json.dumps(resumo, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(resumo, ensure_ascii=False, indent=2))
     print("SALVO:", destino)
-    return 0
+    if a.casa and not all(feitos_limpeza.values()):
+        return 6
+    return 7 if porta else 0
 
 
 if __name__ == "__main__":

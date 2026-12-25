@@ -36,7 +36,7 @@ ENTRY = 0x800625B8
 ENTRY_ORIG = 0x9421FFA0          # stwu r1, -96(r1)
 VOLTA = 0x800625BC
 CALC = 0x80068044
-CAVE = 0x8040D000
+CAVE = 0x8040D600  # D080/D0C0 pertencem ao despawn contado
 CAVE_TAM = 0x200
 AUX = 0x8040D200
 AUX_TAM = 0x300
@@ -301,7 +301,7 @@ def validar_puppet(d) -> tuple[int, list[str]]:
 
 
 def validar_tamanho(cave):
-    if not cave or len(cave) % 4 or len(cave) > CAVE_TAM or CAVE + len(cave) > AUX:
+    if not cave or len(cave) % 4 or len(cave) > CAVE_TAM or (CAVE < AUX + AUX_TAM and AUX < CAVE + len(cave)):
         raise Abortado("tamanho de cave invalido ou sobreposicao com AUX")
 
 

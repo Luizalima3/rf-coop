@@ -95,9 +95,9 @@ def test_cave_tem_modo_delta_e_validade():
     assert any("0x120(r9)" in i.op_str for i in ins if i.mnemonic == "lwz")
     assert any(i.mnemonic == "cmpw" and i.op_str == "r4, r5" for i in ins)
     assert any(i.mnemonic == "beq" and i.address == I.CAVE + 0x12C
-               and i.op_str == "0x8040d190" for i in ins)
+               and i.op_str == hex(I.CAVE + 0x190) for i in ins)
     assert any(i.mnemonic == "bne" and i.address == I.CAVE + 0x150
-               and i.op_str == "0x8040d190" for i in ins)
+               and i.op_str == hex(I.CAVE + 0x190) for i in ins)
     assert any(i.mnemonic == "cmpw" and i.op_str == "r4, r5" for i in ins)
     assert any("0xd0(r1)" in i.op_str for i in ins if i.mnemonic == "stfs")
     assert any("0x90(r3)" in i.op_str for i in ins if i.mnemonic == "stfs")
@@ -131,7 +131,18 @@ def test_cave_nao_invade_aux_antes_de_acessar_dme():
     import pytest
     import struct
     cave = I.montar_cave()
-    assert I.CAVE + len(cave) <= I.AUX
+    assert I.CAVE >= I.AUX + I.AUX_TAM
     assert struct.pack(">II", 0x3C808048, 0x808463EC) in cave
     with pytest.raises(I.Abortado, match="sobreposicao"):
         I.aplicar(None, 0, bytes(I.CAVE_TAM + 4))
+
+
+def test_regioes_de_movimento_pose_e_despawn_separadas():
+    import instalar_despawn_modo0 as b
+    import endpoint_pose as pose
+    assert EC.CAVE_CONDUCAO == I.CAVE
+    regioes = sorted([(b.CAVE, b.CAVE_TAM), (I.CAVE, I.CAVE_TAM),
+                      (I.AUX, I.AUX_TAM), (pose.CAVE, pose.CAVE_TAM),
+                      (pose.MB_POSE, pose.POSE_TAM)])
+    for (base, tamanho), (seguinte, _) in zip(regioes, regioes[1:]):
+        assert base + tamanho <= seguinte

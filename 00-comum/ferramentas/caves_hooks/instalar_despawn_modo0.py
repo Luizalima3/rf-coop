@@ -80,19 +80,10 @@ def codificar_branch(origem, destino, link):
 
 
 def carregar_caves() -> dict[int, bytes]:
-    """Le os .bin; se ausentes (sao regeneraveis e ficam fora do Git), gera."""
+    """O destino dos branches depende da base. Sempre montar nos enderecos atuais."""
     from gerar_despawn_modo0 import cave
-
-    alvos = ((SITES[0], ALVO1, VOLTA1), (SITES[1], ALVO2, VOLTA2))
-    caves = {}
-    for site, alvo, volta in alvos:
-        caminho = BINS / site["bin"]
-        if caminho.is_file():
-            caves[site["cave"]] = caminho.read_bytes()
-        else:
-            caves[site["cave"]] = b"".join(
-                struct.pack(">I", w) for w in cave(site["cave"], alvo, volta))
-    return caves
+    return {base: b"".join(struct.pack(">I", w) for w in cave(base, alvo, volta))
+            for base, alvo, volta in ((CAVE1, ALVO1, VOLTA1), (CAVE2, ALVO2, VOLTA2))}
 
 
 def ids_do_def(d) -> tuple[int, int, int]:
@@ -163,6 +154,8 @@ def _regiao(d, end, tam):
 
 
 def preflight(d, caves: dict[int, bytes]) -> dict:
+    if caves != carregar_caves():
+        raise Abortado("codigo ou base das caves divergente")
     for s in SITES:
         atual = u32(d, s["endereco"])
         if atual != s["original"]:
@@ -215,6 +208,9 @@ def aplicar(d, pid, caves, savestate: Path, *, baseline: dict | None = None,
     try:
         for end, dados in caves.items():
             d.write_bytes(end, dados)
+        for end, dados in caves.items():
+            if bytes(d.read_bytes(end, len(dados))) != dados:
+                raise Abortado("cave divergente apos escrita em 0x%08X" % end)
         for s in SITES:
             d.write_bytes(s["endereco"], struct.pack(">I", escrito[str(s["endereco"])]))
         for s in SITES:

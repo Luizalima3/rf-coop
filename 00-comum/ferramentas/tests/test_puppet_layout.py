@@ -86,7 +86,10 @@ def test_bin_versao_reconstruivel_do_asm(tmp_path: Path):
     out = tmp_path / "d.bin"
     subprocess.run([str(bin_dir / "powerpc-eabi-as.exe"), "-mbig", "-mregnames",
                     "-o", str(obj), str(ASM)], check=True)
-    subprocess.run([str(bin_dir / "powerpc-eabi-ld.exe"), f"-Ttext={L.DISPATCHER:#x}",
+    linker = bin_dir / "powerpc-eabi-ld.exe"
+    if not linker.is_file():
+        linker = bin_dir / "powerpc-eabi-ld.bfd.exe"
+    subprocess.run([str(linker), f"-Ttext={L.DISPATCHER:#x}",
                     "-o", str(elf), str(obj)], check=True, capture_output=True)
     subprocess.run([str(bin_dir / "powerpc-eabi-objcopy.exe"), "-O", "binary",
                     str(elf), str(out)], check=True)

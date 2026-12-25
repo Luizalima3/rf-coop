@@ -19,7 +19,7 @@ AQUI = Path(__file__).resolve().parent
 MAX_TENTATIVAS_RECUPERACAO = 5
 
 
-CODIGOS_TERMINAIS = {2, 3, 5}   # falha: startup/identidade (2,3) e identidade da casa (5)
+CODIGOS_TERMINAIS = {2, 3, 5, 6}   # inicializacao, identidade ou limpeza nao confirmada
 CODIGO_SAIDA_CENA = 4           # encerramento esperado (mudanca de cena casa)
 
 
@@ -100,7 +100,7 @@ def neutralizar_e_revalidar(d, ptr_esperado=PTR_PUPPET_ESPERADO) -> bool:
     Ordem obrigatoria (fail-closed):
     1. entry patchado + bytes da cave identicos aos montados (versao/assinatura);
     2. identidade completa do puppet (ptr esperado, sem motivos);
-    SOMENTE entao escreve validade=0 e mailbox2=0, com readback == 0.
+    3. assinaturas de pose, conducao e dispatcher antes de zerar as tres flags.
     Qualquer falha antes da escrita deixa a memoria intocada e recusa a
     recuperacao. O finally do endpoint pode nao rodar (SIGTERM), entao e o
     lancador quem neutraliza.
@@ -119,9 +119,14 @@ def neutralizar_e_revalidar(d, ptr_esperado=PTR_PUPPET_ESPERADO) -> bool:
     except Exception:
         return False
     try:
+        import endpoint_coop
+        if not all(endpoint_coop.destinos_de_limpeza(d).values()):
+            return False
+        pose = endpoint_coop.pose_casa.pose
+        d.write_bytes(pose.MB_ENABLE, bytes(4))
         d.write_bytes(cave.AUX + 0x110, struct.pack(">I", 0))
         d.write_bytes(MAILBOX2_ENABLE, struct.pack(">I", 0))
-        if cave.u32(d, cave.AUX + 0x110) != 0:
+        if cave.u32(d, pose.MB_ENABLE) != 0 or cave.u32(d, cave.AUX + 0x110) != 0:
             return False
         if cave.u32(d, MAILBOX2_ENABLE) != 0:
             return False
@@ -189,7 +194,7 @@ def tentar_recuperar(atual, tentativas, neutralizar, lancar):
     return lancar(), tentativas + 1, True
 
 
-def lancar_par_endpoints(jogos, portas, pares, pasta, sessao, segundos, stdout=None):
+def lancar_par_endpoints(jogos, portas, pares, pasta, sessao, segundos, stdout=None, *, raizes=None, travessia=False):
     """Sobe os dois endpoints com a MESMA sessao (renovacao coordenada)."""
     procs = []
     for j, jogo in enumerate(jogos):
@@ -199,6 +204,10 @@ def lancar_par_endpoints(jogos, portas, pares, pasta, sessao, segundos, stdout=N
                "--port", str(portas[j]), "--peer-port", str(pares[j]),
                "--sessao-id", sessao, "--hz", "60", "--segundos", str(segundos),
                "--max-idade-ms", "350"]
+        if travessia:
+            cmd.append("--ate-porta")
+        if raizes is not None:
+            cmd.extend(["--raiz-exterior", hex(raizes[j])])
         cmd.extend(["--saida", str(pasta / f"movimento_{j}.jsonl")])
         try:
             procs.append(subprocess.Popen(cmd, stdout=stdout))
@@ -289,7 +298,7 @@ def geometria(j):
     return "@ByteArray(" + "".join(f"\\x{v:02x}" for v in dados) + ")"
 
 
-def preparar(dest, j, teste):
+def preparar(dest, j, teste, *, comandos=None):
     for pasta in ("Config", "GameSettings", "GC"):
         shutil.copytree(PERFIL / pasta, dest / pasta)
     cfg = dest / "Config"
@@ -303,7 +312,7 @@ def preparar(dest, j, teste):
         s = p.read_text(encoding="utf-8-sig")
         s = re.sub("^Device = .*$", "Device = DInput/0/Keyboard Mouse",
                    s, count=1, flags=re.M)
-        for lado, tecla in controles(j, teste).items():
+        for lado, tecla in (comandos or controles(j, teste)).items():
             chave = f"{prefixo}/{lado}"
             s, n = re.subn("^" + re.escape(chave) + " = .*$", chave + " = " + tecla,
                            s, count=1, flags=re.M)
@@ -321,8 +330,8 @@ def porta(tipo):
         return sock.getsockname()[1]
 
 
-def iniciar(args, pasta, j, processos):
-    preparar(pasta, j, args.teste)
+def iniciar(args, pasta, j, processos, *, comandos=None):
+    preparar(pasta, j, args.teste, comandos=comandos)
     gdb = porta(socket.SOCK_STREAM)
     cmd = [str(args.dolphin), "-u", str(pasta), "-e", str(args.rom), "-s", str(ESTADO)]
     for op in (f"General.GDBPort={gdb}", "Input.BackgroundInput=True",
