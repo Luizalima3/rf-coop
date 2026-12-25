@@ -8,5 +8,5 @@ amostras com erro: 0
 cpu: monitor={'n': 150, 'min': 0.2344, 'mediana': 0.2344, 'max': 0.2344}  dolphin_total_s=32.391
 inicio: 2026-12-11T17:58:16.973  fim: 2026-12-11T17:58:46.774
 eventos registrados: 0
-json: C:\Users\JAN\rf coop\00-comum\evidencias\spawn_pc07_controlado\monitor_transicao_20261211_175846.json
+json: 00-comum\evidencias\spawn_pc07_controlado\monitor_transicao_20261211_175846.json
 sha256: da3c4e3959a1dccfb05a904ad0a00c34f68362be7447324f3468d81c0283964b

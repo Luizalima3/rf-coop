@@ -1,5 +1,5 @@
 RF-COOP — RELATÓRIO AUTOMÁTICO DE DIAGNÓSTICO
-JSON: C:\Users\JAN\rf coop\00-comum\evidencias\spawn_pc07_controlado\diag_etapa1_auto_20261211_164352.json
+JSON: 00-comum\evidencias\spawn_pc07_controlado\diag_etapa1_auto_20261211_164352.json
 SHA256: 18c30ea7b8c1c36dfc456597235d00a3421202602b44ea17bb6e09e3a9b79217
 Frames: [14677, 14677, 14677]
 Jogo rodando: False

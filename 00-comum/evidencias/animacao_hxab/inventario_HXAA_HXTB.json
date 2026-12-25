@@ -1,6 +1,6 @@
 {
  "PC00N.Hvb": {
-  "arquivo": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N.Hvb",
+  "arquivo": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N.Hvb",
   "tamanho": 8960,
   "magic": "HXAA0001",
   "cabecalho": [
@@ -1165,7 +1165,7 @@
   ]
  },
  "PC00N.Hvt": {
-  "arquivo": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N.Hvt",
+  "arquivo": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N.Hvt",
   "tamanho": 262304,
   "magic": "HXTB0001",
   "cabecalho": [
@@ -18578,7 +18578,7 @@
   ]
  },
  "PC07N_L.Hvb": {
-  "arquivo": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L.Hvb",
+  "arquivo": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L.Hvb",
   "tamanho": 8768,
   "magic": "HXAA0001",
   "cabecalho": [
@@ -19727,7 +19727,7 @@
   ]
  },
  "PC07N_L.Hvt": {
-  "arquivo": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L.Hvt",
+  "arquivo": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L.Hvt",
   "tamanho": 147680,
   "magic": "HXTB0001",
   "cabecalho": [

@@ -9,5 +9,5 @@ bloco5: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 classe: a=0 b=0 -> 0x1B
 lista: count=1 real=1 consistente=True
 subobjetos Raguna x historico compativeis: True
-json: C:\Users\JAN\rf coop\00-comum\evidencias\spawn_pc07_controlado\diag_etapa1_dinamico_20261211_165019.json
+json: 00-comum\evidencias\spawn_pc07_controlado\diag_etapa1_dinamico_20261211_165019.json
 sha256: 01c03a45db881af5f14347abf49b07e81612cc82f2bedd7447647398ba7011cb

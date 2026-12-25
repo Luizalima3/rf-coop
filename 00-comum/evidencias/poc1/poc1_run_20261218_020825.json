@@ -1,6 +1,6 @@
 {
   "quando": "2026-12-18T02:08:24",
-  "backup": "C:\\Users\\JAN\\rf coop\\00-comum\\evidencias\\poc1\\backup_canal1_20261218_020824.json",
+  "backup": "00-comum\\evidencias\\poc1\\backup_canal1_20261218_020824.json",
   "escrito": [
     "0x803C08BF = 01",
     "0x803C08D8 = 0.0",

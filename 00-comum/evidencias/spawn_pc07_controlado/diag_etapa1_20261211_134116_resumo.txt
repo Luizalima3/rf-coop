@@ -57,5 +57,5 @@
     "veredicto_integridade": "VALIDO_COM_RESSALVAS"
   }
 }
-json: C:\Users\JAN\rf coop\00-comum\evidencias\spawn_pc07_controlado\diag_etapa1_20261211_134116.json
+json: 00-comum\evidencias\spawn_pc07_controlado\diag_etapa1_20261211_134116.json
 sha256: 3961536af1e5c55f34de75b42cd1d59fb9400ad02e4944adc5daca329ed965d5

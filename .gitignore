@@ -201,3 +201,8 @@ Thumbs.db
 00-comum/evidencias/controller_v2/buffer_nome_talk_*.json
 00-comum/evidencias/controller_v2/captura_*.json
 00-comum/evidencias/controller_v2/diff_*.json
+
+# T108 - telemetria privada, inclusive subpastas da travessia
+**/evidencias/**/endpoint_*.json
+00-comum/evidencias/controller_v2/dupla_*/
+00-comum/evidencias/controller_v2/prova_externa_*.json

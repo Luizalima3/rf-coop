@@ -1,6 +1,6 @@
 {
  "PC00N.Hvt": {
-  "arquivo": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N.Hvt",
+  "arquivo": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC00N.Hvt",
   "sha256": "230c1d01b91924fe0d773d16f65d7177d12a9ea57b7b523bfe826425201c4293",
   "tamanho": 262304,
   "magic": "HXTB0001",
@@ -33,7 +33,7 @@
   ]
  },
  "PC07N_L.Hvt": {
-  "arquivo": "C:\\Users\\JAN\\rf coop\\01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L.Hvt",
+  "arquivo": "01-engenharia-reversa\\assets\\dat_extraido\\Chara\\PC07N_L.Hvt",
   "sha256": "d9b80965aa3c4934f0b2b1839fce41433ecc84b489bd8777d288e0ea0bdf22c7",
   "tamanho": 147680,
   "magic": "HXTB0001",
