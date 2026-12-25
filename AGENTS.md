@@ -18,9 +18,9 @@ Slot 0 recebeu movimento na T83. Corpo renderizado pendente. Slot 5 experimental
 7. Não considerar `class_id = 0x23` como prova de Raguna renderizável.
 8. Não misturar ModernGekko com códigos Gecko; são frentes diferentes.
 9. Não escrever em ROM, save, memória do jogo ou cave sem backup, plano de reversão e
-   **autorização explícita do usuário por operação** (escritas autorizadas até hoje:
-   mailbox2 do puppet, tabela de classe do slot 5, hook de spawn; sempre com
-   backup + rollback validado).
+   **autorização explícita do usuário para aquela operação, nesta sessão**. Nenhuma
+   autorização passada — inclusive operações registradas como realizadas — autoriza
+   nova escrita.
 10. Não fazer commit/push sem relatório e autorização.
 11. Materiais proprietários (`sys/`, `disc/`, `rom_extraida/`, `dat_extraido/`,
     `decomp_ruf/functions/`) permanecem locais e fora do Git.
@@ -31,11 +31,9 @@ Slot 0 recebeu movimento na T83. Corpo renderizado pendente. Slot 5 experimental
     (ver `00-comum/docs/organizacao/REGRAS_ORGANIZACAO_ARQUIVOS.md`).
 14. Central de documentação única: `00-comum/docs/` (índice em `00-comum/docs/INDEX.md`).
     Não criar segunda pasta `docs/` na raiz.
-15. Não abrir/fechar Dolphins automaticamente; cada Dolphin tem PID explícito e
-    perfil próprio (`perfis/dolphin1`, `dolphin2`). **Exceção (22/12/2026): o
-    usuário autorizou explicitamente o agente a reiniciar o Dolphin nesta sessão**
-    (para liberar o stub GDB). A autorização vale por sessão e deve ser citada no
-    registro da operação.
+15. Não abrir/fechar/reiniciar Dolphins automaticamente; cada operação exige
+    autorização explícita atual, PID explícito e perfil próprio (`perfis/dolphin1`,
+    `dolphin2`). Autorizações antigas não se aplicam a sessões posteriores.
 16. Não executar `sincronizar_puppet.py` / `endpoint_coop.py` sem autorização:
     podem escrever posição, pose, yaw e comandos de movimento.
 17. Scripts de leitura usam `SessaoLeitura` (`00-comum/ferramentas/debug/`),

@@ -1,6 +1,8 @@
 # Log de tentativas (uma mudanca por linha)
 
-**T108** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](investigacao/TAREFA_108_RECONCILIACAO.md)
+**T109** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
+
+- 2026-12-25 | T109 — reconciliação documental, sem Dolphin e sem escrita: README alinhado ao bloco T108 (seção Estado atual não termina mais na T96; marcos distinguem receber movimento no slot 0 de corpo renderizado; próximos passos seguem a T108; diferença offline/loopback/rede real explicada); INDEX com "Fontes Técnicas Atuais", Gates e Progresso 32% marcados como históricos; AGENTS.md da raiz sem autorizações antigas (exceção de 22/12 removida; nenhuma autorização passada vale para operação nova); `planos/LEIA-ME.md` com Memory-Sync como frente técnica atual e ModernGekko descrito como frente separada; `INDICE_CONTINUIDADE_IA.md` enxuto (27 linhas) com histórico completo movido para `historico/HISTORICO_CONTINUIDADE_IA.md`. | PASS (offline, apenas documentos) | `ESTADO_CONSOLIDADO.md` (bloco T109); `historico/HISTORICO_CONTINUIDADE_IA.md` | nenhuma — revisão documental
 
 T105 — saneamento e auditor em `2e65b948` e `101f957b`. T107 — relatório e implementação experimental em `2943fcb1`. T108 — revisão offline dos slots, travessia e publicação. Sem nova execução no Dolphin.
 

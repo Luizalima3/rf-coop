@@ -25,25 +25,28 @@ O RF-Coop é um projeto de modding e engenharia reversa para **Rune Factory: Fro
 
 Há uma POC real de sincronização bidirecional XYZ demonstrada durante 180 segundos. O endpoint lê a posição autoritativa do jogador local, recebe a posição remota e aplica XYZ ao puppet pela mailbox2; valida PID explícito, identidade do ator, vtable `0x80363E80`, estado vivo e raiz visual. **O endpoint não cria o puppet**: ele precisa já existir e ser válido no slot 5.
 
-Esta POC prova sincronização de posição, não um jogo cooperativo completo. As duas instâncias mantêm seus próprios saves e mundos; não há autoridade ou reconciliação de cena/progressão compartilhada. Estado e evidências atualizados: [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md), [`00-comum/docs/INDICE_CONTINUIDADE_IA.md`](00-comum/docs/INDICE_CONTINUIDADE_IA.md) e [`00-comum/docs/investigacao/SESSAO_18_12_DOIS_DOLPHINS.md`](00-comum/docs/investigacao/SESSAO_18_12_DOIS_DOLPHINS.md).
+Esta POC prova sincronização de posição, não um jogo cooperativo completo. As duas instâncias mantêm seus próprios saves e mundos; não há autoridade ou reconciliação de cena/progressão compartilhada. Estado e evidências atualizados: [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md) e [`00-comum/docs/investigacao/SESSAO_18_12_DOIS_DOLPHINS.md`](00-comum/docs/investigacao/SESSAO_18_12_DOIS_DOLPHINS.md).
 
 ## Roteiro para multiplayer jogável
 O objetivo de longo prazo é permitir que duas pessoas cooperem com personagens próprios e um mundo coerente. A arquitetura atualmente demonstrada usa dois Dolphins, portanto “mundo compartilhado” ainda é requisito de produto, não funcionalidade implementada.
 
 | Marco | Estado real |
 |---|---|
-| Instâncias e controles independentes | Demonstrado em dois perfis Dolphin |
-| Bridge UDP e troca bidirecional XYZ | POC real, teste simultâneo de 180 s |
-| Puppet local | Construído pela rota nativa do jogo (`FUN_800A4340`) nas duas instâncias (T58); o endpoint valida, mas não cria |
-| Orientação e animação remotas | Sincronizadas entre as duas instâncias em teste local (T58, canal RFP1: pose + yaw); não validadas em rede real |
-| Puppet reproduzível e ciclo de vida seguro | Construção nativa comprovada e reprodutível (T58); destruição/ciclo de vida seguro ainda bloqueado (T59) |
-| Colisão, interação e ações cooperativas | Não implementadas como jogador remoto |
+| Infraestrutura de comunicação | Dois Dolphins locais trocam posição, orientação e pose por UDP |
+| Personagem remoto | PC00N no slot 5 representa o outro jogador, mas continua sendo um NPC |
+| Movimentação do jogador local | Destino de movimento identificado na T83 (setter `0x800661F4` escreve a posição do slot 0) |
+| Identidade do corpo renderizado | Pendente — ainda não há evidência correlacionada de que o modelo desenhado corresponde ao slot 0 ou ao slot 7 |
+| Travessia da pousada para o exterior | Experimental — ensaio automatizado analisado na T108; retorno e repetição segura não demonstrados |
+| Gameplay cooperativo (ataques, itens visíveis, interações, progresso) | Não implementado |
 | Mundo/save compartilhado e transições | Não implementados |
 | HUD/câmera para duas pessoas | Sem solução definida |
 
-Cada marco precisa de validação apropriada: os testes offline não provam comportamento visual ou funcionamento dentro do Dolphin.
+Cada marco precisa de validação apropriada: os testes offline não provam comportamento visual ou funcionamento dentro do Dolphin. Estado técnico e evidências: [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md).
 
 ## Estado atual
+> **T108 (25/12/2026) — estado corrente:** dois Dolphins locais trocam posição, orientação e pose. O avatar remoto é um NPC PC00N no slot 5. A T83 mediu movimento no slot 0. A identidade do corpo renderizado permanece pendente. O slot 7 não está confirmado como jogador. O segundo Player Object segue suspenso. A travessia experimental pousada → exterior do s05 manteve os processos e renovou a sessão UDP em um ensaio com registros locais; retorno, reuso repetido sem crescimento, colisões confiáveis, item visível, ataque nativo e mundo compartilhado continuam pendentes. `REUTILIZACAO_SLOT5_COMPROVADA = False`. Detalhe: [`00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md`](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md).
+
+### Registros anteriores à T108 (histórico)
 > **T96 (24/12/2026):** análise offline das evidências T94: tráfego UDP foi recebido/aceito, mas não houve mailbox absoluta (esperado com `--conducao`; a telemetria antiga não registra consumo da AUX); frame remoto registrado fixo em 14671, posição do puppet sem alteração nas capturas. Encontrado bug na cave T93: o mesmo delta válido podia ser reconsumido a cada frame. Corrigido offline: consumo uma vez por sequência, contador em AUX+0x120 e publicação validity-last. 18 testes focados passaram; cave nova não foi instalada nem validada no Dolphin. E2E dois Dolphins continua pendente. Relatório: `00-comum/docs/investigacao/TAREFA_96_CONSUMO_SEQ_UNICA_CAVE_E_AUDITORIA_E2E.md`.
 > **T94 (24/12/2026):** a tentativa E2E com dois Dolphins foi bloqueada antes do teste: lado A relatado pausado no frame 14671 e perfil dolphin3 em tela verde. Não há log/captura suficiente para causa raiz; nenhum perfil/savestate/cache foi alterado nesta auditoria. T93 continua demonstrada somente em uma instância com driver; E2E real permanece pendente. Próximo: confirmar comando/PIDs/logs, subir dois jogos estáveis e validar frame, controle e puppet antes de instalar a cave. Detalhe: `00-comum/docs/investigacao/TAREFA_94_TENTATIVA_E2E_REDE_CAVE_E_DOLPHIN.md`.
 > **T93 (24/12/2026):** a cave de condução ganhou um **modo delta** alimentado pela rede: o endpoint RFCP deriva o deslocamento por pacote, escreve na mailbox (com validade/sequência/timeout) e desliga a antiga posição absoluta. Em uma instância, um driver simulando o endpoint moveu o puppet e ele **parou no timeout**, com a identidade intacta. Falta o teste real com dois Dolphins de ponta a ponta. Detalhe: `00-comum/docs/investigacao/TAREFA_93_INTEGRACAO_REDE_CAVE.md`.
@@ -78,11 +81,14 @@ Cada marco precisa de validação apropriada: os testes offline não provam comp
 | Endpoint | PID explícito; lê posição local e escreve somente mailbox2 do puppet remoto após validações |
 | Criação do puppet pelo endpoint | Não existe; requer ator previamente vivo/válido no slot 5 |
 | Construção/reutilização segura do slot 5 | Construção comprovada; reutilização não; `REUTILIZACAO_SLOT5_COMPROVADA = False`; guardas offline em `core/seguranca_slot5.py` (T59) |
-| Animação, orientação e ações do puppet | Animação e orientação sincronizadas entre instâncias (T58); ações não implementadas |
+| Animação, orientação e ações do puppet | Animação e orientação sincronizadas entre instâncias em teste local (T58); ações não implementadas |
+| Corpo renderizado do jogador local | Pendente — T108: sem captura correlacionada associando o modelo desenhado aos slots 0 ou 7 |
 | Mundo/save coerentes entre instâncias | Não implementados |
 | Debugger Dolphin DAP | MCP preparado; fork DAP ainda sem build/handshake real (MSVC/Qt ausentes no ambiente registrado) |
 
 O mapa externo de recompilação e os achados estáticos ajudam a orientar investigação, mas endereço ou nome coincidente não prova semântica. A Tarefa 53 não localizou o laço de fetch/decode dos scripts; não interpretar bytes de comando isolados. A Tarefa 55 corrigiu a comparação modular da sequência u32 RFCP e a Tarefa 56 adicionou o smoke test UDP bidirecional em loopback; a Tarefa 58 fechou a construção nativa do puppet e a sincronização de pose/yaw entre instâncias; a Tarefa 59 adicionou guardas offline do ciclo de vida (**718 testes offline**). A Tarefa 57 (auditoria estratégica) mantém a frente Memory-Sync como principal e aponta o puppet reproduzível como o gargalo real.
+
+Diferença entre os tipos de teste: **teste local/offline** valida lógica Python sem Dolphin; **loopback** valida UDP entre processos na mesma máquina sem jogo; **rede real** (outro computador/Internet) nunca foi validada. Afirmar "sincronizado" sem especificar o tipo de teste é impreciso.
 
 **Não comprovado como multiplayer jogável:** segundo personagem autônomo, animação/ações remotas, colisão cooperativa, mundo compartilhado, progressão comum, transições de área, HUD/câmera para dois jogadores ou instalação/release para usuários.
 
@@ -136,7 +142,7 @@ Toda a documentação técnica fica em `00-comum/docs/`.
 - 📌 [Estado consolidado](00-comum/docs/ESTADO_CONSOLIDADO.md) — o retrato mais atual do projeto
 - 🗂️ [Índice da documentação](00-comum/docs/INDEX.md) — mapa de todos os documentos
 - 🧠 [Conhecimento técnico consolidado](00-comum/docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md)
-- 🧭 [Índice de continuidade](00-comum/docs/INDICE_CONTINUIDADE_IA.md) — como retomar o trabalho
+- 🧭 [Índice de continuidade](00-comum/docs/INDICE_CONTINUIDADE_IA.md) — como retomar o trabalho (versão enxuta da T109; histórico completo em `00-comum/historico/HISTORICO_CONTINUIDADE_IA.md`)
 
 **Auditorias principais:**
 
@@ -159,16 +165,14 @@ Toda a documentação técnica fica em `00-comum/docs/`.
 - Não use nada deste repositório em um save importante.
 
 ## Próximos passos da frente ativa
-A T92 demonstrou condução contínua do puppet pelo integrador nativo; a T93 conectou uma mailbox delta ao endpoint e demonstrou movimento/parada por timeout em uma instância com driver. A tentativa T94 de teste real com dois Dolphins foi bloqueada por problemas de inicialização/pausa antes de exercitar o caminho. Consulte o estado consolidado e o relatório T94 antes de qualquer operação.
+A T108 recompilou e auditou o estado corrente. O próximo marco definido é **correlacionar desenho, raiz e movimento dos slots 0 e 7 no mesmo quadro**, para decidir qual ator é o corpo renderizado, antes de avançar para protocolo ou cave de ataque. Detalhe: [`00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md`](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md).
 
 | Prioridade | Objetivo | Bloqueio/critério |
 |---|---|---|
-| 1 | Preparar duas instâncias jogáveis e reproduzir o boot | Rodar `preflight_dois_dolphins.py` para conferir perfis/savestates/GDB/logs/processos/portas; depois registrar comando, PID e validar visualmente frame, jogo e controle. O preflight não prova boot; não mexer em perfil/savestate/cache sem autorização específica |
-| 2 | Confirmar controle local, cena/mapa e puppet válido nas duas instâncias | Frames avançando, controle realmente recebido, identidade completa do puppet e mesma referência de mundo; sem cave ainda |
-| 3 | Validar T93 ponta-a-ponta: RFCP real → endpoint `--conducao` → cave → integrador | Cave instalada no receptor com backup/rollback e autorização; mesma sessão, portas/origem corretas, mailbox absoluta desativada |
-| 4 | Matriz de comportamento da condução remota | Caminhar, parar/timeout, mudar direção, perda/retomada de pacotes, identidade e colisão curta; separar fatos medidos de hipóteses |
-| 5 | Revalidar ciclo de vida e slot 5 | `REUTILIZACAO_SLOT5_COMPROVADA` continua False; não declarar segurança por causa de movimento bem-sucedido |
-| 6 | Avançar animação/ações e mundo coerente | Após E2E de movimento; não voltar a investigar movimento já demonstrado em T92/T93 |
+| 1 | Captura correlacionada dos slots 0 e 7 | No mesmo frame e cena: caminhada, ponteiros, raízes e matrizes, além do objeto submetido ao desenho e uma captura visual; repetir parado e em movimento, com slot 5 como controle distinto |
+| 2 | Identificar ator e alcance da tabela global | Seguir a cadeia até a raiz usada no desenho; se apontar para outro objeto, registrar a relação de cópia em vez de atribuir a malha por proximidade; enumerar consumidores de `DAT_8049B004 + grupo*0x38 + componente*4` |
+| 3 | Revalidar ciclo de vida e slot 5 | `REUTILIZACAO_SLOT5_COMPROVADA` continua False; retorno e repetição da travessia não demonstrados |
+| 4 | Só então avançar animação/ataque | Após provar o ator, o ID e o isolamento do grupo; nenhuma autorização de escrita é herdada de sessões anteriores |
 
 ## Avisos e créditos
 

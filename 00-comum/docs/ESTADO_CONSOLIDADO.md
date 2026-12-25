@@ -1,5 +1,9 @@
 # Estado consolidado do RF-Coop
 
+## T109 — reconciliação documental (25/12/2026)
+
+Revisão apenas documental, sem Dolphin, sem escrita em RAM/ROM/save e sem mudança de código. Alinhados ao bloco T108 abaixo: README (Estado atual, marcos, próximos passos), INDEX (seções "Fontes Técnicas Atuais", Gates e Progresso marcadas como históricas; métrica de 32% sem definição vigente), AGENTS.md da raiz (autorizações antigas não valem para sessões novas), `planos/LEIA-ME.md` (frente ativa = Memory-Sync; ModernGekko é frente separada) e `INDICE_CONTINUIDADE_IA.md` (enxuto; histórico completo movido para `00-comum/historico/HISTORICO_CONTINUIDADE_IA.md`). Nenhuma conclusão técnica da T108 foi alterada.
+
 ## T108 — estado corrente
 
 Dois Dolphins locais trocam posição, orientação e pose. O avatar remoto é um NPC PC00N no slot 5. A T83 mediu movimento no slot 0. A identidade do corpo renderizado permanece pendente. O slot 7 não está confirmado como jogador. O segundo Player Object segue suspenso.

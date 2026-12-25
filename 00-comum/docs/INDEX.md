@@ -9,7 +9,7 @@
 Prioridades antigas são históricas.
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-24 · **Versão:** 2.9
+> **Última atualização:** 2026-12-25 (T109) · **Versão:** 3.0 · **Estado corrente:** [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) (bloco T108)
 > **Projeto:** RF-Coop — POC Memory-Sync para Rune Factory Frontier NTSC-U<br>
 > **Arquitetura ativa:** dois Dolphins independentes + bridge UDP + puppet local; não é multiplayer jogável ainda
 
@@ -20,7 +20,7 @@ Prioridades antigas são históricas.
 | Arquivo | Descrição | Prioridade |
 |---------|-----------|------------|
 | `ESTADO_CONSOLIDADO.md` | **Estado atual enxuto** — o que funciona, o que está pendente, próximos passos | 🔴 **LEIA PRIMEIRO** |
-| `INDICE_CONTINUIDADE_IA.md` | Estado corrente curto e como retomar a frente Memory-Sync | 🔴 Entrada rápida |
+| `INDICE_CONTINUIDADE_IA.md` | Estado corrente curto e como retomar a frente Memory-Sync (enxuto desde a T109; histórico completo em `00-comum/historico/HISTORICO_CONTINUIDADE_IA.md`) | 🔴 Entrada rápida |
 | `PLANO_CONTINUACAO_RF_COOP.md` | Plano histórico detalhado (fases T1–T7) — **não ativo** | 🟢 Histórico |
 | `RECONCILIACAO_ESTADO_REPOSITORIO.md` | Estado do git, arquivos, divergências resolvidas | 🟡 Importante |
 | `RECONCILIACAO_DOCS_PASTA_LEGADO.md` | Reconciliação da pasta `docs/` (legado) com `00-comum/docs/` | 🟡 Importante |
@@ -50,7 +50,7 @@ Prioridades antigas são históricas.
 00-comum/docs/
 ├── INDEX.md                      ← Este arquivo
 ├── ESTADO_CONSOLIDADO.md         # Estado atual (entrada principal)
-├── INDICE_CONTINUIDADE_IA.md     # Estado corrente curto / retomada
+├── INDICE_CONTINUIDADE_IA.md     # Estado corrente curto / retomada (histórico completo em 00-comum/historico/)
 ├── PLANO_CONTINUACAO_RF_COOP.md  # HISTÓRICO (não ativo; ver PLANO_IMPLEMENTACAO_SEGUNDO_PLAYER)
 ├── RECONCILIACAO_ESTADO_REPOSITORIO.md
 ├── LOG.md                        # Histórico cronológico
@@ -261,10 +261,12 @@ Prioridades antigas são históricas.
 
 ---
 
-## 🎯 Fontes Técnicas Atuais (14/12/2026)
+## 🎯 Fontes Técnicas Atuais — HISTÓRICO (14/12/2026, pré-T108)
 
-> Em caso de divergência, vale o documento mais recente desta lista. Os antigos
-> permanecem como histórico, com anotação de SUPERADO quando contraditórios.
+> ⚠️ **Esta tabela é histórica** e descreve a organização documental de 14/12/2026,
+> antes da T108. Em divergência com o bloco T108 do `ESTADO_CONSOLIDADO.md`, vale o
+> bloco T108. As linhas de movimento do Player e de identidade do corpo renderizado,
+> em particular, foram supersedidas pela T108 (identidade do corpo renderizado pendente).
 
 | Assunto | Fonte atual | Documentos históricos superados |
 |---|---|---|
@@ -300,7 +302,11 @@ Prioridades antigas são históricas.
 
 ---
 
-## 📌 Gates Oficiais (Status Atual)
+## 📌 Gates Oficiais — HISTÓRICO (pré-T108)
+
+> Os gates abaixo foram definidos para a frente do segundo Player Object, encerrada.
+> Gates válidos hoje: `REUTILIZACAO_SLOT5_COMPROVADA = False` e a identidade do
+> corpo renderizado pendente (ver `ESTADO_CONSOLIDADO.md`, bloco T108).
 
 | Gate | Status | Evidência Necessária |
 |------|--------|---------------------|
@@ -322,7 +328,11 @@ Prioridades antigas são históricas.
 
 ---
 
-## 📊 Progresso Resumido
+## 📊 Progresso Resumido — HISTÓRICO (métricas de 14/12/2026)
+
+> A métrica de **32%** abaixo não tem definição compatível com o estado atual e é
+> histórica. O estado funcional real está descrito no bloco T108 do
+> `ESTADO_CONSOLIDADO.md`; não há métrica percentual oficial vigente.
 
 | Métrica | Valor |
 |---------|-------|
@@ -331,10 +341,10 @@ Prioridades antigas são históricas.
 | Testes CLI (mock/offline) | ✅ 141/141 PASS (execução local, sem CI) |
 | Validação dinâmica (Dolphin) | ⚠️ sessões registradas; nenhum gate oficial confirmado |
 | Gates oficiais | **Todos False** |
-| Progresso funcional oficial | **32%** |
+| Progresso funcional oficial | **32%** (histórico, sem definição vigente) |
 
 ---
 
-> **Última atualização:** 2026-12-15  
+> **Última atualização:** 2026-12-25 (T109)
 > **CLI:** `rfcoop-cli` v0.2.0 — 82 testes passando  
 > **Repositório:** `https://github.com/Luizalima3/rf-coop`

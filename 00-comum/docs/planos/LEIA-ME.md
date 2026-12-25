@@ -14,12 +14,19 @@
 
 ## Como usar
 
-1. **ModernGekko (caminho ativo):** `02-implementacao/B-modernegekko/rfcoop/COOP_2_JANELAS.bat`
-   (host/guest via UDP + automação por arquivos). Ver `README.md` dessa pasta.
-2. **Dolphin (histórico/validação):** scripts em `02-implementacao/C-dolphin/`.
-   Antes de qualquer injeção, use `inject_hook.py --verify` (somente leitura).
+1. **Memory-Sync com dois Dolphins (frente técnica atual):** consulte primeiro
+   `../ESTADO_CONSOLIDADO.md` e `../../REFERENCIAS.md`. A arquitetura demonstrada
+   troca dados por UDP entre instâncias independentes; o puppet local continua
+   experimental e não constitui multiplayer jogável. Scripts e evidências Dolphin
+   ficam em `02-implementacao/C-dolphin/`.
+2. **ModernGekko:** subprojeto/frente separada em
+   `02-implementacao/B-modernegekko/`; não é a implementação da arquitetura
+   Memory-Sync com Dolphins e seus estados não devem ser combinados.
 3. **Engenharia reversa:** sondas em `01-engenharia-reversa/sondas/` e decompilação em
    `01-engenharia-reversa/decomp/decomp_ruf/`.
+
+A descrição de planos, scripts ou validações abaixo é referência de organização,
+não muda o estado técnico consolidado nem autoriza execução ou escrita.
 
 ## Regra de ouro
 
