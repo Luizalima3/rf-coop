@@ -13,7 +13,9 @@ PUPPET = 0x929E8CE0
 
 
 def bases(d, raiz_puppet=0x92A07FC0):
-    # O corpo jogavel e o slot 0 de vtable propria. A flag NPC nao define sua vida.
+    # Slot 0 (vtable 0x803500D0) recebeu movimento na captura T83. A T108
+    # rebaixou isso: receber escrita nao prova que este ator e o corpo
+    # renderizado — identidade visual pendente. Nao reafirmar como fato.
     for slot, ator, vt, raiz in [(0, JOGADOR, 0x803500D0, 0x929FC940),
                                  (5, PUPPET, 0x80363E80, raiz_puppet)]:
         if (pose._u32(d, pose.POOL + slot * 4) != ator or pose._u32(d, ator) != vt

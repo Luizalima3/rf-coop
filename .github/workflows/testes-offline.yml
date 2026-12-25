@@ -1,0 +1,33 @@
+name: Testes offline
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instala pytest
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Roda a suíte offline (00-comum/ferramentas/tests)
+        working-directory: 00-comum/ferramentas
+        run: python -m pytest tests -q
+
+      - name: py_compile dos módulos alterados pela ponte
+        run: |
+          python -m py_compile \
+            02-implementacao/C-dolphin/ponte-real/endpoint_coop.py \
+            02-implementacao/C-dolphin/ponte-real/pose_casa.py
+
+      - name: git diff --check (whitespace)
+        run: git diff --check

@@ -14,7 +14,7 @@
 
 1. Leia o bloco T108 do [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) — prevalece sobre qualquer registro datado.
 2. Regras de sessão: [AGENTS.md da raiz](../../../AGENTS.md) (autorizações antigas não valem; nenhuma escrita sem autorização explícita nesta sessão).
-3. Histórico cronológico de T52–T108: [`historico/HISTORICO_CONTINUIDADE_IA.md`](../historico/HISTORICO_CONTINUIDADE_IA.md) — **todos os registros ali são históricos**.
+3. Histórico cronológico de T52–T108: [`../historico/HISTORICO_CONTINUIDADE_IA.md`](../historico/HISTORICO_CONTINUIDADE_IA.md) — **todos os registros ali são históricos**.
 4. Antes de qualquer operação no Dolphin ou escrita em memória, confirme autorização explícita do usuário **nesta sessão**.
 
 ## Erros a não repetir

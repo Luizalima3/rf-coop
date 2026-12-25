@@ -1,4 +1,4 @@
-"""Endpoint UDP do coop: envia o jogador local e aplica o remoto na mailbox2.
+"""Endpoint UDP do coop: envia o jogador local e aplica o remoto na condução.
 
 Cada endpoint roda um processo, conectado a UMA instância (PID explícito):
   1. identifica o jogador local por correlação (ou aceita --slot validado) e
@@ -7,22 +7,16 @@ Cada endpoint roda um processo, conectado a UMA instância (PID explícito):
   3. lê a posição autoritativa com coerência entre frames e envia pacotes
      `protocolo_coop` a --hz;
   4. recebe datagramas, valida ORIGEM (IP/porta do par), sessão, jogador,
-     sequência e atraso, e aplica SOMENTE a mailbox2 do puppet local;
-  5. se os pacotes pararem (Receptor.remoto() == None), desativa a mailbox2 -
+     sequência e atraso, e publica o delta na AUX_CONDUCAO (cave T92/T93);
+  5. se os pacotes pararem (Receptor.remoto() == None), desativa a condução -
      nunca continua aplicando posição antiga;
-  6. ao encerrar: mailbox2 desativada, SessaoLeitura fechada e DME un_hook.
+  6. ao encerrar: condução desativada, SessaoLeitura fechada e DME un_hook.
 
-Métricas separadas: datagramas recebidos, únicos aceitos, sequências
-efetivamente aplicadas, ciclos de escrita da mailbox, rejeições por motivo,
-tempo desde o último pacote e erro desejado x real do puppet.
+Regiões escritas (modo condução, padrão desta ponte):
+  - AUX_CONDUCAO+0x100 (vetor delta), +0x114 (sequência) e +0x118 (flag de
+    consumo) — a cave T92/T93 integra o delta ao puppet a cada frame.
 
-Uso (dois terminais; --sessao-id igual nos dois):
-    python endpoint_coop.py --pid 28160 --jogador 0 --slot 0 --port 9001 \
-        --peer-port 9002 --sessao-id teste1 --segundos 180
-    python endpoint_coop.py --pid 15340 --jogador 1 --slot 0 --port 9002 \
-        --peer-port 9001 --sessao-id teste1 --segundos 180
-
-Nada é gravado no save; a única escrita no jogo é a mailbox2.
+Nada é gravado no save.
 """
 from __future__ import annotations
 
