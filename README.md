@@ -18,7 +18,7 @@ O RF-Coop é uma pesquisa de engenharia reversa e desenvolvimento que busca adic
 
 O projeto é uma **prova de conceito funcional**, não um produto acabado:
 
-- ✅ **Demonstrado:** dois Dolphins locais trocando posição, orientação e pose por rede; o jogador remoto aparece na tela do outro como um personagem-puppet sincronizado.
+- ✅ **Demonstrado (prova de conceito anterior):** dois Dolphins locais trocaram posição, orientação e pose por rede, com o jogador remoto aparecendo como um personagem-puppet. Essa prova usou um caminho de sincronização anterior — ela **não** é a validação da ponte atual de ponta a ponta (ver tabela abaixo).
 - ✅ **Demonstrado:** o personagem do jogador local foi identificado no mecanismo de desenho do jogo, e a seleção nativa de animações por ator foi delimitada.
 - ✅ **Verificado automaticamente:** suíte de testes offline com integração contínua verde (detalhes na documentação técnica).
 - 🚧 **Em desenvolvimento:** animação remota completa com duas pessoas controlando ao mesmo tempo; transições de cena seguras e repetíveis para os dois jogadores.
@@ -32,11 +32,12 @@ Somente o que tem evidência registrada no repositório:
 
 | Capacidade | Estado |
 |---|---|
-| Comunicação entre duas instâncias do jogo na mesma máquina | ✅ Demonstrado em teste local |
-| Posição e orientação do outro jogador refletidas na própria tela | ✅ Demonstrado |
-| Pose do personagem remoto reproduzida (personagem-puppet) | ✅ Demonstrado |
-| Animação remota nativa controlada pelo jogador remoto | 🚧 Em investigação — é a próxima entrega técnica |
+| Comunicação entre duas instâncias do jogo na mesma máquina (POC anterior) | ✅ Demonstrado em teste local |
+| Posição e orientação do outro jogador refletidas na própria tela (POC anterior) | ✅ Demonstrado |
+| Pose do personagem remoto reproduzida (personagem-puppet, POC anterior) | ✅ Demonstrado |
+| Ponte atual completa — transporte → endpoint → mecanismo de movimento, entre dois Dolphins | 🚧 **Pendente**: cada parte foi demonstrada isoladamente; o fluxo completo ainda não |
 | Jogar em dois computadores diferentes (rede local) | ⏳ Pendente de validação |
+| Animação remota nativa controlada pelo jogador remoto | 🚧 Em investigação — é a próxima entrega técnica |
 | Diálogos, itens, coleta e combate cooperativos | ⏳ Não implementado |
 | Mundo e progresso compartilhados entre os jogadores | ⏳ Não implementado |
 

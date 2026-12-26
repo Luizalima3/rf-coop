@@ -6,7 +6,8 @@
 > documental) foi movido de `manual/` para cá, **sem alteração de conteúdo**.
 >
 > **Não utilize estes capítulos como fonte de implementação sem revalidar
-> cada afirmação.** Eles contêm água fechada da época — descrições de
+> cada afirmação.** Eles contêm um retrato do conhecimento disponível na
+> época — descrições de
 > ferramentas, endereços e estratégias superados (ex.: tratamento antigo de
 > `0x804B9F14` e `0x8003CE20`, criação de atores e a arquitetura de dois
 > jogadores então imaginada).

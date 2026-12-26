@@ -1,14 +1,14 @@
 # ESTADO_ATUAL.md — REGISTRO HISTÓRICO DE SESSÕES (LEGADO)
 
-> ⚠️ **ESTE ARQUIVO É UM REGISTRO HISTÓRICO PRESERVADO**  
-> **Não reflete o estado atual do projeto.**  
-> **Para o estado corrente a partir da T108, veja:** [`ESTADO_CONSOLIDADO.md`](../docs/ESTADO_CONSOLIDADO.md)  
-> **Para o índice oficial, veja:** [`INDEX.md`](../docs/INDEX.md)  
+> ⚠️ **ESTE ARQUIVO É UM REGISTRO HISTÓRICO PRESERVADO**
+> **Não reflete o estado atual do projeto.**
+> **Para o estado corrente a partir da T108, veja:** [`ESTADO_CONSOLIDADO.md`](../docs/ESTADO_CONSOLIDADO.md)
+> **Para o índice oficial, veja:** [`INDEX.md`](../docs/INDEX.md)
 > **Para o plano de execução, veja:** [`PLANO_CONTINUACAO_RF_COOP.md`](../docs/planos/PLANO_CONTINUACAO_RF_COOP.md)
 
 ---
 
-Este arquivo contém o histórico cronológico bruto de sessões de trabalho (02/12 a 08/12/2026).  
+Este arquivo contém o histórico cronológico bruto de sessões de trabalho (02/12 a 08/12/2026).
 Foi mantido **sem alterações** para preservar evidências e rastreabilidade.
 
 As seções abaixo são o conteúdo original, datado por sessão.
@@ -457,7 +457,7 @@ concluída.
 
 ### FUN_800A4500 — Obtenção de entidade por slot
 
-**Endereço:** `0x800A4500`  
+**Endereço:** `0x800A4500`
 **Classificação:** CONFIRMADO ESTATICAMENTE
 
 Rotina de obtenção de entidade por slot, condicionada a verificações de estado.
@@ -478,8 +478,8 @@ Recebe índice em `r3` e retorna ponteiro da entidade ou zero.
 
 ### FUN_80074E90 — Consulta de tabela de ponteiros de entidades
 
-**Endereço:** `0x80074E90`  
-**Classificação:** CONFIRMADO ESTATICAMENTE (disassembly)  
+**Endereço:** `0x80074E90`
+**Classificação:** CONFIRMADO ESTATICAMENTE (disassembly)
 **Campo +0x260:** HIPÓTESE / A INVESTIGAR
 
 Consulta `tabela[slot]` em `0x804863D8`. Se não-nulo, retorna `entidade+0x260`.

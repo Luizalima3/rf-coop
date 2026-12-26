@@ -1,5 +1,14 @@
 # Manual de co-op aplicado a Rune Factory Frontier
 
+> ⚠️ **DOCUMENTO HISTÓRICO (novembro de 2026).** Este manual é um retrato do
+> conhecimento disponível na época em que foi escrito. **Não representa o
+> estado técnico vigente** e não deve ser usado como fonte de implementação
+> sem revalidar cada afirmação. Estado atual, arquitetura vigente e roadmap:
+> [`ESTADO_CONSOLIDADO.md`](../../docs/ESTADO_CONSOLIDADO.md) ·
+> [`ARQUITETURA_E_DECISOES.md`](../../docs/ARQUITETURA_E_DECISOES.md) ·
+> [`ROADMAP_DO_PRODUTO.md`](../../docs/ROADMAP_DO_PRODUTO.md). Contexto e
+> proveniência deste arquivo: [`00_INTRODUCAO_HISTORICA.md`](00_INTRODUCAO_HISTORICA.md).
+
 **Idioma:** português do Brasil (pt-BR).
 **Data:** 30/11/2026.
 **Natureza:** estudo estático e documental. Nenhuma ISO, save, RAM ou arquivo do jogo foi alterado por este trabalho.

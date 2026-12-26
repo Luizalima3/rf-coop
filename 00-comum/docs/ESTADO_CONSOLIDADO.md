@@ -13,11 +13,14 @@
 - **Onde estamos:** Nível 1 (co-op de presença) em andamento, epic E3. Dois Dolphins
   trocam posição/orientação/pose por UDP; o remoto é um puppet NPC no slot 5.
 - **O que funciona:** transporte e sessão RFCP; condução delta em 1 instância
-  (T92/T93); guardas fail-closed; suíte offline com CI verde no runner limpo
-  (**1.204 passed + 8 skipped** — 6× `main.dol`, 1× `PC00N.Hvt`, 1× devkitPPC
-  ausentes; run `51898439010`). Local, com jogo e toolchain presentes:
-  **1.212 passed**. As duas contagens diferem só pelos recursos proprietários
-  que nunca entram no Git.
+  (T92/T93); guardas fail-closed; suíte offline com último CI verde confirmado
+  no run `51899538809` (commit `e767076e`). Contagens do runner limpo nos runs
+  `51891540574`/`51898439010`: **1.204 passed + 8 skipped** (6× `main.dol`,
+  1× `PC00N.Hvt`, 1× devkitPPC). Local, com jogo e toolchain presentes:
+  **1.212 passed**. As contagens diferem só pelos recursos proprietários que
+  nunca entram no Git. (O run do saneamento `f37f8d7c` passou testes e
+  `py_compile`, mas falhou no passo de whitespace — 2 linhas — corrigido no
+  commit seguinte; não confundir com validação nova do suíte.)
 - **Corpo/movimento (s05):** slot 0 é a referência local de movimento; sua raiz
   é dona das geometrias enviadas ao FIFO (T111), corpo = entrada 57 e roupa =
   entrada 58 (T112); seleção nativa de motion é por ator, com raiz própria
