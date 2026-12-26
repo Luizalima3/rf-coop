@@ -1,8 +1,8 @@
-# RF-Coop — T108
+# RF-Coop — T111
 
-Leia primeiro [ESTADO_CONSOLIDADO.md](00-comum/docs/ESTADO_CONSOLIDADO.md). O bloco T108 prevalece nas subpastas. [Arquivo anterior](00-comum/docs/investigacao/HISTORICO_REGRAS_ATE_T93.md).
+Leia primeiro [ESTADO_CONSOLIDADO.md](00-comum/docs/ESTADO_CONSOLIDADO.md). O bloco T111 prevalece nas subpastas. [Arquivo anterior](00-comum/docs/investigacao/HISTORICO_REGRAS_ATE_T93.md).
 
-Slot 0 recebeu movimento na T83. Corpo renderizado pendente. Slot 5 experimental, `REUTILIZACAO_SLOT5_COMPROVADA = False`. Preserve as guardas de identidade, geração, recursos e rollback. Não chame o cálculo de movimento diretamente no PC00N. Não avance para protocolo ou cave de ataque sem provar o ator, o ID e o isolamento do grupo.
+Na cena 12 do s05, o slot 0 recebeu movimento e sua raiz enviou duas listas ao FIFO no mesmo retrace. Forte evidência de corpo visível. Atribuição de pixels e outros passes pendentes. Slot 5 experimental, `REUTILIZACAO_SLOT5_COMPROVADA = False`. Preserve as guardas de identidade, geração, recursos e rollback. Não chame o cálculo de movimento diretamente no PC00N. Não avance para protocolo ou cave de ataque sem provar o ator, o ID e o isolamento do grupo.
 
 ## Regras gerais (valem para toda sessão)
 

@@ -1,5 +1,7 @@
 # Log de tentativas (uma mudanca por linha)
 
+- 2026-12-26 | [T111](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) | Na cena 12 do s05, o slot 0 recebeu movimento e sua raiz enviou duas listas ao FIFO no mesmo retrace. Forte evidência de corpo visível. Atribuição de pixels e outros passes pendentes. Duas execuções isoladas autorizadas. T110 confirmado no Actions com 1.204 aprovados e 8 ignorados.
+
 **T109** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
 
 - 2026-12-25 | T109 — reconciliação documental, sem Dolphin e sem escrita: README alinhado ao bloco T108 (seção Estado atual não termina mais na T96; marcos distinguem receber movimento no slot 0 de corpo renderizado; próximos passos seguem a T108; diferença offline/loopback/rede real explicada); INDEX com "Fontes Técnicas Atuais", Gates e Progresso 32% marcados como históricos; AGENTS.md da raiz sem autorizações antigas (exceção de 22/12 removida; nenhuma autorização passada vale para operação nova); `planos/LEIA-ME.md` com Memory-Sync como frente técnica atual e ModernGekko descrito como frente separada; `INDICE_CONTINUIDADE_IA.md` enxuto (27 linhas) com histórico completo movido para `historico/HISTORICO_CONTINUIDADE_IA.md`. | PASS (offline, apenas documentos) | `ESTADO_CONSOLIDADO.md` (bloco T109); `historico/HISTORICO_CONTINUIDADE_IA.md` | nenhuma — revisão documental

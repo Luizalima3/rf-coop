@@ -1,14 +1,14 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
-**T110** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Plano T111 — captura correlacionada](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
+**[T111 · Movimento e desenho](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md)** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Plano T111 — captura correlacionada](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
 
-## Estado corrente (resumo do bloco T108)
+## Estado corrente (T111)
 
 - Dois Dolphins locais trocam posição, orientação e pose por UDP. O avatar remoto é um NPC PC00N no slot 5.
-- A T83 registrou o setter `0x800661F4` escrevendo a posição do slot 0. A identidade do corpo renderizado (slot 0 ou slot 7) permanece **pendente**.
+- Na cena 12 do s05, o slot 0 recebeu movimento e sua raiz enviou duas listas ao FIFO no mesmo retrace. Forte evidência de corpo visível. Atribuição de pixels e outros passes pendentes.
 - Slot 7 não está confirmado como jogador. Segundo Player Object suspenso.
 - Travessia pousada → exterior do s05: ensaio automatizado com reconstrução por lado; retorno e repetição segura **não demonstrados**. `REUTILIZACAO_SLOT5_COMPROVADA = False`.
-- Próxima investigação: correlacionar desenho, raiz e movimento dos slots 0 e 7 no mesmo quadro. Adiar ataque até provar o ator, o ID e o isolamento do grupo.
+- Próxima investigação: identificar a contribuição das listas 57 e 58 no quadro apresentado. Adiar ataque até provar o ator, o ID e o isolamento do grupo.
 
 ## Como retomar
 

@@ -64,6 +64,12 @@ O run #2 (windows-latest) ainda falhou — desta vez **no passo da suíte, em 3 
 3. **Estado esperado do CI**: **1205 passed + 7 skipped** (skips = guardas documentadas de dados proprietários ausentes em checkout limpo: 6 × `main.dol`, 1 × `PC00N.Hvt`) + `py_compile` OK + `git diff --check` OK. Os 1212 locais incluem esses 7, que exigem o executável do jogo presente.
 4. Reprodução completa antes do push: clone limpo + venv das dependências do workflow → 1205 passed, 7 skipped.
 
+### 5.2 Resultado observado em 26/12/2026
+
+[Actions 51891540574, job 160433893221](https://github.com/Luizalima3/rf-coop/actions/runs/51891540574/job/160433893221) em `2d91b8b0` terminou com sucesso. Windows, 1.204 aprovados, 8 ignorados, zero falhas em 18,64 s. Compilação Python e verificação de espaços passaram. Os 1.205/7 acima são da reprodução local. Os sete casos sem recursos proprietários e a ausência do devkitPPC opcional explicariam 8, mas o log remoto não discriminou os motivos.
+
+Revisão posterior do workflow, ainda sem execução remota: pytest -rs lista as razões. O diff antigo verificava a árvore de trabalho. Agora um PR usa o ancestral comum e a ponta do PR, push usa o SHA anterior e o atual, criação de referência usa a árvore vazia e disparo manual usa o pai ou a árvore vazia.
+
 ## 6. Limites
 
 - Nenhuma validação no Dolphin; nenhum endpoint executado; nenhuma escrita em RAM.

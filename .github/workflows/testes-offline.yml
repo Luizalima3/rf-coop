@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -29,11 +31,31 @@ jobs:
 
       - name: Roda a suíte offline (00-comum/ferramentas/tests)
         working-directory: 00-comum/ferramentas
-        run: python -m pytest tests -q
+        run: python -m pytest tests -q -rs
 
       - name: py_compile dos módulos alterados pela ponte
         run: |
           python -m py_compile 02-implementacao/C-dolphin/ponte-real/endpoint_coop.py 02-implementacao/C-dolphin/ponte-real/pose_casa.py
 
-      - name: git diff --check (whitespace)
-        run: git diff --check
+      - name: Verifica whitespace entre revisoes
+        shell: bash
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          head="$GITHUB_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            head="$PR_HEAD"
+            base=$(git merge-base "$PR_BASE" "$head")
+          elif [[ -n "$BEFORE" && ! "$BEFORE" =~ ^0+$ ]]; then
+            base="$BEFORE"
+            git cat-file -e "$base^{commit}" || git fetch --no-tags origin "$base"
+          elif [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            base=$(git mktree </dev/null)
+          else
+            base=$(git rev-parse --verify HEAD^ 2>/dev/null || git mktree </dev/null)
+          fi
+          echo "Comparando $base e $head"
+          git diff --check "$base" "$head" --

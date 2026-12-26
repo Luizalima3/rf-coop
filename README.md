@@ -1,8 +1,8 @@
 # 🎮 RF-Coop
 
-**T110** · [Estado corrente](00-comum/docs/ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](00-comum/docs/investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md)
+**[T111 · Movimento e desenho](00-comum/docs/investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md)** · [Estado corrente](00-comum/docs/ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](00-comum/docs/investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md)
 
-[Como jogar](JOGAR_RF_COOP.md) · Pousada e travessia experimental de ida. Movimento medido no slot 0, renderização pendente.
+[Como jogar](JOGAR_RF_COOP.md) · Pousada e travessia experimental de ida. Na cena 12 do s05, o slot 0 recebeu movimento e sua raiz enviou duas listas ao FIFO no mesmo retrace. Forte evidência de corpo visível. Atribuição de pixels e outros passes pendentes.
 
 ## Referências anteriores à T108
 
@@ -35,17 +35,20 @@ O objetivo de longo prazo é permitir que duas pessoas cooperem com personagens 
 | Infraestrutura de comunicação | Dois Dolphins locais trocam posição, orientação e pose por UDP |
 | Personagem remoto | PC00N no slot 5 representa o outro jogador, mas continua sendo um NPC |
 | Movimentação do jogador local | Destino de movimento identificado na T83 (setter `0x800661F4` escreve a posição do slot 0) |
-| Identidade do corpo renderizado | Pendente — ainda não há evidência correlacionada de que o modelo desenhado corresponde ao slot 0 ou ao slot 7 |
+| Identidade do corpo renderizado | T111 — raiz do slot 0 ligada ao FIFO na cena 12. Forte evidência visual, pixels ainda não isolados |
 | Travessia da pousada para o exterior | Experimental — ensaio automatizado analisado na T108; retorno e repetição segura não demonstrados |
 | Gameplay cooperativo (ataques, itens visíveis, interações, progresso) | Não implementado |
-| Mundo/save compartilhado e transições | Não implementados |
+| Mundo/save compartilhado e transições | Mundos separados. Travessia de ida experimental |
 | HUD/câmera para duas pessoas | Sem solução definida |
 
 Cada marco precisa de validação apropriada: os testes offline não provam comportamento visual ou funcionamento dentro do Dolphin. Estado técnico e evidências: [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md).
 
 ## Estado atual
+> **T111** · [Evidência dinâmica](00-comum/docs/investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md). Referência local do s05: slot 0. O CI de 2d91b8b0 passou com 1.204 testes e 8 ignorados.
+
+### Histórico
 > **T110 (25/12/2026) — infraestrutura e contratos:** CI corrigido para Windows com dependências completas; suíte offline revalidada em 1212 passed; contratos da condução delta documentados no endpoint (campos AUX e semântica T96) e no README (POC mailbox2 vs. condução delta). Nada mudado em runtime nem nas conclusões da T108. Detalhe: [`00-comum/docs/investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md`](00-comum/docs/investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md).
-> **T108 (25/12/2026) — estado corrente:** dois Dolphins locais trocam posição, orientação e pose. O avatar remoto é um NPC PC00N no slot 5. A T83 mediu movimento no slot 0. A identidade do corpo renderizado permanece pendente. O slot 7 não está confirmado como jogador. O segundo Player Object segue suspenso. A travessia experimental pousada → exterior do s05 manteve os processos e renovou a sessão UDP em um ensaio com registros locais; retorno, reuso repetido sem crescimento, colisões confiáveis, item visível, ataque nativo e mundo compartilhado continuam pendentes. `REUTILIZACAO_SLOT5_COMPROVADA = False`. Detalhe: [`00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md`](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md).
+> **T108 (25/12/2026) — estado anterior:** dois Dolphins locais trocam posição, orientação e pose. O avatar remoto é um NPC PC00N no slot 5. A T83 mediu movimento no slot 0. A identidade do corpo renderizado permanece pendente. O slot 7 não está confirmado como jogador. O segundo Player Object segue suspenso. A travessia experimental pousada → exterior do s05 manteve os processos e renovou a sessão UDP em um ensaio com registros locais; retorno, reuso repetido sem crescimento, colisões confiáveis, item visível, ataque nativo e mundo compartilhado continuam pendentes. `REUTILIZACAO_SLOT5_COMPROVADA = False`. Detalhe: [`00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md`](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md).
 
 ### Registros anteriores à T108 (histórico)
 > **T96 (24/12/2026):** análise offline das evidências T94: tráfego UDP foi recebido/aceito, mas não houve mailbox absoluta (esperado com `--conducao`; a telemetria antiga não registra consumo da AUX); frame remoto registrado fixo em 14671, posição do puppet sem alteração nas capturas. Encontrado bug na cave T93: o mesmo delta válido podia ser reconsumido a cada frame. Corrigido offline: consumo uma vez por sequência, contador em AUX+0x120 e publicação validity-last. 18 testes focados passaram; cave nova não foi instalada nem validada no Dolphin. E2E dois Dolphins continua pendente. Relatório: `00-comum/docs/investigacao/TAREFA_96_CONSUMO_SEQ_UNICA_CAVE_E_AUDITORIA_E2E.md`.
@@ -166,7 +169,7 @@ Toda a documentação técnica fica em `00-comum/docs/`.
 - Não use nada deste repositório em um save importante.
 
 ## Próximos passos da frente ativa
-A T108 recompilou e auditou o estado corrente. O próximo marco definido é **correlacionar desenho, raiz e movimento dos slots 0 e 7 no mesmo quadro**, para decidir qual ator é o corpo renderizado, antes de avançar para protocolo ou cave de ataque. Detalhe: [`00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md`](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md).
+A T108 recompilou e auditou o estado corrente. O próximo marco definido é **identificar a contribuição das listas 57 e 58 no quadro apresentado**, para decidir qual ator é o corpo renderizado, antes de avançar para protocolo ou cave de ataque. Detalhe: [`00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md`](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md).
 
 | Prioridade | Objetivo | Bloqueio/critério |
 |---|---|---|

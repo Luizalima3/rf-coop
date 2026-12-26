@@ -1,6 +1,6 @@
 # Documentação RF-Coop — Índice Oficial
 
-**T108** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](investigacao/TAREFA_108_RECONCILIACAO.md)
+[T111 · resultado](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) · **[T111 · plano de captura](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md)** · [T110 · CI aprovado](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Estado corrente](ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](investigacao/TAREFA_108_RECONCILIACAO.md)
 
 [T97-A · consumo](investigacao/TAREFA_97_CONFIRMACAO_CONSUMO.md) · [T97-B · item](investigacao/TAREFA_97_ITEM_NA_MAO_CAMINHO_CONSERVADOR.md). Os nomes originais foram preservados para manter os links.
 
@@ -9,7 +9,7 @@
 Prioridades antigas são históricas.
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-25 (T109) · **Versão:** 3.0 · **Estado corrente:** [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) (bloco T108)
+> **Última atualização:** 2026-12-26 (T110/T111) · **Versão:** 3.0 · **Estado corrente:** [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) (bloco inicial)
 > **Projeto:** RF-Coop — POC Memory-Sync para Rune Factory Frontier NTSC-U<br>
 > **Arquitetura ativa:** dois Dolphins independentes + bridge UDP + puppet local; não é multiplayer jogável ainda
 
@@ -345,6 +345,6 @@ Prioridades antigas são históricas.
 
 ---
 
-> **Última atualização:** 2026-12-25 (T109)
+> **Última atualização:** 2026-12-26 (T110/T111)
 > **CLI:** `rfcoop-cli` v0.2.0 — 82 testes passando  
 > **Repositório:** `https://github.com/Luizalima3/rf-coop`
