@@ -1,0 +1,189 @@
+# Roadmap do produto — RF-Coop
+
+> Fonte única de sequência de desenvolvimento. Substitui a leitura das tarefas
+> numeradas (T1…T113+) como guia de trabalho: **tarefas são registros de
+> execução; este roadmap é o plano**. Criado na reorganização de 26/12/2026.
+> Estado vigente: [ESTADO_CONSOLIDADO](ESTADO_CONSOLIDADO.md). Visão:
+> [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md).
+
+## 1. Linha do tempo (histórico reconstruído a partir de commits, relatórios e evidências)
+
+```mermaid
+timeline
+    title RF-Coop — evolução e posição atual
+    section Fundação e abordagens iniciais (nov/2026)
+        Ponte de posição bidirecional em um Dolphin : concluída (commit inicial)
+        Sync de variáveis de progresso (47-53) : parcial, frente encerrada
+        Toolchain C injetando no Dolphin, spawn de ator : parcial — desenho faltou
+    section Virada arquitetural (dez/2026)
+        Dois Dolphins + UDP (Memory-Sync) : demonstrada localmente
+        Puppet NPC no slot 5 : demonstrado, reutilização não comprovada
+        Segundo Player Object em um Dolphin : suspensa
+    section Consolidação da ponte (T83-T104)
+        Produtor de movimento e delegação por delta : demonstrado em bancada/1 instância
+        Condução delta endpoint→cave : E2E dois Dolphins pendente
+        Travessia pousada→exterior : experimental, só ida
+    section Identificação do corpo (T108-T113)
+        T111 movimento→raiz→FIFO no s05 : forte evidência
+        T112 entradas 57/58 corpo e roupa : confirmado no s05
+        T113 seleção nativa de motion por ator : delimitada, controle remoto pendente
+    section Presença completa (Nível 1)
+        T114 animação remota com controle real : PRÓXIMA
+        Ciclos de cena e reconexão : pendente
+    section Gameplay (Nível 2)
+        Autoridade de mundo : a decidir
+        Itens, combate, diálogos : não iniciado
+    section Co-op completo e distribuição (Nível 3)
+        Progressão e saves compartilhados : não iniciado
+        Empacotamento : não iniciado
+```
+
+Limitação da reconstrução: o período inicial (29/11/2026) vem de assuntos de
+commit e resumos no `LOG.md`; vários commits de 25/12/2026 são despejos
+massivos de documentação que obscurecem a cronologia fina. Onde só há
+commit sem relatório completo, o estado é **parcial por construção**.
+
+## 2. Epics (frentes de trabalho)
+
+### E1 — Conhecimento interno do jogo (engenharia reversa)
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | Entender atores, movimento, desenho, animação e ciclo de vida o bastante para atuar com segurança |
+| Estado | **Em andamento** (núcleo avançado; bordas abertas) |
+| Evidências | Cadeia de movimento (T82/T83/T85), desenho PC00 (T111/T112), motion por ator (T113) |
+| Dependências | Nenhuma |
+| Bloqueio | Produtor interno de `ator+0x90` na locomoção normal segue **P**; alcance de `DAT_8049B004` (tabela global por grupo) não delimitado |
+| Próxima ação | T114 (ver §5) |
+| Critério de conclusão | Cada sistema necessário às fases seguintes mapeado com classificação C/D no mapa de evidências, ou refutado |
+
+### E2 — Comunicação entre instâncias
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | Transportar estado do jogador entre dois Dolphins com sessão, sequência e validação |
+| Estado | **Parcialmente comprovado** |
+| Evidências | RFCP UDP bidirecional em loopback e em dois Dolphins locais; ponte de condução delta (T92/T93) em 1 instância com driver |
+| Dependências | E1 (identidade do ator-fonte) |
+| Bloqueio | **E2E real RFCP→endpoint→cave com dois Dolphins segue P** (T94 bloqueado por boot; T96 sem movimento E2E) |
+| Próxima ação | Repetir E2E com preflight (T95) satisfeito e telemetria AUX registrada |
+| Critério de conclusão | Dois Dolphins reais, dois controles humanos, movimento remoto observado via condução delta, parando no timeout |
+
+### E3 — Controle independente e representação visual (Nível 1)
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | Cada jogador controla o próprio personagem e vê o outro com modelo/animação coerentes |
+| Estado | **Em andamento — epic atual** |
+| Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator com raiz própria (T113) |
+| Dependências | E2 (E2E), E1 |
+| Bloqueio | Controle remoto da animação não validado; slot 5 reaplica motion 0 em repouso; compatibilidade de índices 11/12 do puppet aberta |
+| Próxima ação | **T114** (§5) |
+| Critério de conclusão | Dois controles reais simultâneos; animação remota coerente em repouso/marcha/corrida/ação; retorno ao idle; sem crescimento de recursos em ciclos |
+
+### E4 — Ciclo de vida e recuperação
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | Travessias de cena, despawn/respawn e reconexão seguros e repetíveis |
+| Estado | **Bloqueado** |
+| Evidências | Despawn modo 0 medido (T76); travessia pousada→exterior experimental só ida (T108) |
+| Dependências | E3 |
+| Bloqueio | `REUTILIZACAO_SLOT5_COMPROVADA = False`; retorno e repetição segura não demonstrados; reconstrução `1/1/0 → 2/2/1` não medida |
+| Próxima ação | T115 (após T114) |
+| Critério de conclusão | Ciclos repetidos pousada↔exterior com refcounts estáveis e sessão renovada, sem vazamento |
+
+### E5 — Gameplay e autoridade de mundo (Nível 2-3)
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | Itens, combate, diálogos, eventos e progressão compartilhados com autoridade definida |
+| Estado | **Não iniciado** |
+| Evidências | Apenas camada offline fail-closed de item na mão (T97-B), sem fonte/destino visual |
+| Dependências | E3 concluído; decisão de autoridade (pendente) |
+| Bloqueio | Decisão de autoridade inexistente; isolamento de grupo de `DAT_8049B004` não provado |
+| Próxima ação | Desenho de autoridade como ADR antes de qualquer cave de gameplay |
+| Critério de conclusão | Um sistema vertical (ex.: item visível na mão do outro jogador) de ponta a ponta com autoridade documentada |
+
+### E6 — Estabilidade, empacotamento e distribuição
+
+| Campo | Conteúdo |
+|---|---|
+| Objetivo | Mod instalável, atualizado e recuperável por terceiros |
+| Estado | **Não iniciado** |
+| Evidências | Suíte offline com CI verde (1205 passed + 7 skipped em checkout limpo, T110) — base de regressão |
+| Dependências | E3-E5 |
+| Bloqueio | Sem release, instalador ou canal de distribuição |
+| Próxima ação | Definido apenas quando E3 fechar |
+| Critério de conclusão | Instalação limpa em máquina nova reproduzindo o Nível 1 sem tocar o repositório |
+
+## 3. Bloqueios priorizados (impacto × incerteza eliminável)
+
+| # | Bloqueio | Impacto | Desbloqueia |
+|---|---|---|---|
+| B1 | E2E RFCP→endpoint→cave com dois Dolphins não demonstrado | Alto | E3 inteiro |
+| B2 | Controle remoto da animação (motion do puppet) não validado; índices 11/12 abertos | Alto | Nível 1 |
+| B3 | `REUTILIZACAO_SLOT5_COMPROVADA = False` — retorno/repetição de cena inseguros | Alto | E4, qualquer sessão longa |
+| B4 | Autoridade de mundo inexistente | Alto (Nível 2/3) | E5 |
+| B5 | Produtor interno de `ator+0x90` P; alcance de `DAT_8049B004` aberto | Médio | ataques/animação avançada |
+| B6 | Travessia só de ida; hooks/effects de runtime sem restauração integral provada | Médio | E4 |
+
+## 4. Referências externas — o que aproveitar (sem copiar arquiteturas)
+
+| Referência | Aplicar diretamente | Adaptar | Não adequado / experimento |
+|---|---|---|---|
+| Dolphin Netplay | Nada: nosso transporte é estado por UDP entre instâncias já sincronizadas pelo host, não entrada determinística | A disciplina de sessão/seed/timestamp para o RFCP | Lockstep por entrada: o jogo não é determinístico entre instâncias |
+| Slippi | Nada direto | Conceito de rollback para reconciliar pose atrasada, se latência virar problema | Rollback completo: exigiria determinismo que RFF não tem |
+| Factorio | Nada direto | Modelo mental de autoridade única com clientes burros para o desenho de E5 | Lockstep determinístico |
+| TES3MP | Nada direto | Catálogo de "o que replicar" (atores, inventário, eventos) como checklist do Nível 2 | A arquitetura cliente-servidor com servidor dedicado |
+| OpenMW | Nada direto | Separacao de sistemas (motor vs. dados do jogo) como princípio de organização do código | Reimplementação do motor: fora de escopo |
+| ModernGekko (interno) | Frente separada já existente | Experimentos de hook podem informar a frente Gecko | Tratá-la como linha principal |
+
+Experimento pequeno recomendado antes de qualquer adoção: medir latência e
+jitter do RFCP em loopback vs. LAN real; só então decidir se interpolação/
+rollback (E2) precisa existir.
+
+## 5. Próxima tarefa executável — T114: animação remota com controle real
+
+**Requisito atendido:** Nível 1 (E3). **Bloqueio:** B2 (e indiretamente B1).
+
+**Hipótese:** substituir a seleção local de motion **apenas do puppet slot 5
+identificado**, com comando remoto válido e **antes** da resolução nativa
+(`FUN_800F33F8`/`FUN_80064C6C`), preservando a avaliação por quadro, faz o
+puppet reproduzir a animação do jogador remoto sem copiar ponteiros entre
+atores/instâncias.
+
+**Ações (todas com autorização explícita nesta sessão; somente leitura onde possível):**
+
+1. Observar a entrada de `FUN_800F33F8` com LR, r3–r6 e a tabela de cada classe; separar repouso, marcha, corrida e uma ação confirmada por controle positivo.
+2. Confirmar limites e recursos disponíveis no slot 5 antes de mapear qualquer índice (11/12 abertos na T113).
+3. Medir, no puppet: reaplicações, reinício de fase e retorno ao repouso; no jogador: que nada muda.
+4. Fotografar A/B (com e sem substituição) no mesmo enquadramento.
+
+**Evidência coletada:** registros por ator/ação com contador de retrace,
+componente (`ator+0x29C` jogador / `ator+0x26C` NPC) e recurso resolvido;
+imagens A/B.
+
+**Critério de conclusão:** puppet executa marcha/corrida/ação coerentes com o
+remoto em ≥ 3 ciclos incluindo retorno ao idle, sem tocar o ator local.
+**Se a hipótese estiver errada:** registrar onde a seleção se impõe (cache por
+grupo em `DAT_8049B004` é o primeiro suspeito) e decidir entre alimentar o
+grafo por parâmetros ou aceitar pose copiada como limite do Nível 1 — decisão
+registrada em `ARQUITETURA_E_DECISOES.md` antes de nova tentativa.
+
+## 6. Critério para novas investigações (obrigatório)
+
+Nenhuma investigação entra no planejamento sem responder, por escrito:
+
+1. Qual requisito do produto ela atende (nível + epic)?
+2. Qual bloqueio (B1–B6 ou novo B numerado) ela pretende eliminar?
+3. Qual hipótese está tentando provar ou refutar?
+4. Qual evidência será coletada (artefato, classificado C/D/H/R/P)?
+5. Qual é o critério de conclusão?
+6. O que faremos se a hipótese estiver errada?
+
+Toda tarefa termina em exatamente uma condição: **hipótese comprovada,
+hipótese refutada, funcionalidade implementada, bloqueio identificado com
+precisão, ou decisão técnica tomada** — registrada no mapa de evidências.
+Duas tentativas sem avanço na mesma hipótese ⇒ parar, registrar e comparar
+alternativas; não aprofundar indefinidamente.

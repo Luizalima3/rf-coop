@@ -6,6 +6,8 @@
 
 **[T111 · Movimento e desenho](00-comum/docs/investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md)** · [Estado corrente](00-comum/docs/ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](00-comum/docs/investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md)
 
+> **Documentos centrais (reorganização 26/12/2026):** [Visão do produto](00-comum/docs/VISAO_DO_PRODUTO.md) · [Roadmap](00-comum/docs/ROADMAP_DO_PRODUTO.md) · [Mapa de evidências](00-comum/docs/MAPA_DE_EVIDENCIAS.md) · [Arquitetura e decisões](00-comum/docs/ARQUITETURA_E_DECISOES.md) · [Índice da documentação](00-comum/docs/INDEX.md)
+
 [Como jogar](JOGAR_RF_COOP.md) · Pousada e travessia experimental de ida. No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
 
 ## Referências anteriores à T108
@@ -173,14 +175,15 @@ Toda a documentação técnica fica em `00-comum/docs/`.
 - Não use nada deste repositório em um save importante.
 
 ## Próximos passos da frente ativa
-A T108 recompilou e auditou o estado corrente. O próximo marco definido é **comparar componentes nativos em repouso, movimento, giro e ação**, para decidir qual ator é o corpo renderizado, antes de avançar para protocolo ou cave de ataque. Detalhe: [`00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md`](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md).
+A sequência vigente está no [ROADMAP_DO_PRODUTO.md](00-comum/docs/ROADMAP_DO_PRODUTO.md). A captura correlacionada (T111) e a identidade do corpo no s05 (T112/T113) pousada→exterior foram executadas; o próximo marco é a **animação remota do puppet com controle real (T114)**, especificada no roadmap §5, antes de protocolo ou cave de ataque.
 
 | Prioridade | Objetivo | Bloqueio/critério |
 |---|---|---|
-| 1 | Captura correlacionada dos slots 0 e 7 | No mesmo frame e cena: caminhada, ponteiros, raízes e matrizes, além do objeto submetido ao desenho e uma captura visual; repetir parado e em movimento, com slot 5 como controle distinto |
-| 2 | Identificar ator e alcance da tabela global | Seguir a cadeia até a raiz usada no desenho; se apontar para outro objeto, registrar a relação de cópia em vez de atribuir a malha por proximidade; enumerar consumidores de `DAT_8049B004 + grupo*0x38 + componente*4` |
-| 3 | Revalidar ciclo de vida e slot 5 | `REUTILIZACAO_SLOT5_COMPROVADA` continua False; retorno e repetição da travessia não demonstrados |
-| 4 | Só então avançar animação/ataque | Após provar o ator, o ID e o isolamento do grupo; nenhuma autorização de escrita é herdada de sessões anteriores |
+| 1 | **T114** — seleção nativa de motion do puppet com controle real | Reposo/marcha/corrida/ação do slot 5 coerentes com o remoto e retorno ao idle, sem tocar o ator local; índices 11/12 do puppet abertos |
+| 2 | E2E RFCP→endpoint→cave com dois Dolphins (B1) | Telemetria AUX registrada e movimento remoto observado via condução delta, parando no timeout |
+| 3 | Alcance da tabela global `DAT_8049B004` | Enumerar consumidores `grupo*0x38 + componente*4`; provar isolamento antes de ataque |
+| 4 | Ciclo de vida do slot 5 (T115) | `REUTILIZACAO_SLOT5_COMPROVADA = False` — retorno e repetição da travessia não demonstrados |
+| 5 | Só então avançar gameplay | Decisão de autoridade de mundo antes de qualquer sistema de Nível 2 |
 
 ## Avisos e créditos
 

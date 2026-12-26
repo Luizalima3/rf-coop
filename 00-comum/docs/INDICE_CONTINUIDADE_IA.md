@@ -12,11 +12,11 @@
 - No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
 - Slot 7 não está confirmado como jogador. Segundo Player Object suspenso.
 - Travessia pousada → exterior do s05: ensaio automatizado com reconstrução por lado; retorno e repetição segura **não demonstrados**. `REUTILIZACAO_SLOT5_COMPROVADA = False`.
-- Próxima investigação: comparar componentes nativos em repouso, movimento, giro e ação. Adiar ataque até provar o ator, o ID e o isolamento do grupo.
+- Próxima tarefa (roadmap §5): **T114** — animação remota do puppet com controle real (comparar componentes em repouso, movimento, giro e ação). Adiar ataque até provar o ator, o ID e o isolamento do grupo.
 
 ## Como retomar
 
-1. Leia o bloco T108 do [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) — prevalece sobre qualquer registro datado.
+1. Leia o bloco "Estado atual vigente" do [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) — prevalece sobre qualquer registro datado. Depois: [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) → [ROADMAP_DO_PRODUTO](ROADMAP_DO_PRODUTO.md) (próxima tarefa executável: T114, §5) → [MAPA_DE_EVIDENCIAS](MAPA_DE_EVIDENCIAS.md) para validar afirmações.
 2. Regras de sessão: [AGENTS.md da raiz](../../AGENTS.md) (autorizações antigas não valem; nenhuma escrita sem autorização explícita nesta sessão).
 3. Histórico cronológico de T52–T108: [`../historico/HISTORICO_CONTINUIDADE_IA.md`](../historico/HISTORICO_CONTINUIDADE_IA.md) — **todos os registros ali são históricos**.
 4. Antes de qualquer operação no Dolphin ou escrita em memória, confirme autorização explícita do usuário **nesta sessão**.

@@ -1,5 +1,9 @@
 # PLANO T111 — Captura correlacionada da cadeia de renderização (slots 0, 5 e 7)
 
+> **✅ EXECUTADO em 26/12/2026** — resultados em
+> [`TAREFA_111_MOVIMENTO_RAIZ_FIFO.md`](../investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md).
+> Este plano é mantido como registro do método; não é uma tarefa pendente.
+>
 > **Data:** 25/12/2026 · **Natureza:** plano de sessão. Resultados separados no relatório. Toda operação no emulador exige **autorização explícita nesta
 > sessão** (AGENTS.md da raiz; autorizações antigas não valem).
 > **Legenda:** C = CONFIRMADO · FE = FORTE EVIDÊNCIA · H = HIPÓTESE ·

@@ -1,0 +1,62 @@
+# Arquitetura e decisões técnicas — RF-Coop
+
+> Arquitetura vigente, componentes e registro de decisões (ADR-lite).
+> Criado na reorganização de 26/12/2026. Evidências: `MAPA_DE_EVIDENCIAS.md`.
+> **A arquitetura atual é uma prova de conceito**, não o desenho final do
+> Nível 2/3 — autoridade de mundo ainda é uma decisão aberta.
+
+## 1. Arquitetura vigente (Memory-Sync)
+
+```
+ Pessoa A                                Pessoa B
+ ┌──────────────────┐   UDP/RFCP    ┌──────────────────┐
+ │ Dolphin A        │ ◄────────────►│ Dolphin B        │
+ │ 849 jogo (slot 0)│  posição      │ 849 jogo (slot 0)│
+ │  puppet slot 5 ◄─┼── condução ───┼─► puppet slot 5  │
+ └──────────────────┘   delta/pose  └──────────────────┘
+        │                                    │
+ endpoints Python (1 processo por instância, PID explícito)
+```
+
+| Componente | Responsabilidade | Fonte no repo | Limitação conhecida |
+|---|---|---|---|
+| Dolphin (×2) | Executa o jogo; mundos/saves independentes | perfis em `02-implementacao/C-dolphin/perfis/` | Sem autoridade de mundo compartilhada |
+| `endpoint_coop.py` | Lê posição local autoritativa; recebe/valida pacotes (origem, sessão, sequência, atraso); publica na instância remota | `02-implementacao/C-dolphin/ponte-real/` | Não cria o puppet; E2E completo pendente (EV-05) |
+| Protocolo RFCP (V1 padrão; V2 opt-in) | Transporte de estado com sessão/sequência/epoch | `00-comum/ferramentas/core/protocolo_coop.py` | V2 não validada no Dolphin |
+| Cave de condução T92/T93 | Integra delta no pipeline nativo do puppet, 1× por sequência, timeout para | `caves_hooks/instalar_conducao_puppet.py` | Validada em 1 instância com driver |
+| Mailbox2 / dispatcher | Modo histórico de posição absoluta (sem `--conducao`) | `02-implementacao/A-gecko-powerpc/hooks/p2_puppet_dispatch.bin` | Legado; mantido para comparação |
+| Puppet slot 5 | Representa o remoto como NPC PC00N (pose/orientação copiadas) | guardas em `core/seguranca_slot5.py` | Não é Player Object; reuso não comprovado |
+| Leituras seguras | `SessaoLeitura` (QUERY_INFORMATION \| VM_READ), fail-closed | `00-comum/ferramentas/debug/camada_leitura.py` | — |
+
+Guardas transversais (fail-closed): identidade completa do ator, assinatura/
+hash dos binários de cave/dispatcher antes de escrever, geração/epoch,
+verificação dos **três destinos** (aux/pose/mailbox2) com fallback fechado,
+rollback e limpeza assistida. Nenhuma escrita sem autorização explícita
+na sessão vigente (ver `AGENTS.md`).
+
+## 2. Registro de decisões
+
+| ID | Decisão | Estado | Motivo / evidência | Alternativa descartada |
+|---|---|---|---|---|
+| ADR-01 | Dois Dolphins + UDP + puppet como caminho principal | **Vigente** | Dois Player Objects num Dolphin não conduzem o corpo visível (EV-21) | Single-Dolphin P2 com Player Object duplicado — suspensa |
+| ADR-02 | Slot 0 é a referência local de movimento/pose no s05; slot 5 é a representação remota experimental | **Vigente** | EV-09/EV-10/EV-11 | Slot 7 como fonte — refutada no s05 |
+| ADR-03 | Condução por **delta** na AUX (não posição absoluta) como modo padrão da ponte | **Vigente** | Colisão/terreno nativos (T89-T93); mailbox2 fica como modo histórico | Setter absoluto — ignora colisão e tira o puppet da geometria |
+| ADR-04 | Cada sequência aplicada **uma vez** pela cave; endpoint publica validity-last | **Vigente** | T96 (bug de reconsumo por frame) | Integração "a cada frame" — refutada |
+| ADR-05 | RFCP V1 padrão; V2/epoch opt-in até validação dinâmica | **Vigente** | T79-T81 | Trocar o padrão sem validação no Dolphin |
+| ADR-06 | Entrega de movimento via objeto auxiliar/cave de integração, **nunca** cálculo direto no PC00N | **Vigente** | EV-14 (campos de grupo/vida) | Chamar o cálculo no puppet — inseguro |
+| ADR-07 | Seleção de animação do puppet por **estado resolvido pelo ator de destino** (hipótese T113),ilha a testar na T114 | **Pendente de teste** | EV-11 | Copiar ponteiros de recurso entre atores — proibido |
+| ADR-08 | Autoridade de mundo/calendário/inventário para Nível 2-3 | **Aberta** | Bloqueio B4 | Duplicar saves para sempre (incompatível com Nível 3) |
+| ADR-09 | ModernGekko como frente **separada** da Memory-Sync principal | **Vigente** | T109 (reconciliação) | Misturar Gecko/ModernGekko |
+| ADR-10 | Percentuais de conclusão abolidos; progresso medido por critérios de epic | **Vigente** | T109 | "32%" e derivados sem definição |
+
+## 3. Frentes fora da linha principal
+
+- **ModernGekko** (`02-implementacao/B-modernegekko/`): frente separada de
+  automação do Dolphin; não é a ponte Memory-Sync.
+- **Gecko códigos / frente P2 histórica** (`A-gecko-powerpc`): hooks e caves
+  anteriores à virada Memory-Sync; mantidos como referência e pelos blobs
+  contratuais da suíte.
+- **Módulo PowerPC** (`D-modulo-powerpc/`): frente exploratória.
+- **Sync de variáveis de progresso (frente inicial, nov/2026)**: ponte de
+  variáveis entre instâncias de um único Dolphin; encerrada na virada
+  arquitetural, preservada no histórico.

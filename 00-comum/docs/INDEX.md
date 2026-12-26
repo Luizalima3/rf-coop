@@ -1,5 +1,21 @@
 # Documentação RF-Coop — Índice Oficial
 
+## Documentos centrais (reorganização de 26/12/2026 — comece por aqui)
+
+| Necessidade | Documento |
+|---|---|
+| O que estamos construindo (níveis 1–3) | [VISAO_DO_PRODUTO.md](VISAO_DO_PRODUTO.md) |
+| Sequência de desenvolvimento, epics, bloqueios, próxima tarefa | [ROADMAP_DO_PRODUTO.md](ROADMAP_DO_PRODUTO.md) |
+| Situação presente (fonte única) | [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) — bloco do topo |
+| Arquitetura vigente e decisões (por quê) | [ARQUITETURA_E_DECISOES.md](ARQUITETURA_E_DECISOES.md) |
+| Validar uma afirmação técnica | [MAPA_DE_EVIDENCIAS.md](MAPA_DE_EVIDENCIAS.md) |
+| Retomada rápida por IA | [INDICE_CONTINUIDADE_IA.md](INDICE_CONTINUIDADE_IA.md) |
+| Regras operacionais e de segurança | [AGENTS.md da raiz](../../AGENTS.md) |
+| Investigação histórica | `investigacao/` (165 relatórios) e `00-comum/historico/` — **não** é estado atual |
+| Implementação | `02-implementacao/` (A: Gecko · B: ModernGekko · C: Dolphin/ponte · D: módulo) |
+| Testes e ferramentas | `00-comum/ferramentas/` (`tests/`, CI em `.github/workflows/testes-offline.yml`) |
+| Como jogar / executar | [JOGAR_RF_COOP.md](../../JOGAR_RF_COOP.md) na raiz |
+
 [T113 · Seleção nativa por ator](investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
 
 [T112 · Corpo e roupa no FIFO Player](investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md)
@@ -13,7 +29,7 @@
 Prioridades antigas são históricas.
 
 > **Central oficial:** `00-comum/docs/`  
-> **Última atualização:** 2026-12-26 (T110/T111) · **Versão:** 3.0 · **Estado corrente:** [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) (bloco inicial)
+> **Última atualização:** 2026-12-26 (reorganização estratégica; estado técnico T113) · **Estado corrente:** [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) (bloco inicial)
 > **Projeto:** RF-Coop — POC Memory-Sync para Rune Factory Frontier NTSC-U<br>
 > **Arquitetura ativa:** dois Dolphins independentes + bridge UDP + puppet local; não é multiplayer jogável ainda
 
@@ -23,7 +39,8 @@ Prioridades antigas são históricas.
 
 | Arquivo | Descrição | Prioridade |
 |---------|-----------|------------|
-| `ESTADO_CONSOLIDADO.md` | **Estado atual enxuto** — o que funciona, o que está pendente, próximos passos | 🔴 **LEIA PRIMEIRO** |
+| `ESTADO_CONSOLIDADO.md` | **Estado atual vigente** (bloco do topo) — o que funciona, o que está pendente, próximos passos; histórico datado abaixo | 🔴 **LEIA PRIMEIRO** |
+| `VISAO_DO_PRODUTO.md` / `ROADMAP_DO_PRODUTO.md` / `MAPA_DE_EVIDENCIAS.md` / `ARQUITETURA_E_DECISOES.md` | Produto, sequência, evidências e decisões (reorganização 26/12/2026) | 🔴 **Documentos centrais** |
 | `INDICE_CONTINUIDADE_IA.md` | Estado corrente curto e como retomar a frente Memory-Sync (enxuto desde a T109; histórico completo em `00-comum/historico/HISTORICO_CONTINUIDADE_IA.md`) | 🔴 Entrada rápida |
 | `PLANO_CONTINUACAO_RF_COOP.md` | Plano histórico detalhado (fases T1–T7) — **não ativo** | 🟢 Histórico |
 | `RECONCILIACAO_ESTADO_REPOSITORIO.md` | Estado do git, arquivos, divergências resolvidas | 🟡 Importante |

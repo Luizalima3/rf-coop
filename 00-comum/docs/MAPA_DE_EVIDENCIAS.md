@@ -1,0 +1,60 @@
+# Mapa de evidências — RF-Coop
+
+> Afirmações técnicas que sustentam decisões, com fonte e classificação.
+> Criado na reorganização de 26/12/2026. **Classificação:** C = confirmado por
+> código/análise/teste · D = dinâmico (executação do jogo) · H = hipótese ·
+> R = refutado · P = pendente.
+> Regra: em divergência, vale a linha mais recente cuja evidência for mais
+> forte (D > C > H); a substituída fica registrada como R com sua fonte.
+
+## 1. Arquitetura e transporte
+
+| # | Afirmação | Cla. | Fonte (tarefa/commit) | Condições e limites |
+|---|---|---|---|---|
+| EV-01 | Dois Dolphins locais trocam posição/orientação/pose por UDP; avatar remoto é PC00N no slot 5 | D | T58; `SESSAO_18_12_DOIS_DOLPHINS.md` | Teste local (mesma máquina); não é rede real nem multiplayer completo |
+| EV-02 | O endpoint **não cria** o puppet; exige ator vivo/válido no slot 5 (vtable `0x80363E80`, raiz visual) | C | `endpoint_coop.py`, `sincronizar_puppet.py` | Contrato do código atual |
+| EV-03 | RFCP V1 é o modo padrão; V2 (epoch/gerações) é opt-in e **não validada no Dolphin** | C | T79/T81 | Guardas validadas offline; V1 de produção sem gerações |
+| EV-04 | Cave de condução delta (T92/T93) move o puppet e para no timeout em **uma** instância com driver | D | T92/T93 | E2E com dois Dolphins reais: **P** (EV-05) |
+| EV-05 | RFCP real → endpoint → cave, ponta a ponta com dois Dolphins | P | T94 (bloqueado por boot/tela verde), T96 (sem movimento E2E observável) | Bloqueio B1 do roadmap |
+| EV-06 | Condução delta: endpoint publica AUX+0x100/+0x110/+0x114 validity-last; cave é dona de +0x118/+0x11C/+0x120 e aplica cada sequência uma vez | C | T96; `endpoint_coop.py` (cabeçalho T110); `instalar_conducao_puppet.py` | Contrato de código; E2E dinâmico pendente (EV-05) |
+
+## 2. Movimento, desenho e animação
+
+| # | Afirmação | Cla. | Fonte | Condições e limites |
+|---|---|---|---|---|
+| EV-07 | Setter `0x800661F4` escreve `slot0+0x84` durante caminhada (462 hits; LR `0x800C27E0` ← `FUN_800C68F0`) | D | T83 | Origem interna dos valores: **P** |
+| EV-08 | `ator+0x90` é delta por frame; `FUN_800625B8` integra em `+0x84/+0x04` e zera | C | T82 | Produtor do delta na locomoção normal: **P** |
+| EV-09 | No s05, a raiz do slot 0 é dono de geometrias com skinning enviadas ao FIFO no mesmo retrace da escrita de posição | D (forte) | T111 | Instante exato de produção de pixels por lista: **P**; um passe secundário não excluído |
+| EV-10 | Entrada 57 = corpo principal; entrada 58 = painéis da roupa (remoção em replay de cópias do FIFO) | D | T112 | Cena s05, quadros estáticos; não atribuir a silhueta inteira às duas entradas |
+| EV-11 | Seleção nativa de motion é por ator: `+0x100` atual, `+0x104` anterior; cada ator resolve o recurso com a **própria raiz** (slot 0 e slot 5, mesmo índice 0, recursos distintos) | D/C | T113 | 20 pares medidos, s05; slot 5 reaplica 0 em repouso; função chamada por ator/ação **P** |
+| EV-12 | Índices 11/12 de motion são compatíveis com o puppet | P | T113 | Aberto; resolver antes de mapear qualquer índice no slot 5 |
+| EV-13 | `DAT_8049B004` é tabela **global por grupo** do grafo de animação (`FUN_80094864` publica; `FUN_800F33F8` seleciona por `ator+0x138`) | C | T84 | Alcance/isolamento entre grupos: **P** — proíbe cave de ataque sem prova de isolamento |
+| EV-14 | Escrever cálculo de movimento direto no PC00N sobrescreveria campos grupo/vida (`+0x25C..+0x264`) | C | T85 | Refuta a entrega direta; arquitetura de objeto auxiliar (T86/T87) é o caminho |
+| EV-15 | Cálculo nativo sobre objeto auxiliar desloca candidatos sem tocar a identidade do puppet | D | T87 | Bancada; entrega ao puppet por setters: T88 (D em 1 instância) |
+| EV-16 | Pose copiada **não** é animação nem controle | C (decisão/conceito) | T64/T84 | Quem copia pose não reproduz o grafo; ver EV-11 |
+
+## 3. Ciclo de vida e identidade
+
+| # | Afirmação | Cla. | Fonte | Condições e limites |
+|---|---|---|---|---|
+| EV-17 | Despawn natural em modo 0 medido (`2/2/1 → 1/1/0`, L1/L2 preservados) | D | T76 | Reconstrução `1/1/0 → 2/2/1` **não medida** |
+| EV-18 | Travessia pousada→exterior do s05 manteve processos/sessão UDP em ensaio automatizado | D (fraco) | T108 | Só ida; retorno e repetição segura **não demonstrados** |
+| EV-19 | `REUTILIZACAO_SLOT5_COMPROVADA = False` | C (guardrail) | T59+ (vigente) | Bloqueio B3; nenhuma sessão pode reutilizar o slot 5 como comprovado |
+| EV-20 | `class_id = 0x23` não prova Raguna renderizável; ponteiro não-nulo não prova slot ocupado | C | T108 (regras do AGENTS.md) | Erros históricos já cometidos — ver índice de continuidade |
+| EV-21 | Segundo Player Object num único Dolphin conduz o jogador visível | **R** | T67 (`DAT_80571140 = 0` em gameplay livre); auditoria de identidade | Frente suspensa; não é o caminho principal |
+
+## 4. Substituídas (histórico de correções)
+
+| Afirmação anterior | Cla. antiga | Substituída por | Cla. atual |
+|---|---|---|---|
+| "Corpo controlado = slot 0" como identidade visual completa (T83) | D parcial | EV-09/EV-10: associação slot 0→raiz→FIFO confirmada no s05, mas apresentação por lista **P** | D forte, não total |
+| "Slot 7 é o corpo visível" (T67, inclinação A) | H | EV-09: slot 0 dono das geometrias enviadas ao FIFO em caminhada; slot 7 sem papel de fonte | **R** como fonte local no s05 |
+| "Cave integra o delta a cada frame" (cabeçalho antigo do endpoint) | C falsa | EV-06 (T96): uma aplicação por sequência | **R** |
+| "32% de conclusão" (métrica antiga) | — | Sem definição vigente; percentuais abolidos (T109) | — |
+| Composição idêntica slots 5/7 de 13/12 generalizada | D de sessão | T111: na sessão medida, slots 0/5/7 diferem em raiz/classes/handles | D por sessão — não generalizar |
+
+## 5. Pendentes que bloqueiam (resumo)
+
+EV-05 (E2E real) · EV-07/EV-08 (produtor do delta) · EV-09 (instante de apresentação) ·
+EV-12 (índices 11/12) · EV-13 (isolamento de grupo) · EV-17 (reconstrução) ·
+EV-19 (reuso do slot 5). Detalhe e prioridade em `ROADMAP_DO_PRODUTO.md` §3.
