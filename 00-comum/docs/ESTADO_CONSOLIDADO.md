@@ -29,11 +29,12 @@
 - **O que não funciona / bloqueado:** `REUTILIZACAO_SLOT5_COMPROVADA = False`;
   travessia só de ida; mundos/saves independentes (sem autoridade de mundo);
   ataque/itens/diálogos não implementados; segundo Player Object suspenso.
-- **Próxima entrega:** fechar a E2 com o passo **humano** (duas pessoas no modo
-  interativo) e a **LAN entre dois computadores**; a cadeia automatizada delta
-  já foi comprovada ponta a ponta ([E2](investigacao/TAREFA_E2_TRANSPORTE_DELTA.md)).
-  A T114a (motion isolado do puppet) também foi comprovada — [relatório](investigacao/TAREFA_114A_MOTION_ISOLADO.md);
-  depois, T114b combina as duas provas.
+- **Próxima entrega:** ligar o **motion ao transporte** (emissor lê
+  `ator+0x100`, receptor valida e publica na mailbox da cave — RFCP V3 já
+  implementado offline) e provar em 2 instâncias (T114b). A cave de motion
+  sem depurador já foi comprovada em 1 instância —
+  [relatório](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md). Depois: passo
+  humano da E2 + LAN e, então, T115.
   Depois: T115 (ciclos de cena) e
   decisão de autoridade de mundo antes de qualquer gameplay.
 
