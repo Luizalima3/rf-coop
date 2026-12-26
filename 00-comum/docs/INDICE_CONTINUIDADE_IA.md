@@ -1,6 +1,6 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
-**T109** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
+**T110** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Plano T111 — captura correlacionada](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
 
 ## Estado corrente (resumo do bloco T108)
 
@@ -13,7 +13,7 @@
 ## Como retomar
 
 1. Leia o bloco T108 do [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) — prevalece sobre qualquer registro datado.
-2. Regras de sessão: [AGENTS.md da raiz](../../../AGENTS.md) (autorizações antigas não valem; nenhuma escrita sem autorização explícita nesta sessão).
+2. Regras de sessão: [AGENTS.md da raiz](../../AGENTS.md) (autorizações antigas não valem; nenhuma escrita sem autorização explícita nesta sessão).
 3. Histórico cronológico de T52–T108: [`../historico/HISTORICO_CONTINUIDADE_IA.md`](../historico/HISTORICO_CONTINUIDADE_IA.md) — **todos os registros ali são históricos**.
 4. Antes de qualquer operação no Dolphin ou escrita em memória, confirme autorização explícita do usuário **nesta sessão**.
 

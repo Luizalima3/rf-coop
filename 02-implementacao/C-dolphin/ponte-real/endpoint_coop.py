@@ -12,9 +12,17 @@ Cada endpoint roda um processo, conectado a UMA instância (PID explícito):
      nunca continua aplicando posição antiga;
   6. ao encerrar: condução desativada, SessaoLeitura fechada e DME un_hook.
 
-Regiões escritas (modo condução, padrão desta ponte):
-  - AUX_CONDUCAO+0x100 (vetor delta), +0x114 (sequência) e +0x118 (flag de
-    consumo) — a cave T92/T93 integra o delta ao puppet a cada frame.
+Dois modos de escrita (escolha por --conducao; a ponte atual joga com
+--conducao, ver jogar_casa.py):
+  - COM --conducao (condução delta, padrão desta ponte): o endpoint publica
+    na AUX_CONDUCAO APENAS +0x100 (vetor delta), +0x110 (validade) e
+    +0x114 (sequência). Os campos de consumo +0x118 (flag), +0x11C (última
+    sequência consumida) e +0x120 (contador) pertencem à cave T92/T93 —
+    o endpoint só os LÊ. Desde a T96 cada sequência é aplicada UMA vez pela
+    cave, mesmo que a validade siga ativa por vários frames; o endpoint
+    publica validity-last (invalida, escreve delta/seq, revalida).
+  - SEM --conducao (POC histórica de posição absoluta): aplica XYZ direto
+    no puppet pela mailbox2 (dispatcher p2_puppet_dispatch).
 
 Nada é gravado no save.
 """

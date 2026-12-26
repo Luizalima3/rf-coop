@@ -1,6 +1,6 @@
 # 🎮 RF-Coop
 
-**T108** · [Estado corrente](00-comum/docs/ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md)
+**T110** · [Estado corrente](00-comum/docs/ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](00-comum/docs/investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md)
 
 [Como jogar](JOGAR_RF_COOP.md) · Pousada e travessia experimental de ida. Movimento medido no slot 0, renderização pendente.
 
@@ -23,7 +23,7 @@ Prioridades antigas são históricas.
 ## Sobre o projeto
 O RF-Coop é um projeto de modding e engenharia reversa para **Rune Factory: Frontier**. A frente ativa é **Memory-Sync Co-op**: cada pessoa joga numa instância Dolphin independente, e uma bridge UDP transmite o estado de posição para um ator puppet na outra instância. A exploração antiga de dois Player Objects dentro de um Dolphin é histórica, não é o caminho principal.
 
-Há uma POC real de sincronização bidirecional XYZ demonstrada durante 180 segundos. O endpoint lê a posição autoritativa do jogador local, recebe a posição remota e aplica XYZ ao puppet pela mailbox2; valida PID explícito, identidade do ator, vtable `0x80363E80`, estado vivo e raiz visual. **O endpoint não cria o puppet**: ele precisa já existir e ser válido no slot 5.
+Há uma POC real de sincronização bidirecional XYZ demonstrada durante 180 segundos. O endpoint lê a posição autoritativa do jogador local, recebe a posição remota e aplica XYZ ao puppet pela mailbox2; valida PID explícito, identidade do ator, vtable `0x80363E80`, estado vivo e raiz visual. **O endpoint não cria o puppet**: ele precisa já existir e ser válido no slot 5. Desde a T92/T93 a ponte usa um segundo modo, a **condução delta** (`--conducao`, padrão do `jogar_casa.py`): em vez de posição absoluta pela mailbox2, o endpoint publica um vetor delta na AUX (`AUX_CONDUCAO`: +0x100 delta, +0x110 validade, +0x114 sequência) e a cave T92/T93 o aplica no pipeline nativo uma vez por sequência (T96); campos de consumo (+0x118/+0x11C/+0x120) pertencem à cave. A mailbox2 permanece como o modo histórico (rodar sem `--conducao`).
 
 Esta POC prova sincronização de posição, não um jogo cooperativo completo. As duas instâncias mantêm seus próprios saves e mundos; não há autoridade ou reconciliação de cena/progressão compartilhada. Estado e evidências atualizados: [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md) e [`00-comum/docs/investigacao/SESSAO_18_12_DOIS_DOLPHINS.md`](00-comum/docs/investigacao/SESSAO_18_12_DOIS_DOLPHINS.md).
 
@@ -44,6 +44,7 @@ O objetivo de longo prazo é permitir que duas pessoas cooperem com personagens 
 Cada marco precisa de validação apropriada: os testes offline não provam comportamento visual ou funcionamento dentro do Dolphin. Estado técnico e evidências: [`00-comum/docs/ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md).
 
 ## Estado atual
+> **T110 (25/12/2026) — infraestrutura e contratos:** CI corrigido para Windows com dependências completas; suíte offline revalidada em 1212 passed; contratos da condução delta documentados no endpoint (campos AUX e semântica T96) e no README (POC mailbox2 vs. condução delta). Nada mudado em runtime nem nas conclusões da T108. Detalhe: [`00-comum/docs/investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md`](00-comum/docs/investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md).
 > **T108 (25/12/2026) — estado corrente:** dois Dolphins locais trocam posição, orientação e pose. O avatar remoto é um NPC PC00N no slot 5. A T83 mediu movimento no slot 0. A identidade do corpo renderizado permanece pendente. O slot 7 não está confirmado como jogador. O segundo Player Object segue suspenso. A travessia experimental pousada → exterior do s05 manteve os processos e renovou a sessão UDP em um ensaio com registros locais; retorno, reuso repetido sem crescimento, colisões confiáveis, item visível, ataque nativo e mundo compartilhado continuam pendentes. `REUTILIZACAO_SLOT5_COMPROVADA = False`. Detalhe: [`00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md`](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md).
 
 ### Registros anteriores à T108 (histórico)

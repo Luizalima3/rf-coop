@@ -1,5 +1,9 @@
 # Estado consolidado do RF-Coop
 
+## T110 — CI e contratos da condução (25/12/2026)
+
+Somente offline, sem Dolphin e sem escrita em RAM. O primeiro CI falhava na coleta (22 erros: `ctypes.windll` em ubuntu-latest + dependências incompletas); corrigido para `windows-latest` com `requirements.txt` completo (`capstone` adicionado). Suíte local revalidada: **1212 passed** (Windows, Python 3.11.9). Cabeçalho de `endpoint_coop.py` corrigido: condução delta (endpoint escreve AUX+0x100/+0x110/+0x114; cave T92/T93 é dona de +0x118/+0x11C/+0x120 e aplica cada sequência uma única vez, T96) vs. POC histórica de posição absoluta por mailbox2; README distingue os dois modos; 5 links Markdown do histórico reajustados para `../docs/...`. Três afirmações do diagnóstico externo foram refutadas contra a árvore (parser tem `--conducao`; comentário "corpo jogável = slot 0" não existe; índice já usa `../historico/`). Nenhuma conclusão técnica da T108 foi alterada. Detalhe: [T110](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md). Plano de sessão da próxima investigação (somente leitura, aguardando autorização): [PLANO_T111](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md).
+
 ## T109 — reconciliação documental (25/12/2026)
 
 Revisão apenas documental, sem Dolphin, sem escrita em RAM/ROM/save e sem mudança de código. Alinhados ao bloco T108 abaixo: README (Estado atual, marcos, próximos passos), INDEX (seções "Fontes Técnicas Atuais", Gates e Progresso marcadas como históricas; métrica de 32% sem definição vigente), AGENTS.md da raiz (autorizações antigas não valem para sessões novas), `planos/LEIA-ME.md` (frente ativa = Memory-Sync; ModernGekko é frente separada) e `INDICE_CONTINUIDADE_IA.md` (enxuto; histórico completo movido para `00-comum/historico/HISTORICO_CONTINUIDADE_IA.md`). Nenhuma conclusão técnica da T108 foi alterada.

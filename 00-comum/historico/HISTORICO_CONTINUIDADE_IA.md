@@ -1,12 +1,12 @@
 # HISTÓRICO — ÍNDICE DE CONTINUIDADE PARA IA (arquivado na T109)
 
-> **Este arquivo é histórico e está arquivado.** Os registros abaixo foram preservados como estavam quando a T109 moveu este conteúdo de 00-comum/docs/INDICE_CONTINUIDADE_IA.md. Nenhuma linha abaixo descreve o estado corrente; em divergência, vale o bloco T108 do 00-comum/docs/ESTADO_CONSOLIDADO.md e o AGENTS.md da raiz. Os caminhos relativos referem-se à pasta original 00-comum/docs/.
+> **Este arquivo é histórico e está arquivado.** Os registros abaixo foram preservados como estavam quando a T109 moveu este conteúdo de 00-comum/docs/INDICE_CONTINUIDADE_IA.md. Nenhuma linha abaixo descreve o estado corrente; em divergência, vale o bloco T108 do 00-comum/docs/ESTADO_CONSOLIDADO.md e o AGENTS.md da raiz. Na T110 os links Markdown foram ajustados para resolver a partir desta pasta (`../docs/...`); os caminhos em código inline continuam referindo-se à pasta original 00-comum/docs/.
 
 # ÍNDICE DE CONTINUIDADE PARA IA (conteúdo original)
 
-**T108** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](investigacao/TAREFA_108_RECONCILIACAO.md)
+**T108** · [Estado corrente](../docs/ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](../docs/investigacao/TAREFA_108_RECONCILIACAO.md)
 
-[T97-A · consumo](investigacao/TAREFA_97_CONFIRMACAO_CONSUMO.md) · [T97-B · item](investigacao/TAREFA_97_ITEM_NA_MAO_CAMINHO_CONSERVADOR.md). Os nomes originais foram preservados para manter os links.
+[T97-A · consumo](../docs/investigacao/TAREFA_97_CONFIRMACAO_CONSUMO.md) · [T97-B · item](../docs/investigacao/TAREFA_97_ITEM_NA_MAO_CAMINHO_CONSERVADOR.md). Os nomes originais foram preservados para manter os links.
 
 ## Referências anteriores à T108
 
@@ -526,13 +526,13 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - **Nenhum spawn da Bianca foi feito.** Nenhuma escrita na RAM sem autorização.
 - Bloqueios: classe do slot 5 (`0x1B`, PC07 exige `0x23`), deadlock do Caminho A, risco do modo 1 no despawn.
 - **Análise profunda do input concluída (13/12):**
-  [`ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`](ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md).
+  [`ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`](../docs/ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md).
   `FUN_8006454C` NÃO lê input (é matriz visual); controle = `FUN_800938DC → FUN_800F35D4`;
   produtor = `FUN_8011966c → FUN_80116698` (registros 0x60 B, buffer/hold);
   ctrl[1] nunca tem produtor nativo. Projeto híbrido recomendado:
   alternância escopada em `FUN_800938DC(pool5)` + cave de frame preenchendo ctrl[1] canal 1.
 - **Análise arquitetural concluída (13/12):**
-  [`RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`](RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md).
+  [`RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`](../docs/RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md).
   Cadeia do manager confirmada
   `FUN_80059270 → FUN_80097F68(&DAT_803D29F8) → FUN_80097E68 → FUN_80097EA8 → FUN_8009ABD8`;
   ctrl[1] raw é intencional (`FUN_800A3310` aloca 2×0x400 B);
@@ -543,7 +543,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Documento central
 
-- [CONHECIMENTO_TECNICO_CONSOLIDADO.md](CONHECIMENTO_TECNICO_CONSOLIDADO.md) ← comece por aqui.
+- [CONHECIMENTO_TECNICO_CONSOLIDADO.md](../docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md) ← comece por aqui.
 
 ## Documentos essenciais
 

@@ -5,9 +5,12 @@ on:
   pull_request:
   workflow_dispatch:
 
+# A suíte valida lógica Python que depende de APIs do Windows
+# (ctypes.windll no shim DME e em camada_leitura). Por isso roda em
+# windows-latest; no ubuntu-latest a coleta falha (AttributeError, T110).
 jobs:
   pytest:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -16,8 +19,13 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Instala pytest
-        run: python -m pip install --upgrade pip pytest
+      - name: Instala dependencias da suíte
+        working-directory: 00-comum/ferramentas
+        # requirements.txt cobre dolphin-memory-engine, numpy, keyboard,
+        # pytest e capstone (exigido por test_conducao/test_despawn_*).
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
 
       - name: Roda a suíte offline (00-comum/ferramentas/tests)
         working-directory: 00-comum/ferramentas
@@ -25,9 +33,7 @@ jobs:
 
       - name: py_compile dos módulos alterados pela ponte
         run: |
-          python -m py_compile \
-            02-implementacao/C-dolphin/ponte-real/endpoint_coop.py \
-            02-implementacao/C-dolphin/ponte-real/pose_casa.py
+          python -m py_compile 02-implementacao/C-dolphin/ponte-real/endpoint_coop.py 02-implementacao/C-dolphin/ponte-real/pose_casa.py
 
       - name: git diff --check (whitespace)
         run: git diff --check

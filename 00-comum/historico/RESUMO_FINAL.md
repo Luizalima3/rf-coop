@@ -63,7 +63,7 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - **Movimento pelo Nunchuk está confirmado em gameplay.** Com o controle
   virtual 1, os eixos de `0x803BFF84/+4` receberam `±1.0`; as coordenadas do
   ator em `0x804B9F14` mudaram em sentidos opostos para esquerda/direita e
-  também mudaram com frente/trás. As medições estão em [00-comum/docs/LOG.md](./docs/LOG.md).
+  também mudaram com frente/trás. As medições estão em [00-comum/docs/LOG.md](../docs/LOG.md).
 - O runtime operou lentamente, em torno de 8–11 FPS e 0,27–0,40x da
   velocidade normal. Isso confirma renderização e movimento básico, mas não
   um port pronto para jogar. **Co-op nativo continua não implementado.**
