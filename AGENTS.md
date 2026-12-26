@@ -1,12 +1,18 @@
-# RF-Coop — T113
+# RF-Coop — Instruções operacionais para IAs e desenvolvedores
 
-[T113 · Seleção nativa por ator](00-comum/docs/investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
+> Este arquivo contém apenas regras permanentes (segurança, limites
+> operacionais, validação). **Estado técnico vigente não fica aqui** — vive
+> no bloco "Estado atual vigente" do topo de
+> [`ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md). Ao concluir
+> uma tarefa, atualize o estado lá (e o mapa de evidências), nunca este cabeçalho.
 
-[T112 · Corpo e roupa no FIFO Player](00-comum/docs/investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md)
+**Documentos centrais:** [VISAO_DO_PRODUTO.md](00-comum/docs/VISAO_DO_PRODUTO.md) · [ROADMAP_DO_PRODUTO.md](00-comum/docs/ROADMAP_DO_PRODUTO.md) (epics, bloqueios, próxima tarefa e critério para novas investigações) · [MAPA_DE_EVIDENCIAS.md](00-comum/docs/MAPA_DE_EVIDENCIAS.md) · [ARQUITETURA_E_DECISOES.md](00-comum/docs/ARQUITETURA_E_DECISOES.md) · [Índice da documentação](00-comum/docs/INDEX.md). [Regras anteriores (histórico)](00-comum/docs/investigacao/HISTORICO_REGRAS_ATE_T93.md).
 
-Leia primeiro [ESTADO_CONSOLIDADO.md](00-comum/docs/ESTADO_CONSOLIDADO.md) (bloco "Estado atual vigente" no topo). Documentos centrais da reorganização de 26/12/2026: [VISAO_DO_PRODUTO.md](00-comum/docs/VISAO_DO_PRODUTO.md) · [ROADMAP_DO_PRODUTO.md](00-comum/docs/ROADMAP_DO_PRODUTO.md) (epics, bloqueios B1–B6, próxima tarefa T114 e critério para novas investigações) · [MAPA_DE_EVIDENCIAS.md](00-comum/docs/MAPA_DE_EVIDENCIAS.md) · [ARQUITETURA_E_DECISOES.md](00-comum/docs/ARQUITETURA_E_DECISOES.md). [Arquivo anterior](00-comum/docs/investigacao/HISTORICO_REGRAS_ATE_T93.md).
-
-No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC. Slot 5 experimental, `REUTILIZACAO_SLOT5_COMPROVADA = False`. Preserve as guardas de identidade, geração, recursos e rollback. Não chame o cálculo de movimento diretamente no PC00N. Não avance para protocolo ou cave de ataque sem provar o ator, o ID e o isolamento do grupo.
+**Guardas permanentes:** slot 5 é representação experimental
+(`REUTILIZACAO_SLOT5_COMPROVADA = False`); preserve identidade, geração,
+recursos e rollback. Não chame o cálculo de movimento diretamente no PC00N.
+Não avance para protocolo ou cave de ataque sem provar o ator, o ID e o
+isolamento do grupo.
 
 ## Regras gerais (valem para toda sessão)
 

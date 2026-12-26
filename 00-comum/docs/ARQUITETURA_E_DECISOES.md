@@ -38,7 +38,7 @@ na sessão vigente (ver `AGENTS.md`).
 
 | ID | Decisão | Estado | Motivo / evidência | Alternativa descartada |
 |---|---|---|---|---|
-| ADR-01 | Dois Dolphins + UDP + puppet como caminho principal | **Vigente** | Dois Player Objects num Dolphin não conduzem o corpo visível (EV-21) | Single-Dolphin P2 com Player Object duplicado — suspensa |
+| ADR-01 | Dois Dolphins + UDP + puppet como caminho principal | **Vigente** | A abordagem testada de Player Object duplicado não conduziu o corpo visível (`DAT_80571140 = 0`, EV-21) e a Memory-Sync já tem provas parciais. É decisão pragmática: a impossibilidade geral de duas entidades Player num Dolphin **não** foi demonstrada (segue P) | Single-Dolphin P2 com Player Object duplicado — suspensa, não refutada em geral |
 | ADR-02 | Slot 0 é a referência local de movimento/pose no s05; slot 5 é a representação remota experimental | **Vigente** | EV-09/EV-10/EV-11 | Slot 7 como fonte — refutada no s05 |
 | ADR-03 | Condução por **delta** na AUX (não posição absoluta) como modo padrão da ponte | **Vigente** | Colisão/terreno nativos (T89-T93); mailbox2 fica como modo histórico | Setter absoluto — ignora colisão e tira o puppet da geometria |
 | ADR-04 | Cada sequência aplicada **uma vez** pela cave; endpoint publica validity-last | **Vigente** | T96 (bug de reconsumo por frame) | Integração "a cada frame" — refutada |

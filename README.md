@@ -175,11 +175,11 @@ Toda a documentação técnica fica em `00-comum/docs/`.
 - Não use nada deste repositório em um save importante.
 
 ## Próximos passos da frente ativa
-A sequência vigente está no [ROADMAP_DO_PRODUTO.md](00-comum/docs/ROADMAP_DO_PRODUTO.md). A captura correlacionada (T111) e a identidade do corpo no s05 (T112/T113) pousada→exterior foram executadas; o próximo marco é a **animação remota do puppet com controle real (T114)**, especificada no roadmap §5, antes de protocolo ou cave de ataque.
+A sequência vigente está no [ROADMAP_DO_PRODUTO.md](00-comum/docs/ROADMAP_DO_PRODUTO.md). A captura correlacionada (T111) e a identidade do corpo no s05 (T112/T113) pousada→exterior foram executadas; o próximo marco é a **prova isolada de motion do puppet (T114a)** — fonte de comando local controlada, sem depender do transporte E2E — especificada no roadmap §5, antes de protocolo ou cave de ataque.
 
 | Prioridade | Objetivo | Bloqueio/critério |
 |---|---|---|
-| 1 | **T114** — seleção nativa de motion do puppet com controle real | Reposo/marcha/corrida/ação do slot 5 coerentes com o remoto e retorno ao idle, sem tocar o ator local; índices 11/12 do puppet abertos |
+| 1 | **T114a** — motion do puppet com fonte local controlada (depois T114b com o E2E) | Reposo/marcha/corrida/ação do slot 5 coerentes com o comando e retorno ao idle, sem depender do transporte; índices 11/12 abertos. E3 só fecha com T114a + E2 combinados |
 | 2 | E2E RFCP→endpoint→cave com dois Dolphins (B1) | Telemetria AUX registrada e movimento remoto observado via condução delta, parando no timeout |
 | 3 | Alcance da tabela global `DAT_8049B004` | Enumerar consumidores `grupo*0x38 + componente*4`; provar isolamento antes de ataque |
 | 4 | Ciclo de vida do slot 5 (T115) | `REUTILIZACAO_SLOT5_COMPROVADA = False` — retorno e repetição da travessia não demonstrados |

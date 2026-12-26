@@ -66,7 +66,7 @@ O run #2 (windows-latest) ainda falhou — desta vez **no passo da suíte, em 3 
 
 ### 5.2 Resultado observado em 26/12/2026
 
-[Actions 51891540574, job 160433893221](https://github.com/Luizalima3/rf-coop/actions/runs/51891540574/job/160433893221) em `2d91b8b0` terminou com sucesso. Windows, 1.204 aprovados, 8 ignorados, zero falhas em 18,64 s. Compilação Python e verificação de espaços passaram. Os 1.205/7 acima são da reprodução local. Os sete casos sem recursos proprietários e a ausência do devkitPPC opcional explicariam 8, mas o log remoto não discriminou os motivos.
+[Actions 51891540574, job 160433893221](https://github.com/Luizalima3/rf-coop/actions/runs/51891540574/job/160433893221) em `2d91b8b0` terminou com sucesso. Windows, 1.204 aprovados, 8 ignorados, zero falhas em 18,64 s. Compilação Python e verificação de espaços passaram. Os 1.205/7 acima são da reprodução local em clone limpo **com devkitPPC presente na máquina**. No runner, sem devkitPPC, são 1.204/8 — os motivos dos 8 skips constam do log (`-rs`): 6× `main.dol`, 1× `PC00N.Hvt`, 1× devkitPPC. Local com tudo presente: 1.212 passed (confirmado também no run `51898439010`, commit `876c43d3`).
 
 Revisão posterior do workflow, ainda sem execução remota: pytest -rs lista as razões. O diff antigo verificava a árvore de trabalho. Agora um PR usa o ancestral comum e a ponta do PR, push usa o SHA anterior e o atual, criação de referência usa a árvore vazia e disparo manual usa o pai ou a árvore vazia.
 

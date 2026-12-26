@@ -13,8 +13,11 @@
 - **Onde estamos:** Nível 1 (co-op de presença) em andamento, epic E3. Dois Dolphins
   trocam posição/orientação/pose por UDP; o remoto é um puppet NPC no slot 5.
 - **O que funciona:** transporte e sessão RFCP; condução delta em 1 instância
-  (T92/T93); guardas fail-closed; suíte offline com CI verde (1205 passed +
-  7 skipped em checkout limpo).
+  (T92/T93); guardas fail-closed; suíte offline com CI verde no runner limpo
+  (**1.204 passed + 8 skipped** — 6× `main.dol`, 1× `PC00N.Hvt`, 1× devkitPPC
+  ausentes; run `51898439010`). Local, com jogo e toolchain presentes:
+  **1.212 passed**. As duas contagens diferem só pelos recursos proprietários
+  que nunca entram no Git.
 - **Corpo/movimento (s05):** slot 0 é a referência local de movimento; sua raiz
   é dona das geometrias enviadas ao FIFO (T111), corpo = entrada 57 e roupa =
   entrada 58 (T112); seleção nativa de motion é por ator, com raiz própria
@@ -37,7 +40,7 @@ No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para o
 
 ## T110 — CI aprovado em 26/12/2026
 
-[Actions em 2d91b8b0](https://github.com/Luizalima3/rf-coop/actions/runs/51891540574) registrou 1.204 aprovados, 8 ignorados e zero falhas. O oitavo skip pode ser a toolchain opcional. Motivos individuais ausentes do log.
+[Actions em 2d91b8b0](https://github.com/Luizalima3/rf-coop/actions/runs/51891540574) registrou 1.204 aprovados, 8 ignorados e zero falhas. Os 8 skips foram depois discriminados no log (`-rs`): 6× `main.dol` ausente, 1× `PC00N.Hvt` indisponível, 1× toolchain devkitPPC ausente.
 
 Somente offline, sem Dolphin e sem escrita em RAM. O primeiro CI falhava na coleta (22 erros: `ctypes.windll` em ubuntu-latest + dependências incompletas); corrigido para `windows-latest` com `requirements.txt` completo (`capstone` adicionado). O run #2 expôs uma segunda camada: blobs `.bin` contratuais lidos pela suíte estavam gitignored e faltavam em checkout limpo — versionados (precedente de publicabilidade no `.gitignore`). Reprodução local em checkout limpo: **1205 passed + 7 skipped** (guardas de `main.dol`/`PC00N.Hvt`, dados proprietários fora do Git); local com jogo presente: 1212 passed. Cabeçalho de `endpoint_coop.py` corrigido: condução delta (endpoint escreve AUX+0x100/+0x110/+0x114; cave T92/T93 é dona de +0x118/+0x11C/+0x120 e aplica cada sequência uma única vez, T96) vs. POC histórica de posição absoluta por mailbox2; README distingue os dois modos; 5 links Markdown do histórico reajustados para `../docs/...`. Três afirmações do diagnóstico externo foram refutadas contra a árvore (parser tem `--conducao`; comentário "corpo jogável = slot 0" não existe; índice já usa `../historico/`). Nenhuma conclusão técnica da T108 foi alterada. Detalhe: [T110](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md). Plano de sessão da próxima investigação (somente leitura, autorização por sessão): [PLANO_T111](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md).
 

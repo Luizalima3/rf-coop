@@ -28,7 +28,7 @@ timeline
         T112 entradas 57/58 corpo e roupa : confirmado no s05
         T113 seleção nativa de motion por ator : delimitada, controle remoto pendente
     section Presença completa (Nível 1)
-        T114 animação remota com controle real : PRÓXIMA
+        T114a motion do puppet com fonte controlada : PRÓXIMA (não depende do E2E)
         Ciclos de cena e reconexão : pendente
     section Gameplay (Nível 2)
         Autoridade de mundo : a decidir
@@ -67,7 +67,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Dependências | E1 (identidade do ator-fonte) |
 | Bloqueio | **E2E real RFCP→endpoint→cave com dois Dolphins segue P** (T94 bloqueado por boot; T96 sem movimento E2E) |
 | Próxima ação | Repetir E2E com preflight (T95) satisfeito e telemetria AUX registrada |
-| Critério de conclusão | Dois Dolphins reais, dois controles humanos, movimento remoto observado via condução delta, parando no timeout |
+| Critério de conclusão | (a) **mesma máquina:** dois Dolphins reais, dois controles humanos, movimento remoto observado via condução delta, parando no timeout; (b) **duas máquinas:** sessão LAN real entre dois computadores com latência/jitter registrados — (a) sozinha não comprova o produto (ver §4) |
 
 ### E3 — Controle independente e representação visual (Nível 1)
 
@@ -76,10 +76,10 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Objetivo | Cada jogador controla o próprio personagem e vê o outro com modelo/animação coerentes |
 | Estado | **Em andamento — epic atual** |
 | Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator com raiz própria (T113) |
-| Dependências | E2 (E2E), E1 |
+| Dependências | A **prova isolada de motion (T114a, §5)** depende só de E1 e **não** de E2. O **fechamento de E3** exige T114a + E2 (E2E B1) combinados |
 | Bloqueio | Controle remoto da animação não validado; slot 5 reaplica motion 0 em repouso; compatibilidade de índices 11/12 do puppet aberta |
-| Próxima ação | **T114** (§5) |
-| Critério de conclusão | Dois controles reais simultâneos; animação remota coerente em repouso/marcha/corrida/ação; retorno ao idle; sem crescimento de recursos em ciclos |
+| Próxima ação | **T114a** (§5) — fonte de comando controlada e reproduzível numa instância, sem depender do transporte E2E |
+| Critério de conclusão | T114a: puppet reproduz marcha/corrida/ação de uma fonte controlada em ≥ 3 ciclos com retorno ao idle. **E3 só fecha** quando, combinado ao E2E de E2, dois controles reais simultâneos produzirem animação remota coerente — teste isolado não é funcionalidade cooperativa |
 
 ### E4 — Ciclo de vida e recuperação
 
@@ -111,7 +111,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 |---|---|
 | Objetivo | Mod instalável, atualizado e recuperável por terceiros |
 | Estado | **Não iniciado** |
-| Evidências | Suíte offline com CI verde (1205 passed + 7 skipped em checkout limpo, T110) — base de regressão |
+| Evidências | Suíte offline com CI verde no runner limpo (**1.204 passed + 8 skipped** — 6× `main.dol`, 1× `PC00N.Hvt`, 1× devkitPPC; run `51898439010`); local com jogo+toolchain: 1.212 passed — base de regressão |
 | Dependências | E3-E5 |
 | Bloqueio | Sem release, instalador ou canal de distribuição |
 | Próxima ação | Definido apenas quando E3 fechar |
@@ -130,46 +130,71 @@ commit sem relatório completo, o estado é **parcial por construção**.
 
 ## 4. Referências externas — o que aproveitar (sem copiar arquiteturas)
 
-| Referência | Aplicar diretamente | Adaptar | Não adequado / experimento |
+| Referência (fonte oficial) | Aplicar diretamente | Adaptar — mecanismo concreto a estudar | Não adequado / experimento |
 |---|---|---|---|
-| Dolphin Netplay | Nada: nosso transporte é estado por UDP entre instâncias já sincronizadas pelo host, não entrada determinística | A disciplina de sessão/seed/timestamp para o RFCP | Lockstep por entrada: o jogo não é determinístico entre instâncias |
-| Slippi | Nada direto | Conceito de rollback para reconciliar pose atrasada, se latência virar problema | Rollback completo: exigiria determinismo que RFF não tem |
-| Factorio | Nada direto | Modelo mental de autoridade única com clientes burros para o desenho de E5 | Lockstep determinístico |
-| TES3MP | Nada direto | Catálogo de "o que replicar" (atores, inventário, eventos) como checklist do Nível 2 | A arquitetura cliente-servidor com servidor dedicado |
-| OpenMW | Nada direto | Separacao de sistemas (motor vs. dados do jogo) como princípio de organização do código | Reimplementação do motor: fora de escopo |
+| [Dolphin Netplay](https://dolphin-emu.org/docs/guides/netplay/) (dolphin-emu.org) | Nada: nosso transporte é estado por UDP entre instâncias já sincronizadas pelo host, não entrada determinística | Estudar o **determinismo por entrada + sincronização de savestate inicial** e o protocolo de sessão/desync detection, como checklist do que **não** se aplica e do que falta ao RFCP (timestamp/sessão) | Lockstep por entrada: o jogo não é determinístico entre instâncias |
+| [Slippi](https://slippi.gg) (site oficial) | Nada direto | Estudar **rollback de estado + predição com reconciliação** e a medição de latência fim-a-fim; só viram requisito se o experimento de latência (abaixo) mostrar jitter que a interpolação simples não absorva | Rollback completo: exigiria determinismo que RFF não tem |
+| [Factorio multiplayer](https://wiki.factorio.com/Multiplayer) (wiki oficial) | Nada direto | Estudar o modelo **servidor-autoridade com clientes que só enviaminput** e o desenho de latência/desync que ele documenta — insumo para a decisão de autoridade de E5 | Lockstep determinístico |
+| [TES3MP](https://github.com/TES3MP/TES3MP) | Nada direto | Estudar o **catálogo de pacotes replicados** (atores, inventário, eventos, diálogos) como checklist concreto do Nível 2 e o tratamento de MP de um RPG single-player | A arquitetura cliente-servidor com servidor dedicado |
+| [OpenMW](https://gitlab.com/OpenMW/openmw) (repositório principal) | Nada direto | Estudar a **separação motor × dados do jogo** (engine reimplementada lê os arquivos originais) como princípio de organização: nosso código já segue isso ao tratar o DOL como dado | Reimplementação do motor: fora de escopo |
 | ModernGekko (interno) | Frente separada já existente | Experimentos de hook podem informar a frente Gecko | Tratá-la como linha principal |
 
 Experimento pequeno recomendado antes de qualquer adoção: medir latência e
-jitter do RFCP em loopback vs. LAN real; só então decidir se interpolação/
-rollback (E2) precisa existir.
+jitter do RFCP em loopback vs. LAN entre **duas máquinas**; só então decidir
+se interpolação/rollback (E2) precisa existir. Nenhuma dessas referências
+entrou no repositório como código — são leitura de desenho, não dependências.
 
-## 5. Próxima tarefa executável — T114: animação remota com controle real
+## 5. Próxima tarefa executável — T114 em duas partes (dependência explicitada)
 
-**Requisito atendido:** Nível 1 (E3). **Bloqueio:** B2 (e indiretamente B1).
+A T114 **não** exige o E2E de E2/B1 para começar, mas também **não** o substitui.
+O trabalho se divide em três provas sequenciais; só a combinação fecha E3:
+
+| Parte | O que prova | Depende de |
+|---|---|---|
+| **T114a** — motion isolado | A seleção/reprodução de motion no slot 5 aceita uma fonte de comando controlada | Só E1 (conhecimento atual) |
+| **E2 (B1)** — transporte E2E | O comando real atravessa RFCP→endpoint→cave entre dois Dolphins | Preflight T95 |
+| **T114b** — combinação | Controle remoto verdadeiro: pessoa A move, puppet de B anima | T114a + E2 |
+
+### T114a — prova isolada (próxima ação imediata)
+
+**Requisito atendido:** Nível 1 (E3, metade local). **Bloqueio:** B2.
+**Explicitamente fora de escopo:** transporte entre instâncias (B1/E2) —
+um resultado positivo aqui **não** é funcionalidade cooperativa.
+
+**Fonte do comando (controlada e reproduzível):** uma única instância, com o
+slot 5 já criado pelas guardas existentes; um **driver local** (mesmo espírito
+do driver da T93) emite comandos de motion válidos e registrados, na cadência
+de rede, sem nenhuma segunda instância. Assim a variável "transporte" é zero
+e só a hipótese de animação é testada.
 
 **Hipótese:** substituir a seleção local de motion **apenas do puppet slot 5
-identificado**, com comando remoto válido e **antes** da resolução nativa
+identificado**, com comando válido do driver e **antes** da resolução nativa
 (`FUN_800F33F8`/`FUN_80064C6C`), preservando a avaliação por quadro, faz o
-puppet reproduzir a animação do jogador remoto sem copiar ponteiros entre
-atores/instâncias.
+puppet reproduzir a animação comandada sem copiar ponteiros entre atores.
 
 **Ações (todas com autorização explícita nesta sessão; somente leitura onde possível):**
 
 1. Observar a entrada de `FUN_800F33F8` com LR, r3–r6 e a tabela de cada classe; separar repouso, marcha, corrida e uma ação confirmada por controle positivo.
 2. Confirmar limites e recursos disponíveis no slot 5 antes de mapear qualquer índice (11/12 abertos na T113).
-3. Medir, no puppet: reaplicações, reinício de fase e retorno ao repouso; no jogador: que nada muda.
+3. Rodar o driver com sequência roteirizada (repouso→marcha→corrida→ação→repouso, ≥ 3 ciclos) e medir no puppet: reaplicações, reinício de fase e retorno ao repouso; no jogador local: que nada muda.
 4. Fotografar A/B (com e sem substituição) no mesmo enquadramento.
 
 **Evidência coletada:** registros por ator/ação com contador de retrace,
 componente (`ator+0x29C` jogador / `ator+0x26C` NPC) e recurso resolvido;
-imagens A/B.
+imagens A/B; log do driver com os comandos emitidos.
 
-**Critério de conclusão:** puppet executa marcha/corrida/ação coerentes com o
-remoto em ≥ 3 ciclos incluindo retorno ao idle, sem tocar o ator local.
-**Se a hipótese estiver errada:** registrar onde a seleção se impõe (cache por
-grupo em `DAT_8049B004` é o primeiro suspeito) e decidir entre alimentar o
-grafo por parâmetros ou aceitar pose copiada como limite do Nível 1 — decisão
-registrada em `ARQUITETURA_E_DECISOES.md` antes de nova tentativa.
+**Critério de conclusão (T114a):** puppet executa marcha/corrida/ação coerentes
+com o roteiro do driver em ≥ 3 ciclos incluindo retorno ao idle, sem tocar o
+ator local. **Se a hipótese estiver errada:** registrar onde a seleção se
+impõe (cache por grupo em `DAT_8049B004` é o primeiro suspeito) e decidir
+entre alimentar o grafo por parâmetros ou aceitar pose copiada como limite do
+Nível 1 — decisão registrada em `ARQUITETURA_E_DECISOES.md` antes de nova tentativa.
+
+### T114b — combinação (só após T114a + E2)
+
+Repetir o mesmo roteiro com o comando vindo do **jogador remoto real** via
+RFCP→endpoint, primeiro na mesma máquina e depois em **duas máquinas (LAN)**.
+Só então E3 pode ser declarado concluído.
 
 ## 6. Critério para novas investigações (obrigatório)
 

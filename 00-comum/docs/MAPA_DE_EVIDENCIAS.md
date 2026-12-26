@@ -41,7 +41,7 @@
 | EV-18 | Travessia pousada→exterior do s05 manteve processos/sessão UDP em ensaio automatizado | D (fraco) | T108 | Só ida; retorno e repetição segura **não demonstrados** |
 | EV-19 | `REUTILIZACAO_SLOT5_COMPROVADA = False` | C (guardrail) | T59+ (vigente) | Bloqueio B3; nenhuma sessão pode reutilizar o slot 5 como comprovado |
 | EV-20 | `class_id = 0x23` não prova Raguna renderizável; ponteiro não-nulo não prova slot ocupado | C | T108 (regras do AGENTS.md) | Erros históricos já cometidos — ver índice de continuidade |
-| EV-21 | Segundo Player Object num único Dolphin conduz o jogador visível | **R** | T67 (`DAT_80571140 = 0` em gameplay livre); auditoria de identidade | Frente suspensa; não é o caminho principal |
+| EV-21 | A abordagem investigada de segundo Player Object (singleton `DAT_80571140`) conduz o corpo visível | **R apenas para a abordagem testada** | T67 (`DAT_80571140 = 0` durante gameplay livre); auditoria de identidade | Refuta aquela configuração naquela situação; **não** prova impossibilidade geral de duas entidades Player num Dolphin — isso segue **P**. Frente suspensa por decisão pragmática (ADR-01), não por impossibilidade demonstrada |
 
 ## 4. Substituídas (histórico de correções)
 
