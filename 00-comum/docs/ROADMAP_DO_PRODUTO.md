@@ -54,7 +54,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Evidências | Cadeia de movimento (T82/T83/T85), desenho PC00 (T111/T112), motion por ator (T113) |
 | Dependências | Nenhuma |
 | Bloqueio | Produtor interno de `ator+0x90` na locomoção normal segue **P**; alcance de `DAT_8049B004` (tabela global por grupo) não delimitado |
-| Próxima ação | T114a (§5): prova isolada de motion com fonte local controlada |
+| Próxima ação | Semântica dos clips 11/12/27 e bordas do grafo conforme a T114b (§5) as exigir |
 | Critério de conclusão | Cada sistema necessário às fases seguintes mapeado com classificação C/D no mapa de evidências, ou refutado |
 
 ### E2 — Comunicação entre instâncias
@@ -62,11 +62,11 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Campo | Conteúdo |
 |---|---|
 | Objetivo | Transportar estado do jogador entre dois Dolphins com sessão, sequência e validação |
-| Estado | **Parcialmente comprovado** |
-| Evidências | RFCP UDP bidirecional em loopback e em dois Dolphins locais; ponte de condução delta (T92/T93) em 1 instância com driver |
+| Estado | **Automatizado comprovado; humano/LAN pendentes** |
+| Evidências | E2 automatizada PASS (26/12/2026): correlação 0,9955–0,9992, 835/847 deltas, 0 absolutas — [`TAREFA_E2_TRANSPORTE_DELTA`](investigacao/TAREFA_E2_TRANSPORTE_DELTA.md), manifesto sanitizado em `relatorios/` |
 | Dependências | E1 (identidade do ator-fonte) |
-| Bloqueio | **E2E real RFCP→endpoint→cave com dois Dolphins segue P** (T94 bloqueado por boot; T96 sem movimento E2E) |
-| Próxima ação | Repetir E2E com preflight (T95) satisfeito e telemetria AUX registrada |
+| Bloqueio | **B1 residual:** controle humano independente e LAN entre dois computadores ainda não demonstrados (cadeia automatizada provada) |
+| Próxima ação | Sessão interativa humana (modo normal do `jogar_casa.py`) + repetição em LAN com latência/jitter registrados |
 | Critério de conclusão | (a) **mesma máquina:** dois Dolphins reais, dois controles humanos, movimento remoto observado via condução delta, parando no timeout; (b) **duas máquinas:** sessão LAN real entre dois computadores com latência/jitter registrados — (a) sozinha não comprova o produto (ver §4) |
 
 ### E3 — Controle independente e representação visual (Nível 1)
@@ -75,11 +75,11 @@ commit sem relatório completo, o estado é **parcial por construção**.
 |---|---|
 | Objetivo | Cada jogador controla o próprio personagem e vê o outro com modelo/animação coerentes |
 | Estado | **Em andamento — epic atual** |
-| Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator com raiz própria (T113) |
-| Dependências | A **prova isolada de motion (T114a, §5)** depende só de E1 e **não** de E2. O **fechamento de E3** exige T114a + E2 (E2E B1) combinados |
-| Bloqueio | Controle remoto da animação não validado; slot 5 reaplica motion 0 em repouso; compatibilidade de índices 11/12 do puppet aberta |
-| Próxima ação | **T114a** (§5) — fonte de comando controlada e reproduzível numa instância, sem depender do transporte E2E |
-| Critério de conclusão | T114a: puppet reproduz marcha/corrida/ação de uma fonte controlada em ≥ 3 ciclos com retorno ao idle. **E3 só fecha** quando, combinado ao E2E de E2, dois controles reais simultâneos produzirem animação remota coerente — teste isolado não é funcionalidade cooperativa |
+| Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator (T113); **motion isolado comandável no slot 5 (T114a, D)**; transporte delta E2E automatizado (E2, D) |
+| Dependências | T114a ✅ e E2 automatizada ✅ (ambas provadas isoladamente). Falta a **combinação T114b**: comando de motion pela rede, sem depurador |
+| Bloqueio | Transporte não carrega motion (RFCP V3 criado offline, ainda não ligado ao endpoint — ver plano T114b); driver/cave de produção do slot 5 inexistentes; índices 11/12 resolvem no NPC (provado), nomes semânticos P |
+| Próxima ação | **T114b** (§5): ligar RFCP V3 → endpoint → aplicação nativa só no slot 5, começando offline |
+| Critério de conclusão | Puppet reproduz o motion do jogador remoto em ≥ 3 ciclos com retorno ao idle, **sem depurador**, com o jogador local intocado. E3 fecha com essa prova + controle humano |
 
 ### E4 — Ciclo de vida e recuperação
 
@@ -165,9 +165,12 @@ a combinação real é a T114b, após o E2E de E2.
 
 ### T114b — combinação (só após T114a + E2)
 
-Repetir o mesmo roteiro com o comando vindo do **jogador remoto real** via
-RFCP→endpoint, primeiro na mesma máquina e depois em **duas máquinas (LAN)**.
-Só então E3 pode ser declarado concluído.
+Desenho e ordem de execução: [`planos/PLANO_T114B_ANIMACAO_REMOTA.md`](planos/PLANO_T114B_ANIMACAO_REMOTA.md)
+(RFCP V3 com campo motion já implementado offline; falta ligar
+emissor/validação e a cave de produção). Repetir o mesmo roteiro com o
+comando vindo do **jogador remoto real** via RFCP→endpoint, primeiro na
+mesma máquina e depois em **duas máquinas (LAN)**. Só então E3 pode ser
+declarado concluído.
 
 ## 6. Critério para novas investigações (obrigatório)
 

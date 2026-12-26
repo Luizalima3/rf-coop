@@ -3,9 +3,10 @@
 **Resultado (26/12/2026): HIPÓTESE COMPROVADA no escopo isolado.** Com uma
 única instância e um comando roteirizado aplicado na entrada da seleção
 nativa de motion, o puppet do slot 5 executou os motions comandados
-(11, 12, 27, 0) por três ciclos completos, com recurso resolvido pela tabela
-do próprio NPC, fase avançando do zero e poses distintas por fase — sem
-tocar o jogador local nem a identidade de nenhum ator.
+(11, 12, 27, 0) em três ciclos (os dois primeiros completos; o motion 0 do
+último foi truncado pelo fim da coleta — 13/59 fases), com recurso resolvido
+pela tabela do próprio NPC, fase avançando do zero e poses distintas por
+fase — sem tocar o jogador local nem a identidade de nenhum ator.
 
 **Limite explícito:** o método foi intervenção via breakpoint do depurador
 nas sessões registradas em `00-comum/evidencias/t114a/`. Isso **não** é a

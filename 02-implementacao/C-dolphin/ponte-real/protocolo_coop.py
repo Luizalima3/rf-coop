@@ -83,7 +83,68 @@ def desempacotar_compat(dados: bytes) -> EstadoRemoto:
     """V1 permanece identico; V2 e reconhecido pelo tamanho + byte de versao."""
     if len(dados) == TAMANHO_V2 and len(dados) > 4 and dados[4] == VERSAO_V2:
         return desempacotar_v2(dados)
+    if len(dados) == TAMANHO_V3 and len(dados) > 4 and dados[4] == VERSAO_V3:
+        return desempacotar_v3(dados)
     return desempacotar(dados)
+
+
+# --- V3 (opt-in, T114b): o MESMO layout V2 + indice de motion animado ----------
+# motion = indice atual do ator-fonte (ator+0x100 na origem); -1 = ausente.
+# O receptor NUNCA aplica motion sem validar contra a tabela do ator de
+# destino (ver motion_dentro_da_tabela); V1/V2 nao sao alterados.
+VERSAO_V3 = 3
+FORMATO_V3 = '>4sB16sBIQIHB3x3fIIi'
+TAMANHO_V3 = struct.calcsize(FORMATO_V3)
+MOTION_AUSENTE = -1
+
+
+@dataclass(frozen=True)
+class EstadoRemotoV3(EstadoRemotoV2):
+    motion: int
+
+
+def motion_dentro_da_tabela(motion: int, contagem: int) -> bool:
+    """Indice comandavel: presente e dentro da contagem da tabela de destino."""
+    return 0 <= motion < contagem
+
+
+def empacotar_v3(*, sessao: bytes, jogador: int, seq: int, frame: int, cena: int,
+                 mapa: int, xyz: tuple[float, float, float],
+                 geracao_cena: int, geracao_ator: int, motion: int,
+                 timestamp_ms: int | None = None) -> bytes:
+    """V3 explicita: nao substitui V1/V2 (padrao e opt-in)."""
+    if jogador not in JOGADORES:
+        raise ProtocoloErro(f'jogador invalido: {jogador}')
+    if len(sessao) != 16:
+        raise ProtocoloErro('sessao deve ter 16 bytes')
+    if not all(math.isfinite(v) for v in xyz):
+        raise ProtocoloErro('posicao nao finita')
+    if not (0 <= seq <= 0xFFFFFFFF and 0 <= geracao_cena <= 0xFFFFFFFF
+            and 0 <= geracao_ator <= 0xFFFFFFFF):
+        raise ProtocoloErro('seq/geracao fora de u32')
+    if not (MOTION_AUSENTE <= motion <= 0x7FFFFFFF):
+        raise ProtocoloErro(f'motion fora de i32 util: {motion}')
+    ts = int(time.time() * 1000) if timestamp_ms is None else int(timestamp_ms)
+    return struct.pack(FORMATO_V3, MAGIC, VERSAO_V3, sessao, jogador, seq, ts,
+                       frame & 0xFFFFFFFF, cena & 0xFFFF, mapa & 0xFF, *xyz,
+                       geracao_cena, geracao_ator, motion)
+
+
+def desempacotar_v3(dados: bytes) -> EstadoRemotoV3:
+    if len(dados) != TAMANHO_V3:
+        raise ProtocoloErro(f'tamanho V3 invalido: {len(dados)} != {TAMANHO_V3}')
+    (magic, versao, sessao, jogador, seq, ts, frame, cena, mapa, x, y, z,
+     geracao_cena, geracao_ator, motion) = struct.unpack(FORMATO_V3, dados)
+    if magic != MAGIC:
+        raise ProtocoloErro(f'magic invalido: {magic!r}')
+    if versao != VERSAO_V3:
+        raise ProtocoloErro(f'versao nao e V3: {versao}')
+    if jogador not in JOGADORES:
+        raise ProtocoloErro(f'jogador invalido: {jogador}')
+    if not all(math.isfinite(v) for v in (x, y, z)):
+        raise ProtocoloErro('posicao nao finita')
+    return EstadoRemotoV3(sessao, jogador, seq, ts, frame, cena, mapa, (x, y, z),
+                          geracao_cena, geracao_ator, motion)
 
 
 def empacotar(*, sessao: bytes, jogador: int, seq: int, frame: int, cena: int,

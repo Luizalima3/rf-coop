@@ -1,6 +1,11 @@
 # Plano T114a — Motion isolado do puppet (fonte local controlada)
 
-> **Status:** especificação pronta; execução depende de autorização explícita
+> **✅ EXECUTADO em 26/12/2026 — hipótese comprovada no escopo isolado.**
+> Resultados e limites: [`TAREFA_114A_MOTION_ISOLADO.md`](../investigacao/TAREFA_114A_MOTION_ISOLADO.md).
+> Este plano é mantido como registro do método; a etapa seguinte é a T114b
+> (`PLANO_T114B_ANIMACAO_REMOTA.md`).
+>
+> **Status original:** especificação pronta; execução depende de autorização explícita
 > nesta sessão para qualquer operação no Dolphin (ver AGENTS.md).
 > Extraído do roadmap em 26/12/2026 (saneamento): o roadmap resume e aponta
 > para cá. Hipótese/critérios têm precedência no roadmap §5.

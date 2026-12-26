@@ -205,3 +205,37 @@ def test_smoke_udp_real_cobre_rollover_em_ambos_os_sentidos():
 def test_smoke_udp_valida_argumentos_sem_criar_socket(kwargs, mensagem):
     with pytest.raises(ValueError, match=mensagem):
         loopback.rodar_teste(**kwargs)
+
+
+# --- RFCP V3 (T114b): motion opt-in, V1/V2 intactos ---------------------------
+
+def _pacote_v3(**kw):
+    base = dict(sessao=SESSAO, jogador=1, seq=7, frame=100, cena=12, mapa=33,
+                xyz=(1.0, 2.0, 3.0), geracao_cena=2, geracao_ator=5,
+                motion=12, timestamp_ms=1_000_000)
+    base.update(kw)
+    return pc.empacotar_v3(**base)
+
+
+def test_v3_roundtrip_e_compat():
+    estado = pc.desempacotar_v3(_pacote_v3())
+    assert estado.motion == 12 and estado.geracao_ator == 5
+    assert pc.desempacotar_compat(_pacote_v3()) == estado
+
+
+def test_v3_motion_ausente():
+    assert pc.desempacotar_v3(_pacote_v3(motion=-1)).motion == pc.MOTION_AUSENTE
+
+
+def test_v3_invalido():
+    with pytest.raises(pc.ProtocoloErro):
+        pc.empacotar_v3(sessao=SESSAO, jogador=1, seq=1, frame=1, cena=1, mapa=1,
+                        xyz=(0.0, 0.0, 0.0), geracao_cena=0, geracao_ator=0, motion=-2)
+    with pytest.raises(pc.ProtocoloErro):
+        pc.desempacotar(_pacote_v3())  # V1 nao aceita tamanho V3
+
+
+def test_motion_dentro_da_tabela():
+    assert pc.motion_dentro_da_tabela(12, 128)
+    assert not pc.motion_dentro_da_tabela(128, 128)
+    assert not pc.motion_dentro_da_tabela(-1, 128)

@@ -35,7 +35,7 @@ Somente o que tem evidência registrada no repositório:
 | Comunicação entre duas instâncias do jogo na mesma máquina (POC anterior) | ✅ Demonstrado em teste local |
 | Posição e orientação do outro jogador refletidas na própria tela (POC anterior) | ✅ Demonstrado |
 | Pose do personagem remoto reproduzida (personagem-puppet, POC anterior) | ✅ Demonstrado |
-| Ponte atual completa — transporte → endpoint → mecanismo de movimento, entre dois Dolphins | 🚧 **Pendente**: cada parte foi demonstrada isoladamente; o fluxo completo ainda não |
+| Ponte atual — transporte → endpoint → mecanismo de movimento, entre dois Dolphins na mesma máquina | ✅ Demonstrado em ensaio automatizado (correlação ≥ 0,9955; só deltas, sem correções absolutas). Falta a confirmação com duas pessoas e em dois computadores |
 | Jogar em dois computadores diferentes (rede local) | ⏳ Pendente de validação |
 | Animação remota nativa controlada pelo jogador remoto | 🚧 Em investigação — é a próxima entrega técnica |
 | Diálogos, itens, coleta e combate cooperativos | ⏳ Não implementado |
