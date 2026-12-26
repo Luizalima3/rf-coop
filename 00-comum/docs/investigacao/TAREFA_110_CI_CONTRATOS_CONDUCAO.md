@@ -55,6 +55,15 @@ Para evitar que erros do diagnóstico se tornem "fatos" no repositório:
 - `git diff --check`: sem erros de whitespace.
 - CI: ficará verde (ou não) no primeiro push após este commit; o wheel `dolphin_memory_engine-1.3.1-cp39-abi3-win_amd64` existe no PyPI, cobrindo Python 3.9–3.13 no runner.
 
+### 5.1 Correção pós-push (execução real do CI, 26/12/2026)
+
+O run #2 (windows-latest) ainda falhou — desta vez **no passo da suíte, em 3 s**. Causa raiz descoberta por reprodução em checkout limpo (venv com exatamente as dependências do workflow + clone do repositório):
+
+1. **Ambiente resolvido**: as dependências instalaram em 17 s no runner; a suíte roda com elas (reproduzido localmente em venv limpo: 1212 passed).
+2. **Segunda camada, a real**: a suíte lê, na coleta e em runtime, blobs `.bin` contratuais gerados pelas ferramentas do projeto (`despawn_guardado_1/2.bin`, `spawn_call_v8.bin`, `pose_mailbox.bin`, `p2_cave_a/b.bin`, `p2_input_cave.bin`, `p2_puppet_dispatch.bin`, `hook.bin`) que o `.gitignore` (`*.bin`) excluía. Local passava porque os arquivos estavam no disco; em checkout limpo, `FileNotFoundError`. Corrigido versionando os blobs (324 B + 560 B + 248 B + 268 B + 128 B — todos gerados pelas ferramentas, com hash conferível), seguindo o precedente de publicabilidade para auditoria externa já presente no `.gitignore`. `main.dol` e derivados permanecem fora do Git.
+3. **Estado esperado do CI**: **1205 passed + 7 skipped** (skips = guardas documentadas de dados proprietários ausentes em checkout limpo: 6 × `main.dol`, 1 × `PC00N.Hvt`) + `py_compile` OK + `git diff --check` OK. Os 1212 locais incluem esses 7, que exigem o executável do jogo presente.
+4. Reprodução completa antes do push: clone limpo + venv das dependências do workflow → 1205 passed, 7 skipped.
+
 ## 6. Limites
 
 - Nenhuma validação no Dolphin; nenhum endpoint executado; nenhuma escrita em RAM.
