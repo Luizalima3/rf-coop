@@ -29,8 +29,10 @@
 - **O que não funciona / bloqueado:** `REUTILIZACAO_SLOT5_COMPROVADA = False`;
   travessia só de ida; mundos/saves independentes (sem autoridade de mundo);
   ataque/itens/diálogos não implementados; segundo Player Object suspenso.
-- **Próxima entrega:** T114a — motion isolado do puppet com fonte local controlada
-  ([plano](planos/PLANO_T114A_MOTION_ISOLADO.md)); depois E2 (E2E + LAN duas máquinas) e T114b.
+- **Próxima entrega:** **E2** — transporte E2E RFCP→endpoint→cave entre dois
+  Dolphins (mesma máquina e LAN). A T114a (motion isolado do puppet) foi
+  **comprovada** com intervenção via depurador — [relatório](investigacao/TAREFA_114A_MOTION_ISOLADO.md);
+  depois, T114b combina as duas provas.
   Depois: T115 (ciclos de cena) e
   decisão de autoridade de mundo antes de qualquer gameplay.
 

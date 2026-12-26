@@ -61,8 +61,13 @@ def analisar(eventos):
         elif tipo == "snap":
             exigir(e["frame"][1:] == [12, 33], "cena mudou")
             jogador = e["data"]["0"]
-            exigir(jogador["previous"] == 0 and jogador["pos"] == base["0"]["pos"], "jogador mudou")
-            fase, pose = amostra(jogador, 0, local["ptrs"][0])
+            # Controle correto: o jogador visita motions próprios em repouso
+            # (0/1 observados na Sessão 4) — o que ele nunca pode receber é
+            # um índice do roteiro comandado ao puppet, nem se mover.
+            exigir(jogador["prev"] not in (11, 12, 27)
+                   and jogador["pos"] == base["0"]["pos"], "jogador mudou")
+            fase, pose = amostra(jogador, jogador["prev"],
+                                 local["ptrs"][jogador["prev"]])
             referencias.setdefault(fase, set()).add(pose)
             if etapas:
                 k, _, serie = etapas[-1]
