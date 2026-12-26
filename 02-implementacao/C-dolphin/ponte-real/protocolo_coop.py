@@ -187,12 +187,12 @@ class Receptor:
             raise ProtocoloErro('sessao deve ter 16 bytes')
         if jogador_local not in JOGADORES:
             raise ProtocoloErro(f'jogador_local invalido: {jogador_local}')
-        if modo not in ('v1', 'v2'):
+        if modo not in ('v1', 'v2', 'v3'):
             raise ProtocoloErro(f'modo invalido: {modo!r}')
-        if epoch is not None and modo != 'v2':
-            raise ProtocoloErro('epoch exige modo v2')
-        if modo == 'v2' and epoch is None:
-            raise ProtocoloErro('modo v2 exige epoch (fail-closed)')
+        if epoch is not None and modo == 'v1':
+            raise ProtocoloErro('epoch exige modo v2 ou v3')
+        if modo != 'v1' and epoch is None:
+            raise ProtocoloErro(f'modo {modo} exige epoch (fail-closed)')
         self.sessao = sessao
         self.jogador_local = jogador_local
         self.max_idade_ms = max_idade_ms
@@ -239,7 +239,9 @@ class Receptor:
 
     def aceitar(self, dados: bytes) -> EstadoRemoto | None:
         try:
-            if self.modo == 'v2':
+            if self.modo == 'v3':
+                msg = desempacotar_v3(dados)
+            elif self.modo == 'v2':
                 msg = desempacotar_v2(dados)      # V1 em modo V2: ProtocoloErro
             else:
                 if len(dados) == TAMANHO_V2 and dados[4] == VERSAO_V2:
@@ -255,6 +257,15 @@ class Receptor:
         if msg.jogador == self.jogador_local:
             self.rejeitados['proprio'] += 1
             return None
+        if self.modo == 'v3' and (msg.geracao_cena, msg.geracao_ator) == (0, 0):
+            self._rejeitar_epoch('geracao_inicial')
+            return None
+        if self.modo == 'v3' and self.ultimo is not None:
+            # Uma sessao V3 permanece vinculada ao par de geracoes confirmado.
+            if (msg.geracao_cena, msg.geracao_ator) != (
+                    self.ultimo.geracao_cena, self.ultimo.geracao_ator):
+                self._rejeitar_epoch('geracao')
+                return None
         # EPOCH antes de consumir a sequencia: rejeitado nao avanca ultimo_seq.
         if self.epoch is not None:
             ok, motivo = self.epoch.avaliar_campos(
@@ -268,7 +279,8 @@ class Receptor:
             self.rejeitados['ordem'] += 1
             return None
         agora_ms = int(self.relogio() * 1000)
-        if agora_ms - msg.timestamp_ms > self.max_idade_ms:
+        if (agora_ms - msg.timestamp_ms > self.max_idade_ms
+                or (self.modo == 'v3' and msg.timestamp_ms > agora_ms)):
             self.rejeitados['atrasado'] += 1
             return None
         if self.epoch is not None:
@@ -291,6 +303,10 @@ class Receptor:
             return None
         if (self.relogio() - self.recebido_em) * 1000 > self.max_idade_ms:
             return None
+        if self.modo == 'v3':
+            idade = int(self.relogio() * 1000) - self.ultimo.timestamp_ms
+            if not 0 <= idade <= self.max_idade_ms:
+                return None
         return self.ultimo
     def interpolado(self, atraso_ms: int = 100) -> EstadoRemoto | None:
         'Interpola entre estados com atraso local; não extrapola nem cruza cenas.'

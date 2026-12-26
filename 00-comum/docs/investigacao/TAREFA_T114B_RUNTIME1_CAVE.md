@@ -37,7 +37,15 @@ entry original (ex.: entry `0x9421FFE0` = −0x20 → addi +0x10; −0x30+0x10 =
 | Contador da cave (AUX+0x134) | 21 aplicações |
 | Rollback | entry/cave/AUX restaurados e conferidos |
 
-## O que falta para a T114b fechar
+## Atualização posterior — integração offline
+
+O endpoint em modo V3 passou nos testes de UDP bidirecional com memória
+falsa até AUX+0x124. O contador foi simulado nessa validação. A prova PPC
+deste relatório continua limitada ao driver local. A próxima etapa depende
+de continuidade verificável do ator-fonte e da aplicação no segundo Dolphin.
+Ver [contrato e limites](../planos/PLANO_T114B_ANIMACAO_REMOTA.md).
+
+## Pendências registradas no encerramento do runtime-1 (histórico)
 
 1. **Fiação do endpoint (offline):** emissor lê `ator+0x100` e envia no RFCP
    V3; receptor valida `motion_dentro_da_tabela` contra a contagem da tabela

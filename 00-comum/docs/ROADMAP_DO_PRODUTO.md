@@ -21,14 +21,16 @@ timeline
         Segundo Player Object em um Dolphin : suspensa
     section Consolidação da ponte (T83-T104)
         Produtor de movimento e delegação por delta : demonstrado em bancada/1 instância
-        Condução delta endpoint→cave : E2E dois Dolphins pendente
+        Condução delta endpoint→cave : E2 automatizada demonstrada
         Travessia pousada→exterior : experimental, só ida
     section Identificação do corpo (T108-T113)
         T111 movimento→raiz→FIFO no s05 : forte evidência
         T112 entradas 57/58 corpo e roupa : confirmado no s05
         T113 seleção nativa de motion por ator : delimitada, controle remoto pendente
     section Presença completa (Nível 1)
-        T114a motion do puppet com fonte controlada : PRÓXIMA (não depende do E2E)
+        T114a motion do puppet com fonte controlada : comprovada
+        T114b cave local e integração offline : demonstradas separadamente
+        T114b runtime-2 : dupla automatizada no s05
         Ciclos de cena e reconexão : pendente
     section Gameplay (Nível 2)
         Autoridade de mundo : a decidir
@@ -77,8 +79,8 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Estado | **Em andamento — epic atual** |
 | Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator (T113); **motion isolado comandável no slot 5 (T114a, D)**; transporte delta E2E automatizado (E2, D) |
 | Dependências | T114a ✅ e E2 automatizada ✅ (ambas provadas isoladamente). Falta a **combinação T114b**: comando de motion pela rede, sem depurador |
-| Bloqueio | Transporte não carrega motion (RFCP V3 criado offline, ainda não ligado ao endpoint — ver plano T114b); driver/cave de produção do slot 5 inexistentes; índices 11/12 resolvem no NPC (provado), nomes semânticos P |
-| Próxima ação | **T114b** (§5): ligar RFCP V3 → endpoint → aplicação nativa só no slot 5, começando offline |
+| Bloqueio | EV-11i cobre motion isolado em processos novos no s05. Faltam integração com delta e continuidade geral |
+| Próxima ação | **T114b** (§5) — validar posição e animação simultâneas |
 | Critério de conclusão | Puppet reproduz o motion do jogador remoto em ≥ 3 ciclos com retorno ao idle, **sem depurador**, com o jogador local intocado. E3 fecha com essa prova + controle humano |
 
 ### E4 — Ciclo de vida e recuperação
@@ -122,7 +124,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | # | Bloqueio | Impacto | Desbloqueia |
 |---|---|---|---|
 | B1 | E2E RFCP→endpoint→cave com dois Dolphins não demonstrado | Alto | E3 inteiro |
-| B2 | Controle remoto da animação (motion do puppet) não validado; índices 11/12 abertos | Alto | Nível 1 |
+| B2 | 11/12 resolvem no s05. Falta demonstrar animação remota em duas instâncias com geração confiável | Alto | Nível 1 |
 | B3 | `REUTILIZACAO_SLOT5_COMPROVADA = False` — retorno/repetição de cena inseguros | Alto | E4, qualquer sessão longa |
 | B4 | Autoridade de mundo inexistente | Alto (Nível 2/3) | E5 |
 | B5 | Produtor interno de `ator+0x90` P; alcance de `DAT_8049B004` aberto | Médio | ataques/animação avançada |
@@ -144,7 +146,14 @@ jitter do RFCP em loopback vs. LAN entre **duas máquinas**; só então decidir
 se interpolação/rollback (E2) precisa existir. Nenhuma dessas referências
 entrou no repositório como código — são leitura de desenho, não dependências.
 
-## 5. Próxima tarefa executável — T114a → E2 → T114b (dependência explicitada)
+## 5. Próxima entrega — T114b com delta e motion simultâneos
+
+[EV-11i](investigacao/T114B_RUNTIME2_DUPLA.md) comprova motion bidirecional com
+entradas automáticas. Para E3/B2, testar se os dois consumidores coexistem
+sem sobrescrever código, dados ou identidade. Auditar primeiro a ocupação
+das regiões. Exigir correlação de posição com a fonte, pose em progressão,
+parada e retomada de ambas após corte e rollback integral. Se houver conflito,
+manter as provas separadas e identificar a primeira região ou escrita comum.
 
 A T114a **não** exige o E2E de E2/B1 para começar, mas também **não** o substitui.
 O trabalho se divide em três provas sequenciais; só a combinação fecha E3:
@@ -155,7 +164,7 @@ O trabalho se divide em três provas sequenciais; só a combinação fecha E3:
 | **E2 (B1)** — transporte E2E | O comando real atravessa RFCP→endpoint→cave entre dois Dolphins | Preflight T95 |
 | **T114b** — combinação | Controle remoto verdadeiro: pessoa A move, puppet de B anima | T114a + E2 |
 
-### T114a — prova isolada (próxima ação imediata)
+### T114a — prova isolada já realizada
 
 Especificação operacional completa (driver, formato JSONL, mailbox AUX, cave,
 índices válidos, backup/rollback): [`planos/PLANO_T114A_MOTION_ISOLADO.md`](planos/PLANO_T114A_MOTION_ISOLADO.md).
@@ -166,8 +175,8 @@ a combinação real é a T114b, após o E2E de E2.
 ### T114b — combinação (só após T114a + E2)
 
 Desenho e ordem de execução: [`planos/PLANO_T114B_ANIMACAO_REMOTA.md`](planos/PLANO_T114B_ANIMACAO_REMOTA.md)
-(RFCP V3 com campo motion já implementado offline; falta ligar
-emissor/validação e a cave de produção). Repetir o mesmo roteiro com o
+(runtime-1 com driver local comprovado e RFCP V3 até a mailbox testado
+offline). Após resolver a continuidade da origem, repetir o roteiro com o
 comando vindo do **jogador remoto real** via RFCP→endpoint, primeiro na
 mesma máquina e depois em **duas máquinas (LAN)**. Só então E3 pode ser
 declarado concluído.

@@ -61,14 +61,15 @@ def instalar(d, pid):
         raise
 
 
-def separar(pacote):
-    if len(pacote) != TAMANHO:
+def separar(pacote, *, v3=False):
+    tamanho = pc.TAMANHO_V3 if v3 else pc.TAMANHO
+    if len(pacote) != tamanho + 4 + pose.POSE_TAM:
         return None
-    extra = pacote[pc.TAMANHO:]
+    extra = pacote[tamanho:]
     valores = struct.unpack(">591f", extra)
     if not all(math.isfinite(v) for v in valores) or abs(valores[0]) > 2 * math.pi + .01:
         return None
-    return pacote[:pc.TAMANHO], extra
+    return pacote[:tamanho], extra
 
 
 class PoseCasa:
@@ -83,19 +84,23 @@ class PoseCasa:
                 or pose._u32(d, pose.CENA) != self.cena or d.read_bytes(0x8049912A, 1)[0] != 33):
             raise RuntimeError("Cena ou pose da casa alterada")
 
-    def enviar(self, d, pacote):
+    def enviar(self, d, pacote, *, v3=False):
         self.validar(d)
         yaw = bytes(d.read_bytes(JOGADOR + 0x14, 4))
         dados = pacote + yaw + pose.ler_pose(d, self.bases[0])
         self.validar(d)
-        return dados if separar(dados) else None
+        return dados if separar(dados, v3=v3) else None
 
-    def aplicar(self, d, remoto):
+    def aplicar(self, d, remoto, *, motion_nativo=False):
         if remoto is None or remoto.seq != self.seq or self.extra is None:
             d.write_bytes(pose.MB_ENABLE, bytes(4))
             return
         self.validar(d)
         d.write_bytes(pose.MB_ENABLE, bytes(4))
+        if motion_nativo:
+            # Conservar yaw sem sobrepor a avaliacao nativa dos ossos.
+            d.write_bytes(PUPPET + 0x14, self.extra[:4])
+            return
         d.write_bytes(pose.MB_POSE, self.extra[4:])
         d.write_bytes(PUPPET + 0x14, self.extra[:4])
         d.write_bytes(pose.MB_ENABLE, struct.pack(">I", 1))

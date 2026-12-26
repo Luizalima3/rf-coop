@@ -33,13 +33,14 @@ class MailboxMotion:
         self.limite = limite
         self.seq = 0
 
-    def _w(self, da, off, valor):
+    @staticmethod
+    def _w(da, off, valor):
         da.write_bytes(AUX + MB + off, struct.pack(">I", valor & 0xFFFFFFFF))
 
-    def publicar(self, da, motion: int) -> int:
+    def publicar(self, da, motion: int, *, seq: int | None = None) -> int:
         if not 0 <= motion < self.limite:
             raise ValueError(f"motion {motion} fora de [0,{self.limite})")
-        self.seq += 1
+        self.seq = (self.seq + 1 if seq is None else seq) & 0xFFFFFFFF
         self._w(da, 0x08, 0)                    # invalida
         self._w(da, 0x00, motion)               # motion
         self._w(da, 0x04, self.seq)             # sequencia
@@ -47,8 +48,9 @@ class MailboxMotion:
         self._w(da, 0x08, 1)                    # validade por ultimo
         return self.seq
 
-    def desativar(self, da):
-        self._w(da, 0x08, 0)
+    @staticmethod
+    def desativar(da):
+        MailboxMotion._w(da, 0x08, 0)
 
 
 def rodar_roteiro(da, mailbox: MailboxMotion, roteiro, dormir=time.sleep):

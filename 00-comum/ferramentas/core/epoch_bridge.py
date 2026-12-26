@@ -16,6 +16,127 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 
+@dataclass(frozen=True)
+class InicioCargaS05:
+    """Sessao descartavel armada antes do primeiro resume de um novo PID."""
+    processo: int
+    sessao: bytes
+    jogador: int
+    desafio: int
+
+
+@dataclass(frozen=True)
+class InicioFabrica:
+    """Marco anterior ao nascimento. Nunca e uma amostra transmissivel."""
+    processo: int
+    sessao: bytes
+    jogador: int
+    revisao: int
+    geracao_cena: int
+
+
+@dataclass(frozen=True)
+class EventoFonte:
+    """Contrato do observador local. Os seriais nao podem ser reciclados.
+
+    O produtor deve invalidar o registro antes de destruir/substituir a
+    instancia e publicar um novo serial apenas apos a construcao completa.
+    A revisao cobre tambem interrupcoes do monitor e restauracao de estado.
+    """
+    processo: int
+    sessao: bytes
+    jogador: int
+    revisao: int
+    cena: int
+    mapa: int
+    ator: int
+    raiz: int
+    geracao_cena: int
+    geracao_ator: int
+    # Heartbeat do produtor, nunca preenchido pelo consumidor com o frame local.
+    frame: int = field(compare=False)
+
+
+class ContinuidadeFonte:
+    """Vinculo de uma sessao ao primeiro nascimento observado apos armar.
+
+    Sem produtor nativo verificado, usado apenas em simulacao. A leitura do
+    monitor deve ser atomica e falhar se houver lacuna de observacao.
+    """
+
+    def __init__(self, leitor, processo, sessao, jogador):
+        self.leitor = leitor
+        self.contexto = (processo, sessao, jogador)
+        self.vinculo = None
+        self.encerrado = False
+        self.inicio = self.ler(sessao, jogador, armando=True)
+
+    def ler(self, sessao, jogador, *, armando=False):
+        if self.encerrado:
+            return None
+        try:
+            e = self.leitor()
+            if armando and isinstance(e, InicioCargaS05):
+                if ((e.processo, e.sessao, e.jogador) != self.contexto
+                        or not 0 < e.desafio <= 0xFFFFFFFF):
+                    self.encerrado = True
+                    return None
+                return e
+            if armando and isinstance(e, InicioFabrica):
+                if ((e.processo, e.sessao, e.jogador) != self.contexto
+                        or not 0 < e.geracao_cena <= e.revisao <= 0xFFFFFFFF):
+                    self.encerrado = True
+                    return None
+                return e
+            if (not isinstance(e, EventoFonte)
+                    or (e.processo, e.sessao, e.jogador) != self.contexto
+                    or (sessao, jogador) != self.contexto[1:]
+                    or type(e.frame) is not int or not 0 <= e.frame <= 0xFFFFFFFF
+                    or any(type(n) is not int or not 0 < n <= 0xFFFFFFFF
+                           for n in (e.processo, e.revisao, e.geracao_cena, e.geracao_ator))):
+                self.encerrado = True
+                return None
+            return e
+        except Exception:
+            self.encerrado = True
+            return None
+
+    def confirmar(self, antes, sessao, jogador, dados, ident):
+        depois = self.ler(sessao, jogador)
+        if antes is None or antes != depois:
+            self.encerrado = True
+            return "monitor_interrompido"
+        if antes.frame != dados["frame"] or depois.frame != dados["frame"]:
+            return "monitor_fora_do_quadro"
+        if self.vinculo is None:
+            if antes == self.inicio:
+                return "aguardando_nascimento"
+            if isinstance(self.inicio, InicioCargaS05):
+                novo = (antes.geracao_cena == self.inicio.processo
+                        and antes.geracao_ator == antes.revisao == self.inicio.desafio
+                        and (antes.cena, antes.mapa) == (12, 33))
+            elif isinstance(self.inicio, InicioFabrica):
+                novo = self.inicio.revisao < antes.geracao_ator <= antes.revisao
+            else:
+                novo = (antes.geracao_ator > self.inicio.geracao_ator
+                        and (antes.cena, antes.mapa) == (self.inicio.cena, self.inicio.mapa))
+            if not isinstance(self.inicio, InicioCargaS05):
+                novo = (novo and antes.revisao > self.inicio.revisao
+                        and antes.geracao_cena == self.inicio.geracao_cena)
+            if not novo:
+                self.encerrado = True
+                return "nascimento_invalido"
+        assinatura = tuple(ident[k] for k in (
+            "slot", "ator", "raiz", "vtable", "classe", "ids", "flag_260", "estado_bloco"))
+        if ((antes.cena, antes.mapa, antes.ator, antes.raiz) !=
+                (dados["cena"], dados["mapa"], ident["ator"], ident["raiz"])
+                or self.vinculo not in (None, (antes, assinatura))):
+            self.encerrado = True
+            return "fonte_substituida"
+        self.vinculo = (antes, assinatura)
+        return None
+
+
 def _seq_mais_nova(candidata: int, referencia: int) -> bool:
     """Comparacao modular de u32 (metade do espaco), como no RFCP."""
     diferenca = (candidata - referencia) & 0xFFFFFFFF

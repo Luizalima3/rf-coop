@@ -6,17 +6,21 @@
 
 **[T111 · Movimento e desenho](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md)** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Plano T111 — captura correlacionada](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
 
-## Estado corrente (T113)
+## Estado corrente (T114b, receptor em um Dolphin)
+
+- [UDP até a cave real](investigacao/T114B_UDP_PPC.md) demonstra recepção do roteiro sintético por loopback. A variante por quadro respondeu em 2 retraces e voltou ao repouso no corte. Falta o emissor real.
+
+- [Runtime-1](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md) comprovou a cave com driver local. O [plano T114b](planos/PLANO_T114B_ANIMACAO_REMOTA.md) distingue a integração V3 em memória falsa da aplicação remota ainda pendente.
 
 - Dois Dolphins locais trocam posição, orientação e pose por UDP. O avatar remoto é um NPC PC00N no slot 5.
 - No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
 - Slot 7 não está confirmado como jogador. Segundo Player Object suspenso.
 - Travessia pousada → exterior do s05: ensaio automatizado com reconstrução por lado; retorno e repetição segura **não demonstrados**. `REUTILIZACAO_SLOT5_COMPROVADA = False`.
-- Próxima tarefa (roadmap §5): **T114a** — motion isolado do puppet com fonte local controlada; depois E2 (E2E + LAN) e T114b. Adiar ataque até provar o ator, o ID e o isolamento do grupo.
+- Próxima tarefa (roadmap §5) — combinar delta e motion após a [dupla automatizada](investigacao/T114B_RUNTIME2_DUPLA.md). Adiar ataque até provar o ator, o ID e o isolamento do grupo.
 
 ## Como retomar
 
-1. Leia o bloco "Estado atual vigente" do [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) — prevalece sobre qualquer registro datado. Depois: [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) → [ROADMAP_DO_PRODUTO](ROADMAP_DO_PRODUTO.md) (próxima tarefa executável: T114a, §5) → [MAPA_DE_EVIDENCIAS](MAPA_DE_EVIDENCIAS.md) para validar afirmações.
+1. Leia o bloco "Estado atual vigente" do [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md). Consulte a [visão](VISAO_DO_PRODUTO.md), o [roadmap §5](ROADMAP_DO_PRODUTO.md) e o [mapa de evidências](MAPA_DE_EVIDENCIAS.md).
 2. Regras de sessão: [AGENTS.md da raiz](../../AGENTS.md) (autorizações antigas não valem; nenhuma escrita sem autorização explícita nesta sessão).
 3. Histórico cronológico de T52–T108: [`../historico/HISTORICO_CONTINUIDADE_IA.md`](../historico/HISTORICO_CONTINUIDADE_IA.md) — **todos os registros ali são históricos**.
 4. Antes de qualquer operação no Dolphin ou escrita em memória, confirme autorização explícita do usuário **nesta sessão**.

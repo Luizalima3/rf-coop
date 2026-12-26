@@ -31,7 +31,8 @@
 | EV-10 | Entrada 57 = corpo principal; entrada 58 = painéis da roupa (remoção em replay de cópias do FIFO) | D | T112 | Cena s05, quadros estáticos; não atribuir a silhueta inteira às duas entradas |
 | EV-11 | Seleção nativa de motion é por ator: `+0x100` atual, `+0x104` anterior; cada ator resolve o recurso com a **própria raiz** (slot 0 e slot 5, mesmo índice 0, recursos distintos) | D/C | T113 | 20 pares medidos, s05; slot 5 reaplica 0 em repouso; função chamada por ator/ação **P** |
 | EV-11b | **Comando isolado de motion funciona:** substituindo o índice só do slot 5 na entrada de `FUN_800F33F8` (intervenção via depurador), o puppet executou 11/12/27/0 em 3 ciclos com recurso da tabela do NPC, fase desde 0 e poses distintas; jogador local intocado | **D** | T114a (sessões em `evidencias/t114a/`, verificador `analisar_motion_slot5.py`) | Método = breakpoint/registros, **não** driver/cave de produção; nomes dos clips **P**; concorrência grafo×comando **P**; último motion 0 da sessão principal truncado pela coleta (13/59 fases — ciclos 1–2 completos) |
-| EV-11c | **Cave de produção executa motion sem depurador:** cave em `FUN_800F33F8` + mailbox AUX+0x124 alimentada por driver local reproduziu o roteiro [11,12,27,0]×3 com fases reiniciando por comando (11≈39, 12≈15, 27≈34, 0≈59), jogador intocado, rollback conferido | **D** | T114b runtime-1 (`TAREFA_T114B_RUNTIME1_CAVE.md`, sessão `evidencias/t114b/1798264699372`) | Comando ainda **local** (driver), não vindo da rede — fiação RFCP V3 é o passo seguinte; `root+0x48` atrasa um comando (cache de submissão) |
+| EV-11c | Cave em `FUN_800F33F8` e AUX+0x124 com driver local reproduziram [11,12,27,0]×3 sem depurador. Fases reiniciaram (11≈39, 12≈15, 27≈34, 0≈59), jogador intocado e rollback conferido | **D** | T114b runtime-1 (`TAREFA_T114B_RUNTIME1_CAVE.md`, sessão `evidencias/t114b/1798264699372`) | Comando local. `root+0x48` atrasa um comando |
+| EV-11d | Duas pontas em loopback transportaram posição e motion V3. A sequência chegou à mailbox e ao consumidor simulado do slot 5. Assinatura, limites, timeout e perda de identidade testados | **C** | `test_endpoint_motion_v3.py` | Memória falsa, transição sintética da fonte, sem execução PPC. Runtime-2 e continuidade confiável pendentes |
 | EV-12 | Índices 11/12 resolvem no puppet: na T114a foram comandados ao slot 5, resolveram recursos **da tabela do NPC** (distintos, HXAB) e executaram com fases completas (~39 e ~15) em 3 ciclos | **D** (no s05 testado) | T114a | Nomes semânticos dos clips e validade em outras cenas/classes: **P**. Não generalizar além do cenário |
 | EV-13 | `DAT_8049B004` é tabela **global por grupo** do grafo de animação (`FUN_80094864` publica; `FUN_800F33F8` seleciona por `ator+0x138`) | C | T84 | Alcance/isolamento entre grupos: **P** — proíbe cave de ataque sem prova de isolamento |
 | EV-14 | Escrever cálculo de movimento direto no PC00N sobrescreveria campos grupo/vida (`+0x25C..+0x264`) | C | T85 | Refuta a entrega direta; arquitetura de objeto auxiliar (T86/T87) é o caminho |
@@ -57,6 +58,41 @@
 | "Cave integra o delta a cada frame" (cabeçalho antigo do endpoint) | C falsa | EV-06 (T96): uma aplicação por sequência | **R** |
 | "32% de conclusão" (métrica antiga) | — | Sem definição vigente; percentuais abolidos (T109) | — |
 | Composição idêntica slots 5/7 de 13/12 generalizada | D de sessão | T111: na sessão medida, slots 0/5/7 diferem em raiz/classes/handles | D por sessão — não generalizar |
+
+## Continuidade da origem RFCP V3
+
+**EV-11e · C (offline).** Em `test_endpoint_motion_v3.py`, dois emissores
+usam eventos de nascimento sintéticos e sequências que atravessam o zero.
+Cada destino consome 12 comandos no simulador do slot 5. Recriação no
+mesmo endereço com novo serial, troca de identidade e perda do monitor
+encerram o vínculo. Um quadro sem atualização do monitor bloqueia a amostra.
+**P** — produção atômica desses eventos no jogo. Para s05 isolado, ver EV-11i.
+
+**EV-11f · C (DOL e testes offline).** O desvio em 0x800717B4 pode chegar
+à gravação de pool[0] sem executar o construtor. O teste
+`test_pontos_fabrica_no_dol_local` confere os endereços e registradores
+da fábrica. `core/fabrica_slot0.py` recusa publicação sem construção,
+ponteiro nulo, outro slot, raiz ausente, lacuna, regressão, reset e destruição.
+O teste UDP usa esse fluxo sintético em ambos os lados. **P** — cobertura
+de todas as substituições e notificação externa de carga de estado.
+
+**EV-11g · D (um Dolphin, fonte sintética).** [Ensaio UDP→PPC](investigacao/T114B_UDP_PPC.md)
+com 2.340 datagramas e 14 aplicações confirmadas por sequência, contador,
+índice, fase e pose. **R** para a hipótese de que zerar a validade por si
+só restaura o repouso. O NPC repetiu 12 sem consumo durante 126 retraces.
+**P** para dois jogadores reais, continuidade da origem e resposta rápida.
+
+**EV-11h · D (s05, UDP sintético).** [Variante por quadro](investigacao/T114B_UDP_PPC.md#variante-por-quadro)
+em duas sessões sucessivas. Todas as 29 aplicações levaram 2 retraces e
+ambos os cortes levaram ao repouso após 4 retraces sem consumo adicional.
+No segundo ensaio o movimento foi retomado. O resultado de EV-11g continua
+válido para a variante antiga. Ainda sem prova de perda do processo receptor,
+troca de área, coexistência com outras caves ou fonte humana.
+
+**EV-11i · D (s05, dupla automatizada).** [Auditoria bidirecional](investigacao/T114B_RUNTIME2_DUPLA.md)
+com 238 consumos confirmados, 153 com fase e pose variando durante repouso
+local, dois cortes com recuperação e quatro restaurações verificadas.
+**P** para delta simultâneo, controle humano, LAN e geração fora da bancada.
 
 ## 5. Pendentes que bloqueiam (resumo)
 

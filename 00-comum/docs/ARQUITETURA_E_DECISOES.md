@@ -22,7 +22,8 @@
 |---|---|---|---|
 | Dolphin (×2) | Executa o jogo; mundos/saves independentes | perfis em `02-implementacao/C-dolphin/perfis/` | Sem autoridade de mundo compartilhada |
 | `endpoint_coop.py` | Lê posição local autoritativa; recebe/valida pacotes (origem, sessão, sequência, atraso); publica na instância remota | `02-implementacao/C-dolphin/ponte-real/` | Não cria o puppet; E2E completo pendente (EV-05) |
-| Protocolo RFCP (V1 padrão; V2 opt-in) | Transporte de estado com sessão/sequência/epoch | `00-comum/ferramentas/core/protocolo_coop.py` | V2 não validada no Dolphin |
+| RFCP (V1 padrão, V2 e V3 opcionais) | V2 exige epoch. V3 inclui motion e vincula a sessão ao primeiro par de gerações aceito | `02-implementacao/C-dolphin/ponte-real/protocolo_coop.py` | V3 em loopback com fonte sintética e um Dolphin |
+| Motion do slot 5 | O receptor confere a cave e os dois limites nativos. A sequência publicada identifica a mudança de índice. Pacotes iguais renovam o prazo no receptor | `ponte-real/motion_rfcp.py` e `debug/driver_motion_slot5.py` | [UDP até PPC](investigacao/T114B_UDP_PPC.md). Runtime-2 pendente |
 | Cave de condução T92/T93 | Integra delta no pipeline nativo do puppet, 1× por sequência, timeout para | `caves_hooks/instalar_conducao_puppet.py` | Validada em 1 instância com driver |
 | Mailbox2 / dispatcher | Modo histórico de posição absoluta (sem `--conducao`) | `02-implementacao/A-gecko-powerpc/hooks/p2_puppet_dispatch.bin` | Legado; mantido para comparação |
 | Puppet slot 5 | Representa o remoto como NPC PC00N (pose/orientação copiadas) | guardas em `core/seguranca_slot5.py` | Não é Player Object; reuso não comprovado |
@@ -44,7 +45,7 @@ na sessão vigente (ver `AGENTS.md`).
 | ADR-04 | Cada sequência aplicada **uma vez** pela cave; endpoint publica validity-last | **Vigente** | T96 (bug de reconsumo por frame) | Integração "a cada frame" — refutada |
 | ADR-05 | RFCP V1 padrão; V2/epoch opt-in até validação dinâmica | **Vigente** | T79-T81 | Trocar o padrão sem validação no Dolphin |
 | ADR-06 | Entrega de movimento via objeto auxiliar/cave de integração, **nunca** cálculo direto no PC00N | **Vigente** | EV-14 (campos de grupo/vida) | Chamar o cálculo no puppet — inseguro |
-| ADR-07 | Seleção de animação do puppet por **estado resolvido pelo ator de destino** (hipótese T113) | **Provada isolada (T114a, D); produção pendente (T114b)** | EV-11, EV-11b | Copiar ponteiros de recurso entre atores — proibido |
+| ADR-07 | Seleção de animação por índice resolvido no destino. No s05 a pose copiada só assume quando o motion nativo está inativo | T114a e runtime-1 comprovados. Integração V3 offline | EV-11b até EV-11d | Sem cópia de ponteiros. Runtime-2 pendente |
 | ADR-08 | Autoridade de mundo/calendário/inventário para Nível 2-3 | **Aberta** | Bloqueio B4 | Duplicar saves para sempre (incompatível com Nível 3) |
 | ADR-09 | ModernGekko como frente **separada** da Memory-Sync principal | **Vigente** | T109 (reconciliação) | Misturar Gecko/ModernGekko |
 | ADR-10 | Percentuais de conclusão abolidos; progresso medido por critérios de epic | **Vigente** | T109 | "32%" e derivados sem definição |

@@ -1,0 +1,262 @@
+"""T114b intermediaria. Fonte sintetica em loopback, receptor e PPC reais.
+
+Nao executa no import. Requer autorizacao de sessao para abrir/fechar a
+copia, instalar motion, publicar na mailbox e reverter com o core pausado.
+"""
+import argparse
+from contextlib import ExitStack
+import hashlib
+import json
+import os
+from pathlib import Path
+import socket
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+RAIZ = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(RAIZ / "02-implementacao/C-dolphin/ponte-real"))
+import endpoint_coop as ep
+import jogar_casa as jc
+import protocolo_coop as pc
+import motion_quadro as mq
+from motion_rfcp import DestinoMotion, cave, limite_motion
+import instalar_conducao_puppet as delta
+
+MB = cave.AUX + cave.MB
+LOCAL, NPC = 0x929E48E0, 0x929E8CE0
+S05 = "7759d98190fc57bfd1c830455990dceb8b298ff6075a460a08d362bbefda7954"
+PASTA = Path("E:/GAMES/Dolphin-x64")
+
+
+def exigir(ok, motivo):
+    if not ok:
+        raise RuntimeError(motivo)
+
+
+def amostra(d):
+    u = lambda a: cave.u32(d, a)
+    frame = u(ep.FRAME)
+    exigir(u(ep.L.POOL) == LOCAL and u(LOCAL) == 0x803500D0 and u(LOCAL + 112) == 0x929FC940
+           and u(cave.POOL5) == NPC and u(NPC + 112) == 0x92A07FC0, "atores divergentes")
+    raiz = u(NPC + 112)
+    base = u(raiz + 56)
+    exigir(base == raiz + 0x90 and u(raiz + 60) == 200, "layout TRS")
+    raw = d.read_bytes(base, 59 * 200)
+    trs = b"".join(raw[i + 152:i + 192] for i in range(0, 59 * 200, 200))
+    motion, seq, valido, limite, contador, consumida = struct.unpack(">6I", d.read_bytes(MB, 24))
+    return dict(frame=frame, local=u(LOCAL + 256), npc=u(NPC + 256),
+                fase=struct.unpack(">f", d.read_bytes(raiz + 84, 4))[0],
+                pose=hashlib.sha256(trs).hexdigest(), motion=motion, seq=seq,
+                valido=valido, limite=limite, contador=contador, consumida=consumida,
+                coerente=frame == u(ep.FRAME))
+
+
+def corte(d, destino, receptor, metricas, log):
+    inicio = time.monotonic()
+    while (msg := receptor.remoto()) is not None:
+        exigir(time.monotonic() - inicio < 2, "sem expiracao")
+        destino.atualizar(msg)
+        time.sleep(.05)
+    destino.atualizar(None)
+    antes = amostra(d)
+    log("expiracao", espera_s=time.monotonic() - inicio, frame=antes["frame"])
+    fim = time.monotonic() + 32
+    while True:
+        time.sleep(.1)
+        a = amostra(d)
+        log("silencio", **a)
+        exigir(not a["valido"] and a["contador"] == antes["contador"], "timeout falhou")
+        if a["frame"] - antes["frame"] >= 125:
+            break
+        exigir(time.monotonic() < fim, "sem avanco no timeout")
+    log("timeout", antes=antes, depois=a, aceitos=metricas.aceitos)
+
+
+def ensaiar(d, log, corte_ativo, codigo=None):
+    destino = DestinoMotion(d, NPC)
+    exigir(destino.por_quadro == bool(codigo), "variante de motion incorreta")
+    sessao = os.urandom(16)
+    receptor = pc.Receptor(sessao, 0, modo="v3", epoch=ep.MarcaEpoch(), max_idade_ms=700)
+    metricas = ep.Metricas()
+    log("fonte", origem="roteiro_sintetico", sessao=sessao.hex(), agrupado=True)
+    with socket.socket(type=socket.SOCK_DGRAM) as tx, socket.socket(type=socket.SOCK_DGRAM) as rx:
+        for sock in (tx, rx):
+            sock.bind(("127.0.0.1", 0))
+            sock.settimeout(.3)
+        host, porta = tx.getsockname()
+        seq = 0
+        retomada = [12, 11, 0] if codigo else [12, 0]
+        for k in [11, 12, 27, 0] * 3 + (retomada if corte_ativo else []):
+            inicio = amostra(d)
+            primeiro = seq + 1
+            poses, fases = set(), set()
+            fim = time.monotonic() + 42
+            while True:
+                exigir(time.monotonic() < fim, f"sem progresso no motion {k}")
+                seq += 1
+                tx.sendto(pc.empacotar_v3(sessao=sessao, jogador=1, seq=seq, frame=seq,
+                          cena=12, mapa=33, xyz=(0., 0., 0.), geracao_cena=1,
+                          geracao_ator=1, motion=k), rx.getsockname())
+                ep.drenar_datagramas(rx, receptor, peer=host, peer_port=porta,
+                                     metricas=metricas, max_pacotes=1)
+                msg = receptor.remoto()
+                exigir(msg and msg.seq == seq and msg.motion == k, "UDP V3 recusado")
+                exigir(destino.atualizar(msg), "motion recusado pelo destino")
+                a = amostra(d)
+                log("amostra", pedido=k, rfcp=seq, **a)
+                exigir(a["valido"] == 1 and a["seq"] == primeiro and a["motion"] == k, "mailbox")
+                if (a["coerente"] and a["contador"] > inicio["contador"]
+                        and primeiro <= a["consumida"] <= seq and a["npc"] == k):
+                    poses.add(a["pose"])
+                    fases.add(a["fase"])
+                    if len(poses) >= 4 and len(fases) >= 4:
+                        log("confirmado", pedido=k, inicio=primeiro, fim=seq,
+                            consumida=a["consumida"], contador=a["contador"], frame=a["frame"])
+                        break
+                time.sleep(.05)
+            if corte_ativo and k == 12 and a["contador"] == 13:
+                corte(d, destino, receptor, metricas, log)
+        if not corte_ativo:
+            corte(d, destino, receptor, metricas, log)
+        destino.desativar()
+
+
+def aguardar(proc, porta):
+    fim = time.monotonic() + 65
+    while proc.poll() is None and time.monotonic() < fim:
+        time.sleep(.4)
+        linhas = subprocess.check_output(["netstat.exe", "-ano", "-p", "tcp"],
+                                         text=True, errors="replace").splitlines()
+        if [l.split()[-1] for l in linhas if len(l.split()) == 5
+                and l.split()[1].endswith(f":{porta}") and l.split()[2].endswith(":0")] != [str(proc.pid)]:
+            continue
+        try:
+            d = ep.conectar(proc.pid)
+        except RuntimeError:
+            continue
+        if cave.u32(d, ep.FRAME) == 1502348:
+            return d
+        d.un_hook()
+    raise RuntimeError("s05 pausado indisponivel")
+
+
+def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
+    exigir(hashlib.sha256(jc.ESTADO.read_bytes()).hexdigest() == S05, "s05 inesperado")
+    controles = dupla.controles() if dupla else dict.fromkeys(("Left", "Right", "Up", "Down"), "0")
+    jc.preparar(tmp, dupla.lado if dupla else 0, False, comandos=controles)
+    porta = jc.porta(socket.SOCK_STREAM)
+    cmd = [str(PASTA / "Dolphin.exe"), "-u", str(tmp), "-e", str(PASTA / "roms/RFF_USA.rvz"),
+           "-s", str(jc.ESTADO)]
+    for opcao in (f"General.GDBPort={porta}", "General.GDBStubEnabled=True", "Core.EnableCheats=False",
+                  "Input.BackgroundInput=True", "Interface.ConfirmStop=False",
+                  "Display.RenderWindowWidth=640", "Display.RenderWindowHeight=480"):
+        cmd.extend(["-C", "Dolphin." + opcao])
+    proc = subprocess.Popen(cmd)
+    d = None
+    try:
+        log("boot", pid=proc.pid, porta=porta)
+        d = aguardar(proc, porta)
+        time.sleep(.3)
+        exigir(cave.u32(d, ep.FRAME) == 1502348 and cave.u32(d, ep.CENA) == 12
+               and d.read_bytes(ep.MAPA, 1) == b"!" and cave.validar_puppet(d) == (NPC, [])
+               and cave.u32(d, cave.ENTRY) == 0x9421FFE0 and not any(d.read_bytes(cave.AUX, cave.AUX_TAM))
+               and not any(d.read_bytes(cave.CAVE, cave.CAVE_TAM)), "preflight s05")
+        log("base", **amostra(d))
+        limites = {k: limite_motion(d, NPC, k) for k in (0, 11, 12, 27)}
+        log("limites", valores=limites)
+        exigir(min(limites.values()) > 27, "tabela invalida")
+        with socket.create_connection(("127.0.0.1", porta), 5) as rsp, ExitStack() as pilha:
+            rodando = False
+            if dupla and dupla.combinado:
+                exigir(d.get_pid() == proc.pid and delta.AUX == cave.AUX == ep.AUX_CONDUCAO
+                       and delta.CAVE + delta.CAVE_TAM <= cave.CAVE and cave.MB == 0x124
+                       and cave.MB + cave.MB_TAM <= delta.AUX_TAM
+                       and not any(d.read_bytes(delta.CAVE, delta.CAVE_TAM)), "layout delta")
+                dupla.binario = delta.montar_cave()
+                caminho = delta.aplicar(d, proc.pid, dupla.binario, modo="delta")
+
+                def desfazer_delta():
+                    exigir(not rodando and d.get_pid() == proc.pid, "pausa delta")
+                    original = json.loads(caminho.read_text(encoding="utf8"))
+                    exigir(original["pid"] == proc.pid, "backup delta")
+                    delta.reverter(d, original)
+                    for r in original["regioes"]:
+                        exigir(d.read_bytes(r["endereco"], r["tamanho"]) == bytes.fromhex(r["hex"]),
+                               "rollback delta divergente")
+                    log("rollback_delta", regioes=len(original["regioes"]))
+
+                pilha.callback(desfazer_delta)
+                log("delta", backup=caminho.name)
+            backup = (mq.instalar(d, proc.pid, codigo, min(limites.values()),
+                                  token=dupla.token if dupla else None) if codigo
+                      else cave.aplicar(d, proc.pid, limite=min(limites.values())))
+            rodando = False
+            try:
+                log("instalado", backup=backup.name, por_quadro=bool(codigo))
+                if dupla:
+                    dupla.armar(d, proc, codigo)
+                rodando = True
+                rsp.sendall(b"$c#63")
+                exigir(rsp.recv(1) == b"+", "resume")
+                if dupla:
+                    dupla.rodar(log)
+                else:
+                    ensaiar(d, log, corte_ativo, codigo)
+            finally:
+                if rodando:
+                    rsp.sendall(b"\x03")
+                    resposta = b""
+                    while len(resposta) < 128:
+                        parte = rsp.recv(128)
+                        if not parte:
+                            break
+                        resposta += parte
+                        if b"$T" in resposta or b"$S" in resposta:
+                            break
+                    log("pausa", resposta=resposta.hex())
+                    exigir(b"$T" in resposta or b"$S" in resposta, "pausa nao confirmada")
+                frame = cave.u32(d, ep.FRAME)
+                time.sleep(.2)
+                exigir(d.get_pid() == proc.pid and cave.u32(d, ep.FRAME) == frame, "PID ou pausa")
+                rodando = False
+                dados = json.loads(backup.read_text(encoding="utf-8"))
+                exigir(dados["pid"] == proc.pid, "backup de outro PID")
+                (mq.restaurar if codigo else cave.rollback)(d, backup)
+                for r in dados["regioes"]:
+                    atual = d.read_bytes(r["endereco"], r["tamanho"])
+                    exigir(hashlib.sha256(atual).hexdigest() == r["sha256"], "rollback divergente")
+                log("rollback_ok", regioes=len(dados["regioes"]))
+    finally:
+        try:
+            if d is not None:
+                d.un_hook()
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                proc.wait(timeout=10)
+            log("fim", pid=proc.pid, s05_intacto=hashlib.sha256(jc.ESTADO.read_bytes()).hexdigest() == S05)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ensaio-autorizado", action="store_true", required=True)
+    parser.add_argument("--corte-ativo", action="store_true")
+    parser.add_argument("--por-quadro", action="store_true")
+    args = parser.parse_args()
+    pasta = RAIZ / "00-comum/evidencias/t114b" / str(time.time_ns())
+    pasta.mkdir(parents=True)
+    print(pasta)
+    with (pasta / "eventos.jsonl").open("x", encoding="utf-8") as arq:
+        def log(tipo, **campos):
+            if tipo not in ("amostra", "silencio"):
+                print(tipo, campos, flush=True)
+            print(json.dumps(dict(tipo=tipo, tempo=time.monotonic(), **campos)), file=arq, flush=True)
+        with tempfile.TemporaryDirectory(prefix="t114b_udp_", ignore_cleanup_errors=True) as tmp:
+            executar(Path(tmp), log, args.corte_ativo, mq.montar() if args.por_quadro else None)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,106 @@
+"""Variante experimental s05. Montagem offline, instalacao apenas na bancada pausada."""
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+
+import instalar_motion_puppet as mot
+
+CHAMADA = 0x8009383C
+ESTADO = mot.CAVE + 0x1F0
+ORIGINAL = mot._branch(CHAMADA, 0x800F2C58) | 1
+PATCH = mot._branch(CHAMADA, mot.CAVE) | 1
+SHA = "54325a6aee05adb6ef6b0110f9296c7efdb242e3ca9394feec5c96465adca47a"
+TAMANHO = 400
+
+
+GUARDAS = {0x80071230: 0x9421FFA0, 0x80066204: 0x9421FFE0, 0x80066ABC: 0x9421FFF0}
+TOKEN = ESTADO + 4
+TAM_MONITOR = 480
+SHA_MONITOR = "cbefedcc7764b2e07edc02bb0f4540c221a8f77e5ab5b5428f8c2f4b191f4599"
+DESVIOS = {a: mot._branch(a, mot.CAVE + 420 + 20*i) for i, a in enumerate(GUARDAS)}
+
+
+def montar(monitor=False):
+    prefixo = Path("C:/devkitPro/devkitPPC/bin")
+    with tempfile.TemporaryDirectory() as pasta:
+        def rodar(ferramenta, *args):
+            subprocess.run([prefixo / f"powerpc-eabi-{ferramenta}.exe", *args],
+                           check=True, cwd=pasta)
+        opcoes = ["--defsym", "MONITOR=1"] if monitor else []
+        rodar("as", "-mbig", "-mregnames", *opcoes, "-o", "m.o", Path(__file__).resolve().with_suffix(".s"))
+        rodar("ld" if (prefixo / "powerpc-eabi-ld.exe").exists() else "ld.bfd", f"-Ttext={mot.CAVE:#x}", "-e", "inicio", "--defsym=motion=0x800f33f8",
+              "--defsym=atualizar=0x800f2c58", "--defsym=volta_pool=0x80071234",
+              "--defsym=volta_construtor=0x80066208", "--defsym=volta_destrutor=0x80066ac0",
+              "-o", "m.elf", "m.o")
+        rodar("objcopy", "-O", "binary", "-j", ".text", "m.elf", "m.bin")
+        codigo = (Path(pasta) / "m.bin").read_bytes()
+    if not codigo or len(codigo) > ESTADO - mot.CAVE or len(codigo) % 4:
+        raise mot.Abortado("codigo fora da area reservada")
+    return codigo
+
+
+def instalada(d, codigo):
+    monitor = len(codigo) == TAM_MONITOR
+    return (hashlib.sha256(codigo).hexdigest() == (SHA_MONITOR if monitor else SHA)
+            and (not monitor or all(mot.u32(d, a) == op for a, op in DESVIOS.items()))
+            and mot.u32(d, CHAMADA) == PATCH and mot.u32(d, mot.ENTRY) == 0x9421FFE0
+            and d.read_bytes(mot.CAVE, len(codigo)) == codigo)
+
+
+def restaurar(d, caminho):
+    backup = json.loads(caminho.read_text(encoding="utf-8"))
+    esperado = [(CHAMADA, 4), (mot.CAVE, mot.CAVE_TAM), (mot.AUX + mot.MB, mot.MB_TAM)]
+    if backup["estrategia"] == "motion_monitor":
+        esperado = [(a, 4) for a in GUARDAS] + esperado
+    regioes = backup["regioes"]
+    if (backup["pid"] != d.get_pid() or
+            [(r["endereco"], r["tamanho"]) for r in regioes] != esperado):
+        raise mot.Abortado("backup errado")
+    for r in regioes:
+        dados = bytes.fromhex(r["hex"])
+        if len(dados) != r["tamanho"] or hashlib.sha256(dados).hexdigest() != r["sha256"]:
+            raise mot.Abortado("backup corrompido")
+    for r in regioes:
+        d.write_bytes(r["endereco"], bytes.fromhex(r["hex"]))
+    if any(d.read_bytes(r["endereco"], r["tamanho"]) != bytes.fromhex(r["hex"]) for r in regioes):
+        raise mot.Abortado("rollback divergente")
+
+
+def instalar(d, pid, codigo, limite, *, token=None):
+    if token is not None and (type(token) is not int or not 0 < token <= 0xFFFFFFFF
+                              or any(mot.u32(d, a) != op for a, op in GUARDAS.items())):
+        raise mot.Abortado("guardas do s05 divergentes")
+    if (hashlib.sha256(codigo).hexdigest() != (SHA_MONITOR if token else SHA)
+            or d.get_pid() != pid or mot.u32(d, CHAMADA) != ORIGINAL
+            or mot.u32(d, mot.ENTRY) != 0x9421FFE0 or limite != 128
+            or mot.validar_puppet(d) != (0x929E8CE0, [])
+            or mot.u32(d, 0x929E8D50) != 0x92A07FC0
+            or mot.u32(d, 0x80570FF4) != 1502348
+            or any(d.read_bytes(mot.CAVE, mot.CAVE_TAM))
+            or any(d.read_bytes(mot.AUX + mot.MB, mot.MB_TAM))):
+        raise mot.Abortado("preflight de motion por quadro")
+    regioes = []
+    extras = [(a, 4) for a in GUARDAS] if token else []
+    for a, n in extras + [(CHAMADA, 4), (mot.CAVE, mot.CAVE_TAM), (mot.AUX + mot.MB, mot.MB_TAM)]:
+        dados = d.read_bytes(a, n)
+        regioes.append(dict(endereco=a, tamanho=n, hex=dados.hex(),
+                            sha256=hashlib.sha256(dados).hexdigest()))
+    estrategia = "motion_monitor" if token else "motion_quadro"
+    caminho = mot._gravar(dict(pid=pid, estrategia=estrategia, regioes=regioes))
+    try:
+        d.write_bytes(mot.CAVE, codigo)
+        if token:
+            d.write_bytes(TOKEN, struct.pack(">I", token))
+            for a, op in DESVIOS.items():
+                d.write_bytes(a, struct.pack(">I", op))
+        d.write_bytes(mot.AUX + mot.MB, struct.pack(">6I", 0xFFFFFFFF, 0, 0, limite, 0, 0))
+        d.write_bytes(CHAMADA, struct.pack(">I", PATCH))
+        if not instalada(d, codigo) or (token and mot.u32(d, TOKEN) != token):
+            raise mot.Abortado("instalacao divergente")
+    except Exception:
+        restaurar(d, caminho)
+        raise
+    return caminho

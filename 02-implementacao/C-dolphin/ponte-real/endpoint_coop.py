@@ -48,13 +48,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(RAIZ / "00-comum" / "ferramentas" / "experimentos"))
 
 import pose_casa
+from motion_rfcp import DestinoMotion
 import estado_item_mao as item_mao  # noqa: E402
 import protocolo_coop as pc  # noqa: E402
 import puppet_layout as L  # noqa: E402
 from camada_leitura import SessaoLeitura  # noqa: E402
 from conexao_segura import conectar  # noqa: E402
 import ownership_slot5 as OWN  # noqa: E402
-from epoch_bridge import MarcaEpoch, RastreadorGeracoes  # noqa: E402
+from epoch_bridge import ContinuidadeFonte, MarcaEpoch, RastreadorGeracoes  # noqa: E402
 from sincronizar_puppet import (  # noqa: E402
     IdentificacaoErro, LeitorDME, identificar_jogador, ler_coerente, validar_slot,
 )
@@ -410,7 +411,7 @@ def drenar_datagramas(sock, receptor: pc.Receptor, *, peer: str, peer_port: int,
             metricas.rejeitados["origem"] += 1
             continue
         if visual is not None:
-            separado = pose_casa.separar(dados)
+            separado = pose_casa.separar(dados, v3=receptor.modo == "v3")
             if separado is None:
                 metricas.rejeitados["pose"] = metricas.rejeitados.get("pose", 0) + 1
                 continue
@@ -480,6 +481,69 @@ def coletar_origem_v2(d, sessao_leitura, slot: int, leitor_frame, leitor_cena):
         return None, antes, frame, cena_antes, "identidade_origem_mudou"
     return [float(v) for v in pos], antes, frame, cena_antes, None
 
+def coletar_origem_v3(d, sl, slot):
+    """A identidade envolve a leitura de posicao, motion, cena e mapa."""
+    antes = _identidade_coleta(d, slot)
+    if (slot != 0 or not antes.get("valida") or antes["vtable"] != 0x803500D0
+            or not OWN.ponteiro_valido(antes["raiz"]) or antes["estado_bloco"] is None
+            or antes["ator"] == sl.u32(L.ENDERECO_PUPPET)):
+        return None, antes, "origem_invalida"
+
+    def leitura():
+        ator = antes["ator"]
+        frame, cena, mapa = sl.u32(FRAME), sl.u32(CENA), d.read_bytes(MAPA, 1)[0]
+        pos = _ler_pos_ator(sl, ator)
+        try:
+            motion = sl.u32(ator + 0x100)
+        except Exception:
+            motion = None
+        if type(motion) is not int or not 0 <= motion <= 0x7FFFFFFF:
+            motion = pc.MOTION_AUSENTE
+        if (not pos or not all(math.isfinite(v) for v in pos) or frame is None or cena is None or
+                (frame, cena, mapa) != (sl.u32(FRAME), sl.u32(CENA), d.read_bytes(MAPA, 1)[0])):
+            return None
+        return dict(frame=frame, cena=cena, mapa=mapa, xyz=tuple(pos), motion=motion)
+
+    dados, meta = ler_coerente(sl, leitura)
+    depois = _identidade_coleta(d, slot)
+    if not depois.get("valida") or _assinatura_origem(antes) != _assinatura_origem(depois):
+        return None, antes, "identidade_origem_mudou"
+    if not meta["coerente"] or dados is None:
+        return None, antes, "leitura_local_incoerente"
+    return dados, antes, None
+
+
+def emitir_v3(d, sl, slot, rastreador, sessao, jogador, seq):
+    monitor = isinstance(rastreador, ContinuidadeFonte)
+    if monitor:
+        evento = rastreador.ler(sessao, jogador)
+        if evento is None or evento.processo != getattr(sl, "pid", None):
+            rastreador.encerrado = True
+            return None, None, {}, "monitor_indisponivel"
+    dados, ident, erro = coletar_origem_v3(d, sl, slot)
+    if monitor:
+        if erro:
+            rastreador.encerrado = True
+            return None, dados, ident, erro
+        erro = rastreador.confirmar(evento, sessao, jogador, dados, ident)
+        if erro:
+            return None, dados, ident, erro
+        pacote = pc.empacotar_v3(sessao=sessao, jogador=jogador, seq=seq, **dados,
+                                 geracao_cena=evento.geracao_cena, geracao_ator=evento.geracao_ator)
+        return pacote, dados, ident, None
+    if erro:
+        rastreador.observar(cena=None, ator=None, leitura_ok=False)
+        return None, dados, ident, erro
+    campos = ("ator", "vtable", "classe", "raiz", "ids", "flag_260", "estado_bloco")
+    g = rastreador.observar(cena=dados["cena"], leitura_ok=True,
+                            **{k: ident[k] for k in campos})
+    if not (g["valido"] and g["confiavel"]):
+        return None, dados, ident, "geracao_" + g["continuidade"]
+    pacote = pc.empacotar_v3(sessao=sessao, jogador=jogador, seq=seq, **dados,
+                             geracao_cena=g["geracao_cena"], geracao_ator=g["geracao_ator"])
+    return pacote, dados, ident, None
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--pid", type=int, required=True)
@@ -513,13 +577,20 @@ def main(argv=None) -> int:
                         "desliga a escrita de posicao absoluta na mailbox2")
     p.add_argument("--interpolacao-atraso-ms", type=int, default=0,
                    help="atraso do buffer temporal XYZ (0 = desligado; teste offline antes de usar)")
-    p.add_argument("--epoch-v2", action="store_true",
+    versao = p.add_mutually_exclusive_group()
+    versao.add_argument("--motion-v3", action="store_true",
+                        help="RFCP V3 experimental com epoch obrigatorio e motion do slot 0")
+    versao.add_argument("--epoch-v2", action="store_true",
                    help="experimental: filtra pacotes V2 por geracao de cena/ator; "
                         "modo seguro bloqueia continuidade presumida")
     p.add_argument("--casa", action="store_true", help="aproximacao local no estado s05")
     p.add_argument("--raiz-exterior", type=lambda s: int(s, 0))
     p.add_argument("--ate-porta", action="store_true")
     a = p.parse_args(argv)
+    com_epoch = a.epoch_v2 or a.motion_v3
+    if a.motion_v3 and (not a.sessao_id or a.slot != 0 or a.raiz_exterior is not None
+                        or a.interpolacao_atraso_ms or a.max_idade_ms <= 0):
+        p.error("--motion-v3 exige --sessao-id, --slot 0 e idade positiva, sem exterior ou interpolacao")
     if a.ate_porta and (not a.casa or a.raiz_exterior is not None):
         p.error("--ate-porta exige a pousada")
     if a.raiz_exterior is not None and (not a.casa or not 0x90000000 <= a.raiz_exterior < 0x94000000
@@ -546,21 +617,24 @@ def main(argv=None) -> int:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.bind((a.bind, a.port))
     sock.settimeout(0.01)
-    marca = MarcaEpoch() if a.epoch_v2 else None
+    marca = MarcaEpoch() if com_epoch else None
     receptor = pc.Receptor(sessao, a.jogador, max_idade_ms=a.max_idade_ms,
-                           modo="v2" if a.epoch_v2 else "v1", epoch=marca)
-    rastreador = RastreadorGeracoes() if a.epoch_v2 else None
+                           modo="v3" if a.motion_v3 else "v2" if a.epoch_v2 else "v1", epoch=marca)
+    rastreador = RastreadorGeracoes() if com_epoch else None
     metricas = Metricas()
     saida = a.saida or (SAIDA / f"endpoint_{a.jogador}_{a.pid}_{datetime.now():%Y%m%d_%H%M%S}.jsonl")
     saida.parent.mkdir(parents=True, exist_ok=True)
     visual = None
     delta_verificado = False
+    destino_motion = None
     evid = saida.open("a", encoding="utf-8")
     try:
         ok, info_puppet = validar_puppet(da)
         if not ok:
             print("ABORTADO: puppet invalido:", info_puppet)
             return 2
+        if a.motion_v3:
+            destino_motion = DestinoMotion(da, int(info_puppet["ptr"], 16))
         if a.conducao:
             patch_esperado = 0x48000000 | ((CAVE_CONDUCAO - ENTRY_CONDUCAO) & 0x03FFFFFC)
             if struct.unpack(">I", da.read_bytes(ENTRY_CONDUCAO, 4))[0] != patch_esperado:
@@ -703,9 +777,14 @@ def main(argv=None) -> int:
             cena_ok, motivo_cena = decidir_aplicacao(remoto, cena, mapa)
             # nunca reativa a mailbox de uma mensagem antiga apos reconstrucao
             aplicar = decisao.aplicar and cena_ok and identidade_ok
+            entrega_motion = None
+            if destino_motion is not None:
+                entrega_motion = destino_motion.atualizar(remoto, aplicar)
+                if destino_motion.encerrado:
+                    return 5
             if a.conducao:
                 if visual is not None:
-                    visual.aplicar(da, remoto if aplicar else None)
+                    visual.aplicar(da, remoto if aplicar else None, motion_nativo=entrega_motion is not None)
                 corrigindo = bool(a.raiz_exterior is not None and aplicar and exterior.atualizar(
                     struct.unpack(">fff", da.read_bytes(p5 + L.ATOR_POS_AUTH, 12)),
                     remoto.xyz, a.jogador))
@@ -742,7 +821,16 @@ def main(argv=None) -> int:
             origem_cena = None
             frame_local = 0
             motivo_bloqueio = None
-            if a.epoch_v2:
+            amostra_v3 = None
+            if a.motion_v3:
+                pacote, amostra_v3, origem_ident, motivo_bloqueio = emitir_v3(
+                    da, sl, slot, rastreador, sessao, a.jogador, seq)
+                pos = amostra_v3["xyz"] if amostra_v3 else None
+                if amostra_v3:
+                    frame_local, origem_cena = amostra_v3["frame"], amostra_v3["cena"]
+                if motivo_bloqueio:
+                    metricas.bloquear_envio(motivo_bloqueio)
+            elif a.epoch_v2:
                 pos, origem_ident, frame_local, origem_cena, motivo_bloqueio = coletar_origem_v2(
                     da, sl, slot, lambda: sl.u32(FRAME) or 0,
                     lambda: struct.unpack(">I", da.read_bytes(CENA, 4))[0])
@@ -780,7 +868,7 @@ def main(argv=None) -> int:
                 pacote = None
                 metricas.bloquear_envio("frame_parado")
             if pacote is not None and visual is not None:
-                pacote = visual.enviar(da, pacote)
+                pacote = visual.enviar(da, pacote, v3=a.motion_v3)
             if pacote is not None:
                 sock.sendto(pacote, (a.peer, a.peer_port))
                 metricas.enviados += 1
@@ -842,7 +930,7 @@ def main(argv=None) -> int:
                 "contadores_coerentes": meta_ctr["coerente"],
                 "salto_remoto": round(decisao.salto, 2) if decisao.salto is not None else None,
                 "falha": falha,
-                "leitura_local_coerente": (meta_pos["coerente"] if not a.epoch_v2 else motivo_bloqueio is None),
+                "leitura_local_coerente": (meta_pos["coerente"] if not com_epoch else motivo_bloqueio is None),
                 "origem_local": ({"slot": origem_ident.get("slot"),
                                   "ator": origem_ident.get("ator"),
                                   "vtable": origem_ident.get("vtable"),
@@ -852,7 +940,9 @@ def main(argv=None) -> int:
                                   "flag_260": origem_ident.get("flag_260"),
                                   "estado_bloco": origem_ident.get("estado_bloco"),
                                   "cena": origem_cena,
-                                  "bloqueio": motivo_bloqueio} if a.epoch_v2 else None),
+                                  "bloqueio": motivo_bloqueio} if com_epoch else None),
+                "motion_local": amostra_v3["motion"] if amostra_v3 else None,
+                "motion_mailbox": entrega_motion,
                 "leitura_real_coerente": meta_real["coerente"],
                 "tempo_desde_ultimo_pacote_s": metricas.tempo_desde_ultimo(agora),
                 "conducao_mailbox": ({
@@ -870,6 +960,11 @@ def main(argv=None) -> int:
                 ultimo_log = agora
             time.sleep(1.0 / a.hz)
     finally:
+        if destino_motion is not None:
+            try:
+                destino_motion.desativar()
+            except Exception as erro:
+                print("LIMITE: limpeza de motion nao confirmada:", erro, flush=True)
         feitos_limpeza = executar_limpeza(da, visual, delta_verificado)
         if visual is not None and not feitos_limpeza["pose"]:
             print("LIMITE: limpeza da pose nao confirmada; "
