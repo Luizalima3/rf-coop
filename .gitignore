@@ -186,6 +186,18 @@ Thumbs.db
 !00-comum/evidencias/dispatcher_fix_v2_3/dispatcher.bin
 
 # ============================================================
+# T110: blobs contratuais lidos pela suíte offline — sem eles o
+# checkout limpo (CI) falha na coleta/execucao dos testes.
+# Gerados pelas ferramentas do projeto (PowerPC), nao sao conteudo
+# do jogo; pequenos e com hash conferivel.
+# ============================================================
+!00-comum/evidencias/controller_v2/despawn_guardado_1.bin
+!00-comum/evidencias/controller_v2/despawn_guardado_2.bin
+!00-comum/evidencias/controller_v2/spawn_call_v8.bin
+!02-implementacao/A-gecko-powerpc/hooks/p2_puppet_dispatch.bin
+!02-implementacao/A-gecko-powerpc/hooks/hook.bin
+
+# ============================================================
 # T105: dados locais de sessao (perfis de usuario, saves e logs)
 # ATENCAO: .gitignore NAO desrastreia arquivo ja versionado; os
 # caminhos abaixo foram destravados com `git rm --cached` (T105)
