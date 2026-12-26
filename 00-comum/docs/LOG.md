@@ -1,6 +1,10 @@
 # Log de tentativas (uma mudanca por linha)
 
-- 2026-12-26 | [T111](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) | Na cena 12 do s05, o slot 0 recebeu movimento e sua raiz enviou duas listas ao FIFO no mesmo retrace. Forte evidência de corpo visível. Atribuição de pixels e outros passes pendentes. Duas execuções isoladas autorizadas. T110 confirmado no Actions com 1.204 aprovados e 8 ignorados.
+[T113 · Seleção nativa por ator](investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
+
+[T112 · Corpo e roupa no FIFO Player](investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md) — No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
+
+- 2026-12-26 | [T111](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) | No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC. Duas execuções isoladas autorizadas. T110 confirmado no Actions com 1.204 aprovados e 8 ignorados.
 
 **T109** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
 

@@ -1,8 +1,12 @@
 # 🎮 RF-Coop
 
+[T113 · Seleção nativa por ator](00-comum/docs/investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
+
+[T112 · Corpo e roupa no FIFO Player](00-comum/docs/investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md)
+
 **[T111 · Movimento e desenho](00-comum/docs/investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md)** · [Estado corrente](00-comum/docs/ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](00-comum/docs/investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md)
 
-[Como jogar](JOGAR_RF_COOP.md) · Pousada e travessia experimental de ida. Na cena 12 do s05, o slot 0 recebeu movimento e sua raiz enviou duas listas ao FIFO no mesmo retrace. Forte evidência de corpo visível. Atribuição de pixels e outros passes pendentes.
+[Como jogar](JOGAR_RF_COOP.md) · Pousada e travessia experimental de ida. No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
 
 ## Referências anteriores à T108
 
@@ -35,7 +39,7 @@ O objetivo de longo prazo é permitir que duas pessoas cooperem com personagens 
 | Infraestrutura de comunicação | Dois Dolphins locais trocam posição, orientação e pose por UDP |
 | Personagem remoto | PC00N no slot 5 representa o outro jogador, mas continua sendo um NPC |
 | Movimentação do jogador local | Destino de movimento identificado na T83 (setter `0x800661F4` escreve a posição do slot 0) |
-| Identidade do corpo renderizado | T111 — raiz do slot 0 ligada ao FIFO na cena 12. Forte evidência visual, pixels ainda não isolados |
+| Identidade do corpo renderizado | T112 — corpo principal e painéis da roupa isolados no replay do s05 |
 | Travessia da pousada para o exterior | Experimental — ensaio automatizado analisado na T108; retorno e repetição segura não demonstrados |
 | Gameplay cooperativo (ataques, itens visíveis, interações, progresso) | Não implementado |
 | Mundo/save compartilhado e transições | Mundos separados. Travessia de ida experimental |
@@ -169,7 +173,7 @@ Toda a documentação técnica fica em `00-comum/docs/`.
 - Não use nada deste repositório em um save importante.
 
 ## Próximos passos da frente ativa
-A T108 recompilou e auditou o estado corrente. O próximo marco definido é **identificar a contribuição das listas 57 e 58 no quadro apresentado**, para decidir qual ator é o corpo renderizado, antes de avançar para protocolo ou cave de ataque. Detalhe: [`00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md`](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md).
+A T108 recompilou e auditou o estado corrente. O próximo marco definido é **comparar componentes nativos em repouso, movimento, giro e ação**, para decidir qual ator é o corpo renderizado, antes de avançar para protocolo ou cave de ataque. Detalhe: [`00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md`](00-comum/docs/investigacao/TAREFA_108_RECONCILIACAO.md).
 
 | Prioridade | Objetivo | Bloqueio/critério |
 |---|---|---|

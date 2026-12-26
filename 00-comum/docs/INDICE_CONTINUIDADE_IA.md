@@ -1,14 +1,18 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
+[T113 · Seleção nativa por ator](investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
+
+[T112 · Corpo e roupa no FIFO Player](investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md)
+
 **[T111 · Movimento e desenho](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md)** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Plano T111 — captura correlacionada](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
 
-## Estado corrente (T111)
+## Estado corrente (T113)
 
 - Dois Dolphins locais trocam posição, orientação e pose por UDP. O avatar remoto é um NPC PC00N no slot 5.
-- Na cena 12 do s05, o slot 0 recebeu movimento e sua raiz enviou duas listas ao FIFO no mesmo retrace. Forte evidência de corpo visível. Atribuição de pixels e outros passes pendentes.
+- No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
 - Slot 7 não está confirmado como jogador. Segundo Player Object suspenso.
 - Travessia pousada → exterior do s05: ensaio automatizado com reconstrução por lado; retorno e repetição segura **não demonstrados**. `REUTILIZACAO_SLOT5_COMPROVADA = False`.
-- Próxima investigação: identificar a contribuição das listas 57 e 58 no quadro apresentado. Adiar ataque até provar o ator, o ID e o isolamento do grupo.
+- Próxima investigação: comparar componentes nativos em repouso, movimento, giro e ação. Adiar ataque até provar o ator, o ID e o isolamento do grupo.
 
 ## Como retomar
 

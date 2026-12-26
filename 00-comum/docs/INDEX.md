@@ -1,5 +1,9 @@
 # Documentação RF-Coop — Índice Oficial
 
+[T113 · Seleção nativa por ator](investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
+
+[T112 · Corpo e roupa no FIFO Player](investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md)
+
 [T111 · resultado](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) · **[T111 · plano de captura](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md)** · [T110 · CI aprovado](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Estado corrente](ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](investigacao/TAREFA_108_RECONCILIACAO.md)
 
 [T97-A · consumo](investigacao/TAREFA_97_CONFIRMACAO_CONSUMO.md) · [T97-B · item](investigacao/TAREFA_97_ITEM_NA_MAO_CAMINHO_CONSERVADOR.md). Os nomes originais foram preservados para manter os links.

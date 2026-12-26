@@ -1,8 +1,12 @@
 # Estado consolidado do RF-Coop
 
-## T111 — movimento e desenho no s05
+[T113 · Seleção nativa por ator](investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
 
-Na cena 12 do s05, o slot 0 recebeu movimento e sua raiz enviou duas listas ao FIFO no mesmo retrace. Forte evidência de corpo visível. Atribuição de pixels e outros passes pendentes. Usar o slot 0 como referência local nessa cena e manter o 5 como representação experimental. Próximo passo: distinguir as partes das entradas 57 e 58 no quadro apresentado. Memory-Sync mantém mundos separados. Ataque, inventário e autoridade compartilhada seguem pendentes. [Resultados T111](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) · [Plano](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md).
+[T112 · Corpo e roupa no FIFO Player](investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md)
+
+## T112 — movimento, desenho e imagem no s05
+
+No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC. Usar o slot 0 como referência local nessa cena e manter o 5 como representação experimental. Memory-Sync mantém mundos separados. Ataque, inventário e autoridade compartilhada seguem pendentes. [Resultados T111](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) · [Plano](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md).
 
 ## T110 — CI aprovado em 26/12/2026
 

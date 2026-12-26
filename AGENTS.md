@@ -1,8 +1,12 @@
-# RF-Coop — T111
+# RF-Coop — T113
 
-Leia primeiro [ESTADO_CONSOLIDADO.md](00-comum/docs/ESTADO_CONSOLIDADO.md). O bloco T111 prevalece nas subpastas. [Arquivo anterior](00-comum/docs/investigacao/HISTORICO_REGRAS_ATE_T93.md).
+[T113 · Seleção nativa por ator](00-comum/docs/investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
 
-Na cena 12 do s05, o slot 0 recebeu movimento e sua raiz enviou duas listas ao FIFO no mesmo retrace. Forte evidência de corpo visível. Atribuição de pixels e outros passes pendentes. Slot 5 experimental, `REUTILIZACAO_SLOT5_COMPROVADA = False`. Preserve as guardas de identidade, geração, recursos e rollback. Não chame o cálculo de movimento diretamente no PC00N. Não avance para protocolo ou cave de ataque sem provar o ator, o ID e o isolamento do grupo.
+[T112 · Corpo e roupa no FIFO Player](00-comum/docs/investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md)
+
+Leia primeiro [ESTADO_CONSOLIDADO.md](00-comum/docs/ESTADO_CONSOLIDADO.md). O bloco T113 prevalece nas subpastas. [Arquivo anterior](00-comum/docs/investigacao/HISTORICO_REGRAS_ATE_T93.md).
+
+No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC. Slot 5 experimental, `REUTILIZACAO_SLOT5_COMPROVADA = False`. Preserve as guardas de identidade, geração, recursos e rollback. Não chame o cálculo de movimento diretamente no PC00N. Não avance para protocolo ou cave de ataque sem provar o ator, o ID e o isolamento do grupo.
 
 ## Regras gerais (valem para toda sessão)
 

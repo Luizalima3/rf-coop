@@ -222,3 +222,7 @@ Thumbs.db
 **/evidencias/**/endpoint_*.json
 00-comum/evidencias/controller_v2/dupla_*/
 00-comum/evidencias/controller_v2/prova_externa_*.json
+
+# T112 - capturas graficas locais
+*.[dD][fF][fF]
+/00-comum/evidencias/t112/
