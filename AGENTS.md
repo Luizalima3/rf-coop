@@ -8,11 +8,11 @@
 
 **Documentos centrais:** [VISAO_DO_PRODUTO.md](00-comum/docs/VISAO_DO_PRODUTO.md) · [ROADMAP_DO_PRODUTO.md](00-comum/docs/ROADMAP_DO_PRODUTO.md) (epics, bloqueios, próxima tarefa e critério para novas investigações) · [MAPA_DE_EVIDENCIAS.md](00-comum/docs/MAPA_DE_EVIDENCIAS.md) · [ARQUITETURA_E_DECISOES.md](00-comum/docs/ARQUITETURA_E_DECISOES.md) · [Índice da documentação](00-comum/docs/INDEX.md). [Regras anteriores (histórico)](00-comum/docs/investigacao/HISTORICO_REGRAS_ATE_T93.md).
 
-**Guardas permanentes:** slot 5 é representação experimental
-(`REUTILIZACAO_SLOT5_COMPROVADA = False`); preserve identidade, geração,
-recursos e rollback. Não chame o cálculo de movimento diretamente no PC00N.
-Não avance para protocolo ou cave de ataque sem provar o ator, o ID e o
-isolamento do grupo.
+**Guardas permanentes:** o slot 5 é representação experimental — **consulte o
+`ESTADO_CONSOLIDADO.md` antes de assumir qualquer reusabilidade dele** (o
+valor vigente mora lá, não aqui). Preserve identidade, geração, recursos e
+rollback. Não chame o cálculo de movimento diretamente no PC00N. Não avance
+para protocolo ou cave de ataque sem provar o ator, o ID e o isolamento do grupo.
 
 ## Regras gerais (valem para toda sessão)
 

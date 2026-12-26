@@ -54,7 +54,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Evidências | Cadeia de movimento (T82/T83/T85), desenho PC00 (T111/T112), motion por ator (T113) |
 | Dependências | Nenhuma |
 | Bloqueio | Produtor interno de `ator+0x90` na locomoção normal segue **P**; alcance de `DAT_8049B004` (tabela global por grupo) não delimitado |
-| Próxima ação | T114 (ver §5) |
+| Próxima ação | T114a (§5): prova isolada de motion com fonte local controlada |
 | Critério de conclusão | Cada sistema necessário às fases seguintes mapeado com classificação C/D no mapa de evidências, ou refutado |
 
 ### E2 — Comunicação entre instâncias
@@ -90,7 +90,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Evidências | Despawn modo 0 medido (T76); travessia pousada→exterior experimental só ida (T108) |
 | Dependências | E3 |
 | Bloqueio | `REUTILIZACAO_SLOT5_COMPROVADA = False`; retorno e repetição segura não demonstrados; reconstrução `1/1/0 → 2/2/1` não medida |
-| Próxima ação | T115 (após T114) |
+| Próxima ação | T115 — só após E3 fechado (T114a + E2 + T114b) |
 | Critério de conclusão | Ciclos repetidos pousada↔exterior com refcounts estáveis e sessão renovada, sem vazamento |
 
 ### E5 — Gameplay e autoridade de mundo (Nível 2-3)
@@ -132,9 +132,9 @@ commit sem relatório completo, o estado é **parcial por construção**.
 
 | Referência (fonte oficial) | Aplicar diretamente | Adaptar — mecanismo concreto a estudar | Não adequado / experimento |
 |---|---|---|---|
-| [Dolphin Netplay](https://dolphin-emu.org/docs/guides/netplay/) (dolphin-emu.org) | Nada: nosso transporte é estado por UDP entre instâncias já sincronizadas pelo host, não entrada determinística | Estudar o **determinismo por entrada + sincronização de savestate inicial** e o protocolo de sessão/desync detection, como checklist do que **não** se aplica e do que falta ao RFCP (timestamp/sessão) | Lockstep por entrada: o jogo não é determinístico entre instâncias |
-| [Slippi](https://slippi.gg) (site oficial) | Nada direto | Estudar **rollback de estado + predição com reconciliação** e a medição de latência fim-a-fim; só viram requisito se o experimento de latência (abaixo) mostrar jitter que a interpolação simples não absorva | Rollback completo: exigiria determinismo que RFF não tem |
-| [Factorio multiplayer](https://wiki.factorio.com/Multiplayer) (wiki oficial) | Nada direto | Estudar o modelo **servidor-autoridade com clientes que só enviaminput** e o desenho de latência/desync que ele documenta — insumo para a decisão de autoridade de E5 | Lockstep determinístico |
+| [Dolphin Netplay Guide](https://wiki.dolphin-emu.org/index.php?title=Netplay_Guide) (wiki oficial do Dolphin) | Nada: nosso transporte é estado por UDP entre instâncias já sincronizadas pelo host, não entrada determinística | Estudar **determinismo por entrada + sincronização de savestate inicial** e o protocolo de sessão/desync detection, como checklist do que **não** se aplica e do que falta ao RFCP. O guia **alerta que Netplay para Wii é experimental** e mais sujeito a problemas — mesmo aviso vale para validar nossa ponte em Wii | Lockstep por entrada: o jogo não é determinístico entre instâncias |
+| [Slippi](https://slippi.gg) / [guia oficial](https://slippi.gg/netplay) | Nada direto | Estudar **rollback netcode + predição com reconciliação** e a medição de latência fim-a-fim; só viram requisito se o experimento de latência (abaixo) mostrar jitter que a interpolação simples não absorva | Rollback completo: exigiria determinismo que RFF não tem |
+| [Factorio multiplayer](https://wiki.factorio.com/Multiplayer) (wiki oficial) | Nada direto | O Factorio usa **deterministic lockstep**: o servidor coordena e distribui as ações para executarem no mesmo tick, mas **todos os clientes simulam o estado completo do mundo** — não há servidor autoritativo de estado. Estudar daí **ordenação de ações por tick, desync detection e determinismo**, como insumo negativo/positivo para a decisão de autoridade de E5 | Pressupor servidor autoritativo de estado a partir do Factorio; lockstep sem determinismo de RFF |
 | [TES3MP](https://github.com/TES3MP/TES3MP) | Nada direto | Estudar o **catálogo de pacotes replicados** (atores, inventário, eventos, diálogos) como checklist concreto do Nível 2 e o tratamento de MP de um RPG single-player | A arquitetura cliente-servidor com servidor dedicado |
 | [OpenMW](https://gitlab.com/OpenMW/openmw) (repositório principal) | Nada direto | Estudar a **separação motor × dados do jogo** (engine reimplementada lê os arquivos originais) como princípio de organização: nosso código já segue isso ao tratar o DOL como dado | Reimplementação do motor: fora de escopo |
 | ModernGekko (interno) | Frente separada já existente | Experimentos de hook podem informar a frente Gecko | Tratá-la como linha principal |
@@ -144,9 +144,9 @@ jitter do RFCP em loopback vs. LAN entre **duas máquinas**; só então decidir
 se interpolação/rollback (E2) precisa existir. Nenhuma dessas referências
 entrou no repositório como código — são leitura de desenho, não dependências.
 
-## 5. Próxima tarefa executável — T114 em duas partes (dependência explicitada)
+## 5. Próxima tarefa executável — T114a → E2 → T114b (dependência explicitada)
 
-A T114 **não** exige o E2E de E2/B1 para começar, mas também **não** o substitui.
+A T114a **não** exige o E2E de E2/B1 para começar, mas também **não** o substitui.
 O trabalho se divide em três provas sequenciais; só a combinação fecha E3:
 
 | Parte | O que prova | Depende de |
@@ -162,10 +162,47 @@ O trabalho se divide em três provas sequenciais; só a combinação fecha E3:
 um resultado positivo aqui **não** é funcionalidade cooperativa.
 
 **Fonte do comando (controlada e reproduzível):** uma única instância, com o
-slot 5 já criado pelas guardas existentes; um **driver local** (mesmo espírito
-do driver da T93) emite comandos de motion válidos e registrados, na cadência
-de rede, sem nenhuma segunda instância. Assim a variável "transporte" é zero
-e só a hipótese de animação é testada.
+slot 5 já criado pelas guardas existentes; um driver local emite comandos de
+motion válidos e registrados, na cadência de rede, sem nenhuma segunda
+instância. Assim a variável "transporte" é zero e só a hipótese de animação
+é testada. **Nota de honestidade:** o driver da T93 apenas simulava escrita de
+delta de posição na AUX — **não existe** driver de motion pronto; ele é parte
+do trabalho da T114a, especificado abaixo.
+
+#### Especificação operacional da T114a
+
+1. **Ferramenta a criar (nesta tarefa):**
+   `00-comum/ferramentas/debug/driver_motion_slot5.py` — irmão do instalador
+   da cave de condução (`caves_hooks/instalar_conducao_puppet.py`), reusando
+   suas guardas de identidade/backup/assinatura. Sem código novo de rede.
+2. **Formato dos comandos:** sequência roteirizada em JSONL
+   `{"t_ms": …, "acao": "repouso|marcha|corrida|acao", "motion": <índice>, "duracao_ms": …}`
+   emitida na cadência de 20 Hz (mesma da T93). O driver publica numa área
+   AUX dedicada a motion — **endereço a fixar no plano de sessão após
+   inventário dos offsets livres da AUX** (nada de endereço chutado) — com a
+   disciplina da T96: vetor de comando + sequência + validade publicada por
+   último; timeout limpa a validade e o puppet volta ao update nativo.
+3. **Ponto de aplicação:** cave mínima no caminho de seleção
+   (`FUN_800F33F8`/`FUN_80064C6C`, que gravam `ator+0x100/+0x104` — T113),
+   instalada **antes** do primeiro resume, como na T92. A cave só atua se
+   **todos** valerem: ator == ponteiro validado do slot 5 da sessão, classe
+   confere, raiz confere, validade == 1. Fora disso, passa direto (fail-closed).
+4. **Exclusividade do slot 5:** a comparação é com o ponteiro do ator obtido
+   via `pool[5]` **naquela sessão** (nunca endereço fixo entre sessões) e a
+   identidade completa é revalidada antes de cada publicação do driver.
+5. **Índices válidos do NPC:** enumerar a tabela de motion da classe do
+   puppet (via `FUN_800590B4`/`+0xFC`, T113) e só comandar índices cujo
+   recurso resolve **não-nulo para o NPC**. Os índices 11/12 só entram se
+   resolverem; fora da tabela, o driver recusa o roteiro antes de executar.
+6. **Jogador local intocado:** por construção (condição 3) + verificação:
+   registrar `+0x100/+0x104` e recurso resolvido do slot 0 durante todo o
+   ensaio; divergência do comportamento sem cave = reprovação da T114a.
+   Imagens A/B do jogador no mesmo enquadramento como evidência visual.
+7. **Backup e rollback:** padrão das caves existentes — snapshot dos bytes
+   originais do entry e da área AUX antes de instalar; remoção da cave e
+   restauração byte a byte ao fim (manual assistido, como na T92/T93),
+   conferência da identidade do puppet (contadores) e relançamento limpo.
+   Nenhuma escrita fora de cave/AUX; save invocado nunca.
 
 **Hipótese:** substituir a seleção local de motion **apenas do puppet slot 5
 identificado**, com comando válido do driver e **antes** da resolução nativa

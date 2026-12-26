@@ -26,7 +26,7 @@
 - **O que não funciona / bloqueado:** `REUTILIZACAO_SLOT5_COMPROVADA = False`;
   travessia só de ida; mundos/saves independentes (sem autoridade de mundo);
   ataque/itens/diálogos não implementados; segundo Player Object suspenso.
-- **Próxima entrega:** T114 — animação remota do puppet com controle real
+- **Próxima entrega:** T114a — motion isolado do puppet com fonte local controlada (roadmap §5); depois E2 (E2E + LAN duas máquinas) e T114b
   (especificação executável no roadmap §5). Depois: T115 (ciclos de cena) e
   decisão de autoridade de mundo antes de qualquer gameplay.
 

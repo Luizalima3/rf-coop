@@ -44,7 +44,7 @@ na sessão vigente (ver `AGENTS.md`).
 | ADR-04 | Cada sequência aplicada **uma vez** pela cave; endpoint publica validity-last | **Vigente** | T96 (bug de reconsumo por frame) | Integração "a cada frame" — refutada |
 | ADR-05 | RFCP V1 padrão; V2/epoch opt-in até validação dinâmica | **Vigente** | T79-T81 | Trocar o padrão sem validação no Dolphin |
 | ADR-06 | Entrega de movimento via objeto auxiliar/cave de integração, **nunca** cálculo direto no PC00N | **Vigente** | EV-14 (campos de grupo/vida) | Chamar o cálculo no puppet — inseguro |
-| ADR-07 | Seleção de animação do puppet por **estado resolvido pelo ator de destino** (hipótese T113),ilha a testar na T114 | **Pendente de teste** | EV-11 | Copiar ponteiros de recurso entre atores — proibido |
+| ADR-07 | Seleção de animação do puppet por **estado resolvido pelo ator de destino** (hipótese T113), a testar na **T114a** (prova isolada; combinação real só na T114b após o E2E) | **Pendente de teste** | EV-11 | Copiar ponteiros de recurso entre atores — proibido |
 | ADR-08 | Autoridade de mundo/calendário/inventário para Nível 2-3 | **Aberta** | Bloqueio B4 | Duplicar saves para sempre (incompatível com Nível 3) |
 | ADR-09 | ModernGekko como frente **separada** da Memory-Sync principal | **Vigente** | T109 (reconciliação) | Misturar Gecko/ModernGekko |
 | ADR-10 | Percentuais de conclusão abolidos; progresso medido por critérios de epic | **Vigente** | T109 | "32%" e derivados sem definição |
