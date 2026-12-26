@@ -15,7 +15,9 @@
 | EV-02 | O endpoint **não cria** o puppet; exige ator vivo/válido no slot 5 (vtable `0x80363E80`, raiz visual) | C | `endpoint_coop.py`, `sincronizar_puppet.py` | Contrato do código atual |
 | EV-03 | RFCP V1 é o modo padrão; V2 (epoch/gerações) é opt-in e **não validada no Dolphin** | C | T79/T81 | Guardas validadas offline; V1 de produção sem gerações |
 | EV-04 | Cave de condução delta (T92/T93) move o puppet e para no timeout em **uma** instância com driver | D | T92/T93 | E2E com dois Dolphins reais: **P** (EV-05) |
-| EV-05 | RFCP real → endpoint → cave, ponta a ponta com dois Dolphins | P | T94 (bloqueado por boot/tela verde), T96 (sem movimento E2E observável) | Bloqueio B1 do roadmap |
+| EV-05a | Dois Dolphins locais com transporte+pose no modo **casa** (servo ±5/eixo, compensação ±75 em X): 1200/1201 pacotes aceitos por lado em 25 s, correlação X remota×puppet 0,9989/0,9983 (atraso de 2 ciclos), pose 703/706, ambos os personagens visíveis andando/girando | **D** | T100 | Modo casa ≠ condução delta (--conducao). Sem controle independente por duas pessoas (toques automatizados) |
+| EV-05b | Cave consumindo deltas em dois Dolphins reais (contador AUX+0x120 avançando: 697/699 na pousada; 658/896 no exterior) durante travessia automatizada | **D** (contador) | T108 | Comandos automatizados; fase externa misturou **correções absolutas** (398 seq. num lado); contador não prova movimento visual causal |
+| EV-05 | RFCP real → endpoint → cave delta produzindo movimento remoto **causal e visível**, com controle humano independente, só pelo caminho delta | **P** | T94 (boot/tela verde — frame remoto fixo 14671), T96 (tráfego aceito, zero movimento E2E observável), T100/T108 (escopos acima) | **B1**: é exatamente o que a sessão E2 deve provar (plano em `planos/PLANO_E2_TRANSPORTE_E2E.md`) |
 | EV-06 | Condução delta: endpoint publica AUX+0x100/+0x110/+0x114 validity-last; cave é dona de +0x118/+0x11C/+0x120 e aplica cada sequência uma vez | C | T96; `endpoint_coop.py` (cabeçalho T110); `instalar_conducao_puppet.py` | Contrato de código; E2E dinâmico pendente (EV-05) |
 
 ## 2. Movimento, desenho e animação
@@ -27,8 +29,8 @@
 | EV-09 | No s05, a raiz do slot 0 é dono de geometrias com skinning enviadas ao FIFO no mesmo retrace da escrita de posição | D (forte) | T111 | Instante exato de produção de pixels por lista: **P**; um passe secundário não excluído |
 | EV-10 | Entrada 57 = corpo principal; entrada 58 = painéis da roupa (remoção em replay de cópias do FIFO) | D | T112 | Cena s05, quadros estáticos; não atribuir a silhueta inteira às duas entradas |
 | EV-11 | Seleção nativa de motion é por ator: `+0x100` atual, `+0x104` anterior; cada ator resolve o recurso com a **própria raiz** (slot 0 e slot 5, mesmo índice 0, recursos distintos) | D/C | T113 | 20 pares medidos, s05; slot 5 reaplica 0 em repouso; função chamada por ator/ação **P** |
-| EV-11b | **Comando isolado de motion funciona:** substituindo o índice só do slot 5 na entrada de `FUN_800F33F8` (intervenção via depurador), o puppet executou 11/12/27/0 em 3 ciclos com recurso da tabela do NPC, fase desde 0 e poses distintas; jogador local intocado | **D** | T114a (sessões em `evidencias/t114a/`, verificador `analisar_motion_slot5.py`) | Método = breakpoint/registros, **não** driver/cave de produção; nomes dos clips **P**; concorrência grafo×comando **P** |
-| EV-12 | Índices 11/12 de motion são compatíveis com o puppet | P | T113 | Aberto; resolver antes de mapear qualquer índice no slot 5 |
+| EV-11b | **Comando isolado de motion funciona:** substituindo o índice só do slot 5 na entrada de `FUN_800F33F8` (intervenção via depurador), o puppet executou 11/12/27/0 em 3 ciclos com recurso da tabela do NPC, fase desde 0 e poses distintas; jogador local intocado | **D** | T114a (sessões em `evidencias/t114a/`, verificador `analisar_motion_slot5.py`) | Método = breakpoint/registros, **não** driver/cave de produção; nomes dos clips **P**; concorrência grafo×comando **P**; último motion 0 da sessão principal truncado pela coleta (13/59 fases — ciclos 1–2 completos) |
+| EV-12 | Índices 11/12 resolvem no puppet: na T114a foram comandados ao slot 5, resolveram recursos **da tabela do NPC** (distintos, HXAB) e executaram com fases completas (~39 e ~15) em 3 ciclos | **D** (no s05 testado) | T114a | Nomes semânticos dos clips e validade em outras cenas/classes: **P**. Não generalizar além do cenário |
 | EV-13 | `DAT_8049B004` é tabela **global por grupo** do grafo de animação (`FUN_80094864` publica; `FUN_800F33F8` seleciona por `ator+0x138`) | C | T84 | Alcance/isolamento entre grupos: **P** — proíbe cave de ataque sem prova de isolamento |
 | EV-14 | Escrever cálculo de movimento direto no PC00N sobrescreveria campos grupo/vida (`+0x25C..+0x264`) | C | T85 | Refuta a entrega direta; arquitetura de objeto auxiliar (T86/T87) é o caminho |
 | EV-15 | Cálculo nativo sobre objeto auxiliar desloca candidatos sem tocar a identidade do puppet | D | T87 | Bancada; entrega ao puppet por setters: T88 (D em 1 instância) |
@@ -56,6 +58,6 @@
 
 ## 5. Pendentes que bloqueiam (resumo)
 
-EV-05 (E2E real) · EV-07/EV-08 (produtor do delta) · EV-09 (instante de apresentação) ·
-EV-12 (índices 11/12) · EV-13 (isolamento de grupo) · EV-17 (reconstrução) ·
+EV-05 (E2E causal delta com humano) · EV-07/EV-08 (produtor do delta) · EV-09 (instante de apresentação) ·
+EV-13 (isolamento de grupo) · EV-17 (reconstrução) ·
 EV-19 (reuso do slot 5). Detalhe e prioridade em `ROADMAP_DO_PRODUTO.md` §3.
