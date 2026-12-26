@@ -186,7 +186,7 @@ Para solicitar autorização:
 - `00-comum/docs/AUDITORIA_PRE_INJECAO_SEGUNDO_RAGUNA.md` — auditoria pré-anterior
 - `00-comum/docs/ACHADOS_ESTATICOS.md` — achados estáticos da ETAPA 4
 - `00-comum/docs/SLOTS.md` — slots do pool de render
-- `00-comum/docs/ESTADO_ATUAL.md` — estado atual do mod
+- `00-comum/historico/ESTADO_ATUAL.md` — estado atual do mod
 
 ---
 

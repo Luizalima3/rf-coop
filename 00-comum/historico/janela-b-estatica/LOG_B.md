@@ -313,7 +313,7 @@ Continuação na mesma branch `janela-b-estatico`, Ghidra somente leitura.
 1. **Refutado por medição:** `ator+0x1C/+0x20/+0x24` não é posição. O código
    só lê (`FUN_8006454C` em `0x800645FC/604/60C`) e entrega a
    `FUN_802337A0` em `0x80064614` como matriz de multiplicação. Registro
-   corrigido no topo de `docs/achados_estaticos.md`.
+   corrigido no topo de `00-comum/historico/janela-b-estatica/achados_estaticos.md`.
 2. `disassemble_function(8006454c)` trechos `0x80064618`, `0x80064670`,
    `0x800646C8`: eixos `x`/`y`/`z` com `li r4,0x78/0x79/0x7A` e
    `bl 0x80233A2C` — yaw em `+0x14` (confirmado também em `FUN_80070BE4`).
@@ -330,7 +330,7 @@ Continuação na mesma branch `janela-b-estatico`, Ghidra somente leitura.
 
 ## Investigação de arquitetura — relatório separado
 
-Criado `docs/RELATORIO_ARQUITETURA.md` com as seções A–G pedidas. Consultas
+Criado `00-comum/historico/janela-b-estatica/RELATORIO_ARQUITETURA.md` com as seções A–G pedidas. Consultas
 exclusivamente estáticas, nenhuma ferramenta de execução/memória:
 
 1. `get_xrefs_to(80071230,800716f4,80073584,80073544)`: fábrica com um único
@@ -357,7 +357,7 @@ exclusivamente estáticas, nenhuma ferramenta de execução/memória:
 
 ## Segunda etapa (listas de update e instalação de +0x70)
 
-Criado `docs/RELATORIO_LISTAS_E_TRANSFORM.md`. Consultas somente leitura:
+Criado `00-comum/historico/janela-b-estatica/RELATORIO_LISTAS_E_TRANSFORM.md`. Consultas somente leitura:
 
 1. `get_xrefs_to(8046adec,8046b7e4,8046ad74,8046adc4)`: dezenas de leitores,
    nenhuma escrita direta nos cabeçalhos; `FUN_80071230`/`FUN_80077E38` os
@@ -379,7 +379,7 @@ Criado `docs/RELATORIO_LISTAS_E_TRANSFORM.md`. Consultas somente leitura:
 
 ## Investigação final — segundo ator jogável
 
-Criado `docs/RELATORIO_SEGUNDO_ATOR.md` (tarefas 1–6 e seções FEITO/FALHOU/
+Criado `00-comum/historico/janela-b-estatica/RELATORIO_SEGUNDO_ATOR.md` (tarefas 1–6 e seções FEITO/FALHOU/
 EVIDÊNCIAS/PERGUNTAS/PRÓXIMO PASSO). Consultas somente leitura:
 
 1. `disassemble_function(80072ac4)` cabeçalho: `or r25,r3,r3`, `or r27,r4,r4`,
@@ -397,7 +397,7 @@ EVIDÊNCIAS/PERGUNTAS/PRÓXIMO PASSO). Consultas somente leitura:
 
 ## Etapa de dependências do jogador e segundo ator
 
-Atualizado `docs/RELATORIO_SEGUNDO_ATOR.md`, `LOG_B.md` e
+Atualizado `00-comum/historico/janela-b-estatica/RELATORIO_SEGUNDO_ATOR.md`, `LOG_B.md` e
 `achados_estaticos.md`. Consultas somente leitura:
 
 1. `get_xrefs_to(80571140)` + `get_assembly_context` em lotes de 20: 85 refs,
@@ -565,8 +565,8 @@ escrita foi usada; o projeto permanece como encontrado.
 
 ## Arquivos criados nesta janela
 
-- `docs/LOG_B.md`
-- `docs/achados_estaticos.md`
+- `00-comum/historico/janela-b-estatica/LOG_B.md`
+- `00-comum/historico/janela-b-estatica/achados_estaticos.md`
 
 ## Relatório final (atualizado após a segunda rodada)
 
@@ -607,7 +607,7 @@ escrita foi usada; o projeto permanece como encontrado.
   constantes de limite, lógica `0x11`/`0x12`). Falhou: dizer se `obj[0x44]` é
   velocidade/input/cutscene e se o limite 10.0 é altura de queda.
 - **Investigação de arquitetura:** relatório A–G entregue em
-  `docs/RELATORIO_ARQUITETURA.md`. Caminho de criação confirmado até o registro
+  `00-comum/historico/janela-b-estatica/RELATORIO_ARQUITETURA.md`. Caminho de criação confirmado até o registro
   no pool; bloqueios listados. Falhou: identificar estaticamente o escritor do
   ponteiro de transform em `ator+0x70` e provar associação de controle por ator.
 - **Segunda etapa:** feito (diagrama das listas, inserção/remoção, relação com o

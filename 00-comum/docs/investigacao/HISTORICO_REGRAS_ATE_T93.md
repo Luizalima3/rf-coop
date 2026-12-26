@@ -266,7 +266,7 @@ As prioridades e autorizações abaixo são históricas. Consulte ../ESTADO_CONS
 > - Dolphin DAP: fork fixado, mas **build NAO executado** (faltam MSVC e Qt).
 >   MCP construido/testado (5/5) e registrado no OpenCode local. Nao substituir o
 >   Dolphin 2609b nem tocar em `dolphin1`/`dolphin2`.
-> - Guias: `00-comum/docs/REFERENCIAS_EXTERNAS_RF_COOP.md`,
+> - Guias: `00-comum/docs/referencias/REFERENCIAS_EXTERNAS_RF_COOP.md`,
 >   `GUIA_ANALISE_MAPA_RECOMP.md`, `GUIA_DEBUGGER_DOLPHIN_DAP.md`,
 >   `METODOLOGIA_RASTREAMENTO_VM.md`; detalhe em
 >   `investigacao/TAREFA_54_REFERENCIAS_EXTERNAS_DAP.md`.

@@ -125,4 +125,4 @@ Ferramentas correspondentes: `tools/flight` (flight recorder `.cofr` + analisado
 4. **Saving:** nenhum save foi alterado neste estudo. O aviso do projeto diz para não salvar partidas feitas durante sessões de teste de clone, porque ponteiros de heap foram compartilhados com o ator real.
 5. **Sem verificação de build:** o `ss-coop` escreve número de build no bloco compartilhado e checa antes de confiar no savestate. Ainda não temos equivalente.
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: automação e testes](../manual/08_AUTOMACAO_E_TESTES.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: automação e testes](08_AUTOMACAO_E_TESTES.md)

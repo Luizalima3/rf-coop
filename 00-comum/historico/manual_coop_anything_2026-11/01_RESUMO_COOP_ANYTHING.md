@@ -91,4 +91,4 @@ No nosso caso a situação é híbrida: há scripts funcionais de input, puppet 
 
 Este capítulo descreve o repositório **como ele está no clone local** (`C:\Users\JAN\AppData\Local\Temp\opencode\coop-anything-study`). Links externos citados nos documentos do repositório não foram todos reabertos neste estudo; quando o próprio repositório os marca como **UNVERIFIED**, mantemos a marca.
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: engenharia reversa](../manual/02_ENGENHARIA_REVERSA.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: engenharia reversa](02_ENGENHARIA_REVERSA.md)

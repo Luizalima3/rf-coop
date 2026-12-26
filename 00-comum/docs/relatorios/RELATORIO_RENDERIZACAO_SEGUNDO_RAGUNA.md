@@ -113,7 +113,7 @@ FUN_800318A8(raiz, máscara)
 
 ---
 
-## 4. Evidência dinâmica pré-existente (de `00-comum/docs/LOG.md`, não executada nesta missão)
+## 4. Evidência dinâmica pré-existente (de `00-comum/historico/LOG.md`, não executada nesta missão)
 
 Experimento anterior com uma **árvore construída manualmente** (`0x8040C000`, filho `0x8040F8D0`):
 

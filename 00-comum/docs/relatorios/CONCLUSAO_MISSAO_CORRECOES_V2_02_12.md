@@ -10,7 +10,7 @@
 Todos os arquivos listados na missão foram lidos:
 
 ### Documentação
-- `00-comum/docs/ESTADO_ATUAL.md` — lido (contradições identificadas, nenhuma sobrescrita)
+- `00-comum/historico/ESTADO_ATUAL.md` — lido (contradições identificadas, nenhuma sobrescrita)
 - `00-comum/docs/RASTREAMENTO_GHIDRA_POSICAO_RAGUNA_02_12.md` — lido
 - `00-comum/docs/VALIDACAO_RESOLVEDOR_ENTIDADE_V8_02_12.md` — lido
 - `00-comum/docs/ANALISE_RECONSTRUCAO_MATRIZ_DINAMICA_02_12.md` — lido

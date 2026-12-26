@@ -59,13 +59,14 @@ Um único ato cooperativo, não dois saves espelhados:
 - entrada, saída e reconexão de jogador;
 - tratamento de divergências entre as instâncias (quem é autoridade, como reconcilia).
 
-## 3. Onde estamos em relação aos níveis
+## 3. Como ler o progresso em relação aos níveis
 
-| Nível | Estado real (26/12/2026) |
-|---|---|
-| 1 — presença | **Parcial**: transporte UDP, posição/orientação/pose e puppet NPC demonstrados em teste local; corpo local identificado no s05 (T111/T112) e seleção nativa de motion por ator delimitada (T113). Faltam: controle remoto da animação validado em movimento real com duas pessoas, ciclos completos de cena, identidade estável entre cenas |
-| 2 — gameplay | **Não iniciado**: nenhum sistema de gameplay sincronizado está implementado |
-| 3 — completo | **Não iniciado**: mundos/saves independentes são a arquitetura atual, incompatível com o nível sem trabalho de autoridade de mundo |
+Este documento define os níveis; **não** acompanha o estado. Onde estamos
+em cada nível — o que já foi demonstrado, o que está bloqueado e qual é a
+próxima entrega — vive em [`ESTADO_CONSOLIDADO.md`](ESTADO_CONSOLIDADO.md)
+(bloco do topo) e no [`ROADMAP_DO_PRODUTO.md`](ROADMAP_DO_PRODUTO.md).
+Se uma versão datada deste quadro for citada em outro lugar, trate-a como
+histórica.
 
 ## 4. Decidido, indefinido, a decidir
 

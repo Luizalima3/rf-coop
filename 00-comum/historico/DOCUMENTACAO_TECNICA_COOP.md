@@ -1,5 +1,5 @@
 > ⚠️ **DOCUMENTO HISTÓRICO (Dolphin).** A implementação atual usa ModernGekko.
-> Estado atual: `00-comum/docs/ESTADO_ATUAL.md`. Endereços: `00-comum/docs/ENDERECOS.md`.
+> Estado atual: `00-comum/historico/ESTADO_ATUAL.md`. Endereços: `00-comum/docs/ENDERECOS.md`.
 
 # Documentação Técnica Central — Co-op em Rune Factory Frontier
 
@@ -314,7 +314,7 @@ Diferença de escopo:
 
 | Etapa | Estado | Evidência |
 |---|---|---|
-| ETAPA 1 — análise estática inicial | **CONCLUÍDA** | `AGENTS.md`, `00-comum/docs/LOG.md`, Ghidra (`main.dol` importado) |
+| ETAPA 1 — análise estática inicial | **CONCLUÍDA** | `AGENTS.md`, `00-comum/historico/LOG.md`, Ghidra (`main.dol` importado) |
 | ETAPA 2 — watchpoints e análise dinâmica | **CONCLUÍDA (parcial)** | 8 rodadas Z2/Z3 em 4 endereços; PCs e funções registrados em relatório de sessão, ainda não consolidado em arquivo do projeto |
 | ETAPA 3 — transformação e entidade de desenho | **CONCLUÍDA (parcial)** | `M_global = M_pai × M_local`, entidade `0x92A05990` medida |
 | ETAPA 4 — ciclo de vida das entidades | **PENDENTE DE ANÁLISE / VALIDAÇÃO** | há relatório estático em sessão; falta consolidação e prova dinâmica de criação/remoção |
@@ -478,7 +478,7 @@ acessados ou verificados nesta sessão**:
 
 - `00-comum/historico/RESUMO_FINAL.md` — estado atual, comandos rápidos e endereços-chave.
 - `AGENTS.md` — histórico detalhado de descobertas e evidências.
-- `00-comum/docs/LOG.md` — log cronológico (feito / falhou / evidência).
+- `00-comum/historico/LOG.md` — log cronológico (feito / falhou / evidência).
 - `00-comum/docs/mapas.md`, `00-comum/docs/slots.md` —(mapas e slots.
 - `00-comum/historico/PLAYBOOK_APLICADO.md` — método do repositório `cranebeaker/coop-anything`.
 - `00-comum/historico/REQUISITOS_PARA_FINALIZAR.md` — bloqueios e pistas de integração.

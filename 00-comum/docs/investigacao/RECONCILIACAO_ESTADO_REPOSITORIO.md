@@ -25,17 +25,17 @@ nestes sessões já estão no HEAD commitado. Nenhum trabalho local perdido.
 
 | Arquivo | Estado |
 |---|---|
-| `00-comum/docs/ESTADO_ATUAL.md` | ✅ com histórico (atualização 10/12) |
+| `00-comum/historico/ESTADO_ATUAL.md` | ✅ com histórico (atualização 10/12) |
 | `00-comum/docs/ESTADO_CONSOLIDADO.md` | ✅ enxuto (atualizado 10/12) |
-| `00-comum/docs/LOG.md` | ✅ cronologia completa |
-| `00-comum/docs/PLANO_CONTINUACAO_RF_COOP.md` | ✅ atualizado 10/12 |
-| `00-comum/docs/RECONCILIACAO_ESTADO_REPOSITORIO.md` | ✅ este arquivo |
-| `00-comum/docs/AUDITORIA_CONTROLLER_HOOK_V3.md` | ✅ correções v3 |
+| `00-comum/historico/LOG.md` | ✅ cronologia completa |
+| `00-comum/docs/planos/PLANO_CONTINUACAO_RF_COOP.md` | ✅ atualizado 10/12 |
+| `00-comum/docs/investigacao/RECONCILIACAO_ESTADO_REPOSITORIO.md` | ✅ este arquivo |
+| `00-comum/docs/auditorias/AUDITORIA_CONTROLLER_HOOK_V3.md` | ✅ correções v3 |
 | `00-comum/docs/investigacao/CAMINHO_DESENHO_REAL_06_12.md` | ✅ |
 | `00-comum/docs/investigacao/ABI_FUN_800A4260_CONFIRMADA.md` | ✅ ABI definitiva |
 | `00-comum/docs/investigacao/CONTEXTO_CHAMADOR_80212a8c.md` | ✅ chamador nativo |
 | `00-comum/docs/mapas/MAPA_TABELA_CONTROLADORES_06_12.md` | ✅ tabela de controladores |
-| `00-comum/docs/MAPA_CONTROLADOR_REAL_06_12.md` | ✅ estrutura do ctrl real |
+| `00-comum/docs/mapas/MAPA_CONTROLADOR_REAL_06_12.md` | ✅ estrutura do ctrl real |
 | `00-comum/evidencias/controller_v2/` | ✅ 20+ binários (v2-v5, spawn v5-v11) |
 | `00-comum/ferramentas/caves_hooks/` | ✅ gerar_caves_v3.py, instalar_controller_v3.py, spawn_pc07_seguro.py |
 

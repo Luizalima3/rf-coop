@@ -450,5 +450,5 @@ Critério de conclusão: demonstrar, com referência estática ou leitura,
   `0x803501E8`).
 - `00-comum/evidencias/spawn_pc07_controlado/monitor_transicao_cpp_20261211_185611.json`
   (pool[0] inativo; Raguna no slot 9).
-- `00-comum/docs/AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`.
+- `00-comum/docs/auditorias/AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`.
 - `00-comum/docs/ESTADO_CONSOLIDADO.md` §27-§29.

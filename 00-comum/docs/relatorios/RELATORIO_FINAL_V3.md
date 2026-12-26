@@ -21,7 +21,7 @@
 - `00-comum/docs/REVISAO_PRE_INJECAO.md` — continha contradições.
 - `00-comum/docs/AUDITORIA_FINAL_REESCRITA_SEGUNDO_RAGUNA.md`
 - `00-comum/docs/EVIDENCIAS_CRIACAO_ATOR.md`
-- `00-comum/docs/achados_estaticos.md`
+- `00-comum/00-comum/historico/janela-b-estatica/achados_estaticos.md`
 - `00-comum/docs/slots.md`, `00-comum/docs/mapas.md`
 - `01-engenharia-reversa/executavel/main_dol_extraido/disassembly_powerpc.txt`, `mapa_secoes.csv`, `text1.bin`
 

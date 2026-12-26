@@ -112,4 +112,4 @@ Contexto comum (FATO):
 - Não usar `0x80546192` como base do mod: sem xref estática.
 - Não chamar o mod de "co-op completo": falta segundo personagem, câmera/interação e pacote instalável.
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: plano de implementação](../manual/10_PLANO_DE_IMPLEMENTACAO.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: plano de implementação](10_PLANO_DE_IMPLEMENTACAO.md)

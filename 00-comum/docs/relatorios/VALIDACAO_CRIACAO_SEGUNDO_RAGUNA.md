@@ -98,6 +98,6 @@ Verificar:
 ## Referências
 
 - `00-comum/docs/ENDERECOS.md` — endereços confirmados.
-- `00-comum/docs/ESTADO_ATUAL.md` — estado atual do mod.
+- `00-comum/historico/ESTADO_ATUAL.md` — estado atual do mod.
 - `02-implementacao/C-dolphin/ponte-real/coop_bridge.py` — comunicação com DME.
 - `decomp/out,0/decomp_002.c` — análise de FUN_800A4260 e FUN_80072D2C.

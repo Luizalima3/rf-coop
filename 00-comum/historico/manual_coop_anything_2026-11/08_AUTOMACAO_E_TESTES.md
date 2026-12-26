@@ -91,4 +91,4 @@ Ordem sugerida, barata e sem mexer no save do usuário:
 
 **Regra de segurança (FATO):** todos os scripts do projeto imprimem resultado e saem sozinhos, sem `input()`; nenhum escreve na memória sem avisar o que será alterado; nenhuma partida de teste com clone deve ser salva.
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: aplicação ao RFF](../manual/09_APLICACAO_RUNE_FACTORY.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: aplicação ao RFF](09_APLICACAO_RUNE_FACTORY.md)

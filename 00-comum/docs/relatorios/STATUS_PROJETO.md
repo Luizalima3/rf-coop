@@ -37,4 +37,4 @@ caminhos alterados pela reorganização (ver `PLANO_DE_TRABALHO.md`).
 Derivados proprietários retirados do índice, mas cópias locais preservadas.
 `git status` e testes finais estão registrados em `RELATORIO_ORGANIZACAO_RF_COOP.md`.
 
-> **DESATUALIZADO (06/12/2026):** este documento foi arquivado. O estado atual consolidado está em 00-comum/docs/ESTADO_CONSOLIDADO.md e o histórico cronológico em 00-comum/docs/LOG.md.
+> **DESATUALIZADO (06/12/2026):** este documento foi arquivado. O estado atual consolidado está em 00-comum/docs/ESTADO_CONSOLIDADO.md e o histórico cronológico em 00-comum/historico/LOG.md.

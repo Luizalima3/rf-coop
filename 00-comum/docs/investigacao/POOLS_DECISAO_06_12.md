@@ -65,7 +65,7 @@ de uma raiz visual nova (chamadores de `FUN_800317e0` via decomp:
 
 ## 4. Como reproduzir (procedimento fixado)
 
-Ver `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md` — boot com
+Ver `00-comum/docs/procedimentos/PROCEDIMENTO_ABERTURA_DOLPHIN.md` — boot com
 `iniciar_sessao_slot5.ps1` (perfil `02-implementacao/C-dolphin/perfis/
 dolphin1`, `-b -s RUFEMV.s05`, modo debug, jogo em janela separada),
 retomada do core via `gdb_resume.py`, injeção via `inject_hook.py --apply`,

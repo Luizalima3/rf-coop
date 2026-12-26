@@ -1,5 +1,5 @@
 > ⚠️ **DOCUMENTO HISTÓRICO (Dolphin).** O estado atual está em
-> `00-comum/docs/ESTADO_ATUAL.md`. Este arquivo descreve a fase antiga, baseada em
+> `00-comum/historico/ESTADO_ATUAL.md`. Este arquivo descreve a fase antiga, baseada em
 > Dolphin. O co-op agora roda no **ModernGekko** por automação.
 
 # Rune Factory Frontier — estado atual do projeto (01/12/2026)
@@ -42,7 +42,7 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 > fonte autoritativa de desenho não é dado, é a cadeia de atualização
 > (feeds de `FUN_800629E8`); mover o protagonista exige instrumentar
 > CÓDIGO (breakpoint de leitura no Dolphin ou override C no módulo
-> recompilado). Detalhes em `00-comum/docs/LOG.md` e `00-comum/docs/HANDOFF_PORT.md`.
+> recompilado). Detalhes em `00-comum/historico/LOG.md` e `00-comum/docs/HANDOFF_PORT.md`.
 
 ## Protótipo isolado de recompilação estática (01/12/2026)
 - Em experimento separado do mod Dolphin, o DolRecomp gerou 195 blocos e o
@@ -63,7 +63,7 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - **Movimento pelo Nunchuk está confirmado em gameplay.** Com o controle
   virtual 1, os eixos de `0x803BFF84/+4` receberam `±1.0`; as coordenadas do
   ator em `0x804B9F14` mudaram em sentidos opostos para esquerda/direita e
-  também mudaram com frente/trás. As medições estão em [00-comum/docs/LOG.md](../docs/LOG.md).
+  também mudaram com frente/trás. As medições estão em [00-comum/historico/LOG.md](LOG.md).
 - O runtime operou lentamente, em torno de 8–11 FPS e 0,27–0,40x da
   velocidade normal. Isso confirma renderização e movimento básico, mas não
   um port pronto para jogar. **Co-op nativo continua não implementado.**
@@ -141,7 +141,7 @@ Emulador: Dolphin 2609b. Nenhuma ISO foi modificada ou distribuída.
 - Validação ao vivo (30/11, frames avançando): origem 52 → alvo 82 (erro
   <0,5), restore, reativação, alvo 112, auto-shutdown por timeout, inerte,
   e slot 0 intacto o tempo todo. CONFIRMADO POR RAM — **movimento visível
-  do personagem NÃO confirmado** (ver A/B negativo em `00-comum/docs/LOG.md`).
+  do personagem NÃO confirmado** (ver A/B negativo em `00-comum/historico/LOG.md`).
 - Retomada sem GUI: `relancar_d_gdb.py` relança com `-d -s`, espera o state,
   injeta os hooks DEPOIS da carga e retoma via GDB (`c` na porta 9091);
   confirmar sempre pelo contador de frames `0x80570FF4`.
@@ -257,7 +257,7 @@ py 02-implementacao/C-dolphin/testes/teste_qa_coop.py        # QA automatizado
 - `00-comum/historico/DOCUMENTACAO_TECNICA_COOP.md` — **referência técnica central** (arquitetura
   Wii/PowerPC, ferramentas, entidades, hooks, UDP, roadmap e links).
 - `AGENTS.md` — histórico completo de descobertas com evidências.
-- `00-comum/docs/LOG.md` — log cronológico de experimentos (feito / falhou / evidência).
+- `00-comum/historico/LOG.md` — log cronológico de experimentos (feito / falhou / evidência).
 - `00-comum/docs/mapas.md` — comparação de mapas e monitor.
 - Capturas de tela e dados de memória são locais e não são publicados.
 - `00-comum/historico/PLAYBOOK_APLICADO.md` — método do repositório `cranebeaker/coop-anything`.

@@ -112,6 +112,6 @@ pool7 antes.
 
 ## 5. Como reproduzir
 
-`00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md` (boot debug `-b -s s05`,
+`00-comum/docs/procedimentos/PROCEDIMENTO_ABERTURA_DOLPHIN.md` (boot debug `-b -s s05`,
 `gdb_resume.py`, `inject_hook.py --apply`, spawn via mailbox) +
 `00-comum/ferramentas/experimento5_80064b98.py` (Experimento 5).

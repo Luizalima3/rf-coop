@@ -1,4 +1,4 @@
-> ⚠️ **DOCUMENTO HISTÓRICO (Dolphin).** Consulte `00-comum/docs/ESTADO_ATUAL.md` e
+> ⚠️ **DOCUMENTO HISTÓRICO (Dolphin).** Consulte `00-comum/historico/ESTADO_ATUAL.md` e
 > `00-comum/docs/COMO_RODAR.md` para o estado e o procedimento atuais (ModernGekko).
 
 # O que falta para o mod ser co-op de verdade

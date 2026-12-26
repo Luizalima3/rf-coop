@@ -17,7 +17,7 @@
 | `00-comum/docs/AUDITORIA_CAVE_V4_03_12.md` | ✅ | presente |
 | `00-comum/docs/CONFIRMACAO_FC006040_DESMONTAGEM_03_12.md` | ✅ | reescrito na sessão anterior (endereços corrigidos) |
 | `00-comum/docs/TESTE_READER_REAL_INTEGRADO_RESULTADO_03_12.md` | ✅ | presente |
-| `00-comum/docs/ESTADO_ATUAL.md` | ✅ | atualizado com bloco 03/12 na sessão anterior |
+| `00-comum/historico/ESTADO_ATUAL.md` | ✅ | atualizado com bloco 03/12 na sessão anterior |
 
 ## 2. Hashes verificados nesta sessão (recalculados, não lidos de relatório)
 

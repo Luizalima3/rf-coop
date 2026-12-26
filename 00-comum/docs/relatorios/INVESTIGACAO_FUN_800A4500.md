@@ -110,4 +110,4 @@ void *FUN_800A4500(int slot)
 
 - `00-comum/docs/INVESTIGACAO_FUN_80074E90.md` — função chamada por `FUN_800A4500`
 - `00-comum/docs/INVESTIGACAO_SLOT_11.md` — tratamento especial do slot 0xB
-- `00-comum/docs/ESTADO_ATUAL.md` — estado geral do projeto
+- `00-comum/historico/ESTADO_ATUAL.md` — estado geral do projeto

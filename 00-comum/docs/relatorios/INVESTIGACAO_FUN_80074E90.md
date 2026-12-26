@@ -171,4 +171,4 @@ Essa rotina faz um desvio direto para `FUN_80074E90` sem salvar o registrador LR
 
 - `00-comum/docs/INVESTIGACAO_FUN_800A4500.md` — função que chama `FUN_80074E90`
 - `00-comum/docs/INVESTIGACAO_SLOT_11.md` — tratamento especial do slot 0xB
-- `00-comum/docs/ESTADO_ATUAL.md` — estado geral do projeto
+- `00-comum/historico/ESTADO_ATUAL.md` — estado geral do projeto

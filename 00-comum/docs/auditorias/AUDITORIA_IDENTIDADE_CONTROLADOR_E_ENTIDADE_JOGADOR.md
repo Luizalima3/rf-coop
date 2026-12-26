@@ -337,7 +337,7 @@ Sem essa resposta, qualquer implementação de dois jogadores ficaria baseada em
 
 - Branch `main`, HEAD `d863a36b` no início e no fim; sem commit.
 - Alterações locais preexistentes preservadas.
-- Criado: `00-comum/docs/AUDITORIA_IDENTIDADE_CONTROLADOR_E_ENTIDADE_JOGADOR.md`.
+- Criado: `00-comum/docs/auditorias/AUDITORIA_IDENTIDADE_CONTROLADOR_E_ENTIDADE_JOGADOR.md`.
 - Atualizados: `ESTADO_CONSOLIDADO.md`, `INDICE_CONTINUIDADE_IA.md`,
   `CONHECIMENTO_TECNICO_CONSOLIDADO.md`.
 - Nenhum código executável alterado; Dolphin não iniciado; RAM do jogo não lida

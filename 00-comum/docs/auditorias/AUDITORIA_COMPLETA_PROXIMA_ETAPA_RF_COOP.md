@@ -533,6 +533,6 @@ input até a posição do jogador **ou** a prova de que o elo é data-driven
   cena 7 em `0x8035E1C0`, array `0x8035DF38`, 18 entradas).
 - `00-comum/logs/exp_auditoria_vtables_12_12.txt`.
 - `00-comum/evidencias/spawn_pc07_controlado/monitor_transicao_cpp_20261211_185611.json`.
-- `00-comum/docs/AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`,
+- `00-comum/docs/auditorias/AUDITORIA_DEFINITIVA_BINDINGS_MOVIMENTO_E_DESLOCAMENTO_P2.md`,
   `AUDITORIA_IDENTIDADE_CONTROLADOR_MOVIMENTO_RAGUNA.md`,
   `ESTADO_CONSOLIDADO.md` §§28-29.

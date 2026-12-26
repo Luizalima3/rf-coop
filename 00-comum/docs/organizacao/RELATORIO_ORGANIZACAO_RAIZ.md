@@ -80,7 +80,7 @@ INVESTIGACAO_FINAL_SEGUNDO_RAGUNA.md
 | `README.md` | Caminhos dos documentos técnicos agora em `00-comum/docs/` |
 | `00-comum/docs/INDEX.md` | Entradas dos documentos movidos atualizadas (localização) |
 | `00-comum/docs/ESTADO_CONSOLIDADO.md` | Referência ao relatório de sessão → `relatorios/` |
-| `00-comum/docs/RECONCILIACAO_DOCS_PASTA_LEGADO.md` | `(raiz)` → `(investigacao/)` |
+| `00-comum/docs/investigacao/RECONCILIACAO_DOCS_PASTA_LEGADO.md` | `(raiz)` → `(investigacao/)` |
 | `00-comum/ferramentas/debug/backup_pre_hook.py` | `Path(__file__).parent` → `parents[3]` (raiz do projeto após mover) |
 | `00-comum/docs/planos/AGENTS.md` | Regras 13-14 adicionadas (não removidas as existentes) |
 

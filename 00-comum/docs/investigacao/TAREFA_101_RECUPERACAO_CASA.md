@@ -1,6 +1,6 @@
 # T101 — Recuperação da dupla na casa
 
-Etapa parcial das fases 2 e 3 de manual/10_PLANO_DE_IMPLEMENTACAO.md, aplicada à arquitetura de duas instâncias. O teste cobre o modo local da casa com dois controles programados. Não certifica os outros itens da fase 3.
+Etapa parcial das fases 2 e 3 de 00-comum/historico/manual_coop_anything_2026-11/10_PLANO_DE_IMPLEMENTACAO.md, aplicada à arquitetura de duas instâncias. O teste cobre o modo local da casa com dois controles programados. Não certifica os outros itens da fase 3.
 
 ## Mudanças para jogar
 

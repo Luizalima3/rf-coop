@@ -80,7 +80,7 @@ FUN_800716F4 (fábrica; laço 33 slots; único chamador FUN_80071230)
 
 - `FUN_80071230` = init global de cena/atores (único chamador de `FUN_800716F4`);
   zero o pool (33 ptrs), zera a tabela de estado (`0x804866E4 + i*0x34`) e
-  chama a fábrica (visto em `docs/RELATORIO_ARQUITETURA.md §A1`).
+  chama a fábrica (visto em `00-comum/historico/janela-b-estatica/RELATORIO_ARQUITETURA.md §A1`).
 - `FUN_80066204` tem **1 único chamador**: o bloco do slot 0 (C).
 
 ### 2. Qual construtor instala sua classe e sua vtable?

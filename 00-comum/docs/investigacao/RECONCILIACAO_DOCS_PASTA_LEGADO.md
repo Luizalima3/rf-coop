@@ -52,7 +52,7 @@
 | `CONCLUSAO_MISSAO2.md` | `relatorios/CONCLUSAO_MISSAO_CORRECOES_V2_02_12.md` | 🟡 Similar | Manter em `docs/` como ref. cruzada |
 | `CONCLUSAO_MISSAO_FASE1.md` | `relatorios/CONCLUSAO_MISSAO_FASE1.md` | ✅ Mesmo nome | Manter em `docs/` como ref. cruzada |
 
-### 📂 `docs/planos/` + `docs/plano/` → `00-comum/docs/PLANO_CONTINUACAO_RF_COOP.md`
+### 📂 `docs/planos/` + `docs/plano/` → `00-comum/docs/planos/PLANO_CONTINUACAO_RF_COOP.md`
 
 | Arquivo | Status | Ação |
 |---------|--------|------|
@@ -97,7 +97,7 @@ Estes documentos **não têm correspondente direto** em `00-comum/docs/` e devem
 - [x] `README.md` na raiz atualizado para apontar para `00-comum/docs/`
 - [x] `00-comum/docs/INDEX.md` criado como índice oficial completo
 - [x] `docs/INDEX.md` atualizado para redirecionar para `00-comum/docs/`
-- [x] `00-comum/docs/ESTADO_ATUAL.md` marcado como registro histórico (header adicionado)
+- [x] `00-comum/historico/ESTADO_ATUAL.md` marcado como registro histórico (header adicionado)
 - [x] Mapeamento completo documentado neste arquivo
 
 ---

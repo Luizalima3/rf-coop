@@ -1,4 +1,4 @@
-> ⚠️ **DOCUMENTO HISTÓRICO.** Consulte `00-comum/docs/ESTADO_ATUAL.md` para o estado
+> ⚠️ **DOCUMENTO HISTÓRICO.** Consulte `00-comum/historico/ESTADO_ATUAL.md` para o estado
 > atual do mod no ModernGekko.
 
 # Plano co-op aplicado (baseado em cranebeaker/coop-anything)

@@ -1,6 +1,6 @@
 # Endereços confirmados — Rune Factory Frontier (NTSC-U, Rev 0, RUFEMV)
 
-Fonte: `AGENTS.md`, `00-comum/docs/LOG.md` e medições em memória. Memória em PowerPC big-endian.
+Fonte: `AGENTS.md`, `00-comum/historico/LOG.md` e medições em memória. Memória em PowerPC big-endian.
 
 ## Usados pelo mod co-op (ModernGekko)
 

@@ -317,7 +317,7 @@ resolver por medição (ou nova referência estática) se existe um elo indireto
 
 - **Branch/HEAD inicial e final:** `main` / `d863a36b` (sem commit).
 - **Alterações locais preexistentes:** 2009 entradas; preservadas.
-- **Arquivo criado:** `00-comum/docs/AUDITORIA_ASSOCIACAO_RAGUNA_PLAYER_OBJECT.md`.
+- **Arquivo criado:** `00-comum/docs/auditorias/AUDITORIA_ASSOCIACAO_RAGUNA_PLAYER_OBJECT.md`.
 - **Documentos atualizados:** `ESTADO_CONSOLIDADO.md`, `INDICE_CONTINUIDADE_IA.md`,
   `CONHECIMENTO_TECNICO_CONSOLIDADO.md`.
 - **Código executável:** não alterado.

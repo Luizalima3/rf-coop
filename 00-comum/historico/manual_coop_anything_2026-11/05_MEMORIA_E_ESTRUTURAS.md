@@ -1,6 +1,6 @@
 # 05 — Memória e estruturas do RFF
 
-Todos os endereços abaixo vêm de `docs/achados_estaticos.md`, `docs/RELATORIO_ARQUITETURA.md`, `docs/RELATORIO_SEGUNDO_ATOR.md`, `AGENTS.md` e `RESUMO_FINAL.md` do nosso projeto. **Nenhum foi inventado para este manual.** Quando a origem é uma sessão com Dolphin, indico "medido"; quando vem de Ghidra, indico "estático".
+Todos os endereços abaixo vêm de `00-comum/historico/janela-b-estatica/achados_estaticos.md`, `00-comum/historico/janela-b-estatica/RELATORIO_ARQUITETURA.md`, `00-comum/historico/janela-b-estatica/RELATORIO_SEGUNDO_ATOR.md`, `AGENTS.md` e `RESUMO_FINAL.md` do nosso projeto. **Nenhum foi inventado para este manual.** Quando a origem é uma sessão com Dolphin, indico "medido"; quando vem de Ghidra, indico "estático".
 
 ## 1. Identidade e arquivos (FATO)
 
@@ -170,4 +170,4 @@ Do `RELATORIO_ARQUITETURA.md`, seção F:
 
 **Não existe "slot livre" seguro comprovado.** Slot 8 (`+0x254=4`, matriz zero) é apenas candidato.
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: controles](../manual/06_CONTROLES_E_INPUT.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: controles](06_CONTROLES_E_INPUT.md)

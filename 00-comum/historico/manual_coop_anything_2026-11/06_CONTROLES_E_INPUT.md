@@ -1,6 +1,6 @@
 # 06 — Controles e input do RFF
 
-Fontes: `AGENTS.md` do projeto (ETAPAS 1 a 3), `RESUMO_FINAL.md`, `docs/achados_estaticos.md`. Este é o ponto mais bem mapeado do projeto — e o que mais mostra que "segundo controle" não é o gargalo.
+Fontes: `AGENTS.md` do projeto (ETAPAS 1 a 3), `RESUMO_FINAL.md`, `00-comum/historico/janela-b-estatica/achados_estaticos.md`. Este é o ponto mais bem mapeado do projeto — e o que mais mostra que "segundo controle" não é o gargalo.
 
 ## 1. O jogo já lê os quatro controles (FATO)
 
@@ -116,4 +116,4 @@ Isso explica por que o botão A do Wiimote 2 apareceu nos dados do "controle 1":
 4. Se o retorno de `ProbeControllerType` afeta a habilitação dos analógicos em tempo real.
 5. `0x80546192` (botões do controle 1, `0x08` = A) não tem nenhuma xref estática; o acesso é indireto. Não usar como base do mod.
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: sincronização](../manual/07_SINCRONIZACAO.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: sincronização](07_SINCRONIZACAO.md)

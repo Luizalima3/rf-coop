@@ -93,4 +93,4 @@ O `console-emulators.md` resume a receita que funcionou em Skyward Sword:
 
 **Nossa situação (FATO):** nenhuma ISO foi copiada, modificada ou distribuída neste estudo. O clone externo ficou em pasta temporária fora do projeto. Um arquivo `.bat` do usuário chama `Dolphin2.exe`, uma cópia local do executável com pasta `-u` própria — isso é configuração de teste local, não distribuição.
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: memória e estruturas](../manual/05_MEMORIA_E_ESTRUTURAS.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: memória e estruturas](05_MEMORIA_E_ESTRUTURAS.md)

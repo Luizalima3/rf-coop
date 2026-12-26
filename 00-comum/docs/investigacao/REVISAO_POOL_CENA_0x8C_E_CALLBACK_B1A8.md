@@ -166,7 +166,7 @@ O mesmo vale para `FUN_80089654` (`iVar3 = FUN_80255a04()` em `decomp_003.c:1521
 `cena` é o `r3` recebido de `FUN_8008BF34`. **C.**
 
 Evidência de runtime que confirma `r4` como máscara de camada:
-`00-comum/docs/experimentos/experimento_pool_resultado.txt` registra três hits em
+`00-comum/evidencias/legado_experimentos/experimento_pool_resultado.txt` registra três hits em
 `0x80089470` com `r3 = 0x8046d8c8`, `r31 = r4 = 1`, depois `2`, depois `4`.
 **CR** (registro histórico).
 

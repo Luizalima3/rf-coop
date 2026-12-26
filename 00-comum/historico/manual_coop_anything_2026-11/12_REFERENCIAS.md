@@ -69,11 +69,11 @@ Repositório: `cranebeaker/coop-anything`, licença **MIT** (`LICENSE`, Copyrigh
 | `AGENTS.md` | Histórico integral das ETAPAS 1-4, toolchain C, ponte, correções |
 | `RESUMO_FINAL.md` | Estado "o que funciona / o que não foi feito" |
 | `ESTADO_DO_PROJETO.md`, `PLAYBOOK_APLICADO.md` | Contexto geral |
-| `docs/achados_estaticos.md` | Tabela de achados com coluna "Confiança" e rodadas de correção |
-| `docs/LOG_B.md` | Log cronológico da Janela B |
-| `docs/RELATORIO_ARQUITETURA.md` | Cadeia de criação e bloqueios (seção F) |
-| `docs/RELATORIO_SEGUNDO_ATOR.md` | Pool, callbacks, subobjetos, perguntas para a Janela A |
-| `docs/RELATORIO_LISTAS_E_TRANSFORM.md` | Listas ligadas e transform |
+| `00-comum/historico/janela-b-estatica/achados_estaticos.md` | Tabela de achados com coluna "Confiança" e rodadas de correção |
+| `00-comum/historico/janela-b-estatica/LOG_B.md` | Log cronológico da Janela B |
+| `00-comum/historico/janela-b-estatica/RELATORIO_ARQUITETURA.md` | Cadeia de criação e bloqueios (seção F) |
+| `00-comum/historico/janela-b-estatica/RELATORIO_SEGUNDO_ATOR.md` | Pool, callbacks, subobjetos, perguntas para a Janela A |
+| `00-comum/historico/janela-b-estatica/RELATORIO_LISTAS_E_TRANSFORM.md` | Listas ligadas e transform |
 | `rf_coop_toolkit/sync_variaveis.py`, `coop_bridge.py`, `iniciar_coop.py`, `tirar_screenshot.ps1` | Scripts existentes (somente lidos) |
 | `é/achar/*.py` | Scripts de varredura e puppet de demonstração (somente lidos) |
 
@@ -136,8 +136,8 @@ Repositório: `cranebeaker/coop-anything`, licença **MIT** (`LICENSE`, Copyrigh
 
 Use o caminho do worktree, por exemplo:
 
-`manual/09_APLICACAO_RUNE_FACTORY.md`, seção "Estratégia C — Dois Dolphins + sincronização".
+`00-comum/historico/manual_coop_anything_2026-11/09_APLICACAO_RUNE_FACTORY.md`, seção "Estratégia C — Dois Dolphins + sincronização".
 
 Para cada afirmação nova, acrescente a fonte no formato: `[FATO — medição 30/11/2026]` ou `[HIPÓTESE — Ghidra, sem símbolo]`.
 
-[Voltar ao índice](../manual/00_INDICE.md)
+[Voltar ao índice](00_INDICE.md)

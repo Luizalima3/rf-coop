@@ -2,9 +2,9 @@
 
 > ⚠️ **ESTE ARQUIVO É UM REGISTRO HISTÓRICO PRESERVADO**  
 > **Não reflete o estado atual do projeto.**  
-> **Para o estado corrente a partir da T108, veja:** [`ESTADO_CONSOLIDADO.md`](ESTADO_CONSOLIDADO.md)  
-> **Para o índice oficial, veja:** [`INDEX.md`](INDEX.md)  
-> **Para o plano de execução, veja:** [`PLANO_CONTINUACAO_RF_COOP.md`](PLANO_CONTINUACAO_RF_COOP.md)
+> **Para o estado corrente a partir da T108, veja:** [`ESTADO_CONSOLIDADO.md`](../docs/ESTADO_CONSOLIDADO.md)  
+> **Para o índice oficial, veja:** [`INDEX.md`](../docs/INDEX.md)  
+> **Para o plano de execução, veja:** [`PLANO_CONTINUACAO_RF_COOP.md`](../docs/planos/PLANO_CONTINUACAO_RF_COOP.md)
 
 ---
 
@@ -149,7 +149,7 @@ alterados por esta revisao.
 > `00-comum/docs/investigacao/DESENHO_RESOLVIDO_06_12.md`.
 >
 > **Atualização 06/12 (2) — procedimento de abertura FIXADO e spawn
-> reproduzido:** o documento `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md`
+> reproduzido:** o documento `00-comum/docs/procedimentos/PROCEDIMENTO_ABERTURA_DOLPHIN.md`
 > contém a linha de comando validada (boot `-b -s savestate s05`), a
 > retomada do core via GDB stub (único método que funciona — F10/menu
 > não retomam) e a sequência completa de injeção do hook + spawn.
@@ -191,7 +191,7 @@ alterados por esta revisao.
 > `experimento*_resultado.txt` (em `00-comum/docs/`).
 > **Procedimento de abertura fixado** (boot `-b -s s05`, modo debug,
 > jogo em janela separada, retomada via GDB):
-> `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md`.
+> `00-comum/docs/procedimentos/PROCEDIMENTO_ABERTURA_DOLPHIN.md`.
 >
 > **Atualização 05/12 (Fase 1 completa, Fase 2 bloqueada):** o spawn do
 > **slot 5** via hook funciona: `pool[5] = 0x929E8CE0` com vtable
@@ -371,7 +371,7 @@ a 30 FPS. O co-op foi implementado por **automação de arquivos do runner**
 ## Correções 02/12 (anexadas; nada foi apagado acima)
 
 As entradas abaixo **revisam** afirmações das seções anteriores. Em caso de
-conflito, prevalecem os dados desta seção e as evidências de `00-comum/docs/LOG.md`
+conflito, prevalecem os dados desta seção e as evidências de `00-comum/historico/LOG.md`
 (02/12). Este arquivo não é mais tratado como "documento autoritativo": é um
 registro datado de sessão, com a lista de conflitos ao final.
 
@@ -442,7 +442,7 @@ varredura da struct de item em `0x804A8940` com strings de armas; mailbox
 `0x80408220` em conflito. O "puppet" da trilha A era um marcador de item,
 não um NPC — não deve ser apresentado como segundo personagem.
 
-**Trilha B — árvore secundária.** Registrada em `00-comum/docs/LOG.md`: construção de
+**Trilha B — árvore secundária.** Registrada em `00-comum/historico/LOG.md`: construção de
 uma árvore visual própria (`BuildSceneTree`), com listas em `+0x78/+0x80/+0x88`
 e despacho via `FUN_800318A8`/`FUN_800317E0`. O callback **`FUN_8007C164`
 chegou a ser executado** para a segunda entidade (breakpoint em

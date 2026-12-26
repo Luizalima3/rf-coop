@@ -60,7 +60,7 @@ Padrao comum: o "segundo jogador" dos mods de co-op e uma copia do
 
 - `TAREFA_57_AUDITORIA...`: frente B (dois Player Objects) congelada por
   bloqueios estruturais; frente D (autoridade unica) e destino.
-- `docs/RELATORIO_SEGUNDO_ATOR.md`: rotas nativas de criacao por slot.
+- `00-comum/historico/janela-b-estatica/RELATORIO_SEGUNDO_ATOR.md`: rotas nativas de criacao por slot.
 - `TAREFA_58...` §12: puppet PC00N construido, pos/pose/yaw sincronizados.
 
 ## 4. O que as referencias permitem fazer com o que temos

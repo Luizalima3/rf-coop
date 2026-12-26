@@ -91,4 +91,4 @@ especial para o slot `0xB`, conforme análise anterior:
 
 - `00-comum/docs/INVESTIGACAO_FUN_800A4500.md` — função que chama `FUN_80074E90`
 - `00-comum/docs/INVESTIGACAO_FUN_80074E90.md` — função de consulta da tabela
-- `00-comum/docs/ESTADO_ATUAL.md` — estado geral do projeto
+- `00-comum/historico/ESTADO_ATUAL.md` — estado geral do projeto

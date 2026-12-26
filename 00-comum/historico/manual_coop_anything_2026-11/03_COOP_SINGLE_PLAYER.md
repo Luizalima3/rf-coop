@@ -78,4 +78,4 @@ De `playbook/actor-ownership.md`:
 - Não tratar teste humano como teste automatizado: o repositório chama isso de "community-reports", nível de QA mais baixo.
 - Não confundir "jogador remoto visível" com "segundo jogador funcional": o puppet precisa de posição, direção, animação e, se houver interação, autoridade sobre ações.
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: Wii e Dolphin](../manual/04_NINTENDO_WII_DOLPHIN.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: Wii e Dolphin](04_NINTENDO_WII_DOLPHIN.md)

@@ -1,5 +1,5 @@
 > ⚠️ **DOCUMENTO HISTÓRICO (28/11, Dolphin).** O estado atual está em
-> `00-comum/docs/ESTADO_ATUAL.md`. A frase "mod ainda não é funcional" abaixo é
+> `00-comum/historico/ESTADO_ATUAL.md`. A frase "mod ainda não é funcional" abaixo é
 > antiga: o co-op por automação já foi validado no ModernGekko.
 
 # Estado do projeto — Co-op Rune Factory Frontier (NTSC-U, Rev 0)

@@ -2,7 +2,7 @@
 
 Documento para retomada do trabalho (por OpenCode/Cohere ou qualquer sessão).
 Tudo o que está aqui foi **medido e registrado**; hipóteses estão marcadas.
-Fonte completa: `00-comum/docs/LOG.md`, `00-comum/historico/RESUMO_FINAL.md`, `00-comum/docs/achados_estaticos.md`.
+Fonte completa: `00-comum/historico/LOG.md`, `00-comum/historico/RESUMO_FINAL.md`, `00-comum/00-comum/historico/janela-b-estatica/achados_estaticos.md`.
 
 ## Ferramentas — NÃO INSTALAR NADA
 
@@ -82,7 +82,7 @@ rodando, responde `processed` mas o dado não muda. Sequência correta:
 ## Regras do projeto (obrigatórias)
 
 - Nunca inventar endereços; hipótese marcada como hipótese.
-- Uma mudança por passo, com resultado e evidência no `00-comum/docs/LOG.md`.
+- Uma mudança por passo, com resultado e evidência no `00-comum/historico/LOG.md`.
 - "Co-op funcional" só com prova VISUAL (screenshot/centroide).
 - Nenhuma ISO/save original alterado; nenhuma partida salva em sessão
   de teste; savestates de teste são locais.

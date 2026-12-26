@@ -442,10 +442,10 @@ procedimento pronto.
   canal delta de rede, correção de consumo único.
 - `TAREFA_97_ITEM_NA_MAO_CAMINHO_CONSERVADOR.md` (25/12) — item na mão sem caminho
   comprovado; camada fail-closed.
-- `docs/RELATORIO_SEGUNDO_ATOR.md` e `docs/RELATORIO_ARQUITETURA.md` — cadeia de
+- `00-comum/historico/janela-b-estatica/RELATORIO_SEGUNDO_ATOR.md` e `00-comum/historico/janela-b-estatica/RELATORIO_ARQUITETURA.md` — cadeia de
   criação por slot, 12 subobjetos, listas de update.
-- `manual/03_COOP_SINGLE_PLAYER.md`, `manual/08_AUTOMACAO_E_TESTES.md`,
-  `manual/09_APLICACAO_RUNE_FACTORY.md`, `manual/10_PLANO_DE_IMPLEMENTACAO.md` —
+- `00-comum/historico/manual_coop_anything_2026-11/03_COOP_SINGLE_PLAYER.md`, `00-comum/historico/manual_coop_anything_2026-11/08_AUTOMACAO_E_TESTES.md`,
+  `00-comum/historico/manual_coop_anything_2026-11/09_APLICACAO_RUNE_FACTORY.md`, `00-comum/historico/manual_coop_anything_2026-11/10_PLANO_DE_IMPLEMENTACAO.md` —
   tradução do playbook coop-anything ao RFF.
 
 ### 10.2 Referências externas (estudo, não código)

@@ -8,7 +8,7 @@ O parser v1 interpretava o campo de entrada `+0x18` como **fim do bloco**. Nas 8
 amostras Chara esse campo é sempre 0; o fim real é implícito (`beg[i+1]`, último
 bloco até `0x20 + tamanho_regiao`). Com `end = 0 < beg`, o parser gerava
 "intervalos invertidos" para PC00N e PC07N_L. O XML de teste
-(`.tmp5/x.xml`, 20/12/2026 22:20) registra exatamente essa falha
+(`00-comum/evidencias/legado_tmp5/x.xml`, 20/12/2026 22:20) registra exatamente essa falha
 (`end=0x7000 > tamanho 0x7e`) numa execução anterior à correção — não é a
 execução atual.
 
@@ -99,7 +99,7 @@ permanece **P** nesse ponto específico; o que ficou esclarecido é a ordem
 
 ## 6. Evidência e testes
 
-- XML obsoleto `.tmp5/x.xml` (20/12 22:20, pré-correção): origem documentada
+- XML obsoleto `00-comum/evidencias/legado_tmp5/x.xml` (20/12 22:20, pré-correção): origem documentada
   (execução intermediária da Tarefa 26 com o construtor de teste desalinhado);
   preservado como histórico de falha.
 - Suíte real executada nesta sessão (21/12/2026, PowerShell, Windows x64,
@@ -107,7 +107,7 @@ permanece **P** nesse ponto específico; o que ficou esclarecido é a ordem
   `python -m pytest 00-comum/ferramentas/tests -q -p no:cacheprovider`
   → **453 passed, 1 skipped in 14.07s** (o skip é o teste de PC00N.Hvt que
   depende do binário local — na execução real ele roda).
-- O XML de teste da suíte é gerado ad hoc (`.tmp5/x.xml`); não há workflow
+- O XML de teste da suíte é gerado ad hoc (`00-comum/evidencias/legado_tmp5/x.xml`); não há workflow
   de CI nesta sessão (não exigido; os binários proprietários não versionados
   limitam reprodutibilidade total em CI).
 - JSONs novos: `diretorio_hxtb_v2_pc00n_pc07n_l.json`,

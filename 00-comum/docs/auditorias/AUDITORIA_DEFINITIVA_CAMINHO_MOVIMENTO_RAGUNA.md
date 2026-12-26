@@ -461,7 +461,7 @@ movimento do ator é outro e deve ser rastreado separadamente.
 - **Branch/commit inicial:** `main` / `7009a4d0`.
 - **Branch/commit final:** `main` / `7009a4d0` (sem commit).
 - **Alterações locais preexistentes:** sim, 2009 entradas no `git status` antes da auditoria; preservadas.
-- **Arquivos criados:** `00-comum/docs/AUDITORIA_DEFINITIVA_CAMINHO_MOVIMENTO_RAGUNA.md`.
+- **Arquivos criados:** `00-comum/docs/auditorias/AUDITORIA_DEFINITIVA_CAMINHO_MOVIMENTO_RAGUNA.md`.
 - **Documentos atualizados:** `ESTADO_CONSOLIDADO.md`, `INDICE_CONTINUIDADE_IA.md`,
   `CONHECIMENTO_TECNICO_CONSOLIDADO.md`.
 - **Código executável alterado:** não.

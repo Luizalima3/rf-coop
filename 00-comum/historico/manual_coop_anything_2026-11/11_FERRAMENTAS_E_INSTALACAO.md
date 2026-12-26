@@ -76,9 +76,9 @@ Documentadas no `AGENTS.md` do projeto:
 | Clone do repositório externo | `C:\Users\JAN\AppData\Local\Temp\opencode\coop-anything-study` |
 | Inventário do clone | `C:\Users\JAN\AppData\Local\Temp\opencode\coop-anything-inventory.txt` |
 | Worktree deste manual | `C:\Users\JAN\.local\share\kilo\worktree-pool\rf-coop-707bae08846c\admitted-rattlesnake` |
-| Documentos RFF no worktree | `docs/achados_estaticos.md`, `docs/LOG_B.md`, `docs/RELATORIO_ARQUITETURA.md`, `docs/RELATORIO_SEGUNDO_ATOR.md`, `docs/RELATORIO_LISTAS_E_TRANSFORM.md` |
+| Documentos RFF no worktree | `00-comum/historico/janela-b-estatica/achados_estaticos.md`, `00-comum/historico/janela-b-estatica/LOG_B.md`, `00-comum/historico/janela-b-estatica/RELATORIO_ARQUITETURA.md`, `00-comum/historico/janela-b-estatica/RELATORIO_SEGUNDO_ATOR.md`, `00-comum/historico/janela-b-estatica/RELATORIO_LISTAS_E_TRANSFORM.md` |
 | Projeto principal (intacto) | `C:\Users\JAN\rf coop` |
 | Ferramenta C | `E:\GAMES\mod\C-Game-Modding-Utility-master` |
 | Jogo de teste extraído | `projects/rfcoop/.config/game_files/NTSC-U` dentro da ferramenta C |
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: referências](../manual/12_REFERENCIAS.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: referências](12_REFERENCIAS.md)

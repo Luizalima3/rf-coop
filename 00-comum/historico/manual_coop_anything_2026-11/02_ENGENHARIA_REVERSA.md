@@ -33,7 +33,7 @@ O `playbook/reverse-engineering.md` manda, nesta ordem:
 | Encontrar tabelas de ponteiro de função | `playbook/reverse-engineering.md` | Tabela dos 33 construtores em `0x803502D0`; vtables `0x80363E80`, `0x803500D0`, `0x80351608`, `0x80378F60` |
 | Seguir chamador único | `playbook/reverse-engineering.md` | `FUN_800716F4` tem um único chamador (`FUN_80071230`); `ReadAllControllerChannels` tem um único chamador (`FUN_8003CDC0`) |
 | Ler assembly para confirmar decomp | `playbook/reverse-engineering.md` | Várias correções vieram de `lfs`/`stfs` e `cmplwi` lidos direto |
-| Separar observado de deduzido | `AGENTS.md`, regra 4 | Tabela em `docs/achados_estaticos.md` com coluna "Confiança" |
+| Separar observado de deduzido | `AGENTS.md`, regra 4 | Tabela em `00-comum/historico/janela-b-estatica/achados_estaticos.md` com coluna "Confiança" |
 | Parar na contradição | `AGENTS.md`, regra 6 | Medição da Janela A refutou `ator+0x1C/+0x20/+0x24` como posição; o registro foi corrigido |
 | Watchpoint de escrita | `playbook/console-emulators.md` (Dolphin Memory Engine) | Usado para descobrir que `0x807B7FDC` é vértice de câmera, não posição |
 | Breakpoint de leitura | `playbook/console-emulators.md` (Felk fork) | Usado em `0x803BFF84` e `0x803BFF58` para achar `FUN_800A86F0` e helpers de vetor |
@@ -68,4 +68,4 @@ O `playbook/reverse-engineering.md` manda, nesta ordem:
 
 **Nenhuma dessas perguntas foi respondida neste estudo estático.** Não inventar respostas.
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: co-op a partir de single-player](../manual/03_COOP_SINGLE_PLAYER.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: co-op a partir de single-player](03_COOP_SINGLE_PLAYER.md)

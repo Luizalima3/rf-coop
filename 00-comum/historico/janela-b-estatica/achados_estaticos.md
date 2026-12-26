@@ -32,7 +32,7 @@ Nenhuma consulta ao Dolphin. Nenhuma escrita na RAM.
 | Setter central do ponteiro raiz (`+0x70`/`+0x74`) | `FUN_80040040` (`0x80040040`) | Corpo completo: `stw r4,0x70(r3)`; `stw r5,0x74(r3)`; `blr`. 12 chamadores diretos (`FUN_8005854c`, `FUN_800776b4`, `FUN_8008722c`, `FUN_80090ac4`, `FUN_800916ac`, `FUN_800bede4`, `FUN_8013eae8`, `FUN_8014f368`, `FUN_80175e44`, `FUN_8018a21c`, `FUN_8020e228`, `FUN_8020fb5c`). | Alta |
 | Outras escritas em `+0x70` (não são a raiz) | `FUN_800d07ec` (`0x800d0f80`, `0x800d0f8c`, `0x800d1144`) | Grava `0xf` ou `0x7` conforme comparação de float, e depois `subic. r0,r3,0x1` (decremento) — objeto diferente do ator. `FUN_80084df4` zera uma faixa contígua (`+0x24` a `+0x160`, inclui `+0x70` e `+0x254`) — é um memset, não uma atribuição semântica. | Alta |
 | Atualizador da árvore | `FUN_80031520` (`0x80031520`) | Copia 0x30 bytes com `psq_l`/`psq_st` de `r4` para `r3`; depois laço: `lwz r0,0x34(r30)` (contagem), `lwz r3,0x38(r30)` (base), `lwz r0,0x3c(r30)` (passo), `mullw`, `lwz r12,0x58(r4)` e `bctrl`. Casa com a raiz `0x92A020C0` (`+0x38` = filhos, passo `0xC8`) observada pela Janela A. | Alta |
-| Único chamador do atualizador | `FUN_800315c0` (`0x800315c0`) | `lha r0,0x32(r3)`; se 1 ou 2, chama `FUN_80031520` (`0x80031604`). 26 chamadores diretos (lista em `docs/LOG_B.md`). | Alta |
+| Único chamador do atualizador | `FUN_800315c0` (`0x800315c0`) | `lha r0,0x32(r3)`; se 1 ou 2, chama `FUN_80031520` (`0x80031604`). 26 chamadores diretos (lista em `00-comum/historico/janela-b-estatica/LOG_B.md`). | Alta |
 | Passo `0xC8` da árvore | `FUN_80030eb4` (`0x80030ee8`), `FUN_8003140c` (`0x8003145c`) | `FUN_80030eb4` retorna 0x68 (tipo 0), 0x98 (tipo 1), 0xC8 (tipo 2), 0 (tipo 3). `FUN_8003140c` usa `mulli r4,r6,0xc8` para o tipo 2 e soma 0x90. | Alta para o valor do passo; identificação da árvore do Raguna depende da Janela A |
 | Variáveis `0x80492824`/`0x80492825` | base `0x80492800 + 0x24/+0x25` | Escritas juntas em `FUN_80076994`: `lis r5,-0x7fb7` + `addi r5,r5,0x2800`, `stb r3,0x24(r5)`, `stb r4,0x25(r5)`. Valores de `r3` selecionados do estado global: 6, 8, 9, 10; `r4=0`. Dezenas de leitores. **Papel "horário" é hipótese** (não confirmado estaticamente). | Alta para localização/escrita; baixa para semântica |
 | Bloco `0x80492B9C` … `0x80492BBC` | base `0x80492800 + 0x39C..0x3BB` | 9 entradas de 4 bytes, passo 4. `FUN_8017bff8`: `lis r10,-0x7fb7` + `addi r10,r10,0x2800`; `add r9,r10,r4` com `r4 = 0,4,8,…`; lê `lbz` em `+0x39c,+0x39d,+0x39e,+0x39f`, compara com `0x23` (35) e 0, monta bits (0x10 / 0x1) e grava em tabela (`stwx`). **Papel "runeys por área" é hipótese**. | Alta para estrutura; baixa para semântica |
@@ -154,7 +154,7 @@ Nenhuma consulta ao Dolphin. Nenhuma escrita na RAM.
 
 ## Segunda etapa — listas e `+0x70` (resumo)
 
-Relatório completo em `docs/RELATORIO_LISTAS_E_TRANSFORM.md`. Achados novos:
+Relatório completo em `00-comum/historico/janela-b-estatica/RELATORIO_LISTAS_E_TRANSFORM.md`. Achados novos:
 
 | Item | Endereço | Evidência | Confiança |
 |---|---|---|---|
@@ -168,7 +168,7 @@ Relatório completo em `docs/RELATORIO_LISTAS_E_TRANSFORM.md`. Achados novos:
 
 ## Investigação final — segundo ator jogável (resumo)
 
-Relatório completo: `docs/RELATORIO_SEGUNDO_ATOR.md`.
+Relatório completo: `00-comum/historico/janela-b-estatica/RELATORIO_SEGUNDO_ATOR.md`.
 
 | Item | Endereço | Evidência | Confiança |
 |---|---|---|---|
@@ -183,7 +183,7 @@ Relatório completo: `docs/RELATORIO_SEGUNDO_ATOR.md`.
 
 ## Etapa de dependências do jogador (resumo)
 
-Detalhes em `docs/RELATORIO_SEGUNDO_ATOR.md`, seção "Etapa de dependências".
+Detalhes em `00-comum/historico/janela-b-estatica/RELATORIO_SEGUNDO_ATOR.md`, seção "Etapa de dependências".
 
 | Item | Endereço | Evidência | Confiança |
 |---|---|---|---|

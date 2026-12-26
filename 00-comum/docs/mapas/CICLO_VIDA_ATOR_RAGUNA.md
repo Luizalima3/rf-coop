@@ -267,5 +267,5 @@ A identificação de `0x4E` como "Raguna" na seção 2 era uma hipótese de
 de lista em `0x80072DA8` dentro de `FUN_80072D2C`. O desenho do segundo ator
 foi confirmado visualmente em 06/12 (ver `ESTADO_ATUAL.md`). Este documento
 permanece como registro histórico datado; a fonte autoritativa é
-`00-comum/docs/ESTADO_ATUAL.md` e o detalhamento estático está em
+`00-comum/historico/ESTADO_ATUAL.md` e o detalhamento estático está em
 `00-comum/docs/investigacao/CAUSA_RAIZ_SELECAO_CLASSE_PC05_PC07_06_12.md`.

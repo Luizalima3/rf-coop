@@ -151,4 +151,4 @@ rfcoop/
 ```
 
 > Os documentos consolidados estão em `00-comum/docs/` na raiz do projeto:
-> `LEIA-ME.md`, `00-comum/docs/ESTADO_ATUAL.md`, `00-comum/docs/COMO_RODAR.md`, `00-comum/docs/ENDERECOS.md`.
+> `LEIA-ME.md`, `00-comum/historico/ESTADO_ATUAL.md`, `00-comum/docs/COMO_RODAR.md`, `00-comum/docs/ENDERECOS.md`.

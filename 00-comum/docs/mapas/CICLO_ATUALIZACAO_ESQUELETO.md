@@ -42,7 +42,7 @@ Despachante: percorre lista, filtro `flags&0x3010`, `bl FUN_800450E8`, `bctrl` e
 
 ## 2. Onde a matriz é realmente calculada (CONFIRMADO DINAMICAMENTE)
 
-`00-comum/docs/LOG.md` 804-816:
+`00-comum/historico/LOG.md` 804-816:
 
 - Watchpoint em `0x92A0599C`: **25/25 escritas em `0x80233834`**, dentro de `FUN_802337A0` (multiplicação de matrizes).
 - Registradores: `r3 = 0x92A020C0` (raiz), `r5 = 0x92A05990` (destino), `r6 = 0x80570AB8`.
@@ -61,7 +61,7 @@ FUN_802337A0  ← FUN_80031620 ← FUN_8007C164 ← FUN_800317E0 ← FUN_800318A
 
 ## 3. Origem da posição mundo (CONFIRMADO DINAMICAMENTE)
 
-`00-comum/docs/LOG.md` 880-903:
+`00-comum/historico/LOG.md` 880-903:
 
 1. Watchpoint em `0x92A020CC` (X da raiz): 25/25 em `0x80031544` (`FUN_80031520`, cópia de 12 floats).
    - Origem: `r4 = 0x929EA3E0` = `ator(0x929EA3A0)+0x40`.

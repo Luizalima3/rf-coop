@@ -1,6 +1,6 @@
 # Achados estáticos — Fase A (Rune Factory Frontier, NTSC-U)
 
-Evidências Ghidra/decompilação e validação de build; o teste de RAM do wrapper está registrado em `00-comum/docs/LOG.md`.
+Evidências Ghidra/decompilação e validação de build; o teste de RAM do wrapper está registrado em `00-comum/historico/LOG.md`.
 
 | Item | Endereço | Evidência | Confiança |
 |---|---|---|---|

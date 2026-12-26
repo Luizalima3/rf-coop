@@ -11,8 +11,8 @@ Procedimento:
 1. Leia o estado consolidado:
    - `00-comum/docs/ESTADO_CONSOLIDADO.md`
    - `00-comum/docs/INDICE_CONTINUIDADE_IA.md` (histórico completo: `00-comum/historico/HISTORICO_CONTINUIDADE_IA.md`)
-   - `00-comum/docs/METODOLOGIA_RASTREAMENTO_VM.md`
-   - `00-comum/docs/GUIA_DEBUGGER_DOLPHIN_DAP.md`
+   - `00-comum/docs/procedimentos/METODOLOGIA_RASTREAMENTO_VM.md`
+   - `00-comum/docs/procedimentos/GUIA_DEBUGGER_DOLPHIN_DAP.md`
 2. Verifique a conexão DAP:
    - Use `dolphin_status`.
    - Se não estiver conectado, use `dolphin_connect` apenas se o Dolphin DAP

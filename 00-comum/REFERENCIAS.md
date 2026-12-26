@@ -4,8 +4,8 @@
 
 | Tema | Fonte | Observação |
 |---|---|---|
-| Estado técnico geral | `00-comum/docs/ESTADO_ATUAL.md` | Prevalece sobre documentos antigos |
-| Histórico cronológico | `00-comum/docs/LOG.md` | Registro de tentativas, com datas |
+| Estado técnico geral | `00-comum/historico/ESTADO_ATUAL.md` | Prevalece sobre documentos antigos |
+| Histórico cronológico | `00-comum/historico/LOG.md` | Registro de tentativas, com datas |
 | Endereços | `00-comum/docs/ENDERECOS.md` | Distingue confirmado de hipótese |
 | Descobertas desde o commit base | `00-comum/docs/RELATORIO_DESCOBERTAS_RF_COOP.md` | Inclui seção 10 (05/12) |
 | Spawn do slot 5 | `00-comum/docs/investigacao/SESSAO_05_12_SPAWN_SLOT5.md` | Evidência de RAM e bloqueio de render |
@@ -54,7 +54,7 @@
 
 > **Tarefa 54 (21/12/2026):** catálogo completo, commits fixados, licenças,
 > cache local e forma de verificação em
-> `00-comum/docs/REFERENCIAS_EXTERNAS_RF_COOP.md`. Os clones adicionais ficam
+> `00-comum/docs/referencias/REFERENCIAS_EXTERNAS_RF_COOP.md`. Os clones adicionais ficam
 > em `%LOCALAPPDATA%\rf-coop-cache` (fora do Git), nunca versionados.
 > Guias: `GUIA_ANALISE_MAPA_RECOMP.md`, `GUIA_DEBUGGER_DOLPHIN_DAP.md`,
 > `METODOLOGIA_RASTREAMENTO_VM.md`.

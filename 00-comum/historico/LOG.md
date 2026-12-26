@@ -1,12 +1,12 @@
 # Log de tentativas (uma mudanca por linha)
 
-[T113 · Seleção nativa por ator](investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
+[T113 · Seleção nativa por ator](../docs/investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
 
-[T112 · Corpo e roupa no FIFO Player](investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md) — No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
+[T112 · Corpo e roupa no FIFO Player](../docs/investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md) — No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
 
-- 2026-12-26 | [T111](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) | No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC. Duas execuções isoladas autorizadas. T110 confirmado no Actions com 1.204 aprovados e 8 ignorados.
+- 2026-12-26 | [T111](../docs/investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) | No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC. Duas execuções isoladas autorizadas. T110 confirmado no Actions com 1.204 aprovados e 8 ignorados.
 
-**T109** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
+**T109** · [Estado corrente](../docs/ESTADO_CONSOLIDADO.md) · [T108 — Reconciliação](../docs/investigacao/TAREFA_108_RECONCILIACAO.md)
 
 - 2026-12-25 | T109 — reconciliação documental, sem Dolphin e sem escrita: README alinhado ao bloco T108 (seção Estado atual não termina mais na T96; marcos distinguem receber movimento no slot 0 de corpo renderizado; próximos passos seguem a T108; diferença offline/loopback/rede real explicada); INDEX com "Fontes Técnicas Atuais", Gates e Progresso 32% marcados como históricos; AGENTS.md da raiz sem autorizações antigas (exceção de 22/12 removida; nenhuma autorização passada vale para operação nova); `planos/LEIA-ME.md` com Memory-Sync como frente técnica atual e ModernGekko descrito como frente separada; `INDICE_CONTINUIDADE_IA.md` enxuto (27 linhas) com histórico completo movido para `historico/HISTORICO_CONTINUIDADE_IA.md`. | PASS (offline, apenas documentos) | `ESTADO_CONSOLIDADO.md` (bloco T109); `historico/HISTORICO_CONTINUIDADE_IA.md` | nenhuma — revisão documental
 
@@ -1857,7 +1857,7 @@ Com Z0 em 0x800623B4/FUN_800622F8/FUN_80072AC4 ativos desde o boot, o
 jogo ficou lento (~25 fps) e os eventos de teclado foram perdidos: apos
 varias centenas de teclas A o jogo ainda estava entre logos/FMVs
 (frame ~6600, pool nulo). Com Z0 adicional em FUN_8007B03C piorou
-(centenas de paradas por segundo). `00-comum/docs/captura_init.txt` registrou
+(centenas de paradas por segundo). `00-comum/00-comum/evidencias/janela_b_estatica/captura_init.txt` registrou
 apenas timeouts e nenhuma parada nos tres pontos de inicializacao. Nao
 foi possivel observar a escrita em +0x70 nem FUN_80072AC4.
 
@@ -1936,7 +1936,7 @@ todos (0xFF020000 em tab[8]); word8 = 0x00010000 em tab[2], 0 nos
 demais. NENHUMA CONCLUSAO tirada aqui, conforme pedido.
 
 TAREFA 1 — captura natural (FALHOU). Armados com sucesso (ver
-`00-comum/docs/captura_carga.txt`): Z0 em 0x800A4260 e 0x80072D2C, Z2 em +0x18
+`00-comum/00-comum/evidencias/janela_b_estatica/captura_carga.txt`): Z0 em 0x800A4260 e 0x80072D2C, Z2 em +0x18
 dos slots 1..13 e em +0x70 dos slots 6 e 7. Feito o UNICO pedido ao
 usuario para atravessar uma porta; resposta: "Não consigo agora".
 Sem a travessia nao houve chamadas: o log registrou somente timeouts.
@@ -2177,7 +2177,7 @@ BASTIDOR (DOC) — incidente e recuperacao: um script de manutencao
 (`corrigir_e_adicionar_log.py`) com bug corrompeu o arquivo no meio da
 sessao (inversao de codificacao em todo o conteudo). Recuperado por
 `recuperar_log.py`: inversao exata da transformacao + cross-check byte a
-byte contra `HEAD:00-comum/docs/LOG.md` (primeiros 103948 B identicos) +
+byte contra `HEAD:00-comum/historico/LOG.md` (primeiros 103948 B identicos) +
 reparacao dos 9 bytes 0x97 isolados (traco em cp1252, no trecho nao
 commitizado) virando traco UTF-8. Arquivo agora decodifica completo em
 UTF-8. Nenhum texto do log foi reescrito alem desses 9 bytes; a copia do
@@ -2340,7 +2340,7 @@ idempotencia do destrutor. Documentacao atualizada: 00-comum/historico/DOCUMENTA
 secao 11.1, 00-comum/historico/RESUMO_FINAL.md. NENHUM Dolphin, RAM, GDB, hook, ISO ou save
 foi alterado nesta etapa.
 
-2026-12-01 | FASE A (estatico) | FEITO | entregue 00-comum/docs/achados_estaticos.md com
+2026-12-01 | FASE A (estatico) | FEITO | entregue 00-comum/00-comum/historico/janela-b-estatica/achados_estaticos.md com
 tabela item/endereco/evidencia/confianca e resumo de 10 linhas | evidencia: A1
 confirmado (lis r4=0x804A0000, subi 0x5020 -> 0x8049AFE0, +slot*0x38, lbz
 +0x55/+0x56 = 0x8049B035/36); A2: 0x800647B4..C8 copia +0x4C/5C/6C para
@@ -2672,7 +2672,7 @@ jogabilidade basica. Nao inventar enderecos.
     `generated-rff/`) fora de `port/`, desalinhados da estrutura salva
     no commit `8a14c8d`.
   - O README reescrito afirma "testado com duas instâncias (loopback)"
-    — NÃO há evidência disso em `00-comum/docs/LOG.md`. NÃO tratar como validado.
+    — NÃO há evidência disso em `00-comum/historico/LOG.md`. NÃO tratar como validado.
   - O README novo também PERDEU as instruções de reconstrução (submódulo
     vendor/dolphin, pins, patch local) que estavam na versão anterior —
     recuperáveis em `git show 8a14c8d:02-implementacao/B-modernegekko/README.md`.
@@ -2723,7 +2723,7 @@ nenhum dos tres campos testados (`ator+0x174`, `ator+0x1F4`,
 `pool7+0x84`) e a fonte autoritativa de desenho. Escrever neles e
 inutil — o jogo recalcula por frame. A cadeia provavel esta nos feeds de
 FUN_800629E8 (FUN_80063D50 / FUN_80062AF4) ou antes — ver
-00-comum/docs/achados_estaticos.md A3. O caminho de dados via write_memory esta
+00-comum/00-comum/historico/janela-b-estatica/achados_estaticos.md A3. O caminho de dados via write_memory esta
 FECHADO; o que resta e instrumentar CODIGO (breakpoint de leitura no
 Dolphin, ou override C no modulo recompilado — terreno da sessao
 paralela OpenCode).
@@ -3163,7 +3163,7 @@ animacao/controle proprios (depende de decomp, fora de alcance).
 - Novo script de breakpoint: `02-implementacao/C-dolphin/automacao/gdb_experimento1_h1h2.py`
   (Experimento 1 da sessão 05/12 instrumentado — decide H1 vs H2 por
   amostragem de r3/r4/CTR no bctrl `0x80031878`).
-- `00-comum/docs/ESTADO_ATUAL.md` atualizado com seção de 06/12 apontando
+- `00-comum/historico/ESTADO_ATUAL.md` atualizado com seção de 06/12 apontando
   para o novo documento.
 
 ## 2026-12-06 (2) — Reorganização de perfis e correção de caminhos
@@ -3190,7 +3190,7 @@ animacao/controle proprios (depende de decomp, fora de alcance).
 
 ## 2026-12-06 (3) — Procedimento validado de abertura + spawn reproduzível
 
-- **Documento novo:** `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md` —
+- **Documento novo:** `00-comum/docs/procedimentos/PROCEDIMENTO_ABERTURA_DOLPHIN.md` —
   fixa o ÚNICO procedimento que funciona para abrir o jogo com o savestate
   s05, core rodando e hooks prontos (boot `-b -s`, retomada via GDB stub,
   injeção do hook `0x800F35E8`, spawn via mailbox `0x80408220`).
@@ -4250,7 +4250,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 
 ## CONSOLIDAÇÃO DO CONHECIMENTO TÉCNICO — 12/12/2026
 
-- **Criado:** `00-comum/docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md` (16 seções: arquitetura,
+- **Criado:** `00-comum/docs/analises/CONHECIMENTO_TECNICO_CONSOLIDADO.md` (16 seções: arquitetura,
   banco de funções, caminhos de criação, família FUN_800AFB38, recursos, ciclo de vida,
   controle, hooks, monitoramento/evidências com hashes, ferramentas, pesquisa comparativa,
   hipóteses/veredictos, pendências, histórico, segurança).
@@ -4279,7 +4279,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
   não inicializados no texto do DOL → hipótese SDA possível, módulo REL possível.
 - **Destino do objeto retornado pela fábrica: NÃO LOCALIZADO.**
 - **Não refeito:** análise das fábricas, vtables da família e do `+0xC0/+0xC4` (já documentadas).
-- Relatório: `00-comum/docs/INVESTIGACAO_TABELA_FABRICAS_SELETOR_RUNTIME.md`.
+- Relatório: `00-comum/docs/investigacao/INVESTIGACAO_TABELA_FABRICAS_SELETOR_RUNTIME.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
 ## INVESTIGAÇÃO SDA (r13/r2) E ACESSO ÀS TABELAS DE FÁBRICAS — 12/12/2026
@@ -4295,7 +4295,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - **REL:** nenhum arquivo `.rel` no repositório → envolvimento de REL não comprovado.
 - **POSSÍVEL (não comprovado):** `__init_data` percorre uma tabela de trios em `0x80006420`
   com o mesmo formato `(ptr, ptr2, tamanho)` e chama `FUN_80004338`/`FUN_80004304`.
-- Relatório: `00-comum/docs/INVESTIGACAO_SDA_R13_R2_FABRICAS.md`.
+- Relatório: `00-comum/docs/investigacao/INVESTIGACAO_SDA_R13_R2_FABRICAS.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
 ## INVESTIGAÇÃO DA TABELA DE CÓPIA E STUBS DAS FÁBRICAS — 12/12/2026
@@ -4311,7 +4311,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
 - **CONFIRMADO:** consumidor da tabela NÃO LOCALIZADO; relação com o seletor das fábricas
   NÃO COMPROVADA.
 - **POSSÍVEL:** mecanismo de cópia+flush por módulo REL ou carregador externo ao DOL.
-- Relatório: `00-comum/docs/INVESTIGACAO_TABELA_COPIA_STUBS_FABRICAS.md`.
+- Relatório: `00-comum/docs/investigacao/INVESTIGACAO_TABELA_COPIA_STUBS_FABRICAS.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
 ## INVESTIGAÇÃO DE FUN_800E4034 E REGISTROS 0x8000C4xx — 12/12/2026
@@ -4326,7 +4326,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
   0x8000C4xx e nenhum ponteiro para os registros existe fora da tabela.
 - **NÃO COMPROVADA:** relação funcional com as fábricas (a tabela associa fábrica→descritor,
   mas ninguém lê a associação).
-- Relatório: `00-comum/docs/INVESTIGACAO_FUN_800E4034_REGISTROS.md`.
+- Relatório: `00-comum/docs/investigacao/INVESTIGACAO_FUN_800E4034_REGISTROS.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
 ## ADENDO FUN_800E40B8 (ALOCADOR PAR) — 12/12/2026
@@ -4354,7 +4354,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
   chamador do destrutor; consumidor dos descritores; qualquer relação com personagens.
 - **INACESSÍVEL:** identificação de REL, relocações e chamadores externos - o disco do jogo
   não está no repositório (as ferramentas de extração existem em `99-referencias/ferramentas`).
-- Relatório: `00-comum/docs/INVESTIGACAO_CADEIA_FABRICAS_CICLO_VIDA.md`.
+- Relatório: `00-comum/docs/investigacao/INVESTIGACAO_CADEIA_FABRICAS_CICLO_VIDA.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
 ## FONTES EXTERNAS AO DOL ESGOTADAS (MATERIAL DISPONÍVEL) — 12/12/2026
@@ -4388,7 +4388,7 @@ Nenhuma escrita na RAM do Dolphin nesta rodada. Nenhum commit.
   separação real ctrl[0]/ctrl[1] (gates falsos); liberação segura dos recursos no despawn.
 - **Veredicto:** elo ausente principal = dispatcher `+0x98` + associação ator↔controle;
   critério final ainda não respondível com evidência completa.
-- Documento: `00-comum/docs/AUDITORIA_CAMINHO_NATIVO_CRIACAO_ATORES.md`.
+- Documento: `00-comum/docs/auditorias/AUDITORIA_CAMINHO_NATIVO_CRIACAO_ATORES.md`.
 - **Nenhuma escrita na RAM, nenhum experimento dinâmico, nenhum commit.**
 
 ## INVESTIGAÇÃO DE FUN_80074EB8 E DISPATCHER DE ATORES — 12/12/2026

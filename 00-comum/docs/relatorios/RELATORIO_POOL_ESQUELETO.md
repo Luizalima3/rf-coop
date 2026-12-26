@@ -6,7 +6,7 @@
 
 ## 1. Correção fundamental — existem DOIS pools
 
-Evidência dinâmica prévia (`00-comum/docs/LOG.md`, linhas 960-972):
+Evidência dinâmica prévia (`00-comum/historico/LOG.md`, linhas 960-972):
 
 | Pool | Base | Passo | Quantidade | Papel |
 |---|---|---|---|---|
@@ -47,7 +47,7 @@ CONFIRMADO por RAM (`LOG.md` 974-992):
 
 ## 3. Quem escreve a matriz mundo (CONFIRMADO DINAMICAMENTE)
 
-`00-comum/docs/LOG.md` 880-916:
+`00-comum/historico/LOG.md` 880-916:
 
 1. Watchpoint em `0x92A020CC` (translação X da raiz): **25/25 paradas em `0x80031544`**, dentro de `FUN_80031520` (cópia de 12 floats).
    - `r3 = 0x92A020C0` (destino = raiz), `r4 = 0x929EA3E0` (origem = `ator+0x40`).

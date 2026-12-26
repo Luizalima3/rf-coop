@@ -37,7 +37,7 @@ Sem essa resposta, qualquer cave de ataque/animação trabalha sobre um ator nã
 | Preparação da geometria | 0x8003A22C, fluxo de vértices | 0x8003A404 ou 0x8003A8C0 |
 | Chamada da lista | 0x8003A2EC ou 0x8003A3D8 | 0x8003A498 ou 0x8003A960 |
 
-5. O alvo comum 0x80254170 emite 0x40, ponteiro e tamanho no FIFO 0xCC008000. Observar PC 0x802541C8 depois das três stores, r29/r30 e retornos da pilha. Essa emissão demonstra envio, mas não garante pixels visíveis. Ver [auditoria dos passes](../AUDITORIA_PASSES_RENDER_E_INSTANCIAS_PC00.md), distinguindo as classificações conflitantes de streaming e submissão.
+5. O alvo comum 0x80254170 emite 0x40, ponteiro e tamanho no FIFO 0xCC008000. Observar PC 0x802541C8 depois das três stores, r29/r30 e retornos da pilha. Essa emissão demonstra envio, mas não garante pixels visíveis. Ver [auditoria dos passes](../auditorias/AUDITORIA_PASSES_RENDER_E_INSTANCIAS_PC00.md), distinguindo as classificações conflitantes de streaming e submissão.
 6. Rejeitar amostras que cruzem retrace ou cena. A apresentação no host pode atrasar. Relacionar sinal da caminhada, mudança de pose, geometria de corpo, origem da transformação e imagem. Usar 5 e 7 como controles e procurar cópias entre raízes. Falta de hits não prova ausência de desenho.
 
 ## 4. Decisão

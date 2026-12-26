@@ -18,7 +18,7 @@ Este manual traduz o repositório público `cranebeaker/coop-anything` para a re
 
 | Marca | Significado |
 |---|---|
-| **FATO** | Observação direta: lista de arquivos, instrução lida no Ghidra/deassemblagem, medição de RAM relatada em `docs/achados_estaticos.md` ou no `AGENTS.md` do projeto. |
+| **FATO** | Observação direta: lista de arquivos, instrução lida no Ghidra/deassemblagem, medição de RAM relatada em `00-comum/historico/janela-b-estatica/achados_estaticos.md` ou no `AGENTS.md` do projeto. |
 | **HIPÓTESE** | Interpretação plausível, ainda sem confirmação por símbolo, decompilação ou medição. Nunca deve ser tratada como endereço seguro. |
 | **PROPOSTA** | Sugestão de trabalho. Não foi executada e não altera nada. |
 | **NÃO CONFIRMADO** | Pergunta em aberto. Quando não há evidência, escrevemos "não confirmado" em vez de inventar um valor. |
@@ -47,7 +47,7 @@ Leitura rápida para quem tem pressa: **00 → 09 → 10 → 12**. Para entender
 
 ## Como as Janelas A e B devem usar este manual
 
-- **Janela A (dinâmica / Dolphin):** começa pelo capítulo 10, usa o capítulo 05 como tabela de endereços e o capítulo 12 para localizar as perguntas em aberto. Toda medição nova deve voltar para `docs/achados_estaticos.md` (ou documento equivalente) com data e procedimento.
+- **Janela A (dinâmica / Dolphin):** começa pelo capítulo 10, usa o capítulo 05 como tabela de endereços e o capítulo 12 para localizar as perguntas em aberto. Toda medição nova deve voltar para `00-comum/historico/janela-b-estatica/achados_estaticos.md` (ou documento equivalente) com data e procedimento.
 - **Janela B (estática / Ghidra):** começa pelos capítulos 02 e 05, usa o capítulo 09 para saber o que ainda falta provar estaticamente e o capítulo 12 para citar as fontes. Toda conclusão nova deve ser marcada como FATO, HIPÓTESE ou PROPOSTA.
 
 As duas janelas **não devem** substituir conclusões medidas por conclusões apenas lidas no repositório externo. O repositório é uma referência de método, não uma fonte de endereços do RFF.
@@ -62,4 +62,4 @@ As duas janelas **não devem** substituir conclusões medidas por conclusões ap
 
 ## Ligações internas
 
-[01 · Resumo](../manual/01_RESUMO_COOP_ANYTHING.md) · [02 · Engenharia reversa](../manual/02_ENGENHARIA_REVERSA.md) · [03 · Co-op single-player](../manual/03_COOP_SINGLE_PLAYER.md) · [04 · Wii/Dolphin](../manual/04_NINTENDO_WII_DOLPHIN.md) · [05 · Memória](../manual/05_MEMORIA_E_ESTRUTURAS.md) · [06 · Controles](../manual/06_CONTROLES_E_INPUT.md) · [07 · Sincronização](../manual/07_SINCRONIZACAO.md) · [08 · Testes](../manual/08_AUTOMACAO_E_TESTES.md) · [09 · Aplicação RFF](../manual/09_APLICACAO_RUNE_FACTORY.md) · [10 · Plano](../manual/10_PLANO_DE_IMPLEMENTACAO.md) · [11 · Ferramentas](../manual/11_FERRAMENTAS_E_INSTALACAO.md) · [12 · Referências](../manual/12_REFERENCIAS.md)
+[01 · Resumo](01_RESUMO_COOP_ANYTHING.md) · [02 · Engenharia reversa](02_ENGENHARIA_REVERSA.md) · [03 · Co-op single-player](03_COOP_SINGLE_PLAYER.md) · [04 · Wii/Dolphin](04_NINTENDO_WII_DOLPHIN.md) · [05 · Memória](05_MEMORIA_E_ESTRUTURAS.md) · [06 · Controles](06_CONTROLES_E_INPUT.md) · [07 · Sincronização](07_SINCRONIZACAO.md) · [08 · Testes](08_AUTOMACAO_E_TESTES.md) · [09 · Aplicação RFF](09_APLICACAO_RUNE_FACTORY.md) · [10 · Plano](10_PLANO_DE_IMPLEMENTACAO.md) · [11 · Ferramentas](11_FERRAMENTAS_E_INSTALACAO.md) · [12 · Referências](12_REFERENCIAS.md)

@@ -1,6 +1,6 @@
 # 10 — Plano de implementação (propostas, não executadas)
 
-> **T101, 25/12/2026** — Fases 2 e 3 parcialmente medidas com dois Dolphins na casa. A recuperação de tráfego passou com perda e inversão de pacotes. Itens, ações compartilhadas, reinício de cliente e troca de cena continuam pendentes. [Resultados e critérios](../00-comum/docs/investigacao/TAREFA_101_RECUPERACAO_CASA.md).
+> **T101, 25/12/2026** — Fases 2 e 3 parcialmente medidas com dois Dolphins na casa. A recuperação de tráfego passou com perda e inversão de pacotes. Itens, ações compartilhadas, reinício de cliente e troca de cena continuam pendentes. [Resultados e critérios](../../docs/investigacao/TAREFA_101_RECUPERACAO_CASA.md).
 
 
 Este capítulo organiza o que fazer **depois** deste estudo. Ele é uma proposta: nada aqui foi executado, nenhum commit foi feito, nenhum arquivo do jogo foi alterado.
@@ -125,4 +125,4 @@ Parar e reportar se:
 - um endereço de heap mudar entre sessões e o código não tiver sido adaptado;
 - a evidência contradizer este manual (ex.: slot 8 não ser carregável, ou `+0x70` ter outro escritor).
 
-[Voltar ao índice](../manual/00_INDICE.md) · [Próximo: ferramentas](../manual/11_FERRAMENTAS_E_INSTALACAO.md)
+[Voltar ao índice](00_INDICE.md) · [Próximo: ferramentas](11_FERRAMENTAS_E_INSTALACAO.md)

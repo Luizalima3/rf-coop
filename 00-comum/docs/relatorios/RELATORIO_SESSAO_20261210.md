@@ -1,7 +1,7 @@
 # Relatório de Sessão — RF-Coop — 10/12/2026
 
 > **Objetivo:** Continuar implementação de coop local em Rune Factory Frontier (NTSC-U) via Dolphin Emulator
-> **Arquitetura:** Dolphin + PowerPC (Linha A) — conforme `00-comum/docs/PLANO_CONTINUACAO_RF_COOP.md`
+> **Arquitetura:** Dolphin + PowerPC (Linha A) — conforme `00-comum/docs/planos/PLANO_CONTINUACAO_RF_COOP.md`
 
 ---
 
@@ -9,9 +9,9 @@
 
 ### Documentos de Referência Consultados
 - `00-comum/docs/ESTADO_CONSOLIDADO.md` — Estado enxuto (06/12/2026)
-- `00-comum/docs/PLANO_CONTINUACAO_RF_COOP.md` — Plano T1–T7
-- `00-comum/docs/RECONCILIACAO_ESTADO_REPOSITORIO.md` — Estado do git
-- `00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md` — Procedimento validado
+- `00-comum/docs/planos/PLANO_CONTINUACAO_RF_COOP.md` — Plano T1–T7
+- `00-comum/docs/investigacao/RECONCILIACAO_ESTADO_REPOSITORIO.md` — Estado do git
+- `00-comum/docs/procedimentos/PROCEDIMENTO_ABERTURA_DOLPHIN.md` — Procedimento validado
 - `00-comum/ferramentas/caves_hooks/spawn_pc07_seguro.py` — Script de spawn seguro
 
 ### Próxima Task Documentada

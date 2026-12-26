@@ -1,5 +1,7 @@
 # RF-Coop local • Casa
 
+> **Procedimento experimental de desenvolvimento.** Este guia só vale no ambiente configurado do projeto (ver "Ambiente de execução" abaixo). Não é um instalador nem um manual para terceiros.
+
 Abra **JOGAR_RF_COOP.cmd** com dois cliques na pasta do projeto. Aguarde o carregamento dos dois Dolphins e o aviso **P1 pronto | P2 pronto** no console. Durante a aproximação, deixe as teclas soltas. Em cada janela o personagem central é o jogador local. Clique em uma janela de jogo para dar foco ao teclado.
 
 | Movimento | Jogador 1, esquerda | Jogador 2, direita |
@@ -21,9 +23,14 @@ Não saia da casa, carregue estados nem use salvamento durante o teste. A ponte 
 
 O console indica a situação de cada janela. Quando a conexão local falha ou o frame fica parado por 350 ms, a ponte deixa de alimentar o movimento remoto. Aguarde a recuperação no mesmo mapa. Se um processo fechar, abra de novo o atalho para iniciar outra sessão. A recuperação do teste cobre uma interrupção de tráfego com as duas instâncias abertas.
 
-## Ambiente desta máquina
+## Ambiente de execução (guia experimental, não é um instalador)
 
-O atalho usa o Python de rf_coop_toolkit/.venv, o Dolphin 2609b em E:/GAMES/Dolphin-x64/Dolphin.exe, o jogo em E:/GAMES/Dolphin-x64/roms/RFF_USA.rvz e o RUFEMV.s05 original do perfil dolphin3. O estado é conferido por SHA-256. O lançador usa diretórios temporários, configura portas de depuração transitórias na inicialização e transmite os dados de jogo em 127.0.0.1. Use em rede confiável. Os backups das regiões do jogo ficam em 00-comum/evidencias/controller_v2.
+Este procedimento foi pensado para o **ambiente de desenvolvimento já configurado** do projeto — não é um produto de distribuição. Em outra máquina, ajuste os caminhos dos seus próprios arquivos nestes pontos:
+
+- o **Python** usado é o venv do projeto em `rf_coop_toolkit/.venv` (crie-o com `python -m venv rf_coop_toolkit/.venv` e instale as dependências de `00-comum/ferramentas/requirements.txt` nele, se necessário);
+- o **Dolphin** e a sua cópia do jogo são localizados pela configuração dos perfis em `02-implementacao/C-dolphin/perfis/` (por exemplo, uma variável ou o caminho do executável/ROM da sua máquina substitui os exemplos locais);
+- o estado inicial usado nos testes é o save `RUFEMV.s05` do perfil de teste, conferido por SHA-256;
+- o lançador usa diretórios temporários, configura portas de depuração transitórias na inicialização e transmite os dados de jogo em 127.0.0.1. Use em rede confiável. Os backups das regiões do jogo ficam em 00-comum/evidencias/controller_v2.
 
 Se o personagem não responder, confirme o foco em uma das duas janelas e segure uma seta, depois uma tecla I/J/K/L. Para isolar o controle físico, execute na raiz do projeto um teste de 32 segundos com analógicos automáticos ou abra **TESTAR_RF_COOP.cmd**. O teste interrompe o tráfego por dois segundos de propósito. Aguarde RESULT: PASS ou RESULT: FAIL. O relatório e os registros ficam em 00-comum/evidencias/ponte/casa_<sessão>/.
 

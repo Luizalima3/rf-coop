@@ -680,7 +680,7 @@ A árvore e os documentos podem ter mudado. Localize e leia as versões atuais a
 Arquivos/documentos anteriormente relevantes:
 
 ```text
-00-comum/docs/ESTADO_ATUAL.md
+00-comum/historico/ESTADO_ATUAL.md
 00-comum/docs/RELATORIO_GERAL_RF_COOP.md
 00-comum/docs/AUDITORIA_CONTROLLER_DISPATCHER.md
 00-comum/docs/AUDITORIA_SPAWN_SEGUNDO_RAGUNA.md
@@ -688,7 +688,7 @@ Arquivos/documentos anteriormente relevantes:
 00-comum/docs/AUDITORIA_CAMERA_DUPLA.md
 00-comum/docs/RESULTADOS_TESTES_COMPLETOS.md
 00-comum/docs/PLANO_TESTES_DOLPHIN.md
-00-comum/docs/PROCEDIMENTO_ABERTURA_DOLPHIN.md
+00-comum/docs/procedimentos/PROCEDIMENTO_ABERTURA_DOLPHIN.md
 00-comum/docs/investigacao/CAMERA_DUPLA_PIPELINE_06_12.md
 MAPA_COMANDOS_ENTIDADE_06_12.md
 LOG.md

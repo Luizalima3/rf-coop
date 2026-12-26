@@ -526,13 +526,13 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 - **Nenhum spawn da Bianca foi feito.** Nenhuma escrita na RAM sem autorização.
 - Bloqueios: classe do slot 5 (`0x1B`, PC07 exige `0x23`), deadlock do Caminho A, risco do modo 1 no despawn.
 - **Análise profunda do input concluída (13/12):**
-  [`ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`](../docs/ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md).
+  [`ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md`](../docs/analises/ANALISE_PROFUNDA_INPUT_INDEPENDENTE_P2.md).
   `FUN_8006454C` NÃO lê input (é matriz visual); controle = `FUN_800938DC → FUN_800F35D4`;
   produtor = `FUN_8011966c → FUN_80116698` (registros 0x60 B, buffer/hold);
   ctrl[1] nunca tem produtor nativo. Projeto híbrido recomendado:
   alternância escopada em `FUN_800938DC(pool5)` + cave de frame preenchendo ctrl[1] canal 1.
 - **Análise arquitetural concluída (13/12):**
-  [`RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`](../docs/RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md).
+  [`RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md`](../docs/relatorios/RELATORIO_ARQUITETURAL_SEGUNDO_PERSONAGEM_13_12.md).
   Cadeia do manager confirmada
   `FUN_80059270 → FUN_80097F68(&DAT_803D29F8) → FUN_80097E68 → FUN_80097EA8 → FUN_8009ABD8`;
   ctrl[1] raw é intencional (`FUN_800A3310` aloca 2×0x400 B);
@@ -543,7 +543,7 @@ no Dolphin 2609b. Meta: Raguna + Bianca (PC07) simultâneos, com dois controles 
 
 ## Documento central
 
-- [CONHECIMENTO_TECNICO_CONSOLIDADO.md](../docs/CONHECIMENTO_TECNICO_CONSOLIDADO.md) ← comece por aqui.
+- [CONHECIMENTO_TECNICO_CONSOLIDADO.md](../docs/analises/CONHECIMENTO_TECNICO_CONSOLIDADO.md) ← comece por aqui.
 
 ## Documentos essenciais
 

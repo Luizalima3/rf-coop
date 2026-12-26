@@ -7,7 +7,7 @@
 
 ## FEITO
 
-1. **Anexada** a seção "Correções 02/12" a `00-comum/docs/ESTADO_ATUAL.md` (nada apagado):
+1. **Anexada** a seção "Correções 02/12" a `00-comum/historico/ESTADO_ATUAL.md` (nada apagado):
    - translação em `+0x0C/+0x1C/+0x2C`;
    - `0x92A0599C` não é game ID;
    - entidade derivada por `pool[7]+0x70 → +0x38 + 72*0xC8`;
