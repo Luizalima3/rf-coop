@@ -194,8 +194,12 @@ Thumbs.db
 !00-comum/evidencias/controller_v2/despawn_guardado_1.bin
 !00-comum/evidencias/controller_v2/despawn_guardado_2.bin
 !00-comum/evidencias/controller_v2/spawn_call_v8.bin
+!00-comum/evidencias/controller_v2/pose_mailbox.bin
 !02-implementacao/A-gecko-powerpc/hooks/p2_puppet_dispatch.bin
 !02-implementacao/A-gecko-powerpc/hooks/hook.bin
+!02-implementacao/A-gecko-powerpc/hooks/p2_cave_a.bin
+!02-implementacao/A-gecko-powerpc/hooks/p2_cave_b.bin
+!02-implementacao/A-gecko-powerpc/hooks/p2_input_cave.bin
 
 # ============================================================
 # T105: dados locais de sessao (perfis de usuario, saves e logs)
