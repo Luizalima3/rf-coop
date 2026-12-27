@@ -8,6 +8,7 @@
 ## Caminhos de leitura
 
 - [Dupla manual, relógio e captura narrativa](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)
+- [Relógio nativo e modelo temporal (canônico)](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md)
 - [Coleta e inventário, primeiro teste local](investigacao/COLETA_E_INVENTARIO.md)
 
 | Você é… | Comece por | Depois |
@@ -17,6 +18,7 @@
 | Quem vai validar uma afirmação técnica | [MAPA_DE_EVIDENCIAS](MAPA_DE_EVIDENCIAS.md) | relatório da tarefa citado na linha |
 | Quem vai implementar / planejar mecânica | [ARQUITETURA_E_DECISOES](ARQUITETURA_E_DECISOES.md) + [AGENTS](../../AGENTS.md) | [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) + plano em `planos/` |
 | Quem acompanha relógio, menu e eventos (E5/EV-32) | [MUNDO_COOP_RELOGIO_EVENTOS](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md) | [T114B_RUNTIME2_DUPLA](investigacao/T114B_RUNTIME2_DUPLA.md) |
+| Quem investiga o relógio nativo e o tempo do jogo (E5/B4) | [RELOGIO_NATIVO_E_MODELO_TEMPORAL](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md) | [MUNDO_COOP_RELOGIO_EVENTOS](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md) |
 
 ## Hierarquia documental vigente (ordem oficial)
 

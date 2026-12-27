@@ -50,7 +50,7 @@ na sessão vigente (ver `AGENTS.md`).
 > Evolução para Nível 2/3 (autoridade por sistema, eventos idempotentes,
 > estado compartilhado versionado): **proposta em avaliação** em
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS §3](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) — não é decisão aprovada.
-| ADR-08 | P1 é referência de tempo e autoridade proposta de progressão. P2 corrige apenas a fração no ensaio externo | **Parcial** | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), B4 | Copiar datas ou concluir eventos por escrita direta |
+| ADR-08 | P1 é referência de tempo e autoridade proposta de progressão. P2 corrige apenas a fração no ensaio externo; o modo R (prazo de quadros na casa) é o mecanismo vigente de recuperação, provado em runtime automatizado (EV-41). Modelo temporal detalhado: [RELOGIO_NATIVO_E_MODELO_TEMPORAL](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md) | **Parcial** | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-39..EV-42](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md), B4 | Copiar datas ou concluir eventos por escrita direta |
 | ADR-09 | ModernGekko como frente **separada** da Memory-Sync principal | **Vigente** | T109 (reconciliação) | Misturar Gecko/ModernGekko |
 | ADR-10 | Percentuais de conclusão abolidos; progresso medido por critérios de epic | **Vigente** | T109 | "32%" e derivados sem definição |
 

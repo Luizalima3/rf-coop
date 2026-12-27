@@ -39,6 +39,7 @@ mas interno/desempenho desconhecido), **Hipótese**, **Pendente**.
 | tes3mp.com, danjb.com (guia TES3MP), openmw.org | upstream do projeto | §5 referências |
 | slippi.gg; github `project-slippi/dolphin`; SlippWii docs | upstream Slippi/Dolphin | §5 referências (rollback, determinismo) |
 | wiki.dolphin-emu.org — Netplay Guide | oficial Dolphin | §5 referências (citado no roadmap §4) |
+| gamefaqs Schedule Guide 56259; GameFAQs clock 48747557/64198; Crimson Tear; RPG Site 2929; musimon (FR) | guias/comunidade | tempo do jogo (1 min/s, pausas, agendas) — auditadas com limites em [RELOGIO_NATIVO](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md) §11 |
 
 Nenhuma fonte acima prova comportamento **interno** do RFF; para isso valem
 as evidências do próprio repo (mapa EV-*). Resposta de IA anterior não é fonte.
@@ -191,10 +192,10 @@ Endereços/funções só os já evidenciados no repo; resto = `desconhecido (P)`
 
 | ID | Mecânica | Estado afetado | Identidade | Sync/Autoridade | Aplicação remota | Conflitos/Recuperação | Evidência/Status | Sync RF-Coop | Próxima investigação |
 |---|---|---|---|---|---|---|---|---|---|
-| I1 | Relógio/calendário | data/hora/fração | sessão (P1 referência) | contínua / P1 | P2 ajusta fração (nunca escreve data) | derivas > limiar suspendem presença | EV-22 (D); `mundo_coop.Calendario` limites C | parcial (casa s05) | integrar ao exterior jogável |
-| I2 | Dia/noite/estações/clima | hora, sol/chuva | sessão | estado / P1 | barreira suspende em divergência | chuva num lado só | EV-22/23 parcial | parcial | fonte de clima interna P |
+| I1 | Relógio/calendário | data/hora/fração | sessão (P1 referência) | contínua / P1 | P2 ajusta fração (nunca escreve data); modo R reabre o tick na casa por prazo de quadros | derivas > limiar suspendem presença | EV-22 (D); EV-39/40 (RE e escala, C); EV-41 (modo R runtime, D); `mundo_coop.Calendario` limites C — [RELOGIO_NATIVO](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md) | parcial (casa s05) | integrar ao exterior jogável |
+| I2 | Dia/noite/estações/clima | hora, sol/chuva | sessão | estado / P1 | barreira suspende em divergência | chuva num lado só | EV-22/23 parcial; virada de dia 04:59 e despertar 6/8/9/10h por RE (EV-39, C) | parcial | fonte de clima interna P |
 | I3 | Transição de mapa o entrada em dungeon | cena/mapa de cada jogador | cena+mapa+gerações | híbrida / barreira suspende até estabilizar | puppet renasce na nova área (identidade renovada) | reuso inseguro do slot 5 (`REUTILIZACAO_SLOT5_COMPROVADA=False`) | Travessia só ida experimental (EV-18, fraco) | parcial | ciclo completo ida/volta (E4) |
-| I4 | Eventos temporais (virada de dia/estação, dormir) | dia, eventos matinais, runeys | (jogador/dia) | evento / Host avança uma vez | reconciliar um único avanço nos dois | dormir dois = dia avançado duas vezes | Jogo: existe. Interno P | — | sequência de virada de dia |
+| I4 | Eventos temporais (virada de dia/estação, dormir) | dia, eventos matinais, runeys | (jogador/dia) | evento / Host avança uma vez | reconciliar um único avanço nos dois | dormir dois = dia avançado duas vezes | Jogo: existe. Interno: fim de dia 04:59 (`FUN_8005DF50`), sono `FUN_80080FB8`, manhã `FUN_80075520` (EV-39, C); contrato de aplicação única testado offline | — | coletar sono real (estado `DAT_80571184`) e rotina matinal; depois desenhar o evento com identidade (gate §3.5) |
 | I5 | Estado global do mundo | flags de mundo | sessão | estado / Host | snapshot na entrada/reconexão | divergência silenciosa | Parcial (relógio apenas) | — | inventário de flags globais |
 
 ### J. Sistemas adicionais

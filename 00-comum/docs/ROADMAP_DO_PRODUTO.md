@@ -177,6 +177,14 @@ as inversões de P2 e duas retomadas separadas. Por escolha do jogador,
 [coleta e inventário](investigacao/COLETA_E_INVENTARIO.md) iniciam a primeira
 prova de gameplay offline antes de combate. A conexão ao jogo depende de
 identidade e capacidade nativas verificadas, mantendo as pendências de E3.
+A auditoria do relógio ([RELOGIO_NATIVO_E_MODELO_TEMPORAL](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md),
+EV-39..EV-42) confirmou o funcionamento nativo (tick único, escala ~1 min/s,
+fim de dia 04:59, pausas por interior/menu) e o modo R em runtime na casa
+s05 (EV-41). Próximos passos de relógio, na ordem: (1) coleta passiva real
+dos 12 cenários com `coleta_temporal.py` (distinguir diálogo, cutscene,
+chefe e loja; medir `DAT_80571184` no sono); (2) portar a correção de
+fração do EV-22 ao exterior jogável; (3) desenhar o evento I4 de virada de
+dia com identidade própria (gate §6 antes de virar tarefa).
 
 ### Pendências de T114b
 

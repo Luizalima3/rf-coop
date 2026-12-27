@@ -275,7 +275,49 @@ EV-05 (E2E causal delta com humano) · EV-05-LAN / LAN em EV-11j ·
 EV-07/EV-08 (produtor do delta em `ator+0x90`) · EV-09 (instante de apresentação) ·
 EV-11l/m/n/o (validação visual/manual com controles humanos) ·
 EV-13 (isolamento de grupo `DAT_8049B004`) · EV-17 (reconstrução pós-despawn) ·
-EV-19 (reuso do slot 5) · EV-32/runtime (confirmação visual manual com teclado; cutscene narrativa real).
+EV-19 (reuso do slot 5) · EV-32/runtime (confirmação visual manual com teclado; cutscene narrativa real) ·
+EV-39/40 (papel das funções leitoras do calendário; agendador do tick de 2 quadros; coleta real dos 12 cenários do §17 de RELOGIO_NATIVO).
 Detalhe e prioridade em `ROADMAP_DO_PRODUTO.md` §3.
 Catálogo de mecânicas e plano de sincronização (proposta em avaliação, sem novas
 evidências e sem valor de decisão aprovada): `PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md`.
+
+## 6. Relógio nativo e modelo temporal (EV-39 até EV-42)
+
+> Documento canônico detalhado: [RELOGIO_NATIVO_E_MODELO_TEMPORAL](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md).
+> Auditar o relógio consultando lá; as linhas abaixo são o índice de provas.
+
+**EV-39 · C · [Auditoria estática do relógio nativo](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md).**
+`FUN_80080BE0` é o único incrementador do calendário `0x80492820–26`
+(30 frações/min, 60 min/h, 24 h/dia, 6 dias/semana, 5 semanas/estação,
+4 estações/ano; ano satura em 0x62=98). `FUN_80080FB8` é o avanço rápido do
+sono; `FUN_80076994` acorda às 6/8/9/10h por `DAT_80571184`; `FUN_80080F48`
+é setter com máscara (chamado por `FUN_800A45E4`/`FUN_800A4914`). O tick
+exige fase 7, `0x80571170 != 0`, bit 0x8000 de `0x8057118C` e `0x805711AC
+== 0`; `FUN_8005DF50` dispara o fim de dia em 04:59. `FUN_800A51F8` casos
+0x0F/0x13/0x14 = ano/hora/minuto (confirma EV-22). Bytes do DOL conferidos
+em `0x8005E14C` (= `relogio_s05.BLOCO`).
+
+**EV-40 · C (reanálise de registros D) · [Escala temporal e pausa na casa](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md).**
+Nos 4 registros do EV-22: 2,011–2,164 quadros por fração (mediana 2;
+n=1.494), 0,0344–0,0371 s reais por fração → **1 min de jogo ≈ 1,03–1,11 s**;
+casa (cena 12) com relógio congelado por 1.240–1.252 quadros enquanto o
+quadro avança; menu congela o quadro (EV-25). Fontes externas convergem
+(1 s = 1 min); blog com 4 semanas/estação refutado pela RE.
+
+**EV-41 · D (bancada automatizada, casa s05) · [Modo R — relógio coordenado](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md).**
+Sessão `1798398259544219200` (PIDs 7196/11172, `--relogio-autorizado`,
+arena `0x80800000`): verificador completo (`verificar_dupla_motion`,
+incl. `medir_relogio`) **passou nos dois lados** — 298/296 frações
+avançadas (~10 min de jogo), divergência máxima 3/2 frações, 2 pausas de
+relógio coincidentes com as janelas de menu, retomadas com sequência nova
+(998/1312 e 512/1313), rollbacks e s05 intactos. O gate `0x8005E14C`
+substituído por prazo de quadros (`relogio_s05.py`) reabre o tick **na
+casa**; P2 só alcança P1 (`prazo_casa`), nunca ultrapassa. Limites: mesmos
+do EV-32 (s05, controles automatizados); exterior jogável segue P.
+
+**EV-42 · C · [Coleta temporal passiva pronta](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md).**
+`coleta_temporal.py` (por PID, somente leitura) cobre os campos exigidos
+(monotônico, PID, quadro, 7 bytes, cena/mapa/fase/modo, controle,
+interação, gerente/painel, transição, contexto, marcas humanas) com
+verificação estática + 30 testes offline. **Não houve coleta real** — os
+12 cenários do §17 dependem de sessão autorizada com o jogador.

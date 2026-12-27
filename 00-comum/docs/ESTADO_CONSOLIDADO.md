@@ -32,6 +32,8 @@
   `python -m pytest tests -q -rs` em `00-comum/ferramentas/`): **1.429 passed,
   0 failed, 0 skipped** (inclui os testes adicionais do verificador de menu EV-32).
   EV-37/38 no ambiente local com bloqueio de acesso ao Dolphin, 1.466 testes aprovados.
+  Após a auditoria do relógio (EV-39..EV-42): **1.532 passed** local
+  (+62 testes de modelo temporal e da coleta passiva).
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado
@@ -67,6 +69,17 @@
   - **Relógio e eventos (ensaios locais, EV-22..EV-28):** P1 como referência de
     tempo no exterior (EV-22, desvio p95 de 3/30 de minuto) e barreira de
     suspensão em casa por eventos simulados, menu e interação (EV-23..EV-28).
+  - **Relógio nativo auditado e modo R (EV-39..EV-42):** a auditoria
+    ([RELOGIO_NATIVO_E_MODELO_TEMPORAL](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md))
+    confirmou por decompilação o tick único `FUN_80080BE0` (30/60/24/6/5/4;
+    ano satura em 98), o fim de dia em 04:59, o despertar 6/8/9/10h e a
+    escala de ~2 quadros por fração (1 min de jogo ≈ 1 s real; casa para o
+    relógio, menu congela o quadro). O modo R (`--relogio-autorizado`,
+    gate de prazo em `0x8005E14C`) passou em runtime automatizado na casa
+    s05 (sessão 1798398259544219200): ~298 frações, divergência ≤ 3, 2
+    pausas nos menus, rollbacks e s05 intactos. A correção de fração no
+    exterior (EV-22) **continua exclusiva da bancada**; coleta real dos 12
+    cenários de pausa pendente (`coleta_temporal.py`, somente leitura).
 - **O que não funciona / limitações atuais (o avanço automatizado NÃO elimina estas barreiras):**
   - **Dupla manual parcial (EV-37)**. Boa resposta ao movimento e colisão
     segundo o jogador, sem fala no parceiro e com Eunice disponível. Houve
