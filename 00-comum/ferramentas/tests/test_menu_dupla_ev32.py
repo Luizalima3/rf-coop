@@ -1,0 +1,375 @@
+"""EV-32 offline: menu nativo na dupla manual, janela RSP falsa e barreira.
+
+Nada aqui abre o Dolphin: memoria, socket RSP e coleta sao falsos.
+"""
+import socket
+import sys
+import types
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+
+RAIZ = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(RAIZ / "00-comum/ferramentas/debug"))
+sys.path.insert(0, str(RAIZ / "02-implementacao/C-dolphin/ponte-real"))
+import dupla_motion_s05 as dupla
+import medir_eventos_s05 as coleta_real
+import menu_s05 as menu
+import mundo_coop as mc
+
+BASE = mc.Mundo(100, 2, 33, 7, False, mc.Calendario(0, 0, 0, 4, 7, 36, 15))
+
+
+def args_de(*argv):
+    return dupla.montar_parser().parse_args(["--dupla-autorizada", *argv])
+
+
+# --- CLI ---------------------------------------------------------------------
+
+MANUAL_MENU = ["--teclado", "--mundo", "--menu-nativo", "--aproximar",
+               "--acompanhar", "--direcao", "--sem-fala"]
+AUTO_MENU = ["--corrida", "--combinado", "--mundo", "--menu-nativo"]
+
+
+@pytest.mark.parametrize("argv", [
+    MANUAL_MENU,
+    AUTO_MENU,
+    ["--teclado"],
+    ["--teclado", "--mundo"],
+    ["--corrida", "--combinado"],
+    ["--corrida", "--combinado", "--mundo", "--simular-evento"],
+    ["--corrida", "--combinado", "--direcao", "--sonda-falar"],
+    [],
+], ids=["manual-menu", "auto-menu", "manual", "manual-mundo", "corrida",
+        "simular", "sonda", "minimo"])
+def test_cli_validas(argv):
+    dupla.validar(args_de(*argv))
+
+
+def test_cli_manual_menu_forca_combinado():
+    a = args_de(*MANUAL_MENU)
+    dupla.validar(a)
+    assert a.combinado is True
+
+
+@pytest.mark.parametrize("argv", [
+    ["--teclado", "--menu-nativo"],                                   # sem mundo
+    ["--menu-nativo", "--mundo"],                                    # nem manual nem corrida
+    ["--teclado", "--mundo", "--menu-nativo", "--corte"],
+    ["--teclado", "--mundo", "--menu-nativo", "--simular-evento"],
+    ["--teclado", "--mundo", "--menu-nativo", "--sonda-falar"],
+    ["--corrida", "--combinado", "--mundo", "--menu-nativo", "--simular-evento"],
+    ["--corrida", "--combinado", "--mundo", "--menu-nativo", "--sonda-falar"],
+    ["--corrida", "--combinado", "--mundo", "--menu-nativo", "--corte"],
+    ["--teclado", "--corrida"],
+    ["--teclado", "--corte"],
+    ["--corrida"],                                                   # sem combinado
+    ["--corrida", "--combinado", "--corte"],
+    ["--simular-evento"],
+    ["--simular-evento", "--mundo"],
+    ["--sonda-falar", "--corrida", "--combinado"],
+    ["--acompanhar"],
+    ["--direcao"],
+    ["--sem-fala"],
+    ["--aproximar"],
+], ids=["menu-sem-mundo", "menu-sem-modo", "menu-corte", "menu-simular",
+        "menu-sonda", "auto-menu-simular", "auto-menu-sonda", "auto-menu-corte",
+        "manual-corrida", "manual-corte", "corrida-sem-combinado", "corrida-corte",
+        "simular-so", "simular-sem-corrida", "sonda-sem-direcao", "acompanhar",
+        "direcao", "sem-fala", "aproximar"])
+def test_cli_invalidas(argv):
+    with pytest.raises(ValueError):
+        dupla.validar(args_de(*argv))
+
+
+@pytest.mark.parametrize("argv,code", [(["--teclado", "--menu-nativo"], 2),
+                                       (["--teclado", "--corrida"], 2)])
+def test_cli_main_recusa_com_codigo_2(monkeypatch, argv, code):
+    monkeypatch.setattr(sys, "argv", ["teste", "--dupla-autorizada", *argv])
+    monkeypatch.setattr(dupla.mp, "get_context", lambda *_: pytest.fail("nao inicia"))
+    with pytest.raises(SystemExit) as erro:
+        dupla.main()
+    assert erro.value.code == code
+
+
+# --- Lancador ------------------------------------------------------------------
+
+def test_lancador_oferece_s_m_n_sem_injecao():
+    texto = (RAIZ / "02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd").read_text()
+    assert "choice /C SMN" in texto
+    # S preserva o modo anterior (sem a flag); M a liga; N cancela.
+    assert texto.count("--menu-nativo") == 1
+    assert 'if "%errorlevel%"=="2" set "MENU_ARG=--menu-nativo"' in texto
+    assert 'if "%errorlevel%"=="3" goto fim' in texto
+    assert "%MENU_ARG%" in texto
+    assert "--teclado --aproximar --acompanhar --direcao --sem-fala --mundo" in texto
+    for proibido in ("keybd_event", "SendInput", "AutoHotkey", "Menu desativado"):
+        assert proibido not in texto
+    for trecho in ("M abre o menu, N volta", "U abre, O volta"):
+        assert trecho in texto
+
+
+# --- Controles -------------------------------------------------------------------
+
+@pytest.mark.parametrize("lado,abrir,voltar", [(0, "M", "N"), (1, "U", "O")])
+def test_controles_manuais_dos_dois_lados(tmp_path, lado, abrir, voltar):
+    cfg = tmp_path / "Config"
+    cfg.mkdir()
+    for nome, botao in (("WiimoteNew.ini", "+"), ("GCPadNew.ini", "Start")):
+        (cfg / nome).write_text(f"Buttons/{botao} = \nButtons/B = \nButtons/A = \n")
+    menu.controles(tmp_path, lado)
+    for p in cfg.iterdir():
+        linhas = p.read_text().splitlines()
+        assert linhas[0].endswith(f"= {abrir}") and linhas[1].endswith(f"= {voltar}")
+
+
+def test_controles_automaticos_diferem_por_lado(tmp_path):
+    valores = []
+    for lado in (0, 1):
+        cfg = tmp_path / f"lado{lado}" / "Config"
+        cfg.mkdir(parents=True)
+        for nome, botao in (("WiimoteNew.ini", "+"), ("GCPadNew.ini", "Start")):
+            (cfg / nome).write_text(f"Buttons/{botao} = \nButtons/B = \n")
+        menu.controles(tmp_path / f"lado{lado}", lado, automatico=True)
+        valores.append((cfg / "WiimoteNew.ini").read_text())
+    assert valores[0] != valores[1] and "timer(300)" in valores[0]
+
+
+# --- JanelaMenu com RSP e memoria falsos ------------------------------------------
+
+class MemoriaMenu:
+    def __init__(self, pid=123):
+        self.pid = pid
+        self.valores = {menu.CHAMADA: menu.LEGADO,
+                        0x80570FF4: (1502348).to_bytes(4, "big"),
+                        0x805706E8: (12).to_bytes(4, "big")}
+        self.escritas = []
+
+    def get_pid(self):
+        return self.pid
+
+    def read_bytes(self, endereco, tamanho):
+        return self.valores[endereco][:tamanho]
+
+    def write_bytes(self, endereco, valor):
+        self.escritas.append((endereco, valor))
+        self.valores[endereco] = valor
+
+
+class ColetaFalsa(types.ModuleType):
+    mc = types.SimpleNamespace(MODO=coleta_real.mc.MODO, CENA=coleta_real.mc.CENA)
+
+    def __init__(self):
+        super().__init__("medir_eventos_s05")
+        self.pcs = []
+        self.instalados = set()
+        self.continuados = 0
+        self.morto = False
+
+    def ponto_interno(self, rsp, pc, instalar, log):
+        if self.morto:
+            raise RuntimeError("RSP perdido")
+        (self.instalados.add if instalar else self.instalados.discard)(pc)
+        log("ponto", pc=hex(pc), instalar=instalar)
+
+    def ler_pausa(self, rsp, log):
+        if self.morto or not self.pcs:
+            raise RuntimeError("pausa sem PC ou pilha")
+        return "%08x" % self.pcs.pop(0), 0
+
+    def continuar(self, rsp):
+        if self.morto:
+            raise RuntimeError("RSP perdido")
+        self.continuados += 1
+
+
+class SessaoLeituraFalsa:
+    def __init__(self, modo=8, cena=12):
+        self.modo, self.cena = modo, cena
+
+    def u32(self, endereco):
+        return self.modo if endereco == coleta_real.mc.MODO else self.cena
+
+
+@pytest.fixture
+def janela(tmp_path, monkeypatch):
+    coleta = ColetaFalsa()
+    monkeypatch.setitem(sys.modules, "medir_eventos_s05", coleta)
+    d = MemoriaMenu()
+    a, b = socket.socketpair()
+    eventos = []
+    j = menu.JanelaMenu(b, d, 123, tmp_path, lambda t, **kw: eventos.append((t, kw)))
+    yield j, d, coleta, a, tmp_path, eventos
+    a.close()
+    b.close()
+
+
+def test_janela_abre_fecha_e_so_instala_patch_na_construcao(janela):
+    j, d, coleta, rsp, pasta, _ = janela
+    sl = SessaoLeituraFalsa()
+    assert coleta.instalados == {menu.JanelaMenu.INICIO}
+    assert d.valores[menu.CHAMADA] == menu.LEGADO  # patch ainda nao instalado
+    rsp.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.INICIO)
+    j.verificar(sl)
+    assert d.valores[menu.CHAMADA] == menu.NATIVO
+    assert coleta.instalados == {menu.JanelaMenu.FIM}
+    rsp.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.FIM)
+    j.verificar(sl)
+    assert d.valores[menu.CHAMADA] == menu.LEGADO
+    assert coleta.instalados == {menu.JanelaMenu.INICIO}
+    assert coleta.continuados == 2
+    j.finalizar()
+    assert coleta.instalados == set()
+    assert d.valores == {menu.CHAMADA: menu.LEGADO,
+                         0x80570FF4: (1502348).to_bytes(4, "big"),
+                         0x805706E8: (12).to_bytes(4, "big")}
+    assert len(list(pasta.glob("menu_*.json"))) == 1
+
+
+def test_janela_sem_dado_nao_toca_em_nada(janela):
+    j, d, coleta, *_ = janela
+    j.verificar(SessaoLeituraFalsa())
+    assert d.escritas == [] and coleta.continuados == 0
+
+
+def test_finalizar_restaura_patch_e_remove_breakpoint(janela):
+    j, d, coleta, rsp, *_ = janela
+    rsp.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.INICIO)
+    j.verificar(SessaoLeituraFalsa())
+    assert d.valores[menu.CHAMADA] == menu.NATIVO
+    j.finalizar()  # sessao interrompida com o painel aberto
+    assert d.valores[menu.CHAMADA] == menu.LEGADO
+    assert coleta.instalados == set()
+
+
+def test_breakpoint_inesperado_interrompe_sem_tocar_patch(janela):
+    j, d, coleta, rsp, *_ = janela
+    rsp.sendall(b"x")
+    coleta.pcs.append(0x80064D1C)
+    with pytest.raises(RuntimeError, match="parada fora do painel"):
+        j.verificar(SessaoLeituraFalsa())
+    assert d.escritas == []
+    j.finalizar()
+    assert coleta.instalados == set()
+    assert d.valores[menu.CHAMADA] == menu.LEGADO
+
+
+def test_excecao_ao_ativar_eh_estaurada_por_finalizar(janela, monkeypatch):
+    j, d, coleta, rsp, *_ = janela
+
+    def ativar_quebra():
+        d.valores[menu.CHAMADA] = menu.NATIVO
+        raise RuntimeError("falha ao ativar")
+    monkeypatch.setattr(j, "ativar", ativar_quebra)
+    rsp.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.INICIO)
+    with pytest.raises(RuntimeError, match="falha ao ativar"):
+        j.verificar(SessaoLeituraFalsa())
+    # Janela segue pausada, sem breakpoint: finalizar limpa os dois lados.
+    j.finalizar()
+    assert d.valores[menu.CHAMADA] == menu.LEGADO
+    assert coleta.instalados == set()
+
+
+def test_perda_do_rsp_na_finalizacao_nao_declara_sucesso(janela):
+    j, d, coleta, rsp, *_ = janela
+    rsp.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.INICIO)
+    j.verificar(SessaoLeituraFalsa())
+    assert d.valores[menu.CHAMADA] == menu.NATIVO
+    coleta.morto = True
+    with pytest.raises(RuntimeError, match="restauracao do menu nao conferida"):
+        j.finalizar()
+    # A chamada foi restaurada antes da remocao falhar; o erro nao foi engolido.
+    assert d.valores[menu.CHAMADA] == menu.LEGADO
+
+
+def test_pid_divergente_tenta_remover_breakpoint(janela):
+    j, d, coleta, rsp, *_ = janela
+    rsp.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.INICIO)
+    j.verificar(SessaoLeituraFalsa())
+    d.pid = 999
+    with pytest.raises(RuntimeError, match="restauracao do menu nao conferida"):
+        j.finalizar()
+    assert coleta.instalados == set()  # remocao tentada apesar do PID
+
+
+# --- Barreira de mundo: P1, P2, ambos, pacote em transito --------------------------
+
+def mundo_lado(frame, lado_menu=None, lado=0, enviada=-1):
+    ctx = mc.Contexto.MENU if lado_menu == lado else mc.Contexto.LIVRE
+    return replace(BASE, frame=frame, contexto=ctx, ultima_enviada=enviada)
+
+
+def estabilizar(barreiras, frames):
+    """Tres amostras livres com os dois quadros avancando e pacote novo."""
+    return [b.permitir(mundo_lado(f), mundo_lado(f), 10 + f) for b, f in
+            zip(barreiras, frames)]
+
+
+@pytest.mark.parametrize("lado_menu", [0, 1, 2])
+def test_barreira_suspende_quando_um_ou_ambos_abrem(lado_menu):
+    b0, b1 = mc.BarreiraMundo(0), mc.BarreiraMundo(1)
+    for f in (100, 101, 102):
+        assert b0.permitir(mundo_lado(f), mundo_lado(f), f) == (f == 102)
+        assert b1.permitir(mundo_lado(f), mundo_lado(f), f) == (f == 102)
+    # Quem abre fica em MENU (lado 2 = os dois); o outro processo segue livre
+    # mas nenhum dos dois lados publica presenca.
+    for f, seq in ((103, 103),):
+        h = replace(BASE, frame=f, ultima_enviada=seq,
+                    contexto=mc.Contexto.MENU if lado_menu in (0, 2) else mc.Contexto.LIVRE)
+        g = replace(BASE, frame=f, ultima_enviada=seq,
+                    contexto=mc.Contexto.MENU if lado_menu in (1, 2) else mc.Contexto.LIVRE)
+        if h.contexto == mc.Contexto.MENU:
+            assert g.contexto == mc.Contexto.LIVRE or lado_menu == 2
+        if g.contexto == mc.Contexto.MENU:
+            assert h.contexto == mc.Contexto.LIVRE or lado_menu == 2
+        assert not b0.permitir(h, g, seq)
+        assert not b1.permitir(h, g, seq)
+    # Saida: pacotes antigos (<= piso) recusados ate chegarem 3 amostras em
+    # avanco dos dois lados e uma sequencia nova.
+    assert not b0.permitir(mundo_lado(104), mundo_lado(104), 103)
+    assert not b0.permitir(mundo_lado(105), mundo_lado(105), 104)
+    assert b0.permitir(mundo_lado(106), mundo_lado(106), 105)
+
+
+def test_fluxo_integrado_menu_barreira_e_janela(janela):
+    j, d, coleta, rsp, *_ = janela
+    b0, b1 = mc.BarreiraMundo(0), mc.BarreiraMundo(1)
+    publicados = []
+
+    def ciclo(frame, menu_lado, seq):
+        h = mundo_lado(frame, menu_lado, 0, enviada=seq)
+        g = mundo_lado(frame, menu_lado, 1, enviada=seq)
+        for barreira, par in ((b0, (h, g)), (b1, (h, g))):
+            if barreira.permitir(*par, seq):
+                publicados.append((barreira.lado, seq))
+
+    for f in (100, 101, 102):
+        ciclo(f, None, f)
+    assert publicados == [(0, 102), (1, 102)]
+    # P1 abre: INICIO instala o patch so durante a construcao; nada publica.
+    rsp.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.INICIO)
+    j.verificar(SessaoLeituraFalsa())
+    assert d.valores[menu.CHAMADA] == menu.NATIVO
+    ciclo(103, 0, 103)
+    ciclo(103, 0, 104)  # quadro de P1 congelado; P2 continua publicando leitura
+    assert publicados == [(0, 102), (1, 102)]
+    # Pacote enviado antes da pausa chega atrasado na saida: descartado.
+    rsp.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.FIM)
+    j.verificar(SessaoLeituraFalsa())
+    assert d.valores[menu.CHAMADA] == menu.LEGADO
+    ciclo(104, None, 103)
+    ciclo(105, None, 104)
+    assert publicados == [(0, 102), (1, 102)]
+    ciclo(106, None, 105)
+    assert publicados[-2:] == [(0, 105), (1, 105)]
+    j.finalizar()
+    assert coleta.instalados == set()

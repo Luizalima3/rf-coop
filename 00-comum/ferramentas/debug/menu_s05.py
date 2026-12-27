@@ -87,7 +87,12 @@ class JanelaMenu:
         self.rsp, self.log = rsp, log
         self.ativar, self.restaurar = preparar(d, pid, pasta, log)
         self.esperado = self.INICIO
-        coleta.ponto_interno(rsp, self.esperado, True, log)
+        self.instalados = set()
+        self._ponto(self.INICIO, True)
+
+    def _ponto(self, pc, instalar):
+        self.coleta.ponto_interno(self.rsp, pc, instalar, self.log)
+        (self.instalados.add if instalar else self.instalados.discard)(pc)
 
     def verificar(self, sl):
         if not select.select([self.rsp], [], [], 0)[0]:
@@ -97,16 +102,31 @@ class JanelaMenu:
         if (int(pc, 16) != self.esperado or sl.u32(c.mc.MODO) != 8
                 or sl.u32(c.mc.CENA) != 12):
             raise RuntimeError("parada fora do painel s05")
-        c.ponto_interno(self.rsp, self.esperado, False, self.log)
-        if self.esperado == self.INICIO:
+        atual = self.esperado
+        self._ponto(atual, False)
+        # Se a troca falhar, o jogo segue pausado neste ponto: finalizar()
+        # tenta restaurar a chamada e remover os breakpoints restantes.
+        if atual == self.INICIO:
             self.ativar()
             self.esperado = self.FIM
         else:
             self.restaurar()
             self.esperado = self.INICIO
-        c.ponto_interno(self.rsp, self.esperado, True, self.log)
+        self._ponto(self.esperado, True)
         c.continuar(self.rsp)
 
     def finalizar(self):
-        self.restaurar()
-        self.coleta.ponto_interno(self.rsp, self.esperado, False, self.log)
+        # Restaura a chamada e remove os breakpoints mesmo se um passo
+        # falhar; so retorna sem erro quando os dois forem conferidos.
+        erros = []
+        try:
+            self.restaurar()
+        except Exception as erro:
+            erros.append(erro)
+        for pc in sorted(self.instalados | {self.esperado}):
+            try:
+                self._ponto(pc, False)
+            except Exception as erro:
+                erros.append(erro)
+        if erros:
+            raise RuntimeError("restauracao do menu nao conferida") from erros[0]

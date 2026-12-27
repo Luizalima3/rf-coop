@@ -12,10 +12,16 @@ echo.
 echo Duas copias temporarias do Dolphin, com alteracoes em memoria
 echo para movimento, direcao, animacao e bloqueio de conversa com o
 echo parceiro. Backup e restauracao ao sair.
-echo Menu desativado durante a validacao da dupla.
-choice /C SN /N /M "Iniciar esta sessao experimental? [S/N] "
-if not "%errorlevel%"=="1" goto fim
-"rf_coop_toolkit\.venv\Scripts\python.exe" -u "00-comum\ferramentas\debug\dupla_motion_s05.py" --dupla-autorizada --teclado --aproximar --acompanhar --direcao --sem-fala --mundo
+echo.
+echo [S] Modo atual, sem a correcao do menu
+echo [M] Modo experimental com correcao nativa do menu (nao e o padrao)
+echo [N] Cancelar
+choice /C SMN /N /M "Qual modo utilizar? [S/M/N] "
+if "%errorlevel%"=="3" goto fim
+set "MENU_ARG="
+if "%errorlevel%"=="2" set "MENU_ARG=--menu-nativo"
+if "%errorlevel%"=="2" echo P1: setas, M abre o menu, N volta. P2: I/J/K/L, U abre, O volta.
+"rf_coop_toolkit\.venv\Scripts\python.exe" -u "00-comum\ferramentas\debug\dupla_motion_s05.py" --dupla-autorizada --teclado --aproximar --acompanhar --direcao --sem-fala --mundo %MENU_ARG%
 if errorlevel 1 (
     echo Ensaio interrompido. Confira os registros antes de repetir.
 ) else (

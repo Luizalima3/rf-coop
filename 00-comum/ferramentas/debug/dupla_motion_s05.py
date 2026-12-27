@@ -282,7 +282,7 @@ def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproxim
         canal.close()
 
 
-def main():
+def montar_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dupla-autorizada", action="store_true", required=True)
     parser.add_argument("--teclado", action="store_true", help="duas pessoas, setas e I/J/K/L, 72 segundos")
@@ -297,29 +297,51 @@ def main():
     parser.add_argument("--aproximar", action="store_true", help="acelerar somente a chegada inicial do s05")
     parser.add_argument("--corte", action="store_true", help="interromper envio por tres segundos em cada lado")
     parser.add_argument("--menu-nativo", action="store_true", help="corrigir chamada do menu do s05")
-    args = parser.parse_args()
-    if args.menu_nativo and (not args.mundo or not args.corrida
-                             or args.sonda_falar or args.simular_evento):
-        parser.error("--menu-nativo exige --mundo com corrida automatica sem simulacao")
+    return parser
+
+
+def validar(args):
+    """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
+    if args.teclado and args.corrida:
+        raise ValueError("o modo manual nao injeta corridas")
+    if args.menu_nativo:
+        if not args.mundo:
+            raise ValueError("--menu-nativo exige --mundo")
+        if not (args.teclado or args.corrida):
+            raise ValueError("--menu-nativo exige --teclado manual ou --corrida automatica")
+        if args.sonda_falar or args.simular_evento or args.corte:
+            raise ValueError("--menu-nativo e incompativel com sonda, simulacao ou corte")
     if args.simular_evento and (not args.mundo or not args.corrida or args.sonda_falar):
-        parser.error("--simular-evento exige --mundo --corrida sem sonda")
+        raise ValueError("--simular-evento exige --mundo --corrida sem sonda")
     if args.sonda_falar and (not args.corrida or not args.direcao or args.sem_fala):
-        parser.error("--sonda-falar exige --corrida --direcao sem --sem-fala")
+        raise ValueError("--sonda-falar exige --corrida --direcao sem --sem-fala")
     if args.teclado:
-        if args.corte or args.corrida:
-            parser.error("o modo manual nao injeta cortes ou corridas")
+        if args.corte:
+            raise ValueError("o modo manual nao injeta cortes")
         args.combinado = True
-        print("P1: setas | P2: I/J/K/L | Aguarde os dois avisos pronto. Ctrl+C encerra com restauracao.", flush=True)
     if args.corrida and (not args.combinado or args.corte):
-        parser.error("--corrida exige --combinado sem cortes")
+        raise ValueError("--corrida exige --combinado sem cortes")
     if args.acompanhar and not args.aproximar:
-        parser.error("--acompanhar exige --aproximar")
+        raise ValueError("--acompanhar exige --aproximar")
     if args.direcao and not args.combinado:
-        parser.error("--direcao exige --combinado")
+        raise ValueError("--direcao exige --combinado")
     if args.sem_fala and not args.combinado:
-        parser.error("--sem-fala exige --combinado")
+        raise ValueError("--sem-fala exige --combinado")
     if args.aproximar and not args.combinado:
-        parser.error("--aproximar exige --combinado")
+        raise ValueError("--aproximar exige --combinado")
+
+
+def main():
+    parser = montar_parser()
+    args = parser.parse_args()
+    try:
+        validar(args)
+    except ValueError as erro:
+        parser.error(str(erro))
+    if args.teclado:
+        print("P1: setas | P2: I/J/K/L | Aguarde os dois avisos pronto. Ctrl+C encerra com restauracao.", flush=True)
+        if args.menu_nativo:
+            print("Menu nativo: P1 M abre / N volta | P2 U abre / O volta.", flush=True)
     pasta = bancada.RAIZ / "00-comum/evidencias/t114b" / str(time.time_ns())
     pasta.mkdir(parents=True)
     print(pasta, flush=True)

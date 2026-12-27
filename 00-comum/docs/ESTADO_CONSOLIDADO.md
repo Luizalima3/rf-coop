@@ -97,9 +97,14 @@
 - **EV-32** — Duas cópias isoladas abriram e fecharam o menu após repor
   a chamada nativa em 0x800F35E8 no s05. Movimento confirmado na segunda.
   O iniciador oferece M para experimentar a correção e S para o modo anterior.
-- **Próxima entrega** — validar a saída na dupla e medir uma cutscene real,
-  identificar ID e etapa. Também confirmar ausência do aviso perto do
-  parceiro e verificar interações com NPCs comuns.
+  Integração offline da dupla manual concluída (CLI `--teclado --menu-nativo`,
+  lançador S/M/N, janela RSP e barreira com fakes); **a validação em dois
+  Dolphins segue pendente de autorização explícita** — procedimento pronto
+  no relatório de relógio/eventos.
+- **Próxima entrega** — executar a validação runtime autorizada do menu em
+  dupla (P1/P2, suspensão e retomada sem comando antigo) e medir uma
+  cutscene real somente-leitura, identificar ID e etapa. Também confirmar
+  ausência do aviso perto do parceiro e verificar interações com NPCs comuns.
   Ver [limites e critérios](planos/PLANO_T114B_ANIMACAO_REMOTA.md) e
   [runtime-1](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md). LAN, T115 e
   progressão compartilhada permanecem pendentes.

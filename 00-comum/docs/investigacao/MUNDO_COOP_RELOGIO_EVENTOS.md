@@ -315,9 +315,72 @@ Em Jogar_Dupla_Local.cmd, S preserva o modo anterior. M ativa
 `--menu-nativo` na dupla local com proteção de mundo. P1 usa M para
 abrir e N para voltar. P2 usa U e O. Os botões correspondem a Start/+
 e B. O movimento remoto aguarda os dois jogos voltarem a ficar livres.
-Os perfis temporários e a restauração foram testados offline. Ainda
-falta validar os dois processos juntos com o menu, incluindo retomada
-com pacote novo e ausência de interferência em movimento ou animação.
+
+### EV-32 · Integração offline da dupla manual (pré-runtime)
+
+A divergência era só de CLI/lançador: `--menu-nativo` exigia `--corrida`
+e `--teclado` rejeita `--corrida`, embora `menu_s05.controles` (M/N e
+U/O) e a criação de `JanelaMenu` no harness já existissem. A validação
+em `dupla_motion_s05.validar` agora aceita o manual com menu
+(`--dupla-autorizada --teclado --mundo --menu-nativo --aproximar
+--acompanhar --direcao --sem-fala`), preserva o automatizado com
+corrida e mantém as recusas: menu sem `--mundo`, menu sem manual nem
+corrida, menu com sonda/simulação/corte, manual com corrida/corte.
+O lançador pergunta S (modo atual), M (experimental) ou N (cancelar);
+o `menu_s05.controles` temporário mapeia os botões no perfil do
+Dolphin — nenhuma tecla é injetada no Windows. `test_menu_dupla_ev32.py`
+cobre CLI, lançador, controles dos dois lados, `JanelaMenu` com RSP e
+memória falsos (patch só entre `0x800FAB6C` e `0x800F9E14`, restauração
+em saída normal/exceção, breakpoint inesperado, perda do RSP, PID
+divergente) e o fluxo integrado com `BarreiraMundo` (menu de um lado
+ou dos dois, quadro congelado, pacote em trânsito descartado, três
+amostras estáveis e sequência nova para retomar).
+
+A limpeza no harness segue pausada e conferida: motion na pausa final
+confirmada, depois direção, interação, menu e condução (desfazimento
+em ordem inversa do registro). Se a pausa final não for confirmada,
+nenhum rollback é declarado. **Nada disto é prova dinâmica**: menu em
+dupla com dois Dolphins continua pendente de autorização explícita.
+
+### Procedimento para a validação runtime autorizada
+
+1. Autorização explícita nesta sessão; nunca o Dolphin pessoal do
+   usuário. Lançar `Jogar_Dupla_Local.cmd`, modo **M**. Registrar os
+   PIDs de `boot` (um por lado), o diretório de evidência e os backups
+   `menu_<PID>_*.json` (endereço `0x800F35E8`, hex `48314a18`).
+2. Aguardar os dois avisos `pronto` e o hash do s05
+   (`7759d981…fda7954`) antes/depois, nos dois processos.
+3. P1 abre com **M** e fecha com **N**; repetir com P2 (**U/O**) e, por
+   último, os dois abertos. A cada abertura conferir nos logs:
+   breakpoint esperado (`0x800FAB6C` e depois `0x800F9E14`), modo 8,
+   cena 12, patch nativo só durante a construção do painel.
+4. Com o menu aberto, o parceiro local move-se, mas o puppet não
+   publica posição/motion novos (`mundo=menu`, `publicado` vazio) e
+   nenhum comando antigo é reaplicado; após fechar, exigir três
+   amostras estáveis dos dois lados e sequência maior que o piso
+   anunciado, com movimento retomando nos dois sentidos.
+5. Interromper sem declarar sucesso se houver PID divergente,
+   breakpoint inesperado/perdido, resposta inesperada do RSP ou
+   identidade alterada. Ao fim, `rollback_menu`, remoção dos dois
+   breakpoints, `rollback_ok` das demais regiões e `fim`
+   `s05_intacto=true` nos dois lados; não fechar as janelas durante a
+   restauração.
+
+### Lacunas para cutscene real (EV-30/EV-31)
+
+Sinais atuais separam menu (modo 8; painel tipo `0x80360548` em
+`0x80360478`, primeiro selecionado, conclusão em `+0xC94`) e interação
+ativa (`0x805711EC=1` com controle bloqueado e vínculo recíproco
+ator↔registro, EV-26/27), mas **não** distinguem diálogo normal de
+cutscene narrativa: ID do evento, etapa do script, escolha e
+finalização seguem sem sinal identificado. Não forçar `+0xC94`, não
+avançar etapa, não pressionar confirmação automaticamente e não
+atribuir ID sem evidência. A próxima captura é somente leitura
+(`SessaoLeitura`), na mesma área, correlacionando no tempo caminhada,
+menu aberto/fechado, diálogo com NPC e uma cutscene real disparada
+pelo jogador humano, registrando frame/modo/controle/interação/alvo,
+painel e calendário para classificar cada caso antes de qualquer
+atuação.
 
 ## Próxima prova
 

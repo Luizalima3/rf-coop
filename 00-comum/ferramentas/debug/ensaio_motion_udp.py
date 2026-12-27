@@ -172,6 +172,7 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
         limites = {k: limite_motion(d, NPC, k) for k in (0, 11, 12, 27)}
         log("limites", valores=limites)
         exigir(min(limites.values()) > 27, "tabela invalida")
+        exigir(not menu or (dupla and dupla.combinado), "menu exige conducao combinada")
         with socket.create_connection(("127.0.0.1", porta), 5) as rsp, ExitStack() as pilha:
             rodando = False
             if dupla and dupla.combinado:
@@ -253,20 +254,26 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                 raise
             finally:
                 if rodando:
-                    rsp.sendall(b"\x03")
-                    if menu:
-                        dupla.janela_menu.coleta.ler_pausa(rsp, log)
-                    else:
-                        resposta = b""
-                        while len(resposta) < 128:
-                            parte = rsp.recv(128)
-                            if not parte:
-                                break
-                            resposta += parte
-                            if b"$T" in resposta or b"$S" in resposta:
-                                break
-                        log("pausa", resposta=resposta.hex())
-                        exigir(b"$T" in resposta or b"$S" in resposta, "pausa nao confirmada")
+                    try:
+                        rsp.sendall(b"\x03")
+                        if menu:
+                            dupla.janela_menu.coleta.ler_pausa(rsp, log)
+                        else:
+                            resposta = b""
+                            while len(resposta) < 128:
+                                parte = rsp.recv(128)
+                                if not parte:
+                                    break
+                                resposta += parte
+                                if b"$T" in resposta or b"$S" in resposta:
+                                    break
+                            log("pausa", resposta=resposta.hex())
+                            exigir(b"$T" in resposta or b"$S" in resposta, "pausa nao confirmada")
+                    except Exception as erro_pausa:
+                        # Sem pausa conferida nao ha rollback seguro: os
+                        # callbacks de restauracao recusam e a copia termina.
+                        log("pausa_final_nao_confirmada", erro=repr(erro_pausa))
+                        raise RuntimeError("pausa final nao confirmada; rollback nao declarado") from erro_pausa
                 frame = cave.u32(d, ep.FRAME)
                 time.sleep(.2)
                 exigir(d.get_pid() == proc.pid and cave.u32(d, ep.FRAME) == frame, "PID ou pausa")

@@ -16,7 +16,7 @@
 - No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
 - Slot 7 não está confirmado como jogador. Segundo Player Object suspenso.
 - Travessia pousada → exterior do s05: ensaio automatizado com reconstrução por lado; retorno e repetição segura **não demonstrados**. `REUTILIZACAO_SLOT5_COMPROVADA = False`.
-- Próxima tarefa (roadmap §5) — [cutscene, menu e tempo](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md). Adiar ataque até provar o ator, o ID e o isolamento do grupo.
+- Próxima tarefa (roadmap §5) — [cutscene, menu e tempo](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md): menu nativo em dupla já integrado offline (EV-32/offline), falta a validação runtime autorizada em dois Dolphins e a captura somente-leitura de cutscene real (ID/etapa/escolha). Adiar ataque até provar o ator, o ID e o isolamento do grupo.
 
 ## Como retomar
 

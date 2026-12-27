@@ -155,8 +155,12 @@ proximidade. EV-26 identificou a troca de alvo. EV-27 validou o vínculo
 na dupla. EV-30 aponta abertura incompleta do painel. Isolar as chamadas
 finais da inicialização, validar saída e distinguir diálogo de cena narrativa.
 EV-31 descartou falta de trilhas. EV-32 confirmou a correção do menu
-isoladamente. Verificar na dupla a suspensão, a saída e o descarte de
-comandos antigos antes de adotar a correção por padrão.
+isoladamente e a integração offline da dupla manual (CLI, lançador
+S/M/N, janela RSP falsa e barreira de mundo). Verificar na dupla, em
+runtime autorizado e com o procedimento registrado, a suspensão, a
+saída e o descarte de comandos antigos antes de adotar a correção por
+padrão. Para cutscene real, falta captura somente-leitura que
+identifique ID, etapa, escolha e finalização (não forçar `+0xC94`).
 Manter a validação visual da dupla como pendência de E3.
 
 ### Pendências de T114b

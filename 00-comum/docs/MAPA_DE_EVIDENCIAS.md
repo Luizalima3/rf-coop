@@ -164,6 +164,14 @@ O desvio antigo foi executado durante a abertura. Repor a chamada original
 permitiu inicialização e retorno em 2/2 sessões isoladas. Restauração
 confirmada. Integração bilateral ainda experimental.
 
+**EV-32/offline · C.** `test_menu_dupla_ev32.py` cobre a combinação manual
+`--teclado --mundo --menu-nativo` (e as recusas), o lançador S/M/N sem
+injeção de teclas, os controles M/N e U/O, `JanelaMenu` com RSP/memória
+falsos (patch só na construção do painel; restauração em exceção, perda
+do RSP e PID divergente) e o fluxo com `BarreiraMundo` (pacote em trânsito
+descartado, três amostras estáveis, sequência nova). **P** para a prova
+em dois Dolphins — não declarar menu em dupla comprovado só com fakes.
+
 ## 5. Pendentes que bloqueiam (resumo)
 
 EV-05 (E2E causal delta com humano) · EV-07/EV-08 (produtor do delta) · EV-09 (instante de apresentação) ·
