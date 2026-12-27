@@ -200,3 +200,5 @@ continuar→remover→pausar (`menu_s05._remover`).
 EV-05 (E2E causal delta com humano) · EV-07/EV-08 (produtor do delta) · EV-09 (instante de apresentação) ·
 EV-13 (isolamento de grupo) · EV-17 (reconstrução) ·
 EV-19 (reuso do slot 5). Detalhe e prioridade em `ROADMAP_DO_PRODUTO.md` §3.
+Catálogo de mecânicas e plano de sincronização (proposta, sem novas
+evidências): `PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md`.

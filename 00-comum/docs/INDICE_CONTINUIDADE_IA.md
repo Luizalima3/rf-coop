@@ -20,7 +20,7 @@
 
 ## Como retomar
 
-1. Leia o bloco "Estado atual vigente" do [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md). Consulte a [visão](VISAO_DO_PRODUTO.md), o [roadmap §5](ROADMAP_DO_PRODUTO.md) e o [mapa de evidências](MAPA_DE_EVIDENCIAS.md).
+1. Leia o bloco "Estado atual vigente" do [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md). Consulte a [visão](VISAO_DO_PRODUTO.md), o [roadmap §5](ROADMAP_DO_PRODUTO.md), o [mapa de evidências](MAPA_DE_EVIDENCIAS.md) e o [catálogo de mecânicas + plano multiplayer](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) (proposta).
 2. Regras de sessão: [AGENTS.md da raiz](../../AGENTS.md) (autorizações antigas não valem; nenhuma escrita sem autorização explícita nesta sessão).
 3. Histórico cronológico de T52–T108: [`../historico/HISTORICO_CONTINUIDADE_IA.md`](../historico/HISTORICO_CONTINUIDADE_IA.md) — **todos os registros ali são históricos**.
 4. Antes de qualquer operação no Dolphin ou escrita em memória, confirme autorização explícita do usuário **nesta sessão**.

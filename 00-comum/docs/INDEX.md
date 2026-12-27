@@ -25,6 +25,7 @@
 | [ROADMAP_DO_PRODUTO.md](ROADMAP_DO_PRODUTO.md) | Epics, bloqueios, critérios, próxima tarefa |
 | [ARQUITETURA_E_DECISOES.md](ARQUITETURA_E_DECISOES.md) | Arquitetura vigente + registro de decisões |
 | [MAPA_DE_EVIDENCIAS.md](MAPA_DE_EVIDENCIAS.md) | Afirmações técnicas classificadas C/D/H/R/P |
+| [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) | Catálogo de mecânicas do RFF + arquitetura de sincronização proposta + plano por fases (fonte única de planejamento multiplayer) |
 | [INDICE_CONTINUIDADE_IA.md](INDICE_CONTINUIDADE_IA.md) | Retomada rápida por IA + erros a não repetir |
 | [INDEX.md](INDEX.md) | Este arquivo |
 

@@ -83,6 +83,8 @@ histórica.
 ### Indefinido (sem decisão registrada)
 
 - Qual instância é autoridade para mundo, calendário, inventário e eventos.
+  Proposta em avaliação (coordenador de sessão com autoridade por sistema):
+  [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS §3](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md).
 - Como os dois jogadores entram numa cena juntos e como sair/reentrar.
 - HUD e câmera para duas pessoas na mesma cena.
 

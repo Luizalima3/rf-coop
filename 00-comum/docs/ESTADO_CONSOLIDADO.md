@@ -106,7 +106,9 @@
 - **Próxima entrega** — confirmar visualmente o menu em dupla no modo
   manual (M/N e U/O); medir uma cutscene real somente-leitura,
   identificar ID e etapa. Também confirmar ausência do aviso perto do
-  parceiro e verificar interações com NPCs comuns.
+  parceiro e verificar interações com NPCs comuns. Catálogo completo de
+  mecânicas e plano de sincronização por fases (proposta):
+  [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md).
   Ver [limites e critérios](planos/PLANO_T114B_ANIMACAO_REMOTA.md) e
   [runtime-1](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md). LAN, T115 e
   progressão compartilhada permanecem pendentes.

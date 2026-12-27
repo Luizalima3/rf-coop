@@ -148,6 +148,11 @@ entrou no repositório como código — são leitura de desenho, não dependênc
 
 ## 5. Próxima entrega — eventos e relógio no cooperativo
 
+> Catálogo completo de mecânicas, arquitetura de sincronização proposta e
+> plano por fases (Fases 1–8): [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md).
+> Este roadmap continua sendo a fonte única de sequência; o catálogo não
+> cria tarefas por si só (gate do §6).
+
 [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md) demonstram ajuste
 de relógio no exterior e bloqueio de presença por evento simulado na casa.
 EV-24 identificou a entrada no menu. EV-25 separou interação ativa de
