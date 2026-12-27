@@ -125,7 +125,7 @@ class Lado:
         barreira_mundo = mundo.BarreiraMundo(self.lado)
         estado_anterior = None
         duracao = 72 if manual or self.corrida else (100 if self.combinado else 52)
-        if self.menu and self.corrida:
+        if self.menu and (self.corrida or manual):
             duracao = 120
         while time.monotonic() - inicio < duracao:
             if self.menu:
@@ -296,7 +296,7 @@ def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproxim
 def montar_parser():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dupla-autorizada", action="store_true", required=True)
-    parser.add_argument("--teclado", action="store_true", help="duas pessoas, setas e I/J/K/L, 72 segundos")
+    parser.add_argument("--teclado", action="store_true", help="duas pessoas, setas e I/J/K/L, 72 segundos (120 com menu)")
     parser.add_argument("--mundo", action="store_true", help="suspender parceiro em transicoes ou divergencia")
     parser.add_argument("--simular-evento", action="store_true", help="sinal sintetico na ponte por quatro segundos")
     parser.add_argument("--corrida", action="store_true", help="corridas laterais automaticas de teste")

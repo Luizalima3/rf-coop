@@ -26,11 +26,11 @@ timeline
     section Identificação do corpo (T108-T113)
         T111 movimento→raiz→FIFO no s05 : forte evidência
         T112 entradas 57/58 corpo e roupa : confirmado no s05
-        T113 seleção nativa de motion por ator : delimitada, controle remoto pendente
+        T113 seleção nativa de motion por ator : delimitada no s05 (controle remoto tratado em T114b)
     section Presença completa (Nível 1)
         T114a motion do puppet com fonte controlada : comprovada
         T114b cave local e integração offline : demonstradas separadamente
-        T114b runtime-2 : dupla automatizada no s05
+        T114b runtime-2 e menu EV-32 : dupla automatizada no s05 (humano/LAN pendentes)
         Ciclos de cena e reconexão : pendente
     section Gameplay (Nível 2)
         Autoridade de mundo : P1 para tempo, eventos pendentes
@@ -101,10 +101,10 @@ commit sem relatório completo, o estado é **parcial por construção**.
 |---|---|
 | Objetivo | Itens, combate, diálogos, eventos e progressão compartilhados com autoridade definida |
 | Estado | **Provas locais iniciadas** |
-| Evidências | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), T97-B offline |
-| Dependências | E3 para integração completa, ADR-08 parcial |
-| Bloqueio | Identificação de eventos e reconciliação de progresso. Isolamento de grupo de `DAT_8049B004` não provado |
-| Próxima ação | Validar a saída do menu e distinguir diálogo e cutscene. Integrar a correção de tempo ao exterior jogável |
+| Evidências | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-32](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md) (menu em dupla automatizada), T97-B offline |
+| Dependências | E3 fechado para integração completa, ADR-08 parcial |
+| Bloqueio | Identificação de eventos/cutscenes reais e reconciliação de progresso. Isolamento de grupo de `DAT_8049B004` não provado |
+| Próxima ação | Confirmar visualmente a saída do menu com controle humano (roteiro EV-32), medir uma cutscene real somente leitura (ID, etapa, escolha, fim) para distinguir diálogo e cutscene, e integrar a correção de tempo ao exterior jogável |
 | Critério de conclusão | Um sistema vertical (ex.: item visível na mão do outro jogador) de ponta a ponta com autoridade documentada |
 
 ### E6 — Estabilidade, empacotamento e distribuição
@@ -113,7 +113,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 |---|---|
 | Objetivo | Mod instalável, atualizado e recuperável por terceiros |
 | Estado | **Não iniciado** |
-| Evidências | Suíte offline com CI verde no runner limpo (run `52069901059`: **1.406 passed + 11 skipped** — recursos proprietários/toolchain ausentes no runner); local com jogo+toolchain na mesma base: 1.417 passed, 0 skipped — base de regressão |
+| Evidências | CI verde no runner limpo em `52069901059` (base anterior aos testes do verificador EV-32): **1.406 passed + 11 skipped** — os 11 skipped são testes dependentes de binários proprietários/devkitPPC ausentes no runner, não falhas (`1.417` na mesma base local); suíte local atual (`HEAD` `82b90f61`, verificada em 27/12/2026 com `python -m pytest tests -q -rs` em `00-comum/ferramentas`): **1.429 passed, 0 failed, 0 skipped** (inclui os testes adicionais do verificador de menu EV-32 de `e3acdc52`) — base de regressão |
 | Dependências | E3-E5 |
 | Bloqueio | Sem release, instalador ou canal de distribuição |
 | Próxima ação | Definido apenas quando E3 fechar |

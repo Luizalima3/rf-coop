@@ -1,32 +1,98 @@
 # Estado consolidado do RF-Coop
 
-## Estado atual vigente (fonte única — reorganização de 26/12/2026)
+## Estado atual vigente (fonte única — atualizado em 27/12/2026)
 
 > **Leia este bloco primeiro.** Ele prevalece sobre qualquer registro datado.
-> O histórico completo de tarefas foi preservado em
-> [`00-comum/historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md`](../historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md). Visão de produto:
-> [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · Roadmap:
-> [ROADMAP_DO_PRODUTO](ROADMAP_DO_PRODUTO.md) · Evidências:
-> [MAPA_DE_EVIDENCIAS](MAPA_DE_EVIDENCIAS.md) · Arquitetura:
-> [ARQUITETURA_E_DECISOES](ARQUITETURA_E_DECISOES.md).
+> O histórico completo anterior à reorganização foi preservado em
+> [`00-comum/historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md`](../historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md).
+> Hierarquia completa: [MAPA_DE_EVIDENCIAS](MAPA_DE_EVIDENCIAS.md) ·
+> [ROADMAP_DO_PRODUTO](ROADMAP_DO_PRODUTO.md) ·
+> [ARQUITETURA_E_DECISOES](ARQUITETURA_E_DECISOES.md) ·
+> [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
+> [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
 - **Onde estamos:** Nível 1 (co-op de presença) em andamento, epic E3. Dois Dolphins
-  trocam posição/orientação/pose por UDP; o remoto é um puppet NPC no slot 5.
-- **O que funciona:** transporte e sessão RFCP; condução delta em 1 instância
-  (T92/T93); guardas fail-closed; suíte offline com CI verde no runner limpo,
-  run `52069901059`: **1.406 passed + 11 skipped** (recursos proprietários e
-  toolchain ausentes no runner). Local, com jogo e toolchain presentes:
-  **1.429 passed, 0 skipped** (inclui os testes do verificador de menu).
-  As contagens diferem só pelos recursos proprietários que nunca entram no Git.
-- **Corpo/movimento (s05):** slot 0 é a referência local de movimento; sua raiz
-  é dona das geometrias enviadas ao FIFO (T111), corpo = entrada 57 e roupa =
-  entrada 58 (T112); seleção nativa de motion é por ator, com raiz própria
-  por ator (T113). E2 demonstrou o transporte de delta em duas instâncias
-  automatizadas. A T114a demonstrou seleção isolada e a T114b runtime-1
-  comprovou a cave com driver local, sem depurador.
+  independentes trocam posição, direção, pose e motion nativo por UDP
+  (Memory-Sync); o jogador remoto é representado por um **puppet NPC no slot 5**
+  (`PC00N` no estado experimental `s05`), não por um segundo Player Object nativo.
+- **Suíte offline e CI:** CI verde no runner limpo em run `52069901059` (base
+  anterior aos testes do verificador de menu EV-32): **1.406 passed + 11 skipped**
+  (os 11 testes ignorados no runner exigem recursos proprietários ou toolchain
+  ausentes no Git; na mesma base local com jogo + toolchain eram **1.417 passed**).
+  Na base local atual (`HEAD` `82b90f61`, verificada em 27/12/2026 via
+  `python -m pytest tests -q -rs` em `00-comum/ferramentas/`): **1.429 passed,
+  0 failed, 0 skipped** (inclui os testes adicionais do verificador de menu EV-32).
+- **O que já está demonstrado (provas automatizadas e isoladas):**
+  - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
+    fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado
+    em duas instâncias na mesma máquina com **0 sequências absolutas** e
+    correlação ≥ 0,9955 (EV-05c, `ponte/casa_c2a109e5afe4`); travessia
+    pousada→exterior experimental só de ida (EV-18).
+  - **Corpo e motion nativo (T111–T114a, T114b runtime-1):** slot 0 é a
+    referência local de movimento e dono das geometrias enviadas ao FIFO no
+    `s05` (T111/T112); seleção nativa por ator com raiz própria (T113); motion
+    isolado comandável no slot 5 (T114a) e cave com driver local sem depurador
+    (T114b runtime-1).
+  - **Dupla automatizada no `s05` (EV-11i/j/k/m/n/o):** [dois Dolphins locais em loopback](investigacao/T114B_RUNTIME2_DUPLA.md)
+    trocaram motion nativo real por UDP (238 consumos em EV-11i); combinaram
+    delta + motion com cortes e retomadas (879 deltas e 226 motions em EV-11j;
+    uma tentativa anterior interrompida sem rollback confirmado, segunda
+    restaurada); reduziram a espera inicial (`--aproximar`, EV-11k: 39,05 →
+    11,45 s em média); corrigiram acompanhamento em corrida (`--acompanhar`,
+    EV-11m: erro XZ p95 92,01/96,60 → 16,62/<0,01); habilitaram direção remota
+    (`--direcao`, EV-11n: 227/227 amostras em RAM dentro de 1°); e bloquearam a
+    seleção de conversa do parceiro (`--sem-fala`, EV-11o: 0 seleções em 969
+    quadros). A geração experimental vale só para processos novos desta bancada.
+  - **Menu nativo em dupla (EV-32, automatizado):** duas cópias isoladas
+    abriram/fecharam o menu após repor `0x800F35E8` no `s05`. Com a arena das
+    caves realocada de `0x8040D200–0x8040DA00` para `0x80800000` (AUX
+    `0x80800000`, condução `0x80800400`, motion `0x80800600`), a sessão
+    automatizada `1798353110687694700` **passou no verificador nos dois lados**
+    (`medir_menu`: suspensão sem publicação durante o menu de P1 e P2,
+    descarte de comandos antigos, estabilização ≥ 3 amostras, retomada com
+    sequência nova, 35 consumos de motion por lado, rollbacks e `s05` intactos).
+  - **Relógio e eventos (ensaios locais, EV-22..EV-28):** P1 como referência de
+    tempo no exterior (EV-22, desvio p95 de 3/30 de minuto) e barreira de
+    suspensão em casa por eventos simulados, menu e interação (EV-23..EV-28).
+- **O que não funciona / limitações atuais (o avanço automatizado NÃO elimina estas barreiras):**
+  - **Controle manual humano e confirmação visual pendentes:** EV-11l observou
+    deslizamento com teclado antes da correção de acompanhamento; nem EV-11m/n/o
+    nem o menu em dupla EV-32 (`--menu-nativo`, M/N e U/O) têm confirmação
+    visual/manual com duas pessoas jogando.
+  - **Apenas na mesma máquina (loopback):** LAN entre dois computadores segue
+    pendente.
+  - **Ciclo de vida e reuso bloqueados:** `REUTILIZACAO_SLOT5_COMPROVADA = False`;
+    travessia só de ida; reconstrução pós-despawn (`1/1/0 → 2/2/1`) não medida;
+    caves de pose (`0x8040C000`) continuam fora do suporte a menu.
+  - **Cutscenes reais e gameplay ausentes:** sinais atuais ainda não
+    distinguem diálogo comum de cutscene narrativa real; mundos e saves são
+    independentes (sem autoridade de mundo); ataque, itens, inventário,
+    agricultura, Runeys, fabricação e progressão compartilhada não foram
+    implementados; segundo Player Object em um único Dolphin segue suspenso
+    (ADR-01).
+- **Próxima entrega:**
+  1. Executar a prova humana/visual em duas cópias temporárias com autorização
+     explícita (`Jogar_Dupla_Local.cmd`, modo M) conforme o
+     [roteiro de EV-32](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#roteiro-da-prova-humana-seguinte-n%C3%A3o-executada),
+     conferindo fluidez visual, orientação, ausência de fala no parceiro, NPCs
+     comuns e abertura/saída de menu;
+  2. Realizar captura somente leitura (`SessaoLeitura`) de uma cutscene real
+     para identificar ID, etapa, escolha e fim.
+  Catálogo completo de mecânicas e plano por fases (propostas em avaliação):
+  [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md).
+  Limites de T114b e LAN/T115: [PLANO_T114B_ANIMACAO_REMOTA](planos/PLANO_T114B_ANIMACAO_REMOTA.md)
+  e [ROADMAP_DO_PRODUTO](ROADMAP_DO_PRODUTO.md).
+
+### Etapas anteriores de T114b e evidências de apoio (histórico preservado — superadas em dupla automatizada por EV-11i/j e EV-32)
+
+> Nas tentativas intermediárias abaixo (EV-11d a EV-11h), a emissão remota real
+> entre duas instâncias **ainda estava bloqueada**; elas permanecem registradas
+> porque provaram em separado RFCP V3, guarda de fábrica do slot 0 e cave em 1
+> instância antes da comprovação em dois Dolphins automatizados (EV-11i/j/EV-32).
+
 - **T114b offline (EV-11d)** — RFCP V3 opt-in, posição e motion do slot 0,
   UDP bidirecional de loopback e publicação em AUX+0x124 com memória falsa.
-  O consumidor simulado não prova execução PPC. O envio real permanece
+  O consumidor simulado não prova execução PPC. O envio real permaneceu
   bloqueado nas observações inicial e presumida do ator-fonte.
 - **Continuidade simulada (EV-11e)** — três ciclos por lado, 24 comandos
   via UDP e retorno a zero. O monitor exige nascimento posterior à abertura
@@ -35,83 +101,26 @@
 - **Fábrica do slot 0 (EV-11f)** — o teste UDP deriva as gerações de
   eventos simulados de limpeza do pool, construção, publicação e primeiro
   quadro com raiz válida. Os pontos foram conferidos no DOL. Falta observar
-  a execução real e detectar restaurações de estado fora da RAM emulada.
+  a execução real fora da bancada e detectar restaurações de estado fora da RAM emulada.
 - **T114b intermediária (EV-11g)** — [UDP até a cave real](investigacao/T114B_UDP_PPC.md)
   em um Dolphin com fonte sintética. 14 aplicações, três ciclos completos e
   rollback conferido. Espera de até 114 retraces. No corte ativo a validade
   foi zerada, mas o clipe continuou até novo comando na variante original.
 - **T114b por quadro (EV-11h)** — a variante experimental do s05 respondeu
   em 2 retraces nas 29 aplicações medidas. O NPC voltou ao repouso em 4
-  retraces após desativação, com retomada 11 → 0 confirmada. Uma instância
-  por vez, emissor sintético, sem instalação persistente. A prova entre
-  dois jogadores ainda depende do ciclo de vida da fonte real.
-- **O que não funciona / bloqueado:** `REUTILIZACAO_SLOT5_COMPROVADA = False`;
-  travessia só de ida; mundos/saves independentes (sem autoridade de mundo);
-  ataque/itens/diálogos não implementados; segundo Player Object suspenso.
-- **T114b runtime-2 automatizada (EV-11i)** — [dois Dolphins no s05](investigacao/T114B_RUNTIME2_DUPLA.md)
-  trocaram motion real via UDP local. Os 238 comandos consumidos tiveram
-  confirmação no slot 5 e ambos os cortes levaram a repouso e retomada.
-  A geração experimental vale só para processos novos desta bancada.
-- **EV-11j** — delta e motion juntos no s05 automatizado, 879 deltas e
-  226 comandos de animação. Dois cortes com repouso e retomada. Primeira
-  tentativa interrompida sem rollback confirmado, segunda restaurada.
-- **EV-11k** — [aproximação inicial](investigacao/T114B_RUNTIME2_DUPLA.md)
-  opcional na bancada combinada do s05. Espera média de 39,05 para 11,45 s.
-- **EV-11l/m** — [teclado local e corrida](investigacao/T114B_RUNTIME2_DUPLA.md).
-  Movimento humano bilateral com deslizamento observado. Acompanhamento
-  corrigido no iniciador experimental de 72 s, validado em corrida automática.
-- **EV-11n** — [direção remota](investigacao/T114B_RUNTIME2_DUPLA.md)
-  habilitada no iniciador local. Em RAM, 227/227 medições dentro de 1°.
-- **EV-11o** — usuário confirmou melhora da movimentação. [Exclusão do
-  parceiro da conversa](investigacao/T114B_RUNTIME2_DUPLA.md) ativa no
-  iniciador local. Zero seleções em 969 quadros com bloqueio no s05.
-- **EV-22/23** — [relógio e eventos](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).
-  P1 é referência de tempo na bancada externa. Desvio absoluto p95 de
-  3/30 de minuto após estabilização. Na casa, o iniciador suspende comandos
-  de presença durante divergências e sinais de ocupação. Sinal simulado
-  confirmado nos dois lados. Cutscene de história ainda não validada.
-- **EV-24** — A dupla local bloqueia a presença ao detectar menu, controle
-  bloqueado, ausência do jogador ou abertura. Entrada medida no s05 e
-  classificada em replay. Retomada validada apenas em teste automatizado.
-- **EV-25** — Duas interações nativas com retorno no s05. O modo local
-  distingue interação ativa de controle bloqueado. Barreira validada em
-  replay espelhado. Alvo diferente do registro conhecido de Bianca.
-- **EV-26** — A seleção pode trocar do slot 7 para o 5 antes da interação.
-  A proteção de fala exige o vínculo nos dois sentidos na carga,
-  durante a sessão e na restauração. EV-27 confirmou 650/650 quadros
-  na dupla s05, sem seleção do parceiro em 125 quadros próximos.
-- **EV-28** — A retomada local descarta também comandos em trânsito
-  pela sequência anunciada pelo emissor. Testado offline nos dois sentidos.
-- **EV-29** — Primeira pausa do menu durante busca de caminho de recurso.
-  Sem evidência de repetição ou falha de carregamento. Coletor revisado
-  para ler o aviso de pausa diretamente, validado offline.
-- **EV-30** — Em três gravações, a seleção inicial do painel ocorreu,
-  mas a conclusão da inicialização não foi observada. Isolar as chamadas
-  finais antes de testar novos botões.
-- **EV-31** — O primeiro componente do menu chegou à animação. Os 59
-  ossos receberam trilhas distintas em 556 leituras. Os retornos na pilha
-  não provam onde o jogo parou. Não alterar o esqueleto com essa evidência.
-- **EV-32** — Duas cópias isoladas abriram e fecharam o menu após repor
-  a chamada nativa em 0x800F35E8 no s05. Movimento confirmado na segunda.
-  O iniciador oferece M para experimentar a correção e S para o modo anterior.
-  Integração offline da dupla manual concluída (CLI `--teclado --menu-nativo`,
-  lançador S/M/N, janela RSP e barreira com fakes). A validação runtime
-  autorizada bloqueou primeiro na sobreposição cave×painel (o painel
-  zera `0x8040D200–0x8040DA00` e o retorno morria em `PPCHalt`); com a
-  arena realocada para `0x80800000`, a sessão em dupla **passou no
-  verificador nos dois lados** (registro 1798353110687694700): menu de
-  P1 e P2 sem publicação durante a suspensão, retomada com sequência
-  nova, 35 consumos de motion por lado, rollbacks e s05 intactos.
-  Resta a confirmação visual no modo manual com teclado humano.
-- **Próxima entrega** — confirmar visualmente o menu em dupla no modo
-  manual (M/N e U/O); medir uma cutscene real somente-leitura,
-  identificar ID e etapa. Também confirmar ausência do aviso perto do
-  parceiro e verificar interações com NPCs comuns. Catálogo completo de
-  mecânicas e plano de sincronização por fases (proposta):
-  [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md).
-  Ver [limites e critérios](planos/PLANO_T114B_ANIMACAO_REMOTA.md) e
-  [runtime-1](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md). LAN, T115 e
-  progressão compartilhada permanecem pendentes.
+  retraces após desativação, com retomada 11 → 0 confirmada (uma instância
+  por vez, emissor sintético, superada pela dupla EV-11i/j).
+- **EV-22/23** — [relógio e eventos](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md):
+  ajuste de fração no exterior por P1 (EV-22) e suspensão simulada na casa (EV-23).
+- **EV-24..EV-28** — [menu, interação e retomada](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md):
+  EV-24 classificou entrada no menu; EV-25 separou interação ativa de controle
+  bloqueado; EV-26 identificou troca de alvo (slot 7→5); EV-27 confirmou 650/650
+  quadros de vínculo recíproco na dupla s05; EV-28 testou descarte de pacotes em
+  trânsito no offline.
+- **EV-29..EV-31** — [diagnóstico pré-EV-32 da parada do menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md):
+  EV-29 observou primeira pausa em `0x80275E60`; EV-30 mostrou seleção inicial
+  sem conclusão; EV-31 confirmou animação e 59 trilhas distintas no 1º componente,
+  prelúdio à correção de `0x800F35E8` e realocação em `0x80800000` (EV-32).
 
 ## Histórico completo
 

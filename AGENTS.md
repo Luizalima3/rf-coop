@@ -6,7 +6,17 @@
 > [`ESTADO_CONSOLIDADO.md`](00-comum/docs/ESTADO_CONSOLIDADO.md). Ao concluir
 > uma tarefa, atualize o estado lá (e o mapa de evidências), nunca este cabeçalho.
 
-**Documentos centrais:** [VISAO_DO_PRODUTO.md](00-comum/docs/VISAO_DO_PRODUTO.md) · [ROADMAP_DO_PRODUTO.md](00-comum/docs/ROADMAP_DO_PRODUTO.md) (epics, bloqueios, próxima tarefa e critério para novas investigações) · [MAPA_DE_EVIDENCIAS.md](00-comum/docs/MAPA_DE_EVIDENCIAS.md) · [ARQUITETURA_E_DECISOES.md](00-comum/docs/ARQUITETURA_E_DECISOES.md) · [Índice da documentação](00-comum/docs/INDEX.md). [Regras anteriores (histórico)](00-comum/docs/investigacao/HISTORICO_REGRAS_ATE_T93.md).
+**Documentos centrais e hierarquia oficial:**
+
+1. [ESTADO_CONSOLIDADO.md](00-comum/docs/ESTADO_CONSOLIDADO.md) — **o que está demonstrado agora** (estado técnico vigente no bloco do topo).
+2. [MAPA_DE_EVIDENCIAS.md](00-comum/docs/MAPA_DE_EVIDENCIAS.md) — **quais evidências sustentam cada afirmação** (com classificação C/D/H/R/P e limites).
+3. [ROADMAP_DO_PRODUTO.md](00-comum/docs/ROADMAP_DO_PRODUTO.md) — **sequência das entregas**, epics, bloqueios e **gate para novas investigações (§6)**.
+4. [ARQUITETURA_E_DECISOES.md](00-comum/docs/ARQUITETURA_E_DECISOES.md) — **arquitetura vigente e decisões aprovadas** (ADRs).
+5. [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md](00-comum/docs/PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) — **inventário das mecânicas e propostas de sincronização futura** *(uma proposta deste catálogo não é automaticamente uma decisão arquitetural aprovada nem cria tarefa sem passar pelos ADRs e pelo gate do roadmap)*.
+6. [VISAO_DO_PRODUTO.md](00-comum/docs/VISAO_DO_PRODUTO.md) — **objetivo e critérios do produto** (níveis 1–3).
+7. [INDEX.md](00-comum/docs/INDEX.md) — **navegação** da documentação.
+
+Registro histórico de regras anteriores: [Regras anteriores (histórico)](00-comum/docs/investigacao/HISTORICO_REGRAS_ATE_T93.md).
 
 **Guardas permanentes:** o slot 5 é representação experimental — **consulte o
 `ESTADO_CONSOLIDADO.md` antes de assumir qualquer reusabilidade dele** (o

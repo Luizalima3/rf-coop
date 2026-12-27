@@ -2,7 +2,7 @@
 setlocal
 pushd "%~dp0..\..\.." || exit /b 1
 title RF-Coop - Dupla local experimental
-echo RF-Coop  /  Casa s05  /  72 segundos
+echo RF-Coop  /  Casa s05  /  72 segundos (120 com menu no modo M)
 echo.
 echo Jogador 1: setas       Jogador 2: I J K L
 echo Aguarde os dois avisos "pronto". Evite a porta.

@@ -20,11 +20,11 @@
 
 | Componente | Responsabilidade | Fonte no repo | Limitação conhecida |
 |---|---|---|---|
-| Dolphin (×2) | Executa o jogo; mundos/saves independentes | perfis em `02-implementacao/C-dolphin/perfis/` | Sem autoridade de mundo compartilhada |
-| `endpoint_coop.py` | Lê posição local autoritativa; recebe/valida pacotes (origem, sessão, sequência, atraso); publica na instância remota | `02-implementacao/C-dolphin/ponte-real/` | Não cria o puppet; E2E automatizado provado (EV-05c), humano/LAN pendentes |
-| RFCP (V1 padrão, V2 e V3 opcionais) | V2 exige epoch. V3 inclui motion e vincula a sessão ao primeiro par de gerações aceito | `02-implementacao/C-dolphin/ponte-real/protocolo_coop.py` | V3 em loopback com fonte sintética e um Dolphin |
-| Motion do slot 5 | O receptor confere a cave e os dois limites nativos. A sequência publicada identifica a mudança de índice. Pacotes iguais renovam o prazo no receptor | `ponte-real/motion_rfcp.py` e `debug/driver_motion_slot5.py` | [UDP até PPC](investigacao/T114B_UDP_PPC.md). Runtime-2 pendente |
-| Cave de condução T92/T93 | Integra delta no pipeline nativo do puppet, 1× por sequência, timeout para | `caves_hooks/instalar_conducao_puppet.py` | Validada em 1 instância com driver |
+| Dolphin (×2) | Executa o jogo; mundos/saves independentes | perfis em `02-implementacao/C-dolphin/perfis/` | Sem autoridade de mundo compartilhada; todas as provas atuais em loopback na mesma máquina (LAN pendente) |
+| `endpoint_coop.py` | Lê posição local autoritativa; recebe/valida pacotes (origem, sessão, sequência, atraso); publica na instância remota | `02-implementacao/C-dolphin/ponte-real/` | Não cria o puppet; E2E automatizado provado (EV-05c, EV-11j, EV-32), controle humano e LAN pendentes |
+| RFCP (V1 padrão, V2 e V3 opcionais) | V2 exige epoch. V3 inclui motion (+ extensão local opcional de direção `--direcao`) e vincula a sessão ao primeiro par de gerações aceito | `02-implementacao/C-dolphin/ponte-real/protocolo_coop.py` | Testado inicialmente em loopback com fonte sintética em 1 Dolphin (`T114B_UDP_PPC.md`); V3 + direção comprovados depois em **dupla automatizada local** com dois Dolphins no `s05` (EV-11i/j/n, EV-32). Controle humano e LAN seguem pendentes |
+| Motion do slot 5 | O receptor confere a cave e os dois limites nativos. A sequência publicada identifica a mudança de índice. Pacotes iguais renovam o prazo no receptor | `ponte-real/motion_rfcp.py`, `debug/driver_motion_slot5.py` e `debug/dupla_motion_s05.py` | Runtime-1 (`driver_motion_slot5.py`) e **runtime-2 automatizado** em dois Dolphins (`T114B_RUNTIME2_DUPLA.md`: EV-11i isolado, EV-11j com delta, EV-32 com menu e arena realocada em `0x80800000`) comprovados no `s05`. Faltam confirmação visual/manual humana, outras cenas e LAN |
+| Cave de condução T92/T93 | Integra delta no pipeline nativo do puppet, 1× por sequência, timeout para | `caves_hooks/instalar_conducao_puppet.py` | Validada isoladamente em 1 instância (EV-04), em 2 Dolphins automatizados E2E só por delta (EV-05c, 0 seq. absolutas) e em dupla automatizada com motion/menu (`EV-11j/k/m/o`, `EV-32`, realocada para `0x80800400`). Confirmação manual humana e LAN pendentes |
 | Mailbox2 / dispatcher | Modo histórico de posição absoluta (sem `--conducao`) | `02-implementacao/A-gecko-powerpc/hooks/p2_puppet_dispatch.bin` | Legado; mantido para comparação |
 | Puppet slot 5 | Representa o remoto como NPC PC00N (pose/orientação copiadas) | guardas em `core/seguranca_slot5.py` | Não é Player Object; reuso não comprovado |
 | Leituras seguras | `SessaoLeitura` (QUERY_INFORMATION \| VM_READ), fail-closed | `00-comum/ferramentas/debug/camada_leitura.py` | — |
@@ -45,7 +45,7 @@ na sessão vigente (ver `AGENTS.md`).
 | ADR-04 | Cada sequência aplicada **uma vez** pela cave; endpoint publica validity-last | **Vigente** | T96 (bug de reconsumo por frame) | Integração "a cada frame" — refutada |
 | ADR-05 | RFCP V1 padrão; V2/epoch opt-in até validação dinâmica | **Vigente** | T79-T81 | Trocar o padrão sem validação no Dolphin |
 | ADR-06 | Entrega de movimento via objeto auxiliar/cave de integração, **nunca** cálculo direto no PC00N | **Vigente** | EV-14 (campos de grupo/vida) | Chamar o cálculo no puppet — inseguro |
-| ADR-07 | Seleção de animação por índice resolvido no destino. No s05 a pose copiada só assume quando o motion nativo está inativo | T114a, runtime-1 e runtime-2 automatizados comprovados | EV-11b até EV-11j | Sem cópia de ponteiros |
+| ADR-07 | Seleção de animação por índice resolvido no destino. No s05 a pose copiada só assume quando o motion nativo está inativo | T114a, runtime-1, runtime-2 automatizados e menu EV-32 automatizado comprovados (confirmação humana e LAN pendentes) | EV-11b até EV-11o e EV-32 | Sem cópia de ponteiros |
 
 > Evolução para Nível 2/3 (autoridade por sistema, eventos idempotentes,
 > estado compartilhado versionado): **proposta em avaliação** em

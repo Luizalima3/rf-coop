@@ -14,12 +14,12 @@
 | EV-01 | Dois Dolphins locais trocam posição/orientação/pose por UDP; avatar remoto é PC00N no slot 5 | D | T58; `SESSAO_18_12_DOIS_DOLPHINS.md` | Teste local (mesma máquina); não é rede real nem multiplayer completo |
 | EV-02 | O endpoint **não cria** o puppet; exige ator vivo/válido no slot 5 (vtable `0x80363E80`, raiz visual) | C | `endpoint_coop.py`, `sincronizar_puppet.py` | Contrato do código atual |
 | EV-03 | RFCP V1 é o modo padrão; V2 (epoch/gerações) é opt-in e **não validada no Dolphin** | C | T79/T81 | Guardas validadas offline; V1 de produção sem gerações |
-| EV-04 | Cave de condução delta (T92/T93) move o puppet e para no timeout em **uma** instância com driver | D | T92/T93 | E2E com dois Dolphins reais: **P** (EV-05) |
+| EV-04 | Cave de condução delta (T92/T93) move o puppet e para no timeout em **uma** instância com driver | D | T92/T93 | Superado em escopo automatizado de 2 Dolphins por EV-05c; E2E humano com dois Dolphins segue **P** (EV-05) |
 | EV-05a | Dois Dolphins locais com transporte+pose no modo **casa** (servo ±5/eixo, compensação ±75 em X): 1200/1201 pacotes aceitos por lado em 25 s, correlação X remota×puppet 0,9989/0,9983 (atraso de 2 ciclos), pose 703/706, ambos os personagens visíveis andando/girando | **D** | T100 | Modo casa ≠ condução delta (--conducao). Sem controle independente por duas pessoas (toques automatizados) |
 | EV-05b | Cave consumindo deltas em dois Dolphins reais (contador AUX+0x120 avançando: 697/699 na pousada; 658/896 no exterior) durante travessia automatizada | **D** (contador) | T108 | Comandos automatizados; fase externa misturou **correções absolutas** (398 seq. num lado); contador não prova movimento visual causal |
 | EV-05c | E2E **delta automatizado**: RFCP→endpoint→cave entre dois Dolphins (mesma máquina), correlação remota×puppet 0,9955–0,9992, erro p95 ≤4,15, 835/847 deltas consumidos, **0 sequências absolutas**, timeout/retomada sob corte/perda/reordenação injetados, saves intactos | **D** | E2 automatizada 26/12/2026 (`TAREFA_E2_TRANSPORTE_DELTA.md`, evidências `ponte/casa_c2a109e5afe4`) | Analógicos automáticos; sem captura visual correlacionada; loopback |
 | EV-05 | RFCP real → endpoint → cave delta produzindo movimento remoto **causal e visível**, com controle humano independente, só pelo caminho delta | **P** (falta o passo humano; cadeia automatizada provada em EV-05c) | T94 (boot/tela verde — frame remoto fixo 14671), T96 (tráfego aceito, zero movimento E2E observável), T100/T108 (escopos acima) | **B1 residual**: sessão interativa humana (plano em `planos/PLANO_E2_TRANSPORTE_E2E.md`) + LAN duas máquinas |
-| EV-06 | Condução delta: endpoint publica AUX+0x100/+0x110/+0x114 validity-last; cave é dona de +0x118/+0x11C/+0x120 e aplica cada sequência uma vez | C | T96; `endpoint_coop.py` (cabeçalho T110); `instalar_conducao_puppet.py` | Contrato de código; E2E dinâmico pendente (EV-05) |
+| EV-06 | Condução delta: endpoint publica AUX+0x100/+0x110/+0x114 validity-last; cave é dona de +0x118/+0x11C/+0x120 e aplica cada sequência uma vez | C | T96; `endpoint_coop.py` (cabeçalho T110); `instalar_conducao_puppet.py` | Contrato de código (arena realocada para `0x80800000` em EV-32 para coexistir com o menu); E2E automatizado provado em EV-05c; E2E humano pendente (EV-05) |
 
 ## 2. Movimento, desenho e animação
 
@@ -29,10 +29,10 @@
 | EV-08 | `ator+0x90` é delta por frame; `FUN_800625B8` integra em `+0x84/+0x04` e zera | C | T82 | Produtor do delta na locomoção normal: **P** |
 | EV-09 | No s05, a raiz do slot 0 é dono de geometrias com skinning enviadas ao FIFO no mesmo retrace da escrita de posição | D (forte) | T111 | Instante exato de produção de pixels por lista: **P**; um passe secundário não excluído |
 | EV-10 | Entrada 57 = corpo principal; entrada 58 = painéis da roupa (remoção em replay de cópias do FIFO) | D | T112 | Cena s05, quadros estáticos; não atribuir a silhueta inteira às duas entradas |
-| EV-11 | Seleção nativa de motion é por ator: `+0x100` atual, `+0x104` anterior; cada ator resolve o recurso com a **própria raiz** (slot 0 e slot 5, mesmo índice 0, recursos distintos) | D/C | T113 | 20 pares medidos, s05; slot 5 reaplica 0 em repouso; função chamada por ator/ação **P** |
+| EV-11 | Seleção nativa de motion é por ator: `+0x100` atual, `+0x104` anterior; cada ator resolve o recurso com a **própria raiz** (slot 0 e slot 5, mesmo índice 0, recursos distintos) | D/C | T113 | 20 pares medidos, s05; slot 5 reaplica 0 em repouso; comando isolado e remoto automatizados provados depois em EV-11b..EV-11j; função chamada por ator/ação **P** |
 | EV-11b | **Comando isolado de motion funciona:** substituindo o índice só do slot 5 na entrada de `FUN_800F33F8` (intervenção via depurador), o puppet executou 11/12/27/0 em 3 ciclos com recurso da tabela do NPC, fase desde 0 e poses distintas; jogador local intocado | **D** | T114a (sessões em `evidencias/t114a/`, verificador `analisar_motion_slot5.py`) | Método = breakpoint/registros, **não** driver/cave de produção; nomes dos clips **P**; concorrência grafo×comando **P**; último motion 0 da sessão principal truncado pela coleta (13/59 fases — ciclos 1–2 completos) |
 | EV-11c | Cave em `FUN_800F33F8` e AUX+0x124 com driver local reproduziram [11,12,27,0]×3 sem depurador. Fases reiniciaram (11≈39, 12≈15, 27≈34, 0≈59), jogador intocado e rollback conferido | **D** | T114b runtime-1 (`TAREFA_T114B_RUNTIME1_CAVE.md`, sessão `evidencias/t114b/1798264699372`) | Comando local. `root+0x48` atrasa um comando |
-| EV-11d | Duas pontas em loopback transportaram posição e motion V3. A sequência chegou à mailbox e ao consumidor simulado do slot 5. Assinatura, limites, timeout e perda de identidade testados | **C** | `test_endpoint_motion_v3.py` | Memória falsa, transição sintética da fonte, sem execução PPC. Runtime-2 e continuidade confiável pendentes |
+| EV-11d | Duas pontas em loopback transportaram posição e motion V3. A sequência chegou à mailbox e ao consumidor simulado do slot 5. Assinatura, limites, timeout e perda de identidade testados | **C** | `test_endpoint_motion_v3.py` | Etapa intermediária offline (memória falsa, transição sintética, sem execução PPC); superada em dupla automatizada no `s05` por EV-11i/j; humano e LAN seguem **P** |
 | EV-12 | Índices 11/12 resolvem no puppet: na T114a foram comandados ao slot 5, resolveram recursos **da tabela do NPC** (distintos, HXAB) e executaram com fases completas (~39 e ~15) em 3 ciclos | **D** (no s05 testado) | T114a | Nomes semânticos dos clips e validade em outras cenas/classes: **P**. Não generalizar além do cenário |
 | EV-13 | `DAT_8049B004` é tabela **global por grupo** do grafo de animação (`FUN_80094864` publica; `FUN_800F33F8` seleciona por `ator+0x138`) | C | T84 | Alcance/isolamento entre grupos: **P** — proíbe cave de ataque sem prova de isolamento |
 | EV-14 | Escrever cálculo de movimento direto no PC00N sobrescreveria campos grupo/vida (`+0x25C..+0x264`) | C | T85 | Refuta a entrega direta; arquitetura de objeto auxiliar (T86/T87) é o caminho |
@@ -59,7 +59,9 @@
 | "32% de conclusão" (métrica antiga) | — | Sem definição vigente; percentuais abolidos (T109) | — |
 | Composição idêntica slots 5/7 de 13/12 generalizada | D de sessão | T111: na sessão medida, slots 0/5/7 diferem em raiz/classes/handles | D por sessão — não generalizar |
 
-## Continuidade da origem RFCP V3
+## Continuidade da origem RFCP V3, dupla automatizada e eventos (EV-11e até EV-32)
+
+> **Leitura correta:** EV-11e até EV-11h foram etapas preparatórias (offline e 1 Dolphin com fonte sintética) anteriores à demonstração em dois Dolphins automatizados (`EV-11i`..`EV-11o`, `EV-32/runtime`).
 
 **EV-11e · C (offline).** Em `test_endpoint_motion_v3.py`, dois emissores
 usam eventos de nascimento sintéticos e sequências que atravessam o zero.
@@ -123,46 +125,46 @@ duas sessões após estabilização. Pendente integração no exterior jogável.
 Sem deslocamento em repouso, UDP ativo e retomada por sequência nova.
 Transições reais analisadas em replay. Pendente cutscene narrativa.
 
-**EV-24 · [Entrada no menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+**EV-24 · D/C · [Entrada no menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).**
 Leitura isolada e replay de 695 amostras do s05 e 911 da abertura.
-O controle bloqueou antes do modo 8. Retorno e diálogo sem prova em jogo.
+O controle bloqueou antes do modo 8. Retorno e diálogo sem prova em jogo (abertura/retorno no menu tratados depois em EV-32).
 
-**EV-25 · [Interação ativa](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+**EV-25 · D · [Interação ativa](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).**
 Duas entradas e saídas reais. Bloqueio em 180/180 leituras e duas retomadas
-em replay espelhado. Identidade do alvo e saída do menu pendentes.
+em replay espelhado. Identidade do alvo e saída do menu tratados em EV-26/EV-32.
 
-**EV-26 · [Dono da interação](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+**EV-26 · D · [Dono da interação](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).**
 O registro de EV-25 corresponde ao slot 7 na nova leitura. A nova
 interação ocorreu no 5 em 303/303 amostras. Sem prova do nome exibido.
 Monitoramento contínuo testado offline. O verificador rejeita dono
 ausente ou trocado quando a sessão declara a conferência. Registros
 antigos contam zero vínculos verificados.
 
-**EV-27 · [Dupla s05](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+**EV-27 · D · [Dupla s05](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).**
 Registro 1798346078052679600. Vínculo confirmado em 325/325 quadros
 por lado, nenhuma seleção do parceiro, restauração bilateral conferida.
 
-**EV-28 · [Retomada](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
-Simulação bilateral com pacotes atrasados em test_mundo_coop.py.
+**EV-28 · C · [Retomada](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).**
+Simulação bilateral com pacotes atrasados em `test_mundo_coop.py`.
 Leitura do depurador interrompida antes do menu, sem diagnóstico de causa.
 
-**EV-29 · [Pausa no menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+**EV-29 · D · [Pausa no menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).**
 181 amostras, 28 em modo 8. Primeiro aviso de pausa em 0x80275E60.
 As respostas subsequentes ficaram desalinhadas. Descartar os campos
 decodificados do evento execucao dessa gravação.
 
-**EV-30 · [Inicialização do menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+**EV-30 · D · [Inicialização do menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).**
 639 de 644 amostras com primeiro item selecionado e conclusão em zero.
 As outras cinco mostram preparação. Pausa tardia sem resposta.
 
-**EV-31 · [Modelo do menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+**EV-31 · D · [Modelo do menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).**
 Três coletas de leitura com 1.654 amostras após a seleção inicial.
-Na terceira, 556/556 com 59 trilhas distintas. A causa da parada segue aberta.
+Na terceira, 556/556 com 59 trilhas distintas. A causa da parada segue aberta (superada depois em EV-32).
 
-**EV-32 · [Menu do s05](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+**EV-32 · D (isolado) · [Menu do s05](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).**
 O desvio antigo foi executado durante a abertura. Repor a chamada original
 permitiu inicialização e retorno em 2/2 sessões isoladas. Restauração
-confirmada. Integração bilateral ainda experimental.
+confirmada. Integração bilateral testada em seguida em EV-32/offline e EV-32/runtime.
 
 **EV-32/offline · C.** `test_menu_dupla_ev32.py` cobre a combinação manual
 `--teclado --mundo --menu-nativo` (e as recusas), o lançador S/M/N sem
@@ -197,8 +199,11 @@ continuar→remover→pausar (`menu_s05._remover`).
 
 ## 5. Pendentes que bloqueiam (resumo)
 
-EV-05 (E2E causal delta com humano) · EV-07/EV-08 (produtor do delta) · EV-09 (instante de apresentação) ·
-EV-13 (isolamento de grupo) · EV-17 (reconstrução) ·
-EV-19 (reuso do slot 5). Detalhe e prioridade em `ROADMAP_DO_PRODUTO.md` §3.
-Catálogo de mecânicas e plano de sincronização (proposta, sem novas
-evidências): `PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md`.
+EV-05 (E2E causal delta com humano) · EV-05-LAN / LAN em EV-11j ·
+EV-07/EV-08 (produtor do delta em `ator+0x90`) · EV-09 (instante de apresentação) ·
+EV-11l/m/n/o (validação visual/manual com controles humanos) ·
+EV-13 (isolamento de grupo `DAT_8049B004`) · EV-17 (reconstrução pós-despawn) ·
+EV-19 (reuso do slot 5) · EV-32/runtime (confirmação visual manual com teclado; cutscene narrativa real).
+Detalhe e prioridade em `ROADMAP_DO_PRODUTO.md` §3.
+Catálogo de mecânicas e plano de sincronização (proposta em avaliação, sem novas
+evidências e sem valor de decisão aprovada): `PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md`.

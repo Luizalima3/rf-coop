@@ -1,33 +1,31 @@
 # Documentação RF-Coop — navegação
 
-> Índice enxuto (26/12/2026). Ele aponta **onde** está cada tipo de
-> informação; não inventaria arquivos. O índice completo anterior (371 linhas,
-> com listas datadas de tarefas) foi arquivado em
-> [`00-comum/historico/INDEX_HISTORICO_ATE_2026-12-26.md`](../historico/INDEX_HISTORICO_ATE_2026-12-26.md).
+> Índice oficial (hierarquia saneada em 27/12/2026). Ele aponta **onde** está cada
+> documento vigente e como consultar o histórico; não inventaria todos os
+> relatórios. O índice completo anterior (371 linhas, com listas datadas de tarefas)
+> foi arquivado em [`00-comum/historico/INDEX_HISTORICO_ATE_2026-12-26.md`](../historico/INDEX_HISTORICO_ATE_2026-12-26.md).
 
 ## Caminhos de leitura
-
-[Relógio, eventos e regras propostas para o cooperativo](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)
 
 | Você é… | Comece por | Depois |
 |---|---|---|
 | Visitante / novo colaborador | [README](../../README.md) | [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) |
-| Desenvolvedor / IA em sessão nova | [ESTADO_CONSOLIDADO](ESTADO_CONSOLIDADO.md) (bloco do topo) | [ROADMAP_DO_PRODUTO](ROADMAP_DO_PRODUTO.md) → tarefa vigente |
+| Desenvolvedor / IA em sessão nova | [ESTADO_CONSOLIDADO](ESTADO_CONSOLIDADO.md) (bloco do topo) | [ROADMAP_DO_PRODUTO](ROADMAP_DO_PRODUTO.md) → [INDICE_CONTINUIDADE_IA](INDICE_CONTINUIDADE_IA.md) |
 | Quem vai validar uma afirmação técnica | [MAPA_DE_EVIDENCIAS](MAPA_DE_EVIDENCIAS.md) | relatório da tarefa citado na linha |
-| Quem vai implementar | [ARQUITETURA_E_DECISOES](ARQUITETURA_E_DECISOES.md) + [AGENTS](../../AGENTS.md) | plano da tarefa em `planos/` |
+| Quem vai implementar / planejar mecânica | [ARQUITETURA_E_DECISOES](ARQUITETURA_E_DECISOES.md) + [AGENTS](../../AGENTS.md) | [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) + plano em `planos/` |
+| Quem acompanha relógio, menu e eventos (E5/EV-32) | [MUNDO_COOP_RELOGIO_EVENTOS](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md) | [T114B_RUNTIME2_DUPLA](investigacao/T114B_RUNTIME2_DUPLA.md) |
 
-## Documentos centrais (raiz desta pasta)
+## Hierarquia documental vigente (ordem oficial)
 
-| Documento | Função |
-|---|---|
-| [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) | **Estado vigente** (fonte única, ~36 linhas) |
-| [VISAO_DO_PRODUTO.md](VISAO_DO_PRODUTO.md) | Objetivo final e Níveis 1–3 |
-| [ROADMAP_DO_PRODUTO.md](ROADMAP_DO_PRODUTO.md) | Epics, bloqueios, critérios, próxima tarefa |
-| [ARQUITETURA_E_DECISOES.md](ARQUITETURA_E_DECISOES.md) | Arquitetura vigente + registro de decisões |
-| [MAPA_DE_EVIDENCIAS.md](MAPA_DE_EVIDENCIAS.md) | Afirmações técnicas classificadas C/D/H/R/P |
-| [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) | Catálogo de mecânicas do RFF + arquitetura de sincronização proposta + plano por fases (fonte única de planejamento multiplayer) |
-| [INDICE_CONTINUIDADE_IA.md](INDICE_CONTINUIDADE_IA.md) | Retomada rápida por IA + erros a não repetir |
-| [INDEX.md](INDEX.md) | Este arquivo |
+1. [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) — **estado técnico atual** (fonte única no bloco do topo).
+2. [MAPA_DE_EVIDENCIAS.md](MAPA_DE_EVIDENCIAS.md) — **provas e classificação** (C/D/H/R/P e limites).
+3. [ROADMAP_DO_PRODUTO.md](ROADMAP_DO_PRODUTO.md) — **sequência de epics, bloqueios e gate (§6)**.
+4. [ARQUITETURA_E_DECISOES.md](ARQUITETURA_E_DECISOES.md) — **decisões arquiteturais aprovadas** (ADRs).
+5. [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) — **catálogo de mecânicas e proposta técnica de sincronização** *(propostas não são ADRs aprovados nem criam tarefas fora do gate do roadmap)*.
+6. [VISAO_DO_PRODUTO.md](VISAO_DO_PRODUTO.md) — **objetivo e critérios do produto** (níveis 1–3).
+7. [INDEX.md](INDEX.md) — **navegação** (este arquivo).
+
+Documento auxiliar de retomada rápida: [INDICE_CONTINUIDADE_IA.md](INDICE_CONTINUIDADE_IA.md).
 
 ## Categorias desta pasta
 
