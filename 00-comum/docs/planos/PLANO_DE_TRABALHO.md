@@ -1,5 +1,7 @@
 # Plano de trabalho — RF-Coop (05/12/2026)
 
+> **Plano anterior, mantido para consulta.** Para implementar ou testar, consulte o [estado vigente](../ESTADO_CONSOLIDADO.md), a [arquitetura atual](../ARQUITETURA_E_DECISOES.md) e o [roteiro de trabalho](../ROADMAP_DO_PRODUTO.md).
+
 ## Estado real
 
 | Fase | Situação | Evidência |

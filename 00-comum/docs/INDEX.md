@@ -7,6 +7,9 @@
 
 ## Caminhos de leitura
 
+- [Dupla manual, relógio e captura narrativa](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)
+- [Coleta e inventário, primeiro teste local](investigacao/COLETA_E_INVENTARIO.md)
+
 | Você é… | Comece por | Depois |
 |---|---|---|
 | Visitante / novo colaborador | [README](../../README.md) | [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) |

@@ -31,11 +31,11 @@ O projeto é uma **prova de conceito em desenvolvimento (Nível 1: presença)**,
 
 ### Ainda pendente
 
-- **Confirmação visual e manual com dois controles humanos:** validar com duas pessoas jogando no teclado (`Jogar_Dupla_Local.cmd` modo M / `JOGAR_RF_COOP.cmd`) fluidez visual, curvas, colisão, ausência de balão de fala do parceiro, NPCs normais e abertura/saída real do menu.
+- **Dupla local em modo M:** a [prova manual](00-comum/docs/investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-37--dupla-manual) confirmou o bloqueio de conversa com o parceiro e a disponibilidade de Eunice. O parceiro fica parado no fundo do menu. A posição inicial ainda requer aproximação.
 - **Experiência consistente de movimento:** eliminar deslizamento ou travamento perceptível na tela (no ensaio manual EV-11l, anterior à correção de acompanhamento, houve deslizamento visual).
 - **Rede local (LAN) entre duas máquinas:** todas as provas integradas atuais ocorreram em loopback na mesma máquina.
 - **Ciclos seguros de saída, retorno e reutilização do slot 5:** `REUTILIZACAO_SLOT5_COMPROVADA = False`; travessias de ida e volta e recargas repetidas sem vazamento de recursos permanecem abertas.
-- **Gameplay cooperativo:** cutscenes narrativas reais, itens, combate, agricultura, Runeys, fabricação e NPCs.
+- **Gameplay cooperativo:** o [protótipo de coleta e inventário](00-comum/docs/investigacao/COLETA_E_INVENTARIO.md) funciona em testes isolados. Faltam integração dos itens ao jogo, cutscenes narrativas, combate, agricultura, Runeys, fabricação e NPCs.
 - **Progressão e salvamento compartilhados:** hoje cada Dolphin mantém seu próprio mundo e save.
 - **Empacotamento e distribuição** para terceiros.
 

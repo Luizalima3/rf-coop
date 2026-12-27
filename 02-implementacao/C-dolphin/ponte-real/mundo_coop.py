@@ -137,6 +137,21 @@ def comparar(host, convidado):
     return "livre", diferenca
 
 
+def prazo_casa(host, convidado, lado):
+    """Permissão curta, em quadros nativos. P2 só avança atrás de P1."""
+    if lado not in (0, 1) or any(
+            m is None or m.contexto != Contexto.LIVRE or m.ocupado or
+            (m.cena, m.mapa, m.fase) != (12, 33, 7) or not 0 < m.frame < 0xfffffff9
+            for m in (host, convidado)):
+        return 0
+    atraso = host.calendario.ticks - convidado.calendario.ticks
+    if host.calendario.data != convidado.calendario.data or abs(atraso) >= 30:
+        return 0
+    if lado == 0:
+        return host.frame + 6 if atraso <= 3 else 0
+    return convidado.frame + min(6, 2*atraso) if atraso > 0 else 0
+
+
 def exterior_livre(m):
     return m is not None and m.contexto == Contexto.LIVRE and (m.cena, m.mapa, m.fase, m.ocupado) == (2, 33, 7, False)
 

@@ -1,5 +1,7 @@
 # Plano de Testes Dinamicos v2 (AGUARDANDO AUTORIZACAO)
 
+> **Plano anterior, mantido para consulta.** Para implementar ou testar, consulte o [estado vigente](../ESTADO_CONSOLIDADO.md), a [arquitetura atual](../ARQUITETURA_E_DECISOES.md) e o [roteiro de trabalho](../ROADMAP_DO_PRODUTO.md).
+
 **Data:** 02/12/2026 · Nenhum teste abaixo executado nesta missao.
 
 ---

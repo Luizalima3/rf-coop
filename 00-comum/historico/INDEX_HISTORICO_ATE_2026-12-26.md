@@ -4,32 +4,32 @@
 
 | Necessidade | Documento |
 |---|---|
-| O que estamos construindo (níveis 1–3) | [VISAO_DO_PRODUTO.md](VISAO_DO_PRODUTO.md) |
-| Sequência de desenvolvimento, epics, bloqueios, próxima tarefa | [ROADMAP_DO_PRODUTO.md](ROADMAP_DO_PRODUTO.md) |
-| Situação presente (fonte única) | [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) — bloco do topo |
-| Arquitetura vigente e decisões (por quê) | [ARQUITETURA_E_DECISOES.md](ARQUITETURA_E_DECISOES.md) |
-| Validar uma afirmação técnica | [MAPA_DE_EVIDENCIAS.md](MAPA_DE_EVIDENCIAS.md) |
-| Retomada rápida por IA | [INDICE_CONTINUIDADE_IA.md](INDICE_CONTINUIDADE_IA.md) |
+| O que estamos construindo (níveis 1–3) | [VISAO_DO_PRODUTO.md](../docs/VISAO_DO_PRODUTO.md) |
+| Sequência de desenvolvimento, epics, bloqueios, próxima tarefa | [ROADMAP_DO_PRODUTO.md](../docs/ROADMAP_DO_PRODUTO.md) |
+| Situação presente (fonte única) | [ESTADO_CONSOLIDADO.md](../docs/ESTADO_CONSOLIDADO.md) — bloco do topo |
+| Arquitetura vigente e decisões (por quê) | [ARQUITETURA_E_DECISOES.md](../docs/ARQUITETURA_E_DECISOES.md) |
+| Validar uma afirmação técnica | [MAPA_DE_EVIDENCIAS.md](../docs/MAPA_DE_EVIDENCIAS.md) |
+| Retomada rápida por IA | [INDICE_CONTINUIDADE_IA.md](../docs/INDICE_CONTINUIDADE_IA.md) |
 | Regras operacionais e de segurança | [AGENTS.md da raiz](../../AGENTS.md) |
 | Investigação histórica | `investigacao/` (165 relatórios) e `00-comum/historico/` — **não** é estado atual |
 | Implementação | `02-implementacao/` (A: Gecko · B: ModernGekko · C: Dolphin/ponte · D: módulo) |
 | Testes e ferramentas | `00-comum/ferramentas/` (`tests/`, CI em `.github/workflows/testes-offline.yml`) |
 | Como jogar / executar | [JOGAR_RF_COOP.md](../../JOGAR_RF_COOP.md) na raiz |
 
-[T113 · Seleção nativa por ator](investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
+[T113 · Seleção nativa por ator](../docs/investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
 
-[T112 · Corpo e roupa no FIFO Player](investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md)
+[T112 · Corpo e roupa no FIFO Player](../docs/investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md)
 
-[T111 · resultado](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) · **[T111 · plano de captura](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md)** · [T110 · CI aprovado](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Estado corrente](ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](investigacao/TAREFA_108_RECONCILIACAO.md)
+[T111 · resultado](../docs/investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md) · **[T111 · plano de captura](../docs/planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md)** · [T110 · CI aprovado](../docs/investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Estado corrente](../docs/ESTADO_CONSOLIDADO.md) · [Reconciliação e auditoria](../docs/investigacao/TAREFA_108_RECONCILIACAO.md)
 
-[T97-A · consumo](investigacao/TAREFA_97_CONFIRMACAO_CONSUMO.md) · [T97-B · item](investigacao/TAREFA_97_ITEM_NA_MAO_CAMINHO_CONSERVADOR.md). Os nomes originais foram preservados para manter os links.
+[T97-A · consumo](../docs/investigacao/TAREFA_97_CONFIRMACAO_CONSUMO.md) · [T97-B · item](../docs/investigacao/TAREFA_97_ITEM_NA_MAO_CAMINHO_CONSERVADOR.md). Os nomes originais foram preservados para manter os links.
 
 ## Referências anteriores à T108
 
 Prioridades antigas são históricas.
 
 > **Central oficial:** `00-comum/docs/`
-> **Última atualização:** 2026-12-26 (reorganização estratégica; estado técnico T113) · **Estado corrente:** [ESTADO_CONSOLIDADO.md](ESTADO_CONSOLIDADO.md) (bloco inicial)
+> **Última atualização:** 2026-12-26 (reorganização estratégica; estado técnico T113) · **Estado corrente:** [ESTADO_CONSOLIDADO.md](../docs/ESTADO_CONSOLIDADO.md) (bloco inicial)
 > **Projeto:** RF-Coop — POC Memory-Sync para Rune Factory Frontier NTSC-U<br>
 > **Arquitetura ativa:** dois Dolphins independentes + bridge UDP + puppet local; não é multiplayer jogável ainda
 

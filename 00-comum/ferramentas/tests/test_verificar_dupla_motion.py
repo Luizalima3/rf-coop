@@ -94,6 +94,13 @@ def test_medicao_conjunta(i):
                         xyz=[k+105*(1-2*i), 0, 3], npc=12*ativo, remoto=12*ativo))
     r = medir_delta(log, origem, i)
     assert r["animados_perto"] == 28 and r["p95_xz"] == 0
+    assert r["desvio_x_mediano"] == 105*(1-2*i)
+    assert r["p95_mundo"] == 105
+    log[0]["alinhado"] = True
+    for x in log[2:]:
+        x["xyz"][0] -= 105*(1-2*i)
+    alinhado = medir_delta(log, origem, i)
+    assert alinhado["p95_mundo"] == alinhado["p95_xz"] == 0
     assert r["desvio_em_repouso"] == r["consumos_em_repouso"] == 0
     log[-1]["delta"][0] = 0
     with pytest.raises(ValueError, match="validade conjunta"):
@@ -128,6 +135,14 @@ def log_menu():
 def test_menu_sintetico_valido():
     r = medir_menu(log_menu())
     assert r == dict(menu_runs=1, menu_amostras=4, menu_retomadas=[25])
+
+
+def test_menus_seguidos_compartilham_retomada():
+    log = log_menu()
+    log[9:9] = [amostra_menu(9, mundo="menu", ctx="MENU", piso=23,
+                            contador=2, delta4=20, consumida=12) for _ in range(4)]
+    r = medir_menu(log)
+    assert r == dict(menu_runs=2, menu_amostras=8, menu_retomadas=[25])
 
 
 def test_menu_publicacao_durante_suspensao_recusada():

@@ -1,5 +1,7 @@
 # PLANO DE IMPLEMENTAÇÃO DO SEGUNDO PLAYER
 
+> **Plano anterior, mantido para consulta.** Para implementar ou testar, consulte o [estado vigente](../ESTADO_CONSOLIDADO.md), a [arquitetura atual](../ARQUITETURA_E_DECISOES.md) e o [roteiro de trabalho](../ROADMAP_DO_PRODUTO.md).
+
 > **Data:** 12/12/2026 · **Natureza:** auditoria estática + planejamento.
 > Nenhuma execução, RAM, hook, spawn, Dolphin, savestate ou commit de código.
 > **Legenda:** C = CONFIRMADO · FE = PROVÁVEL · H = HIPÓTESE · R = REFUTADO ·

@@ -1,5 +1,7 @@
 # Plano do Experimento G1 (02/12/2026)
 
+> **Plano anterior, mantido para consulta.** Para implementar ou testar, consulte o [estado vigente](../ESTADO_CONSOLIDADO.md), a [arquitetura atual](../ARQUITETURA_E_DECISOES.md) e o [roteiro de trabalho](../ROADMAP_DO_PRODUTO.md).
+
 **Data:** 02/12/2026 · **NÃO EXECUTADO** — depende do Dolphin rodando  
 **Objetivo:** Confirmar se os campos `ator+0x84/+0x88/+0x8C` e `ator+0x90/+0x94/+0x98` acompanham o movimento real de Raguna e são efetivamente consumidos no frame.
 

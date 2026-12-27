@@ -28,9 +28,10 @@
   anterior aos testes do verificador de menu EV-32): **1.406 passed + 11 skipped**
   (os 11 testes ignorados no runner exigem recursos proprietários ou toolchain
   ausentes no Git; na mesma base local com jogo + toolchain eram **1.417 passed**).
-  Na base local atual (`HEAD` `82b90f61`, verificada em 27/12/2026 via
+  Na base histórica (`82b90f61`, verificada em 27/12/2026 via
   `python -m pytest tests -q -rs` em `00-comum/ferramentas/`): **1.429 passed,
   0 failed, 0 skipped** (inclui os testes adicionais do verificador de menu EV-32).
+  EV-37/38 no ambiente local com bloqueio de acesso ao Dolphin, 1.466 testes aprovados.
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado
@@ -67,10 +68,12 @@
     tempo no exterior (EV-22, desvio p95 de 3/30 de minuto) e barreira de
     suspensão em casa por eventos simulados, menu e interação (EV-23..EV-28).
 - **O que não funciona / limitações atuais (o avanço automatizado NÃO elimina estas barreiras):**
-  - **Controle manual humano e confirmação visual pendentes:** EV-11l observou
-    deslizamento com teclado antes da correção de acompanhamento; nem EV-11m/n/o
-    nem o menu em dupla EV-32 (`--menu-nativo`, M/N e U/O) têm confirmação
-    visual/manual com duas pessoas jogando.
+  - **Dupla manual parcial (EV-37)**. Boa resposta ao movimento e colisão
+    segundo o jogador, sem fala no parceiro e com Eunice disponível. Houve
+    dois menus e uma retomada conjunta. Posição reprovada pela diferença
+    de 105 unidades no tapete. Após a correção, a mediana horizontal X foi
+    zero nas duas cópias. A segunda sessão manual não comprovou inversões
+    suficientes nem a última retomada. O fundo do menu permanece parado.
   - **Apenas na mesma máquina (loopback):** LAN entre dois computadores segue
     pendente.
   - **Ciclo de vida e reuso bloqueados:** `REUTILIZACAO_SLOT5_COMPROVADA = False`;
@@ -83,13 +86,13 @@
     implementados; segundo Player Object em um único Dolphin segue suspenso
     (ADR-01).
 - **Próxima entrega:**
-  1. Executar a prova humana/visual em duas cópias temporárias com autorização
-     explícita (`Jogar_Dupla_Local.cmd`, modo M) conforme o
-     [roteiro de EV-32](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#roteiro-da-prova-humana-seguinte-n%C3%A3o-executada),
-     conferindo fluidez visual, orientação, ausência de fala no parceiro, NPCs
-     comuns e abertura/saída de menu;
+  1. Alinhamento visual confirmado ao andar e correr. Investigar o fundo
+     parado e a espera de cerca de cinco segundos pelo controle após o menu
+     ([EV-37](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-37--dupla-manual)).
   2. Usar `Observar_Eventos.cmd` (EV-33, somente leitura com `SessaoLeitura`) em uma cutscene real
-     para identificar ID, etapa, escolha e fim.
+     para identificar ID, etapa, escolha e fim. O jogador ainda procura uma cena.
+  3. [EV-38 · Coleta e inventário](investigacao/COLETA_E_INVENTARIO.md)
+     tem protótipo persistente isolado. Falta identificar objetos nativos.
   Catálogo completo de mecânicas e plano por fases (propostas em avaliação):
   [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md).
   Limites de T114b e LAN/T115: [PLANO_T114B_ANIMACAO_REMOTA](planos/PLANO_T114B_ANIMACAO_REMOTA.md)

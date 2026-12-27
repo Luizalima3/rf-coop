@@ -462,6 +462,15 @@ def test_recuperacao_nao_rearma_sem_novo_menu(interrupcao):
     assert passo(4, 130) == 5
 
 
+@pytest.mark.parametrize("lado", [0, 1])
+def test_alinhamento_s05(lado):
+    d = MemDelta({})
+    c = ep.ConducaoDelta(aproximar_s05=True, acompanhar_s05=True, alinhar_s05=True)
+    for seq, (alvo, passo) in enumerate([(100, 20), (0, 0), (-14, -14), (0, 0)]):
+        c.atualizar(d, amostra(seq, alvo), casa=(100, lado))
+        assert d.consumir() == passo
+
+
 def test_rede_mais_rapida_que_integrador():
     d, c = MemDelta({}), ep.ConducaoDelta()
     c.atualizar(d, amostra(0, 100))

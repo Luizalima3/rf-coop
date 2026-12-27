@@ -1,5 +1,7 @@
 # Plano de Implementação — Coop Local (PROPOSTA, NÃO EXECUTADA)
 
+> **Plano anterior, mantido para consulta.** Para implementar ou testar, consulte o [estado vigente](../ESTADO_CONSOLIDADO.md), a [arquitetura atual](../ARQUITETURA_E_DECISOES.md) e o [roteiro de trabalho](../ROADMAP_DO_PRODUTO.md).
+
 **Data:** 02/12/2026 · Aguardando autorização para qualquer ação invasiva.
 
 ---

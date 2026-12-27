@@ -1,5 +1,7 @@
 # Plano de Implementação — Segundo Raguna
 
+> **Plano anterior, mantido para consulta.** Para implementar ou testar, consulte o [estado vigente](../ESTADO_CONSOLIDADO.md), a [arquitetura atual](../ARQUITETURA_E_DECISOES.md) e o [roteiro de trabalho](../ROADMAP_DO_PRODUTO.md).
+
 **Nenhuma etapa abaixo foi executada. Todas as etapas com escrita exigem autorização.**
 
 ---

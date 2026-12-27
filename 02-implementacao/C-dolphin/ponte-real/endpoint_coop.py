@@ -108,11 +108,11 @@ class VigiaFrame:
         return t - self.t >= .35
 
 
-def passo_casa(real, remoto, jogador):
-    """Referenciais locais separados por 105 unidades. A altura fica com o jogo."""
+def passo_casa(real, remoto, jogador, *, alinhar=False):
+    """Na dupla alinhada o alvo é a coordenada do remetente. Altura nativa."""
     if not all(math.isfinite(v) for v in (*real, *remoto)):
         raise ValueError("posicao nao finita")
-    alvo = (remoto[0] + deslocamento_casa(jogador), real[1], remoto[2])
+    alvo = (remoto[0] + (0 if alinhar else deslocamento_casa(jogador)), real[1], remoto[2])
     return calcular_delta(real, alvo)
 
 
@@ -149,7 +149,8 @@ class ControleExterior:
 class ConducaoDelta:
     """Uma publicação em voo. O receptor conserva o estado remoto mais recente."""
 
-    def __init__(self, *, aproximar_s05=False, acompanhar_s05=False):
+    def __init__(self, *, aproximar_s05=False, acompanhar_s05=False, alinhar_s05=False):
+        self.alinhar_s05 = alinhar_s05
         self.acompanhar_s05 = acompanhar_s05
         self.recuperacao_menu = 0
         self.passos_iniciais = 65 if aproximar_s05 else 0
@@ -194,12 +195,13 @@ class ConducaoDelta:
         else:
             ptr, jogador = casa
             real = struct.unpack(">fff", da.read_bytes(ptr + L.ATOR_POS_AUTH, 12))
-            delta = passo_casa(real, remoto.xyz, jogador)
+            delta = passo_casa(real, remoto.xyz, jogador, alinhar=self.alinhar_s05)
+            offset = 0 if self.alinhar_s05 else deslocamento_casa(jogador)
             if apos_menu and self.acompanhar_s05 and self.base is None and self.ultima is not None:
                 # Primeiro passo normal. Só acelerar após confirmar continuidade.
                 self.recuperacao_menu = 12
             if self.passos_iniciais:
-                dx = remoto.xyz[0] + deslocamento_casa(jogador) - real[0]
+                dx = remoto.xyz[0] + offset - real[0]
                 dz = remoto.xyz[2] - real[2]
                 distancia = math.hypot(dx, dz)
                 if 30 < distancia <= 1200:
@@ -209,7 +211,7 @@ class ConducaoDelta:
                 else:
                     self.passos_iniciais = 0
             elif self.acompanhar_s05 and self.base is not None:
-                dx = remoto.xyz[0] + deslocamento_casa(jogador) - real[0]
+                dx = remoto.xyz[0] + offset - real[0]
                 dz = remoto.xyz[2] - real[2]
                 distancia = math.hypot(dx, dz)
                 salto = math.hypot(remoto.xyz[0] - self.base[0], remoto.xyz[2] - self.base[2])

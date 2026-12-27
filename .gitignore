@@ -219,6 +219,7 @@ Thumbs.db
 00-comum/evidencias/t114b/*/alvo_*.z
 00-comum/evidencias/t114b/*/alvo_*.png
 00-comum/evidencias/t114b/*/resumo_dupla.txt
+00-comum/evidencias/t114b/*/observacao_visual.txt
 00-comum/evidencias/t114b/*/*_linha.txt
 00-comum/evidencias/t114b/*/observacao.jsonl
 00-comum/evidencias/controller_v2/*_backup_*.json

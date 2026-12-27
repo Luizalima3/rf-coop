@@ -16,6 +16,20 @@ def mudar(**kw):
     return replace(H, calendario=replace(H.calendario, **kw))
 
 
+def test_relogio_interior_com_prazo():
+    casa = replace(H, cena=12)
+    assert mc.prazo_casa(casa, casa, 0) == 106
+    assert mc.prazo_casa(casa, casa, 1) == 0
+    for atraso in range(1, 15):
+        p2 = replace(mudar(fracao=15-atraso), cena=12)
+        assert mc.prazo_casa(casa, p2, 1) == 100 + min(6, 2*atraso)
+        assert bool(mc.prazo_casa(casa, p2, 0)) == (atraso <= 3)
+    for outro in (None, H, replace(casa, ocupado=True), replace(casa, fase=6),
+                  replace(casa, contexto=mc.Contexto.MENU), replace(mudar(minuto=37), cena=12)):
+        for lado in (0, 1):
+            assert mc.prazo_casa(casa, outro, lado) == mc.prazo_casa(outro, casa, lado) == 0
+
+
 @pytest.mark.parametrize("campo,limite", list(zip("ano estacao semana dia hora minuto fracao".split(),
                                                  (99, 4, 5, 6, 24, 60, 30))))
 def test_limites(campo, limite):

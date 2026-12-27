@@ -1,5 +1,7 @@
 # Plano de Experimentos Dinamicos — 02/12 (AGUARDANDO AUTORIZACAO)
 
+> **Plano anterior, mantido para consulta.** Para implementar ou testar, consulte o [estado vigente](../ESTADO_CONSOLIDADO.md), a [arquitetura atual](../ARQUITETURA_E_DECISOES.md) e o [roteiro de trabalho](../ROADMAP_DO_PRODUTO.md).
+
 **NENHUM experimento abaixo foi executado.** Todos exigem autorizacao explicita.
 
 ---

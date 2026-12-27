@@ -172,7 +172,11 @@ confirmação visual no modo manual com teclado humano. Para cutscene
 real, usar o observador EV-33 para comparar as marcações humanas
 com os sinais do jogo. Falta captura somente-leitura que identifique ID, etapa,
 escolha e finalização (não forçar `+0xC94`).
-Manter a validação visual da dupla como pendência de E3.
+EV-37 registrou a prova manual parcial. Revalidar o alinhamento no tapete,
+as inversões de P2 e duas retomadas separadas. Por escolha do jogador,
+[coleta e inventário](investigacao/COLETA_E_INVENTARIO.md) iniciam a primeira
+prova de gameplay offline antes de combate. A conexão ao jogo depende de
+identidade e capacidade nativas verificadas, mantendo as pendências de E3.
 
 ### Pendências de T114b
 

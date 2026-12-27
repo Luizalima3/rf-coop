@@ -216,6 +216,19 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                     log("rollback_delta", regioes=len(original["regioes"]))
 
                 pilha.callback(desfazer_delta)
+                if getattr(dupla, "relogio", False):
+                    import relogio_s05
+                    exigir(menu and delta.AUX + delta.AUX_TAM - 4 == relogio_s05.PRAZO
+                           and cave.AUX + cave.MB + cave.MB_TAM <= relogio_s05.PRAZO,
+                           "área do relógio incompatível")
+                    dupla.publicar_prazo, restaurar_tempo = relogio_s05.instalar_dupla(
+                        d, proc.pid, dupla.pasta, log)
+
+                    def desfazer_tempo():
+                        exigir(not rodando and proc.poll() is None, "sem pausa para o relógio")
+                        restaurar_tempo()
+
+                    pilha.callback(desfazer_tempo)
                 if menu:
                     def reinstalar_cave():
                         refeita = reinstalar_motion(d, codigo, dupla.token,

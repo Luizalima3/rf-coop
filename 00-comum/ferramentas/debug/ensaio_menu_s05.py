@@ -11,12 +11,14 @@ import time
 import medir_eventos_s05 as coleta
 import ensaio_motion_udp as bancada
 from menu_s05 import instalar
+import relogio_s05
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--correcao-menu-autorizada", action="store_true", required=True)
-    parser.parse_args()
+    parser.add_argument("--relogio-autorizado", choices=relogio_s05.PONTOS)
+    args = parser.parse_args()
     pasta = coleta.RAIZ/"00-comum/evidencias/t114b"/str(time.time_ns())
     pasta.mkdir(parents=True)
     estado = coleta.jc.ESTADO
@@ -45,12 +47,24 @@ def main():
                 if bancada.cave.u32(d, coleta.mc.FRAME) != 1502348 or bancada.cave.u32(d, coleta.mc.CENA) != 12:
                     raise RuntimeError("carga pausada divergente")
                 restaurar = instalar(d, proc.pid, pasta, log)
+                reverter_tempo = None
+                if args.relogio_autorizado:
+                    try:
+                        reverter_tempo = relogio_s05.instalar(
+                            d, proc.pid, pasta, log, args.relogio_autorizado)
+                    except Exception:
+                        restaurar()
+                        raise
                 try:
                     coleta.continuar(rsp)
                     time.sleep(1)
                     sl = coleta.SessaoLeitura(pid=proc.pid)
                     while proc.poll() is None and time.monotonic()-inicio < 65:
                         amostra = coleta.observar(sl, [])
+                        if amostra and reverter_tempo:
+                            amostra["fases_atores"] = relogio_s05.fases(sl)
+                            if sl.u32(coleta.mc.FRAME) != amostra["frame"]:
+                                continue
                         if amostra:
                             log("amostra", **amostra)
                         time.sleep(.08)
@@ -60,7 +74,11 @@ def main():
                     frame = bancada.cave.u32(d, coleta.mc.FRAME)
                     time.sleep(.15)
                     if proc.poll() is None and frame == bancada.cave.u32(d, coleta.mc.FRAME):
-                        restaurar()
+                        try:
+                            if reverter_tempo:
+                                reverter_tempo()
+                        finally:
+                            restaurar()
                     else:
                         raise RuntimeError("pausa final divergente")
         finally:

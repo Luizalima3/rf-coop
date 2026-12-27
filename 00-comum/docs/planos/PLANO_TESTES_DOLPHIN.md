@@ -1,5 +1,7 @@
 # Plano de Testes Dinâmicos no Dolphin — 06/12/2026
 
+> **Plano anterior, mantido para consulta.** Para implementar ou testar, consulte o [estado vigente](../ESTADO_CONSOLIDADO.md), a [arquitetura atual](../ARQUITETURA_E_DECISOES.md) e o [roteiro de trabalho](../ROADMAP_DO_PRODUTO.md).
+
 **Pré-condição geral:** Dolphin booted via
 `PROCEDIMENTO_ABERTURA_DOLPHIN.md` (perfil `perfis/dolphin1`, `-b -s
 RUFEMV.s05`, `CPUCore=0` Interpreter, `GDBStubEnabled=True`).

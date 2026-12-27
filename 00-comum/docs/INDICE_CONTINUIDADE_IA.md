@@ -1,12 +1,16 @@
 # ÍNDICE DE CONTINUIDADE PARA IA
 
+Comece pelo [estado vigente](ESTADO_CONSOLIDADO.md). Para a dupla manual,
+consulte [EV-37](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-37--dupla-manual).
+Para o protótipo offline, consulte [EV-38](investigacao/COLETA_E_INVENTARIO.md).
+
 [T113 · Seleção nativa por ator](investigacao/TAREFA_113_MOTION_POR_ATOR.md) — No s05, +0x100 guarda o índice atual e +0x104 o anterior. Em 20 chamadas, cada ator recebeu sua própria raiz. O slot 5 reaplicou 0 em repouso. Ação e controle remoto da animação seguem pendentes.
 
 [T112 · Corpo e roupa no FIFO Player](investigacao/TAREFA_112_FIFO_ENTRADAS_57_58.md)
 
 **[T111 · Movimento e desenho](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md)** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Plano T111 — captura correlacionada](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
 
-## Estado corrente (T114b em dupla automatizada)
+## Estado corrente (T114b em dupla local)
 
 - [UDP até a cave real](investigacao/T114B_UDP_PPC.md) demonstrou recepção do roteiro sintético por loopback em uma instância; a combinação com emissor real em **duas** instâncias automatizadas foi comprovada depois (EV-11i/j e menu EV-32), com verificador conferindo consumo, suspensão no menu e retomada.
 
@@ -16,7 +20,7 @@
 - No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
 - Slot 7 não está confirmado como jogador. Segundo Player Object suspenso.
 - Travessia pousada → exterior do s05: ensaio automatizado com reconstrução por lado; retorno e repetição segura **não demonstrados**. `REUTILIZACAO_SLOT5_COMPROVADA = False`.
-- Próxima tarefa (roadmap §5) — [cutscene, menu e tempo](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md): menu nativo em dupla validado em sessão automatizada com a arena realocada para `0x80800000` (EV-32/runtime); falta a confirmação visual no modo manual com teclado e a captura somente-leitura de cutscene real (ID/etapa/escolha). Adiar ataque até provar o ator, o ID e o isolamento do grupo.
+- EV-37 registrou a dupla manual e o desvio de 105 unidades. Conferir o alinhamento, as retomadas e o fundo do menu. Para a narrativa, comparar duas capturas marcadas com o observador EV-33 antes de atribuir um ID. Manter o ataque suspenso.
 
 ## Como retomar
 

@@ -174,6 +174,19 @@ do RSP e PID divergente) e o fluxo com `BarreiraMundo` (pacote em trânsito
 descartado, três amostras estáveis, sequência nova). **P** para a prova
 em dois Dolphins — não declarar menu em dupla comprovado só com fakes.
 
+**EV-38 · [Coleta e inventário](investigacao/COLETA_E_INVENTARIO.md)**. Prova
+offline de concessão única, persistência, disputa e reversão. Integração
+com mochila nativa e transporte pendentes.
+
+**EV-37 · [Dupla manual](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-37--dupla-manual)**.
+Sessão 1798397036437492000. Relato visual e telemetria concordam sobre o
+desvio no tapete. Bloqueio de conversa seletivo confirmado pelo jogador.
+Sessão automática alinhada 1798397396104034800 aprovada. Na manual
+1798397573114759000, mediana X zero nos dois lados. Fundo parado durante
+o menu, sem comprovação da última retomada ou de inversões suficientes.
+O jogador confirmou alinhamento ao andar e correr, sem empurrão ou salto.
+Demora percebida após o menu coincide com cerca de 5 s de controle bloqueado.
+
 **EV-36 · Eventos de história H2/H3**. [Comparação de gravações](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-36--comparação-de-gravações).
 Em 483 amostras de duas interações contra 9.522 controles da cena 12,
 o único par estável exclusivo entre os campos examinados foi

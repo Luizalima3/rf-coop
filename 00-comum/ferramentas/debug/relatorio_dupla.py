@@ -1,8 +1,10 @@
 """Avisos da partida local e resumo offline, sem acesso ao Dolphin."""
 import json
+import math
+from itertools import groupby
 from pathlib import Path
 
-from verificar_dupla_motion import verificar
+from verificar_dupla_motion import medir_delta, medir_menu, medir_relogio, verificar
 
 
 def aviso(lado, tipo, campos):
@@ -35,6 +37,28 @@ def aviso(lado, tipo, campos):
     return None
 
 
+def fundo_menu(log, lado):
+    """Mede deslocamento desde a primeira leitura de cada trecho de menu."""
+    rx = (x for x in log if x["tipo"] == "rx")
+    def estado(x):
+        if x.get("mundo") == "menu":
+            return x.get("contexto_local")
+    for ctx, grupo in groupby(rx, estado):
+        if ctx not in ("MENU", "LIVRE"):
+            continue
+        trecho = [x for x in grupo if x.get("coerente") and x.get("pos_local") and x.get("xyz")]
+        if len(trecho) < 3:
+            continue
+        def alcance(campo):
+            return max(math.dist(trecho[0][campo], x[campo]) for x in trecho)
+        poses = len({x["pose"] for x in trecho if x.get("pose")})
+        quadros = len({x.get("frame") for x in trecho})
+        dono = "próprio" if ctx == "MENU" else "do parceiro"
+        yield (f"P{lado+1} | Menu {dono} | {quadros} quadros distintos | "
+               f"Deslocamento máximo local {alcance('pos_local'):.1f}, "
+               f"parceiro {alcance('xyz'):.1f} | Poses distintas do parceiro {poses}")
+
+
 def resumo(logs):
     linhas = ["Resumo da dupla local"]
     faltam = []
@@ -59,6 +83,15 @@ def resumo(logs):
         dados = verificar(logs)
     except (ValueError, KeyError, IndexError, TypeError, ArithmeticError) as erro:
         linhas.append(f"Validação técnica incompleta ({erro}). Consulte os registros da sessão.")
+        for i, log in enumerate(logs):
+            try:
+                menus = medir_menu(log)
+            except (ValueError, KeyError, IndexError, TypeError) as falha:
+                if any(x["tipo"] == "rede" and x.get("menu") for x in log):
+                    linhas.append(f"P{i+1} | Verificação do menu incompleta ({falha}).")
+                continue
+            linhas.append(f"P{i+1} | {menus['menu_runs']} períodos de menu | "
+                          f"{len(menus['menu_retomadas'])} retomada(s) com pacote novo")
     else:
         for i, item in enumerate(dados):
             if "menu_retomadas" in item:
@@ -69,6 +102,30 @@ def resumo(logs):
                     pico = "" if r["pico"] is None else f" | Desvio máximo de {r['pico']:.1f} unidades"
                     linhas.append(f"P{i+1} | Retomada {n} | Posição {estado}{pico}")
         linhas.append("A sessão passou no verificador técnico. A aparência ainda depende de avaliação visual.")
+    if len(logs) == 2:
+        for i, log in enumerate(logs):
+            linhas.extend(fundo_menu(log, i))
+            if any(x["tipo"] == "rede" and x.get("relogio") for x in log):
+                try:
+                    tempo = medir_relogio(log)
+                except (ValueError, KeyError, IndexError, TypeError) as erro:
+                    linhas.append(f"P{i+1} | Relógio sem confirmação ({erro})")
+                else:
+                    def hora(ticks):
+                        return f"{ticks//1800%24:02d}:{ticks//30%60:02d}"
+                    linhas.append(f"P{i+1} | Relógio {hora(tempo['inicio_relogio'])} até "
+                                  f"{hora(tempo['fim_relogio'])} | Diferença máxima "
+                                  f"{tempo['diferenca_max']}/30 min | Pausas de menu "
+                                  f"{tempo['pausas_relogio']}")
+            if not any(x["tipo"] == "rede" and x.get("combinado") for x in log):
+                continue
+            try:
+                d = medir_delta(log, logs[1-i], i)
+            except (ValueError, KeyError, IndexError, TypeError, ArithmeticError):
+                continue
+            linhas.append(f"P{i+1} | Comparação com a posição enviada, sem compensação | "
+                          f"Desvio mediano X {d['desvio_x_mediano']:+.1f} | "
+                          f"Erro horizontal p95 {d['p95_mundo']:.1f} unidades")
     return "\n".join(linhas)
 
 
@@ -76,6 +133,9 @@ def salvar(pasta):
     logs = [[json.loads(linha) for linha in (pasta/f"lado{i}.jsonl").read_text(
         encoding="utf8").splitlines()] for i in (0, 1)]
     texto = resumo(logs)
+    observacao = pasta/"observacao_visual.txt"
+    if observacao.is_file():
+        texto += "\n\nObservação visual da partida\n" + observacao.read_text(encoding="utf8").strip()
     (pasta/"resumo_dupla.txt").write_text(texto+"\n", encoding="utf8")
     return texto
 

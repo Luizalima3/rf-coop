@@ -97,10 +97,12 @@ def test_cli_main_recusa_com_codigo_2(monkeypatch, argv, code):
 
 def test_lancador_oferece_s_m_n_sem_injecao():
     texto = (RAIZ / "02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd").read_text()
-    assert "choice /C SMN" in texto
+    assert "choice /C SMNR" in texto
     # S preserva o modo anterior (sem a flag); M a liga; N cancela.
     assert texto.count("--menu-nativo") == 1
-    assert 'if "%errorlevel%"=="2" set "MENU_ARG=--menu-nativo"' in texto
+    assert 'if not "%MODO%"=="1" set "MENU_ARG=--menu-nativo"' in texto
+    assert 'if "%MODO%"=="4" set "MENU_ARG=%MENU_ARG% --relogio-autorizado"' in texto
+    assert texto.count("--relogio-autorizado") == 1
     assert 'if "%errorlevel%"=="3" goto fim' in texto
     assert "%MENU_ARG%" in texto
     assert "--teclado --aproximar --acompanhar --direcao --sem-fala --mundo" in texto

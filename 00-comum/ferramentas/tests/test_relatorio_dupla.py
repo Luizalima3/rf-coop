@@ -18,6 +18,14 @@ def test_mostra_tecla_do_dono(lado, ctx, dono, tecla):
     assert rel.aviso(lado, "tx", {}) is None
 
 
+def test_fundo_distingue_movimento_local_do_parceiro():
+    log = [dict(tipo="rx", mundo="menu", contexto_local="LIVRE", coerente=True,
+                frame=i, pose="a", pos_local=[i*5, 0, 0], xyz=[1, 0, 0]) for i in range(3)]
+    linha, = rel.fundo_menu(log, 1)
+    assert "Menu do parceiro" in linha and "local 10.0, parceiro 0.0" in linha
+    assert "3 quadros" in linha and "Poses distintas do parceiro 1" in linha
+
+
 def test_sem_prova_nao_aprova(tmp_path):
     for i in range(2):
         linhas = [dict(tipo="rede", menu=True)]

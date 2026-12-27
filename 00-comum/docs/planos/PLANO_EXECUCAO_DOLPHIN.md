@@ -1,5 +1,7 @@
 # PLANO_EXECUCAO_DOLPHIN (TASK 4)
 
+> **Plano anterior, mantido para consulta.** Para implementar ou testar, consulte o [estado vigente](../ESTADO_CONSOLIDADO.md), a [arquitetura atual](../ARQUITETURA_E_DECISOES.md) e o [roteiro de trabalho](../ROADMAP_DO_PRODUTO.md).
+
 **Data:** 03/12/2026 · **Status:** CONCLUÍDA (documento de plano) · **Pré-requisitos cumpridos:** Tasks 0–3 e 5
 
 ## 0. Base factual herdada (classificações)

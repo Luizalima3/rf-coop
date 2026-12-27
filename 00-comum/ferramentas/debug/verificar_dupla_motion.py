@@ -68,6 +68,7 @@ def medir_delta(log, origem, lado):
     janela = 20 if rede.get("manual") or rede.get("corrida") else 55
     rx = [x for x in eventos(log, "rx") if x["coerente"]]
     pontos = {}
+    distancias_mundo = {}
     simultaneos = set()
     chegada = {}
     retomadas = []
@@ -98,7 +99,7 @@ def medir_delta(log, origem, lado):
         exigir(aplicada <= seq <= x["recebido"], "sequencia delta")
         alvo = tx[aplicada]
         real = x["xyz"]
-        esperado = alvo[0] + (105 if lado == 0 else -105)
+        esperado = alvo[0] if rede.get("alinhado") else alvo[0] + (105 if lado == 0 else -105)
         erro = math.hypot(real[0] - esperado, real[2] - alvo[2])
         chegada.setdefault(contador, (x["tempo"] - inicio, erro))
         if trecho is not None and contador > congelado:
@@ -106,6 +107,7 @@ def medir_delta(log, origem, lado):
         if x["tempo"] < inicio + janela:
             continue
         pontos[contador] = (real[0], esperado, erro)
+        distancias_mundo[contador] = math.hypot(real[0]-alvo[0], real[2]-alvo[2])
         if x["npc"] in (11, 12) and x["npc"] == x["remoto"] and erro <= 10:
             simultaneos.add(contador)
     exigir(len(pontos) >= 20, "amostras delta")
@@ -114,6 +116,9 @@ def medir_delta(log, origem, lado):
                      correlacao_x=statistics.correlation(real, alvo),
                      p95_xz=statistics.quantiles(erros, n=20)[-1],
                      animados_perto=len(simultaneos))
+    offset = 0 if rede.get("alinhado") else (105 if lado == 0 else -105)
+    resultado["desvio_x_mediano"] = statistics.median(a-b+offset for a, b in zip(real, alvo))
+    resultado["p95_mundo"] = statistics.quantiles(distancias_mundo.values(), n=20)[-1]
     for n, (tempo, _) in chegada.items():
         if all(k in chegada and chegada[k][1] <= 10 for k in range(n, n+3)):
             resultado.update(chegada_s=round(tempo, 3), chegada_passo=n)
@@ -213,6 +218,7 @@ def medir_menu(log):
     exigir(runs, "menu nao observado")
     exigir(any(x["contexto_local"] == "MENU" for x in rx), "menu proprio nao observado")
     retomadas = []
+    ultima_retomada = None
     for a, b in runs:
         janela = rx[a:b + 1]
         exigir(len(janela) >= 3, "menu curto")
@@ -229,9 +235,36 @@ def medir_menu(log):
                "retomada sem estabilizacao")
         exigir(rx[prim]["mundo"] == "livre" and rx[prim]["recebido"] > janela[-1]["piso_seq"],
                "retomada com sequencia antiga")
-        retomadas.append(rx[prim]["recebido"])
+        # Dois menus podem ocorrer durante a mesma suspensão da dupla.
+        if prim != ultima_retomada:
+            retomadas.append(rx[prim]["recebido"])
+            ultima_retomada = prim
     return dict(menu_runs=len(runs), menu_amostras=sum(b - a + 1 for a, b in runs),
                 menu_retomadas=retomadas)
+
+
+def medir_relogio(log):
+    from itertools import groupby
+    backup = unico(log, "backup_relogio")
+    exigir(backup == dict(unico(log, "rollback_relogio"), tipo="backup_relogio",
+                           tempo=backup["tempo"]) and backup["pid"] == unico(log, "boot")["pid"],
+           "rollback do relógio")
+    rx = eventos(log, "rx")
+    ticks = [x["ticks"] for x in rx if x["ticks"] is not None]
+    erros = [abs(x["diferenca"]) for x in rx if x["diferenca"] is not None]
+    exigir(ticks and erros and all(a <= b for a, b in zip(ticks, ticks[1:])), "relógio regrediu")
+    exigir(ticks[-1] - ticks[0] >= 30 and max(erros) <= 6, "avanço ou diferença de relógio")
+    exigir(all(not x["prazo"] or x["mundo"] == "livre" for x in rx), "prazo durante suspensão")
+    pausas = 0
+    for menu, grupo in groupby(rx, lambda x: x["mundo"] == "menu"):
+        if not menu:
+            continue
+        janela = list(grupo)
+        exigir(len({x["ticks"] for x in janela}) == 1, "relógio avançou no menu")
+        exigir(ticks[-1] > janela[-1]["ticks"], "sem avanço após menu")
+        pausas += 1
+    return dict(fracoes=ticks[-1] - ticks[0], diferenca_max=max(erros),
+                pausas_relogio=pausas, inicio_relogio=ticks[0], fim_relogio=ticks[-1])
 
 
 def verificar(logs):
@@ -240,7 +273,7 @@ def verificar(logs):
     exigir(len(logs) == len(set(pids)) == 2, "PIDs")
     exigir(redes[0]["sessao"] == redes[1]["sessao"] != "", "sessao")
     for chave in ("combinado", "corte", "aproximar", "manual", "corrida", "acompanhar", "direcao",
-                  "sonda", "mundo", "evento_simulado", "menu"):
+                  "sonda", "mundo", "evento_simulado", "menu", "alinhado", "relogio"):
         exigir(redes[0].get(chave, False) == redes[1].get(chave, False), chave)
     if redes[0].get("sonda"):
         exigir([r["sem_fala"] for r in redes] == [True, False], "controle A/B")
@@ -322,6 +355,8 @@ def verificar(logs):
                 resultados[-1].update(medir_direcao(log, origem))
         if rede.get("menu"):
             resultados[-1].update(medir_menu(log))
+        if rede.get("relogio"):
+            resultados[-1].update(medir_relogio(log))
     return resultados
 
 

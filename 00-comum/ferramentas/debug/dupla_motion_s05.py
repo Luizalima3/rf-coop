@@ -37,6 +37,7 @@ class Lado:
         self.mundos = None
         self.menu = False
         self.simular_evento = False
+        self.relogio = False
         self.delta = ep.ConducaoDelta()
 
     def controles(self):
@@ -116,6 +117,8 @@ class Lado:
         inicio = time.monotonic()
         manual = self.parar is not None
         log("rede", lado=self.lado, sessao=self.sessao.hex(), peer=self.peer, manual=manual,
+            alinhado=self.delta.alinhar_s05,
+            relogio=self.relogio,
             corrida=self.corrida, acompanhar=self.acompanhar, direcao=self.direcao is not None,
             sem_fala=self.sem_fala, sonda=bool(self.sonda), mundo=self.mundos is not None,
             menu=self.menu, evento_simulado=self.simular_evento, conferir_dono=self.sem_fala,
@@ -200,6 +203,11 @@ class Lado:
                                   piso_seq=barreira_mundo.piso_seq,
                                   horario=host.calendario.horario() if host else None,
                                   diferenca=mundo.comparar(host, par)[1])
+                if self.relogio:
+                    prazo = mundo.prazo_casa(host, par, self.lado) if (
+                        permitido and cave_ok and m and sl.u32(0x80571170) == 0) else 0
+                    self.publicar_prazo(prazo)
+                    telemetria.update(prazo=prazo, ticks=m.calendario.ticks if m else None)
                 if motivo != estado_anterior:
                     log("estado_mundo", **telemetria)
                     estado_anterior = motivo
@@ -255,7 +263,8 @@ class Lado:
                 a["vetor"] = sl.floats(cave.AUX + 0x100, 3)
                 a["coerente"] &= sl.u32(ep.FRAME) == a["frame"]
                 if not pronto and entrega and a["coerente"] and a["delta"][4] and a["contador"]:
-                    erro = math.hypot(a["xyz"][0] - msg.xyz[0] - ep.deslocamento_casa(self.lado),
+                    offset = 0 if self.delta.alinhar_s05 else ep.deslocamento_casa(self.lado)
+                    erro = math.hypot(a["xyz"][0] - msg.xyz[0] - offset,
                                       a["xyz"][2] - msg.xyz[2])
                     if erro <= 10:
                         log("pronto", jogador=self.lado+1, erro=erro)
@@ -273,7 +282,7 @@ class Lado:
             exigir(seq > 0 and metricas.aceitos > 0, "sem trafego")
 
 
-def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproximar, parar, corrida, acompanhar, direcao, sonda, sem_fala, mundos, simular, menu=False):
+def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproximar, parar, corrida, acompanhar, direcao, sonda, sem_fala, mundos, simular, menu=False, relogio=False):
     try:
         if parar is not None:
             signal.signal(signal.SIGINT, signal.SIG_IGN)
@@ -282,6 +291,8 @@ def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproxim
         dupla.corte = corte
         dupla.mundos = mundos
         dupla.menu = menu
+        dupla.relogio = relogio
+        dupla.pasta = pasta
         dupla.simular_evento = simular
         dupla.parar = parar
         dupla.combinado = combinado
@@ -292,7 +303,8 @@ def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproxim
         dupla.acompanhar = acompanhar
         if direcao:
             dupla.direcao = ep.pose_casa.DirecaoCasa()
-        dupla.delta = ep.ConducaoDelta(aproximar_s05=aproximar, acompanhar_s05=acompanhar)
+        dupla.delta = ep.ConducaoDelta(aproximar_s05=aproximar, acompanhar_s05=acompanhar,
+                                      alinhar_s05=bool(acompanhar and sem_fala and not sonda))
         with (pasta / f"lado{lado}.jsonl").open("x", encoding="utf-8") as arq:
             def log(tipo, **campos):
                 if parar is not None:
@@ -326,10 +338,14 @@ def montar_parser():
     parser.add_argument("--aproximar", action="store_true", help="acelerar somente a chegada inicial do s05")
     parser.add_argument("--corte", action="store_true", help="interromper envio por tres segundos em cada lado")
     parser.add_argument("--menu-nativo", action="store_true", help="corrigir chamada do menu do s05")
+    parser.add_argument("--relogio-autorizado", action="store_true", help="relógio coordenado na casa s05")
     return parser
 
 
 def validar(args):
+    if args.relogio_autorizado and not (args.menu_nativo and args.acompanhar and args.sem_fala
+                                        and args.direcao and args.mundo):
+        raise ValueError("relógio exige dupla completa com menu nativo")
     """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
     if args.teclado and args.corrida:
         raise ValueError("o modo manual nao injeta corridas")
@@ -388,7 +404,8 @@ def main():
         filhos = [ctx.Process(target=worker, args=(pasta, i, sessao, canais[i],
                   canais[1-i].getsockname(), barreira, args.corte, args.combinado, args.aproximar,
                   parar, args.corrida, args.acompanhar, args.direcao, args.sonda_falar,
-                  args.sem_fala, mundos, args.simular_evento, args.menu_nativo)) for i in (0, 1)]
+                  args.sem_fala, mundos, args.simular_evento, args.menu_nativo,
+                  args.relogio_autorizado)) for i in (0, 1)]
         for filho in filhos:
             filho.start()
         for filho in filhos:

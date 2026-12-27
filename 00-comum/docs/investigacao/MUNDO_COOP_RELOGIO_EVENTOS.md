@@ -433,7 +433,7 @@ prova de patch/rollback que o verificador tinha antes.
    `s05_intacto=true` nos dois lados; não fechar as janelas durante a
    restauração.
 
-### Roteiro da prova humana seguinte (não executada)
+### Roteiro da prova humana (resultado parcial em EV-37)
 
 Sessão em cópias temporárias via `Jogar_Dupla_Local.cmd` modo **M**,
 120 s, mediante autorização explícita posterior. P1: setas movem, **M**
@@ -539,6 +539,66 @@ Controle histórico de funcionamento da filtragem com os arquivos
 foram 180 e 303 amostras de INTERACAO_ATIVA contra 9.522 demais amostras
 compatíveis. Só sobrou o indicador usado para formar os grupos. Isso
 não valida reconhecimento narrativo. Nenhuma cutscene humana foi inferida.
+
+## EV-37 · Dupla manual
+
+Sessão 1798397036437492000, modo M, 120 s. P1 PID 35312 e P2 PID 26588.
+Os dois andaram e correram. Os menus abriram uma vez por jogador. A segunda
+abertura precedeu a retomada da primeira. Houve uma única retomada aos
+79,1 s, com sequências 1064 e 1071 acima dos pisos 1063 e 1070. Posição
+confirmada em 0,641 e 0,688 s em relação ao alvo antigo. O relatório agora
+conta uma retomada por primeira publicação distinta. Reversões registradas,
+última remoção de ponto confirmada nos dois lados e s05 intacto.
+
+O jogador confirmou boa resposta ao andar, colisão, ausência de conversa
+com o parceiro e conversa disponível com Eunice. Nenhum parceiro foi
+selecionado nas 339 e 341 amostras próximas. A direção recebida de P1
+ficou dentro de um grau nas 125 amostras avaliadas. Faltaram inversões
+de P2 para aprovar o verificador completo. O registro visual local fica
+em `observacao_visual.txt` ao lado dos JSONL e integra `resumo_dupla.txt`.
+
+**Posição reprovada.** O mesmo jogador aparecia no tapete em uma janela
+e fora dele na outra. O alvo antigo somava 105 unidades em X de um lado
+e subtraía 105 do outro. Nas 297 e 296 amostras avaliadas após a chegada,
+as medianas reais foram +105 e −105 e o erro horizontal p95 foi 105 em
+ambos os lados. A métrica anterior descontava esse deslocamento.
+
+Critério da correção em E3: na dupla s05 com acompanhamento e bloqueio de
+fala, mirar o XZ enviado e medir a diferença sem compensação. Preservar
+altitude nativa e limites por passo. Conferir também menus e contato com
+o parceiro. Se a sobreposição inicial impedir movimento, investigar pontos
+de início distintos para os jogadores locais, mantendo uma coordenada
+por jogador nas duas janelas. O modo antigo continua identificável nos logs.
+
+Na prova automática alinhada 1798397396104034800 (36016 e 32816), ambas
+as medianas X foram zero. Erros horizontais p95 de 4,68 e 17,20 unidades
+em relação ao pacote aplicado. Houve duas retomadas por lado e restauração
+verificada. No fundo do próprio menu houve 78 e 80 quadros distintos,
+mas uma única pose do parceiro. Na janela livre o jogador local percorreu
+até 89 e 163 unidades desde o início do trecho. O parceiro permaneceu no
+mesmo lugar. A barreira bloqueou os comandos deliberadamente. O avanço de
+quadros não demonstra que o jogo execute o integrador do ator no menu.
+
+Segunda sessão manual 1798397573114759000 (33928 e 31756). Em 220 e
+221 passos válidos após 20 s, mediana X e p95 horizontal iguais a zero
+contra a sequência aplicada. Essa métrica não inclui a espera por pacotes,
+os intervalos de menu ou o atraso entre janelas. A chegada levou 13,25
+e 18,66 s pelo critério de três passos. Sob o menu de P1, a posição do
+parceiro ficou fixa por 89 quadros distintos e P2 se afastou até 221
+unidades na janela livre. Sob o de P2, foram 82 quadros e 306,7 unidades
+de P1. Uma única pose em ambos os fundos. Primeira retomada aos 87,4 s.
+O segundo menu continuava ativo no fim da amostragem. Verificação parcial
+por falta de inversões suficientes e de segunda retomada. Nenhum parceiro
+selecionado. Restaurações confirmadas e s05 intacto.
+
+O jogador confirmou alinhamento ao caminhar e correr. Não percebeu
+travamento, empurrão ou salto com o menu. Relatou atraso de segundos na
+atualização do parceiro. O primeiro modo de menu terminou aos 82,0 s,
+o controle ficou bloqueado até 86,9–87,0 s e a dupla retomou aos 87,4 s.
+Após voltar a publicar, a posição ficou confirmada em 1,282 s em P1
+e 0,594 s em P2. Para distinguir o bloqueio da ponte de uma pausa nativa,
+medir em leitura o avanço de poses de um NPC comum e do parceiro no menu.
+Não remover a proteção de transição sem evidência de atualização segura.
 
 ## Próxima prova
 

@@ -1,5 +1,7 @@
 # PLANO DE DESTRAVAMENTO DO MOVIMENTO PARA COOP
 
+> **Plano anterior, mantido para consulta.** Para implementar ou testar, consulte o [estado vigente](../ESTADO_CONSOLIDADO.md), a [arquitetura atual](../ARQUITETURA_E_DECISOES.md) e o [roteiro de trabalho](../ROADMAP_DO_PRODUTO.md).
+
 > **CORRECAO (20/12/2026) - ver investigacao/AUDITORIA_CAMPOS_PLAYER_E_RELOGIO_ANIMACAO.md:**
 > Player+0x166C (= +0x59B) e ponteiro de emissor de efeito NW4R, NAO controlador de
 > animacao nem contador de quadro; Player+0x1668 (= +0x59A) e o handle/modelo visual.
