@@ -172,23 +172,22 @@ do RSP e PID divergente) e o fluxo com `BarreiraMundo` (pacote em trânsito
 descartado, três amostras estáveis, sequência nova). **P** para a prova
 em dois Dolphins — não declarar menu em dupla comprovado só com fakes.
 
-**EV-32/runtime · D (bloqueio).** Sessões autorizadas em dupla e sondas
-de um Dolphin: ao abrir o menu, a construção do painel zera toda a
-arena das caves — AUX `0x8040D200`, delta `0x8040D600`, motion
-`0x8040D800` (395/480 bytes) — antes do breakpoint inicial (frame
-~1502590, modo 4; watchpoint de escrita sem captura, compatível com
-`dcbz`). Suspensão pela barreira confere (nada publicado no menu) e a
-janela instala/restaura o patch, mas o retorno ao mundo morre em
-exceção (`PPCHalt` em `0x802250AC` após `OSReport`) na primeira
-execução das caves, mesmo reinstaladas no ponto final por escrita DME
-ou RSP e mesmo com o patch nativo mantido até o fim. Sem caves o menu
-abre/fecha limpo; sem menu as caves passam do mesmo frame. Sentinelas
-sobrevivem ao ciclo do menu apenas em `0x80568000` e `0x80800000`.
-Rollbacks integrais e s05 intacto em todas as tentativas. Correções
-provadas: remoção de breakpoint após pausa assíncrona exige
-continuar→remover→pausar (`menu_s05._remover`). Menu em dupla segue
-**não comprovado** até realocar a arena para fora do buffer do painel
-e repetir a validação até o verificador passar.
+**EV-32/runtime · D (bloqueio superado por realocação).** Ao abrir o
+menu, a construção do painel zera toda a arena antiga das caves — AUX
+`0x8040D200`, delta `0x8040D600`, motion `0x8040D800` — antes do
+breakpoint inicial; o retorno ao mundo morria em exceção (`PPCHalt`)
+mesmo reinstalando as caves. Com a arena realocada para `0x80800000`
+(AUX `0x80800000`, condução `0x80800400`, motion `0x80800600`; hashes
+da cave refeitos), a sessão automatizada 1798353110687694700 (PIDs
+31328/14476) **passou no verificador nos dois lados**: menu de cada
+jogador com zero publicações durante a suspensão, retomada com
+sequência nova após estabilização, 35 consumos de motion por lado,
+305/306 deltas, vínculos 537/537 sem seleção do parceiro, direção
+100% dentro de 1°, rollbacks e s05 intactos. Comandos independentes
+são sintéticos (pulsos escalonados); a confirmação visual no modo
+manual com teclado segue pendente do jogador. Correções provadas nas
+sondas: remoção de breakpoint após pausa assíncrona exige
+continuar→remover→pausar (`menu_s05._remover`).
 
 ## 5. Pendentes que bloqueiam (resumo)
 

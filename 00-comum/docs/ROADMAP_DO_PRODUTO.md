@@ -159,13 +159,13 @@ isoladamente e a integração offline da dupla manual (CLI, lançador
 S/M/N, janela RSP falsa e barreira de mundo). Verificar na dupla, em
 runtime autorizado e com o procedimento registrado, a suspensão, a
 saída e o descarte de comandos antigos antes de adotar a correção por
-padrão. A tentativa runtime autorizada bloqueou com precisão: a
-construção do painel zera toda a arena das caves (`0x8040D200–0x8040DA00`)
-e o retorno morre em exceção mesmo reinstalando-as; realocar a arena
-para região fora do buffer do painel (sentinelas sobreviventes:
-`0x80568000`, `0x80800000`) antes de repetir. Para cutscene real, falta
-captura somente-leitura que identifique ID, etapa, escolha e
-finalização (não forçar `+0xC94`).
+padrão. A arena das caves foi realocada para `0x80800000` (fora do
+buffer do painel) e a sessão automatizada em dupla passou no
+verificador nos dois lados (menu de P1/P2, suspensão sem publicação,
+retomada com sequência nova, rollbacks e s05 intactos); resta a
+confirmação visual no modo manual com teclado humano. Para cutscene
+real, falta captura somente-leitura que identifique ID, etapa,
+escolha e finalização (não forçar `+0xC94`).
 Manter a validação visual da dupla como pendência de E3.
 
 ### Pendências de T114b

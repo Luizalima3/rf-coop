@@ -62,10 +62,10 @@ from sincronizar_puppet import (  # noqa: E402
 from ownership_slot5 import SessaoBytes  # noqa: E402
 from maquina_puppet import MaquinaPuppet  # noqa: E402
 
-AUX_CONDUCAO = 0x8040D200
-AUX_CONSUMIDOS = 0x8040D320
+AUX_CONDUCAO = 0x80800000
+AUX_CONSUMIDOS = AUX_CONDUCAO + 0x120
 ENTRY_CONDUCAO = 0x800625B8
-CAVE_CONDUCAO = 0x8040D600
+CAVE_CONDUCAO = 0x80800400
 CENA = 0x805706E8
 MAPA = 0x8049912A
 FRAME = 0x80570FF4

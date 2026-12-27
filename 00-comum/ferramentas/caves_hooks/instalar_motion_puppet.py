@@ -36,7 +36,7 @@ from instalar_conducao_puppet import AUX, AUX_TAM, POOL5, validar_puppet  # noqa
 
 ENTRY = 0x800F33F8
 VOLTA = ENTRY + 4
-CAVE = 0x8040D800          # D600+D080/D0C0 ja ocupados (conducao/despawn)
+CAVE = 0x80800600          # apos AUX+conducao, fora do buffer do painel (EV-32)
 CAVE_TAM = 0x200
 MB = 0x124                 # offset da mailbox de motion dentro da AUX
 MB_TAM = 0x18

@@ -125,7 +125,7 @@ def ensaiar(d, log, corte_ativo, codigo=None):
 
 
 def reinstalar_motion(d, codigo, token, frame):
-    """A construcao do painel zera a cave em 0x8040D800; reinstala-la no
+    """A construcao do painel zerava a cave antiga; reinstala-la no
     ponto final do menu, com o mesmo token, antes de retomar o quadro."""
     if not codigo or mq.instalada(d, codigo):
         return False
@@ -136,7 +136,7 @@ def reinstalar_motion(d, codigo, token, frame):
 
 
 def reinstalar_delta(d, binario):
-    """Mesmo zeramento do painel sobre a cave de conducao (0x8040D600)."""
+    """Mesmo zeramento do painel sobre a cave de conducao."""
     if not binario or d.read_bytes(delta.CAVE, len(binario)) == binario:
         return False
     d.write_bytes(delta.CAVE, binario)

@@ -379,15 +379,24 @@ construção do painel zera pelo menos `0x803F0000–0x80450000`; regiões
 zeradas sobreviventes ao ciclo completo do menu em cópia única:
 `0x80568000` e `0x80800000` (ainda sem prova sob corrida/atores).
 
-Caminho restante, em ordem: (1) realocar a arena inteira (AUX + delta
-+ motion, incluindo imediatos nos `.s`) para uma região sobrevivente
-validada sob corrida, preservando ausência do menu nos testes de
-regressão; (2) repetir a sessão em dupla até o verificador passar
-(consumo de motion completo, hoje interrompido no fim do menu).
-Até lá, não declarar menu em dupla comprovado. As defesas atuais —
-não emitir/consumir enquanto a cave está destruída, reinstalar as
-duas caves no ponto final e manter o patch nativo até o encerramento
-— ficam registradas e testadas offline, mas **não** bastam.
+A saída foi a opção (1): a arena inteira foi realocada para
+`0x80800000` (AUX `0x80800000`, condução `0x80800400`, motion
+`0x80800600`, layout relativo e imediatos recalculados, hashes SHA da
+cave de motion refeitos), região sentinela sobrevivente ao ciclo
+completo do menu. Na sessão automatizada 1798353110687694700
+(PIDs 31328/14476, corrida+menu+mundo, pulsos escalonados em ~29 s e
+~72 s de timer), o verificador da dupla **passou nos dois lados**:
+menu de cada jogador com zero publicações durante a suspensão,
+retomada após estabilização com sequência nova (piso descartado),
+35 consumos de motion por lado (6 ciclos), 305/306 deltas, vínculos
+de conversa 537/537 sem seleção do parceiro, direção 100% dentro de
+1°, rollbacks integrais e s05 intacto. O modo manual com teclado
+humano (M/N e U/O pelo perfil do Dolphin) usa a mesma maquinaria —
+janela, barreira e caves realocadas — mas sua confirmação visual é
+pendência do jogador; o que está comprovado é o caminho automatizado
+com controles independentes por lado. A cave de pose (`0x8040C000`,
+modo pose do `jogar_casa`) não foi realocada e segue fora do suporte
+a menu.
 
 ### Procedimento para a validação runtime autorizada
 

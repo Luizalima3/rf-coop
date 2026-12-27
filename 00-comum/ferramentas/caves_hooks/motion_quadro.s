@@ -47,8 +47,8 @@ inicio:
     lbz r8,-0x6ed6(r8)
     cmpwi r8,33
     bne original
-    lis r9,0x8041
-    addi r9,r9,-0x2cdc
+    lis r9,0x8080
+    addi r9,r9,0x124
 .ifdef MONITOR
     lis r8,0x8057
     lwz r8,0xff4(r8)
@@ -56,7 +56,7 @@ inicio:
     lwz r8,0x6d0(r9)
     stw r8,0x6d8(r9)
 .endif
-    lwz r7,0x6cc(r9)   # 8040d9f0: 0=inativo, 2=ativo, 1=primeira leitura invalida
+    lwz r7,0x6cc(r9)   # 808007f0: 0=inativo, 2=ativo, 1=primeira leitura invalida
     lwz r8,8(r9)
     cmpwi r8,1
     bne ausente
@@ -117,9 +117,9 @@ original:
     # O prologo original usa r0 para mflr na instrucao seguinte.
     # Invalidar o token antes do corpo, preservando r3, LR e CR.
 .macro invalidar tamanho, volta
-    lis r12,0x8041
+    lis r12,0x8080
     li r0,0
-    stw r0,-0x260c(r12)
+    stw r0,0x7f4(r12)
     stwu r1,-\tamanho(r1)
     b \volta
 .endm

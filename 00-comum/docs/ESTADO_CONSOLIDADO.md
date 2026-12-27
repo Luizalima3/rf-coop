@@ -99,18 +99,17 @@
   O iniciador oferece M para experimentar a correção e S para o modo anterior.
   Integração offline da dupla manual concluída (CLI `--teclado --menu-nativo`,
   lançador S/M/N, janela RSP e barreira com fakes). A validação runtime
-  autorizada foi tentada (sessões em dupla + sondas) e **bloqueou com
-  precisão**: a construção do painel zera toda a arena das caves
-  (`0x8040D200–0x8040DA00`) antes do breakpoint inicial, e o retorno ao
-  mundo morre em exceção (`PPCHalt`) mesmo reinstalando as caves no fim
-  da construção; rollbacks e s05 conferidos em todas as tentativas.
-  Menu em dupla **não** está comprovado — falta realocar a arena para
-  região fora do buffer do painel (sentinelas sobreviventes mapeadas).
-- **Próxima entrega** — resolver a sobreposição cave×painel e repetir a
-  validação runtime do menu em dupla (P1/P2, suspensão e retomada sem
-  comando antigo); medir uma cutscene real somente-leitura, identificar
-  ID e etapa. Também confirmar ausência do aviso perto do parceiro e
-  verificar interações com NPCs comuns.
+  autorizada bloqueou primeiro na sobreposição cave×painel (o painel
+  zera `0x8040D200–0x8040DA00` e o retorno morria em `PPCHalt`); com a
+  arena realocada para `0x80800000`, a sessão em dupla **passou no
+  verificador nos dois lados** (registro 1798353110687694700): menu de
+  P1 e P2 sem publicação durante a suspensão, retomada com sequência
+  nova, 35 consumos de motion por lado, rollbacks e s05 intactos.
+  Resta a confirmação visual no modo manual com teclado humano.
+- **Próxima entrega** — confirmar visualmente o menu em dupla no modo
+  manual (M/N e U/O); medir uma cutscene real somente-leitura,
+  identificar ID e etapa. Também confirmar ausência do aviso perto do
+  parceiro e verificar interações com NPCs comuns.
   Ver [limites e critérios](planos/PLANO_T114B_ANIMACAO_REMOTA.md) e
   [runtime-1](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md). LAN, T115 e
   progressão compartilhada permanecem pendentes.
