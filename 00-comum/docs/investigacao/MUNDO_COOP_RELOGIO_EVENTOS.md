@@ -1,0 +1,328 @@
+# RF-Coop · Relógio e eventos no mesmo computador
+
+## O que muda para quem joga
+
+O iniciador experimental de 72 s observa o calendário e a fase das duas cópias
+na casa. Enquanto a ponte detecta transição, ocupação, dados vencidos, locais
+diferentes ou desvio de pelo menos um minuto, suspende comandos de presença
+remota. A retomada exige três amostras com avanço dos dois lados e um pacote
+novo. Continua valendo o encerramento perto da porta e ao perder identidade.
+O jogador local, os scripts e o mundo não são pausados por essa proteção.
+
+A correção do relógio foi testada no exterior em uma bancada separada.
+Na casa o relógio já fica parado. Ainda não há reprodução conjunta de cenas
+de história, gravação de progresso compartilhado ou relógio em LAN.
+
+## Decisões de produto para E5/B4
+
+P1 é a referência de tempo e será a autoridade de progressão da sessão.
+O relógio do PC só mede expiração. A hora do jogo vem do calendário de P1.
+Cada sistema precisa proteger contra repetição após perda de rede.
+
+| Situação | Regra proposta | Prova necessária antes de habilitar |
+|---|---|---|
+| Inventário e menus comuns | Não pausar o parceiro ao abrir uma tela individual. Reservar pausa global ao anfitrião | Distinguir menu de evento e medir se o jogo continua simulando o mundo |
+| Conversa individual | Exibir localmente. Se houver mudança de missão, tratar como evento compartilhado | Separar texto de ação com efeito persistente |
+| Cena de história | P1 anuncia o evento e a etapa. Ambos confirmam antes de avançar. P1 decide escolhas. Pular exige acordo dos dois | Mesmo ID e etapa nos dois processos, uma única aplicação da recompensa, recuperação de desconexão |
+| Mapa diferente | Suspender presença remota, preservar o relógio de referência | Renovar identidade antes de mostrar o parceiro na nova área |
+| Dormir, desmaio e virada do dia | Aguardar os dois, avançar o dia pelo jogo do anfitrião e reconciliar uma única vez | Conferir data, clima, plantação e eventos matinais, inclusive após reconectar |
+| Itens, baús e dinheiro | P1 valida a operação e confirma por ID. Inventários pessoais separados até decisão explícita | Impedir gasto duplo, duplicação e perda na reconexão |
+| Saves e reconexão | Progresso canônico no anfitrião. Conferir versão e estado antes de liberar o convidado | Recuperação de cópia interrompida, sem sobrescrever o save original |
+
+São referências de projeto a pausa de anfitrião descrita pelo
+[Stardew Valley](https://www.stardewvalley.net/blog/page/5/) e a progressão
+de missões pelo líder descrita no [guia do Skyrim Together](https://wiki.tiltedphoques.com/tilted-online/general-information/playguide).
+Essas propostas não representam funcionalidades já entregues.
+
+## EV-22 · Relógio nativo
+
+Hipótese testada para E5/B4. É possível reduzir o desvio de horário sem
+escrever a data, a hora ou o minuto. FUN_80080BE0 incrementa os sete bytes
+em 0x80492820, com limites de 30 frações por minuto, 60 minutos, 24 horas,
+6 dias por semana, 5 semanas por estação e 4 estações. FUN_800A51F8 consulta
+hora e minuto nos casos 0x13 e 0x14. A data inicial lida foi 0/0/0/4 em
+índices internos, às 07:36 e fração 20. Um relógio imóvel não prova cutscene.
+
+Sem a proteção de saída, a medição 1798326528095424500 (PID 22260)
+parou no quadro 1503656. Com a rotina de saída, 1798326661754773400
+(PID 20984) chegou ao exterior, avançou o calendário e restaurou as regiões.
+Na travessia foram observadas fases 7, 6, 5 e novamente 7 em 0x805706D0.
+O ID de cena mudou antes de ficar jogável. O valor 7 isolado não certifica
+que um script de história está inativo.
+
+Na dupla, somente P2 ajusta o byte 0x80492826 em passos de três, com
+intervalo mínimo de 12 quadros. Exige exterior 2/33, fase 7 sem os bloqueios
+observados, relógios avançando, amostra recente e mesma data. Não corrige
+desvios acima de seis minutos, nem escreve nas bordas da fração. O jogo
+continua responsável pela passagem de minutos e horas. Regressões de até
+três frações são possíveis ao desacelerar. A leitura e a escrita não são
+atômicas. A prova não cobre efeitos de missões em horários agendados.
+
+| Registro local em 00-comum/evidencias/t114b | PID P1 / P2 | Erro P2 antes do primeiro ajuste | Ajustes | Amostras após 15 s | Erro absoluto p95 / máximo |
+|---|---|---:|---:|---:|---:|
+| 1798326768911884400 | 26712 / 33868 | −45 | 16 | 504 | 3 / 6 |
+| 1798326858473901200 | 9076 / 39576 | +43 | 15 | 531 | 3 / 4 |
+
+Unidade de erro de 1/30 de minuto do jogo. As janelas começam 15 s após
+a primeira amostra externa jogável do convidado com referência disponível.
+Ambas cruzaram 08:00. As rotinas de saída e o byte alterado foram restaurados
+antes do descarte das cópias. O tempo já transcorrido não é revertido.
+Hashes do s05 preservados. Para repetir a auditoria offline, passar as
+duas pastas a `00-comum/ferramentas/debug/verificar_mundo_s05.py`.
+
+## EV-23 · Proteção durante eventos
+
+O canal local usa memória compartilhada entre os dois processos da ponte.
+Se nenhum quadro avançar por 700 ms, a amostra vence mesmo se for republicada.
+O replay das travessias bloqueou 279 e 276 observações de transição e
+voltou a permitir a presença no exterior. Isso não implica travessia no
+iniciador da casa, que tem guardas de identidade adicionais.
+
+No registro 1798327063735724000 (PIDs 39052 e 14816), P1 sinalizou
+ocupação artificialmente na ponte por quatro segundos. O jogo não recebeu
+comando para iniciar filme ou diálogo. Em cada lado foram observadas 75
+amostras suspensas com UDP ativo, sem publicação de movimento ou animação.
+Desvio zero durante o repouso. A retomada usou sequências 609 e 605.
+Os dois processos restauraram as regiões e preservaram o s05. Auditar
+com `verificar_dupla_motion.py` passando a pasta do registro. A opção
+`--simular-evento` é exclusiva da bancada automática.
+
+## EV-24 · Entrada no menu
+
+A dupla precisa suspender a presença e evitar correções de relógio durante
+um menu. A fase 7 e as travas anteriores podiam indicar jogo livre.
+A hipótese era detectar a perda de controle antes de o quadro parar.
+O critério foi separar repouso, entrada no menu e abertura por leitura
+isolada. Em caso de ambiguidade, suspender a presença sem avançar scripts.
+
+Registros locais em `00-comum/evidencias/t114b/<id>/eventos.jsonl`,
+reclassificáveis com `verificar_eventos_s05.py` passando os arquivos.
+
+| ID | PID | Resultado |
+| --- | --- | --- |
+| 1798344962922043700 | 20620 | Sem amostras úteis |
+| 1798345017804767600 | 12240 | 911 amostras na cena 0x40 sem jogador, inclusive 118 no modo 4 |
+| 1798345116428763200 | 37492 | 79 livres, 4 com controle bloqueado, 612 no menu |
+
+Após Start, o campo +0x9C do jogador passou de 0x88000000 a 0xC8000000
+no quadro 1502818. O modo em 0x805706E0 passou de 4 a 8 no quadro
+1502832, que permaneceu até o fim da coleta. O bit 0x40000000 é tratado
+como veto preventivo. Seu significado em outras ações ainda exige medição.
+O canal local expira após 700 ms sem avanço e mantém o veto por falta
+de amostra. A retomada exige três quadros estáveis dos dois e pacote novo.
+Essa retomada foi testada em simulação. A coleta não confirmou saída do
+menu, conversa nem cena narrativa. A correção de hora continua na bancada.
+
+## EV-25 · Interação e retorno
+
+Para preservar a presença durante a aproximação, precisamos distinguir
+alvo selecionado de interação iniciada. Hipótese testada em duas cópias
+isoladas com leitura pelo PID, sem patches. Exigir duas entradas e saídas
+com retorno do controle. Manter o veto genérico quando faltar confirmação.
+
+- Menu em 1798345426077785500, PID 1980. Modo 8 por 564 amostras.
+  Mesmo com pulsos de B, A e Start, o quadro permaneceu em 1503024.
+  Não houve evidência de saída ou de qual botão a permitiria.
+- Interação em 1798345508211859600, PID 26432. O alvo 0x92A07F20
+  apareceu no quadro 1503248 antes do bloqueio. Ele difere do registro
+  0x92A0D2C0 associado ao slot 5. A proximidade não identifica o interlocutor.
+  Em modo 4, 0x805711EC passou a 1 junto com o bloqueio de controle nos
+  quadros 1503306 e 1504016 e voltou a zero em 1503734 e 1504452.
+  O s05 passou na verificação de integridade nos dois ensaios.
+
+Reclassificar os dois eventos.jsonl com verificar_eventos_s05.py.
+Das 692 amostras da segunda cópia, 512 livres e 180 em interação.
+Ao alimentar os dois lados de BarreiraMundo com a mesma gravação e usar
+o índice da amostra como sequência, todas as 180 foram vetadas. A presença
+voltou em 1503744 e 1504462. A dupla real ainda precisa repetir essa prova.
+Não houve confirmação de conteúdo de diálogo ou sincronização de roteiro.
+
+## EV-26 · Dono da interação e painel do menu
+
+Para excluir só o parceiro, testar se o registro selecionado aponta para
+o mesmo ator que o referencia. Exigir estado 2, vínculo recíproco e
+identidade do registro. Na divergência, recusar a escrita. Para o menu,
+observar o painel além do quadro e exigir retorno ao modo 4.
+
+No registro 1798345682288178200 (PID 14568), sem bloqueio de fala,
+o alvo 0x92A07F20 apontou por duas leituras para o slot 7. No quadro
+1503264 mudou para 0x92A0D2C0 do slot 5. Em 303/303 amostras ativas,
+ator +0x268 e registro +0x20 apontaram um para o outro no slot 5.
+Controle liberado no quadro 1504816. Reclassificar com verificar_eventos_s05.py.
+Não inferir o nome do personagem nem atribuir retroativamente o slot
+a outra sessão só pelo endereço. O instalador e a restauração agora
+exigem também o ponteiro de volta. Pendente validar esse campo no quadro
+inicial 1502348 com a dupla, pois a leitura ocorreu após aproximação.
+
+Em sessões com `--sem-fala`, a ponte confere o vínculo antes de aplicar
+o comando remoto e registra o dono na amostra seguinte. O verificador
+rejeita divergência mesmo em amostra descartada por mudança de quadro.
+Para aceitar o ensaio, exigir vínculos verificados em todos os quadros
+coerentes dos dois lados, aproximação, nenhuma seleção do parceiro e
+restauração conferida. A gravação anterior 1798327063735724000 não
+contém esse campo e serve apenas para testar compatibilidade.
+
+No registro 1798345762778195100 (PID 10044), 577 amostras em modo 8.
+O painel do gerente 0x80360478 mudou uma vez após abrir e permaneceu
+idêntico nas últimas 576 amostras. O quadro ficou em 1503010 apesar dos
+pulsos programados. Não sabemos se os botões chegaram ao painel.
+Investigar a atualização do painel antes de tentar mais combinações.
+Os dois testes terminaram com o s05 íntegro.
+
+## EV-27 · Validação bilateral na casa s05
+
+O ensaio 1798346078052679600 cumpriu os critérios de EV-26 com corrida
+automática, direção, movimento, animação, proteção de mundo e bloqueio
+de fala. Auditar a pasta com verificar_dupla_motion.py.
+
+| PID | Vínculos confirmados | Distância abaixo de 130 | Seleções do parceiro | Direção dentro de 1° |
+| --- | --- | --- | --- | --- |
+| 24652 | 325/325 | 64 | 0 | 113/113 |
+| 17668 | 325/325 | 61 | 0 | 116/116 |
+
+Ambos passaram pela carga no quadro 1502348, consumiram 322 deltas
+por lado e restauraram movimento, direção, interação e animação.
+O s05 permaneceu íntegro. A prova mede seleção nativa. A aparência
+do ícone e a conversa com outro NPC durante a dupla continuam pendentes.
+
+## EV-28 · Comandos em trânsito
+
+O último pacote recebido antes de sair do menu pode ser mais antigo que
+um comando ainda em trânsito. Para evitar movimento residual, cada lado
+anuncia a última sequência enviada no canal local. Durante o bloqueio e
+a estabilização, a barreira acumula o maior valor entre essa sequência
+remota e os pacotes já recebidos. O teste nos dois sentidos recusa até
+82 e aceita 83 mesmo quando o contador local vale 900. Sem leituras
+recentes, a dupla permanece bloqueada. O menu pode manter o quadro
+parado sem perder o motivo do veto enquanto houver publicação recente.
+Pendente prova com dois processos após a alteração.
+
+Em 1798346419525283600, PID 35184, a primeira pausa devolveu uma resposta
+curta antes de abrir o menu. O coletor encerrou a cópia e confirmou
+o s05 intacto. Não houve diagnóstico do painel. A revisão registra as
+respostas individuais, tolera dados ausentes e espera o painel antes
+de pausar. Testes offline cobrem fragmentação, erro e resposta vazia.
+
+## EV-29 · Primeira pausa no painel
+
+Para separar espera de entrada e carregamento, comparar a execução em
+várias pausas espaçadas com o painel presente. Uma pausa isolada não
+distingue trabalho normal de repetição. Manter a suspensão se inconclusivo.
+
+Em 1798346626990309600 (PID 35208), o leitor esperava avanço de quadro
+com o jogo inicialmente pausado. Nenhuma amostra. A ordem corrigida
+confere o PID da porta e retoma antes de conectar SessaoLeitura.
+Em 1798346724757808500 (PID 26408), 153 amostras em modo 4 e 28 em
+modo 8. O painel apareceu em 20,875 s. Aos 20,891 s, o aviso T05
+indicou PC 0x80275E60 em FUN_80275D08, busca de caminho, e ponteiro de
+pilha 0x80587988. As consultas seguintes ficaram defasadas e a segunda
+pausa falhou. Descartar o PC e LR do registro execucao antigo. O s05
+permaneceu íntegro nas duas cópias.
+
+A revisão usa diretamente os campos 40 e 01 do aviso, sem consultas
+adicionais. Testada offline com o primeiro aviso real e respostas
+fragmentadas. Ainda falta medir várias pausas em uma mesma sessão.
+
+## EV-30 · Painel selecionado sem conclusão observada
+
+Para distinguir espera de botão de abertura incompleta, comparar a seleção
+inicial com o indicador final de FUN_800F9A6C. Em 1798346873532744700
+(PID 31388), o depurador não respondeu em cinco segundos à pausa pedida
+três segundos após a entrada no painel. A cópia encerrou com s05 íntegro.
+Nenhuma pilha válida. O diagnóstico alternativo usa as leituras já salvas.
+
+Passar os arquivos eventos.jsonl a verificar_eventos_s05.py. Com painel
+de tipo 0x80360548 em +0x40, o verificador compara +4 ao primeiro dos
+12 registros distintos de +0xCA0 a +0xCCC e lê +0xC94. FUN_800F9E6C
+consulta esse último campo. FUN_800F9A6C começa zerando-o e escreve 1
+após FUN_800F832C e FUN_8010A75C.
+
+| Registro | Preparação | Primeiro selecionado, indicador 0 | Indicador 1 |
+| --- | ---: | ---: | ---: |
+| 1798345762778195100 | 1 | 576 | 0 |
+| 1798346724757808500 | 2 | 26 | 0 |
+| 1798346873532744700 | 2 | 37 | 0 |
+
+A primeira seleção ocorre antes de uma chamada indireta que conduz a
+FUN_800FA23C. A próxima prova deve distinguir a atualização dos nove
+componentes nessa função da chamada seguinte a FUN_8010A75C. Não há
+evidência suficiente para atribuir o bloqueio a uma delas. Manter o
+veto e não forçar o indicador de conclusão.
+
+## EV-31 · Modelo do primeiro componente
+
+Para localizar a abertura incompleta, verificar se o primeiro componente
+alcança a aplicação de animação e se algum osso fica sem trilha. Exigir
+retornos encadeados, identidade do componente e ponteiros alinhados
+dentro do recurso. Se o modelo estiver preenchido, procurar evidência
+de retorno da função em vez de trocar recursos ou forçar o painel.
+
+Coletas isoladas sem depurador, com s05 íntegro. Passar os três arquivos
+eventos.jsonl a verificar_eventos_s05.py.
+
+| Registro | PID | Após seleção | O que foi medido |
+| --- | --- | ---: | --- |
+| 1798347128082177000 | 19088 | 555 | Retornos ligados pelo ponteiro de pilha |
+| 1798347214213992400 | 30684 | 543 | Mesma cadeia e HXAB vinculado |
+| 1798347311903039900 | 26896 | 556 | Mesma cadeia, HXAB e 59 trilhas distintas |
+
+A janela em torno do ponteiro observado em EV-29 contém retornos
+encadeados de FUN_800F9A6C, FUN_800FA23C e FUN_800FA904 até o retorno
+0x80064D1C da chamada a FUN_80035740. O componente em +0xCA4 tem
+vtable 0x803606D0 e contém um ator em +0x70. A raiz desse ator aponta
+para o recurso do grupo 0, índice 0. O HXHB tem 59 ossos e o HXAB
+65 trilhas. As associações observadas foram 0–41 e 48–64. A ausência
+de trilha em algum osso foi refutada nessa captura. Isso não prova
+avanço da animação, retorno da chamada ou posição atual de execução.
+O indicador +0xC94 permaneceu em zero. A próxima prova deve verificar
+se a execução alcança 0x80064D1C, 0x800FA264 e 0x800F9DF8, nessa ordem.
+
+## EV-32 · Abertura e saída do menu no s05
+
+Para separar travamento na animação de falha na atualização do modelo,
+usar paradas internas Z1 com um cliente por cópia. Exigir execução do
+endereço de retorno. Na ausência de prova, preservar a instrução existente.
+Os registros locais estão em `00-comum/evidencias/t114b/<id>/eventos.jsonl`.
+
+| Registro | PID | Último ponto observado |
+| --- | --- | --- |
+| 1798347475762171800 | 26440 | 0x80064D1C após aplicar animação |
+| 1798347554675488900 | 20192 | 0x800F34A4 |
+| 1798347628280008900 | 27244 | 0x800F34C4, retorno salvo para 0x80062428 |
+| 1798347703951986700 | 31692 | 0x80062428 confirmado, depois 0x80062568, 0x800F35D4 e 0x800F35E8 |
+
+O retorno 0x8006256C em EV-31 pertence à chamada posterior de atualização.
+O s05 contém `48314a18` em 0x800F35E8, desvio para 0x80408000. Não
+confundir com `48314a19` em notas antigas. O executável original contém
+`4bf70f65`, chamada de 0x8006454C. Na quarta medição, nem a entrada
+nativa nem o retorno 0x800F35EC foram observados após o desvio.
+
+O teste seguinte alterou apenas esses quatro bytes na RAM da cópia
+pausada. Exigir painel +0xC94 igual a 1, retorno ao modo 4 e liberação
+do controle. Verificar com `verificar_eventos_s05.py` e os arquivos abaixo.
+
+| Registro | PID | Amostras inicializadas | Quadro livre após menu |
+| --- | --- | ---: | ---: |
+| 1798347806798083700 | 24996 | 305 | 1502741 |
+| 1798347880666494700 | 25148 | 324 | 1502759 |
+
+No segundo teste, após voltar, o controle lateral levou X de -290,68
+a -181,65. Os dois registraram backup, leitura da instrução original
+instalada, restauração de 48314a18 e s05 intacto. A causa interna do
+desvio legado não foi investigada. A correção é específica deste s05.
+
+Em Jogar_Dupla_Local.cmd, S preserva o modo anterior. M ativa
+`--menu-nativo` na dupla local com proteção de mundo. P1 usa M para
+abrir e N para voltar. P2 usa U e O. Os botões correspondem a Start/+
+e B. O movimento remoto aguarda os dois jogos voltarem a ficar livres.
+Os perfis temporários e a restauração foram testados offline. Ainda
+falta validar os dois processos juntos com o menu, incluindo retomada
+com pacote novo e ausência de interferência em movimento ou animação.
+
+## Próxima prova
+
+Comparar uma cutscene real, menu e caminhada na mesma área. Localizar
+início, ID, etapa, escolha e fim. Aceitar apenas se distinguir os três
+casos, bloquear presença sem reutilizar comando antigo e retomar sem
+duplicar recompensa. Se os sinais forem ambíguos, manter a proteção
+conservadora e não avançar o script do convidado.

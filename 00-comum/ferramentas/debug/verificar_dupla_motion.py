@@ -1,5 +1,7 @@
 """Auditoria offline dos dois JSONL de dupla_motion_s05."""
 import json
+import math
+import statistics
 from collections import defaultdict
 from pathlib import Path
 
@@ -18,11 +20,154 @@ def unico(log, tipo):
     return item
 
 
+def medir_direcao(log, origem):
+    rede = unico(log, "rede")
+    ativo = rede.get("direcao", False)
+    if ativo:
+        backup = unico(log, "backup_direcao")
+        fim = unico(log, "rollback_direcao")
+        exigir(backup["pid"] == fim["pid"] == unico(log, "boot")["pid"]
+               and backup["endereco"] == fim["endereco"] == 0x929E8CE0 + 0x14, "rollback direcao")
+    tx = {x["seq"]: x for x in eventos(origem, "tx")}
+    rx = eventos(log, "rx")
+    erros = []
+    lados = set()
+    for anterior, atual in zip(rx, rx[1:]):
+        if not (anterior["coerente"] and atual["coerente"] and anterior["valido"]
+                and atual["frame"] > anterior["frame"] and anterior["tempo"] >= rede["tempo"] + 20):
+            continue
+        fonte = tx[anterior["recebido"]]
+        if not fonte["yaw_coerente"] or fonte["motion"] not in (11, 12):
+            continue
+        alvo = fonte["yaw"]
+        if abs(alvo) > 1:
+            lados.add(alvo > 0)
+        erro = abs(math.degrees(math.remainder(atual["yaw_antes"] - alvo, math.tau)))
+        exigir(math.isfinite(erro), "angulo invalido")
+        erros.append(erro)
+    exigir(len(erros) >= 10 and len(lados) == 2, "sem inversao suficiente")
+    return dict(quadros_direcao=len(erros), erro_graus_p95=statistics.quantiles(erros, n=20)[-1],
+                dentro_1_grau=sum(e <= 1 for e in erros))
+
+
+def medir_delta(log, origem, lado):
+    exigir(unico(log, "rollback_delta")["regioes"] == 3, "rollback delta")
+    tx = {x["seq"]: x["xyz"] for x in eventos(origem, "tx")}
+    rede = unico(log, "rede")
+    inicio = rede["tempo"]
+    janela = 20 if rede.get("manual") or rede.get("corrida") else 55
+    rx = [x for x in eventos(log, "rx") if x["coerente"]]
+    pontos = {}
+    simultaneos = set()
+    chegada = {}
+    restante = 65
+    for x in rx:
+        valido, seq, flag, aplicada, contador = x["delta"]
+        exigir(valido == x["valido"], "validade conjunta")
+        if rede.get("aproximar"):
+            vetor = x["vetor"]
+            exigir(0 <= x["passos_restantes"] <= restante, "rearme")
+            exigir(len(vetor) == 3 and math.hypot(*vetor) <= 20.00001 and vetor[1] == 0, "passo inicial")
+            if restante == 0 and not rede.get("acompanhar"):
+                exigir(max(map(abs, vetor)) <= 5, "passo apos chegada")
+            restante = x["passos_restantes"]
+        if not valido or not flag:
+            continue
+        exigir(aplicada <= seq <= x["recebido"], "sequencia delta")
+        alvo = tx[aplicada]
+        real = x["xyz"]
+        esperado = alvo[0] + (105 if lado == 0 else -105)
+        erro = math.hypot(real[0] - esperado, real[2] - alvo[2])
+        chegada.setdefault(contador, (x["tempo"] - inicio, erro))
+        if x["tempo"] < inicio + janela:
+            continue
+        pontos[contador] = (real[0], esperado, erro)
+        if x["npc"] in (11, 12) and x["npc"] == x["remoto"] and erro <= 10:
+            simultaneos.add(contador)
+    exigir(len(pontos) >= 20, "amostras delta")
+    real, alvo, erros = zip(*pontos.values())
+    resultado = dict(deltas=rx[-1]["delta"][4], amostras=len(pontos),
+                     correlacao_x=statistics.correlation(real, alvo),
+                     p95_xz=statistics.quantiles(erros, n=20)[-1],
+                     animados_perto=len(simultaneos))
+    for n, (tempo, _) in chegada.items():
+        if all(k in chegada and chegada[k][1] <= 10 for k in range(n, n+3)):
+            resultado.update(chegada_s=round(tempo, 3), chegada_passo=n)
+            break
+    if rede.get("aproximar"):
+        exigir(restante == 0 and "chegada_s" in resultado, "chegada nao comprovada")
+    if unico(log, "rede")["corte"]:
+        pausa = [x for x in rx if not x["valido"] and x["npc"] == 0]
+        exigir(len({x["frame"] for x in pausa}) >= 2, "pausa curta")
+        resultado["consumos_em_repouso"] = pausa[-1]["delta"][4] - pausa[0]["delta"][4]
+        resultado["desvio_em_repouso"] = max(math.dist(x["xyz"], pausa[0]["xyz"]) for x in pausa)
+        exigir(rx[-1]["delta"][4] > pausa[-1]["delta"][4], "delta sem retomada")
+    return resultado
+
+
+def medir_interacao(log):
+    rede = unico(log, "rede")
+    bloqueado = rede["sem_fala"]
+    pid = unico(log, "boot")["pid"]
+    candidato = 0x92A0D2C0
+    if bloqueado:
+        backup = unico(log, "backup_interacao")
+        fim = unico(log, "rollback_interacao")
+        exigir(backup["pid"] == fim["pid"] == pid and backup["hex"] == "00000001"
+               and backup["endereco"] == fim["endereco"] == candidato + 12, "rollback interacao")
+    quadros = {}
+    for x in eventos(log, "rx"):
+        exigir(x["candidato"] == candidato and x["elegivel"] == int(not bloqueado), "registro")
+        if rede.get("conferir_dono"):
+            exigir(x.get("dono") == 0x929E8CE0, "dono divergente")
+        exigir(x["alvo"] is not None and (not bloqueado or x["alvo"] != candidato), "alvo indevido")
+        if x["coerente"]:
+            quadros[x["frame"]] = x
+    perto = [x for x in quadros.values() if math.dist(x["pos_local"], x["xyz"]) < 130]
+    selecionados = sum(x["alvo"] == candidato for x in quadros.values())
+    if rede["sonda"]:
+        exigir(len(perto) >= 10 and (bloqueado or any(x["alvo"] == candidato for x in perto)),
+               "aproximacao sem controle positivo")
+    return dict(pid=pid, bloqueado=bloqueado, quadros=len(quadros),
+                vinculos_verificados=len(quadros) if rede.get("conferir_dono") else 0,
+                proximos=len(perto), selecionados=selecionados)
+
+
+def medir_evento(log):
+    rx = eventos(log, "rx")
+    if any("piso_seq" in x for x in rx):
+        piso = -1
+        for x in rx:
+            exigir(x.get("piso_seq", -2) >= piso, "piso de sequencia regressivo")
+            piso = x["piso_seq"]
+            exigir(x["recebido"] is None or x["recebido"] > piso, "pacote anterior ao retorno")
+    pausa = [x for x in rx if x["mundo"] == "transicao_ou_evento"]
+    exigir(len(pausa) >= 2 and pausa[-1]["tempo"]-pausa[0]["tempo"] >= 3, "evento curto")
+    exigir(all(not x["valido"] and not x["delta"][0] and x["publicado"] is None
+               and x["recebido"] is None for x in pausa), "movimento durante evento")
+    exigir(pausa[-1]["seq_rede"] > pausa[0]["seq_rede"], "sem trafego durante evento")
+    parados = [x for x in pausa if x["coerente"] and x["tempo"] >= pausa[0]["tempo"] + 1]
+    exigir(len({x["frame"] for x in parados}) >= 2 and all(x["npc"] == 0 for x in parados),
+           "sem repouso")
+    exigir(len({x["delta"][4] for x in parados}) == 1, "delta durante repouso")
+    depois = [x for x in rx if x["tempo"] > pausa[-1]["tempo"] and x["valido"]]
+    exigir(depois and depois[0]["recebido"] > pausa[-1]["seq_rede"]
+           and any(x["npc"] in (11, 12) and x["delta"][4] > pausa[-1]["delta"][4]
+                   for x in depois), "sem retomada")
+    return dict(pausa_s=round(pausa[-1]["tempo"]-pausa[0]["tempo"], 3),
+                desvio_evento=max(math.dist(x["xyz"], parados[0]["xyz"]) for x in parados))
+
+
 def verificar(logs):
     redes = [unico(log, "rede") for log in logs]
     pids = [unico(log, "boot")["pid"] for log in logs]
     exigir(len(logs) == len(set(pids)) == 2, "PIDs")
     exigir(redes[0]["sessao"] == redes[1]["sessao"] != "", "sessao")
+    for chave in ("combinado", "corte", "aproximar", "manual", "corrida", "acompanhar", "direcao",
+                  "sonda", "mundo", "evento_simulado", "menu"):
+        exigir(redes[0].get(chave, False) == redes[1].get(chave, False), chave)
+    if redes[0].get("sonda"):
+        exigir([r["sem_fala"] for r in redes] == [True, False], "controle A/B")
     resultados = []
     for i, log in enumerate(logs):
         origem = logs[1-i]
@@ -33,6 +178,17 @@ def verificar(logs):
         fim = unico(log, "fim")
         exigir(fim["pid"] == pids[i] and fim["s05_intacto"] is True, "s05")
         exigir(unico(log, "rollback_ok")["regioes"] == 6, "rollback")
+        if rede.get("menu"):
+            for etapa in ("backup_menu", "rollback_menu"):
+                item = unico(log, etapa)
+                exigir(item["pid"] == pids[i] and item["endereco"] == 0x800F35E8
+                       and item["hex"] == "48314a18", etapa)
+            exigir(unico(log, "nativo")["hex"] == "4bf70f65", "chamada do menu")
+        if rede.get("sonda"):
+            exigir(unico(log, "rollback_delta")["regioes"] == 3
+                   and unico(log, "rollback_direcao")["pid"] == pids[i], "rollback da sonda")
+            resultados.append(medir_interacao(log))
+            continue
         tx = {x["seq"]: x["motion"] for x in eventos(origem, "tx")}
         exigir(len(tx) == len(eventos(origem, "tx")) == unico(origem, "total")["enviados"], "tx")
         grupos = defaultdict(list)
@@ -58,20 +214,36 @@ def verificar(logs):
             parados = [x for x in grupo if x["local"] == 0 and x["npc"] in (11, 12)]
             if all(len({x[k] for x in parados}) >= 2 for k in ("frame", "fase", "pose")):
                 independentes.append(parados[0]["npc"])
-        exigir(ciclos >= 3 and len(independentes) >= 3 and set(independentes) == {11, 12}, "movimento")
+        if rede.get("manual") or rede.get("corrida"):
+            exigir(ciclos >= 1 and 12 in independentes, "corrida independente com parada")
+        else:
+            exigir(ciclos >= 3 and len(independentes) >= 3 and set(independentes) == {11, 12}, "movimento")
         corte = rede.get("corte", False)
         if corte:
             inicio = unico(origem, "corte")
             fim = unico(origem, "retomada")
             n = inicio["ultima"]
             exigir(fim["seq"] == n+1 and tx[n] == 12, "corte")
+            ultima = [x for x in rx if x["coerente"] and x["recebido"] == n
+                      and x["tempo"] < fim["tempo"] and x["valido"]][-1]
+            ativa = ultima["publicado"]
+            exigir(ultima["consumida"] == ativa and ultima["npc"] == 12
+                   and all(tx[j] == 12 for j in range(ativa, n+1)), "continuidade no corte")
             pausa = [x for x in rx if inicio["tempo"] <= x["tempo"] < fim["tempo"]
-                     and x["coerente"] and x["consumida"] == n and not x["valido"]]
+                     and x["coerente"] and x["consumida"] == ativa and not x["valido"]]
             exigir(pausa and pausa[0]["npc"] == 12 and pausa[-1]["npc"] == 0, "timeout")
             exigir(any(x["tempo"] >= fim["tempo"] and x["consumida"] > n and x["npc"]
                        for g in grupos.values() for x in g), "retomada")
         resultados.append(dict(pid=pids[i], consumos=len(grupos), ciclos=ciclos,
                                 independentes=len(independentes), corte=corte))
+        if rede.get("combinado"):
+            resultados[-1].update(medir_delta(log, origem, i))
+            if redes[i].get("sem_fala"):
+                resultados[-1].update(medir_interacao(log))
+            if rede.get("evento_simulado"):
+                resultados[-1].update(medir_evento(log))
+            if rede.get("direcao") or "yaw_antes" in rx[0]:
+                resultados[-1].update(medir_direcao(log, origem))
     return resultados
 
 

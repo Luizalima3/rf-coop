@@ -147,6 +147,10 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
     exigir(hashlib.sha256(jc.ESTADO.read_bytes()).hexdigest() == S05, "s05 inesperado")
     controles = dupla.controles() if dupla else dict.fromkeys(("Left", "Right", "Up", "Down"), "0")
     jc.preparar(tmp, dupla.lado if dupla else 0, False, comandos=controles)
+    menu = bool(dupla and getattr(dupla, "menu", False))
+    if menu:
+        import menu_s05
+        menu_s05.controles(tmp, dupla.lado, automatico=dupla.corrida)
     porta = jc.porta(socket.SOCK_STREAM)
     cmd = [str(PASTA / "Dolphin.exe"), "-u", str(tmp), "-e", str(PASTA / "roms/RFF_USA.rvz"),
            "-s", str(jc.ESTADO)]
@@ -179,7 +183,9 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                 caminho = delta.aplicar(d, proc.pid, dupla.binario, modo="delta")
 
                 def desfazer_delta():
-                    exigir(not rodando and d.get_pid() == proc.pid, "pausa delta")
+                    if rodando or proc.poll() is not None or d.get_pid() != proc.pid:
+                        log("rollback_delta_bloqueado", retorno=proc.poll())
+                        return
                     original = json.loads(caminho.read_text(encoding="utf8"))
                     exigir(original["pid"] == proc.pid, "backup delta")
                     delta.reverter(d, original)
@@ -189,7 +195,44 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                     log("rollback_delta", regioes=len(original["regioes"]))
 
                 pilha.callback(desfazer_delta)
+                if menu:
+                    dupla.janela_menu = menu_s05.JanelaMenu(rsp, d, proc.pid, caminho.parent, log)
+
+                    def desfazer_menu():
+                        exigir(not rodando and proc.poll() is None, "sem pausa para restaurar menu")
+                        dupla.janela_menu.finalizar()
+
+                    pilha.callback(desfazer_menu)
                 log("delta", backup=caminho.name)
+                if dupla.sem_fala:
+                    from interacao_s05 import bloquear
+                    restaurar = bloquear(d, proc.pid, caminho.parent, log)
+
+                    def desfazer_interacao():
+                        exigir(not rodando and proc.poll() is None, "sem pausa para restaurar interacao")
+                        restaurar()
+
+                    pilha.callback(desfazer_interacao)
+                if dupla.direcao is not None:
+                    endereco = NPC + 0x14
+                    inicial = bytes(d.read_bytes(endereco, 4))
+                    exigir(len(inicial) == 4, "backup de direcao incompleto")
+                    arquivo = caminho.with_name(f"direcao_{proc.pid}_{time.time_ns()}.json")
+                    registro = dict(pid=proc.pid, endereco=endereco, hex=inicial.hex(),
+                                    sha256=hashlib.sha256(inicial).hexdigest())
+                    arquivo.write_text(json.dumps(registro), encoding="utf8")
+                    exigir(json.loads(arquivo.read_text(encoding="utf8")) == registro, "backup direcao")
+
+                    def restaurar_direcao():
+                        exigir(not rodando and proc.poll() is None and d.get_pid() == proc.pid
+                               and delta.validar_puppet(d) == (NPC, [])
+                               and cave.u32(d, NPC + 112) == 0x92A07FC0, "restauracao de direcao bloqueada")
+                        d.write_bytes(endereco, inicial)
+                        exigir(d.read_bytes(endereco, 4) == inicial, "restauracao de direcao divergente")
+                        log("rollback_direcao", pid=proc.pid, endereco=endereco)
+
+                    pilha.callback(restaurar_direcao)
+                    log("backup_direcao", **registro, arquivo=arquivo.name)
             backup = (mq.instalar(d, proc.pid, codigo, min(limites.values()),
                                   token=dupla.token if dupla else None) if codigo
                       else cave.aplicar(d, proc.pid, limite=min(limites.values())))
@@ -205,19 +248,25 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                     dupla.rodar(log)
                 else:
                     ensaiar(d, log, corte_ativo, codigo)
+            except Exception as erro:
+                log("falha_execucao", erro=repr(erro), frame=cave.u32(d, ep.FRAME))
+                raise
             finally:
                 if rodando:
                     rsp.sendall(b"\x03")
-                    resposta = b""
-                    while len(resposta) < 128:
-                        parte = rsp.recv(128)
-                        if not parte:
-                            break
-                        resposta += parte
-                        if b"$T" in resposta or b"$S" in resposta:
-                            break
-                    log("pausa", resposta=resposta.hex())
-                    exigir(b"$T" in resposta or b"$S" in resposta, "pausa nao confirmada")
+                    if menu:
+                        dupla.janela_menu.coleta.ler_pausa(rsp, log)
+                    else:
+                        resposta = b""
+                        while len(resposta) < 128:
+                            parte = rsp.recv(128)
+                            if not parte:
+                                break
+                            resposta += parte
+                            if b"$T" in resposta or b"$S" in resposta:
+                                break
+                        log("pausa", resposta=resposta.hex())
+                        exigir(b"$T" in resposta or b"$S" in resposta, "pausa nao confirmada")
                 frame = cave.u32(d, ep.FRAME)
                 time.sleep(.2)
                 exigir(d.get_pid() == proc.pid and cave.u32(d, ep.FRAME) == frame, "PID ou pausa")

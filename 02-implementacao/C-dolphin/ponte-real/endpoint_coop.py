@@ -149,7 +149,9 @@ class ControleExterior:
 class ConducaoDelta:
     """Uma publicação em voo. O receptor conserva o estado remoto mais recente."""
 
-    def __init__(self):
+    def __init__(self, *, aproximar_s05=False, acompanhar_s05=False):
+        self.acompanhar_s05 = acompanhar_s05
+        self.passos_iniciais = 65 if aproximar_s05 else 0
         self.base = None
         self.ultima = None
         self.pendente = None
@@ -158,6 +160,8 @@ class ConducaoDelta:
     def atualizar(self, da, remoto, *, casa=None):
         validade = AUX_CONDUCAO + 0x110
         if remoto is None:
+            if self.ultima is not None:
+                self.passos_iniciais = 0
             da.write_bytes(validade, bytes(4))
             self.base = self.pendente = None
             if self.log:
@@ -189,6 +193,24 @@ class ConducaoDelta:
             ptr, jogador = casa
             real = struct.unpack(">fff", da.read_bytes(ptr + L.ATOR_POS_AUTH, 12))
             delta = passo_casa(real, remoto.xyz, jogador)
+            if self.passos_iniciais:
+                dx = remoto.xyz[0] + deslocamento_casa(jogador) - real[0]
+                dz = remoto.xyz[2] - real[2]
+                distancia = math.hypot(dx, dz)
+                if 30 < distancia <= 1200:
+                    fator = min(20.0, distancia - 10) / distancia
+                    delta = (dx * fator, 0.0, dz * fator)
+                    self.passos_iniciais -= 1
+                else:
+                    self.passos_iniciais = 0
+            elif self.acompanhar_s05 and self.base is not None:
+                dx = remoto.xyz[0] + deslocamento_casa(jogador) - real[0]
+                dz = remoto.xyz[2] - real[2]
+                distancia = math.hypot(dx, dz)
+                salto = math.hypot(remoto.xyz[0] - self.base[0], remoto.xyz[2] - self.base[2])
+                if 0 < distancia <= 80 and salto <= 60:
+                    fator = min(1.0, 20.0 / distancia)
+                    delta = (dx * fator, 0.0, dz * fator)
         da.write_bytes(validade, bytes(4))
         da.write_bytes(AUX_CONDUCAO + 0x100, struct.pack(">fff", *delta))
         da.write_bytes(AUX_CONDUCAO + 0x114, struct.pack(">I", seq))
@@ -411,7 +433,8 @@ def drenar_datagramas(sock, receptor: pc.Receptor, *, peer: str, peer_port: int,
             metricas.rejeitados["origem"] += 1
             continue
         if visual is not None:
-            separado = pose_casa.separar(dados, v3=receptor.modo == "v3")
+            codec = visual if isinstance(visual, pose_casa.DirecaoCasa) else pose_casa
+            separado = codec.separar(dados, v3=receptor.modo == "v3")
             if separado is None:
                 metricas.rejeitados["pose"] = metricas.rejeitados.get("pose", 0) + 1
                 continue

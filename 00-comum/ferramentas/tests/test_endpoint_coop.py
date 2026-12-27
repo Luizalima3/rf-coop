@@ -379,6 +379,53 @@ def amostra(seq, x):
     return SimpleNamespace(seq=seq, xyz=(x, 0, 0))
 
 
+def test_chegada_s05_limitada_e_desligada_apos_corte():
+    d, c = MemDelta({}), ep.ConducaoDelta(aproximar_s05=True)
+    casa = (100, 0)
+    d.write_bytes(100 + L.ATOR_POS_AUTH, struct.pack(">fff", 0, 45, -400))
+    c.atualizar(d, None)
+    assert c.atualizar(d, amostra(0, 195), casa=casa)["xyz"] == [12, 0, 16]
+    c.atualizar(d, amostra(1, 195), casa=casa)
+    assert c.passos_iniciais == 64
+    d.consumir()
+    c.atualizar(d, None)
+    assert c.atualizar(d, amostra(2, 195), casa=casa)["xyz"] == [5, 0, 5]
+
+
+@pytest.mark.parametrize("inicio", [0, 30, 1201])
+def test_chegada_s05_nao_rearma(inicio):
+    d, c = MemDelta({}), ep.ConducaoDelta(aproximar_s05=True)
+    c.atualizar(d, amostra(0, inicio - 105), casa=(100, 0))
+    assert d.consumir() <= 5
+    c.atualizar(d, amostra(1, 500), casa=(100, 0))
+    assert d.consumir() == 5
+
+
+def test_chegada_s05_teto_e_padrao():
+    for rapido, esperado in [(True, 20), (False, 5)]:
+        d, c = MemDelta({}), ep.ConducaoDelta(aproximar_s05=rapido)
+        for seq in range(66):
+            c.atualizar(d, amostra(seq, 500), casa=(100, 1))
+            assert d.consumir() == (esperado if seq < 65 else 5)
+
+
+@pytest.mark.parametrize("x,z,esperado", [
+    (19.5, 0, (19.5, 0, 0)), (30, 40, (12, 0, 16)), (70, 0, (5, 0, 0)),
+])
+def test_acompanhamento_s05(x, z, esperado):
+    d = MemDelta({})
+    c = ep.ConducaoDelta(aproximar_s05=True, acompanhar_s05=True)
+    c.atualizar(d, amostra(0, -105), casa=(100, 0))
+    assert d.consumir() == 0
+    msg = amostra(1, x-105)
+    msg.xyz = (x-105, 123, z)
+    assert tuple(c.atualizar(d, msg, casa=(100, 0))["xyz"]) == esperado
+    d.consumir()
+    c.atualizar(d, None)
+    c.atualizar(d, amostra(2, -80), casa=(100, 0))
+    assert d.consumir() == 5
+
+
 def test_rede_mais_rapida_que_integrador():
     d, c = MemDelta({}), ep.ConducaoDelta()
     c.atualizar(d, amostra(0, 100))

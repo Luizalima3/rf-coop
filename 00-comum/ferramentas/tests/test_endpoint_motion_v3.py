@@ -82,6 +82,25 @@ def pacote(v=3, **kw):
     return (pc.empacotar, pc.empacotar_v2, pc.empacotar_v3)[v - 1](**args)
 
 
+def test_direcao_valida_somente_sequencia_aceita():
+    visual = ep.pose_casa.DirecaoCasa()
+    r = pc.Receptor(S, 0, modo="v3", relogio=lambda: 10, epoch=ep.MarcaEpoch())
+    yaw = struct.pack(">f", 1.5)
+    fila = iter([pacote(seq=2) + yaw, pacote(seq=1) + bytes(4),
+                 pacote(seq=3) + struct.pack(">f", float("nan")), pacote(seq=4)])
+
+    class Canal:
+        def recvfrom(self, n):
+            return next(fila), ("127.0.0.1", 12345)
+
+    ep.drenar_datagramas(Canal(), r, peer="127.0.0.1", peer_port=12345,
+                         metricas=ep.Metricas(), visual=visual, max_pacotes=4)
+    assert r.remoto().seq == 2 and visual.para(r.remoto()) == yaw
+    assert visual.para(None) is None and visual.para(replace(r.remoto(), seq=1)) is None
+    assert visual.separar(pacote() + yaw) is None
+    assert visual.separar(pacote() + struct.pack(">f", 7), v3=True) is None
+
+
 @pytest.mark.parametrize("versao", [1, 2, 3])
 def test_versao_fechada(versao):
     r = pc.Receptor(S, 0, modo=f"v{versao}", relogio=lambda: 10,
@@ -473,6 +492,24 @@ def test_motion_quadro_backup_e_destinos(tmp_path, monkeypatch):
     assert m.u32(mq.CHAMADA) == mq.ORIGINAL
     assert not any(m.read_bytes(cave.CAVE, cave.CAVE_TAM))
     assert not any(m.read_bytes(MB, cave.MB_TAM))
+
+def test_dupla_teclado_sem_onda_automatica():
+    import dupla_motion_s05 as dupla
+    for i, teclas in enumerate([("UP", "DOWN", "LEFT", "RIGHT"), ("I", "K", "J", "L")]):
+        lado = dupla.Lado(i, S, None, None, None)
+        lado.parar = object()
+        assert lado.controles() == dict(zip(("Up", "Down", "Left", "Right"), teclas))
+
+
+@pytest.mark.parametrize("incompativel", ["--corrida", "--corte"])
+def test_teclado_recusa_automacao(monkeypatch, incompativel):
+    import dupla_motion_s05 as dupla
+    monkeypatch.setattr(sys, "argv", ["teste", "--teclado", "--dupla-autorizada", incompativel])
+    monkeypatch.setattr(dupla.mp, "get_context", lambda *_: pytest.fail("nao iniciar processos"))
+    with pytest.raises(SystemExit) as erro:
+        dupla.main()
+    assert erro.value.code == 2
+
 
 @pytest.mark.skipif(not Path("C:/devkitPro/devkitPPC/bin/powerpc-eabi-as.exe").exists(),
                     reason="devkitPPC ausente")

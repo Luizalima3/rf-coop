@@ -94,6 +94,76 @@ com 238 consumos confirmados, 153 com fase e pose variando durante repouso
 local, dois cortes com recuperação e quatro restaurações verificadas.
 **P** para delta simultâneo, controle humano, LAN e geração fora da bancada.
 
+**EV-11j · D (dupla automatizada, s05).** [Delta e motion](investigacao/T114B_RUNTIME2_DUPLA.md)
+com correlações X de 0,9958 e 0,9945 após aproximação, dois cortes e retomadas.
+Uma tentativa anterior interrompida sem confirmação de reversão. Ainda
+pendentes a avaliação visual, os controles humanos e a LAN.
+
+**EV-11k · D (s05 automatizado).** [Aproximação inicial](investigacao/T114B_RUNTIME2_DUPLA.md)
+em 10,875 e 12,032 s com três consumos consecutivos a até 10 unidades do
+alvo aplicado. Dois cortes com retomada. Pendente avaliação visual humana.
+
+**EV-11l/m · D (s05 local).** [Teclado e acompanhamento](investigacao/T114B_RUNTIME2_DUPLA.md).
+Controle humano bilateral com deslizamento. Em corridas automáticas,
+erro XZ p95 de 92,01/96,60 para 16,62/<0,01. Pendente nova validação humana.
+
+**EV-11n · D (s05, RAM).** [Direção remota](investigacao/T114B_RUNTIME2_DUPLA.md)
+passou de 16/224 para 227/227 amostras dentro de 1° após avanço de quadro.
+Pendente validação da orientação na imagem e da fluidez com teclado.
+
+**EV-11o · D (s05, RAM).** [Parceiro fora da conversa](investigacao/T114B_RUNTIME2_DUPLA.md).
+Seleção frontal em 184/322 quadros sem bloqueio e 0/323 com bloqueio.
+Corrida bilateral 0/646. Pendente interface e controle com outro NPC.
+
+**EV-22 · D (exterior local).** [Relógio de P1](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)
+com correção nos dois sentidos e erro absoluto p95 de 3/30 de minuto em
+duas sessões após estabilização. Pendente integração no exterior jogável.
+
+**EV-23 · D (sinal simulado, casa).** [Proteção da presença](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).
+Sem deslocamento em repouso, UDP ativo e retomada por sequência nova.
+Transições reais analisadas em replay. Pendente cutscene narrativa.
+
+**EV-24 · [Entrada no menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+Leitura isolada e replay de 695 amostras do s05 e 911 da abertura.
+O controle bloqueou antes do modo 8. Retorno e diálogo sem prova em jogo.
+
+**EV-25 · [Interação ativa](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+Duas entradas e saídas reais. Bloqueio em 180/180 leituras e duas retomadas
+em replay espelhado. Identidade do alvo e saída do menu pendentes.
+
+**EV-26 · [Dono da interação](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+O registro de EV-25 corresponde ao slot 7 na nova leitura. A nova
+interação ocorreu no 5 em 303/303 amostras. Sem prova do nome exibido.
+Monitoramento contínuo testado offline. O verificador rejeita dono
+ausente ou trocado quando a sessão declara a conferência. Registros
+antigos contam zero vínculos verificados.
+
+**EV-27 · [Dupla s05](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+Registro 1798346078052679600. Vínculo confirmado em 325/325 quadros
+por lado, nenhuma seleção do parceiro, restauração bilateral conferida.
+
+**EV-28 · [Retomada](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+Simulação bilateral com pacotes atrasados em test_mundo_coop.py.
+Leitura do depurador interrompida antes do menu, sem diagnóstico de causa.
+
+**EV-29 · [Pausa no menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+181 amostras, 28 em modo 8. Primeiro aviso de pausa em 0x80275E60.
+As respostas subsequentes ficaram desalinhadas. Descartar os campos
+decodificados do evento execucao dessa gravação.
+
+**EV-30 · [Inicialização do menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+639 de 644 amostras com primeiro item selecionado e conclusão em zero.
+As outras cinco mostram preparação. Pausa tardia sem resposta.
+
+**EV-31 · [Modelo do menu](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+Três coletas de leitura com 1.654 amostras após a seleção inicial.
+Na terceira, 556/556 com 59 trilhas distintas. A causa da parada segue aberta.
+
+**EV-32 · [Menu do s05](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)**.
+O desvio antigo foi executado durante a abertura. Repor a chamada original
+permitiu inicialização e retorno em 2/2 sessões isoladas. Restauração
+confirmada. Integração bilateral ainda experimental.
+
 ## 5. Pendentes que bloqueiam (resumo)
 
 EV-05 (E2E causal delta com humano) · EV-07/EV-08 (produtor do delta) · EV-09 (instante de apresentação) ·

@@ -3,7 +3,8 @@
 > **Estado vigente** — runtime-1 comprovado com driver local e cave. Após os
 > testes com memória falsa, a [bancada UDP](../investigacao/T114B_UDP_PPC.md)
 > aplicou comandos sintéticos em um Dolphin. A [dupla automatizada](../investigacao/T114B_RUNTIME2_DUPLA.md)
-> validou runtime-2 para motion isolado no s05. Falta integrar delta.
+> validou runtime-2 para motion isolado e depois com delta no s05 (EV-11j).
+> Falta validação visual com controles humanos.
 > Pré-requisitos provados:
 > [T114a](PLANO_T114A_MOTION_ISOLADO.md) (motion isolado comandável) e
 > [E2 automatizada](../investigacao/TAREFA_E2_TRANSPORTE_DELTA.md) (delta E2E).

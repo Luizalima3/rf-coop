@@ -12,6 +12,26 @@ JOGADOR = 0x929E48E0
 PUPPET = 0x929E8CE0
 
 
+class DirecaoCasa:
+    """Extensao local explicita de V3, sem copiar ossos ou instalar pose."""
+    def __init__(self):
+        self.seq = self.extra = None
+
+    @staticmethod
+    def separar(pacote, *, v3=False):
+        if not v3 or len(pacote) != pc.TAMANHO_V3 + 4:
+            return None
+        angulo = struct.unpack(">f", pacote[-4:])[0]
+        if not math.isfinite(angulo) or abs(angulo) > math.tau + .01:
+            return None
+        return pacote[:-4], pacote[-4:]
+
+    def para(self, msg):
+        if msg is None or msg.seq != self.seq or self.extra is None:
+            return None
+        return self.extra
+
+
 def bases(d, raiz_puppet=0x92A07FC0):
     # Slot 0 (vtable 0x803500D0) recebeu movimento na captura T83. A T108
     # rebaixou isso: receber escrita nao prova que este ator e o corpo

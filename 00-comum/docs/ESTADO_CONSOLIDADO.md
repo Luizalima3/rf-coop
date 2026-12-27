@@ -55,11 +55,54 @@
   trocaram motion real via UDP local. Os 238 comandos consumidos tiveram
   confirmação no slot 5 e ambos os cortes levaram a repouso e retomada.
   A geração experimental vale só para processos novos desta bancada.
-- **Próxima entrega** — combinar condução delta e motion na mesma sessão
-  controlada e verificar posição, pose e parada juntas nos dois sentidos.
+- **EV-11j** — delta e motion juntos no s05 automatizado, 879 deltas e
+  226 comandos de animação. Dois cortes com repouso e retomada. Primeira
+  tentativa interrompida sem rollback confirmado, segunda restaurada.
+- **EV-11k** — [aproximação inicial](investigacao/T114B_RUNTIME2_DUPLA.md)
+  opcional na bancada combinada do s05. Espera média de 39,05 para 11,45 s.
+- **EV-11l/m** — [teclado local e corrida](investigacao/T114B_RUNTIME2_DUPLA.md).
+  Movimento humano bilateral com deslizamento observado. Acompanhamento
+  corrigido no iniciador experimental de 72 s, validado em corrida automática.
+- **EV-11n** — [direção remota](investigacao/T114B_RUNTIME2_DUPLA.md)
+  habilitada no iniciador local. Em RAM, 227/227 medições dentro de 1°.
+- **EV-11o** — usuário confirmou melhora da movimentação. [Exclusão do
+  parceiro da conversa](investigacao/T114B_RUNTIME2_DUPLA.md) ativa no
+  iniciador local. Zero seleções em 969 quadros com bloqueio no s05.
+- **EV-22/23** — [relógio e eventos](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md).
+  P1 é referência de tempo na bancada externa. Desvio absoluto p95 de
+  3/30 de minuto após estabilização. Na casa, o iniciador suspende comandos
+  de presença durante divergências e sinais de ocupação. Sinal simulado
+  confirmado nos dois lados. Cutscene de história ainda não validada.
+- **EV-24** — A dupla local bloqueia a presença ao detectar menu, controle
+  bloqueado, ausência do jogador ou abertura. Entrada medida no s05 e
+  classificada em replay. Retomada validada apenas em teste automatizado.
+- **EV-25** — Duas interações nativas com retorno no s05. O modo local
+  distingue interação ativa de controle bloqueado. Barreira validada em
+  replay espelhado. Alvo diferente do registro conhecido de Bianca.
+- **EV-26** — A seleção pode trocar do slot 7 para o 5 antes da interação.
+  A proteção de fala exige o vínculo nos dois sentidos na carga,
+  durante a sessão e na restauração. EV-27 confirmou 650/650 quadros
+  na dupla s05, sem seleção do parceiro em 125 quadros próximos.
+- **EV-28** — A retomada local descarta também comandos em trânsito
+  pela sequência anunciada pelo emissor. Testado offline nos dois sentidos.
+- **EV-29** — Primeira pausa do menu durante busca de caminho de recurso.
+  Sem evidência de repetição ou falha de carregamento. Coletor revisado
+  para ler o aviso de pausa diretamente, validado offline.
+- **EV-30** — Em três gravações, a seleção inicial do painel ocorreu,
+  mas a conclusão da inicialização não foi observada. Isolar as chamadas
+  finais antes de testar novos botões.
+- **EV-31** — O primeiro componente do menu chegou à animação. Os 59
+  ossos receberam trilhas distintas em 556 leituras. Os retornos na pilha
+  não provam onde o jogo parou. Não alterar o esqueleto com essa evidência.
+- **EV-32** — Duas cópias isoladas abriram e fecharam o menu após repor
+  a chamada nativa em 0x800F35E8 no s05. Movimento confirmado na segunda.
+  O iniciador oferece M para experimentar a correção e S para o modo anterior.
+- **Próxima entrega** — validar a saída na dupla e medir uma cutscene real,
+  identificar ID e etapa. Também confirmar ausência do aviso perto do
+  parceiro e verificar interações com NPCs comuns.
   Ver [limites e critérios](planos/PLANO_T114B_ANIMACAO_REMOTA.md) e
-  [runtime-1](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md). Controle humano,
-  LAN, T115 e autoridade de mundo permanecem pendentes.
+  [runtime-1](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md). LAN, T115 e
+  progressão compartilhada permanecem pendentes.
 
 ## Histórico completo
 

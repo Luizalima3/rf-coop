@@ -1,6 +1,8 @@
 """Prova restrita a duas cargas novas do s05. Nunca anexa a jogo existente."""
 import argparse
 import json
+import math
+import signal
 import multiprocessing as mp
 import secrets
 import socket
@@ -8,9 +10,12 @@ import struct
 import tempfile
 import time
 from pathlib import Path
+from dataclasses import replace
 
 import ensaio_motion_udp as bancada
 from ensaio_motion_udp import LOCAL, NPC, amostra, cave, ep, exigir, mq, pc
+import interacao_s05 as fala
+import mundo_coop as mundo
 from epoch_bridge import ContinuidadeFonte, EventoFonte, InicioCargaS05
 
 
@@ -20,13 +25,29 @@ class Lado:
         self.canal, self.peer, self.barreira = canal, peer, barreira
         self.token = secrets.randbelow(0xFFFFFFFF) + 1
         self.combinado = False
+        self.parar = None
+        self.aproximar = False
+        self.corrida = False
+        self.acompanhar = False
+        self.direcao = None
+        self.sonda = None
+        self.sem_fala = False
+        self.mundos = None
+        self.menu = False
+        self.simular_evento = False
         self.delta = ep.ConducaoDelta()
 
     def controles(self):
+        if self.sonda:
+            return dict.fromkeys(("Left", "Right", "Up", "Down"), "0")
+        if self.parar is not None:
+            return bancada.jc.controles(self.lado, False)
         # Janelas alternadas. A unica fonte de motion e o indice do ator local.
         sinal = "-" if self.lado else ""
         janela = f"clamp({sinal}sin(6.283185*timer(12))*20,0,1)"
         eixo = "sin(6.283185*timer(3))*0.8"
+        if self.corrida:
+            eixo = "sin(6.283185*timer(6))*8"
         return {"Left": f"clamp(-{eixo},0,1)*{janela}",
                 "Right": f"clamp({eixo},0,1)*{janela}", "Up": "0", "Down": "0"}
 
@@ -64,9 +85,18 @@ class Lado:
         try:
             self.barreira.wait(45)
             self.transmitir(sl, log)
+        except Exception as erro:
+            log("falha_ponte", erro=repr(erro), frame=sl.u32(ep.FRAME),
+                modo=sl.u32(mundo.MODO), divergencias=list(mq.divergencias(self.d, self.codigo)))
+            raise
         finally:
             sl.fechar()
-            self.destino.desativar()
+            if self.destino.instalada():
+                self.destino.desativar()
+            else:
+                log("limpeza_motion_bloqueada", divergencias=list(mq.divergencias(self.d, self.codigo)))
+                if sys.exc_info()[0] is None:
+                    raise RuntimeError("assinatura de motion divergente")
             if self.combinado and self.delta.log and self.delta_ok():
                 self.delta.atualizar(self.d, None)
 
@@ -82,15 +112,44 @@ class Lado:
         metricas = ep.Metricas()
         seq = 0
         inicio = time.monotonic()
-        log("rede", lado=self.lado, sessao=self.sessao.hex(), peer=self.peer,
-            corte=self.corte, combinado=self.combinado, bind=self.canal.getsockname())
+        manual = self.parar is not None
+        log("rede", lado=self.lado, sessao=self.sessao.hex(), peer=self.peer, manual=manual,
+            corrida=self.corrida, acompanhar=self.acompanhar, direcao=self.direcao is not None,
+            sem_fala=self.sem_fala, sonda=bool(self.sonda), mundo=self.mundos is not None,
+            menu=self.menu, evento_simulado=self.simular_evento, conferir_dono=self.sem_fala,
+            corte=self.corte, combinado=self.combinado, aproximar=self.aproximar, bind=self.canal.getsockname())
         pausa_ate = None
         ultimo = None
-        while time.monotonic() - inicio < 52:
+        pronto = False
+        barreira_mundo = mundo.BarreiraMundo(self.lado)
+        estado_anterior = None
+        duracao = 72 if manual or self.corrida else (100 if self.combinado else 52)
+        if self.menu and self.corrida:
+            duracao = 120
+        while time.monotonic() - inicio < duracao:
+            if self.menu:
+                self.janela_menu.verificar(sl)
+            if manual and self.parar.is_set():
+                break
             exigir(not self.barreira.broken, "par interrompido")
             pacote, dados, _, erro = ep.emitir_v3(self.d, sl, 0, self.fonte, self.sessao,
                                                   self.lado, seq)
+            if pacote is not None:
+                yaw = sl.floats(LOCAL + 0x14, 1)
+                if not yaw or not math.isfinite(yaw[0]) or abs(yaw[0]) > math.tau + .01:
+                    raise RuntimeError("angulo local invalido")
+                dados["yaw"] = yaw[0]
+                dados["yaw_coerente"] = sl.u32(ep.FRAME) == dados["frame"]
+                if self.direcao is not None:
+                    if not dados["yaw_coerente"]:
+                        pacote, erro = None, "direcao_fora_do_quadro"
+                    else:
+                        pacote += struct.pack(">f", yaw[0])
             if pacote is not None and (not pausa_ate or time.monotonic() >= pausa_ate):
+                if manual and ep.perto_da_porta(dados["xyz"]):
+                    log("limite_porta")
+                    self.parar.set()
+                    break
                 if pausa_ate:
                     log("retomada", seq=seq)
                     pausa_ate = 0
@@ -98,7 +157,7 @@ class Lado:
                 log("tx", seq=seq, **dados)
                 seq += 1
                 if (self.corte and pausa_ate is None and dados["motion"] == 12
-                        and time.monotonic() - inicio > 10 + 12 * self.lado):
+                        and time.monotonic() - inicio > (58 if self.combinado else 10) + 12 * self.lado):
                     pausa_ate = time.monotonic() + 3
                     log("corte", ultima=seq - 1)
             elif pacote is None:
@@ -106,39 +165,112 @@ class Lado:
                 exigir(not self.fonte.encerrado, erro)
                 exigir(seq or time.monotonic() - inicio < 5, "sem quadro coerente")
             ep.drenar_datagramas(self.canal, rx, peer=self.peer[0], peer_port=self.peer[1],
-                                 metricas=metricas, max_pacotes=32)
+                                 metricas=metricas, max_pacotes=32, visual=self.direcao)
             msg = rx.remoto()
+            telemetria = {}
+            if self.mundos is not None:
+                m = mundo.ler(sl) or mundo.ler(sl)
+                if self.simular_evento and self.lado == 0 and 28 <= time.monotonic()-inicio < 32 and m:
+                    m = replace(m, ocupado=True)
+                self.mundos.publicar(self.lado, replace(m, ultima_enviada=seq-1) if m else None)
+                host, par = self.mundos.ultimo(0), self.mundos.ultimo(1)
+                permitido = barreira_mundo.permitir(host, par, msg.seq if msg else None)
+                motivo = barreira_mundo.motivo
+                telemetria = dict(mundo=motivo, seq_rede=msg.seq if msg else None,
+                                  contexto_local=m.contexto.name if m else None,
+                                  piso_seq=barreira_mundo.piso_seq,
+                                  horario=host.calendario.horario() if host else None,
+                                  diferenca=mundo.comparar(host, par)[1])
+                if motivo != estado_anterior:
+                    log("estado_mundo", **telemetria)
+                    estado_anterior = motivo
+                if not permitido:
+                    msg = None
+            if self.sem_fala:
+                exigir(sl.u32(fala.DONO) == NPC and sl.u32(NPC + 0x268) == fala.CANDIDATO
+                       and sl.u32(fala.ATIVO) == 0, "vinculo de conversa perdido")
             entrega = self.destino.atualizar(msg)
             exigir(not self.destino.encerrado, "destino invalido")
             if self.combinado:
                 exigir(self.delta_ok(), "destino delta")
-                self.delta.atualizar(self.d, msg if entrega else None, casa=(NPC, self.lado))
+                alvo = msg
+                if self.sonda and entrega:
+                    t = time.monotonic() - inicio
+                    distancia = 115 + 80 * math.cos(math.tau * max(0, t - 12) / 13)
+                    x, y, z = msg.xyz
+                    alvo = replace(msg, xyz=(x - ep.deslocamento_casa(self.lado), y,
+                                             z + distancia))
+                self.delta.atualizar(self.d, alvo if entrega else None, casa=(NPC, self.lado))
+                quadro_antes = sl.u32(ep.FRAME)
+                yaw_antes = sl.floats(NPC + 0x14, 1)[0]
+                if self.direcao is not None and entrega:
+                    angulo = self.direcao.para(msg)
+                    exigir(angulo is not None and self.destino._revalidar()
+                           and cave.u32(self.d, mq.TOKEN) == self.token, "direcao sem identidade")
+                    if angulo != struct.pack(">f", yaw_antes):
+                        self.d.write_bytes(NPC + 0x14, angulo)
             a = amostra(self.d)
             if self.combinado:
+                a["yaw_antes"] = yaw_antes
+                a["coerente"] &= quadro_antes == a["frame"]
+                a["yaw"] = sl.floats(NPC + 0x14, 1)[0]
                 a["xyz"] = sl.floats(NPC + ep.L.ATOR_POS_AUTH, 3)
+                if self.sonda or self.sem_fala:
+                    a["pos_local"] = sl.floats(LOCAL + ep.L.ATOR_POS_AUTH, 3)
+                    a["alvo"] = sl.u32(fala.ALVO)
+                    a["candidato"] = sl.u32(NPC + 0x268)
+                    a["elegivel"] = sl.u32(fala.ATIVO)
+                    if self.sem_fala:
+                        a["dono"] = sl.u32(fala.DONO)
+                        exigir(a["candidato"] == fala.CANDIDATO and a["elegivel"] == 0
+                               and a["dono"] == NPC and a["alvo"] is not None
+                               and a["alvo"] != fala.CANDIDATO, "interacao divergente")
                 a["delta"] = struct.unpack(">5I", self.d.read_bytes(cave.AUX + 0x110, 20))
+                a["passos_restantes"] = self.delta.passos_iniciais
+                a["vetor"] = sl.floats(cave.AUX + 0x100, 3)
                 a["coerente"] &= sl.u32(ep.FRAME) == a["frame"]
+                if not pronto and entrega and a["coerente"] and a["delta"][4] and a["contador"]:
+                    erro = math.hypot(a["xyz"][0] - msg.xyz[0] - ep.deslocamento_casa(self.lado),
+                                      a["xyz"][2] - msg.xyz[2])
+                    if erro <= 10:
+                        log("pronto", jogador=self.lado+1, erro=erro)
+                        pronto = True
             log("rx", remoto=msg.motion if msg else None, recebido=msg.seq if msg else None,
-                publicado=entrega["seq"] if entrega else None, **a)
+                publicado=entrega["seq"] if entrega else None, **telemetria, **a)
             chave = a["npc"], a["contador"]
-            if chave != ultimo:
+            if chave != ultimo and not manual:
                 print(self.lado, "frame", a["frame"], "local", a["local"],
                       "npc", chave, "seq", a["consumida"], flush=True)
                 ultimo = chave
             time.sleep(.05)
         log("total", enviados=seq, aceitos=metricas.aceitos)
-        exigir(seq > 0 and metricas.aceitos > 0, "sem trafego")
+        if not manual or not self.parar.is_set():
+            exigir(seq > 0 and metricas.aceitos > 0, "sem trafego")
 
 
-def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado):
+def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproximar, parar, corrida, acompanhar, direcao, sonda, sem_fala, mundos, simular, menu=False):
     try:
+        if parar is not None:
+            signal.signal(signal.SIGINT, signal.SIG_IGN)
         canal.setblocking(False)
         dupla = Lado(lado, sessao, canal, peer, barreira)
         dupla.corte = corte
+        dupla.mundos = mundos
+        dupla.menu = menu
+        dupla.simular_evento = simular
+        dupla.parar = parar
         dupla.combinado = combinado
+        dupla.aproximar = aproximar
+        dupla.corrida = corrida
+        dupla.sonda = pasta if sonda else None
+        dupla.sem_fala = sem_fala or (sonda and lado == 0)
+        dupla.acompanhar = acompanhar
+        if direcao:
+            dupla.direcao = ep.pose_casa.DirecaoCasa()
+        dupla.delta = ep.ConducaoDelta(aproximar_s05=aproximar, acompanhar_s05=acompanhar)
         with (pasta / f"lado{lado}.jsonl").open("x", encoding="utf-8") as arq:
             def log(tipo, **campos):
-                if tipo not in ("tx", "rx", "bloqueio"):
+                if tipo not in ("tx", "rx", "bloqueio", "alvo"):
                     print(lado, tipo, campos, flush=True)
                 print(json.dumps(dict(tipo=tipo, tempo=time.monotonic(), **campos)), file=arq, flush=True)
             with tempfile.TemporaryDirectory(prefix="rf_dupla_", ignore_cleanup_errors=True) as tmp:
@@ -153,13 +285,49 @@ def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dupla-autorizada", action="store_true", required=True)
+    parser.add_argument("--teclado", action="store_true", help="duas pessoas, setas e I/J/K/L, 72 segundos")
+    parser.add_argument("--mundo", action="store_true", help="suspender parceiro em transicoes ou divergencia")
+    parser.add_argument("--simular-evento", action="store_true", help="sinal sintetico na ponte por quatro segundos")
+    parser.add_argument("--corrida", action="store_true", help="corridas laterais automaticas de teste")
+    parser.add_argument("--acompanhar", action="store_true", help="seguir ate 20 unidades por passo no s05")
+    parser.add_argument("--direcao", action="store_true", help="transmitir o angulo horizontal do ator")
+    parser.add_argument("--sonda-falar", action="store_true", help="aproximacao frontal com bloqueio no lado 0")
+    parser.add_argument("--sem-fala", action="store_true", help="excluir o puppet da selecao de conversa")
     parser.add_argument("--combinado", action="store_true", help="instalar tambem conducao delta")
+    parser.add_argument("--aproximar", action="store_true", help="acelerar somente a chegada inicial do s05")
     parser.add_argument("--corte", action="store_true", help="interromper envio por tres segundos em cada lado")
+    parser.add_argument("--menu-nativo", action="store_true", help="corrigir chamada do menu do s05")
     args = parser.parse_args()
+    if args.menu_nativo and (not args.mundo or not args.corrida
+                             or args.sonda_falar or args.simular_evento):
+        parser.error("--menu-nativo exige --mundo com corrida automatica sem simulacao")
+    if args.simular_evento and (not args.mundo or not args.corrida or args.sonda_falar):
+        parser.error("--simular-evento exige --mundo --corrida sem sonda")
+    if args.sonda_falar and (not args.corrida or not args.direcao or args.sem_fala):
+        parser.error("--sonda-falar exige --corrida --direcao sem --sem-fala")
+    if args.teclado:
+        if args.corte or args.corrida:
+            parser.error("o modo manual nao injeta cortes ou corridas")
+        args.combinado = True
+        print("P1: setas | P2: I/J/K/L | Aguarde os dois avisos pronto. Ctrl+C encerra com restauracao.", flush=True)
+    if args.corrida and (not args.combinado or args.corte):
+        parser.error("--corrida exige --combinado sem cortes")
+    if args.acompanhar and not args.aproximar:
+        parser.error("--acompanhar exige --aproximar")
+    if args.direcao and not args.combinado:
+        parser.error("--direcao exige --combinado")
+    if args.sem_fala and not args.combinado:
+        parser.error("--sem-fala exige --combinado")
+    if args.aproximar and not args.combinado:
+        parser.error("--aproximar exige --combinado")
     pasta = bancada.RAIZ / "00-comum/evidencias/t114b" / str(time.time_ns())
     pasta.mkdir(parents=True)
     print(pasta, flush=True)
     ctx = mp.get_context("spawn")
+    mundos = mundo.CanalLocal(ctx) if args.mundo else None
+    parar = ctx.Event() if args.teclado else None
+    if parar is not None:
+        signal.signal(signal.SIGINT, lambda *_: parar.set())
     barreira = ctx.Barrier(2)
     sessao = secrets.token_bytes(16)
     with socket.socket(type=socket.SOCK_DGRAM) as a, socket.socket(type=socket.SOCK_DGRAM) as b:
@@ -167,7 +335,9 @@ def main():
         for s in canais:
             s.bind(("127.0.0.1", 0))
         filhos = [ctx.Process(target=worker, args=(pasta, i, sessao, canais[i],
-                  canais[1-i].getsockname(), barreira, args.corte, args.combinado)) for i in (0, 1)]
+                  canais[1-i].getsockname(), barreira, args.corte, args.combinado, args.aproximar,
+                  parar, args.corrida, args.acompanhar, args.direcao, args.sonda_falar,
+                  args.sem_fala, mundos, args.simular_evento, args.menu_nativo)) for i in (0, 1)]
         for filho in filhos:
             filho.start()
         for filho in filhos:

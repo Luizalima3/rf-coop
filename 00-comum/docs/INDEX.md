@@ -7,6 +7,8 @@
 
 ## Caminhos de leitura
 
+[Relógio, eventos e regras propostas para o cooperativo](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)
+
 | Você é… | Comece por | Depois |
 |---|---|---|
 | Visitante / novo colaborador | [README](../../README.md) | [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) |

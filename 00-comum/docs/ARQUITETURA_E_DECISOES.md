@@ -3,7 +3,7 @@
 > Arquitetura vigente, componentes e registro de decisões (ADR-lite).
 > Criado na reorganização de 26/12/2026. Evidências: `MAPA_DE_EVIDENCIAS.md`.
 > **A arquitetura atual é uma prova de conceito**, não o desenho final do
-> Nível 2/3 — autoridade de mundo ainda é uma decisão aberta.
+> Nível 2/3. A referência de tempo é P1. Progressão ainda em projeto.
 
 ## 1. Arquitetura vigente (Memory-Sync)
 
@@ -46,7 +46,7 @@ na sessão vigente (ver `AGENTS.md`).
 | ADR-05 | RFCP V1 padrão; V2/epoch opt-in até validação dinâmica | **Vigente** | T79-T81 | Trocar o padrão sem validação no Dolphin |
 | ADR-06 | Entrega de movimento via objeto auxiliar/cave de integração, **nunca** cálculo direto no PC00N | **Vigente** | EV-14 (campos de grupo/vida) | Chamar o cálculo no puppet — inseguro |
 | ADR-07 | Seleção de animação por índice resolvido no destino. No s05 a pose copiada só assume quando o motion nativo está inativo | T114a e runtime-1 comprovados. Integração V3 offline | EV-11b até EV-11d | Sem cópia de ponteiros. Runtime-2 pendente |
-| ADR-08 | Autoridade de mundo/calendário/inventário para Nível 2-3 | **Aberta** | Bloqueio B4 | Duplicar saves para sempre (incompatível com Nível 3) |
+| ADR-08 | P1 é referência de tempo e autoridade proposta de progressão. P2 corrige apenas a fração no ensaio externo | **Parcial** | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), B4 | Copiar datas ou concluir eventos por escrita direta |
 | ADR-09 | ModernGekko como frente **separada** da Memory-Sync principal | **Vigente** | T109 (reconciliação) | Misturar Gecko/ModernGekko |
 | ADR-10 | Percentuais de conclusão abolidos; progresso medido por critérios de epic | **Vigente** | T109 | "32%" e derivados sem definição |
 

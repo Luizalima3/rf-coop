@@ -213,6 +213,10 @@ Thumbs.db
 00-comum/evidencias/ponte/
 **/evidencias/**/*.jsonl
 00-comum/evidencias/controller_v2/backup_*.json
+00-comum/evidencias/controller_v2/direcao_*.json
+00-comum/evidencias/controller_v2/interacao_*.json
+00-comum/evidencias/t114b/*/alvo_*.z
+00-comum/evidencias/t114b/*/alvo_*.png
 00-comum/evidencias/controller_v2/*_backup_*.json
 00-comum/evidencias/controller_v2/buffer_nome_talk_*.json
 00-comum/evidencias/controller_v2/captura_*.json

@@ -42,12 +42,30 @@ def montar(monitor=False):
     return codigo
 
 
-def instalada(d, codigo):
+def divergencias(d, codigo):
     monitor = len(codigo) == TAM_MONITOR
-    return (hashlib.sha256(codigo).hexdigest() == (SHA_MONITOR if monitor else SHA)
-            and (not monitor or all(mot.u32(d, a) == op for a, op in DESVIOS.items()))
-            and mot.u32(d, CHAMADA) == PATCH and mot.u32(d, mot.ENTRY) == 0x9421FFE0
-            and d.read_bytes(mot.CAVE, len(codigo)) == codigo)
+    if hashlib.sha256(codigo).hexdigest() != (SHA_MONITOR if monitor else SHA):
+        yield "binario_local"
+        return
+    if monitor:
+        for endereco, esperado in DESVIOS.items():
+            if mot.u32(d, endereco) != esperado:
+                yield f"guarda_{endereco:08X}"
+    if mot.u32(d, CHAMADA) != PATCH:
+        yield f"chamada_{CHAMADA:08X}"
+    if mot.u32(d, mot.ENTRY) != 0x9421FFE0:
+        yield f"entrada_{mot.ENTRY:08X}"
+    atual = d.read_bytes(mot.CAVE, len(codigo))
+    if atual != codigo:
+        if not atual or len(atual) != len(codigo):
+            yield "rotina_ilegivel"
+        else:
+            i = next(i for i, (a, b) in enumerate(zip(atual, codigo)) if a != b)
+            yield f"rotina_{mot.CAVE+i:08X}"
+
+
+def instalada(d, codigo):
+    return next(divergencias(d, codigo), None) is None
 
 
 def restaurar(d, caminho):

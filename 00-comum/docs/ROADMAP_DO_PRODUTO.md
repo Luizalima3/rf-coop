@@ -33,7 +33,7 @@ timeline
         T114b runtime-2 : dupla automatizada no s05
         Ciclos de cena e reconexão : pendente
     section Gameplay (Nível 2)
-        Autoridade de mundo : a decidir
+        Autoridade de mundo : P1 para tempo, eventos pendentes
         Itens, combate, diálogos : não iniciado
     section Co-op completo e distribuição (Nível 3)
         Progressão e saves compartilhados : não iniciado
@@ -79,8 +79,8 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Estado | **Em andamento — epic atual** |
 | Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator (T113); **motion isolado comandável no slot 5 (T114a, D)**; transporte delta E2E automatizado (E2, D) |
 | Dependências | T114a ✅ e E2 automatizada ✅ (ambas provadas isoladamente). Falta a **combinação T114b**: comando de motion pela rede, sem depurador |
-| Bloqueio | EV-11i cobre motion isolado em processos novos no s05. Faltam integração com delta e continuidade geral |
-| Próxima ação | **T114b** (§5) — validar posição e animação simultâneas |
+| Bloqueio | EV-11j cobre a dupla automatizada no s05. Faltam controle humano e continuidade geral |
+| Próxima ação | **T114b** (§5) — validar visualmente a chegada e o controle humano |
 | Critério de conclusão | Puppet reproduz o motion do jogador remoto em ≥ 3 ciclos com retorno ao idle, **sem depurador**, com o jogador local intocado. E3 fecha com essa prova + controle humano |
 
 ### E4 — Ciclo de vida e recuperação
@@ -100,11 +100,11 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Campo | Conteúdo |
 |---|---|
 | Objetivo | Itens, combate, diálogos, eventos e progressão compartilhados com autoridade definida |
-| Estado | **Não iniciado** |
-| Evidências | Apenas camada offline fail-closed de item na mão (T97-B), sem fonte/destino visual |
-| Dependências | E3 concluído; decisão de autoridade (pendente) |
-| Bloqueio | Decisão de autoridade inexistente; isolamento de grupo de `DAT_8049B004` não provado |
-| Próxima ação | Desenho de autoridade como ADR antes de qualquer cave de gameplay |
+| Estado | **Provas locais iniciadas** |
+| Evidências | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), T97-B offline |
+| Dependências | E3 para integração completa, ADR-08 parcial |
+| Bloqueio | Identificação de eventos e reconciliação de progresso. Isolamento de grupo de `DAT_8049B004` não provado |
+| Próxima ação | Validar a saída do menu e distinguir diálogo e cutscene. Integrar a correção de tempo ao exterior jogável |
 | Critério de conclusão | Um sistema vertical (ex.: item visível na mão do outro jogador) de ponta a ponta com autoridade documentada |
 
 ### E6 — Estabilidade, empacotamento e distribuição
@@ -126,7 +126,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | B1 | E2E RFCP→endpoint→cave com dois Dolphins não demonstrado | Alto | E3 inteiro |
 | B2 | 11/12 resolvem no s05. Falta demonstrar animação remota em duas instâncias com geração confiável | Alto | Nível 1 |
 | B3 | `REUTILIZACAO_SLOT5_COMPROVADA = False` — retorno/repetição de cena inseguros | Alto | E4, qualquer sessão longa |
-| B4 | Autoridade de mundo inexistente | Alto (Nível 2/3) | E5 |
+| B4 | P1 como referência do relógio em ensaio. Progresso compartilhado pendente | Alto (Nível 2/3) | E5 |
 | B5 | Produtor interno de `ator+0x90` P; alcance de `DAT_8049B004` aberto | Médio | ataques/animação avançada |
 | B6 | Travessia só de ida; hooks/effects de runtime sem restauração integral provada | Médio | E4 |
 
@@ -146,7 +146,38 @@ jitter do RFCP em loopback vs. LAN entre **duas máquinas**; só então decidir
 se interpolação/rollback (E2) precisa existir. Nenhuma dessas referências
 entrou no repositório como código — são leitura de desenho, não dependências.
 
-## 5. Próxima entrega — T114b com delta e motion simultâneos
+## 5. Próxima entrega — eventos e relógio no cooperativo
+
+[EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md) demonstram ajuste
+de relógio no exterior e bloqueio de presença por evento simulado na casa.
+EV-24 identificou a entrada no menu. EV-25 separou interação ativa de
+proximidade. EV-26 identificou a troca de alvo. EV-27 validou o vínculo
+na dupla. EV-30 aponta abertura incompleta do painel. Isolar as chamadas
+finais da inicialização, validar saída e distinguir diálogo de cena narrativa.
+EV-31 descartou falta de trilhas. EV-32 confirmou a correção do menu
+isoladamente. Verificar na dupla a suspensão, a saída e o descarte de
+comandos antigos antes de adotar a correção por padrão.
+Manter a validação visual da dupla como pendência de E3.
+
+### Pendências de T114b
+
+EV-11o bloqueou a seleção do parceiro em RAM. Verificar visualmente
+a ausência do aviso ao se aproximar dele e a preservação das interações
+com NPCs normais. Se o aviso persistir, rastrear sua origem na interface.
+
+EV-11l/m comprovaram teclado bilateral e reduziram o erro em corrida
+automática. EV-11n confirmou orientação em memória. Repetir com teclado
+e verificar a direção na imagem. Se o deslizamento persistir com posição
+e direção corretas, medir cadência da animação.
+
+EV-11j confirmou a combinação na bancada automática. EV-11k reduziu a
+espera mantendo o s05. Para E3/B2, verificar se a chegada é visualmente
+aceitável e se dois controles independentes produzem deslocamento e
+animação no outro lado. Comparar vídeo e telemetria durante movimento,
+parada e recuperação. Se houver colisão ou deslizamento na aproximação,
+desligar a opção e repetir com a condução normal.
+
+### Critérios da prova automatizada
 
 [EV-11i](investigacao/T114B_RUNTIME2_DUPLA.md) comprova motion bidirecional com
 entradas automáticas. Para E3/B2, testar se os dois consumidores coexistem
