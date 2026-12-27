@@ -6,11 +6,11 @@
 
 **[T111 · Movimento e desenho](investigacao/TAREFA_111_MOVIMENTO_RAIZ_FIFO.md)** · [Estado corrente](ESTADO_CONSOLIDADO.md) · [T110 — CI e contratos da condução](investigacao/TAREFA_110_CI_CONTRATOS_CONDUCAO.md) · [Plano T111 — captura correlacionada](planos/PLANO_T111_CAPTURA_CORRELACIONADA_SLOTS.md) · [T108 — Reconciliação](investigacao/TAREFA_108_RECONCILIACAO.md)
 
-## Estado corrente (T114b, receptor em um Dolphin)
+## Estado corrente (T114b em dupla automatizada)
 
-- [UDP até a cave real](investigacao/T114B_UDP_PPC.md) demonstra recepção do roteiro sintético por loopback. A variante por quadro respondeu em 2 retraces e voltou ao repouso no corte. Falta o emissor real.
+- [UDP até a cave real](investigacao/T114B_UDP_PPC.md) demonstrou recepção do roteiro sintético por loopback em uma instância; a combinação com emissor real em **duas** instâncias automatizadas foi comprovada depois (EV-11i/j e menu EV-32), com verificador conferindo consumo, suspensão no menu e retomada.
 
-- [Runtime-1](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md) comprovou a cave com driver local. O [plano T114b](planos/PLANO_T114B_ANIMACAO_REMOTA.md) distingue a integração V3 em memória falsa da aplicação remota ainda pendente.
+- [Runtime-1](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md) comprovou a cave com driver local. O [plano T114b](planos/PLANO_T114B_ANIMACAO_REMOTA.md) segue como desenho histórico; a integração V3 em memória falsa (EV-11d) foi superada pela prova dinâmica automatizada.
 
 - Dois Dolphins locais trocam posição, orientação e pose por UDP. O avatar remoto é um NPC PC00N no slot 5.
 - No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.

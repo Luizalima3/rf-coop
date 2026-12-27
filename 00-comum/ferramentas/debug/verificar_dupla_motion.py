@@ -158,6 +158,56 @@ def medir_evento(log):
                 desvio_evento=max(math.dist(x["xyz"], parados[0]["xyz"]) for x in parados))
 
 
+def medir_menu(log):
+    """Suspensao e retomada do menu nativo, pelos campos da telemetria.
+
+    `mundo` e a decisao da barreira; `seq_rede` e a sequencia observada
+    antes dela; `recebido`/`publicado` sao o que o fluxo aceitou depois.
+    """
+    rx = eventos(log, "rx")
+    exigir(rx and all(x.get("mundo") is not None and x.get("piso_seq") is not None
+                     and x.get("contexto_local") is not None for x in rx),
+           "menu sem telemetria de mundo")
+    piso = -1
+    for x in rx:
+        exigir(x["piso_seq"] >= piso, "piso de sequencia regressivo")
+        piso = x["piso_seq"]
+        exigir(x["recebido"] is None or x["recebido"] > x["piso_seq"], "pacote anterior ao piso")
+    runs = []
+    inicio = None
+    for k, x in enumerate(rx):
+        if x["mundo"] == "menu":
+            if inicio is None:
+                inicio = k
+        elif inicio is not None:
+            runs.append((inicio, k - 1))
+            inicio = None
+    if inicio is not None:
+        runs.append((inicio, len(rx) - 1))
+    exigir(runs, "menu nao observado")
+    exigir(any(x["contexto_local"] == "MENU" for x in rx), "menu proprio nao observado")
+    retomadas = []
+    for a, b in runs:
+        janela = rx[a:b + 1]
+        exigir(len(janela) >= 3, "menu curto")
+        exigir(all(x["publicado"] is None and x["recebido"] is None for x in janela),
+               "publicacao durante menu")
+        exigir(all(not x["valido"] and not x["delta"][0] and x["npc"] == 0 for x in janela),
+               "consumo durante menu")
+        exigir(len({x["contador"] for x in janela}) == len({x["delta"][4] for x in janela})
+               == len({x["consumida"] for x in janela}) == 1, "contadores durante menu")
+        prim = next((k for k in range(b + 1, len(rx)) if rx[k]["publicado"] is not None), None)
+        exigir(prim is not None, "sem retomada apos menu")
+        entre = rx[b + 1:prim]
+        exigir(sum(1 for x in entre if x["mundo"] == "estabilizando") >= 3,
+               "retomada sem estabilizacao")
+        exigir(rx[prim]["mundo"] == "livre" and rx[prim]["recebido"] > janela[-1]["piso_seq"],
+               "retomada com sequencia antiga")
+        retomadas.append(rx[prim]["recebido"])
+    return dict(menu_runs=len(runs), menu_amostras=sum(b - a + 1 for a, b in runs),
+                menu_retomadas=retomadas)
+
+
 def verificar(logs):
     redes = [unico(log, "rede") for log in logs]
     pids = [unico(log, "boot")["pid"] for log in logs]
@@ -244,6 +294,8 @@ def verificar(logs):
                 resultados[-1].update(medir_evento(log))
             if rede.get("direcao") or "yaw_antes" in rx[0]:
                 resultados[-1].update(medir_direcao(log, origem))
+        if rede.get("menu"):
+            resultados[-1].update(medir_menu(log))
     return resultados
 
 

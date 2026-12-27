@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "debug"))
-from verificar_dupla_motion import medir_delta, medir_direcao, medir_interacao, verificar
+from verificar_dupla_motion import medir_delta, medir_direcao, medir_interacao, medir_menu, verificar
 
 
 def test_dono_da_conversa_e_obrigatorio_nas_novas_gravacoes():
@@ -98,6 +98,130 @@ def test_medicao_conjunta(i):
     log[-1]["delta"][0] = 0
     with pytest.raises(ValueError, match="validade conjunta"):
         medir_delta(log, origem, i)
+
+
+def amostra_menu(t, mundo="livre", ctx="LIVRE", piso=0, seq_rede=None, recebido=None,
+                 publicado=None, valido=0, npc=0, contador=1, delta4=10, consumida=5):
+    return dict(tipo="rx", tempo=t, mundo=mundo, contexto_local=ctx, piso_seq=piso,
+                seq_rede=seq_rede, recebido=recebido, publicado=publicado, remoto=None,
+                valido=valido, npc=npc, contador=contador, consumida=consumida,
+                delta=[valido, 0, 0, 0, delta4], coerente=True)
+
+
+def log_menu():
+    log = [amostra_menu(t, recebido=10 + t, publicado=10 + t, valido=1, npc=12,
+                         contador=2, delta4=20, consumida=10 + t, piso=9,
+                         seq_rede=10 + t) for t in range(3)]
+    log += [amostra_menu(3 + k, mundo="menu", ctx="MENU", piso=20 + k,
+                         seq_rede=20 + k, contador=2, delta4=20, consumida=12)
+            for k in range(4)]
+    log += [amostra_menu(7 + k, mundo="controle_bloqueado", ctx="CONTROLE_BLOQUEADO",
+                         piso=23, contador=2, delta4=20, consumida=12) for k in range(2)]
+    log += [amostra_menu(9 + k, mundo="estabilizando", piso=23, seq_rede=24 + k,
+                         contador=2, delta4=20, consumida=12) for k in range(3)]
+    log += [amostra_menu(12, mundo="livre", piso=23, seq_rede=25, recebido=25,
+                         publicado=25, valido=1, npc=12, contador=3, delta4=21,
+                         consumida=25)]
+    return log
+
+
+def test_menu_sintetico_valido():
+    r = medir_menu(log_menu())
+    assert r == dict(menu_runs=1, menu_amostras=4, menu_retomadas=[25])
+
+
+def test_menu_publicacao_durante_suspensao_recusada():
+    log = log_menu()
+    log[4]["publicado"] = 99
+    with pytest.raises(ValueError, match="publicacao durante menu"):
+        medir_menu(log)
+
+
+@pytest.mark.parametrize("campo,valor", [("valido", 1), ("npc", 12), ("contador", 99)])
+def test_menu_consumo_durante_suspensao_recusado(campo, valor):
+    log = log_menu()
+    log[4][campo] = valor
+    with pytest.raises(ValueError, match="consumo durante menu|contadores durante menu"):
+        medir_menu(log)
+
+
+def test_menu_retomada_com_sequencia_antiga_recusada():
+    log = log_menu()
+    log[-1]["recebido"] = log[-1]["publicado"] = 23  # == piso ao fim do menu
+    with pytest.raises(ValueError, match="anterior ao piso|sequencia antiga"):
+        medir_menu(log)
+
+
+def test_menu_retomada_antes_da_estabilizacao_recusada():
+    log = [x for x in log_menu() if x["mundo"] != "estabilizando"]
+    with pytest.raises(ValueError, match="estabilizacao"):
+        medir_menu(log)
+
+
+def test_menu_sem_telemetria_ou_vazio_recusado():
+    with pytest.raises(ValueError, match="telemetria"):
+        medir_menu([])
+    log = log_menu()
+    del log[0]["piso_seq"]
+    with pytest.raises(ValueError, match="telemetria"):
+        medir_menu(log)
+
+
+def test_menu_remoto_sem_menu_proprio_recusado():
+    log = log_menu()
+    for x in log:
+        if x["contexto_local"] == "MENU":
+            x["contexto_local"] = "LIVRE"
+    with pytest.raises(ValueError, match="menu proprio"):
+        medir_menu(log)
+
+
+def lado_com_menu(i):
+    log = lado(i)
+    pid = i + 10
+    for x in log:
+        if x["tipo"] == "rede":
+            x["menu"] = True
+        if x["tipo"] == "rx":
+            x.update(mundo="livre", contexto_local="LIVRE", piso_seq=-1,
+                     seq_rede=x["recebido"])
+    extras = [dict(tipo="backup_menu", pid=pid, endereco=0x800F35E8, hex="48314a18"),
+              dict(tipo="nativo", pid=pid, hex="4bf70f65"),
+              dict(tipo="rollback_menu", pid=pid, endereco=0x800F35E8, hex="48314a18")]
+    pos = next(k for k, x in enumerate(log) if x["tipo"] == "rx")
+    run = [amostra_menu(-10 + k, mundo="menu", ctx="MENU", piso=-1, seq_rede=0,
+                        contador=1, delta4=0, consumida=0) for k in range(4)]
+    estab = [amostra_menu(-5 + k, mundo="estabilizando", piso=-1, contador=1,
+                          delta4=0, consumida=0) for k in range(3)]
+    return log[:pos] + extras + run + estab + log[pos:]
+
+
+def test_verificar_menu_integracao_sintetica():
+    r = verificar([lado_com_menu(0), lado_com_menu(1)])
+    assert r[0]["menu_runs"] == 1 and r[0]["menu_retomadas"] == [0]
+    assert r[1]["menu_runs"] == 1 and r[1]["menu_retomadas"] == [0]
+
+
+def test_verificar_menu_rollback_ausente_ou_divergente():
+    logs = [lado_com_menu(0), lado_com_menu(1)]
+    logs[0] = [x for x in logs[0] if x["tipo"] != "rollback_menu"]
+    with pytest.raises(ValueError):
+        verificar(logs)
+    logs = [lado_com_menu(0), lado_com_menu(1)]
+    for x in logs[1]:
+        if x["tipo"] == "nativo":
+            x["hex"] = "00000000"
+    with pytest.raises(ValueError, match="chamada do menu"):
+        verificar(logs)
+
+
+def test_verificar_menu_ausente_em_um_lado():
+    logs = [lado_com_menu(0), lado_com_menu(1)]
+    for x in logs[1]:
+        if x.get("contexto_local") == "MENU":
+            x["contexto_local"] = "LIVRE"
+    with pytest.raises(ValueError, match="menu proprio"):
+        verificar(logs)
 
 
 @pytest.mark.parametrize("tipo,chave,valor", [

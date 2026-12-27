@@ -398,6 +398,16 @@ com controles independentes por lado. A cave de pose (`0x8040C000`,
 modo pose do `jogar_casa`) não foi realocada e segue fora do suporte
 a menu.
 
+Auditoria posterior dos dois JSONL com o verificador ampliado
+(`medir_menu`): cada lado tem duas janelas `mundo=menu` (717/718
+amostras; a própria, com `contexto_local=MENU`, e a do parceiro), zero
+`publicado`/`recebido`/válido dentro delas, contadores de motion/delta
+constantes, piso monotônico (540→895 e 859→1213 nas janelas próprias),
+8 amostras `estabilizando` antes de cada retomada e primeira sequência
+aceita acima do piso anterior (998/1316 e 514/1315). Suspensão e
+retomada do menu estão, portanto, conferidas nos registros — não só na
+prova de patch/rollback que o verificador tinha antes.
+
 ### Procedimento para a validação runtime autorizada
 
 1. Autorização explícita nesta sessão; nunca o Dolphin pessoal do
@@ -409,7 +419,8 @@ a menu.
 3. P1 abre com **M** e fecha com **N**; repetir com P2 (**U/O**) e, por
    último, os dois abertos. A cada abertura conferir nos logs:
    breakpoint esperado (`0x800FAB6C` e depois `0x800F9E14`), modo 8,
-   cena 12, patch nativo só durante a construção do painel.
+   cena 12; o patch nativo permanece instalado até o encerramento da
+   sessão (`rollback_menu` só no fim).
 4. Com o menu aberto, o parceiro local move-se, mas o puppet não
    publica posição/motion novos (`mundo=menu`, `publicado` vazio) e
    nenhum comando antigo é reaplicado; após fechar, exigir três
@@ -421,6 +432,29 @@ a menu.
    breakpoints, `rollback_ok` das demais regiões e `fim`
    `s05_intacto=true` nos dois lados; não fechar as janelas durante a
    restauração.
+
+### Roteiro da prova humana seguinte (não executada)
+
+Sessão em cópias temporárias via `Jogar_Dupla_Local.cmd` modo **M**,
+72 s, mediante autorização explícita posterior. P1: setas movem, **M**
+abre o menu, **N** volta. P2: I/J/K/L movem, **U** abre, **O** volta.
+Critérios objetivos:
+
+- **Aprova:** os dois avisos `pronto`; movimento independente dos dois
+  jogadores com parceiro visível andando nos dois lados; cada jogador
+  abre e fecha o próprio menu ao menos uma vez; com um menu aberto, o
+  puppet do outro lado não recebe posição/motion novos (o jogador
+  local continua livre); após fechar, o movimento remoto retoma nos
+  dois sentidos sem reaplicar comando antigo; nenhum travamento,
+  congelamento de quadro ou `PPCHalt`; interações normais com NPCs
+  (fora o parceiro) continuam selecionáveis; ao terminar sozinha, os
+  dois lados registram `rollback_menu`, `rollback_ok`, remoção dos
+  breakpoints e `fim s05_intacto=true`, confirmados também pelo
+  verificador offline da pasta.
+- **Reprova:** qualquer congelamento, salto do puppet com comando
+  antigo, menu que não fecha, crash/`PPCHalt`, rollback ausente ou
+  s05 divergente — interromper, não repetir sem registrar a causa no
+  mapa de evidências.
 
 ### Lacunas para cutscene real (EV-30/EV-31)
 

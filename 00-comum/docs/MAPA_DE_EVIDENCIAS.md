@@ -183,7 +183,13 @@ da cave refeitos), a sessão automatizada 1798353110687694700 (PIDs
 jogador com zero publicações durante a suspensão, retomada com
 sequência nova após estabilização, 35 consumos de motion por lado,
 305/306 deltas, vínculos 537/537 sem seleção do parceiro, direção
-100% dentro de 1°, rollbacks e s05 intactos. Comandos independentes
+100% dentro de 1°, rollbacks e s05 intactos. Auditoria posterior dos
+JSONL (717/718 amostras em contexto de menu; duas janelas por lado —
+própria e do parceiro; zero publicado/recebido/válido dentro delas,
+contadores constantes, piso monotônico) e o verificador ampliado
+(`medir_menu`: ocorrência própria, suspensão sem consumo, estabilização
+≥3 amostras e retomada com sequência acima do piso) conferem as duas
+retomadas por lado ([998, 1316] e [514, 1315]). Comandos independentes
 são sintéticos (pulsos escalonados); a confirmação visual no modo
 manual com teclado segue pendente do jogador. Correções provadas nas
 sondas: remoção de breakpoint após pausa assíncrona exige

@@ -77,10 +77,10 @@ commit sem relatório completo, o estado é **parcial por construção**.
 |---|---|
 | Objetivo | Cada jogador controla o próprio personagem e vê o outro com modelo/animação coerentes |
 | Estado | **Em andamento — epic atual** |
-| Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator (T113); **motion isolado comandável no slot 5 (T114a, D)**; transporte delta E2E automatizado (E2, D) |
-| Dependências | T114a ✅ e E2 automatizada ✅ (ambas provadas isoladamente). Falta a **combinação T114b**: comando de motion pela rede, sem depurador |
-| Bloqueio | EV-11j cobre a dupla automatizada no s05. Faltam controle humano e continuidade geral |
-| Próxima ação | **T114b** (§5) — validar visualmente a chegada e o controle humano |
+| Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator (T113); **motion isolado comandável no slot 5 (T114a, D)**; transporte delta E2E automatizado (E2, D); **combinação T114b automatizada em duas instâncias (EV-11i/j, D)**, incl. menu nativo com suspensão/retomada (EV-32, D) |
+| Dependências | T114a ✅, E2 automatizada ✅ e combinação T114b automatizada ✅ (duas instâncias, sem depurador) |
+| Bloqueio | Validação visual da chegada/animação e controle humano independente pendentes; continuidade geral (travessias/reconexão) segue em E4 |
+| Próxima ação | Prova humana em duas cópias temporárias com menu nativo (roteiro em [MUNDO_COOP_RELOGIO_EVENTOS](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)) |
 | Critério de conclusão | Puppet reproduz o motion do jogador remoto em ≥ 3 ciclos com retorno ao idle, **sem depurador**, com o jogador local intocado. E3 fecha com essa prova + controle humano |
 
 ### E4 — Ciclo de vida e recuperação
@@ -113,7 +113,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 |---|---|
 | Objetivo | Mod instalável, atualizado e recuperável por terceiros |
 | Estado | **Não iniciado** |
-| Evidências | Suíte offline com CI verde no runner limpo (**1.204 passed + 8 skipped** — 6× `main.dol`, 1× `PC00N.Hvt`, 1× devkitPPC; run `51898439010`); local com jogo+toolchain: 1.212 passed — base de regressão |
+| Evidências | Suíte offline com CI verde no runner limpo (run `52069901059`: **1.406 passed + 11 skipped** — recursos proprietários/toolchain ausentes no runner); local com jogo+toolchain na mesma base: 1.417 passed, 0 skipped — base de regressão |
 | Dependências | E3-E5 |
 | Bloqueio | Sem release, instalador ou canal de distribuição |
 | Próxima ação | Definido apenas quando E3 fechar |
@@ -123,8 +123,8 @@ commit sem relatório completo, o estado é **parcial por construção**.
 
 | # | Bloqueio | Impacto | Desbloqueia |
 |---|---|---|---|
-| B1 | E2E RFCP→endpoint→cave com dois Dolphins não demonstrado | Alto | E3 inteiro |
-| B2 | 11/12 resolvem no s05. Falta demonstrar animação remota em duas instâncias com geração confiável | Alto | Nível 1 |
+| B1 | Transporte E2E automatizado demonstrado (EV-05c); faltam controle humano independente e LAN entre computadores | Alto | E2/E3 (fechamento) |
+| B2 | Animação remota automatizada em duas instâncias demonstrada (EV-11i/j; EV-32 cobre o menu); falta validação visual e controle humano | Alto | Nível 1 (fechamento de E3) |
 | B3 | `REUTILIZACAO_SLOT5_COMPROVADA = False` — retorno/repetição de cena inseguros | Alto | E4, qualquer sessão longa |
 | B4 | P1 como referência do relógio em ensaio. Progresso compartilhado pendente | Alto (Nível 2/3) | E5 |
 | B5 | Produtor interno de `ator+0x90` P; alcance de `DAT_8049B004` aberto | Médio | ataques/animação avançada |
