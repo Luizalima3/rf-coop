@@ -361,12 +361,33 @@ trabalho. Em todos os casos houve rollback conferido das regiões
 de remoção de breakpoint após pausa assíncrona) e s05 intacto.
 
 A correção de menu em dupla está portanto **bloqueada pela sobreposição
-da cave de motion (`0x8040D800`, 480 bytes) com o buffer de construção
-do painel**. Antes de nova tentativa runtime é preciso: (a) mapear até
-onde o menu escreve nessa região, (b) realocar a cave de motion para
-área não usada pelo painel **ou** redesenhar a retomada (reinstalar a
-cave após fechar o menu, com a transmissão tolerando a suspensão), e
-(c) repetir a validação. Não declarar menu em dupla comprovado.
+das caves com o buffer de construção do painel**.
+
+Nova rodada de sondas (cópia única, caves + janela): o zeramento cobre
+**toda a arena** — AUX (`0x8040D200`), cave de condução (`0x8040D600`) e
+cave de motion (`0x8040D800`) somem juntas no mesmo frame da abertura.
+A janela de menu em si funciona (hits INICIO/FIM com modo 8, patch
+nativo, reinstalação das duas caves no ponto final conferida por
+leitura), e a suspensão pela barreira não publica nada durante o menu.
+Mas ao **fechar** o painel o jogo morre em exceção (`PPCHalt` após
+`OSReport`, PC preso em `0x802250AC`) na primeira execução das caves
+reinstaladas — mesmo reinstalando por escrita RSP, e mesmo mantendo o
+patch nativo durante toda a sessão (restaurá-lo no fim da construção
+também congela a saída). Sem caves o menu abre/fecha e o frame avança;
+sem menu as caves passam do mesmo frame. Sentinelas mostram que a
+construção do painel zera pelo menos `0x803F0000–0x80450000`; regiões
+zeradas sobreviventes ao ciclo completo do menu em cópia única:
+`0x80568000` e `0x80800000` (ainda sem prova sob corrida/atores).
+
+Caminho restante, em ordem: (1) realocar a arena inteira (AUX + delta
++ motion, incluindo imediatos nos `.s`) para uma região sobrevivente
+validada sob corrida, preservando ausência do menu nos testes de
+regressão; (2) repetir a sessão em dupla até o verificador passar
+(consumo de motion completo, hoje interrompido no fim do menu).
+Até lá, não declarar menu em dupla comprovado. As defesas atuais —
+não emitir/consumir enquanto a cave está destruída, reinstalar as
+duas caves no ponto final e manter o patch nativo até o encerramento
+— ficam registradas e testadas offline, mas **não** bastam.
 
 ### Procedimento para a validação runtime autorizada
 

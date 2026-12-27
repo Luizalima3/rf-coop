@@ -133,8 +133,14 @@ class Lado:
             if manual and self.parar.is_set():
                 break
             exigir(not self.barreira.broken, "par interrompido")
-            pacote, dados, _, erro = ep.emitir_v3(self.d, sl, 0, self.fonte, self.sessao,
-                                                  self.lado, seq)
+            # A construcao do painel zera a cave de motion ate o ponto
+            # final do menu; nao emitir nem consumir ate a reinstalacao.
+            cave_ok = not self.menu or mq.instalada(self.d, self.codigo)
+            if cave_ok:
+                pacote, dados, _, erro = ep.emitir_v3(self.d, sl, 0, self.fonte, self.sessao,
+                                                      self.lado, seq)
+            else:
+                pacote, dados, erro = None, {}, "menu_construindo"
             if pacote is not None:
                 yaw = sl.floats(LOCAL + 0x14, 1)
                 if not yaw or not math.isfinite(yaw[0]) or abs(yaw[0]) > math.tau + .01:
@@ -169,6 +175,7 @@ class Lado:
                                  metricas=metricas, max_pacotes=32, visual=self.direcao)
             msg = rx.remoto()
             telemetria = {}
+            mundo_livre = True
             if self.mundos is not None:
                 m = mundo.ler(sl) or mundo.ler(sl)
                 if self.simular_evento and self.lado == 0 and 28 <= time.monotonic()-inicio < 32 and m:
@@ -177,6 +184,7 @@ class Lado:
                 host, par = self.mundos.ultimo(0), self.mundos.ultimo(1)
                 permitido = barreira_mundo.permitir(host, par, msg.seq if msg else None)
                 motivo = barreira_mundo.motivo
+                mundo_livre = motivo == "livre"
                 telemetria = dict(mundo=motivo, seq_rede=msg.seq if msg else None,
                                   contexto_local=m.contexto.name if m else None,
                                   piso_seq=barreira_mundo.piso_seq,
@@ -190,10 +198,12 @@ class Lado:
             if self.sem_fala:
                 exigir(sl.u32(fala.DONO) == NPC and sl.u32(NPC + 0x268) == fala.CANDIDATO
                        and sl.u32(fala.ATIVO) == 0, "vinculo de conversa perdido")
-            entrega = self.destino.atualizar(msg)
-            exigir(not self.destino.encerrado, "destino invalido")
+            entrega = self.destino.atualizar(msg) if cave_ok else None
+            if cave_ok:
+                exigir(not self.destino.encerrado, "destino invalido")
             if self.combinado:
-                exigir(self.delta_ok(), "destino delta")
+                if cave_ok and mundo_livre:
+                    exigir(self.delta_ok(), "destino delta")
                 alvo = msg
                 if self.sonda and entrega:
                     t = time.monotonic() - inicio

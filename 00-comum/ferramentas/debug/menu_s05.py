@@ -58,7 +58,10 @@ def preparar(d, pid, pasta, log):
             log("rollback_menu", **dados)
 
     def ativar():
-        if conferir() != anterior:
+        atual = conferir()
+        if atual == NATIVO:
+            return  # ja instalada (permanece ate o encerramento da sessao)
+        if atual != anterior:
             raise RuntimeError("chamada modificada desde o backup")
         try:
             d.write_bytes(CHAMADA, NATIVO)
@@ -78,14 +81,17 @@ def instalar(d, pid, pasta, log):
 
 
 class JanelaMenu:
-    """Na dupla, restringir a chamada nativa à construção do painel."""
+    """Chamada nativa instalada na construcao do painel e mantida aberta
+    a sessao: restaura-la no fim da construcao congela o quadro ao fechar
+    o menu (sonda EV-32). A restauracao acontece so em finalizar()."""
     INICIO = 0x800FAB6C
     FIM = 0x800F9E14
 
-    def __init__(self, rsp, d, pid, pasta, log):
+    def __init__(self, rsp, d, pid, pasta, log, ao_concluir=None):
         import medir_eventos_s05 as coleta
         self.coleta = coleta
         self.rsp, self.log = rsp, log
+        self.ao_concluir = ao_concluir
         self.ativar, self.restaurar = preparar(d, pid, pasta, log)
         self.esperado = self.INICIO
         self.instalados = set()
@@ -142,7 +148,10 @@ class JanelaMenu:
             self.ativar()
             self.esperado = self.FIM
         else:
-            self.restaurar()
+            # NAO restaurar a chamada aqui: o desvio legado congela a
+            # saida do painel. O patch sai apenas em finalizar().
+            if self.ao_concluir is not None:
+                self.ao_concluir()
             self.esperado = self.INICIO
         self._ponto(self.esperado, True)
         c.continuar(self.rsp)

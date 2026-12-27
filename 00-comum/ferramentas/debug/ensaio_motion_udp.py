@@ -124,6 +124,26 @@ def ensaiar(d, log, corte_ativo, codigo=None):
         destino.desativar()
 
 
+def reinstalar_motion(d, codigo, token, frame):
+    """A construcao do painel zera a cave em 0x8040D800; reinstala-la no
+    ponto final do menu, com o mesmo token, antes de retomar o quadro."""
+    if not codigo or mq.instalada(d, codigo):
+        return False
+    d.write_bytes(cave.CAVE, codigo)
+    d.write_bytes(mq.TOKEN, struct.pack(">III", token, frame, token))
+    exigir(mq.instalada(d, codigo), "cave nao reinstalada apos menu")
+    return True
+
+
+def reinstalar_delta(d, binario):
+    """Mesmo zeramento do painel sobre a cave de conducao (0x8040D600)."""
+    if not binario or d.read_bytes(delta.CAVE, len(binario)) == binario:
+        return False
+    d.write_bytes(delta.CAVE, binario)
+    exigir(d.read_bytes(delta.CAVE, len(binario)) == binario, "delta nao reinstalada apos menu")
+    return True
+
+
 def aguardar(proc, porta):
     fim = time.monotonic() + 65
     while proc.poll() is None and time.monotonic() < fim:
@@ -197,7 +217,16 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
 
                 pilha.callback(desfazer_delta)
                 if menu:
-                    dupla.janela_menu = menu_s05.JanelaMenu(rsp, d, proc.pid, caminho.parent, log)
+                    def reinstalar_cave():
+                        refeita = reinstalar_motion(d, codigo, dupla.token,
+                                                    getattr(dupla, "anterior", 1502348))
+                        if dupla.combinado:
+                            refeita = reinstalar_delta(d, dupla.binario) or refeita
+                        if refeita:
+                            log("cave_reinstalada", pid=proc.pid)
+
+                    dupla.janela_menu = menu_s05.JanelaMenu(rsp, d, proc.pid, caminho.parent, log,
+                                                            ao_concluir=reinstalar_cave)
 
                     def desfazer_menu():
                         exigir(not rodando and proc.poll() is None, "sem pausa para restaurar menu")

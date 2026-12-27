@@ -221,10 +221,13 @@ def test_janela_abre_fecha_e_so_instala_patch_na_construcao(janela):
     rsp.sendall(b"x")
     coleta.pcs.append(menu.JanelaMenu.FIM)
     j.verificar(sl)
-    assert d.valores[menu.CHAMADA] == menu.LEGADO
+    # restaurar no FIM congela a saida do painel (sonda EV-32): o patch
+    # nativo permanece instalado ate finalizar()
+    assert d.valores[menu.CHAMADA] == menu.NATIVO
     assert coleta.instalados == {menu.JanelaMenu.INICIO}
     assert coleta.continuados == 2
     j.finalizar()
+    assert d.valores[menu.CHAMADA] == menu.LEGADO
     assert coleta.instalados == set()
     assert d.valores == {menu.CHAMADA: menu.LEGADO,
                          0x80570FF4: (1502348).to_bytes(4, "big"),
@@ -239,6 +242,70 @@ def test_janela_sem_dado_nao_toca_em_nada(janela):
     j, d, coleta, *_ = janela
     j.verificar(SessaoLeituraFalsa())
     assert d.escritas == [] and coleta.continuados == 0
+
+
+def test_callback_so_no_fim_apos_restaurar(tmp_path, monkeypatch):
+    coleta = ColetaFalsa()
+    monkeypatch.setitem(sys.modules, "medir_eventos_s05", coleta)
+    d = MemoriaMenu()
+    a, b = socket.socketpair()
+    chamadas = []
+    j = menu.JanelaMenu(b, d, 123, tmp_path, lambda *args, **kw: None,
+                        ao_concluir=lambda: chamadas.append(d.valores[menu.CHAMADA]))
+    sl = SessaoLeituraFalsa()
+    a.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.INICIO)
+    j.verificar(sl)
+    assert chamadas == []  # INICIO apenas instala o patch
+    a.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.FIM)
+    j.verificar(sl)
+    assert chamadas == [menu.NATIVO]  # FIM conclui a construcao, patch mantido
+    j.finalizar()
+    a.close()
+    b.close()
+
+
+def test_reinstalar_motion_escreve_codigo_e_token(monkeypatch):
+    import struct
+    bancada = dupla.bancada
+    escritas = []
+
+    class D:
+        def write_bytes(self, endereco, valor):
+            escritas.append((endereco, valor))
+
+    respostas = iter([False, True])
+    monkeypatch.setattr(bancada.mq, "instalada", lambda d, c: next(respostas))
+    codigo = bytes(480)
+    assert bancada.reinstalar_motion(D(), codigo, 7, 123) is True
+    assert escritas == [(bancada.cave.CAVE, codigo),
+                        (bancada.mq.TOKEN, struct.pack(">III", 7, 123, 7))]
+    escritas.clear()
+    monkeypatch.setattr(bancada.mq, "instalada", lambda d, c: True)
+    assert bancada.reinstalar_motion(D(), codigo, 7, 123) is False
+    assert escritas == []
+
+
+def test_reinstalar_delta_escreve_binario(monkeypatch):
+    bancada = dupla.bancada
+    escritas = []
+
+    class D:
+        def __init__(self):
+            self.memoria = bytes(bancada.delta.CAVE_TAM)
+
+        def read_bytes(self, endereco, tamanho):
+            return self.memoria[:tamanho]
+
+        def write_bytes(self, endereco, valor):
+            escritas.append((endereco, valor))
+            self.memoria = valor
+
+    binario = bytes(range(256)) * 2
+    assert bancada.reinstalar_delta(D(), binario) is True
+    assert escritas == [(bancada.delta.CAVE, binario)]
+    assert bancada.reinstalar_delta(D(), b"") is False
 
 
 def test_finalizar_restaura_patch_e_remove_breakpoint(janela):
@@ -386,7 +453,7 @@ def test_fluxo_integrado_menu_barreira_e_janela(janela):
     rsp.sendall(b"x")
     coleta.pcs.append(menu.JanelaMenu.FIM)
     j.verificar(SessaoLeituraFalsa())
-    assert d.valores[menu.CHAMADA] == menu.LEGADO
+    assert d.valores[menu.CHAMADA] == menu.NATIVO  # mantido ate finalizar()
     ciclo(104, None, 103)
     ciclo(105, None, 104)
     assert publicados == [(0, 102), (1, 102)]

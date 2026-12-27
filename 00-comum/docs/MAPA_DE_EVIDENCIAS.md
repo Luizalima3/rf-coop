@@ -172,17 +172,23 @@ do RSP e PID divergente) e o fluxo com `BarreiraMundo` (pacote em trânsito
 descartado, três amostras estáveis, sequência nova). **P** para a prova
 em dois Dolphins — não declarar menu em dupla comprovado só com fakes.
 
-**EV-32/runtime · D (bloqueio).** Três sessões autorizadas em dupla e
-duas sondas de um Dolphin: ao abrir o menu, a construção do painel zera
-395/480 bytes da cave de motion em `0x8040D800` (frame 1502590, modo 4,
-antes do breakpoint inicial; watchpoint de escrita sem captura,
-compatível com `dcbz`). A fonte encerra e o par interrompe; o lado sem
-pulso de menu mantém a cave no mesmo frame e o EV-27 sem menu passa
-desse frame. Rollbacks integrais e s05 intacto nas duas cópias.
-Correções provadas nas sessões: remoção de breakpoint após pausa
-assíncrona exige continuar→remover→pausar (`menu_s05._remover`).
-Menu em dupla segue **não comprovado** até realocar a cave ou
-redesenhar a retomada pós-menu.
+**EV-32/runtime · D (bloqueio).** Sessões autorizadas em dupla e sondas
+de um Dolphin: ao abrir o menu, a construção do painel zera toda a
+arena das caves — AUX `0x8040D200`, delta `0x8040D600`, motion
+`0x8040D800` (395/480 bytes) — antes do breakpoint inicial (frame
+~1502590, modo 4; watchpoint de escrita sem captura, compatível com
+`dcbz`). Suspensão pela barreira confere (nada publicado no menu) e a
+janela instala/restaura o patch, mas o retorno ao mundo morre em
+exceção (`PPCHalt` em `0x802250AC` após `OSReport`) na primeira
+execução das caves, mesmo reinstaladas no ponto final por escrita DME
+ou RSP e mesmo com o patch nativo mantido até o fim. Sem caves o menu
+abre/fecha limpo; sem menu as caves passam do mesmo frame. Sentinelas
+sobrevivem ao ciclo do menu apenas em `0x80568000` e `0x80800000`.
+Rollbacks integrais e s05 intacto em todas as tentativas. Correções
+provadas: remoção de breakpoint após pausa assíncrona exige
+continuar→remover→pausar (`menu_s05._remover`). Menu em dupla segue
+**não comprovado** até realocar a arena para fora do buffer do painel
+e repetir a validação até o verificador passar.
 
 ## 5. Pendentes que bloqueiam (resumo)
 

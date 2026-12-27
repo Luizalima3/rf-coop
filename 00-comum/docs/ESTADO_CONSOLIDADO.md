@@ -99,11 +99,13 @@
   O iniciador oferece M para experimentar a correção e S para o modo anterior.
   Integração offline da dupla manual concluída (CLI `--teclado --menu-nativo`,
   lançador S/M/N, janela RSP e barreira com fakes). A validação runtime
-  autorizada foi tentada (3 sessões + 2 sondas) e **bloqueou com precisão**:
-  a construção do painel zera a cave de motion em `0x8040D800` antes do
-  breakpoint inicial, encerrando a fonte; rollbacks e s05 conferidos.
-  Menu em dupla **não** está comprovado — falta realocar a cave ou
-  redesenhar a retomada pós-menu.
+  autorizada foi tentada (sessões em dupla + sondas) e **bloqueou com
+  precisão**: a construção do painel zera toda a arena das caves
+  (`0x8040D200–0x8040DA00`) antes do breakpoint inicial, e o retorno ao
+  mundo morre em exceção (`PPCHalt`) mesmo reinstalando as caves no fim
+  da construção; rollbacks e s05 conferidos em todas as tentativas.
+  Menu em dupla **não** está comprovado — falta realocar a arena para
+  região fora do buffer do painel (sentinelas sobreviventes mapeadas).
 - **Próxima entrega** — resolver a sobreposição cave×painel e repetir a
   validação runtime do menu em dupla (P1/P2, suspensão e retomada sem
   comando antigo); medir uma cutscene real somente-leitura, identificar

@@ -160,11 +160,12 @@ S/M/N, janela RSP falsa e barreira de mundo). Verificar na dupla, em
 runtime autorizado e com o procedimento registrado, a suspensão, a
 saída e o descarte de comandos antigos antes de adotar a correção por
 padrão. A tentativa runtime autorizada bloqueou com precisão: a
-construção do painel zera a cave de motion em `0x8040D800` (overlap
-com o buffer do painel); realocar a cave ou redesenhar a retomada
-pós-menu antes de repetir. Para cutscene real, falta captura
-somente-leitura que identifique ID, etapa, escolha e finalização
-(não forçar `+0xC94`).
+construção do painel zera toda a arena das caves (`0x8040D200–0x8040DA00`)
+e o retorno morre em exceção mesmo reinstalando-as; realocar a arena
+para região fora do buffer do painel (sentinelas sobreviventes:
+`0x80568000`, `0x80800000`) antes de repetir. Para cutscene real, falta
+captura somente-leitura que identifique ID, etapa, escolha e
+finalização (não forçar `+0xC94`).
 Manter a validação visual da dupla como pendência de E3.
 
 ### Pendências de T114b
