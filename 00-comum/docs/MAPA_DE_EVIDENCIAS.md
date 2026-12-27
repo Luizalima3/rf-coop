@@ -172,6 +172,18 @@ do RSP e PID divergente) e o fluxo com `BarreiraMundo` (pacote em trânsito
 descartado, três amostras estáveis, sequência nova). **P** para a prova
 em dois Dolphins — não declarar menu em dupla comprovado só com fakes.
 
+**EV-32/runtime · D (bloqueio).** Três sessões autorizadas em dupla e
+duas sondas de um Dolphin: ao abrir o menu, a construção do painel zera
+395/480 bytes da cave de motion em `0x8040D800` (frame 1502590, modo 4,
+antes do breakpoint inicial; watchpoint de escrita sem captura,
+compatível com `dcbz`). A fonte encerra e o par interrompe; o lado sem
+pulso de menu mantém a cave no mesmo frame e o EV-27 sem menu passa
+desse frame. Rollbacks integrais e s05 intacto nas duas cópias.
+Correções provadas nas sessões: remoção de breakpoint após pausa
+assíncrona exige continuar→remover→pausar (`menu_s05._remover`).
+Menu em dupla segue **não comprovado** até realocar a cave ou
+redesenhar a retomada pós-menu.
+
 ## 5. Pendentes que bloqueiam (resumo)
 
 EV-05 (E2E causal delta com humano) · EV-07/EV-08 (produtor do delta) · EV-09 (instante de apresentação) ·

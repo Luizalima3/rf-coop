@@ -54,7 +54,8 @@ def preparar(d, pid, pasta, log):
             d.write_bytes(CHAMADA, anterior)
         if conferir() != anterior:
             raise RuntimeError("restauracao divergente")
-        log("rollback_menu", **dados)
+        if atual == NATIVO:
+            log("rollback_menu", **dados)
 
     def ativar():
         if conferir() != anterior:
@@ -94,6 +95,37 @@ class JanelaMenu:
         self.coleta.ponto_interno(self.rsp, pc, instalar, self.log)
         (self.instalados.add if instalar else self.instalados.discard)(pc)
 
+    def _remover(self, pc):
+        # Apos uma pausa assincrona (byte 0x03) o stub devolve resposta
+        # vazia ao z1 e so o processa depois do continuar (sonda EV-32).
+        # Remover rodando e pausar de novo; conferir a pausa antes de sair.
+        try:
+            self._ponto(pc, False)
+            return
+        except Exception:
+            pass
+        try:
+            self.coleta.continuar(self.rsp)
+        except Exception:
+            # O pacote OK atrasado do z1 pode estar na frente do ack do $c.
+            self._drenar_ate_ack()
+        try:
+            self._ponto(pc, False)
+        finally:
+            self.rsp.sendall(b"\x03")
+            self.coleta.ler_pausa(self.rsp, self.log)
+
+    def _drenar_ate_ack(self):
+        self.rsp.sendall(b"$c#63")
+        lidos = bytearray()
+        while b"+" not in lidos:
+            if not select.select([self.rsp], [], [], 5)[0]:
+                raise RuntimeError("retomada nao confirmada")
+            parte = self.rsp.recv(1)
+            if not parte or len(lidos) > 8192:
+                raise RuntimeError("retomada nao confirmada")
+            lidos.extend(parte)
+
     def verificar(self, sl):
         if not select.select([self.rsp], [], [], 0)[0]:
             return
@@ -125,7 +157,7 @@ class JanelaMenu:
             erros.append(erro)
         for pc in sorted(self.instalados | {self.esperado}):
             try:
-                self._ponto(pc, False)
+                self._remover(pc)
             except Exception as erro:
                 erros.append(erro)
         if erros:

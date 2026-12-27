@@ -98,13 +98,17 @@
   a chamada nativa em 0x800F35E8 no s05. Movimento confirmado na segunda.
   O iniciador oferece M para experimentar a correção e S para o modo anterior.
   Integração offline da dupla manual concluída (CLI `--teclado --menu-nativo`,
-  lançador S/M/N, janela RSP e barreira com fakes); **a validação em dois
-  Dolphins segue pendente de autorização explícita** — procedimento pronto
-  no relatório de relógio/eventos.
-- **Próxima entrega** — executar a validação runtime autorizada do menu em
-  dupla (P1/P2, suspensão e retomada sem comando antigo) e medir uma
-  cutscene real somente-leitura, identificar ID e etapa. Também confirmar
-  ausência do aviso perto do parceiro e verificar interações com NPCs comuns.
+  lançador S/M/N, janela RSP e barreira com fakes). A validação runtime
+  autorizada foi tentada (3 sessões + 2 sondas) e **bloqueou com precisão**:
+  a construção do painel zera a cave de motion em `0x8040D800` antes do
+  breakpoint inicial, encerrando a fonte; rollbacks e s05 conferidos.
+  Menu em dupla **não** está comprovado — falta realocar a cave ou
+  redesenhar a retomada pós-menu.
+- **Próxima entrega** — resolver a sobreposição cave×painel e repetir a
+  validação runtime do menu em dupla (P1/P2, suspensão e retomada sem
+  comando antigo); medir uma cutscene real somente-leitura, identificar
+  ID e etapa. Também confirmar ausência do aviso perto do parceiro e
+  verificar interações com NPCs comuns.
   Ver [limites e critérios](planos/PLANO_T114B_ANIMACAO_REMOTA.md) e
   [runtime-1](investigacao/TAREFA_T114B_RUNTIME1_CAVE.md). LAN, T115 e
   progressão compartilhada permanecem pendentes.

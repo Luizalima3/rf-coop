@@ -342,6 +342,32 @@ em ordem inversa do registro). Se a pausa final não for confirmada,
 nenhum rollback é declarado. **Nada disto é prova dinâmica**: menu em
 dupla com dois Dolphins continua pendente de autorização explícita.
 
+### EV-32 · Tentativa runtime autorizada: bloqueio na cave de motion
+
+Com autorização explícita, três sessões automatizadas em dupla
+(`--corrida --combinado --mundo --menu-nativo`, registros
+1798350199498212000, 1798350694768144100 e 1798350747474341600) e duas
+sondas de um Dolphin foram executadas. As sessões **não** concluíram:
+o lado com pulso de menu aos ~29 s perde a cave de motion no frame
+1502590 (`rotina_8040D800` divergente; 395/480 bytes **zerados** na
+sonda), a fonte encerra (`monitor_indisponivel`/`monitor_interrompido`)
+e o par interrompe antes de qualquer `nativo`. O outro lado (pulso
+aos 72 s) mantém a cave intacta no mesmo frame, e o EV-27 sem menu
+passa do frame 1502998 com a mesma cave. Um watchpoint de escrita em
+`0x8040D800` não capturou o autor — compatível com zeramento por
+`dcbz` da construção do painel, que usa essa região como buffer de
+trabalho. Em todos os casos houve rollback conferido das regiões
+(motion, direção, interação, condução e menu, com a nova retentativa
+de remoção de breakpoint após pausa assíncrona) e s05 intacto.
+
+A correção de menu em dupla está portanto **bloqueada pela sobreposição
+da cave de motion (`0x8040D800`, 480 bytes) com o buffer de construção
+do painel**. Antes de nova tentativa runtime é preciso: (a) mapear até
+onde o menu escreve nessa região, (b) realocar a cave de motion para
+área não usada pelo painel **ou** redesenhar a retomada (reinstalar a
+cave após fechar o menu, com a transmissão tolerando a suspensão), e
+(c) repetir a validação. Não declarar menu em dupla comprovado.
+
 ### Procedimento para a validação runtime autorizada
 
 1. Autorização explícita nesta sessão; nunca o Dolphin pessoal do

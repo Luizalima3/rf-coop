@@ -170,6 +170,9 @@ class ColetaFalsa(types.ModuleType):
     def ponto_interno(self, rsp, pc, instalar, log):
         if self.morto:
             raise RuntimeError("RSP perdido")
+        if not instalar and getattr(self, "recusar_remocao", False):
+            self.recusar_remocao = False
+            raise RuntimeError("Dolphin recusou ponto interno")
         (self.instalados.add if instalar else self.instalados.discard)(pc)
         log("ponto", pc=hex(pc), instalar=instalar)
 
@@ -227,6 +230,9 @@ def test_janela_abre_fecha_e_so_instala_patch_na_construcao(janela):
                          0x80570FF4: (1502348).to_bytes(4, "big"),
                          0x805706E8: (12).to_bytes(4, "big")}
     assert len(list(pasta.glob("menu_*.json"))) == 1
+    # restaurar() idempotente apos o ciclo nao duplica o evento de rollback
+    assert [t for t, _ in janela[5]].count("rollback_menu") == 1
+    assert [t for t, _ in janela[5]].count("nativo") == 1
 
 
 def test_janela_sem_dado_nao_toca_em_nada(janela):
@@ -244,6 +250,21 @@ def test_finalizar_restaura_patch_e_remove_breakpoint(janela):
     j.finalizar()  # sessao interrompida com o painel aberto
     assert d.valores[menu.CHAMADA] == menu.LEGADO
     assert coleta.instalados == set()
+
+
+def test_finalizar_retenta_remocao_apos_continuar(janela):
+    # Sonda real EV-32: apos pausa assincrona o stub recusa o z1 ate continuar.
+    j, d, coleta, rsp, *_ = janela
+    rsp.sendall(b"x")
+    coleta.pcs.append(menu.JanelaMenu.INICIO)
+    j.verificar(SessaoLeituraFalsa())
+    coleta.recusar_remocao = True
+    coleta.pcs.append(menu.JanelaMenu.FIM)  # pausa conferida na retentativa
+    antes = coleta.continuados
+    j.finalizar()
+    assert coleta.instalados == set()
+    assert d.valores[menu.CHAMADA] == menu.LEGADO
+    assert coleta.continuados == antes + 1
 
 
 def test_breakpoint_inesperado_interrompe_sem_tocar_patch(janela):
