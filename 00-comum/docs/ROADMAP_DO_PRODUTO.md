@@ -169,7 +169,8 @@ buffer do painel) e a sessão automatizada em dupla passou no
 verificador nos dois lados (menu de P1/P2, suspensão sem publicação,
 retomada com sequência nova, rollbacks e s05 intactos); resta a
 confirmação visual no modo manual com teclado humano. Para cutscene
-real, falta captura somente-leitura que identifique ID, etapa,
+real, usar o observador EV-33 para comparar as marcações humanas
+com os sinais do jogo. Falta captura somente-leitura que identifique ID, etapa,
 escolha e finalização (não forçar `+0xC94`).
 Manter a validação visual da dupla como pendência de E3.
 

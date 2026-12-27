@@ -196,6 +196,15 @@ def lado_com_menu(i):
     return log[:pos] + extras + run + estab + log[pos:]
 
 
+def test_recuperacao_exige_tres_passos_consecutivos():
+    from verificar_dupla_motion import recuperacao
+    pontos = {1: (5, 170), 2: (6, 10), 4: (7, 2), 5: (8, 4)}
+    assert recuperacao(4, pontos) == dict(segundos=None, pico=170)
+    pontos[6] = (9, 9)
+    pontos[7] = (10, 200)
+    assert recuperacao(4, pontos) == dict(segundos=5, pico=170)
+
+
 def test_verificar_menu_integracao_sintetica():
     r = verificar([lado_com_menu(0), lado_com_menu(1)])
     assert r[0]["menu_runs"] == 1 and r[0]["menu_retomadas"] == [0]

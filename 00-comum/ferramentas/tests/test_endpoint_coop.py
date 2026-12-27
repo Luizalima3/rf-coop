@@ -426,6 +426,42 @@ def test_acompanhamento_s05(x, z, esperado):
     assert d.consumir() == 5
 
 
+@pytest.mark.parametrize("alvo,esperado", [(175, 20), (201, 5), (100, 5)])
+def test_recuperacao_menu_limitada(alvo, esperado):
+    d = MemDelta({})
+    c = ep.ConducaoDelta(acompanhar_s05=True)
+    c.atualizar(d, amostra(0, -105), casa=(100, 0))
+    d.consumir()
+    c.atualizar(d, None)
+    c.atualizar(d, amostra(1, 70), casa=(100, 0), apos_menu=True)
+    assert d.consumir() == 5
+    for seq in range(2, 15):
+        c.atualizar(d, amostra(seq, alvo-105), casa=(100, 0))
+        assert d.consumir() == (esperado if seq < 14 else 5)
+    assert c.recuperacao_menu == 0
+
+
+@pytest.mark.parametrize("interrupcao", ["corte", "perto", "salto"])
+def test_recuperacao_nao_rearma_sem_novo_menu(interrupcao):
+    d = MemDelta({})
+    c = ep.ConducaoDelta(acompanhar_s05=True)
+    def passo(seq, alvo, menu=False):
+        c.atualizar(d, amostra(seq, alvo-105), casa=(100, 0), apos_menu=menu)
+        return d.consumir()
+    passo(0, 0)
+    c.atualizar(d, None)
+    assert passo(1, 125, True) == 5
+    assert passo(2, 120) == 20
+    if interrupcao == "corte":
+        c.atualizar(d, None)
+    elif interrupcao == "perto":
+        assert passo(3, 80) == 20
+    else:
+        assert passo(3, 185) == 5
+    assert c.recuperacao_menu == 0
+    assert passo(4, 130) == 5
+
+
 def test_rede_mais_rapida_que_integrador():
     d, c = MemDelta({}), ep.ConducaoDelta()
     c.atualizar(d, amostra(0, 100))

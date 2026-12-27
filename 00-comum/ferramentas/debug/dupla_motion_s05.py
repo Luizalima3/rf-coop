@@ -17,6 +17,7 @@ import ensaio_motion_udp as bancada
 from ensaio_motion_udp import LOCAL, NPC, amostra, cave, ep, exigir, mq, pc
 import interacao_s05 as fala
 import mundo_coop as mundo
+import relatorio_dupla
 from epoch_bridge import ContinuidadeFonte, EventoFonte, InicioCargaS05
 
 
@@ -124,10 +125,14 @@ class Lado:
         pronto = False
         barreira_mundo = mundo.BarreiraMundo(self.lado)
         estado_anterior = None
+        apos_menu = False
         duracao = 72 if manual or self.corrida else (100 if self.combinado else 52)
         if self.menu and (self.corrida or manual):
             duracao = 120
+        avisos = [10, 30] if manual and self.menu and self.lado == 0 else []
         while time.monotonic() - inicio < duracao:
+            if avisos and inicio + duracao - time.monotonic() <= avisos[-1]:
+                log("tempo_restante", segundos=avisos.pop())
             if self.menu:
                 self.janela_menu.verificar(sl)
             if manual and self.parar.is_set():
@@ -184,6 +189,11 @@ class Lado:
                 host, par = self.mundos.ultimo(0), self.mundos.ultimo(1)
                 permitido = barreira_mundo.permitir(host, par, msg.seq if msg else None)
                 motivo = barreira_mundo.motivo
+                if self.menu and motivo == "menu":
+                    apos_menu = True
+                elif motivo not in ("controle_bloqueado", "estabilizando", "aguardando_pacote",
+                                    "sem_pacote", "livre"):
+                    apos_menu = False
                 mundo_livre = motivo == "livre"
                 telemetria = dict(mundo=motivo, seq_rede=msg.seq if msg else None,
                                   contexto_local=m.contexto.name if m else None,
@@ -211,7 +221,10 @@ class Lado:
                     x, y, z = msg.xyz
                     alvo = replace(msg, xyz=(x - ep.deslocamento_casa(self.lado), y,
                                              z + distancia))
-                self.delta.atualizar(self.d, alvo if entrega else None, casa=(NPC, self.lado))
+                self.delta.atualizar(self.d, alvo if entrega else None, casa=(NPC, self.lado),
+                                     apos_menu=apos_menu)
+                if entrega:
+                    apos_menu = False
                 quadro_antes = sl.u32(ep.FRAME)
                 yaw_antes = sl.floats(NPC + 0x14, 1)[0]
                 if self.direcao is not None and entrega:
@@ -238,6 +251,7 @@ class Lado:
                                and a["alvo"] != fala.CANDIDATO, "interacao divergente")
                 a["delta"] = struct.unpack(">5I", self.d.read_bytes(cave.AUX + 0x110, 20))
                 a["passos_restantes"] = self.delta.passos_iniciais
+                a["recuperacao_menu"] = self.delta.recuperacao_menu
                 a["vetor"] = sl.floats(cave.AUX + 0x100, 3)
                 a["coerente"] &= sl.u32(ep.FRAME) == a["frame"]
                 if not pronto and entrega and a["coerente"] and a["delta"][4] and a["contador"]:
@@ -281,7 +295,11 @@ def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproxim
         dupla.delta = ep.ConducaoDelta(aproximar_s05=aproximar, acompanhar_s05=acompanhar)
         with (pasta / f"lado{lado}.jsonl").open("x", encoding="utf-8") as arq:
             def log(tipo, **campos):
-                if tipo not in ("tx", "rx", "bloqueio", "alvo"):
+                if parar is not None:
+                    aviso = relatorio_dupla.aviso(lado, tipo, campos)
+                    if aviso:
+                        print(aviso, flush=True)
+                elif tipo not in ("tx", "rx", "bloqueio", "alvo"):
                     print(lado, tipo, campos, flush=True)
                 print(json.dumps(dict(tipo=tipo, tempo=time.monotonic(), **campos)), file=arq, flush=True)
             with tempfile.TemporaryDirectory(prefix="rf_dupla_", ignore_cleanup_errors=True) as tmp:
@@ -375,6 +393,9 @@ def main():
             filho.start()
         for filho in filhos:
             filho.join()
+        if args.teclado and all(p.exitcode == 0 for p in filhos):
+            print(relatorio_dupla.salvar(pasta), flush=True)
+            print("Registros da partida em", pasta, flush=True)
         exigir(all(p.exitcode == 0 for p in filhos), "ensaio interrompido")
 
 

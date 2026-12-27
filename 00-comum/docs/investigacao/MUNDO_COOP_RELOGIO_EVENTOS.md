@@ -436,8 +436,14 @@ prova de patch/rollback que o verificador tinha antes.
 ### Roteiro da prova humana seguinte (não executada)
 
 Sessão em cópias temporárias via `Jogar_Dupla_Local.cmd` modo **M**,
-72 s, mediante autorização explícita posterior. P1: setas movem, **M**
+120 s, mediante autorização explícita posterior. P1: setas movem, **M**
 abre o menu, **N** volta. P2: I/J/K/L movem, **U** abre, **O** volta.
+O console avisa quando faltam 30 e 10 segundos. Feche o menu com tempo
+para a dupla retomar a movimentação. Após o encerramento normal,
+consulte `resumo_dupla.txt` na pasta da sessão. Para gerar o resumo de
+uma partida anterior, passe a pasta com os dois JSONL a
+`00-comum/ferramentas/debug/relatorio_dupla.py`. O relatório aplica
+o verificador técnico e não comprova a aparência dos personagens.
 Critérios objetivos:
 
 - **Aprova:** os dois avisos `pronto`; movimento independente dos dois
@@ -471,6 +477,68 @@ menu aberto/fechado, diálogo com NPC e uma cutscene real disparada
 pelo jogador humano, registrando frame/modo/controle/interação/alvo,
 painel e calendário para classificar cada caso antes de qualquer
 atuação.
+
+## EV-33 · Linha do tempo de eventos
+
+Para sincronizar cenas sem adiantar o roteiro, precisamos distinguir um
+diálogo de uma cena narrativa. A hipótese é que os estados do gerente,
+as travas e as mudanças de alvo possam ser comparados a momentos marcados
+por quem está jogando. Aceitar um identificador somente se repetir na
+mesma cena e se distinguir dos controles de menu, caminhada e conversa.
+Se os sinais coincidirem, manter o bloqueio conservador da dupla.
+
+1. Com uma partida já rodando, abrir `Observar_Eventos.cmd` na pasta
+   `02-implementacao/C-dolphin/ponte-real`. Digitar o PID da cópia desejada.
+   O observador não inicia, pausa ou fecha o Dolphin.
+2. Marcar na janela do observador, de preferência com outra pessoa
+   operando o console. 1 indica caminhada, 2 menu, 3 diálogo, 4 início
+   de cena, 5 escolha, 6 fim da cena e 7 recuperação do controle.
+   As marcas refletem o instante da digitação. Não automatizam o jogo.
+3. Q encerra a leitura. O limite padrão é 180 segundos. Consultar
+   `observacao.jsonl` e `observacao_linha.txt` na pasta indicada. Os blocos
+   de estado e travas ficam locais. Não capturar imagens ou falas.
+4. Para comparar registros anteriores, executar `linha_eventos.py --replay`
+   com caminhos de arquivos `eventos.jsonl`. O símbolo ? indica dado
+   ausente. Lacunas e recuos de quadro interrompem a sequência.
+
+O replay classificou 911 amostras fora do mundo (1798345017804767600),
+303 de interação ativa em 678 (1798345682288178200) e 339 de menu em
+664 (1798347880666494700). O retorno do modo 8 ao 4 precedeu o controle
+livre em 4,922 s no terceiro registro. Ainda não houve observação humana
+de uma cutscene real com o coletor. A ferramenta não publica comandos.
+
+## EV-36 · Comparação de gravações
+
+Para H2/H3, testar se algum valor se mantém durante a mesma cena em duas
+execuções e não aparece em menu, caminhada ou conversa na mesma área.
+O comparador examina palavras alinhadas de 32 bits nos blocos de estado e
+travas, ignorando zero e a faixa de possíveis ponteiros. Não identifica
+bits isolados, texto ou etapas que mudam dentro de um trecho.
+
+Usar o observador EV-33 com uma cena por arquivo. Marcar 4 no início,
+5 quando aparecer uma escolha, 6 no fim e 7 ao recuperar o controle.
+Registrar os controles 1, 2 e 3 antes da cena ou em arquivos adicionais.
+Usar a mesma cena nas duas execuções por seleção humana. A ferramenta
+confere área e mapa, mas não conhece a identidade narrativa. Rodar a partir
+da raiz substituindo os caminhos pelos arquivos de observação locais.
+
+```powershell
+rf_coop_toolkit/.venv/Scripts/python.exe 00-comum/ferramentas/debug/comparar_eventos.py cena1/observacao.jsonl cena2/observacao.jsonl controles/observacao.jsonl
+```
+
+O trecho de escolha vai de 5 até 6. Cada trecho comparado exige três
+quadros distintos. Uma lacuna durante a cena invalida a coleta. Excluir
+valores compartilhados entre etapas ajuda a distinguir os trechos. Havendo
+escolha, a comparação da cena inteira preserva também os valores que
+continuam constantes nas duas etapas. Se faltar sinal exclusivo,
+preservar a suspensão da presença e investigar mudanças no gerente.
+Não enviar comandos de avanço ou escolhas com base nesses candidatos.
+
+Controle histórico de funcionamento da filtragem com os arquivos
+`eventos.jsonl` da cena 12. Em 1798345508211859600 e 1798345682288178200
+foram 180 e 303 amostras de INTERACAO_ATIVA contra 9.522 demais amostras
+compatíveis. Só sobrou o indicador usado para formar os grupos. Isso
+não valida reconhecimento narrativo. Nenhuma cutscene humana foi inferida.
 
 ## Próxima prova
 

@@ -50,6 +50,16 @@ def medir_direcao(log, origem):
                 dentro_1_grau=sum(e <= 1 for e in erros))
 
 
+def recuperacao(inicio, pontos):
+    """Tempo até confirmar três passos consecutivos a até 10 unidades do alvo."""
+    pico = None
+    for n, (tempo, erro) in pontos.items():
+        pico = erro if pico is None else max(pico, erro)
+        if all(k in pontos and pontos[k][1] <= 10 for k in range(n-2, n+1)):
+            return dict(segundos=round(tempo-inicio, 3), pico=pico)
+    return dict(segundos=None, pico=pico)
+
+
 def medir_delta(log, origem, lado):
     exigir(unico(log, "rollback_delta")["regioes"] == 3, "rollback delta")
     tx = {x["seq"]: x["xyz"] for x in eventos(origem, "tx")}
@@ -60,9 +70,21 @@ def medir_delta(log, origem, lado):
     pontos = {}
     simultaneos = set()
     chegada = {}
+    retomadas = []
+    aguardando = False
+    trecho = None
     restante = 65
     for x in rx:
         valido, seq, flag, aplicada, contador = x["delta"]
+        if rede.get("menu"):
+            if x["mundo"] == "menu":
+                aguardando = True
+                trecho = None
+                congelado = contador
+            elif aguardando and x["publicado"] is not None:
+                trecho = {}
+                retomadas.append((x["tempo"], trecho))
+                aguardando = False
         exigir(valido == x["valido"], "validade conjunta")
         if rede.get("aproximar"):
             vetor = x["vetor"]
@@ -79,6 +101,8 @@ def medir_delta(log, origem, lado):
         esperado = alvo[0] + (105 if lado == 0 else -105)
         erro = math.hypot(real[0] - esperado, real[2] - alvo[2])
         chegada.setdefault(contador, (x["tempo"] - inicio, erro))
+        if trecho is not None and contador > congelado:
+            trecho.setdefault(contador, (x["tempo"], erro))
         if x["tempo"] < inicio + janela:
             continue
         pontos[contador] = (real[0], esperado, erro)
@@ -96,6 +120,8 @@ def medir_delta(log, origem, lado):
             break
     if rede.get("aproximar"):
         exigir(restante == 0 and "chegada_s" in resultado, "chegada nao comprovada")
+    if retomadas:
+        resultado["recuperacoes"] = [recuperacao(t, p) for t, p in retomadas]
     if unico(log, "rede")["corte"]:
         pausa = [x for x in rx if not x["valido"] and x["npc"] == 0]
         exigir(len({x["frame"] for x in pausa}) >= 2, "pausa curta")

@@ -11,6 +11,15 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-34** A dupla exige modo 4 para considerar o controle livre e detecta recuo
+  mesmo entre avanços de um só jogador. Dupla automática com menus aprovada
+  em 1798396000031294000. Casos anômalos só simulados. A segunda retomada
+  de P2 levou 3,34 s para confirmar a posição. **EV-35** adicionou recuperação
+  limitada após menu. Em 1798396325500854500 a mesma retomada levou 2,39 s
+  com outra trajetória. O jogador relatou que não percebeu deslizamento nessa prova.
+- **EV-36** Comparação offline disponível em `comparar_eventos.py`. Em duas
+  interações na casa, apenas o indicador de interação já conhecido separou
+  as amostras dos controles. Faltam duas observações marcadas da mesma cena.
 - **Onde estamos:** Nível 1 (co-op de presença) em andamento, epic E3. Dois Dolphins
   independentes trocam posição, direção, pose e motion nativo por UDP
   (Memory-Sync); o jogador remoto é representado por um **puppet NPC no slot 5**
@@ -51,6 +60,9 @@
     (`medir_menu`: suspensão sem publicação durante o menu de P1 e P2,
     descarte de comandos antigos, estabilização ≥ 3 amostras, retomada com
     sequência nova, 35 consumos de motion por lado, rollbacks e `s05` intactos).
+  - **Acompanhamento manual (EV-32/relatório):** o console informa quando
+    cada lado está pronto, a tecla de volta do menu e a retomada. Ao fim
+    normal, salva resumo_dupla.txt na pasta da sessão. Testado em replay.
   - **Relógio e eventos (ensaios locais, EV-22..EV-28):** P1 como referência de
     tempo no exterior (EV-22, desvio p95 de 3/30 de minuto) e barreira de
     suspensão em casa por eventos simulados, menu e interação (EV-23..EV-28).
@@ -76,7 +88,7 @@
      [roteiro de EV-32](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#roteiro-da-prova-humana-seguinte-n%C3%A3o-executada),
      conferindo fluidez visual, orientação, ausência de fala no parceiro, NPCs
      comuns e abertura/saída de menu;
-  2. Realizar captura somente leitura (`SessaoLeitura`) de uma cutscene real
+  2. Usar `Observar_Eventos.cmd` (EV-33, somente leitura com `SessaoLeitura`) em uma cutscene real
      para identificar ID, etapa, escolha e fim.
   Catálogo completo de mecânicas e plano por fases (propostas em avaliação):
   [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md).

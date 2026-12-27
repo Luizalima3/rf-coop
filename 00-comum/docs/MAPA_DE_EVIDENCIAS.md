@@ -174,6 +174,65 @@ do RSP e PID divergente) e o fluxo com `BarreiraMundo` (pacote em trânsito
 descartado, três amostras estáveis, sequência nova). **P** para a prova
 em dois Dolphins — não declarar menu em dupla comprovado só com fakes.
 
+**EV-36 · Eventos de história H2/H3**. [Comparação de gravações](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-36--comparação-de-gravações).
+Em 483 amostras de duas interações contra 9.522 controles da cena 12,
+o único par estável exclusivo entre os campos examinados foi
+`0x805711EC=1`, usado na própria classificação. Resultado circular como
+prova de diálogo. ID e escolhas seguem pendentes. Observação humana de
+EV-35 recebida sem deslizamento perceptível nessa sessão.
+
+**EV-35 · Recuperação de posição após menu (E3)**. Na segunda retomada de P2
+em EV-34, o erro acima de 80 desativava o acompanhamento e limitava X a
+5 unidades durante 11 passos. A dupla agora permite até 12 passos de até
+20 unidades após o primeiro passo normal, apenas com acompanhamento s05,
+distância acima de 80 até 200 e salto do alvo até 60. Interrupção, retorno
+à faixa normal ou descontinuidade cancelam a recuperação. Sem rearmar a chegada.
+
+Na sessão 1798396325500854500 (29672/26384), cinco passos ampliados em P2.
+Confirmações de posição P1 em 2,45 e 0,58 s, P2 em 0,73 e 2,39 s. Verificador
+aprovado, restauração conferida, s05 intacto. Os picos de P2 na segunda retomada
+diferiram (178,5 antes e 129,4 agora). Para isolar o efeito, simulação com
+MemDelta partindo da última posição congelada e somando os vetores XZ por
+sequência aplicada, sem colisão. Até três erros consecutivos de até 10 unidades,
+15 para 12 passos na trajetória anterior (contador 168) e 14 para 11 na nova
+(193). Não comprova fluidez visual. Se houver deslizamento, comparar com a
+recuperação desativada e medir animação durante o deslocamento residual.
+
+**EV-34 · Retomada da dupla após eventos (E3)**. Para evitar retomada prematura,
+testamos se um modo desconhecido ou recuo de um contador entre avanços conjuntos
+passava pela barreira. A implementação anterior aceitava ambos. Agora o modo
+livre exige 4 e o recuo reinicia a espera por três avanços observados em dupla
+(primeiro par como base) e pacote acima do piso. Testes em `test_mundo_coop.py`
+cobrem os dois lados e o veto ao ajuste de horário. Em 10.916 amostras históricas
+com estado, flags e controle, todas as 2.906 livres tinham modo 4. Os casos
+anômalos foram simulados. Se um modo legítimo ficar suspenso, registrar com
+EV-33 e confirmar o controle antes de ampliar a lista.
+
+Prova automática de regressão com dois Dolphins, sessão 1798396000031294000,
+PIDs 35004 e 34600. Cada jogador abriu um menu. Ambos suspenderam o parceiro
+nas duas janelas de menu e retomaram com sequências novas (898/1215 e 408/1214).
+Nenhuma seleção do parceiro, reversões verificadas e s05 intacto. Modos
+desconhecidos e recuos não ocorreram. O relatório mede da primeira publicação
+após menu até três passos consecutivos a até 10 unidades do alvo XZ aplicado.
+P1 marcou 2,23 e 0,84 s. P2 marcou 0,64 e 3,34 s, com pico de 178,5 unidades
+na segunda retomada. Receber pacote novo não garante recuperação imediata.
+Próxima hipótese para E3: o alvo se afasta durante a suspensão. Comparar
+distância na retomada e passos consumidos, buscando reduzir o tempo sem
+teleporte. Se a distância inicial for pequena, verificar aplicação dos passos.
+
+**EV-33 · [Linha do tempo de eventos](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-33--linha-do-tempo-de-eventos)**.
+Replay de 2.253 amostras. O painel deixou o modo 8 em 49,500 s e o
+controle voltou em 54,422 s no registro de menu. Captura ao vivo com
+marcas humanas e identificação do roteiro pendentes.
+
+**EV-32/relatório · Replay e testes offline.** O resumo da sessão
+1798353110687694700 registrou uma abertura por pessoa e duas retomadas
+por lado. A suíte local passou com 1.434 testes. Não houve validação
+visual humana. Na versão anterior, o ensaio 1798348282917035900 terminou
+sem confirmação de restauração em RAM. No 1798348436678926300 houve
+restauração das regiões, mas a remoção dos pontos internos falhou.
+As quatro cópias foram descartadas com o s05 íntegro.
+
 **EV-32/runtime · D (bloqueio superado por realocação).** Ao abrir o
 menu, a construção do painel zera toda a arena antiga das caves — AUX
 `0x8040D200`, delta `0x8040D600`, motion `0x8040D800` — antes do

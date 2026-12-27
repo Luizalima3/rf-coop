@@ -151,15 +151,17 @@ class ConducaoDelta:
 
     def __init__(self, *, aproximar_s05=False, acompanhar_s05=False):
         self.acompanhar_s05 = acompanhar_s05
+        self.recuperacao_menu = 0
         self.passos_iniciais = 65 if aproximar_s05 else 0
         self.base = None
         self.ultima = None
         self.pendente = None
         self.log = None
 
-    def atualizar(self, da, remoto, *, casa=None):
+    def atualizar(self, da, remoto, *, casa=None, apos_menu=False):
         validade = AUX_CONDUCAO + 0x110
         if remoto is None:
+            self.recuperacao_menu = 0
             if self.ultima is not None:
                 self.passos_iniciais = 0
             da.write_bytes(validade, bytes(4))
@@ -193,6 +195,9 @@ class ConducaoDelta:
             ptr, jogador = casa
             real = struct.unpack(">fff", da.read_bytes(ptr + L.ATOR_POS_AUTH, 12))
             delta = passo_casa(real, remoto.xyz, jogador)
+            if apos_menu and self.acompanhar_s05 and self.base is None and self.ultima is not None:
+                # Primeiro passo normal. Só acelerar após confirmar continuidade.
+                self.recuperacao_menu = 12
             if self.passos_iniciais:
                 dx = remoto.xyz[0] + deslocamento_casa(jogador) - real[0]
                 dz = remoto.xyz[2] - real[2]
@@ -208,7 +213,11 @@ class ConducaoDelta:
                 dz = remoto.xyz[2] - real[2]
                 distancia = math.hypot(dx, dz)
                 salto = math.hypot(remoto.xyz[0] - self.base[0], remoto.xyz[2] - self.base[2])
-                if 0 < distancia <= 80 and salto <= 60:
+                if not (80 < distancia <= 200 and salto <= 60):
+                    self.recuperacao_menu = 0
+                if self.recuperacao_menu or (0 < distancia <= 80 and salto <= 60):
+                    if self.recuperacao_menu:
+                        self.recuperacao_menu -= 1
                     fator = min(1.0, 20.0 / distancia)
                     delta = (dx * fator, 0.0, dz * fator)
         da.write_bytes(validade, bytes(4))

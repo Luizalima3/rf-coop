@@ -123,6 +123,7 @@ def test_leitura_mista_recusada():
     (12, 4, 0x88000000, "livre"),
     (12, 4, 0xC8000000, "controle_bloqueado"),
     (12, 8, 0xC8000000, "menu"),
+    (12, 9, 0x88000000, "modo_desconhecido"),
     (64, 4, None, "fora_do_mundo"),
     (12, 4, None, "sem_ator"),
 ])
@@ -137,6 +138,26 @@ def test_contexto_na_dupla(cena, modo, controle, nome):
         assert mc.ajustar(par, mudar(minuto=35)) is None
     canal.publicar(1, None)
     assert canal.ultimo(1) is None
+
+
+@pytest.mark.parametrize("lado", [0, 1])
+def test_recuo_entre_avancos_conjuntos(lado):
+    b = mc.BarreiraMundo(lado)
+
+    def passo(a, c, seq):
+        par = (replace(H, frame=a), replace(H, frame=c))
+        return b.permitir(*par[::1 if lado == 0 else -1], seq)
+
+    assert not passo(100, 100, 1)
+    assert not passo(101, 101, 2)
+    assert passo(102, 102, 3)
+    assert passo(110, 102, 4)
+    assert not passo(105, 103, 5)
+    assert b.motivo == "regressao"
+    assert not passo(106, 104, 6)
+    assert not passo(107, 105, 7)
+    assert not passo(108, 106, 7)
+    assert passo(109, 107, 8)
 
 
 def test_interacao_exige_controle_bloqueado():

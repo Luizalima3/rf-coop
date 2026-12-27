@@ -21,6 +21,7 @@ class Contexto(IntEnum):
     SEM_ATOR = 3
     CONTROLE_BLOQUEADO = 4
     INTERACAO_ATIVA = 5
+    MODO_DESCONHECIDO = 6
 
 
 def classificar(cena, modo, controle, interacao=0):
@@ -34,6 +35,8 @@ def classificar(cena, modo, controle, interacao=0):
         return Contexto.INTERACAO_ATIVA
     if controle & 0x40000000:
         return Contexto.CONTROLE_BLOQUEADO
+    if modo != 4:
+        return Contexto.MODO_DESCONHECIDO
     return Contexto.LIVRE
 
 
@@ -183,6 +186,7 @@ class BarreiraMundo:
     """Interrompe apenas a representacao remota. Nao conclui scripts do jogo."""
     def __init__(self, lado=0):
         self.lado = lado
+        self.observado = None
         self.ultimo = None
         self.estaveis = 0
         self.piso_seq = -1
@@ -191,6 +195,7 @@ class BarreiraMundo:
     def permitir(self, host, convidado, seq):
         motivo, _ = comparar(host, convidado)
         if motivo != "livre":
+            self.observado = None
             self.ultimo = None
             self.estaveis = 0
         else:
@@ -198,13 +203,15 @@ class BarreiraMundo:
             if self.ultimo is None:
                 self.estaveis = 1
                 self.ultimo = agora
-            elif any(a < b for a, b in zip(agora, self.ultimo)):
+            elif any(a < b for a, b in zip(agora, self.observado)):
                 self.estaveis = 0
                 self.ultimo = None
                 motivo = "regressao"
             elif all(a > b for a, b in zip(agora, self.ultimo)):
                 self.estaveis = min(3, self.estaveis + 1)
                 self.ultimo = agora
+            # Mesmo quando só um lado avança, detectar recuo na leitura seguinte.
+            self.observado = agora
             if self.estaveis < 3 and motivo == "livre":
                 motivo = "estabilizando"
         if motivo != "livre":
