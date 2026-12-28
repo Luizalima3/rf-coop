@@ -11,6 +11,11 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **Nível 2 iniciado (E5)**. Inventário de comandos e processo para a
+  [fase 2 de T115](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md): variante de
+  reencontro no instalador (EV-54), entrada/janela de aplicação na sonda com
+  pausa RSP e testes offline (EV-56..EV-68). Falta a prova runtime completa
+  de aplicação pós-retorno e a integração no fluxo normal.
 - **EV-65 · T115 parcial**. Sem criação nem condução, o contador repetiu
   por até 0,204 s. Com ambas as rotinas, a espera até detectar ativação
   voltou a 4,125 s. Falta isolar a criação da condução inativa. A opção
@@ -108,7 +113,9 @@
   **1.541 passed** local (+9 testes de fronteira/coleta bilateral). Após a
   preparação offline do modo L manual do Nível 1: **1.558 passed** local;
   após os lembretes cronometrados das corridas manuais: **1.559 passed**;
-  após a preparação LAN (EV-53): **1.565 passed**; após EV-54: **1.566**.
+  após a preparação LAN (EV-53): **1.565 passed**; após EV-54: **1.566**;
+  após os testes de entrada de aplicação da sonda (EV-56..EV-68):
+  **1.600 passed** local.
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado
@@ -178,9 +185,9 @@
     implementados; segundo Player Object em um único Dolphin segue suspenso
     (ADR-01).
 - **Próxima entrega:**
-  1. E4: integrar a retomada UDP jogável após a porta ao modo normal
-     (hoje EV-49/50 são ensaios separados; o instalador comum recusa as
-     variantes), repetindo ciclos ida/volta na mesma sessão sem reiniciar.
+  1. E4/T115: prova runtime completa da aplicação pós-retorno
+     (instalação da variante de reencontro com pausa RSP, consumo real
+     pelo puppet e restauração), depois integração ao fluxo normal.
   2. Usar `Observar_Eventos.cmd` (EV-33, somente leitura com `SessaoLeitura`) em uma cutscene real
      para identificar ID, etapa, escolha e fim. O jogador reservou **F2**
      para essa prova futura. Preservar o estado sem sobrescrevê-lo.
