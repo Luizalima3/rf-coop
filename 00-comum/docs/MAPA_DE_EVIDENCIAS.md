@@ -489,3 +489,14 @@ trocar o id de sessão fora de banda, liberar UDP bidirecional/firewall
 `max_idade_ms` (700 ms do harness é apertado; endpoint usa 2000 ms).
 O timestamp de saída continua no relógio de parede do remetente (só
 ordenação interna do epoch) — salto de NTP no remetente é risco residual.
+
+**EV-54 · C · Instalador aceita variantes de reencontro (opt-in).**
+`motion_quadro.instalar` agora reconhece os hashes das duas variantes de
+EV-49 (exterior/casa) e as aceita **somente** com
+`reencontro=(etapa, cena, raiz)` + token, conferindo raiz atual, cena do
+mundo e frame posterior à carga; sem opt-in, continuam recusadas.
+`divergencias` também reconhece os hashes. Provado offline com memória
+falsa (instala, confere e restaura; cena divergente recusa). **Limite:**
+nenhum fluxo normal passa `reencontro=` ainda — a retomada jogável após
+a porta (reinstalar no retorno, rearmar monitor/delta e aplicar comandos)
+segue para ensaio automatizado autorizado; nada disto é prova dinâmica.

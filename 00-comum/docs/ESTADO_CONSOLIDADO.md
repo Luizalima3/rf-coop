@@ -14,6 +14,10 @@
 - **E6 · Proposta de distribuição**. [Estudo comparativo](DISTRIBUICAO_RF_COOP.md)
   ampliado com análise do descritor JSON do Dolphin, dependências locais
   e cinco provas propostas. Formato de patch e entrega pública ainda em aberto.
+- **EV-54 · E4 preparação**. O instalador de motion aceita as variantes
+  de reencontro de EV-49 somente com opt-in explícito e token (offline,
+  memória falsa); o fluxo normal ainda as recusa. Falta o ensaio
+  automatizado de retomada jogável após a porta.
 - **EV-53 · Preparação LAN sem segundo PC**. Receptor com modo opt-in
   para relógios divergentes + `endpoint_coop.py --lan`, provados offline e
   por datagramas reais pela interface LAN da mesma máquina. LAN real
@@ -73,7 +77,7 @@
   **1.541 passed** local (+9 testes de fronteira/coleta bilateral). Após a
   preparação offline do modo L manual do Nível 1: **1.558 passed** local;
   após os lembretes cronometrados das corridas manuais: **1.559 passed**;
-  após a preparação LAN (EV-53): **1.565 passed**.
+  após a preparação LAN (EV-53): **1.565 passed**; após EV-54: **1.566**.
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado

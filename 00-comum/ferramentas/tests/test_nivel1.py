@@ -25,9 +25,79 @@ def test_monitor_reencontro_mantem_guardas():
     for etapa, cena, raiz in [(1,2,0x92A01F80), (2,12,0x92A020C0)]:
         codigo = mq.montar_reencontro_offline(etapa, cena, raiz)
         assert len(codigo) == mq.TAM_MONITOR
-        assert list(mq.divergencias(None, codigo)) == ["binario_local"]
+        assert mq._variante(codigo) == (etapa, cena, raiz)
         with pytest.raises(mq.mot.Abortado):
             mq.montar_reencontro_offline(etapa, cena, 0x92A07FC0)
+
+
+class MemoriaVariante:
+    """Memoria falsa minima para o instalador de motion (sem Dolphin)."""
+
+    def __init__(self, raiz, cena):
+        import struct as _s
+        self._struct = _s
+        self.mem = {}
+        self.pid = 42
+
+        def word(a, v):
+            self.mem.update(enumerate(_s.pack(">I", v), a))
+
+        self.word = word
+        npc = 0x929E8CE0
+        for a, op in __import__("motion_quadro").GUARDAS.items():
+            word(a, op)
+        word(0x800F33F8, 0x9421FFE0)          # mot.ENTRY
+        word(0x8009383C, 0x48314A19)          # mq.CHAMADA = ORIGINAL (ajustado abaixo)
+        word(0x80570FF4, 1503000)             # frame apos o retorno
+        word(0x805706E8, cena)                # CENA_MUNDO
+        word(0x804863EC, npc)                 # POOL5 (pool+5)
+        word(npc, 0x80363E80)                 # vtable PC00N
+        word(npc + 0x260, 1)
+        word(npc + 0x70, raiz)
+        word(npc + 0xAC, 0x1B)
+        word(0x804866E4 + 5 * 0x34 + 0x18, 2)
+        word(npc + 0xA4, 0)
+        word(npc + 0xA8, 0)
+        word(npc + 0xFC, 2)
+
+    def get_pid(self):
+        return self.pid
+
+    def read_bytes(self, a, n):
+        return bytes(self.mem.get(i, 0) for i in range(a, a + n))
+
+    def write_bytes(self, a, b):
+        self.mem.update(enumerate(b, a))
+
+    def u32(self, a):
+        return self._struct.unpack(">I", self.read_bytes(a, 4))[0]
+
+
+@pytest.mark.skipif(not Path("C:/devkitPro/devkitPPC/bin/powerpc-eabi-as.exe").exists(),
+                    reason="devkitPPC ausente")
+def test_instalador_aceita_variante_reencontro_somente_com_optin(tmp_path, monkeypatch):
+    import motion_quadro as mq
+    monkeypatch.setattr(mq.mot, "EVID", tmp_path, raising=False)
+    chave = (2, 12, 0x92A020C0)
+    codigo = mq.montar_reencontro_offline(*chave)
+    m = MemoriaVariante(chave[2], chave[1])
+    # Ajusta a chamada para o valor ORIGINAL esperado pelo instalador.
+    import struct as _s
+    m.write_bytes(mq.CHAMADA, _s.pack(">I", mq.ORIGINAL))
+    assert m.u32(mq.mot.ENTRY) == 0x9421FFE0
+    # Sem opt-in explicito, a variante e recusada.
+    with pytest.raises(mq.mot.Abortado):
+        mq.instalar(m, 42, codigo, 128, token=7)
+    # Com opt-in (etapa, cena, raiz) e token, instala e confere.
+    backup = mq.instalar(m, 42, codigo, 128, token=7, reencontro=chave)
+    assert mq.instalada(m, codigo)
+    mq.restaurar(m, backup)
+    assert m.u32(mq.CHAMADA) == mq.ORIGINAL
+    # Cena divergente recusa mesmo com opt-in.
+    m2 = MemoriaVariante(chave[2], 2)
+    m2.write_bytes(mq.CHAMADA, _s.pack(">I", mq.ORIGINAL))
+    with pytest.raises(mq.mot.Abortado):
+        mq.instalar(m2, 42, codigo, 128, token=7, reencontro=chave)
 
 
 def test_reencontro_rejeita_pacote_anterior_antes_de_consumir_sequencia():

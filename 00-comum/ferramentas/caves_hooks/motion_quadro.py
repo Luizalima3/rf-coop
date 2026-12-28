@@ -21,6 +21,19 @@ TOKEN = ESTADO + 4
 TAM_MONITOR = 480
 SHA_MONITOR = "9221439e51ec90ad7a311d614a3209c7a7bcc6006d2abcf7a1eba44f663ce32c"
 DESVIOS = {a: mot._branch(a, mot.CAVE + 420 + 20*i) for i, a in enumerate(GUARDAS)}
+CENA_MUNDO = 0x805706E8  # ep.CENA / mundo_coop.CENA
+# Variantes de reencontro de EV-49 (montar_reencontro_offline): diferem do
+# monitor apenas nos imediatos de raiz/cena. Aceitas no instalador SOMENTE
+# com opt-in explicito instalar(..., reencontro=(etapa, cena, raiz), token=..).
+VARIANTE_REENCONTRO = {
+    (1, 2, 0x92A01F80): "fc4cbeab75a76d0d10d7bc85527ac74e4a091e30cf44dbec193a58ff54f46fd5",
+    (2, 12, 0x92A020C0): "af9ad1dd9fb832aa69bf292aedc24d3951d292f170c1e93a682529aa52df7417",
+}
+
+
+def _variante(codigo):
+    return next((k for k, h in VARIANTE_REENCONTRO.items()
+                 if hashlib.sha256(codigo).hexdigest() == h), None)
 
 
 def montar(monitor=False):
@@ -64,7 +77,8 @@ def _montar(monitor, parametros):
 
 def divergencias(d, codigo):
     monitor = len(codigo) == TAM_MONITOR
-    if hashlib.sha256(codigo).hexdigest() != (SHA_MONITOR if monitor else SHA):
+    aceitos = ({SHA_MONITOR} | set(VARIANTE_REENCONTRO.values())) if monitor else {SHA}
+    if hashlib.sha256(codigo).hexdigest() not in aceitos:
         yield "binario_local"
         return
     if monitor:
@@ -107,16 +121,30 @@ def restaurar(d, caminho):
         raise mot.Abortado("rollback divergente")
 
 
-def instalar(d, pid, codigo, limite, *, token=None):
+def instalar(d, pid, codigo, limite, *, token=None, reencontro=None):
     if token is not None and (type(token) is not int or not 0 < token <= 0xFFFFFFFF
                               or any(mot.u32(d, a) != op for a, op in GUARDAS.items())):
         raise mot.Abortado("guardas do s05 divergentes")
-    if (hashlib.sha256(codigo).hexdigest() != (SHA_MONITOR if token else SHA)
+    variante = _variante(codigo)
+    if reencontro is not None:
+        if tuple(reencontro) != variante or token is None:
+            raise mot.Abortado("variante de reencontro divergente")
+    elif variante is not None:
+        raise mot.Abortado("variante de reencontro exige opt-in explicito")
+    if reencontro is not None:
+        hash_ok = True
+        raiz_ok = mot.u32(d, 0x929E8D50) == reencontro[2]
+        cena_ok = mot.u32(d, CENA_MUNDO) == reencontro[1]
+        frame_ok = mot.u32(d, 0x80570FF4) > 1502348
+    else:
+        hash_ok = hashlib.sha256(codigo).hexdigest() == (SHA_MONITOR if token else SHA)
+        raiz_ok = mot.u32(d, 0x929E8D50) == 0x92A07FC0
+        cena_ok = True
+        frame_ok = mot.u32(d, 0x80570FF4) == 1502348
+    if (not hash_ok or not raiz_ok or not cena_ok or not frame_ok
             or d.get_pid() != pid or mot.u32(d, CHAMADA) != ORIGINAL
             or mot.u32(d, mot.ENTRY) != 0x9421FFE0 or limite != 128
             or mot.validar_puppet(d) != (0x929E8CE0, [])
-            or mot.u32(d, 0x929E8D50) != 0x92A07FC0
-            or mot.u32(d, 0x80570FF4) != 1502348
             or any(d.read_bytes(mot.CAVE, mot.CAVE_TAM))
             or any(d.read_bytes(mot.AUX + mot.MB, mot.MB_TAM))):
         raise mot.Abortado("preflight de motion por quadro")
