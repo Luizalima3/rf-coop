@@ -500,3 +500,15 @@ falsa (instala, confere e restaura; cena divergente recusa). **Limite:**
 nenhum fluxo normal passa `reencontro=` ainda — a retomada jogável após
 a porta (reinstalar no retorno, rearmar monitor/delta e aplicar comandos)
 segue para ensaio automatizado autorizado; nada disto é prova dinâmica.
+
+**EV-55 · D (regressão automatizada) · Encontro+sonda no HEAD pós-EV-54.**
+Sessão `1798426582798057800` (PIDs 23676/35056) com
+`--dupla-retorno-autorizado --sonda-udp-autorizada`: ida e volta
+confirmadas nos dois lados, 2 encontros por lado, sonda_tx/sonda_rx
+307/304 e 304/306 nas duas etapas, rollback e fim conferidos, hash do
+s05 intacto e nenhuma cópia órfã ao término. As mudanças de EV-53/54 não
+regridem o caminho. **Restrição de desenho para o próximo passo:** este
+ensaio lança os Dolphins sem GDB stub e o DME não pausa o core; aplicar
+a variante de reencontro no retorno exige pausar no encontro (stub+RSP,
+como no menu) ou instalar com o core rodando sob nova prova — não foi
+feito nesta regressão.
