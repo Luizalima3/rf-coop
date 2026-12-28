@@ -450,8 +450,12 @@ vínculos de conversa 727/727 sem seleção do parceiro e rollbacks/s05
 conferidos. Uma primeira corrida manual na mesma sequência
 (`1798424726799464800`) teve posição/direção aprovadas, mas falhou nos
 ciclos de P2 e no movimento simultâneo — registrada como parcial.
-**Pendente:** a confirmação visual do operador (deslizamento, chegada e
-cadência na imagem) ainda não foi transcrita; sem ela, E3 não fecha.
+**Confirmação visual do operador (transcrita após as corridas):** não
+percebeu deslizamento fora da sincronização inicial do spawn; a chegada
+do segundo personagem vem deslizando até os dois sincronizarem; as
+animações pareceram coerentes. Esse deslize inicial é a fase conhecida de
+aproximação medida em RAM (chegada em 13,75/11,63 s no EV-51), não um
+deslizamento durante o movimento já sincronizado.
 
 **EV-52 · D (manual, modo M) · Menu nativo humano em dupla.**
 Sessão `1798425740039260400` (PIDs 35832/33048), lançador modo **M**
@@ -465,5 +469,7 @@ selecionado e rollbacks/s05 conferidos. Tentativas intermediárias:
 movimento do verificador (sem movimento independente fora dos menus);
 `1798425331582706300` foi interrompida aos ~98 s (menus e retomadas
 medidos, sem limpeza nos logs; cópias temporárias encerradas à parte e
-hash do s05 reconferido intacto). **Pendente:** percepção visual da
-demora após o menu e do fundo parado (pausa nativa de fase em EV-44).
+hash do s05 reconferido intacto). **Confirmação visual do operador:** o
+fundo parado do menu pareceu aceitável (coerente com a pausa nativa de
+fase medida em EV-44); não há registro separado de reclamação sobre a
+demora de retomada, medida em 0,53/0,58 s pelo verificador.

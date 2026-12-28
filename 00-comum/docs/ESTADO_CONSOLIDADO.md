@@ -14,12 +14,14 @@
 - **E6 · Proposta de distribuição**. [Estudo comparativo](DISTRIBUICAO_RF_COOP.md)
   ampliado com análise do descritor JSON do Dolphin, dependências locais
   e cinco provas propostas. Formato de patch e entrega pública ainda em aberto.
-- **EV-51/52 · Nível 1 manual (técnico)**. Modo L (150 s, sem menus) e
-  modo M (120 s, menus separados) passaram no verificador completo nos
-  dois lados: ciclos/simultaneidade e menus/retomadas comprovados por
-  telemetria, sem seleção do parceiro e com rollbacks/s05 intactos.
-  Falta apenas transcrever a confirmação visual do operador para fechar
-  o critério de E3. [Detalhes e limites](MAPA_DE_EVIDENCIAS.md#nível-1--controle-e-retorno).
+- **EV-51/52 · Nível 1 manual concluído na casa**. Modo L (150 s, sem
+  menus) e modo M (120 s, menus separados) passaram no verificador
+  completo nos dois lados, com confirmação visual do operador:
+  animações coerentes, fundo do menu aceitável e nenhum deslizamento
+  percebido fora da sincronização inicial (a chegada desliza até
+  sincronizar — limitação conhecida). **E3 fecha**; o próximo bloqueio
+  do Nível 1 completo é E4 (porta/reuso) e B1 (LAN).
+  [Detalhes e limites](MAPA_DE_EVIDENCIAS.md#nível-1--controle-e-retorno).
 - **EV-50 · Comunicação após a porta**. Duas duplas s05 trocaram posição,
   direção e animação em sessões UDP separadas por reencontro. Apenas um
   sentido recebeu corrida. A sonda não movimenta o parceiro. As variantes
@@ -49,7 +51,8 @@
 - **EV-36** Comparação offline disponível em `comparar_eventos.py`. Em duas
   interações na casa, apenas o indicador de interação já conhecido separou
   as amostras dos controles. Faltam duas observações marcadas da mesma cena.
-- **Onde estamos:** Nível 1 (co-op de presença) em andamento, epic E3. Dois Dolphins
+- **Onde estamos:** Nível 1 (co-op de presença) — E3 concluído na casa s05
+  (EV-51/52); próximo bloqueio é E4 (porta/reuso). Dois Dolphins
   independentes trocam posição, direção, pose e motion nativo por UDP
   (Memory-Sync); o jogador remoto é representado por um **puppet NPC no slot 5**
   (`PC00N` no estado experimental `s05`), não por um segundo Player Object nativo.
@@ -135,14 +138,9 @@
     implementados; segundo Player Object em um único Dolphin segue suspenso
     (ADR-01).
 - **Próxima entrega:**
-  1. Reteste manual conclusivo do Nível 1 em duas corridas autorizadas:
-     (a) modo **L** (150 s, sem menus) — cada jogador anda/corre, inverte a
-     direção várias vezes, move em sentido contrário ao parceiro e para,
-     confirmando alinhamento visual sem compensação; (b) modo **M** —
-     cada menu aberto/fechado **separadamente**, com retomada comprovada;
-     o fundo parado no menu já tem pausa nativa medida (EV-44), restando
-     avaliar visualmente a demora percebida de segundos
-     ([EV-37](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-37--dupla-manual)).
+  1. E4: integrar a retomada UDP jogável após a porta ao modo normal
+     (hoje EV-49/50 são ensaios separados; o instalador comum recusa as
+     variantes), repetindo ciclos ida/volta na mesma sessão sem reiniciar.
   2. Usar `Observar_Eventos.cmd` (EV-33, somente leitura com `SessaoLeitura`) em uma cutscene real
      para identificar ID, etapa, escolha e fim. O jogador reservou **F2**
      para essa prova futura. Preservar o estado sem sobrescrevê-lo.

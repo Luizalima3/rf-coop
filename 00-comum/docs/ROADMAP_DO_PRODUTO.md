@@ -76,11 +76,11 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Campo | Conteúdo |
 |---|---|
 | Objetivo | Cada jogador controla o próprio personagem e vê o outro com modelo/animação coerentes |
-| Estado | **Em andamento — epic atual** |
-| Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator (T113); **motion isolado comandável no slot 5 (T114a, D)**; transporte delta E2E automatizado (E2, D); **combinação T114b automatizada em duas instâncias (EV-11i/j, D)**, incl. menu nativo com suspensão/retomada (EV-32, D) |
+| Estado | **Concluído na casa s05 (EV-51/52 + confirmação visual)**; o deslize inicial até sincronizar permanece como limitação conhecida |
+| Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator (T113); **motion isolado comandável no slot 5 (T114a, D)**; transporte delta E2E automatizado (E2, D); **combinação T114b automatizada em duas instâncias (EV-11i/j, D)**, incl. menu nativo com suspensão/retomada (EV-32, D); **manual modo L (EV-51, D+visual)** e **manual modo M (EV-52, D+visual)** |
 | Dependências | T114a ✅, E2 automatizada ✅ e combinação T114b automatizada ✅ (duas instâncias, sem depurador) |
-| Bloqueio | Telemetria manual conclusiva em EV-51 (modo L) e EV-52 (modo M); resta transcrever a confirmação visual do operador (chegada/animação, deslizamento e demora do menu) para fechar E3; continuidade geral (travessias/reconexão) segue em E4 |
-| Próxima ação | Registrar a observação visual das corridas EV-51/EV-52; se aprovada, fechar E3 e avançar E4 (retomada UDP jogável após a porta, ciclos repetidos) |
+| Bloqueio | Nenhum para o escopo da casa s05. Continuidade geral (travessias/reconexão) segue em E4; LAN segue em E2/B1 |
+| Próxima ação | E4: retomada UDP jogável após a porta, ciclos repetidos sem reiniciar e comprovação de refcounts/sem vazamento (EV-47..EV-50 como base) |
 | Critério de conclusão | Puppet reproduz o motion do jogador remoto em ≥ 3 ciclos com retorno ao idle, **sem depurador**, com o jogador local intocado. E3 fecha com essa prova + controle humano |
 
 ### E4 — Ciclo de vida e recuperação
@@ -90,9 +90,9 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Objetivo | Travessias de cena, despawn/respawn e reconexão seguros e repetíveis |
 | Estado | **Bloqueado** |
 | Evidências | Despawn modo 0 medido (T76); travessia pousada→exterior experimental só ida (T108) |
-| Dependências | E3 |
+| Dependências | E3 ✅ (EV-51/52) |
 | Bloqueio | `REUTILIZACAO_SLOT5_COMPROVADA = False`; retorno e repetição segura não demonstrados; reconstrução `1/1/0 → 2/2/1` não medida |
-| Próxima ação | T115 — só após E3 fechado (T114a + E2 + T114b) |
+| Próxima ação | T115: integrar a retomada após a porta (EV-49/50) ao modo jogável e repetir ciclos na mesma sessão |
 | Critério de conclusão | Ciclos repetidos pousada↔exterior com refcounts estáveis e sessão renovada, sem vazamento |
 
 ### E5 — Gameplay e autoridade de mundo (Nível 2-3)
@@ -129,7 +129,7 @@ começam pela inicialização sem s05 e pelo carregamento verificável nas duas 
 | # | Bloqueio | Impacto | Desbloqueia |
 |---|---|---|---|
 | B1 | Transporte E2E automatizado demonstrado (EV-05c); faltam controle humano independente e LAN entre computadores | Alto | E2/E3 (fechamento) |
-| B2 | Animação remota automatizada em duas instâncias demonstrada (EV-11i/j; EV-32 cobre o menu); falta validação visual e controle humano | Alto | Nível 1 (fechamento de E3) |
+| B2 | **Resolvido para a casa s05**: animação remota manual com confirmação visual (EV-51/52); LAN e outras cenas seguem em B1/E2 | Alto | Nível 1 (fechamento de E3) ✅ |
 | B3 | `REUTILIZACAO_SLOT5_COMPROVADA = False` — retorno/repetição de cena inseguros | Alto | E4, qualquer sessão longa |
 | B4 | P1 como referência do relógio em ensaio. Progresso compartilhado pendente | Alto (Nível 2/3) | E5 |
 | B5 | Produtor interno de `ator+0x90` P; alcance de `DAT_8049B004` aberto | Médio | ataques/animação avançada |
