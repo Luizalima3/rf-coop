@@ -10,6 +10,9 @@ from verificar_dupla_motion import medir_delta, medir_menu, medir_relogio, verif
 def aviso(lado, tipo, campos):
     jogador = f"P{lado+1}"
     if tipo == "tempo_restante":
+        if campos.get("etapa") == "nivel1":
+            return (f"Faltam {campos['segundos']} segundos. Complete as inversões "
+                    f"dos dois jogadores e pare antes de terminar.")
         return f"Faltam {campos['segundos']} segundos. Feche os menus antes de terminar."
     if tipo == "pronto":
         return f"{jogador} pronto. Aguarde os dois jogadores antes de andar."

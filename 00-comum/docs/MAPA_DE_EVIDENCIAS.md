@@ -361,6 +361,9 @@ como dependência a eliminar. As provas A–E ainda não foram executadas.
 sem menu. Foram 14 e 13 ciclos, 79 passos simultâneos em cada cópia,
 78 e 77 em sentidos opostos. Mediana do erro X zero e p95 de 16,5 e 0.
 Nenhum alvo de conversa no parceiro. Resta o ensaio com duas pessoas.
+O lançador `Jogar_Dupla_Local.cmd` agora expõe o modo **L** para esse
+ensaio manual (mesma combinação `--nivel1`, sem menus); preparação
+offline, sem nova evidência dinâmica até a corrida autorizada.
 
 **EV-47 · Retorno natural**. Em `medir_mundo_s05.py` com saída protegida
 e retorno autorizado, 1798422413157191800 (PID 32568) e

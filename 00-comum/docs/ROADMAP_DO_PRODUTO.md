@@ -79,8 +79,8 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Estado | **Em andamento — epic atual** |
 | Evidências | Puppet PC00N slot 5 com posição/pose/orientação (T58); slot 0 = fonte local no s05 (T111); corpo/roupa isolados no FIFO (T112); seleção nativa de motion por ator (T113); **motion isolado comandável no slot 5 (T114a, D)**; transporte delta E2E automatizado (E2, D); **combinação T114b automatizada em duas instâncias (EV-11i/j, D)**, incl. menu nativo com suspensão/retomada (EV-32, D) |
 | Dependências | T114a ✅, E2 automatizada ✅ e combinação T114b automatizada ✅ (duas instâncias, sem depurador) |
-| Bloqueio | Validação visual da chegada/animação e controle humano independente pendentes; continuidade geral (travessias/reconexão) segue em E4 |
-| Próxima ação | Prova humana em duas cópias temporárias com menu nativo (roteiro em [MUNDO_COOP_RELOGIO_EVENTOS](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)) |
+| Bloqueio | Validação visual da chegada/animação e controle humano conclusivo pendentes (EV-37 parcial; EV-46 é automatizado); continuidade geral (travessias/reconexão) segue em E4 |
+| Próxima ação | Reteste manual em duas corridas autorizadas: modo **L** do lançador (`--nivel1` manual, 150 s, sem menus) para inversões simultâneas/paradas dos dois jogadores, e em seguida o modo **M** com cada menu aberto/fechado separadamente (roteiro em [MUNDO_COOP_RELOGIO_EVENTOS](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)) |
 | Critério de conclusão | Puppet reproduz o motion do jogador remoto em ≥ 3 ciclos com retorno ao idle, **sem depurador**, com o jogador local intocado. E3 fecha com essa prova + controle humano |
 
 ### E4 — Ciclo de vida e recuperação

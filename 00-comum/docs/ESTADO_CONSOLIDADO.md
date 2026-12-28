@@ -57,7 +57,8 @@
   EV-37/38 no ambiente local com bloqueio de acesso ao Dolphin, 1.466 testes aprovados.
   Após a auditoria do relógio (EV-39..EV-42): **1.532 passed** local
   (+62 testes de modelo temporal e da coleta passiva). Após EV-43:
-  **1.541 passed** local (+9 testes de fronteira/coleta bilateral).
+  **1.541 passed** local (+9 testes de fronteira/coleta bilateral). Após a
+  preparação offline do modo L manual do Nível 1: **1.558 passed** local.
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado
@@ -111,7 +112,10 @@
     dois menus e uma retomada conjunta. Posição reprovada pela diferença
     de 105 unidades no tapete. Após a correção, a mediana horizontal X foi
     zero nas duas cópias. A segunda sessão manual não comprovou inversões
-    suficientes nem a última retomada. O fundo do menu permanece parado.
+    suficientes nem a última retomada. O fundo do menu permanece parado
+    (pausa nativa de fase medida em EV-44). O lançador agora oferece o modo
+    **L** (`--nivel1` manual, 150 s, sem menus) para o reteste conclusivo;
+    ele ainda **não foi executado com humanos**.
   - **Apenas na mesma máquina (loopback):** LAN entre dois computadores segue
     pendente.
   - **Ciclo de vida e reuso bloqueados:** `REUTILIZACAO_SLOT5_COMPROVADA = False`;
@@ -124,8 +128,13 @@
     implementados; segundo Player Object em um único Dolphin segue suspenso
     (ADR-01).
 - **Próxima entrega:**
-  1. Alinhamento visual confirmado ao andar e correr. Investigar o fundo
-     parado e a espera de cerca de cinco segundos pelo controle após o menu
+  1. Reteste manual conclusivo do Nível 1 em duas corridas autorizadas:
+     (a) modo **L** (150 s, sem menus) — cada jogador anda/corre, inverte a
+     direção várias vezes, move em sentido contrário ao parceiro e para,
+     confirmando alinhamento visual sem compensação; (b) modo **M** —
+     cada menu aberto/fechado **separadamente**, com retomada comprovada;
+     o fundo parado no menu já tem pausa nativa medida (EV-44), restando
+     avaliar visualmente a demora percebida de segundos
      ([EV-37](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-37--dupla-manual)).
   2. Usar `Observar_Eventos.cmd` (EV-33, somente leitura com `SessaoLeitura`) em uma cutscene real
      para identificar ID, etapa, escolha e fim. O jogador reservou **F2**

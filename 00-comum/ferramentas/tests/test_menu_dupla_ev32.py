@@ -30,6 +30,8 @@ def args_de(*argv):
 MANUAL_MENU = ["--teclado", "--mundo", "--menu-nativo", "--aproximar",
                "--acompanhar", "--direcao", "--sem-fala"]
 AUTO_MENU = ["--corrida", "--combinado", "--mundo", "--menu-nativo"]
+MANUAL_NIVEL1 = ["--teclado", "--nivel1", "--mundo", "--aproximar",
+                 "--acompanhar", "--direcao", "--sem-fala"]
 
 
 @pytest.mark.parametrize("argv", [
@@ -37,12 +39,13 @@ AUTO_MENU = ["--corrida", "--combinado", "--mundo", "--menu-nativo"]
     AUTO_MENU,
     ["--teclado"],
     ["--teclado", "--mundo"],
+    MANUAL_NIVEL1,
     ["--corrida", "--combinado"],
     ["--corrida", "--combinado", "--mundo", "--simular-evento"],
     ["--corrida", "--combinado", "--direcao", "--sonda-falar"],
     [],
-], ids=["manual-menu", "auto-menu", "manual", "manual-mundo", "corrida",
-        "simular", "sonda", "minimo"])
+], ids=["manual-menu", "auto-menu", "manual", "manual-mundo", "manual-nivel1",
+        "corrida", "simular", "sonda", "minimo"])
 def test_cli_validas(argv):
     dupla.validar(args_de(*argv))
 
@@ -66,6 +69,8 @@ def test_cli_manual_menu_forca_combinado():
     ["--teclado", "--corte"],
     ["--corrida"],                                                   # sem combinado
     ["--corrida", "--combinado", "--corte"],
+    MANUAL_NIVEL1 + ["--menu-nativo"],
+    ["--teclado", "--nivel1", "--mundo"],
     ["--simular-evento"],
     ["--simular-evento", "--mundo"],
     ["--sonda-falar", "--corrida", "--combinado"],
@@ -76,6 +81,7 @@ def test_cli_manual_menu_forca_combinado():
 ], ids=["menu-sem-mundo", "menu-sem-modo", "menu-corte", "menu-simular",
         "menu-sonda", "auto-menu-simular", "auto-menu-sonda", "auto-menu-corte",
         "manual-corrida", "manual-corte", "corrida-sem-combinado", "corrida-corte",
+        "nivel1-menu", "nivel1-incompleto",
         "simular-so", "simular-sem-corrida", "sonda-sem-direcao", "acompanhar",
         "direcao", "sem-fala", "aproximar"])
 def test_cli_invalidas(argv):
@@ -95,20 +101,22 @@ def test_cli_main_recusa_com_codigo_2(monkeypatch, argv, code):
 
 # --- Lancador ------------------------------------------------------------------
 
-def test_lancador_oferece_s_m_n_sem_injecao():
+def test_lancador_oferece_s_m_r_l_n_sem_injecao():
     texto = (RAIZ / "02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd").read_text()
-    assert "choice /C SMNR" in texto
-    # S preserva o modo anterior (sem a flag); M a liga; N cancela.
-    assert texto.count("--menu-nativo") == 1
-    assert 'if not "%MODO%"=="1" set "MENU_ARG=--menu-nativo"' in texto
-    assert 'if "%MODO%"=="4" set "MENU_ARG=%MENU_ARG% --relogio-autorizado"' in texto
+    assert "choice /C SMRLN" in texto
+    # S sem flag; M menu; R menu+relógio; L nível 1 manual sem menus; N cancela.
+    assert texto.count("--menu-nativo") == 2
+    assert 'if "%MODO%"=="2" set "MENU_ARG=--menu-nativo"' in texto
+    assert 'if "%MODO%"=="3" set "MENU_ARG=--menu-nativo --relogio-autorizado"' in texto
+    assert 'if "%MODO%"=="4" set "LEVEL_ARG=--nivel1"' in texto
     assert texto.count("--relogio-autorizado") == 1
-    assert 'if "%errorlevel%"=="3" goto fim' in texto
-    assert "%MENU_ARG%" in texto
+    assert texto.count("--nivel1") == 1
+    assert 'if errorlevel 5 goto fim' in texto
+    assert "%MENU_ARG% %LEVEL_ARG%" in texto
     assert "--teclado --aproximar --acompanhar --direcao --sem-fala --mundo" in texto
     for proibido in ("keybd_event", "SendInput", "AutoHotkey", "Menu desativado"):
         assert proibido not in texto
-    for trecho in ("M abre o menu, N volta", "U abre, O volta"):
+    for trecho in ("M abre o menu, N volta", "U abre, O volta", "sem menus"):
         assert trecho in texto
 
 

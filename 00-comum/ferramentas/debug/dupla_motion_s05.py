@@ -144,10 +144,11 @@ class Lado:
             duracao = 120
         if self.nivel1:
             duracao = 150
-        avisos = [10, 30] if manual and self.menu and self.lado == 0 else []
+        avisos = [10, 30] if manual and (self.menu or self.nivel1) and self.lado == 0 else []
         while time.monotonic() - inicio < duracao:
             if avisos and inicio + duracao - time.monotonic() <= avisos[-1]:
-                log("tempo_restante", segundos=avisos.pop())
+                log("tempo_restante", segundos=avisos.pop(),
+                    etapa="nivel1" if self.nivel1 else "menu")
             if self.menu:
                 self.janela_menu.verificar(sl)
             if manual and self.parar.is_set():

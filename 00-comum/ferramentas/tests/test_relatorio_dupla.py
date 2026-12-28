@@ -18,6 +18,15 @@ def test_mostra_tecla_do_dono(lado, ctx, dono, tecla):
     assert rel.aviso(lado, "tx", {}) is None
 
 
+def test_aviso_tempo_restante_distingue_nivel1_de_menu():
+    assert "Complete as inversões" in rel.aviso(
+        0, "tempo_restante", dict(segundos=30, etapa="nivel1"))
+    assert "Feche os menus" in rel.aviso(
+        0, "tempo_restante", dict(segundos=30, etapa="menu"))
+    assert "Feche os menus" in rel.aviso(
+        0, "tempo_restante", dict(segundos=30))
+
+
 def test_fundo_distingue_movimento_local_do_parceiro():
     log = [dict(tipo="rx", mundo="menu", contexto_local="LIVRE", coerente=True,
                 frame=i, pose="a", pos_local=[i*5, 0, 0], xyz=[1, 0, 0]) for i in range(3)]
