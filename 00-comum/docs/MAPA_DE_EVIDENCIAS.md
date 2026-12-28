@@ -344,6 +344,12 @@ avançou nas duas áreas com no máximo 3 frações de diferença em 827 e 865
 pares de leituras. Separação temporal demonstrada em bancada. Pendente a
 virada simultânea do minuto na transição, o retorno e o uso no fluxo manual.
 
+## Referência de projeto para H2 e H3
+
+[Cutscenes cooperativas](investigacao/CUTSCENES_COOP.md) reúne referências
+externas e critérios de observação do F2. A pesquisa não constitui captura
+do jogo. EV-23 cobre sinal simulado e a identificação narrativa segue pendente.
+
 ## Referência de projeto para E6
 
 [Distribuição do RF-Coop](DISTRIBUICAO_RF_COOP.md) registra as fontes de
@@ -512,3 +518,332 @@ ensaio lança os Dolphins sem GDB stub e o DME não pausa o core; aplicar
 a variante de reencontro no retorno exige pausar no encontro (stub+RSP,
 como no menu) ou instalar com o core rodando sob nova prova — não foi
 feito nesta regressão.
+
+**EV-56 · T115 · Animação após a porta**. Para E4, verificar se a
+rotina vinculada à nova raiz do exterior consome em tempo real os
+índices recebidos do outro processo. Exigir origem UDP correspondente,
+contador positivo, sequência consumida e índice no próprio personagem
+em pelo menos três quadros distintos por lado para repouso e corrida.
+Na falha, restaurar e manter o iniciador jogável restrito à casa.
+
+| Sessão local | PIDs | Resultado |
+|---|---|---|
+| 1798439899611378700 | 23848 e 12716 | A rota curta terminou antes da porta no interpretador. |
+| 1798440047340005000 | 35996 e 24368 | Os dois chegaram ao exterior. A leitura repetida de um quadro interrompeu a criação. |
+| 1798440182906683400 | 31128 e 16388 | Após aguardar três avanços de quadro, os dois recriaram o parceiro. Faltou confirmação da retomada. |
+| 1798440324653401500 | 34276 e 27592 | Os dois receberam um pacote vazio e uma repetição exata do aviso de pausa antes da confirmação esperada. |
+| 1798440481286763700 | 30636 e 21844 | Avisos sucessivos com PC diferente em ambas as cópias. A retomada foi bloqueada antes da primeira publicação. |
+
+As cinco duplas registraram reversão das três regiões da saída e hash
+intacto do s05. Nas três últimas houve também restauração da rotina de
+animação. O ensaio `--somente-exterior` mede só a primeira área de destino.
+O verificador mantém separada a validação da volta completa.
+
+**Bloqueio preciso.** No último ensaio, a primeira pausa de P1 indicou
+`8004CD14` e a seguinte `8004CD20`. P2 indicou `80291F60` e `802895A8`.
+Não há comprovação de quando o segundo aviso ficou disponível. A correção
+offline aguarda o fim dos avisos pendentes e confere o quadro antes de
+instalar. Se um aviso divergente só chegar após o comando de retomada,
+a execução ainda deve ser interrompida. Nenhuma das cinco duplas provou
+consumo de animação no exterior. Falta testar a nova sequência no Dolphin.
+
+**EV-57 · T115 · Retomada confirmada, consumo ausente**. Duas novas
+duplas com `--somente-exterior` passaram pelas pausas e retomadas de
+instalação e restauração. A hipótese de que bastaria aguardar os avisos
+pendentes para aplicar a animação foi refutada. A janela de comandos
+funcionou nos dois lados, mas o contador de consumo permaneceu em zero.
+
+- 1798440748708282800 (29456 e 22972) registrou 50 e 49 comandos de corrida.
+  A coleta terminou antes do repouso porque os jogadores ainda corriam
+  na chegada. A nova janela espera repouso antes de contar a nova corrida.
+- 1798440895438818100 (35360 e 10124) registrou 523 e 522 comandos em
+  100 e 101 quadros distintos. Ambos receberam índices 0, 11 e 12.
+  O campo de validade e o recurso em +0xF8 permaneceram em 1.
+  Cada modelo teve 60 poses distintas, todas com índice local 0.
+  O quadro do produtor permaneceu zero e o eco do desafio nunca apareceu.
+  As duas duplas confirmaram a restauração e o s05 intacto.
+
+O monitor de [motion_quadro.s](../ferramentas/caves_hooks/motion_quadro.s)
+registra o quadro após conferir identidade e antes de ler o comando.
+Não há evidência de execução desse trecho. O registro não distingue
+ausência da chamada, código anterior ainda em execução ou rejeição por
+uma das verificações. A análise local de FUN_80093790 mostra que o estado
+3 em +0x254 desvia da chamada em 0x8009383C. Esse campo não foi medido
+nas duas duplas. A sonda agora registra o estado e a validade do desafio
+no mesmo quadro da pose, com cobertura offline.
+
+**Próxima prova de E4.** Comparar +0x254 no exterior e na casa e verificar
+se a chamada é alcançada pelo slot 5. Se a chamada ocorrer com estado
+diferente de 3, verificar a passagem pelas condições do monitor antes de
+mudar a instalação. Não forçar o estado do ator. Manter o iniciador na
+casa até confirmar consumo, mudança de índice e avanço de fase e pose.
+
+**EV-58 · T115 · Estado do ator e execução no exterior.** A primeira
+hipótese era que o estado 3 em +0x254 impedisse a chamada nativa.
+A alternativa era que o jogo continuasse executando instruções antigas.
+O ensaio usa o mesmo s05 e as mesmas rotinas de EV-57, com a opção
+`Dolphin.Core.DisableICache=True` no lançamento temporário. A opção
+está definida em [MainSettings.cpp](https://github.com/dolphin-emu/dolphin/blob/master/Source/Core/Core/Config/MainSettings.cpp)
+e é consultada em [PPCCache.cpp](https://github.com/dolphin-emu/dolphin/blob/master/Source/Core/Core/PowerPC/PPCCache.cpp).
+Isso não demonstra que o emulador instalado descarta todos os blocos já
+traduzidos. Não alterar a configuração padrão com base nessa prova.
+
+Na sessão 1798441217269956600 (32392 e 30276) o estado foi zero em
+195 e 207 quadros distintos na casa e 105 em cada exterior. O desafio
+permaneceu válido. Não houve eco, avanço do produtor ou consumo nos
+539 e 541 registros de comando. O bloqueio constante por estado 3 não
+explica o resultado. Solicitar a opção de cache, por si só, não resolveu.
+Ambos restauraram as rotinas e confirmaram o s05 intacto.
+
+**EV-59 · T115 · Comparação no mesmo percurso.** Na sessão
+1798441418952629900 (25936 e 11136), as duas cópias mantiveram a mesma
+opção de cache de EV-58. Apenas P1 usou um ponto de execução interno do
+Dolphin na chamada de animação depois da instalação. O depurador confirmou
+PC 0x8009383C com r3 igual ao ator do slot 5 (0x929E8CE0). O ponto foi
+removido antes de transmitir. Nos dois lados o estado +0x254 permaneceu
+zero. O modo de diagnóstico `--observar-chamada-p1` reproduz esta assimetria.
+
+| Medida exterior | P1 com pausa | P2 sem pausa na chamada |
+|---|---:|---:|
+| Quadros coerentes amostrados | 100 | 100 |
+| Quadros distintos do monitor com eco | 100 | 0 |
+| Comandos consumidos | 5 | 0 |
+| Quadros com corrida confirmada | 55 | 0 |
+| Quadros com repouso confirmado por comando | 41 | 0 |
+
+P1 confirmou avanço de fase e pose após o repouso. P2 permaneceu no
+índice 0. As restaurações foram confirmadas e o s05 ficou intacto.
+O verificador reprovou a dupla conforme esperado. A comparação sugere
+efeito do ponto de execução sobre o código em uso, mas não identifica
+qual camada do emulador responde pela diferença. O [depurador do Dolphin](https://github.com/dolphin-emu/dolphin/blob/master/Source/Core/Core/PowerPC/GDBStub.cpp)
+trata os pontos de execução internamente. O ensaio não comprova uma
+solução sem depurador nem a sincronização de posição na área externa.
+
+**EV-66 · T115 · Controle com condução inativa (C em bancada)**.
+Para E4, repetir EV-65 instalando a condução inativa desde a partida e
+sem criar o parceiro. Em `1798485417614977900` (PIDs 1228 e 15948),
+os 20 bytes de validade, sequência e consumo permaneceram zerados nas
+46 leituras de cada cópia. Foram 20 quadros e 20 posições distintas
+por lado, com repetição observada de até 0,204 s, igual a EV-65.
+As duas cópias restauraram as três regiões de saída e as três de condução.
+O atraso de quatro segundos não se reproduziu com a condução inativa.
+Fica localizado na etapa de criação/ativação, ainda sem causa interna
+isolada. Não antecipar a criação enquanto faltar prova de recursos livres.
+
+**EV-67 · T115 · Volta com comandos (bancada)**. Para E4, verificar se
+as duas cópias conseguem encerrar a condução exterior, liberar recursos,
+trocar de sessão UDP e retomar com a raiz da casa. Exigir movimento
+consumido, contadores novos e desarme conferido antes de retomar o jogo.
+Se uma etapa falhar, manter o iniciador restrito à casa.
+
+- `1798485549416624900` (8552 e 12708). Comandos encerrados no exterior,
+  posições finais XZ (-2266,2197) e (-2192,2140). Sem retorno.
+- `1798485776910665800` (6968 e 16536). Soltar Down aos 97 s do controle
+  em vez de 109 permitiu chegar à cena 12. O limite de 174 s encerrou
+  durante a carga, antes de confirmar o reencontro. Ambos os ensaios
+  tiveram restauração e descarte das cópias.
+- `1798485978041346200` (16004 e 1716). Ambas as cópias recriaram o
+  parceiro em 2 e 12, com cinco verificações em cada área e contadores
+  2/2/1. No exterior confirmaram corrida, avanço de pose e erro mediano
+  XZ 16,5. Na volta a raiz 0x92A020C0 apareceu em ambas, mas a área
+  de animação não estava zerada. A proteção impediu nova instalação.
+  Nenhuma escrita sobre a ocupação desconhecida. Reversões e s05 conferidos.
+- `1798486217964547500` (7552 e 9256). Remoção dos pontos internos
+  antes de retomar a instalação e atualização das entradas restauradas.
+  Sem parar nas chamadas durante o jogo, a pose avançou na corrida do
+  exterior em ambos. Erros medianos XZ 5,48 e 9,50, angulares zero.
+  Só um voltou. O outro ficou em XZ (-2133,2084). A barreira impediu
+  recriação unilateral. As duas cópias restauraram as rotinas e o s05
+  permaneceu íntegro. Não comprova ausência de depurador. A instalação
+  e a restauração ainda dependem de pausas internas.
+
+- `1798486425147052400` (28432 e 12180). O término escalonado da ida
+  permitiu o retorno dos dois. Na primeira leitura após restaurar a
+  animação a área estava zerada. No avanço seguinte apareceu uma palavra
+  não nula no deslocamento 504 (0x1F8), correspondente ao produtor de
+  quadros do monitor. O instalador recusou a área nas duas casas.
+- `1798486643822654700` (25440 e 28496). Parar na entrada 0x8009383C
+  com r3 igual a 0x929E8CE0 antes da restauração não bastou. A palavra
+  reapareceu na primeira leitura em ambas as instâncias. As duas duplas
+  tiveram restauração verificada no momento da escrita e s05 íntegro.
+  A reocupação posterior impede afirmar que a área ficou livre.
+
+**EV-68 · T115 · Desligamento da animação em duas etapas**. Hipótese de
+E4: após repor a chamada original em RAM, observar o produtor enquanto
+a rotina e o backup permanecem disponíveis. Não aceitar o desligamento
+se ele continuar registrando quadros novos ou se a área voltar a ser usada.
+
+- `1798486844157584900` (21432 e 19728). Comandos invalidados e chamada
+  original relida. Nos dois lados o produtor passou de 1503389 a 1503399
+  enquanto o contador passou de 1503391 a 1503399. A palavra do produtor
+  reapareceu após a limpeza e o preflight bloqueou a volta.
+- `1798487043804829600` (7716 e 4204). Com a opção temporária
+  DisableICache e atualização do ponto interno após repor a chamada,
+  o produtor permaneceu em 1503390 e 1503388 durante oito incrementos.
+  Nenhuma reocupação observada. O efeito individual de cada mudança não
+  foi isolado. Os jogadores, inicialmente quase sobrepostos, deslocaram-se
+  mesmo com índice 0 e ficaram presos no exterior. A corrida de retorno
+  percorreu menos de 10 unidades por lado e não satisfaz o critério de 30.
+  As duas sessões restauraram as regiões e confirmaram o s05.
+
+**Curva após salto · D offline.** Em EV-64 os pacotes consecutivos
+da fonte também exibem deslocamento superior a 60. Para uma reserva
+já disponível após a aproximação inicial, a opção experimental suspende
+a correção extra no salto de 60 a 100 e exige três avanços distintos
+da fonte com deslocamento até 30 por avanço. Corte, recuo do contador,
+lacuna acima de seis, distância acima de 200 ou salto maior que 100
+cancelam a reserva. Repetir o replay descrito em EV-65 sobre
+`1798484504437664600` gerou 5 e 3 correções de até 20. No controle
+`1798485074270037900` foram zero. O replay conserva as posições
+originais, portanto não comprova melhora física ou visual.
+
+**EV-65 · T115 · Travessia sem criação (C em bancada)**. Em E4, testar
+se a rota por si só reproduz os quatro segundos de contador e posição
+constantes de EV-64. A dupla `1798484957981807900` (PIDs 17032 e 7420)
+usou os mesmos controles, interpretador e proteção de saída, sem condução
+nem criação. Em 4,532 s foram 46 amostras por lado, com 21 e 20 valores
+distintos tanto de posição quanto de quadro. A maior duração observada
+entre amostras consecutivas de mesmo quadro foi 0,204 s em cada lado.
+O contador passou de 1503113 a 1503153 e 1503151, atravessando 1503132,
+onde a dupla anterior havia permanecido por cerca de quatro segundos.
+As três regiões de cada cópia foram restauradas e o s05 ficou intacto.
+
+O percurso sozinho não reproduziu a espera nessa dupla. O controle também
+omite a condução inativa instalada na casa e começou a medir um pouco antes
+na rota. A comparação não isola a função de criação. Próximo controle
+proposto com a condução inativa e sem criar o ator. Se a pausa reaparecer,
+isolar a preparação da condução antes de alterar a criação.
+
+A dupla combinada `1798485074270037900` (20768 e 1564) voltou a mostrar
+41 leituras de quadro e posição constantes em cada lado, com ativação
+detectada após 4,125 s e condução após 5,812 s da troca de origem.
+O pico XZ foi 84,50 em ambos, com 34 e 32 incrementos até erro ≤20.
+O erro no fim da parada foi zero. Ambos giraram 180° e restauraram
+as regiões com s05 intacto. A reserva de curva ficou em 12 nos dois lados.
+Nenhuma correção extra foi publicada, portanto sua eficácia continua aberta.
+
+**D · Reprodução offline da curva de EV-64**. Em `1798484504437664600`,
+reaplicar `sonda_rx` por sequência ao `ConducaoDelta` experimental usando
+`MemDelta` dos testes, posição observada de cada `conducao_rx` e confirmação
+a cada incremento de `consumidos` resultou em zero passos extras. Nas
+sequências 180 e 184 os deslocamentos XZ entre alvos publicados foram
+64,26 e 86,52. A guarda de salto acima de 60 cancelou a reserva.
+Isso refuta a cobertura dessa ocorrência pela opção atual no replay.
+Não simula física nem prova a origem dos saltos. Preservar o bloqueio e
+comparar amostras de origem consecutivas com os alvos de fato publicados
+antes de propor recuperação após nova confirmação de continuidade.
+
+**EV-64 · T115 · Espera de ativação (C em bancada) e curvas (H)**.
+Para E4, separar a espera de EV-63 e exigir cinco avanços após observar
++0x260 ativo. O ensaio aborta se faltar ativação. O verificador mostra
+os intervalos em `etapas_ms`. Nas quatro cópias decorreram 4,125 s entre
+restaurar a chamada e detectar ativação, com amostragem a cada 100 ms.
+Da instalação ao primeiro pacote foram 172–188 ms incluindo pausas.
+
+| Sessão local e PIDs | Origem até condução | Pico XZ | Incrementos até erro ≤20 |
+|---|---|---|---|
+| 1798484504437664600 · 21072 e 27372 | 5,782 s | 240,82 e 226,33 | 158 e 66 |
+| 1798484652838839600 · 13580 e 27508 | 5,984 s | 86,29 e 82,84 | 6 e 8 |
+
+Na segunda dupla, cada processo registrou 41 leituras com sinal zero
+em cerca de 4 s, sem mudança do contador 1503132 ou da posição local.
+Ao detectar o sinal, uma cópia já mostrava 1503169, a outra ainda
+1503132 com posição diferente. O contador sozinho não comprova imagem
+congelada. Comparar com o mesmo trecho sem criação para isolar a causa.
+Ambas as duplas terminaram com erro zero no fim da parada, giro de 180°,
+restaurações e integridade do s05 conferidas.
+
+Acima de 80 unidades o acompanhamento pode voltar ao passo de 5.
+A opção de bancada `--recuperar-curva-exterior` permite até 12 correções
+de até 20 para distâncias acima de 80 até 200 com salto da fonte até 60.
+Testes offline cobrem limite, corte, salto e distância. Ambas as duplas
+rodaram sem essa opção. Comparar pico e tempo até erro ≤20 em curvas
+equivalentes com os critérios EV-61 e conferir colisões. Se houver
+regressão ou a curva não ocorrer, manter desligada.
+
+**EV-63 · T115 · Origem do parceiro no exterior (C em bancada)**.
+Em E4, a hipótese era reduzir os 140,85 de EV-62 sem teleporte nem
+aumento do passo máximo de 20. Na dupla combinada, cada processo
+publica a posição local pela memória compartilhada do ensaio após
+confirmar a mesma etapa. A criação nativa usa a posição oposta dentro
+da rota em vez de somar 105 em X e subtrair 50 em Z. A condução
+posterior continua por UDP. A troca inicial ainda é local ao PC.
+
+Na sessão `1798484097034863800` (PIDs 16196 e 16528), o primeiro
+quadro coerente mostrou o parceiro exatamente na origem recebida em XZ.
+A fonte já havia avançado 84,35 unidades em 6,77 s nos dois lados.
+O primeiro erro de até 20 chegou após 32 e 34 incrementos do contador
+de quadros, contra 48 em ambos na EV-62. Isso mede a primeira
+aproximação, sem garantir que o erro permaneça nessa faixa. As origens
+coincidiram nesta saída automática. O teste de troca usa duas posições
+distintas para detectar inversão. Restaurações e s05 conferidos.
+
+A sessão `1798484251349190100` (PIDs 1924 e 25928) substituiu cinco
+esperas fixas de 400 ms por cinco leituras com avanço confirmado.
+As posições iniciais eram distintas. Cada parceiro apareceu exatamente
+na origem oposta em XZ. Até a primeira leitura de condução passaram
+6,33 s e os jogadores avançaram 65,33 e 68,26 unidades. O erro chegou
+a até 20 após 6 e 4 incrementos. No fim da parada foi zero. Na corrida
+seguinte as medianas foram 16,5 e 16, com máximos de 35 e 19,5 e giro
+de 180° nos dois lados. Restaurações e s05 conferidos. A diferença entre
+rotas impede atribuir toda a melhora à espera adaptativa. Próxima prova
+deve separar tempo de construção, validação e pausa de diagnóstico.
+Se o atraso persistir, manter a aproximação limitada e a travessia em bancada.
+
+**EV-62 · T115 · Condução preparada na casa (C em bancada)**.
+Na sessão local `1798442243758251000` (PIDs 6136 e 24572), a rotina
+ficou inativa durante a travessia. Após validar os recursos e a identidade
+do parceiro recriado, os dois lados consumiram comandos UDP no exterior.
+O verificador cruza cada recepção com a emissão oposta. Nos quadros em
+repouso com jogadores separados por mais de 40 unidades em XZ, o parceiro
+ficou a até 20 da fonte remota em 42/42 e 41/41 quadros respectivamente.
+O erro inicial e máximo foi 140,85 em ambos, chegando a zero no fim da parada.
+
+Na retomada foram 10 e 9 quadros de corrida, 12 e 11 passos consumidos,
+114,58 e 95,09 unidades percorridas pelos parceiros, giro de 180° e
+erro angular mediano zero. Erro horizontal mediano de 16,5 e 16,0,
+máximo de 19,5 nessa corrida. Os critérios de EV-61 foram atendidos.
+O verificador confirmou as restaurações e a integridade do s05.
+Reprodução local com `00-comum/ferramentas/debug/verificar_retorno.py`
+sobre a pasta da sessão em `00-comum/evidencias/t114b/`.
+Uma dupla automática com pontos internos não isola a causa da falha
+anterior nem comprova alinhamento instantâneo, volta ou uso contínuo.
+Se a execução sem pausa falhar, manter o modo de bancada e comparar
+o consumo de passos com a mesma rota antes de liberar a travessia.
+
+**EV-61 · T115 · Condução instalada no exterior.** A hipótese era
+que o integrador usado na casa também aplicaria deltas limitados a
+20 unidades após o reencontro. O ensaio exige pelo menos cinco quadros
+de corrida após parar, três consumos, percurso de 30 unidades na fonte
+e no parceiro, erro horizontal em repouso até 20 e mediana em corrida
+até 40 unidades. A virada deve superar 90 graus, com diferença de até
+5 graus e erro angular mediano de até 5 graus. São critérios de bancada.
+
+Nas sessões 1798441895055031900 (1876 e 5416) e 1798442050561893900
+(24360 e 14136), a animação continuou e o corpo virou 180 graus.
+Nenhum passo foi consumido. O erro horizontal em repouso ficou entre
+134 e 141 unidades. Na segunda sessão o ponto interno confirmou a
+passagem do slot 5 por 0x800625B8 nos dois lados. A passagem sozinha
+não comprova execução da rotina redirecionada. As quatro cópias
+restauraram animação, direção, condução e proteção de saída. Próxima
+hipótese em bancada: preparar a condução na pausa inicial do s05,
+mantendo a validade zerada até confirmar a nova identidade no exterior.
+
+**EV-60 · T115 · Animação nativa nos dois exteriores**. A sessão
+1798441574645887500 (PIDs 13644 e 36680) usou o cache padrão. O ensaio
+`--somente-exterior --observar-chamada-dupla` confirmou nas duas cópias
+a execução de 0x8009383C com r3 igual a 0x929E8CE0 após a criação nativa.
+O ponto temporário foi removido antes do envio. O produtor avançou nos
+102 quadros externos amostrados por lado. Cada rotina consumiu cinco
+comandos distintos. A corrida foi confirmada em 57 quadros por lado,
+o repouso em 40 e 42 e a marcha em 1 e 2. Após o repouso, os dois lados
+confirmaram sete quadros finais de corrida com o mesmo comando. O teste
+exige avanço de fase, de quadro do produtor e mudança de pose em pelo
+menos três quadros. O verificador da dupla aprovou a prova e as duas
+restaurações. Hash do s05 intacto.
+
+Reproduzir a análise local com [verificar_retorno.py](../ferramentas/debug/verificar_retorno.py)
+e a pasta da sessão. Trata-se de uma prova automatizada de animação.
+A pausa de diagnóstico ainda é necessária no caminho testado. Faltam
+movimento e direção no exterior, controle contínuo na volta e ciclos
+repetidos. Não liberar a porta no iniciador com base nesta prova.

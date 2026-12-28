@@ -73,8 +73,13 @@ class DestinoMotion:
                 or local == ator or _ponteiro(self.d, local + 0x70) == raiz):
             raise ValueError("identidade do destino invalida")
         identidade = ator, raiz, cave.u32(self.d, 0x805706E8), self.d.read_bytes(0x8049912A, 1)[0]
-        if self.por_quadro and identidade != (0x929E8CE0, 0x92A07FC0, 12, 33):
-            raise ValueError("motion por quadro restrito ao s05")
+        # Por-quadro: identidade original do s05 ou uma das raizes de
+        # reencontro comprovadas em EV-49 (exterior/casa apos a porta).
+        if self.por_quadro:
+            variante = mq._variante(self.codigo)
+            _, cena, modelo = variante or (0, 12, 0x92A07FC0)
+            if identidade != (0x929E8CE0, modelo, cena, 33):
+                raise ValueError("motion por quadro restrito ao s05 e a variante instalada")
         return identidade
 
     def desativar(self):

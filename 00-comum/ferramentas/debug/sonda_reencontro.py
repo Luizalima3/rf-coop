@@ -1,5 +1,8 @@
-"""RFCP local de diagnóstico. Nunca entrega comandos à memória do jogo."""
+"""Sonda RFCP local. Só aplica animação no ensaio com escrita autorizada."""
+from contextlib import contextmanager, nullcontext, ExitStack
+import json
 import math
+import select
 import socket
 import struct
 import time
@@ -40,12 +43,425 @@ def areas(leitor):
                 guardas=all(mot.u32(leitor, a) == op for a, op in mq.GUARDAS.items()))
 
 
+def sinais_execucao(sl, token):
+    """Amostra a condição anterior à chamada e o eco posterior às guardas."""
+    frame = sl.u32(banco.ep.FRAME)
+    estado = sl.u32(banco.NPC + 0x254)
+    recurso = sl.u32(banco.NPC + 0xF8)
+    valores = sl.ler(banco.mq.TOKEN, 12)
+    if not valores or estado is None or recurso is None:
+        raise RuntimeError("leitura incompleta do monitor")
+    desafio, produtor, eco = struct.unpack(">III", valores)
+    return dict(estado_254=estado, recurso=recurso, produtor=produtor,
+                token_ativo=desafio == token, eco=desafio == eco == token,
+                quadro_monitor=frame if frame and sl.u32(banco.ep.FRAME) == frame else None)
+
+
 def corrida_confirmada(contagens, lado, quadros):
     contagens[lado] = len(quadros)
     return min(contagens[:]) >= 10
 
 
-def medir(sl, canal, lado, etapa, cena, raiz, log):
+def aplicar(depurgador, token, etapa, cena, raiz, msg, log, porta_gdb=None):
+    """Instala a variante de reencontro, aplica UM pacote ja recebido do
+    parceiro, confere o consumo pela mailbox e restaura. Ensaio apenas.
+
+    Com porta_gdb, o core e pausado via RSP nas duas escritas (instalar e
+    restaurar): instalar com o core rodando nao e executado pelo JIT
+    (contador da mailbox fica em zero — sessao 1798426960945758900).
+    Qualquer falha restaura e retoma o core antes de propagar."""
+    mq = banco.mq
+    codigo = mq.montar_reencontro_offline(etapa, cena, raiz)
+    destino = None
+    backup = None
+    rsp = None
+    pausado = False
+
+    def pausar():
+        nonlocal pausado
+        from medir_eventos_s05 import ler_pausa
+        rsp.sendall(b"\x03")
+        ler_pausa(rsp, log)
+        pausado = True
+
+    def retomar():
+        nonlocal pausado
+        from medir_eventos_s05 import continuar
+        continuar(rsp)
+        pausado = False
+
+    try:
+        if porta_gdb is not None:
+            rsp = socket.create_connection(("127.0.0.1", porta_gdb), 10)
+            rsp.settimeout(10)
+            pausar()
+        backup = mq.instalar(depurgador, depurgador.get_pid(), codigo, 128,
+                             token=token, reencontro=(etapa, cena, raiz))
+        log("aplicacao_instalada", etapa=etapa, cena=cena, raiz=hex(raiz))
+        destino = banco.DestinoMotion(depurgador, banco.NPC, monitor=True)
+        mailbox = mq.mot.AUX + mq.mot.MB
+        antes = mq.mot.u32(depurgador, mailbox + 16)
+        publicado = destino.atualizar(msg)
+        log("aplicacao_publicada", etapa=etapa, seq=msg.seq, motion=msg.motion,
+            publicado=bool(publicado))
+        if rsp is not None:
+            retomar()
+        depois = antes
+        for _ in range(40):
+            time.sleep(.05)
+            depois = mq.mot.u32(depurgador, mailbox + 16)
+            if depois != antes:
+                break
+        npc = mq.mot.u32(depurgador, banco.NPC + 0x100)
+        log("aplicacao_consumida", etapa=etapa, contador_antes=antes,
+            contador_depois=depois, npc_motion=npc)
+        if publicado is None or depois == antes:
+            raise RuntimeError("comando pos-retorno nao consumido")
+    finally:
+        if destino is not None:
+            try:
+                destino.desativar()
+            except Exception:
+                pass
+        if backup is not None:
+            if rsp is not None and not pausado:
+                pausar()
+            mq.restaurar(depurgador, backup)
+            log("aplicacao_restaurada", etapa=etapa)
+        if rsp is not None:
+            try:
+                if pausado:
+                    retomar()
+            finally:
+                rsp.close()
+
+
+def retomar_janela(rsp, log, aviso=None):
+    """O stub pode devolver um pacote vazio antes do ACK após Ctrl+C."""
+    from medir_eventos_s05 import resposta
+    rsp.sendall(b"$c#63")
+    for _ in range(8):
+        primeiro = rsp.recv(1, socket.MSG_PEEK)
+        if primeiro == b"+":
+            rsp.recv(1)
+            return
+        if primeiro != b"$":
+            raise RuntimeError(f"retomada sem ACK {primeiro!r}")
+        pendente = resposta(rsp)
+        log("resposta_pendente", valor=pendente)
+        if pendente and pendente != aviso:
+            raise RuntimeError("resposta inesperada na retomada")
+    raise RuntimeError("retomada sem confirmacao")
+
+
+def confirmar_pausa(rsp, log, ler_quadro):
+    """Exigir uma pausa estável antes de alterar a rotina de animação."""
+    from medir_eventos_s05 import ler_pausa
+    avisos = []
+    def registrar(tipo, valor):
+        avisos.append(valor)
+        log(tipo, valor=valor)
+
+    rsp.sendall(bytes([3]))
+    for _ in range(4):
+        ler_pausa(rsp, registrar)
+        quadro = ler_quadro()
+        if not select.select([rsp], [], [], .25)[0]:
+            if not quadro or ler_quadro() != quadro:
+                raise RuntimeError("quadro avancou durante a pausa")
+            return avisos[-1]
+    raise RuntimeError("avisos de pausa nao estabilizaram")
+
+
+def ponto_chamada(rsp, instalar, log, *, delta=False, restaurado=None):
+    """Ponto interno do Dolphin na chamada já monitorada, sem escrever código."""
+    from medir_eventos_s05 import resposta
+    op = "Z" if instalar else "z"
+    endereco = banco.delta.ENTRY if delta else banco.mq.CHAMADA
+    if restaurado is not None:
+        if restaurado not in (banco.mq.CHAMADA, *banco.mq.GUARDAS):
+            raise ValueError("endereco fora da restauracao")
+        endereco = restaurado
+    corpo = f"{op}1,{endereco:08X},4".encode()
+    rsp.sendall(b"$"+corpo+b"#%02x" % (sum(corpo) % 256))
+    valor = resposta(rsp)
+    if restaurado is not None:
+        log("ponto_restaurado", endereco=hex(endereco), instalar=instalar, resposta=valor)
+    else:
+        log("ponto_delta" if delta else "ponto_chamada", instalar=instalar, resposta=valor)
+    if valor != "OK":
+        raise RuntimeError("ponto da chamada recusado")
+
+
+def repouso_sobreposto(local, remoto):
+    """Não perseguir a posição que a própria colisão acabou de deslocar."""
+    return (local["motion"] == remoto.motion == 0
+            and math.hypot(local["xyz"][0]-remoto.xyz[0], local["xyz"][2]-remoto.xyz[2]) < 110)
+
+
+def aguardar_separacao(local, remoto, aguardando):
+    """Só iniciar a condução de uma dupla sobreposta depois de abrir espaço."""
+    if not aguardando:
+        return False
+    return math.hypot(local["xyz"][0]-remoto.xyz[0], local["xyz"][2]-remoto.xyz[2]) < 110
+
+
+class ConducaoExterior:
+    def __init__(self, d, rsp, token, log, *, recuperar_curva=False):
+        self.d, self.rsp, self.token, self.log = d, rsp, token, log
+        self.pid = d.get_pid()
+        self.codigo = banco.delta.montar_cave()
+        self.cena, self.raiz = 2, 0x92A01F80
+        self.controle = banco.ep.ConducaoDelta(aproximar_s05=True, acompanhar_s05=True,
+                                              alinhar_s05=True, recuperar_exterior=recuperar_curva)
+
+    def conferir(self):
+        c, d = banco.delta, self.d
+        banco.exigir(d.get_pid() == self.pid and c.validar_puppet(d) == (banco.NPC, [])
+                     and (self.cena, self.raiz) in ((2, 0x92A01F80), (12, 0x92A020C0))
+                     and c.u32(d, banco.NPC+112) == self.raiz
+                     and c.u32(d, banco.ep.CENA) == self.cena and d.read_bytes(banco.ep.MAPA, 1) == b"!",
+                     "identidade exterior divergente")
+
+    def atualizar_cache(self):
+        ponto_chamada(self.rsp, True, self.log, delta=True)
+        ponto_chamada(self.rsp, False, self.log, delta=True)
+
+    def preparar_inicio(self, pilha):
+        c, d = banco.delta, self.d
+        banco.exigir(d.get_pid() == self.pid and c.u32(d, banco.ep.FRAME) == 1502348
+                     and c.u32(d, banco.NPC+112) == 0x92A07FC0
+                     and c.u32(d, banco.ep.CENA) == 12, "inicio do s05 divergente")
+        banco.exigir(all(areas(d).values()) and c.AUX == banco.cave.AUX == banco.ep.AUX_CONDUCAO
+                     and c.CAVE+c.CAVE_TAM <= banco.cave.CAVE and banco.cave.MB == 0x124,
+                     "layout exterior divergente")
+        caminho = c.aplicar(d, self.pid, self.codigo, modo="delta")
+        def reverter():
+            original = json.loads(caminho.read_text(encoding="utf8"))
+            banco.exigir(original["pid"] == self.pid == d.get_pid(), "backup de outro PID")
+            c.reverter(d, original)
+            banco.exigir(all(d.read_bytes(r["endereco"], r["tamanho"]) == bytes.fromhex(r["hex"])
+                             for r in original["regioes"]), "rollback delta incompleto")
+            self.log("rollback_delta", regioes=len(original["regioes"]))
+            self.atualizar_cache()
+        pilha.callback(reverter)
+        self.log("delta_inicial", pid=self.pid, backup=caminho.name)
+
+    def instalar(self, pilha):
+        c, d = banco.delta, self.d
+        self.conferir()
+        banco.exigir(c.verificar(d)["instalada"] and c.u32(d, c.AUX+0x10C) == 1
+                     and not any(d.read_bytes(c.AUX+0x110, 20))
+                     and d.read_bytes(c.CAVE, len(self.codigo)) == self.codigo,
+                     "delta nao chegou inativo ao exterior")
+        self.log("delta_inativo")
+        if getattr(self, "ciclo", False):
+            endereco_delta = c.AUX+0x110
+            anterior = bytes(d.read_bytes(endereco_delta, 20))
+            banco.exigir(anterior == bytes(20), "comando antigo na travessia")
+            def desarmar():
+                banco.exigir(self.pausada and d.get_pid() == self.pid, "delta fora da pausa")
+                d.write_bytes(endereco_delta, anterior)
+                banco.exigir(d.read_bytes(endereco_delta, 20) == anterior, "delta ainda ativo")
+                self.log("delta_desarmado", cena=self.cena)
+            pilha.callback(desarmar)
+        endereco = banco.NPC + 0x14
+        inicial = bytes(d.read_bytes(endereco, 4))
+        banco.exigir(len(inicial) == 4, "backup de direcao")
+        self.log("backup_direcao", pid=self.pid, endereco=endereco, valor=inicial.hex())
+        def restaurar():
+            self.conferir()
+            d.write_bytes(endereco, inicial)
+            banco.exigir(d.read_bytes(endereco, 4) == inicial, "rollback direcao")
+            self.log("rollback_direcao")
+        pilha.callback(restaurar)
+
+    def enviar(self, msg, angulo, lado, sl, local=None):
+        c, d = banco.delta, self.d
+        self.conferir()
+        banco.exigir((msg.cena, msg.mapa) == (self.cena, 33) and c.verificar(d)["instalada"]
+                     and d.read_bytes(c.CAVE, len(self.codigo)) == self.codigo
+                     and c.u32(d, c.AUX+0x10C) == 1 and c.u32(d, banco.mq.TOKEN) == self.token,
+                     "conducao exterior indisponivel")
+        quadro = sl.u32(banco.ep.FRAME)
+        pos = sl.floats(banco.NPC+banco.ep.L.ATOR_POS_AUTH, 3)
+        yaw = sl.floats(banco.NPC+0x14, 1)[0]
+        consumidos = sl.u32(c.AUX+0x120)
+        coerente = sl.u32(banco.ep.FRAME) == quadro
+        antes = self.controle.reserva_exterior
+        if local is not None:
+            self.aguardando = aguardar_separacao(local, msg, self.aguardando)
+        suspenso = local is not None and (self.aguardando or repouso_sobreposto(local, msg))
+        if suspenso:
+            if self.controle.ultima is not None and self.controle.base is not None:
+                self.controle.atualizar(d, None)
+            envio = None
+        else:
+            envio = self.controle.atualizar(d, msg, casa=(banco.NPC, lado))
+        if self.controle.reserva_exterior < antes:
+            self.log("reserva_curva", seq=msg.seq, antes=antes, depois=self.controle.reserva_exterior,
+                     usado=bool(envio and envio.get("curva")),
+                     delta=envio["xyz"] if envio else None)
+        if yaw != angulo:
+            d.write_bytes(banco.NPC+0x14, struct.pack(">f", angulo))
+        self.log("conducao_rx", cena=self.cena, seq=msg.seq, frame=quadro, pos=pos, yaw=yaw,
+                 coerente=coerente, consumidos=consumidos, reserva_exterior=self.controle.reserva_exterior,
+                 repouso_sobreposto=suspenso and repouso_sobreposto(local, msg),
+                 aguardando_separacao=local is not None and self.aguardando)
+
+
+@contextmanager
+def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conducao=None):
+    if rsp is None or not token:
+        raise ValueError("monitor sem pausa ou token")
+    mq = banco.mq
+    codigo = mq.montar_reencontro_offline(etapa, cena, raiz)
+    def pausar():
+        return confirmar_pausa(rsp, log, lambda: mq.mot.u32(d, banco.ep.FRAME))
+    aviso = pausar()
+    if conducao:
+        conducao.pausada = True
+    backup = None
+    rodando = False
+    ponto = False
+    ponto_delta = False
+    pilha = ExitStack()
+    try:
+        if conducao:
+            conducao.instalar(pilha)
+        backup = mq.instalar(d, d.get_pid(), codigo, 128, token=token,
+                             reencontro=(etapa, cena, raiz))
+        log("aplicacao_instalada", etapa=etapa, cena=cena, raiz=hex(raiz))
+        destino = banco.DestinoMotion(d, banco.NPC, monitor=True)
+        if observar:
+            ponto_chamada(rsp, True, log)
+            ponto = True
+            if getattr(conducao, "sem_parada", False):
+                # Invalidar a entrada enquanto a instalação ainda está pausada.
+                ponto_chamada(rsp, False, log)
+                ponto = False
+                log("sem_parada_diagnostica", etapa=etapa)
+        retomar_janela(rsp, log, aviso)
+        rodando = True
+        if conducao:
+            conducao.pausada = False
+        if ponto:
+            from medir_eventos_s05 import ler_pausa, resposta
+            if select.select([rsp], [], [], 2)[0]:
+                pc, _ = ler_pausa(rsp, log)
+                rodando = False
+                aviso = None
+                if int(pc, 16) != mq.CHAMADA:
+                    raise RuntimeError("pausa fora da chamada")
+                rsp.sendall(b"$p3#a3")
+                log("passagem_chamada", pc=pc, ator=resposta(rsp))
+            else:
+                aviso = pausar()
+                rodando = False
+                log("sem_passagem_chamada")
+            ponto_chamada(rsp, False, log)
+            ponto = False
+            if conducao:
+                ponto_chamada(rsp, True, log, delta=True)
+                ponto_delta = True
+            retomar_janela(rsp, log, aviso)
+            rodando = True
+            if ponto_delta:
+                if not select.select([rsp], [], [], 2)[0]:
+                    raise RuntimeError("entrada delta nao alcancada")
+                pc, _ = ler_pausa(rsp, log)
+                rodando = False
+                aviso = None
+                if int(pc, 16) != banco.delta.ENTRY:
+                    raise RuntimeError("pausa fora da entrada delta")
+                rsp.sendall(b"$p3#a3")
+                log("passagem_delta", pc=pc, ator=resposta(rsp))
+                ponto_chamada(rsp, False, log, delta=True)
+                ponto_delta = False
+                retomar_janela(rsp, log)
+                rodando = True
+        yield destino
+        if getattr(conducao, "ciclo", False):
+            # Encerrar na chamada original. Uma pausa arbitrária pode interromper
+            # a rotina entre a leitura do quadro e a publicação do eco.
+            from medir_eventos_s05 import ler_pausa, resposta
+            aviso = pausar()
+            rodando = False
+            ponto_chamada(rsp, True, log)
+            ponto = True
+            retomar_janela(rsp, log, aviso)
+            rodando = True
+            if not select.select([rsp], [], [], 3)[0]:
+                raise RuntimeError("sem chamada para encerrar a etapa")
+            pc, _ = ler_pausa(rsp, log)
+            rodando = False
+            aviso = None
+            banco.exigir(int(pc, 16) == mq.CHAMADA, "encerramento fora da chamada")
+            rsp.sendall(b"$p3#a3")
+            ator = resposta(rsp)
+            log("entrada_restauracao", etapa=etapa, pc=pc, ator=ator)
+            banco.exigir(int(ator, 16) == banco.NPC, "ator inesperado no encerramento")
+            conducao.conferir()
+            # O interpretador pode concluir uma chamada já buscada. Preservar
+            # o monitor e o backup até a próxima pausa, com os comandos inválidos.
+            banco.exigir(mq.instalada(d, codigo) and mq.mot.u32(d, mq.TOKEN) == token,
+                         "monitor mudou antes da drenagem")
+            ponto_chamada(rsp, False, log)
+            ponto = False
+            d.write_bytes(mq.mot.AUX+mq.mot.MB+8, bytes(4))
+            d.write_bytes(banco.delta.AUX+0x110, bytes(4))
+            d.write_bytes(mq.CHAMADA, struct.pack(">I", mq.ORIGINAL))
+            banco.exigir(mq.mot.u32(d, mq.CHAMADA) == mq.ORIGINAL
+                         and mq.mot.u32(d, mq.mot.AUX+mq.mot.MB+8) == 0
+                         and mq.mot.u32(d, banco.delta.AUX+0x110) == 0, "desarme parcial")
+            quadro = mq.mot.u32(d, banco.ep.FRAME)
+            produtor = mq.mot.u32(d, mq.TOKEN+4)
+            # A entrada precisa ser revalidada depois da escrita do original.
+            for habilitar in (True, False):
+                ponto_chamada(rsp, habilitar, log, restaurado=mq.CHAMADA)
+            retomar_janela(rsp, log)
+            rodando = True
+            limite = time.monotonic()+2
+            while time.monotonic() < limite and mq.mot.u32(d, banco.ep.FRAME) < quadro+8:
+                time.sleep(.025)
+            aviso = pausar()
+            rodando = False
+            conducao.conferir()
+            atual = mq.mot.u32(d, banco.ep.FRAME)
+            log("drenagem", etapa=etapa, inicio=quadro, fim=atual, produtor=produtor,
+                ultimo=mq.mot.u32(d, mq.TOKEN+4))
+            banco.exigir(atual >= quadro+8 and mq.mot.u32(d, mq.CHAMADA) == mq.ORIGINAL
+                         and d.read_bytes(mq.mot.CAVE, len(codigo)) == codigo, "drenagem incompleta")
+    finally:
+        if rodando:
+            aviso = pausar()
+        if conducao:
+            conducao.pausada = True
+            conducao.aviso = aviso
+        try:
+            try:
+                if ponto:
+                    ponto_chamada(rsp, False, log)
+                if ponto_delta:
+                    ponto_chamada(rsp, False, log, delta=True)
+            finally:
+                if backup is not None:
+                    mq.restaurar(d, backup)
+                    log("aplicacao_restaurada", etapa=etapa)
+                    if getattr(conducao, "ciclo", False):
+                        for entrada in (mq.CHAMADA, *mq.GUARDAS):
+                            ponto_chamada(rsp, True, log, restaurado=entrada)
+                            ponto_chamada(rsp, False, log, restaurado=entrada)
+        finally:
+            try:
+                pilha.close()
+            finally:
+                if not conducao:
+                    retomar_janela(rsp, log, aviso)
+
+
+def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, rsp=None, prazo=None,
+          observar=False, combinado=False):
     sessao = canal.sessoes[etapa-1]
     rx = Recepcao(sessao, lado, etapa, cena)
     leitor = modo._LeituraSomente(sl)
@@ -57,47 +473,83 @@ def medir(sl, canal, lado, etapa, cena, raiz, log):
         udp.setblocking(False)
         canal.barreira.wait()
         log("areas", cena=cena, **areas(leitor))
-        tx = recebidos = 0
-        fim = time.monotonic() + (16 if cena == 2 else 2)
-        corrida = set()
-        while time.monotonic() < fim:
-            time.sleep(.04)
-            m = mundo_coop.ler(sl)
-            if not m:
-                continue
-            if ((m.cena,m.mapa,m.fase,m.ocupado,m.contexto) !=
-                    (cena,33,7,False,mundo_coop.Contexto.LIVRE)
-                    or sl.u32(0x804866FC+5*0x34) != 2
-                    or sl.u32(banco.ep.L.POOL+20) != banco.NPC
-                    or sl.u32(banco.NPC+112) != raiz or sl.u32(banco.NPC+0x260) != 1):
-                raise RuntimeError("identidade de destino perdida")
-            dados, ator, erro = banco.ep.coletar_origem_v3(leitor, sl, 0)
-            yaw = sl.floats(banco.LOCAL+0x14, 1)
-            if erro or not yaw or sl.u32(banco.ep.FRAME) != m.frame:
-                continue
-            if (ator["ator"] != banco.LOCAL or ator["raiz"] != 0x929FC940
-                    or (dados["frame"], dados["cena"], dados["mapa"]) != (m.frame,cena,33)
-                    or not math.isfinite(yaw[0]) or abs(yaw[0]) > math.tau+.01):
-                raise RuntimeError("origem de diagnostico divergente")
-            pacote = banco.pc.empacotar_v3(sessao=sessao, jogador=lado, seq=tx,
-                        geracao_cena=etapa, geracao_ator=etapa, **dados)
-            udp.send(pacote+struct.pack(">f", yaw[0]))
-            log("sonda_tx", etapa=etapa, seq=tx, yaw=yaw[0], **dados)
-            tx += 1
-            for _ in range(8):
-                try:
-                    par = rx.aceitar(udp.recv(2048))
-                except BlockingIOError:
+        conducao = combinado or None
+        if conducao:
+            conducao.token = token
+            if getattr(conducao, "ciclo", False):
+                conducao.cena, conducao.raiz = cena, raiz
+                conducao.aguardando = True
+                if cena == 12:
+                    conducao.controle = banco.ep.ConducaoDelta(aproximar_s05=True, acompanhar_s05=True,
+                                                               alinhar_s05=True)
+        janela = (janela_motion(depurgador, rsp, token, etapa, cena, raiz, log, observar, conducao)
+                  if depurgador is not None else nullcontext())
+        with janela as destino:
+            canal.barreira.wait()
+            tx = recebidos = 0
+            if prazo is None:
+                prazo = time.monotonic()+16
+
+            fim = time.monotonic() + (min(35, max(0, prazo-time.monotonic())) if depurgador is not None else 16 if cena == 2 else 2)
+            corrida = set()
+            repouso = set()
+            while time.monotonic() < fim:
+                time.sleep(.04)
+                m = mundo_coop.ler(sl)
+                if not m:
+                    continue
+                if ((m.cena,m.mapa,m.fase,m.ocupado,m.contexto) !=
+                        (cena,33,7,False,mundo_coop.Contexto.LIVRE)
+                        or sl.u32(0x804866FC+5*0x34) != 2
+                        or sl.u32(banco.ep.L.POOL+20) != banco.NPC
+                        or sl.u32(banco.NPC+112) != raiz or sl.u32(banco.NPC+0x260) != 1):
+                    raise RuntimeError("identidade de destino perdida")
+                dados, ator, erro = banco.ep.coletar_origem_v3(leitor, sl, 0)
+                yaw = sl.floats(banco.LOCAL+0x14, 1)
+                if erro or not yaw or sl.u32(banco.ep.FRAME) != m.frame:
+                    continue
+                if (ator["ator"] != banco.LOCAL or ator["raiz"] != 0x929FC940
+                        or (dados["frame"], dados["cena"], dados["mapa"]) != (m.frame,cena,33)
+                        or not math.isfinite(yaw[0]) or abs(yaw[0]) > math.tau+.01):
+                    raise RuntimeError("origem de diagnostico divergente")
+                pacote = banco.pc.empacotar_v3(sessao=sessao, jogador=lado, seq=tx,
+                            geracao_cena=etapa, geracao_ator=etapa, **dados)
+                udp.send(pacote+struct.pack(">f", yaw[0]))
+                log("sonda_tx", etapa=etapa, seq=tx, yaw=yaw[0], **dados)
+                tx += 1
+                for _ in range(8):
+                    try:
+                        par = rx.aceitar(udp.recv(2048))
+                    except BlockingIOError:
+                        break
+                    if par:
+                        msg, angulo = par
+                        limite = banco.limite_motion(leitor, banco.NPC, msg.motion)
+                        log("sonda_rx", etapa=etapa, cena=msg.cena, seq=msg.seq, frame=msg.frame,
+                            xyz=msg.xyz, motion=msg.motion, yaw=angulo, limite=limite)
+                        recebidos += 1
+                        if destino is not None:
+                            if msg.motion not in (0, 1, 11, 12) or not limite:
+                                raise RuntimeError("motion inesperado")
+                            estado = destino.atualizar(msg)
+                            if not estado:
+                                raise RuntimeError("destino indisponivel")
+                            if conducao:
+                                conducao.enviar(msg, angulo, lado, sl, dados if getattr(conducao, "ciclo", False) else None)
+                            pose = banco.amostra(leitor, raiz_esperada=raiz)
+                            sinais = sinais_execucao(sl, token)
+                            log("motion_rx", etapa=etapa, npc=pose["npc"], frame=pose["frame"],
+                                coerente=(pose["coerente"] and pose["contador"] == estado["contador"]
+                                          and pose["frame"] == sinais["quadro_monitor"]),
+                                fase=pose["fase"], pose=pose["pose"],
+                                valido=pose["valido"], **sinais, **estado)
+                            if msg.motion == 0:
+                                repouso.add(msg.frame)
+                                corrida.clear()
+                        if msg.motion == 12 and limite > 12:
+                            corrida.add(msg.frame)
+                if (cena == 2 and (destino is None or len(repouso) >= 3)
+                        and corrida_confirmada(canal.corridas_rx, lado, corrida)):
                     break
-                if par:
-                    msg, angulo = par
-                    limite = banco.limite_motion(leitor, banco.NPC, msg.motion)
-                    log("sonda_rx", etapa=etapa, cena=msg.cena, seq=msg.seq, frame=msg.frame,
-                        xyz=msg.xyz, motion=msg.motion, yaw=angulo, limite=limite)
-                    recebidos += 1
-                    if msg.motion == 12 and limite > 12:
-                        corrida.add(msg.frame)
-            if cena == 2 and corrida_confirmada(canal.corridas_rx, lado, corrida):
-                break
         canal.barreira.wait()
         log("fim_sonda", cena=cena, tx=tx, rx=recebidos, corrida_rx=len(corrida))

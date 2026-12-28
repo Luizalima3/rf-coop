@@ -661,7 +661,9 @@ Não houve retorno à casa, sono ou virada do dia nesta prova.
 
 ## Próxima prova
 
-O jogador informou que o estado F2 contém uma cutscene para testes futuros.
+Segundo o jogador, o F2 antecede o primeiro encontro com Bianca.
+Entrar na mansão dispara a cutscene. Observar antes da porta.
+Consultar o [roteiro de cutscenes, escolhas e retomada](CUTSCENES_COOP.md).
 F2 não foi carregado nas provas de relógio. Para a observação, registrar
 o hash do estado original antes e depois e trabalhar em cópia temporária.
 Marcar início, escolha (se houver), fim e retorno do controle. Não salvar

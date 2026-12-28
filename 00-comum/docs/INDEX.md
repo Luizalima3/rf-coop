@@ -7,6 +7,8 @@
 
 ## Caminhos de leitura
 
+- [Cutscenes cooperativas, escolhas e teste do F2](investigacao/CUTSCENES_COOP.md)
+
 - [Distribuição do RF-Coop, referências de mods e proposta de instalação](DISTRIBUICAO_RF_COOP.md)
 
 - [Dupla manual, relógio e captura narrativa](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)

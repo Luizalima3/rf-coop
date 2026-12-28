@@ -56,27 +56,45 @@ def verificar(d, entrada=spawn.FUN_ORIGINAL, *, cena=2, npc=0x8040C000):
     return base
 
 
-def reconstruir(d, log, *, cena=2, isolado=False, confirmar=None):
+def aguardar_avancos(ler):
+    base = ler()
+    for _ in range(3):
+        anterior = base["frame"]
+        for _ in range(8):
+            time.sleep(.15)
+            base = ler()
+            exigir(base["frame"] >= anterior, "Recuo de quadro")
+            if base["frame"] > anterior:
+                break
+        else:
+            raise RuntimeError("Frame parado")
+    return base
+
+
+def reconstruir(d, log, *, cena=2, isolado=False, confirmar=None, observar_espera=None):
     exigir(cena == 2 or (isolado and cena == 12), "Cena nao prevista")
     npc = modo.u32(d, spawn.VTABLE_ENTRY) if isolado else 0x8040C000
     exigir(npc == (spawn.CAVE if isolado else 0x8040C000), f"NPC inesperado {npc:#x}")
-    base = verificar(d, cena=cena, npc=npc)
-    for _ in range(3):
-        time.sleep(.15)
-        anterior = base
-        base = verificar(d, cena=cena, npc=npc)
-        exigir(base["frame"] > anterior["frame"], "Frame parado")
+    base = aguardar_avancos(lambda: verificar(d, cena=cena, npc=npc))
     x, y, z = struct.unpack(">fff", d.read_bytes(PLAYER + 132, 12))
     exigir((-2100 < x < -1700 and 680 < y < 720 and 2200 < z < 2500) if cena == 2
            else (4950 < x < 5050 and 0 < y < 10 and 400 < z < 470), "Fora da rota")
+    destino = (x + 105, y, z - 50)
+    remoto = None
     if confirmar is not None:
-        confirmar()
+        remoto = confirmar()
+        if remoto is not None:
+            rx, ry, rz = remoto
+            exigir(isolado and ((cena == 2 and -2100 < rx < -1700 and 680 < ry < 720
+                   and 2200 < rz < 2500) or (cena == 12 and 4950 < rx < 5050 and 0 < ry < 10
+                   and 400 < rz < 470)), "Origem remota fora da rota")
+            destino = remoto
         verificar(d, cena=cena, npc=npc)
     mb = spawn.MAILBOX
     backup = {a: bytes(d.read_bytes(a, n)) for a, n in [(ENTRADA, 4), (mb, 16)]}
     log("livre", base=base, backup={hex(a): v.hex() for a, v in backup.items()})
     try:
-        vetor = struct.pack(">fff", x + 105, y, z - 50)
+        vetor = struct.pack(">fff", *destino)
         d.write_bytes(mb + 4, vetor)
         exigir(bytes(d.read_bytes(mb + 4, 12)) == vetor, "Vetor divergente")
         d.write_bytes(ENTRADA, struct.pack(">I", spawn.CAVE))
@@ -102,13 +120,38 @@ def reconstruir(d, log, *, cena=2, isolado=False, confirmar=None):
     for _ in range(80):
         exigir(modo.u32(d, rede.CENA) == cena and modo.u32(d, rede.L.POOL + 20) == PUPPET,
                "Transicao durante a construcao")
-        if modo.u32(d, PUPPET + 0x260) == 1:
+        vivo = modo.u32(d, PUPPET + 0x260)
+        if observar_espera is not None:
+            observar_espera(vivo)
+        if vivo == 1:
             break
         time.sleep(.1)
+    else:
+        raise RuntimeError("Parceiro nao ativado")
     raiz = None
     frame = base["frame"]
+    if remoto is not None:
+        ativacao = modo.u32(d, rede.FRAME)
+        exigir(ativacao >= frame, "Recuo antes da ativacao")
+        frame = ativacao
+        log("ativacao_exterior", frame=frame)
     for _ in range(5):
-        time.sleep(.4)
+        if remoto is None:
+            time.sleep(.4)
+        else:
+            # Amostrar cinco avanços reais sem acrescentar dois segundos de atraso.
+            for _ in range(200 if raiz is None else 40):
+                time.sleep(.025)
+                exigir(modo.u32(d, rede.CENA) == cena and modo.u32(d, rede.L.POOL + 20) == PUPPET
+                       and modo.u32(d, PUPPET + 0x260) == 1, "Parceiro mudou apos ativacao")
+                novo = modo.u32(d, rede.FRAME)
+                exigir(novo >= frame, "Recuo durante a reconstrucao")
+                if novo > frame:
+                    break
+            else:
+                raise RuntimeError("Reconstrucao sem avanco")
+            if raiz is None:
+                log("avanco_exterior", frame=novo)
         atual = modo.ler_estado(d)
         ptr, erros = jogo.cave.validar_puppet(d)
         nova = modo.u32(d, PUPPET + 112)

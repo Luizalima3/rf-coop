@@ -149,7 +149,10 @@ class ControleExterior:
 class ConducaoDelta:
     """Uma publicação em voo. O receptor conserva o estado remoto mais recente."""
 
-    def __init__(self, *, aproximar_s05=False, acompanhar_s05=False, alinhar_s05=False):
+    def __init__(self, *, aproximar_s05=False, acompanhar_s05=False, alinhar_s05=False,
+                 recuperar_exterior=False):
+        self.reserva_exterior = 12 if recuperar_exterior and acompanhar_s05 and alinhar_s05 else 0
+        self.continuidade_exterior = None
         self.alinhar_s05 = alinhar_s05
         self.acompanhar_s05 = acompanhar_s05
         self.recuperacao_menu = 0
@@ -162,6 +165,8 @@ class ConducaoDelta:
     def atualizar(self, da, remoto, *, casa=None, apos_menu=False):
         validade = AUX_CONDUCAO + 0x110
         if remoto is None:
+            self.reserva_exterior = 0
+            self.continuidade_exterior = None
             self.recuperacao_menu = 0
             if self.ultima is not None:
                 self.passos_iniciais = 0
@@ -193,6 +198,7 @@ class ConducaoDelta:
         if casa is None:
             delta = calcular_delta(self.base, remoto.xyz)
         else:
+            recuperar = False
             ptr, jogador = casa
             real = struct.unpack(">fff", da.read_bytes(ptr + L.ATOR_POS_AUTH, 12))
             delta = passo_casa(real, remoto.xyz, jogador, alinhar=self.alinhar_s05)
@@ -204,6 +210,9 @@ class ConducaoDelta:
                 dx = remoto.xyz[0] + offset - real[0]
                 dz = remoto.xyz[2] - real[2]
                 distancia = math.hypot(dx, dz)
+                if self.reserva_exterior and (distancia > 200 or (self.base is not None and
+                        math.hypot(remoto.xyz[0]-self.base[0], remoto.xyz[2]-self.base[2]) > 60)):
+                    self.reserva_exterior = 0
                 if 30 < distancia <= 1200:
                     fator = min(20.0, distancia - 10) / distancia
                     delta = (dx * fator, 0.0, dz * fator)
@@ -217,7 +226,25 @@ class ConducaoDelta:
                 salto = math.hypot(remoto.xyz[0] - self.base[0], remoto.xyz[2] - self.base[2])
                 if not (80 < distancia <= 200 and salto <= 60):
                     self.recuperacao_menu = 0
-                if self.recuperacao_menu or (0 < distancia <= 80 and salto <= 60):
+                # Uma reserva por encontro. Não renovar com pacotes ou novas curvas.
+                quadro = getattr(remoto, "frame", None)
+                if distancia > 200 or salto > 100 or (salto > 60 and not quadro):
+                    self.reserva_exterior = 0
+                elif self.reserva_exterior and salto > 60:
+                    # Não consumir a reserva no salto. Exigir três avanços da fonte.
+                    self.continuidade_exterior = (quadro, 0)
+                elif self.reserva_exterior and self.continuidade_exterior:
+                    anterior, bons = self.continuidade_exterior
+                    if not quadro or quadro < anterior or quadro-anterior > 6:
+                        self.reserva_exterior = 0
+                    elif quadro > anterior:
+                        bons = bons+1 if salto <= 30 else 0
+                        self.continuidade_exterior = (quadro, bons) if bons < 3 else None
+                recuperar = (self.reserva_exterior > 0 and self.continuidade_exterior is None
+                             and 80 < distancia <= 200 and salto <= 60)
+                if recuperar:
+                    self.reserva_exterior -= 1
+                if recuperar or self.recuperacao_menu or (0 < distancia <= 80 and salto <= 60):
                     if self.recuperacao_menu:
                         self.recuperacao_menu -= 1
                     fator = min(1.0, 20.0 / distancia)
@@ -232,6 +259,8 @@ class ConducaoDelta:
         self.pendente = seq
         self.log = dict(seq=seq, xyz=list(delta), validade=1, aguardando=True,
                         consumidos_antes=contador)
+        if casa is not None and recuperar:
+            self.log["curva"] = True
         return self.log
 
 

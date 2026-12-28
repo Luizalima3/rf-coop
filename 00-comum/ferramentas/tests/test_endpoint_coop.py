@@ -441,6 +441,43 @@ def test_acompanhamento_s05(x, z, esperado):
     assert d.consumir() == 5
 
 
+@pytest.mark.parametrize("final, esperado", [(108,20), (104,5), (120,5)])
+def test_curva_exige_tres_avancos_reais_depois_do_salto(final, esperado):
+    d = MemDelta({})
+    c = ep.ConducaoDelta(acompanhar_s05=True, alinhar_s05=True, recuperar_exterior=True)
+    for seq, (quadro, x) in enumerate([(100,40), (102,110), (102,110), (104,115),
+                                      (104,115), (106,120), (final,125)]):
+        msg = amostra(seq, x)
+        msg.frame = quadro
+        publicado = c.atualizar(d, msg, casa=(100,0))
+        assert d.consumir() == (esperado if seq == 6 else 5)
+        assert bool(publicado.get("curva")) == (seq == 6 and esperado == 20)
+
+
+@pytest.mark.parametrize("fim", ["limite", "corte", "salto", "distancia"])
+def test_reserva_exterior_nao_rearma(fim):
+    d = MemDelta({})
+    c = ep.ConducaoDelta(acompanhar_s05=True, alinhar_s05=True, recuperar_exterior=True)
+    def passo(seq, x):
+        c.atualizar(d, amostra(seq, x), casa=(100, 0))
+        return d.consumir()
+    assert passo(1, 75) == 5
+    assert passo(2, 100) == 20
+    if fim == "limite":
+        for seq in range(3, 14):
+            assert passo(seq, 100) == 20
+    elif fim == "corte":
+        c.atualizar(d, None)
+    elif fim == "salto":
+        assert passo(3, 161) == 5
+    else:
+        assert passo(3, 150) == 20
+        assert passo(4, 201) == 5
+    assert c.reserva_exterior == 0
+    assert passo(14, 150) == 5
+    assert passo(15, 150) == 5
+
+
 @pytest.mark.parametrize("alvo,esperado", [(175, 20), (201, 5), (100, 5)])
 def test_recuperacao_menu_limitada(alvo, esperado):
     d = MemDelta({})

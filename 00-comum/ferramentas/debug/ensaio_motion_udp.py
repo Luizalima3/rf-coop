@@ -36,12 +36,12 @@ def exigir(ok, motivo):
         raise RuntimeError(motivo)
 
 
-def amostra(d):
+def amostra(d, *, raiz_esperada=0x92A07FC0):
     u = lambda a: cave.u32(d, a)
     frame = u(ep.FRAME)
     exigir(u(ep.L.POOL) == LOCAL and u(LOCAL) == 0x803500D0 and u(LOCAL + 112) == 0x929FC940
-           and u(cave.POOL5) == NPC and u(NPC + 112) == 0x92A07FC0, "atores divergentes")
-    raiz = u(NPC + 112)
+           and u(cave.POOL5) == NPC and u(NPC + 112) == raiz_esperada, "atores divergentes")
+    raiz = raiz_esperada
     base = u(raiz + 56)
     exigir(base == raiz + 0x90 and u(raiz + 60) == 200, "layout TRS")
     raw = d.read_bytes(base, 59 * 200)

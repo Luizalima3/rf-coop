@@ -89,10 +89,10 @@ commit sem relatório completo, o estado é **parcial por construção**.
 |---|---|
 | Objetivo | Travessias de cena, despawn/respawn e reconexão seguros e repetíveis |
 | Estado | **Bloqueado** |
-| Evidências | Despawn modo 0 medido (T76); travessia pousada→exterior experimental só ida (T108) |
+| Evidências | Saída protegida (T76/T108), recuperação coordenada em duas sessões (EV-49), recepção UDP sem aplicar comandos (EV-50/55) |
 | Dependências | E3 ✅ (EV-51/52) |
-| Bloqueio | `REUTILIZACAO_SLOT5_COMPROVADA = False`; retorno e repetição segura não demonstrados; reconstrução `1/1/0 → 2/2/1` não medida |
-| Próxima ação | T115: integrar a retomada após a porta (EV-49/50) ao modo jogável e repetir ciclos na mesma sessão |
+| Bloqueio | `REUTILIZACAO_SLOT5_COMPROVADA = False`. A reconstrução `1/1/0 → 2/2/1` foi medida em bancada. Falta repetir ciclos completos com controle remoto na mesma sessão. |
+| Próxima ação | T115 (EV-65) — isolar condução inativa sem criação, rastrear saltos entre alvos na curva, dispensar pausas de diagnóstico e repetir ida e volta na mesma sessão |
 | Critério de conclusão | Ciclos repetidos pousada↔exterior com refcounts estáveis e sessão renovada, sem vazamento |
 
 ### E5 — Gameplay e autoridade de mundo (Nível 2-3)
@@ -133,7 +133,7 @@ começam pela inicialização sem s05 e pelo carregamento verificável nas duas 
 | B3 | `REUTILIZACAO_SLOT5_COMPROVADA = False` — retorno/repetição de cena inseguros | Alto | E4, qualquer sessão longa |
 | B4 | P1 como referência do relógio em ensaio. Progresso compartilhado pendente | Alto (Nível 2/3) | E5 |
 | B5 | Produtor interno de `ator+0x90` P; alcance de `DAT_8049B004` aberto | Médio | ataques/animação avançada |
-| B6 | Travessia só de ida; hooks/effects de runtime sem restauração integral provada | Médio | E4 |
+| B6 | Ida e volta em bancada. Falta validar a restauração do conjunto jogável durante travessias sucessivas | Médio | E4 |
 
 ## 4. Referências externas — o que aproveitar (sem copiar arquiteturas)
 
@@ -200,9 +200,10 @@ comprovou o avanço por prazo em áreas distintas em bancada. Antes de
 integrar, medir a transição sobre a virada de minuto e manter o bloqueio
 de presença entre mapas. O jogador reservou F2 para a coleta narrativa.
 
-### Nível 1 após EV-49
+### Nível 1 · Retomada após a porta
 
-E3 tem movimento simultâneo automático na casa. Falta repetir com duas pessoas.
+E3 fechou na casa (EV-51/52). A validação final com duas pessoas deve
+incluir o exterior e o retorno, com os dois personagens visíveis e controláveis.
 Em E4, [EV-49](MAPA_DE_EVIDENCIAS.md#nível-1--controle-e-retorno) comprovou
 a recuperação coordenada de recursos em duas duplas independentes.
 EV-50 confirmou recepção UDP de diagnóstico nos dois destinos. Antes de

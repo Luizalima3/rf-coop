@@ -1,6 +1,6 @@
 # Estado consolidado do RF-Coop
 
-## Estado atual vigente (fonte única — atualizado em 27/12/2026)
+## Estado atual vigente (fonte única — atualizado em 28/12/2026)
 
 > **Leia este bloco primeiro.** Ele prevalece sobre qualquer registro datado.
 > O histórico completo anterior à reorganização foi preservado em
@@ -11,6 +11,37 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-65 · T115 parcial**. Sem criação nem condução, o contador repetiu
+  por até 0,204 s. Com ambas as rotinas, a espera até detectar ativação
+  voltou a 4,125 s. Falta isolar a criação da condução inativa. A opção
+  de curva não publicou passos extras na dupla nem no replay de EV-64,
+  onde a proteção contra saltos cancelou a reserva. Mantida desligada.
+- **EV-64 · T115 parcial**. Quatro cópias mediram 4,125 s da restauração
+  da chamada até detectar o parceiro ativo, de 5,78–5,98 s totais.
+  Cinco avanços após ativação confirmados. A aproximação variou muito
+  entre duplas, com pico de 240,82 em uma delas. Recuperação em curva
+  testada apenas offline e desligada por padrão. O iniciador permanece
+  na casa. Ainda faltam dispensar pausas, voltar e repetir o percurso.
+- **EV-63 · T115 parcial**. Na dupla automática local, a criação no
+  exterior usa a posição do outro jogador. Com cinco avanços confirmados,
+  o erro inicial caiu de 140,85 para 65,33 e 68,26. A fonte se moveu
+  durante 6,33 s até a primeira leitura. A aproximação chegou a até 20
+  em 6 e 4 incrementos de quadro. Ainda há atraso e pausas de diagnóstico.
+  O iniciador jogável permanece na casa. Volta e repetição pendentes.
+- **EV-61 e EV-62 · T115 parcial**. Preparar a condução inativa na casa
+  e liberar comandos só após a recriação permitiu combinar movimento,
+  direção e animação no exterior nos dois lados. O erro horizontal inicial
+  foi de 141 unidades, caiu a zero no fim da parada e teve mediana de
+  16,5 e 16 na corrida seguinte. Prova automática com pausas internas.
+  Faltam reduzir a aproximação inicial, dispensar a pausa de diagnóstico,
+  validar a volta e repetir a rota. O iniciador continua restrito à casa.
+- **EV-58 a EV-60 · T115 parcial**. A animação UDP dos parceiros no
+  exterior foi confirmada nas duas cópias com o cache padrão e uma pausa
+  interna temporária na chamada de animação após a instalação. Cada lado
+  confirmou 57 quadros de corrida. O estado +0x254 ficou em zero.
+- **H2/H3 · Cutscenes**. Segundo o jogador, entrar na mansão no F2
+  dispara o primeiro encontro com Bianca. [Protocolo do F2](investigacao/CUTSCENES_COOP.md).
+  ID interno, etapa e resposta aguardam observação real no Nível 2.
 - **E6 · Proposta de distribuição**. [Estudo comparativo](DISTRIBUICAO_RF_COOP.md)
   ampliado com análise do descritor JSON do Dolphin, dependências locais
   e cinco provas propostas. Formato de patch e entrega pública ainda em aberto.
