@@ -30,16 +30,18 @@ def exigir(ok, motivo):
         raise RuntimeError(motivo)
 
 
-def verificar(d, entrada=spawn.FUN_ORIGINAL):
+def verificar(d, entrada=spawn.FUN_ORIGINAL, *, cena=2, npc=0x8040C000):
     def u(addr):
         return modo.u32(d, addr)
 
-    exigir(u(rede.CENA) == 2 and u(rede.MAPA) >> 24 == 33, "Cena inesperada")
+    exigir(npc in (spawn.CAVE, 0x8040C000), "NPC fora do perfil")
+    exigir(u(rede.CENA) == cena and u(rede.MAPA) >> 24 == 33, "Cena inesperada")
     exigir(u(rede.L.POOL) == PLAYER and u(PLAYER) == 0x803500D0
            and u(PLAYER + 112) == 0x929FC940, "Jogador divergente")
-    exigir(u(rede.L.POOL + 20) == PUPPET and spawn._slot5_livre(d)["livre"]
+    exigir(not u(0x804866FC + 5*0x34) and not u(PUPPET + 0x260)
+           and u(rede.L.POOL + 20) == PUPPET and spawn._slot5_livre(d)["livre"]
            and not u(PUPPET + 112), "Slot 5 ocupado")
-    exigir(u(ENTRADA) == entrada and u(spawn.VTABLE_ENTRY) == 0x8040C000,
+    exigir(u(ENTRADA) == entrada and u(spawn.VTABLE_ENTRY) == npc,
            "Vtable alterada")
     exigir(not any(u(a) for a in (spawn.MAILBOX, 0x8040B3F0, jogo.cave.AUX + 272)),
            "Comando pendente")
@@ -54,15 +56,22 @@ def verificar(d, entrada=spawn.FUN_ORIGINAL):
     return base
 
 
-def reconstruir(d, log):
-    base = verificar(d)
+def reconstruir(d, log, *, cena=2, isolado=False, confirmar=None):
+    exigir(cena == 2 or (isolado and cena == 12), "Cena nao prevista")
+    npc = modo.u32(d, spawn.VTABLE_ENTRY) if isolado else 0x8040C000
+    exigir(npc == (spawn.CAVE if isolado else 0x8040C000), f"NPC inesperado {npc:#x}")
+    base = verificar(d, cena=cena, npc=npc)
     for _ in range(3):
         time.sleep(.15)
         anterior = base
-        base = verificar(d)
+        base = verificar(d, cena=cena, npc=npc)
         exigir(base["frame"] > anterior["frame"], "Frame parado")
     x, y, z = struct.unpack(">fff", d.read_bytes(PLAYER + 132, 12))
-    exigir(-2100 < x < -1700 and 680 < y < 720 and 2200 < z < 2500, "Fora da rota")
+    exigir((-2100 < x < -1700 and 680 < y < 720 and 2200 < z < 2500) if cena == 2
+           else (4950 < x < 5050 and 0 < y < 10 and 400 < z < 470), "Fora da rota")
+    if confirmar is not None:
+        confirmar()
+        verificar(d, cena=cena, npc=npc)
     mb = spawn.MAILBOX
     backup = {a: bytes(d.read_bytes(a, n)) for a, n in [(ENTRADA, 4), (mb, 16)]}
     log("livre", base=base, backup={hex(a): v.hex() for a, v in backup.items()})
@@ -71,7 +80,7 @@ def reconstruir(d, log):
         d.write_bytes(mb + 4, vetor)
         exigir(bytes(d.read_bytes(mb + 4, 12)) == vetor, "Vetor divergente")
         d.write_bytes(ENTRADA, struct.pack(">I", spawn.CAVE))
-        verificar(d, spawn.CAVE)
+        verificar(d, spawn.CAVE, cena=cena, npc=npc)
         d.write_bytes(mb, struct.pack(">I", 1))
         for _ in range(100):
             time.sleep(.02)
@@ -88,9 +97,10 @@ def reconstruir(d, log):
         d.write_bytes(mb, backup[mb])
         exigir(all(bytes(d.read_bytes(a, len(v))) == v for a, v in backup.items()),
                "Falha na restauracao")
+        log("chamada_restaurada", npc=hex(npc))
     # A chamada retorna antes da ativacao do bloco. Nunca repetir o pedido.
     for _ in range(80):
-        exigir(modo.u32(d, rede.CENA) == 2 and modo.u32(d, rede.L.POOL + 20) == PUPPET,
+        exigir(modo.u32(d, rede.CENA) == cena and modo.u32(d, rede.L.POOL + 20) == PUPPET,
                "Transicao durante a construcao")
         if modo.u32(d, PUPPET + 0x260) == 1:
             break
@@ -104,7 +114,7 @@ def reconstruir(d, log):
         nova = modo.u32(d, PUPPET + 112)
         exigir(ptr == PUPPET and not erros and nova not in (0, 0x92A07FC0)
                and raiz in (None, nova), f"Avatar divergente {erros}")
-        exigir(modo.u32(d, rede.CENA) == 2 and modo.u32(d, rede.MAPA) >> 24 == 33
+        exigir(modo.u32(d, rede.CENA) == cena and modo.u32(d, rede.MAPA) >> 24 == 33
                and modo.u32(d, rede.L.POOL) == PLAYER and modo.u32(d, PLAYER+112) == 0x929FC940
                and atual["frame"] > frame and atual["handles"] == HANDLES
                and atual["contadores"] == VIVO and not modo.OWN.avaliar_aquisicao(base, atual),

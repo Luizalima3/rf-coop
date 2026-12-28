@@ -7,6 +7,18 @@ import relogio_s05 as r
 from verificar_dupla_motion import medir_relogio
 
 
+def test_minuto_visivel_nao_extrapola_lacuna():
+    from relogio_areas import minutos_distintos, comparar_registros
+    a = [dict(t=i/20, cal=[0, 0, 0, 4, 7, 42, 0]) for i in range(40)]
+    b = [dict(t=x["t"], cal=[0, 0, 0, 4, 7, 41, 29]) for x in a]
+    assert comparar_registros(a, b) == (40, 1)
+    assert minutos_distintos(a, b) == 1.95
+    assert minutos_distintos(a[:10]+a[30:], b) == .45
+    assert minutos_distintos(a, a) == 0
+    with pytest.raises(RuntimeError):
+        comparar_registros(a, b[:5])
+
+
 def test_relogio_exige_avanco_retomada_e_reversao():
     log = [dict(tipo="boot", pid=42), dict(tipo="backup_relogio", pid=42, tempo=0)]
     for n, tick in enumerate((1, 30, 30, 30, 32)):
@@ -15,6 +27,9 @@ def test_relogio_exige_avanco_retomada_e_reversao():
                         mundo="menu" if menu else "livre"))
     log.append(dict(tipo="rollback_relogio", pid=42, tempo=1))
     assert medir_relogio(log)["pausas_relogio"] == 1
+    sem_retomada = log[:6] + [dict(log[3], ticks=30)] + log[4:]
+    with pytest.raises(ValueError, match="sem avanço após menu"):
+        medir_relogio(sem_retomada)
     for pos, campo, valor in [(5, "ticks", 31), (4, "prazo", 41), (6, "ticks", 30),
                               (3, "diferenca", -9), (-1, "pid", 41)]:
         copia = [x.copy() for x in log]

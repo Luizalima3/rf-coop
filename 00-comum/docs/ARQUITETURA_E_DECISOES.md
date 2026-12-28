@@ -1,5 +1,8 @@
 # Arquitetura e decisões técnicas — RF-Coop
 
+Para a entrega ao jogador, consulte a [proposta de distribuição](DISTRIBUICAO_RF_COOP.md).
+O formato de patch permanece em avaliação.
+
 > Arquitetura vigente, componentes e registro de decisões (ADR-lite).
 > Criado na reorganização de 26/12/2026. Evidências: `MAPA_DE_EVIDENCIAS.md`.
 > **A arquitetura atual é uma prova de conceito**, não o desenho final do

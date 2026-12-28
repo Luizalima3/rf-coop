@@ -24,13 +24,33 @@ DESVIOS = {a: mot._branch(a, mot.CAVE + 420 + 20*i) for i, a in enumerate(GUARDA
 
 
 def montar(monitor=False):
+    return _montar(monitor, [])
+
+
+def montar_reencontro_offline(etapa, cena, raiz):
+    """Apenas comparação offline. O instalador normal continua recusando estas variantes."""
+    if (etapa, cena, raiz) not in ((1, 2, 0x92A01F80), (2, 12, 0x92A020C0)):
+        raise mot.Abortado("destino fora de EV-49")
+    original = montar(monitor=True)
+    if hashlib.sha256(original).hexdigest() != SHA_MONITOR:
+        raise mot.Abortado("monitor de referencia divergente")
+    codigo = _montar(True, ["--defsym", f"RAIZ_BAIXA={raiz & 0xffff}",
+                            "--defsym", f"CENA_REENCONTRO={cena}"])
+    esperado = original.replace(bytes.fromhex("614a7fc0"), struct.pack(">I",0x614A0000 | (raiz & 0xffff)), 1)
+    esperado = esperado.replace(bytes.fromhex("2c08000c"), struct.pack(">I",0x2C080000 | cena), 1)
+    if codigo != esperado or codigo == original:
+        raise mot.Abortado("desvio fora das comparacoes de identidade")
+    return codigo
+
+
+def _montar(monitor, parametros):
     prefixo = Path("C:/devkitPro/devkitPPC/bin")
     with tempfile.TemporaryDirectory() as pasta:
         def rodar(ferramenta, *args):
             subprocess.run([prefixo / f"powerpc-eabi-{ferramenta}.exe", *args],
                            check=True, cwd=pasta)
         opcoes = ["--defsym", "MONITOR=1"] if monitor else []
-        rodar("as", "-mbig", "-mregnames", *opcoes, "-o", "m.o", Path(__file__).resolve().with_suffix(".s"))
+        rodar("as", "-mbig", "-mregnames", *opcoes, *parametros, "-o", "m.o", Path(__file__).resolve().with_suffix(".s"))
         rodar("ld" if (prefixo / "powerpc-eabi-ld.exe").exists() else "ld.bfd", f"-Ttext={mot.CAVE:#x}", "-e", "inicio", "--defsym=motion=0x800f33f8",
               "--defsym=atualizar=0x800f2c58", "--defsym=volta_pool=0x80071234",
               "--defsym=volta_construtor=0x80066208", "--defsym=volta_destrutor=0x80066ac0",

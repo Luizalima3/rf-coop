@@ -20,9 +20,13 @@ def aviso(lado, tipo, campos):
         if motivo == "menu":
             dono = lado if campos.get("contexto_local") == "MENU" else 1-lado
             tecla = ("N", "O")[dono]
-            return f"{jogador} | Menu de P{dono+1} aberto. Use {tecla} para voltar."
+            tempo = " Relógio pausado nos dois jogos." if "prazo" in campos else ""
+            return f"{jogador} | Menu de P{dono+1} aberto. Use {tecla} para voltar.{tempo}"
+        if motivo == "dia_divergente":
+            return f"{jogador} | Dias diferentes. Sincronização suspensa para preservar o calendário."
         if motivo == "livre":
-            return f"{jogador} | Sincronização ativa."
+            hora = campos.get("horario") if "prazo" in campos else None
+            return f"{jogador} | Sincronização ativa." + (f" Hora de P1 {hora}." if hora else "")
         if motivo == "modo_desconhecido":
             return f"{jogador} | Movimento remoto suspenso. Modo de jogo desconhecido."
         if motivo == "regressao":

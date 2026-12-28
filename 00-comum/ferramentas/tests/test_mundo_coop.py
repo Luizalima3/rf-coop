@@ -16,6 +16,20 @@ def mudar(**kw):
     return replace(H, calendario=replace(H.calendario, **kw))
 
 
+@pytest.mark.parametrize("lado", [0, 1])
+def test_mudanca_simultanea_sem_amostra_de_transicao(lado):
+    b = mc.BarreiraMundo(lado)
+    for i in range(3):
+        m = replace(H, frame=100+i)
+        assert b.permitir(m, m, i) == (i == 2)
+    for i in range(3):
+        m = replace(H, cena=12, frame=120+i, ultima_enviada=20)
+        assert not b.permitir(m, m, 15+i)
+    assert b.motivo == "aguardando_pacote"
+    assert not b.permitir(m, m, 20)
+    assert b.permitir(m, m, 21)
+
+
 def test_relogio_interior_com_prazo():
     casa = replace(H, cena=12)
     assert mc.prazo_casa(casa, casa, 0) == 106
@@ -28,6 +42,24 @@ def test_relogio_interior_com_prazo():
                   replace(casa, contexto=mc.Contexto.MENU), replace(mudar(minuto=37), cena=12)):
         for lado in (0, 1):
             assert mc.prazo_casa(casa, outro, lado) == mc.prazo_casa(outro, casa, lado) == 0
+
+
+@pytest.mark.parametrize("viajante", [0, 1])
+def test_tempo_separado_nao_libera_presenca(viajante):
+    par = [replace(H, cena=12), replace(mudar(fracao=13), cena=12)]
+    par[viajante] = replace(par[viajante], cena=2)
+    b = mc.BarreiraMundo()
+    for i in range(5):
+        h, c = [replace(x, frame=100+i) for x in par]
+        assert not b.permitir(h, c, i) and b.motivo == "locais_distintos"
+        assert mc.prazo_casa(h, c, 0) == 0
+        assert mc.prazo_separados(h, c, 0, viajante) == 106+i
+        assert mc.prazo_separados(h, c, 1, viajante) == 104+i
+        assert mc.prazo_separados(h, c, 1, 1-viajante) == 0
+    for falha in (None, replace(c, mapa=99), replace(c, fase=5), replace(c, ocupado=True),
+                  replace(c, contexto=mc.Contexto.MENU), replace(c, calendario=mudar(dia=5).calendario)):
+        for lado in (0, 1):
+            assert mc.prazo_separados(h, falha, lado, viajante) == 0
 
 
 @pytest.mark.parametrize("campo,limite", list(zip("ano estacao semana dia hora minuto fracao".split(),

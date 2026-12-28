@@ -54,7 +54,8 @@ Somente o que possui evidência registrada no [Mapa de evidências](00-comum/doc
 | Jogar em dois computadores diferentes (LAN) | ⏳ Pendente de validação |
 | Saída, retorno de área e reutilização segura do slot 5 | ⏳ Bloqueado (`REUTILIZACAO_SLOT5_COMPROVADA = False`; travessia experimental só de ida EV-18) |
 | Gameplay cooperativo (combate, itens, agricultura, Runeys, fabricação, NPCs, cutscenes) | ⏳ Não implementado |
-| Mundo, progressão e salvamento compartilhados | ⏳ Não implementado (relógio de P1 testado só no exterior local, EV-22) |
+| Relógio coordenado na casa s05 | [Dupla local](02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd), opção R. Prova automática EV-41. A hora para nas duas cópias durante menus. |
+| Mundo, progressão e salvamento compartilhados | ⏳ Pendentes. A prova de relógio no exterior (EV-22) é separada. |
 
 ## O que ainda falta para uma sessão cooperativa jogável
 

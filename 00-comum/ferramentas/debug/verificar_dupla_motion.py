@@ -256,15 +256,50 @@ def medir_relogio(log):
     exigir(ticks[-1] - ticks[0] >= 30 and max(erros) <= 6, "avanço ou diferença de relógio")
     exigir(all(not x["prazo"] or x["mundo"] == "livre" for x in rx), "prazo durante suspensão")
     pausas = 0
+    pausado = None
+    antes = None
     for menu, grupo in groupby(rx, lambda x: x["mundo"] == "menu"):
-        if not menu:
-            continue
         janela = list(grupo)
-        exigir(len({x["ticks"] for x in janela}) == 1, "relógio avançou no menu")
-        exigir(ticks[-1] > janela[-1]["ticks"], "sem avanço após menu")
+        if not menu:
+            livres = [x["ticks"] for x in janela if x["mundo"] == "livre" and x["ticks"] is not None]
+            if pausado is not None:
+                exigir(livres and livres[-1] > pausado, "sem avanço após menu")
+                pausado = None
+            antes = livres[0] if livres else None
+            continue
+        pausado = janela[0]["ticks"]
+        exigir(pausado is not None and all(x["ticks"] == pausado for x in janela),
+               "relógio avançou no menu ou leitura ausente")
+        exigir(antes is not None and pausado > antes, "sem avanço antes do menu")
         pausas += 1
+    exigir(pausado is None, "sem avanço após menu")
     return dict(fracoes=ticks[-1] - ticks[0], diferenca_max=max(erros),
                 pausas_relogio=pausas, inicio_relogio=ticks[0], fim_relogio=ticks[-1])
+
+
+def medir_simultaneos(rx):
+    """Pares de quadros consecutivos com posições e poses independentes."""
+    anterior = None
+    opostos = set()
+    passos = 0
+    for x in rx:
+        if not (x["coerente"] and x["valido"] and x["mundo"] == "livre"
+                and x["local"] in (11, 12) and x["npc"] == x["remoto"] in (11, 12)):
+            anterior = None
+            continue
+        if anterior and x["frame"] == anterior["frame"]:
+            continue
+        if anterior and 0 < x["frame"] - anterior["frame"] <= 6:
+            local = x["pos_local"][0] - anterior["pos_local"][0]
+            parceiro = x["xyz"][0] - anterior["xyz"][0]
+            if (min(abs(local), abs(parceiro)) > 1 and x["pose"] != anterior["pose"]
+                    and x["fase"] != anterior["fase"]):
+                passos += 1
+                if local*parceiro < 0:
+                    opostos.add(x["frame"])
+        anterior = x
+    exigir(passos >= 10 and len(opostos) >= 3, "movimento simultâneo insuficiente")
+    return dict(passos_simultaneos=passos, quadros_opostos=len(opostos))
 
 
 def verificar(logs):
@@ -273,7 +308,7 @@ def verificar(logs):
     exigir(len(logs) == len(set(pids)) == 2, "PIDs")
     exigir(redes[0]["sessao"] == redes[1]["sessao"] != "", "sessao")
     for chave in ("combinado", "corte", "aproximar", "manual", "corrida", "acompanhar", "direcao",
-                  "sonda", "mundo", "evento_simulado", "menu", "alinhado", "relogio"):
+                  "sonda", "mundo", "evento_simulado", "menu", "alinhado", "relogio", "nivel1"):
         exigir(redes[0].get(chave, False) == redes[1].get(chave, False), chave)
     if redes[0].get("sonda"):
         exigir([r["sem_fala"] for r in redes] == [True, False], "controle A/B")
@@ -345,6 +380,9 @@ def verificar(logs):
                        for g in grupos.values() for x in g), "retomada")
         resultados.append(dict(pid=pids[i], consumos=len(grupos), ciclos=ciclos,
                                 independentes=len(independentes), corte=corte))
+        if rede.get("nivel1"):
+            exigir(ciclos >= 3 and len(independentes) >= 3, "faltam ciclos independentes")
+            resultados[-1].update(medir_simultaneos(rx))
         if rede.get("combinado"):
             resultados[-1].update(medir_delta(log, origem, i))
             if redes[i].get("sem_fala"):

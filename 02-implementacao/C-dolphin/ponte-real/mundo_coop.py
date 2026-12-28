@@ -165,10 +165,21 @@ def comparar(host, convidado):
 
 def prazo_casa(host, convidado, lado):
     """Permissão curta, em quadros nativos. P2 só avança atrás de P1."""
+    return _prazo(host, convidado, lado, (12, 12))
+
+
+def prazo_separados(host, convidado, lado, viajante):
+    """Só relógio. A barreira de presença continua exigindo o mesmo local."""
+    if viajante not in (0, 1):
+        return 0
+    return _prazo(host, convidado, lado, (2, 12) if viajante == 0 else (12, 2))
+
+
+def _prazo(host, convidado, lado, cenas):
     if lado not in (0, 1) or any(
             m is None or m.contexto != Contexto.LIVRE or m.ocupado or
-            (m.cena, m.mapa, m.fase) != (12, 33, 7) or not 0 < m.frame < 0xfffffff9
-            for m in (host, convidado)):
+            (m.cena, m.mapa, m.fase) != (cena, 33, 7) or not 0 < m.frame < 0xfffffff9
+            for m, cena in zip((host, convidado), cenas)):
         return 0
     if any(janela_fim_de_dia(m.calendario) for m in (host, convidado)):
         return 0
@@ -220,7 +231,7 @@ class CanalLocal:
         agora = time.monotonic_ns() if agora is None else agora
         if not r[0] or not 0 <= agora-r[0] <= prazo_ms*1000000:
             return None
-        # O menu congela o contador do mundo. Só manter o veto enquanto
+        # O menu antigo pode congelar o contador. Só manter o veto enquanto
         # o processo continuar publicando leituras atuais.
         if r[14] != Contexto.MENU and not 0 <= agora-r[1] <= 700000000:
             return None
@@ -236,14 +247,17 @@ class BarreiraMundo:
         self.estaveis = 0
         self.piso_seq = -1
         self.motivo = "inicial"
+        self.local_estavel = None
 
     def permitir(self, host, convidado, seq):
         motivo, _ = comparar(host, convidado)
-        if motivo != "livre":
-            self.observado = None
-            self.ultimo = None
+        # Uma coleta lenta pode perder toda a transição dos dois lados.
+        local = (host.cena, host.mapa) if motivo == "livre" else None
+        if local is None or local != self.local_estavel:
+            self.local_estavel = local
+            self.ultimo = self.observado = None
             self.estaveis = 0
-        else:
+        if motivo == "livre":
             agora = (host.frame, convidado.frame)
             if self.ultimo is None:
                 self.estaveis = 1

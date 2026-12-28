@@ -11,6 +11,29 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **E6 · Proposta de distribuição**. [Estudo comparativo](DISTRIBUICAO_RF_COOP.md)
+  ampliado com análise do descritor JSON do Dolphin, dependências locais
+  e cinco provas propostas. Formato de patch e entrega pública ainda em aberto.
+- **EV-50 · Comunicação após a porta**. Duas duplas s05 trocaram posição,
+  direção e animação em sessões UDP separadas por reencontro. Apenas um
+  sentido recebeu corrida. A sonda não movimenta o parceiro. As variantes
+  de animação por destino foram montadas somente offline.
+- **EV-49 · Travessia em dupla**. Duas sessões independentes completaram
+  a ida e volta com criação coordenada em ambos os destinos e restauração
+  conferida. A criação ficou bloqueada na casa quando só um jogador entrou.
+  Ainda falta retomar movimento e animação via UDP após a porta e repetir
+  ciclos sem reiniciar. A travessia segue fora do modo jogável.
+- **EV-46 a EV-48 · Nível 1**. Dupla automática simultânea aprovada na casa.
+  Em duas voltas naturais o parceiro ficou ausente. Uma cópia isolada s05
+  recuperou o ator no exterior e na volta pela criação nativa. A presença
+  em dupla após a porta continua experimental e fora do iniciador normal.
+  [Medições e limites](MAPA_DE_EVIDENCIAS.md#nível-1--controle-e-retorno).
+- **EV-45 · Relógio entre áreas**. Em duas provas automáticas separadas
+  da partida manual, um jogador saiu da casa s05 e outro permaneceu dentro.
+  O calendário avançou nos dois com desvio máximo de 3/30 de minuto em jogo
+  livre. Um trecho de transição manteve minutos diferentes por 21,47 s reais.
+  [Resultados e limites](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-45--casa-e-exterior).
+  O modo R jogável ainda se restringe à casa.
 - **EV-34** A dupla exige modo 4 para considerar o controle livre e detecta recuo
   mesmo entre avanços de um só jogador. Dupla automática com menus aprovada
   em 1798396000031294000. Casos anômalos só simulados. A segunda retomada
@@ -74,8 +97,9 @@
     ([RELOGIO_NATIVO_E_MODELO_TEMPORAL](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md))
     confirmou por decompilação o tick único `FUN_80080BE0` (30/60/24/6/5/4;
     ano satura em 98), o fim de dia em 04:59, o despertar 6/8/9/10h e a
-    escala de ~2 quadros por fração (1 min de jogo ≈ 1 s real; casa para o
-    relógio, menu congela o quadro). O modo R (`--relogio-autorizado`,
+    escala de ~2 quadros por fração no exterior. Na casa sem mod a hora para.
+    No menu corrigido os quadros avançam com relógio e animações parados
+    (EV-44). O modo R (`--relogio-autorizado`,
     gate de prazo em `0x8005E14C`) passou em runtime automatizado na casa
     s05 (sessão 1798398259544219200): ~298 frações, divergência ≤ 3, 2
     pausas nos menus, rollbacks e s05 intactos. A correção de fração no
@@ -104,7 +128,10 @@
      parado e a espera de cerca de cinco segundos pelo controle após o menu
      ([EV-37](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-37--dupla-manual)).
   2. Usar `Observar_Eventos.cmd` (EV-33, somente leitura com `SessaoLeitura`) em uma cutscene real
-     para identificar ID, etapa, escolha e fim. O jogador ainda procura uma cena.
+     para identificar ID, etapa, escolha e fim. O jogador reservou **F2**
+     para essa prova futura. Preservar o estado sem sobrescrevê-lo.
+     A cena e o ponto exato de início ainda não foram observados. Repetir
+     apenas em cópias com marcações humanas, sem avanço automático.
   3. [EV-38 · Coleta e inventário](investigacao/COLETA_E_INVENTARIO.md)
      tem protótipo persistente isolado. Falta identificar objetos nativos.
   Catálogo completo de mecânicas e plano por fases (propostas em avaliação):

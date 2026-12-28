@@ -109,6 +109,11 @@ commit sem relatório completo, o estado é **parcial por construção**.
 
 ### E6 — Estabilidade, empacotamento e distribuição
 
+[Proposta de distribuição e referências](DISTRIBUICAO_RF_COOP.md).
+O estudo registra alternativas para E6. A implementação segue dependente de E3–E5.
+As [provas A–E](DISTRIBUICAO_RF_COOP.md#ordem-dos-experimentos-e-decisão-de-e6)
+começam pela inicialização sem s05 e pelo carregamento verificável nas duas cópias.
+
 | Campo | Conteúdo |
 |---|---|
 | Objetivo | Mod instalável, atualizado e recuperável por terceiros |
@@ -189,6 +194,26 @@ chefe e loja; medir `DAT_80571184` no sono); (2) desenhar e implementar o
 evento I4 de virada de dia com identidade própria (gate §6 antes de virar
 tarefa); (3) só então portar a correção de fração do EV-22 ao exterior
 jogável e decidir a integração definitiva do relógio ao fluxo normal.
+
+[EV-45](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-45--casa-e-exterior)
+comprovou o avanço por prazo em áreas distintas em bancada. Antes de
+integrar, medir a transição sobre a virada de minuto e manter o bloqueio
+de presença entre mapas. O jogador reservou F2 para a coleta narrativa.
+
+### Nível 1 após EV-49
+
+E3 tem movimento simultâneo automático na casa. Falta repetir com duas pessoas.
+Em E4, [EV-49](MAPA_DE_EVIDENCIAS.md#nível-1--controle-e-retorno) comprovou
+a recuperação coordenada de recursos em duas duplas independentes.
+EV-50 confirmou recepção UDP de diagnóstico nos dois destinos. Antes de
+aplicar comandos, revalidar a identidade do emissor nativo após a criação
+e medir corrida nos dois sentidos com uma janela compartilhada.
+Testar se a dupla consegue interromper o envio UDP ao sair, descartar comandos
+antigos e retomar com uma nova geração apenas quando ambas as cópias
+estiverem na mesma sala. Medir dois ciclos completos na mesma sessão,
+recursos livres e ativos, orientação e movimento após cada retorno.
+Se a sala ou a identidade for ambígua, manter a presença suspensa.
+Não liberar a porta no modo normal antes da prova.
 
 ### Pendências de T114b
 

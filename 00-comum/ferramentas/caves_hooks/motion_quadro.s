@@ -20,7 +20,11 @@ inicio:
     bne original
     lwz r8,0x70(r3)
     lis r10,0x92a0
+.ifdef RAIZ_BAIXA
+    ori r10,r10,RAIZ_BAIXA
+.else
     ori r10,r10,0x7fc0
+.endif
     cmpw r8,r10
     bne original
     lwz r8,0xac(r3)
@@ -41,7 +45,11 @@ inicio:
     beq original
     lis r8,0x8057
     lwz r8,0x6e8(r8)
+.ifdef CENA_REENCONTRO
+    cmpwi r8,CENA_REENCONTRO
+.else
     cmpwi r8,12
+.endif
     bne original
     lis r8,0x804a
     lbz r8,-0x6ed6(r8)

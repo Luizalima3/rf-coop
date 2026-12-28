@@ -301,7 +301,8 @@ em `0x8005E14C` (= `relogio_s05.BLOCO`).
 Nos 4 registros do EV-22: 2,011–2,164 quadros por fração (mediana 2;
 n=1.494), 0,0344–0,0371 s reais por fração → **1 min de jogo ≈ 1,03–1,11 s**;
 casa (cena 12) com relógio congelado por 1.240–1.252 quadros enquanto o
-quadro avança; menu congela o quadro (EV-25). Fontes externas convergem
+quadro avança. O menu antigo congelou o quadro em EV-25, o corrigido
+continuou contando quadros em EV-44. Fontes externas convergem
 (1 s = 1 min); blog com 4 semanas/estação refutado pela RE.
 
 **EV-41 · D (bancada automatizada, casa s05) · [Modo R — relógio coordenado](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md).**
@@ -329,4 +330,107 @@ cicla estação/semana/dia, logo `ticks` deixa de ser monótono — fail-closed
 em comparar/ajustar/prazo; (ii) `janela_fim_de_dia` (04:58:27–04:59:29) veta
 ajuste/prazo que cruzariam o gatilho 04:59; (iii) exatamente um dia de
 divergência recebe a classe `dia_divergente` e **bloqueia prazo e ajuste**
-(fail-closed deliberado; recuperação é o evento I4). Testes offline;
+(fail-closed deliberado; recuperação é o evento I4). Testes offline.
+
+**EV-44 · D · [Relógio e animação no menu corrigido](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-44--calendário-e-animações-no-menu).**
+Na casa s05 isolada, sessão 1798398036367705100, o calendário avançou
+antes e depois do menu. Em 346 leituras de menu o contador avançou 252
+quadros, com calendário e fases dos slots 5 e 7 constantes. O relógio
+coordenado de EV-41 também passou na verificação por intervalo de menu.
+
+**EV-45 · D · [Casa e exterior](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-45--casa-e-exterior)**.
+P1 fora em 1798421749743194600 e P2 fora em 1798421904665190900. O relógio
+avançou nas duas áreas com no máximo 3 frações de diferença em 827 e 865
+pares de leituras. Separação temporal demonstrada em bancada. Pendente a
+virada simultânea do minuto na transição, o retorno e o uso no fluxo manual.
+
+## Referência de projeto para E6
+
+[Distribuição do RF-Coop](DISTRIBUICAO_RF_COOP.md) registra as fontes de
+2P Reloaded, NSMBW Project e NetSlug, as alternativas de entrega e os
+critérios de instalação limpa. Registro documental, sem validação de
+XDelta ou Riivolution no RFF e sem alteração do nível de evidência.
+O [aprofundamento técnico](DISTRIBUICAO_RF_COOP.md#pesquisa-técnica-de-e6)
+confronta o código do Dolphin com o iniciador local e identifica o s05
+como dependência a eliminar. As provas A–E ainda não foram executadas.
+
+## Nível 1 · Controle e retorno
+
+**EV-46 · Dupla automática**. Sessão 1798422229532206900, PIDs 38828 e
+12780. O modo de ensaio `--nivel1` de `dupla_motion_s05.py` mede 150 s
+sem menu. Foram 14 e 13 ciclos, 79 passos simultâneos em cada cópia,
+78 e 77 em sentidos opostos. Mediana do erro X zero e p95 de 16,5 e 0.
+Nenhum alvo de conversa no parceiro. Resta o ensaio com duas pessoas.
+
+**EV-47 · Retorno natural**. Em `medir_mundo_s05.py` com saída protegida
+e retorno autorizado, 1798422413157191800 (PID 32568) e
+1798422500238850500 (PID 23744) percorreram 12 → 2 → 12 no mapa 33.
+O ponteiro do slot 5 permaneceu, mas o estado caiu de 2 para 0, a raiz
+e a ativação zeraram e os contadores passaram de 2/2/1 a 1/1/0.
+A segunda volta aceitou movimento de X 5000 a 4387 e depois 5094.
+O código de cena sozinho não garante a mesma sala de partida.
+
+**EV-48 · Recuperação isolada**. Para E4, testar se a criação nativa
+recupera o parceiro após liberação observada. Abortar diante de identidade
+ou contadores divergentes. A primeira prova 1798422676724595100 (PID
+16836) parou antes da criação pela diferença entre a rotina do s05
+e a de pose. Na segunda, 1798422728605919600 (PID 25004), o modo
+`--recuperar-autorizado` conferiu a rotina existente em 0x8040A000,
+fez uma criação por destino e verificou chamada e comandos restaurados.
+Em 108/46/122 leituras por trecho, as raízes finais foram 0x92A07FC0,
+0x92A01F80 e 0x92A020C0. Cada criação teve cinco confirmações de
+ativação e recursos 2/2/1. As três regiões da saída foram restauradas
+e o s05 permaneceu intacto. Verificação offline com `verificar_retorno.py`
+sobre os arquivos locais `00-comum/evidencias/t114b/<sessão>/mundo.jsonl`.
+Não comprova renderização, condução remota após a porta ou ausência de
+vazamento em ciclos repetidos. Reutilização geral do slot segue bloqueada.
+
+**EV-49 · Encontro coordenado em dupla**. O ensaio de E4 em
+`medir_mundo_s05.py` com `--dupla-retorno-autorizada` usa dois processos
+locais. Cada um confirma chegada dentro dos limites da rota, geração
+da viagem, slot livre e horário compatível antes da criação nativa.
+Se um lado faltar, a espera expira sem pedir o parceiro naquele destino.
+O verificador aceita a pasta da dupla com os dois registros.
+
+- 1798422954904096100 (36824 e 16792) perdeu a porta durante a carga.
+- 1798423053513095200 (24748 e 7140) confirmou os dois parceiros no
+  exterior. Um jogador ficou em X −2044, Z 1145 e o outro voltou.
+  O bloqueio impediu a criação na casa enquanto estavam separados.
+- 1798423181848377900 (10988 e 37536) prolongou a caminhada em 1,8 s.
+  Os dois completaram 12 → 2 → 12. Foram 737/307/506 e 738/304/503
+  leituras por trecho. As raízes seguiram a sequência de EV-48.
+  Na volta os relógios marcavam 07:55 com diferença de 2/30 de minuto.
+  Os dois processos restauraram as três regiões e confirmaram o s05.
+- 1798423298187776600 (388 e 29652) repetiu a rota em outra dupla.
+  Foram 738/308/511 e 741/308/503 leituras com as mesmas raízes e
+  restauração confirmada. Ambos chegaram a X 5000, Y 4, Z 434
+  (valores arredondados), com diferença de 8/30 de minuto.
+
+O ensaio coordena a criação por memória compartilhada local. Movimento
+UDP após a porta, visibilidade, dois ciclos na mesma sessão e controle
+humano continuam pendentes. A barreira do modo jogável agora exige
+estabilização e pacotes novos mesmo se a coleta perder toda a transição
+simultânea. Essa última proteção foi testada offline.
+
+**EV-50 · RFCP V3 após recuperação**. Para E4, verificar se uma sessão
+local por reencontro isola a fila anterior sem relaxar as proteções do
+emissor normal. A opção `--sonda-udp-autorizada` de `medir_mundo_s05.py`
+exige a dupla de EV-49. A sonda usa leituras de diagnóstico e portas
+locais novas. O número da etapa identifica a geração apenas no ensaio.
+O verificador exige pelo menos dez quadros distintos por lado e destino,
+com sequência crescente, posição, ângulo, quadro e índice iguais aos do
+emissor e recurso HXAB encontrado. Nenhum comando é aplicado ao parceiro.
+
+- 1798423576865044100 (21876 e 33968) recebeu 47/49 pacotes no exterior
+  e 48/48 na volta. A janela inicial de dois segundos cobriu repouso fora.
+- 1798423694272200600 (15912 e 36008) recebeu 244/248 fora e 48/48 dentro.
+  No exterior P1 recebeu uma amostra de marcha e P2 recebeu três de marcha
+  e quinze de corrida. O corte por movimento local terminou antes que P1
+  recebesse corrida. Não se pode inferir perda de rede dessa diferença.
+
+Nos quatro processos, as leituras pontuais de motion, delta, AUX e caixa
+de comandos encontraram zeros e as chamadas verificadas estavam originais.
+Restauração confirmada. A montagem offline de `motion_quadro.py` altera
+apenas as comparações da raiz e cena de EV-49. O instalador comum continua
+recusando as variantes. Sem prova de disponibilidade contínua, monitor
+nativo rearmado ou controle visual, manter a retomada fora do modo normal.

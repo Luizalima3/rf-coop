@@ -7,6 +7,8 @@
 
 ## Caminhos de leitura
 
+- [Distribuição do RF-Coop, referências de mods e proposta de instalação](DISTRIBUICAO_RF_COOP.md)
+
 - [Dupla manual, relógio e captura narrativa](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)
 - [Relógio nativo e modelo temporal (canônico)](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md)
 - [Coleta e inventário, primeiro teste local](investigacao/COLETA_E_INVENTARIO.md)

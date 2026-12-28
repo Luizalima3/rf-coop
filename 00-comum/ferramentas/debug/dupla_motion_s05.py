@@ -38,6 +38,7 @@ class Lado:
         self.menu = False
         self.simular_evento = False
         self.relogio = False
+        self.nivel1 = False
         self.delta = ep.ConducaoDelta()
 
     def controles(self):
@@ -51,6 +52,14 @@ class Lado:
         eixo = "sin(6.283185*timer(3))*0.8"
         if self.corrida:
             eixo = "sin(6.283185*timer(6))*8"
+        if self.nivel1:
+            # Depois da fase alternada, corredores em sentidos opostos e paradas.
+            tempo = "timer(300)*300"
+            juntos = f"clamp(({tempo}-85)*4,0,1)"
+            pausa = "clamp(sin(6.283185*timer(12))*20,0,1)"
+            janela = f"(({janela})*(1-{juntos})+({pausa})*{juntos})"
+            if self.lado:
+                eixo = f"({eixo})*(1-2*{juntos})"
         return {"Left": f"clamp(-{eixo},0,1)*{janela}",
                 "Right": f"clamp({eixo},0,1)*{janela}", "Up": "0", "Down": "0"}
 
@@ -119,6 +128,7 @@ class Lado:
         log("rede", lado=self.lado, sessao=self.sessao.hex(), peer=self.peer, manual=manual,
             alinhado=self.delta.alinhar_s05,
             relogio=self.relogio,
+            nivel1=self.nivel1,
             corrida=self.corrida, acompanhar=self.acompanhar, direcao=self.direcao is not None,
             sem_fala=self.sem_fala, sonda=bool(self.sonda), mundo=self.mundos is not None,
             menu=self.menu, evento_simulado=self.simular_evento, conferir_dono=self.sem_fala,
@@ -132,6 +142,8 @@ class Lado:
         duracao = 72 if manual or self.corrida else (100 if self.combinado else 52)
         if self.menu and (self.corrida or manual):
             duracao = 120
+        if self.nivel1:
+            duracao = 150
         avisos = [10, 30] if manual and self.menu and self.lado == 0 else []
         while time.monotonic() - inicio < duracao:
             if avisos and inicio + duracao - time.monotonic() <= avisos[-1]:
@@ -282,7 +294,7 @@ class Lado:
             exigir(seq > 0 and metricas.aceitos > 0, "sem trafego")
 
 
-def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproximar, parar, corrida, acompanhar, direcao, sonda, sem_fala, mundos, simular, menu=False, relogio=False):
+def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproximar, parar, corrida, acompanhar, direcao, sonda, sem_fala, mundos, simular, menu=False, relogio=False, nivel1=False):
     try:
         if parar is not None:
             signal.signal(signal.SIGINT, signal.SIG_IGN)
@@ -292,6 +304,7 @@ def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproxim
         dupla.mundos = mundos
         dupla.menu = menu
         dupla.relogio = relogio
+        dupla.nivel1 = nivel1
         dupla.pasta = pasta
         dupla.simular_evento = simular
         dupla.parar = parar
@@ -330,6 +343,7 @@ def montar_parser():
     parser.add_argument("--mundo", action="store_true", help="suspender parceiro em transicoes ou divergencia")
     parser.add_argument("--simular-evento", action="store_true", help="sinal sintetico na ponte por quatro segundos")
     parser.add_argument("--corrida", action="store_true", help="corridas laterais automaticas de teste")
+    parser.add_argument("--nivel1", action="store_true", help="150 s de controle independente e simultâneo")
     parser.add_argument("--acompanhar", action="store_true", help="seguir ate 20 unidades por passo no s05")
     parser.add_argument("--direcao", action="store_true", help="transmitir o angulo horizontal do ator")
     parser.add_argument("--sonda-falar", action="store_true", help="aproximacao frontal com bloqueio no lado 0")
@@ -343,10 +357,13 @@ def montar_parser():
 
 
 def validar(args):
+    """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
+    if args.nivel1 and (not (args.mundo and args.acompanhar and args.sem_fala and args.direcao
+                             and (args.teclado or args.corrida)) or args.menu_nativo or args.simular_evento):
+        raise ValueError("nível 1 exige a dupla alinhada sem menus nem eventos")
     if args.relogio_autorizado and not (args.menu_nativo and args.acompanhar and args.sem_fala
                                         and args.direcao and args.mundo):
         raise ValueError("relógio exige dupla completa com menu nativo")
-    """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
     if args.teclado and args.corrida:
         raise ValueError("o modo manual nao injeta corridas")
     if args.menu_nativo:
@@ -405,7 +422,7 @@ def main():
                   canais[1-i].getsockname(), barreira, args.corte, args.combinado, args.aproximar,
                   parar, args.corrida, args.acompanhar, args.direcao, args.sonda_falar,
                   args.sem_fala, mundos, args.simular_evento, args.menu_nativo,
-                  args.relogio_autorizado)) for i in (0, 1)]
+                  args.relogio_autorizado, args.nivel1)) for i in (0, 1)]
         for filho in filhos:
             filho.start()
         for filho in filhos:

@@ -20,8 +20,8 @@
    **saturando em 98** (EV-39, C).
 2. A escala medida nos registros do EV-22 é de **~2 quadros por fração**
    (mediana 2 em 4 sessões), ou seja **1 minuto de jogo ≈ 1 s real**, com o
-   relógio **parado dentro de casa** e o contador de quadros **congelado no
-   menu** — dois mecanismos de pausa distintos (EV-40).
+   relógio **parado dentro de casa** sem mod. O contador congelou no
+   menu antigo (EV-40) e avançou no menu corrigido (EV-44).
 3. O fim do dia nativo dispara às **04:59** (`FUN_8005DF50`) e o despertar
    vai para **6, 8, 9 ou 10h** conforme o estado de sono (EV-39, C).
 4. A conclusão da tarefa anterior estava desatualizada: o fluxo normal hoje
@@ -214,7 +214,7 @@ cita o sinal que sustenta a conclusão.
 
 | Situação | Tick do relógio | Contador de quadros | Base da conclusão |
 |---|---|---|---|
-| Menu (modo 8) | **Para** | **Congela** | Caminho case 8 sem `FUN_80080BE0` (C); quadro fixo por 564 amostras apesar de pulsos (EV-25, D); 2 pausas de relógio conferidas no modo R (EV-41, D) |
+| Menu (modo 8) | **Para** | **Avança com a correção** | Quadro fixo por 564 amostras no menu antigo (EV-25). Em EV-44 o contador avançou 252 quadros enquanto o calendário e as fases dos atores ficaram constantes. Duas pausas de relógio em EV-41. |
 | Inventário/painel do menu | Para (mesmo mecanismo) | Congela | Mesmo dispatcher; painel `0x80360478` observado (EV-26/30) |
 | Casa/interiores (cena 12/mapa 33) | **Para** | **Avança** | `0x80571170 = 0` no gate (C); 1.240–1.252 quadros com calendário congelado nas 4 sessões EV-22 (D) |
 | Lojas | **P** (mesma categoria "interior" pela leitura do gate, sem medição própria) | Avança | Inferência do gate — confirmar em coleta (§17 cenário 3) |
@@ -229,7 +229,7 @@ cita o sinal que sustenta a conclusão.
 | Virada de dia (acordar) | Escrita direta ou loop até 6/8/9/10h | — | `FUN_80076994` (C) |
 
 **Distinção importante (C):** há **dois** mecanismos de pausa independentes
-— congelar o contador de quadros (menus) e zerar a permissão de tick
+— congelar o contador de quadros (menu antigo) e zerar a permissão de tick
 (`0x80571170 = 0`; interiores/transições). O RF-Coop usa essa diferença:
 `CanalLocal.ultimo` mantém o veto do menu só enquanto há leitura recente,
 pois o quadro não avança; já a barreira de mundo usa o contexto, não o

@@ -10,7 +10,11 @@ novo. Continua valendo o encerramento perto da porta e ao perder identidade.
 O jogador local, os scripts e o mundo não são pausados por essa proteção.
 
 A correção do relógio foi testada no exterior em uma bancada separada.
-Na casa o relógio já fica parado. Ainda não há reprodução conjunta de cenas
+Na casa o relógio fica parado nos modos S e M. Para testar o avanço,
+abrir `Jogar_Dupla_Local.cmd` e escolher **R**. Durante 120 segundos
+a dupla usa o menu nativo e o relógio coordenado. A hora de ambos para
+quando alguém abre o menu, mas o jogador da janela livre pode andar.
+Ainda não há reprodução conjunta de cenas
 de história, gravação de progresso compartilhado ou relógio em LAN.
 
 ## Decisões de produto para E5/B4
@@ -600,7 +604,68 @@ e 0,594 s em P2. Para distinguir o bloqueio da ponte de uma pausa nativa,
 medir em leitura o avanço de poses de um NPC comum e do parceiro no menu.
 Não remover a proteção de transição sem evidência de atualização segura.
 
+## EV-44 · Calendário e animações no menu
+
+E5/B4. Para distinguir uma pausa nativa da suspensão da ponte, observar
+os atores no s05 sem instalar movimento ou animação remota. Exigir mudanças
+de fase e de hora em jogo livre antes e depois do menu. Se a fase nativa
+parar, preservar a suspensão em vez de liberar comandos antigos na saída.
+
+Sessão 1798398036367705100 (PID 21348). Correção do menu e teste isolado
+da condição de interior em 0x8005E158. Sem alterar os bytes de calendário.
+O código nativo avançou 40 frações em 80 quadros antes do menu e 49 em 98
+depois. No modo 8, 346 leituras de 1502460 até 1502712, 07h38 e fração 8
+constantes. Slots 5 e 7 com uma fase cada durante o menu, respectivamente
+41 e 20 valores distintos antes e 50 e 20 depois. Ambas as instruções
+restauradas e s05 intacto. O ensaio comprova a pausa de fase nesses atores,
+sem decidir se o fundo é uma captura estática ou redesenhado.
+
+Na dupla EV-41 o verificador agora exige avanço antes e depois de cada
+menu e reprova dados de tempo ausentes durante o menu. A sessão passou
+novamente em replay. O tempo em locais diferentes, a virada de data e
+os efeitos de horários de missão ainda exigem validação separada.
+
+## EV-45 · Casa e exterior
+
+E5/B4. A hipótese era permitir que apenas o tempo avance entre áreas
+conhecidas sem liberar a presença remota. A bancada
+[`relogio_areas.py`](../../ferramentas/debug/relogio_areas.py) usa a rotina
+de tempo de EV-41 nas duas cópias e a proteção de saída apenas no viajante.
+Não instala movimento remoto. O modo R manual continua restrito à casa.
+
+O relógio só recebe prazo após três amostras estáveis, em fase 7, mapa 33,
+contexto livre e mesma data. O viajante deve estar na cena 2 e o parceiro
+na 12. A guarda de presença continua retornando `locais_distintos`.
+Sem escrever diretamente no calendário. Para validar, exigir pelo menos
+30 frações de avanço e desvio máximo de 6 frações, conferindo os calendários
+brutos pareados com diferença de tempo de coleta de até 100 ms.
+
+| Sessão local | PIDs P1 / P2 | Viajante | Frações P1 / P2 após separação | Pares | Desvio máximo |
+|---|---|---|---|---|---|
+| 1798421749743194600 | 38604 / 26920 | P1 | 146 / 144 | 827 | 3 |
+| 1798421904665190900 | 39244 / 6192 | P2 | 152 / 151 | 865 | 3 |
+
+Na primeira prova o relógio ficou bloqueado até a separação e foi de
+07h36 a 07h41. Na segunda começou às 07h36 já na casa e terminou às 07h47.
+A transição interrompeu P1 em 07h42 fração 0 e P2 em 07h41 fração 29.
+O maior trecho contínuo observado com minutos diferentes foi de 21,469 s
+reais, sem interpolar lacunas. Com os dois livres em áreas diferentes,
+o máximo foi de 0,406 s e 0,859 s respectivamente. São valores do calendário,
+sem confirmação visual da interface. A reversão do relógio e da proteção
+de saída foi conferida. O s05 original permaneceu intacto.
+
+Na ausência de uma amostra válida, interromper a concessão de prazo.
+Investigar a divergência de minuto na entrada de transições antes de
+passar ao fluxo manual. Não acelerar um roteiro ou cruzar data por escrita.
+Não houve retorno à casa, sono ou virada do dia nesta prova.
+
 ## Próxima prova
+
+O jogador informou que o estado F2 contém uma cutscene para testes futuros.
+F2 não foi carregado nas provas de relógio. Para a observação, registrar
+o hash do estado original antes e depois e trabalhar em cópia temporária.
+Marcar início, escolha (se houver), fim e retorno do controle. Não salvar
+sobre F2. Se a cena iniciar antes da leitura, documentar a captura parcial.
 
 Comparar uma cutscene real, menu e caminhada na mesma área. Localizar
 início, ID, etapa, escolha e fim. Aceitar apenas se distinguir os três
