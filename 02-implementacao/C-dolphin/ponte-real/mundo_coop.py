@@ -13,6 +13,27 @@ JOGADOR = 0x804863D8
 FASE = 0x805706D0
 TRAVAS = (0x80571168, 0x80571160, 0x805711AC)
 
+# FUN_80080BE0 satura o ano em 0x62 (98) e segue ciclando estação/semana/dia:
+# depois da saturação o par (ano, campos) NÃO é monótono — comparar/ajustar
+# falham fechado nessa região (ver RELOGIO_NATIVO_E_MODELO_TEMPORAL.md §5).
+ANO_MAX = 98
+# O gatilho nativo de fim de dia (FUN_8005DF50) dispara em hora 4, minuto 59.
+# Um ajuste de ±3 frações ou uma janela de prazo de 6 quadros (3 frações)
+# aberta a partir de 04:58:27 pode cruzar 04:59:00 e disparar a sequência
+# de fim de dia no jogo. Nenhuma correção ou prazo é permitido na janela.
+FIM_DE_DIA_HORA = 4
+FIM_DE_DIA_MINUTO = 59
+JANELA_FIM_DE_DIA_MINUTO = 58
+JANELA_FIM_DE_DIA_FRACAO = 27
+
+
+def janela_fim_de_dia(c):
+    """Verdadeiro quando um passo de 3 frações pode cruzar o gatilho 04:59."""
+    return (c.hora == FIM_DE_DIA_HORA
+            and (c.minuto > JANELA_FIM_DE_DIA_MINUTO
+                 or (c.minuto == JANELA_FIM_DE_DIA_MINUTO
+                     and c.fracao >= JANELA_FIM_DE_DIA_FRACAO)))
+
 
 class Contexto(IntEnum):
     LIVRE = 0
@@ -67,7 +88,7 @@ class Calendario:
     fracao: int
 
     def __post_init__(self):
-        for valor, limite in zip(self.campos(), (99, 4, 5, 6, 24, 60, 30)):
+        for valor, limite in zip(self.campos(), (ANO_MAX + 1, 4, 5, 6, 24, 60, 30)):
             if type(valor) is not int or not 0 <= valor < limite:
                 raise ValueError("calendario invalido")
 
@@ -131,6 +152,11 @@ def comparar(host, convidado):
     if (host.cena, host.mapa) != (convidado.cena, convidado.mapa):
         return "locais_distintos", diferenca
     if host.calendario.data != convidado.calendario.data:
+        # Um dia de diferença é o caso recuperável pela coordenação de virada
+        # (evento I4); mais que isso inclui a saturação do ano 98 e qualquer
+        # divergência longa. Ambos bloqueiam — a classe serve só ao diagnóstico.
+        if abs(host.calendario.data - convidado.calendario.data) == 1:
+            return "dia_divergente", diferenca
         return "datas_distintas", diferenca
     if abs(diferenca) >= 30:
         return "adiantado" if diferenca > 0 else "atrasado", diferenca
@@ -143,6 +169,8 @@ def prazo_casa(host, convidado, lado):
             m is None or m.contexto != Contexto.LIVRE or m.ocupado or
             (m.cena, m.mapa, m.fase) != (12, 33, 7) or not 0 < m.frame < 0xfffffff9
             for m in (host, convidado)):
+        return 0
+    if any(janela_fim_de_dia(m.calendario) for m in (host, convidado)):
         return 0
     atraso = host.calendario.ticks - convidado.calendario.ticks
     if host.calendario.data != convidado.calendario.data or abs(atraso) >= 30:
@@ -161,7 +189,9 @@ def ajustar(host, convidado):
     if not exterior_livre(host) or not exterior_livre(convidado):
         return None
     estado, erro = comparar(host, convidado)
-    if estado == "datas_distintas" or not 4 <= abs(erro) <= 180:
+    if estado in ("datas_distintas", "dia_divergente") or not 4 <= abs(erro) <= 180:
+        return None
+    if any(janela_fim_de_dia(m.calendario) for m in (host, convidado)):
         return None
     fracao = convidado.calendario.fracao
     if not 4 <= fracao <= 24:

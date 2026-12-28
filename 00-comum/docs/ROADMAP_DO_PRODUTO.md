@@ -161,7 +161,7 @@ na dupla. EV-30 aponta abertura incompleta do painel. Isolar as chamadas
 finais da inicialização, validar saída e distinguir diálogo de cena narrativa.
 EV-31 descartou falta de trilhas. EV-32 confirmou a correção do menu
 isoladamente e a integração offline da dupla manual (CLI, lançador
-S/M/N, janela RSP falsa e barreira de mundo). Verificar na dupla, em
+S/M/N da época, hoje S/M/R/N, janela RSP falsa e barreira de mundo). Verificar na dupla, em
 runtime autorizado e com o procedimento registrado, a suspensão, a
 saída e o descarte de comandos antigos antes de adotar a correção por
 padrão. A arena das caves foi realocada para `0x80800000` (fora do
@@ -180,11 +180,15 @@ identidade e capacidade nativas verificadas, mantendo as pendências de E3.
 A auditoria do relógio ([RELOGIO_NATIVO_E_MODELO_TEMPORAL](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md),
 EV-39..EV-42) confirmou o funcionamento nativo (tick único, escala ~1 min/s,
 fim de dia 04:59, pausas por interior/menu) e o modo R em runtime na casa
-s05 (EV-41). Próximos passos de relógio, na ordem: (1) coleta passiva real
-dos 12 cenários com `coleta_temporal.py` (distinguir diálogo, cutscene,
-chefe e loja; medir `DAT_80571184` no sono); (2) portar a correção de
-fração do EV-22 ao exterior jogável; (3) desenhar o evento I4 de virada de
-dia com identidade própria (gate §6 antes de virar tarefa).
+s05 (EV-41). EV-43 fechou as fronteiras do modelo offline (ano 98, janela
+04:59, `dia_divergente` fail-closed) e aprimorou o coletor (`t_ns`
+absoluto, `--coleta` comum, `--intervalo`). Sequência de relógio daqui em
+diante: (1) coleta passiva real dos 12 cenários com `coleta_temporal.py`
+nas duas janelas com o mesmo `--coleta` (distinguir diálogo, cutscene,
+chefe e loja; medir `DAT_80571184` no sono); (2) desenhar e implementar o
+evento I4 de virada de dia com identidade própria (gate §6 antes de virar
+tarefa); (3) só então portar a correção de fração do EV-22 ao exterior
+jogável e decidir a integração definitiva do relógio ao fluxo normal.
 
 ### Pendências de T114b
 

@@ -15,6 +15,15 @@ Proibições (AGENTS.md; a ferramenta não possui caminho de escrita):
 não inicia/fecha/pausa o Dolphin, não escreve em memória, não instala
 hooks/patches, não altera relógio/save/savestate e não pressiona botões.
 O acesso ao processo usa `SessaoLeitura` (QUERY_INFORMATION|VM_READ).
+
+Alinhamento bilateral: cada registro carrega `t_ns` (time.monotonic_ns()
+ABSOLUTO do PC) e o identificador comum da coleta (`--coleta`, gerado se
+omitido). Para comparar P1 e P2, rode as duas janelas com o MESMO
+`--coleta` e alinhe por `t_ns`; `t` (decorrido desde o boot da janela)
+fica nos registros só para leitura humana. O intervalo de amostragem é
+configurável (`--intervalo`, ms): a fração nativa dura ~33 ms (2 quadros),
+então o padrão 80 ms distingue pausas longas, não cada fração — para
+resolução de fração use `--intervalo 15` ou menos.
 """
 import argparse
 import json
@@ -112,30 +121,52 @@ class Transicao:
         return self.numero, False
 
 
-def capturar(pid, segundos):
+def id_coleta(valor=None):
+    """Identificador comum às janelas da mesma coleta (digitável)."""
+    return str(valor).strip() if valor and str(valor).strip() else str(time.time_ns())
+
+
+def intervalo_segundos(ms):
+    """Intervalo de amostragem em segundos, limitado a 10 ms–1 s."""
+    try:
+        ms = int(ms)
+    except (TypeError, ValueError):
+        raise ValueError("intervalo deve ser um inteiro em milissegundos")
+    if not 10 <= ms <= 1000:
+        raise ValueError("intervalo deve ficar entre 10 e 1000 ms")
+    return ms / 1000.0
+
+
+def capturar(pid, segundos, intervalo_ms=80, coleta=None):
     from camada_leitura import SessaoLeitura, _snap_pids
     import msvcrt
     if pid not in _snap_pids():
         raise SystemExit("Este PID não corresponde a um Dolphin aberto.")
+    coleta_id = id_coleta(coleta)
     pasta = RAIZ / "00-comum/evidencias/t114b" / str(time.time_ns())
     pasta.mkdir(parents=True)
     arquivo = pasta / "temporal.jsonl"
     print("Jogo já aberto; esta janela apenas lê. Marcas:",
           " | ".join(f"{k} {v}" for k, v in MARCAS.items()), "| Q encerrar")
+    print(f"coleta {coleta_id} — passe o MESMO --coleta na janela do outro PID "
+          f"e alinhe por t_ns.")
     print(arquivo, flush=True)
     sl = SessaoLeitura(pid=pid)
     transicao = Transicao()
+    passo = intervalo_segundos(intervalo_ms)
     try:
         with arquivo.open("x", encoding="utf8") as f:
-            inicio = time.monotonic()
+            inicio_ns = time.monotonic_ns()
 
             def gravar(tipo, **kw):
-                print(json.dumps(dict(tipo=tipo, t=round(time.monotonic() - inicio, 3),
-                                      pid=pid, **kw)), file=f, flush=True)
+                agora_ns = time.monotonic_ns()
+                print(json.dumps(dict(tipo=tipo, t=round((agora_ns - inicio_ns) / 1e9, 3),
+                                      t_ns=agora_ns, coleta=coleta_id, pid=pid, **kw)),
+                      file=f, flush=True)
 
             gravar("boot", pid=pid)
             ultimo = None
-            while time.monotonic() - inicio < segundos:
+            while (time.monotonic_ns() - inicio_ns) / 1e9 < segundos:
                 if msvcrt.kbhit():
                     tecla = msvcrt.getwch().lower()
                     if tecla == "q":
@@ -154,7 +185,7 @@ def capturar(pid, segundos):
                 if atual != ultimo:
                     print(atual, flush=True)
                     ultimo = atual
-                time.sleep(.08)
+                time.sleep(passo)
             gravar("fim", pid=pid)
     finally:
         sl.fechar()
@@ -165,8 +196,12 @@ def relatar(arquivo):
     """Replay: uma linha por mudança de estado visível, marcas humanas inclusive."""
     linhas = []
     chave = None
+    coleta_id = None
     for l in arquivo.open(encoding="utf8"):
         x = json.loads(l)
+        if coleta_id is None and x.get("coleta"):
+            coleta_id = x["coleta"]
+            linhas.append(f"coleta {coleta_id} (alinhe as janelas por t_ns)")
         if x["tipo"] == "marca":
             linhas.append(f"{x['t']:8.3f}s  Observação humana · {x['marca']}")
         elif x["tipo"] == "lacuna":
@@ -200,6 +235,10 @@ if __name__ == "__main__":
     parser.add_argument("--interativo", action="store_true",
                         help="pergunta o PID na janela (Enter cancela)")
     parser.add_argument("--segundos", type=int, default=180)
+    parser.add_argument("--intervalo", type=int, default=80,
+                        help="período de amostragem em ms (10–1000; padrão 80; "
+                             "use <=15 para resolver cada fração de ~33 ms)")
+    parser.add_argument("--coleta", help="identificador comum às janelas da mesma coleta")
     parser.add_argument("--replay", type=Path, nargs="+")
     parser.add_argument("--roteiro", action="store_true",
                         help="mostra os 12 cenários de coleta e sai")
@@ -215,10 +254,14 @@ if __name__ == "__main__":
         if not entrada.isdecimal():
             parser.error("PID inválido")
         args.pid = int(entrada)
+    try:
+        intervalo_segundos(args.intervalo)
+    except ValueError as erro:
+        parser.error(str(erro))
     if args.replay:
         for caminho in args.replay:
             print(relatar(caminho))
     else:
         if args.pid is None or args.pid <= 0 or not 1 <= args.segundos <= 900:
             parser.error("informe --pid positivo (ou --interativo) e --segundos de 1 a 900")
-        print(relatar(capturar(args.pid, args.segundos)))
+        print(relatar(capturar(args.pid, args.segundos, args.intervalo, args.coleta)))

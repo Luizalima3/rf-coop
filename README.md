@@ -2,7 +2,7 @@
 
 **Um mod cooperativo em desenvolvimento para *Rune Factory: Frontier* (Nintendo Wii), executado no emulador Dolphin.**
 
-Duas pessoas, cada uma na sua cópia do jogo, explorando juntas: cada jogador controla o próprio personagem, vê o outro na tela e compartilha a mesma sessão — em vez de cada um jogar sozinho no seu save.
+Duas pessoas, cada uma na sua cópia do jogo: cada jogador controla o próprio personagem e vê o outro na tela por meio de uma sessão de rede experimental entre as instâncias — **mas cada cópia ainda mantém seu próprio mundo e save** (ainda não há mundo/save único compartilhado).
 
 > ⚠️ **Projeto experimental em desenvolvimento.** Ainda **não existe** uma versão completa pronta para distribuição. O que está demonstrado hoje é descrito com precisão abaixo — sem exageros.
 
@@ -27,7 +27,7 @@ O projeto é uma **prova de conceito em desenvolvimento (Nível 1: presença)**,
 - **Integração automatizada de delta e motion:** execução combinada de movimento por delta, animação nativa, aproximação inicial reduzida, direção e bloqueio da caixa de conversa sobre o parceiro em duas instâncias automatizadas no save experimental `s05` (EV-11j/k/m/n/o).
 - **Menu nativo coordenado (EV-32, automatizado):** abertura e fechamento do menu em cada lado na dupla automatizada (com realocação da arena de caves para `0x80800000`), com suspensão de presença, descarte de comandos antigos, estabilização e retomada conferidos pelo verificador nos registros de memória.
 - **Rollbacks e integridade verificados nas sessões automatizadas:** restauração de patches/regiões de memória e hashes inalterados de `s05` e saves conferidos ao encerramento.
-- **Suíte offline verde:** testes automatizados sem emulador (`1.429 passed` localmente em 27/12/2026; CI limpo verde no último run registrado).
+- **Suíte offline verde:** testes automatizados sem emulador (`1.541 passed` localmente em 27/12/2026 após EV-39..EV-43; o runner CI informou a base anterior com 11 testes dependentes de recursos locais ignorados).
 
 ### Ainda pendente
 

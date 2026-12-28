@@ -167,7 +167,7 @@ permitiu inicialização e retorno em 2/2 sessões isoladas. Restauração
 confirmada. Integração bilateral testada em seguida em EV-32/offline e EV-32/runtime.
 
 **EV-32/offline · C.** `test_menu_dupla_ev32.py` cobre a combinação manual
-`--teclado --mundo --menu-nativo` (e as recusas), o lançador S/M/N sem
+`--teclado --mundo --menu-nativo` (e as recusas), o lançador S/M/N da época (hoje S/M/R/N) sem
 injeção de teclas, os controles M/N e U/O, `JanelaMenu` com RSP/memória
 falsos (patch só na construção do painel; restauração em exceção, perda
 do RSP e PID divergente) e o fluxo com `BarreiraMundo` (pacote em trânsito
@@ -281,7 +281,7 @@ Detalhe e prioridade em `ROADMAP_DO_PRODUTO.md` §3.
 Catálogo de mecânicas e plano de sincronização (proposta em avaliação, sem novas
 evidências e sem valor de decisão aprovada): `PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md`.
 
-## 6. Relógio nativo e modelo temporal (EV-39 até EV-42)
+## 6. Relógio nativo e modelo temporal (EV-39 até EV-43)
 
 > Documento canônico detalhado: [RELOGIO_NATIVO_E_MODELO_TEMPORAL](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md).
 > Auditar o relógio consultando lá; as linhas abaixo são o índice de provas.
@@ -317,7 +317,16 @@ do EV-32 (s05, controles automatizados); exterior jogável segue P.
 
 **EV-42 · C · [Coleta temporal passiva pronta](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md).**
 `coleta_temporal.py` (por PID, somente leitura) cobre os campos exigidos
-(monotônico, PID, quadro, 7 bytes, cena/mapa/fase/modo, controle,
-interação, gerente/painel, transição, contexto, marcas humanas) com
-verificação estática + 30 testes offline. **Não houve coleta real** — os
+(monotônico **absoluto `t_ns`**, `coleta` comum às janelas, `intervalo`
+configurável 10–1000 ms, PID, quadro, 7 bytes, cena/mapa/fase/modo,
+controle, interação, gerente/painel, transição, contexto, marcas humanas)
+com verificação estática + 32 testes offline. **Não houve coleta real** — os
 12 cenários do §17 dependem de sessão autorizada com o jogador.
+
+**EV-43 · C · Fronteiras do modelo temporal.**
+Conferido contra `FUN_80080BE0`/`FUN_8005DF50`: (i) ano 98 satura só o ano e
+cicla estação/semana/dia, logo `ticks` deixa de ser monótono — fail-closed
+em comparar/ajustar/prazo; (ii) `janela_fim_de_dia` (04:58:27–04:59:29) veta
+ajuste/prazo que cruzariam o gatilho 04:59; (iii) exatamente um dia de
+divergência recebe a classe `dia_divergente` e **bloqueia prazo e ajuste**
+(fail-closed deliberado; recuperação é o evento I4). Testes offline;

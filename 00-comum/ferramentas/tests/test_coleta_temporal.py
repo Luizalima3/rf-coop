@@ -63,10 +63,31 @@ def test_fonte_usa_apenas_a_camada_de_leitura():
 
 def test_campos_cobertos_pela_amostra():
     texto = FONTE
-    for exigido in ("t=", "pid", "frame", "calendario", "cena", "mapa", "fase",
-                    "modo", "controle_bit", "interacao", "painel_pronto",
-                    "transicao", "contexto", "marca"):
+    for exigido in ("t=", "t_ns", "coleta", "pid", "frame", "calendario", "cena",
+                    "mapa", "fase", "modo", "controle_bit", "interacao",
+                    "painel_pronto", "transicao", "contexto", "marca", "intervalo"):
         assert exigido in texto, f"campo exigido ausente: {exigido}"
+
+
+def test_carimbo_monotonico_absoluto_e_identificador_comum():
+    """O registro usa time.monotonic_ns() ABSOLUTO e um id de coleta comum —
+    as duas janelas (P1/P2) devem alinhar por t_ns com o mesmo --coleta."""
+    assert "time.monotonic_ns()" in FONTE
+    assert "agora_ns - inicio_ns" in FONTE          # decorrido derivado, não fonte
+    a = ct.id_coleta("sessao-x")
+    b = ct.id_coleta(None)
+    assert a == "sessao-x" and b.isdigit()          # gerado quando omitido
+    assert ct.id_coleta("  ") == ct.id_coleta(None) or ct.id_coleta("  ").isdigit()
+
+
+def test_intervalo_configuravel_e_limitado():
+    assert ct.intervalo_segundos(80) == 0.08
+    assert ct.intervalo_segundos(15) == 0.015        # resolve a fração de ~33 ms
+    assert ct.intervalo_segundos(10) == 0.01
+    assert ct.intervalo_segundos(1000) == 1.0
+    for fora in (9, 1001, "abc", None):
+        with pytest.raises(ValueError):
+            ct.intervalo_segundos(fora)
 
 
 def test_roteiro_cobre_os_doze_cenarios(capsys):
@@ -194,26 +215,29 @@ def test_transicao_conta_mudancas_de_mapa_fase_e_ocupado():
 
 def test_replay_gera_linha_com_marcas_e_estados(tmp_path):
     registros = [
-        {"tipo": "boot", "t": 0.0, "pid": 42},
-        {"tipo": "amostra", "t": 0.1, "pid": 42, "frame": 1502350, "cena": 2,
+        {"tipo": "boot", "t": 0.0, "t_ns": 1000000, "coleta": "c1", "pid": 42},
+        {"tipo": "amostra", "t": 0.1, "t_ns": 1100000, "coleta": "c1", "pid": 42,
+         "frame": 1502350, "cena": 2,
          "mapa": 33, "fase": 7, "ocupado": False, "travas": [0, 0, 0],
          "calendario": [0, 0, 0, 4, 8, 0, 10], "controle_bit": 0,
          "ator": 0x929E48E0, "tipo_gerente": None, "painel": None,
          "painel_pronto": None, "alvo": 0, "interacao": 0, "modo": 4,
          "transicao": 1, "contexto": "LIVRE"},
-        {"tipo": "marca", "t": 1.5, "marca": "menu"},
-        {"tipo": "amostra", "t": 2.0, "pid": 42, "frame": 1502500, "cena": 2,
+        {"tipo": "marca", "t": 1.5, "coleta": "c1", "marca": "menu"},
+        {"tipo": "amostra", "t": 2.0, "t_ns": 2100000, "coleta": "c1", "pid": 42,
+         "frame": 1502500, "cena": 2,
          "mapa": 33, "fase": 7, "ocupado": False, "travas": [0, 0, 0],
          "calendario": [0, 0, 0, 4, 9, 0, 5], "controle_bit": 0,
          "ator": 0x929E48E0, "tipo_gerente": 0x80360478, "painel": 0x80360550,
          "painel_pronto": 0, "alvo": 0, "interacao": 0, "modo": 8,
          "transicao": 1, "contexto": "MENU"},
-        {"tipo": "fim", "t": 3.0, "pid": 42},
+        {"tipo": "fim", "t": 3.0, "t_ns": 3100000, "coleta": "c1", "pid": 42},
     ]
     arquivo = tmp_path / "temporal.jsonl"
     arquivo.write_text("\n".join(json.dumps(r) for r in registros) + "\n", encoding="utf8")
     destino = ct.relatar(arquivo)
     texto = destino.read_text(encoding="utf8")
+    assert "coleta c1" in texto and "t_ns" in texto
     assert "Observação humana · menu" in texto
     assert "LIVRE" in texto and "MENU" in texto
     assert "08:00:10" in texto and "09:00:05" in texto

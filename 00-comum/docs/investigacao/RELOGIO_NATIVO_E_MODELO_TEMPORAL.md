@@ -61,7 +61,7 @@ fração durante uma estação completa bate com `Calendario.ticks`
 | `0x80492820` | Ano | 0–98 (satura; nunca vira 99) | 1 ano = 120 dias ≈ 48 h reais |
 | `0x80492821` | Estação | 0–3 (mod 4) | 1 estação = 30 dias ≈ 12 h |
 | `0x80492822` | Semana | 0–4 | 1 semana = 6 dias |
-| `0x80492823` | Dia | 0–5 | 1 dia = 6 h de relógio útil |
+| `0x80492823` | Dia | 0–5 (o "6" é o tamanho da **semana**, não do dia) | 1 dia de calendário = 24 h de relógio (jogável ≈ 23 h, de 06:00 a 04:59) |
 | `0x80492824` | Hora | 0–23 | 1 h = 60 s reais |
 | `0x80492825` | Minuto | 0–59 | 1 min ≈ 1,0 s real |
 | `0x80492826` | Fração | 0–29 (1/30 de minuto) | 1 fração ≈ 33 ms ≈ 2 quadros |
@@ -130,6 +130,48 @@ O **modo R** substitui o passo 2 no endereço `0x8005E14C`: em vez de exigir
 ponte reabre janelas curtas de tick **dentro da casa** (onde o nativo zera
 `0x80571170`), deixando P2 correr atrás de P1 sem nunca ultrapassá-lo
 (`mundo_coop.prazo_casa`).
+
+### Saturação do ano 98 (conferida contra a rotina nativa)
+
+Em `FUN_80080BE0` **só o ano é saturado** (`if (0x62 < uVar9) uVar9 = 0x62;`);
+estação/semana/dia usam módulos **incondicionais** (`% 4`, `% 5`, `% 6`).
+No último tick do ano 98 (98/3/4/5, 23:59:29 → próxima fração) o ano
+**permanece 98** e os campos voltam a 0/0/0 — o par (ano, campos) **não é
+monótono** a partir daí, e qualquer linearização por `ticks` regresse 120
+dias. Consequências assumidas pelo modelo RF-Coop (EV-43, C):
+
+- `Calendario.ANO_MAX = 98` é a fonte única do limite (a validação recusa 99);
+- `ticks`/`data` são monotônicos **apenas enquanto ano < 98** — documentado;
+- na região saturada `comparar` devolve `datas_distintas` e
+  `ajustar`/`prazo_casa` recusam (**fail-closed**): nenhum mecanismo corrige
+  ou abre janela atravessando o wrap;
+- teste de borda cobre a regressão e os três vetos
+  (`test_saturacao_ano98_*`).
+
+### Janela do gatilho 04:59 (guardas do EV-43)
+
+O gatilho nativo `FUN_8005DF50` dispara em **hora 4, minuto 59** e é
+avaliado **antes** do tick, a cada quadro. Como o ajuste move ±3 frações e
+a janela do modo R avança até 6 quadros (= 3 frações), uma operação a
+partir de **04:58:27** pode cruzar 04:59:00 e disparar a sequência de fim
+de dia no jogo. `mundo_coop.janela_fim_de_dia` marca essa região e
+`ajustar`/`prazo_casa` **recusam qualquer operação enquanto um dos lados
+estiver nela** — a coordenação do fim de dia é tarefa do evento I4, nunca
+do ajuste fino.
+
+### Virada de data com lados em dias distintos (fail-closed deliberado)
+
+`prazo_casa` exige **mesma data**: se P1 cruza 00:00 dentro de casa antes
+de P2, nenhum lado recebe prazo — e o relógio nativo está parado na casa.
+Esse bloqueio é **deliberado** (EV-43, C): abrir janela com datas
+divergentes faria a manhã/dia-end rodar de forma independente em cada
+instância (dia avançado duas vezes, recompensas duplicadas). O caso de
+**exatamente um dia** de diferença recebe a classe `dia_divergente` em
+`comparar` (diagnóstico; também bloqueia). A recuperação é o **evento I4**
+com identidade própria (dormir/desmaio anunciado por P1, confirmado pelos
+dois, manhã executada uma vez) — não implementado, ver §15. O teste
+`test_virada_de_data_bloqueia_e_classifica_como_dia_divergente` fixa o
+contrato.
 
 ## 6. Escala temporal
 
@@ -246,8 +288,9 @@ desses seis sistemas.
 | EV-34..EV-37 | D | Retomada da dupla, recuperação de posição, dupla manual |
 | **EV-39** (novo) | C | Auditoria estática do relógio (§4/§5/§9 deste documento) |
 | **EV-40** (novo) | C (reanálise de D) | Escala temporal e pausa na casa medidas nos registros do EV-22 (§6/§7) |
-| **EV-41** (novo) | D | Modo R em runtime: sessão `1798398259544219200` (PIDs 7196/11172) — verificador completo nos dois lados, incl. `medir_relogio`: 298/296 frações, diferença máx 3/2, 2 pausas de relógio nos menus, retomadas 998/1312 e 512/1313, rollbacks e s05 intacto. Condições: bancada automatizada, casa s05, mesmos limites do EV-32 |
-| **EV-42** (novo) | C | Ferramenta de coleta passiva `coleta_temporal.py` pronta: somente leitura (verificação estática + testes offline); coleta real pendente |
+| **EV-41** (novo) | D | Modo R em runtime: sessão `1798398259544219200` (PIDs 7196/11172) — verificador completo nos dois lados, incl. `medir_relogio`: 298/296 frações, diferença máx 3/2, 2 pausas de relógio nos menus, retomadas 998/1312 e 512/1313, rollbacks e s05 intacto. Condições: bancada automatizada, casa s05, mesmos limites do EV-32; **não atravessou virada de data nem 04:59** |
+| **EV-42** (novo) | C | Ferramenta de coleta passiva `coleta_temporal.py` pronta: somente leitura (verificação estática + testes offline); registra `t_ns` monotônico **absoluto**, identificador comum de coleta (`--coleta`) e intervalo configurável (`--intervalo`, 10–1000 ms; padrão 80 ms — para resolução de fração usar ≤ 15 ms); coleta real pendente |
+| **EV-43** (novo) | C | Contratos de fronteira temporal no modelo: saturação do ano 98 (campos ciclam, `ticks` não é monótono — fail-closed em comparar/ajustar/prazo), janela do gatilho 04:59 (`janela_fim_de_dia` veta ajuste e prazo de 04:58:27 a 04:59:29), classe `dia_divergente` para 1 dia de diferença (bloqueio deliberado; recuperação é o evento I4). Conferido contra `FUN_80080BE0` e `FUN_8005DF50`; testes offline |
 
 Reanálise executada nesta auditoria (scripts pontuais, sem alterar
 coletores): frações×quadros nos 4 JSONL do EV-22; `verificar_dupla_motion`
@@ -342,13 +385,20 @@ runtime (EV-41). O quadro real por camada:
    script de história (EV-22); modo R trata **casa** (12/33), não outras
    interiores/lojas.
 8. **Limite máximo de divergência corrigível**: `ajustar` = 4–180 frações
-   (**6 min de jogo**); modo R (`prazo_casa`) = < 30 frações e mesma data.
-9. **Datas diferentes**: `comparar` → `datas_distintas` ⇒ barreira suspende
-   e correção recusa. **Não existe reconciliação de dia** — a divergência
-   persiste até intervenção manual (limite atual, não um recurso).
-10. **Virada de dia com jogadores em estados distintos**: sem tratamento —
-    o jogador que dormir avança o dia sozinho e o par cai em
-    `datas_distintas` permanente (gap I4 do catálogo).
+   (**6 min de jogo**), **nunca** na janela 04:58:27–04:59:29
+   (`janela_fim_de_dia`); modo R (`prazo_casa`) = < 30 frações, mesma data e
+   mesmo veto de fim de dia.
+9. **Datas diferentes**: `comparar` → `dia_divergente` (exatamente 1 dia) ou
+   `datas_distintas` (mais, incluindo o wrap do ano 98) ⇒ barreira suspende,
+   correção e prazo recusam. **Não existe reconciliação de dia** — a
+   divergência persiste até o evento I4 (§15) ou intervenção manual
+   (limite atual, não um recurso).
+10. **Virada de dia com jogadores em estados distintos**: **fail-closed
+    deliberado** — nenhum lado avança o relógio (o modo R não resolve a
+    virada de data e não deve ser levado a sessões longas sem o evento I4).
+    O jogador que dorme avança o dia sozinho pelo jogo nativo (sono +
+    manhã), e o par cai em `dia_divergente`; o EV-41 não atravessou essa
+    fronteira (mediu ~10 min de jogo).
 11. **Um entra em casa, outro fica fora**: `locais_distintos` ⇒ presença
     suspensa; o relógio do de fora continua correndo e o do de dentro
     para ⇒ a divergência **cresce** enquanto durar (comportamento nativo
@@ -415,12 +465,16 @@ dia (se a reconciliação por eventos falhar, pausar globalmente a janela
 
 ## 16. Casos de teste (offline, executados)
 
-Suíte: **1532 passed** local (27/12/2026, `rf_coop_toolkit` venv), incluindo
-os **62 novos**:
+Suíte: **1541 passed** local (27/12/2026, `rf_coop_toolkit` venv), incluindo
+os **71 novos** desta linha de trabalho:
 
-- `tests/test_relogio_modelo_temporal.py` (32): viradas de
-  minuto/hora/meia-noite/dia/semana/estação/ano; saturação do ano em 98;
-  30 dias/estação e 120/ano; ajuste fora de 4–24 recusado; passo ±3;
+- `tests/test_relogio_modelo_temporal.py` (37): viradas de
+  minuto/hora/meia-noite/dia/semana/estação/ano; **saturação do ano 98**
+  (campos ciclam, regressão do `ticks`, fail-closed nos três mecanismos,
+  `ANO_MAX` fonte única); **janela do fim de dia 04:59** (marca o cruzamento
+  de 3 frações; veta ajuste e prazo nos dois lados); **virada de data com
+  lados distintos** (`dia_divergente`, bloqueio deliberado, recusa de
+  ajuste); 30 dias/estação e 120/ano; ajuste fora de 4–24 recusado; passo ±3;
   teto de 6 min; exigência de exterior/livres; datas distintas recusadas;
   sinal da diferença; `prazo_casa` (P2 nunca passa P1; veto fora do livre);
   canal 700 ms (borda e renovação por quadro); piso da barreira com pacote
@@ -428,13 +482,15 @@ os **62 novos**:
   de todos os contextos (+ assimetria adiantado/atrasado); evento diário
   aplicado uma única vez na retomada; tick nativo reconstruído por uma
   estação monótono.
-- `tests/test_coleta_temporal.py` (30): verificação estática (sem
+- `tests/test_coleta_temporal.py` (34): verificação estática (sem
   `write_bytes`/`Popen`/`patch`/hooks — somente identificadores de código,
   docstrings excluídos; `PROCESS_ACCESS_READ == QUERY|VM_READ`); campos
-  exigidos presentes; roteiro com os 12 cenários; amostra coerente,
+  exigidos, incluindo `t_ns` absoluto, `coleta` e `intervalo`;
+  `id_coleta` (gerado quando omitido) e `intervalo_segundos` (10–1000 ms);
+  roteiro com os 12 cenários; amostra coerente,
   menu+painel, interação, descarte por releitura divergente, contador de
-  transição; replay com marcas humanas; replay não infere cena só pelo
-  relógio parado.
+  transição; replay com marcas humanas e linha do identificador de coleta;
+  replay não infere cena só pelo relógio parado.
 
 Testes que **não** podem rodar offline: qualquer `--*-autorizada` (exigem
 Dolphin + autorização explícita por operação, conforme AGENTS.md).
@@ -442,15 +498,20 @@ Dolphin + autorização explícita por operação, conforme AGENTS.md).
 ## 17. Roteiro de coleta futura (EV-42)
 
 Ferramenta: `00-comum/ferramentas/debug/coleta_temporal.py` — anexa por
-PID explícito a um Dolphin **já aberto** (`--pid`), grava
-`temporal.jsonl` + `temporal_linha.txt` e aceita marcas humanas 1–7.
+PID explícito a um Dolphin **já aberto** (`--pid` ou `--interativo`),
+grava `temporal.jsonl` + `temporal_linha.txt` e aceita marcas humanas 1–7.
+Cada registro carrega `t` (decorrido, leitura humana) e `t_ns`
+(`time.monotonic_ns()` **absoluto**, alinhamento entre janelas) e o
+identificador comum `--coleta`; o passo de amostragem é `--intervalo`
+(ms, 10–1000; padrão 80 — use ≤ 15 para resolver cada fração de ~33 ms).
 Somente leitura (§16). **Não executar sem autorização e sem o jogador
 operando o console.** Um PID por instância; para a dupla, rodar duas
-janelas com os dois PIDs.
+janelas com os dois PIDs e o **mesmo `--coleta`**.
 
 ```powershell
 rf_coop_toolkit\.venv\Scripts\python.exe 00-comum\ferramentas\debug\coleta_temporal.py --roteiro
-rf_coop_toolkit\.venv\Scripts\python.exe 00-comum\ferramentas\debug\coleta_temporal.py --pid <PID> --segundos 300
+rf_coop_toolkit\.venv\Scripts\python.exe 00-comum\ferramentas\debug\coleta_temporal.py --pid <PID_P1> --segundos 300 --intervalo 15 --coleta <id>
+rf_coop_toolkit\.venv\Scripts\python.exe 00-comum\ferramentas\debug\coleta_temporal.py --pid <PID_P2> --segundos 300 --intervalo 15 --coleta <id>
 ```
 
 Cenários (marcas: 1 caminhada, 2 menu, 3 diálogo, 4 início de cena/estado,
@@ -488,7 +549,7 @@ quadro de pausa de tick e nunca inferir cutscene só pelo relógio imóvel.
 - [x] Riscos de viradas e regressões analisados (§14.15/16, §16).
 - [x] Arquitetura recomendada justificada (§15, híbrida B+C).
 - [x] Roteiro de coleta passiva preparado (§17, EV-42), sem execução real.
-- [x] Testes offline relevantes passaram (1532, §16).
+- [x] Testes offline relevantes passaram (1541 após EV-43, §16).
 - [x] Lacunas que exigem coleta real registradas (§7 P, §12, §13).
 
 Pendências explícitas para a próxima tarefa: coleta real dos 12 cenários

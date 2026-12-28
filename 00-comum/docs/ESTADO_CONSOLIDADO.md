@@ -33,7 +33,8 @@
   0 failed, 0 skipped** (inclui os testes adicionais do verificador de menu EV-32).
   EV-37/38 no ambiente local com bloqueio de acesso ao Dolphin, 1.466 testes aprovados.
   Após a auditoria do relógio (EV-39..EV-42): **1.532 passed** local
-  (+62 testes de modelo temporal e da coleta passiva).
+  (+62 testes de modelo temporal e da coleta passiva). Após EV-43:
+  **1.541 passed** local (+9 testes de fronteira/coleta bilateral).
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado
