@@ -437,3 +437,33 @@ Restauração confirmada. A montagem offline de `motion_quadro.py` altera
 apenas as comparações da raiz e cena de EV-49. O instalador comum continua
 recusando as variantes. Sem prova de disponibilidade contínua, monitor
 nativo rearmado ou controle visual, manter a retomada fora do modo normal.
+
+**EV-51 · D (manual, modo L) · Movimento humano independente e simultâneo.**
+Sessão `1798424961824854300` (PIDs 26460/30056), lançador modo **L**
+(`--teclado --nivel1`, 150 s, sem menus), controles humanos nas duas
+cópias temporárias. O verificador completo aprovou os dois lados:
+58/61 consumos de motion, 15/18 ciclos com retorno ao repouso,
+252/246 passos simultâneos (129 quadros em sentidos opostos),
+723 deltas por lado, correlação X 0,9992/0,9998, mediana X 0 e p95 XZ
+18,0 unidades sem compensação, direção dentro de 1° em 392/383 amostras,
+vínculos de conversa 727/727 sem seleção do parceiro e rollbacks/s05
+conferidos. Uma primeira corrida manual na mesma sequência
+(`1798424726799464800`) teve posição/direção aprovadas, mas falhou nos
+ciclos de P2 e no movimento simultâneo — registrada como parcial.
+**Pendente:** a confirmação visual do operador (deslizamento, chegada e
+cadência na imagem) ainda não foi transcrita; sem ela, E3 não fecha.
+
+**EV-52 · D (manual, modo M) · Menu nativo humano em dupla.**
+Sessão `1798425740039260400` (PIDs 35832/33048), lançador modo **M**
+(120 s), menus separados de P1 e P2, parceiro parado durante o menu do
+outro. Verificador completo aprovou os dois lados: 474 amostras de menu
+por lado, uma retomada com pacote novo por lado confirmando posição em
+0,53/0,58 s (pico 0,0), 405 deltas, correlação X ≥ 0,9993, mediana X 0 e
+p95 18,0, direção dentro de 1° em 119/141 amostras, nenhum parceiro
+selecionado e rollbacks/s05 conferidos. Tentativas intermediárias:
+`1798425164259214200` concluiu os menus mas falhou nos critérios de
+movimento do verificador (sem movimento independente fora dos menus);
+`1798425331582706300` foi interrompida aos ~98 s (menus e retomadas
+medidos, sem limpeza nos logs; cópias temporárias encerradas à parte e
+hash do s05 reconferido intacto). **Pendente:** percepção visual da
+demora após o menu e do fundo parado (pausa nativa de fase em EV-44).

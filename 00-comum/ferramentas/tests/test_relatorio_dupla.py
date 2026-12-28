@@ -27,6 +27,11 @@ def test_aviso_tempo_restante_distingue_nivel1_de_menu():
         0, "tempo_restante", dict(segundos=30))
 
 
+def test_aviso_roteiro_nivel1():
+    texto = rel.aviso(0, "roteiro_nivel1", dict(etapa="Simultaneo oposto"))
+    assert "Roteiro do Nível 1" in texto and "Simultaneo oposto" in texto
+
+
 def test_fundo_distingue_movimento_local_do_parceiro():
     log = [dict(tipo="rx", mundo="menu", contexto_local="LIVRE", coerente=True,
                 frame=i, pose="a", pos_local=[i*5, 0, 0], xyz=[1, 0, 0]) for i in range(3)]

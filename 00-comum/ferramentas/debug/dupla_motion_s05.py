@@ -145,7 +145,26 @@ class Lado:
         if self.nivel1:
             duracao = 150
         avisos = [10, 30] if manual and (self.menu or self.nivel1) and self.lado == 0 else []
+        roteiro = ([35, 75, 110] if self.nivel1 else [30, 65, 90] if self.menu else []) \
+            if manual and self.lado == 0 else []
         while time.monotonic() - inicio < duracao:
+            while roteiro and time.monotonic() - inicio >= roteiro[0]:
+                marco = roteiro.pop(0)
+                if self.nivel1:
+                    etapa = ("P2 sozinho: mova P2 e pare 3 vezes, P1 parado."
+                             if marco == 35 else
+                             "Simultaneo oposto: P1 e P2 juntos em sentidos contrarios, "
+                             "por alguns segundos, repetindo."
+                             if marco == 75 else
+                             "Alternem: cada um anda sozinho e para; depois juntos de novo.")
+                else:
+                    etapa = ("Fora dos menus: cada um anda/corre sozinho, inverte e para."
+                             if marco == 30 else
+                             "Menus separados: um de cada vez; durante o menu do parceiro, fique parado."
+                             if marco == 65 else
+                             "Fechem os menus, aguardem a retomada e movam/parem de novo. "
+                             "Nao fechem esta janela: a sessao termina sozinha.")
+                log("roteiro_nivel1", etapa=etapa)
             if avisos and inicio + duracao - time.monotonic() <= avisos[-1]:
                 log("tempo_restante", segundos=avisos.pop(),
                     etapa="nivel1" if self.nivel1 else "menu")

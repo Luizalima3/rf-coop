@@ -9,6 +9,8 @@ from verificar_dupla_motion import medir_delta, medir_menu, medir_relogio, verif
 
 def aviso(lado, tipo, campos):
     jogador = f"P{lado+1}"
+    if tipo == "roteiro_nivel1":
+        return f"P{lado+1} | Roteiro do Nível 1: {campos['etapa']}"
     if tipo == "tempo_restante":
         if campos.get("etapa") == "nivel1":
             return (f"Faltam {campos['segundos']} segundos. Complete as inversões "

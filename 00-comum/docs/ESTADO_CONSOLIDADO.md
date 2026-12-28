@@ -14,6 +14,12 @@
 - **E6 · Proposta de distribuição**. [Estudo comparativo](DISTRIBUICAO_RF_COOP.md)
   ampliado com análise do descritor JSON do Dolphin, dependências locais
   e cinco provas propostas. Formato de patch e entrega pública ainda em aberto.
+- **EV-51/52 · Nível 1 manual (técnico)**. Modo L (150 s, sem menus) e
+  modo M (120 s, menus separados) passaram no verificador completo nos
+  dois lados: ciclos/simultaneidade e menus/retomadas comprovados por
+  telemetria, sem seleção do parceiro e com rollbacks/s05 intactos.
+  Falta apenas transcrever a confirmação visual do operador para fechar
+  o critério de E3. [Detalhes e limites](MAPA_DE_EVIDENCIAS.md#nível-1--controle-e-retorno).
 - **EV-50 · Comunicação após a porta**. Duas duplas s05 trocaram posição,
   direção e animação em sessões UDP separadas por reencontro. Apenas um
   sentido recebeu corrida. A sonda não movimenta o parceiro. As variantes
@@ -58,7 +64,8 @@
   Após a auditoria do relógio (EV-39..EV-42): **1.532 passed** local
   (+62 testes de modelo temporal e da coleta passiva). Após EV-43:
   **1.541 passed** local (+9 testes de fronteira/coleta bilateral). Após a
-  preparação offline do modo L manual do Nível 1: **1.558 passed** local.
+  preparação offline do modo L manual do Nível 1: **1.558 passed** local;
+  após os lembretes cronometrados das corridas manuais: **1.559 passed**.
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado
