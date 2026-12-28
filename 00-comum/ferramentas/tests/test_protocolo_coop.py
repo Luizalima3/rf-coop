@@ -72,6 +72,36 @@ def test_receptor_rejeita_atrasado():
     assert r.aceitar(_pacote(timestamp_ms=1000_000 - 100, seq=2)) is not None
 
 
+def test_lan_ignora_skew_do_relogio_remoto_mas_expira_local():
+    # Outra maquina: timestamp de parede do remetente 60 s atras do destino.
+    # No modo LAN padrao isso seria 'atrasado'; com ignorar_timestamp_remoto
+    # vale apenas o relogio LOCAL (monotonico) de recepcao.
+    agora = [1000.0]
+    r = pc.Receptor(SESSAO, jogador_local=0, max_idade_ms=700,
+                    relogio=lambda: agora[0], ignorar_timestamp_remoto=True)
+    assert r.aceitar(_pacote(timestamp_ms=1_000_000 - 60_000)) is not None
+    assert r.remoto() is not None
+    assert r.aceitar(_pacote(seq=2, timestamp_ms=1_000_000 + 60_000)) is not None
+    agora[0] += 0.8
+    assert r.remoto() is None  # frescura local continua valendo
+
+
+def test_lan_mantem_ordem_e_deduplicacao_por_sequencia():
+    r = pc.Receptor(SESSAO, jogador_local=0, max_idade_ms=700,
+                    relogio=lambda: 1000.0, ignorar_timestamp_remoto=True)
+    assert r.aceitar(_pacote(seq=5, timestamp_ms=123)) is not None
+    assert r.aceitar(_pacote(seq=5, timestamp_ms=999_999_999)) is None
+    assert r.aceitar(_pacote(seq=4, timestamp_ms=999_999_999)) is None
+    assert r.rejeitados["ordem"] == 2 and r.rejeitados["atrasado"] == 0
+
+
+def test_padrao_continua_rejeitando_skew():
+    r = pc.Receptor(SESSAO, jogador_local=0, max_idade_ms=700,
+                    relogio=lambda: 1000.0)
+    assert r.aceitar(_pacote(timestamp_ms=1_000_000 - 60_000)) is None
+    assert r.rejeitados["atrasado"] == 1
+
+
 def test_remoto_expira_sem_pacotes():
     agora = [1000.0]
     r = pc.Receptor(SESSAO, jogador_local=0, max_idade_ms=500,

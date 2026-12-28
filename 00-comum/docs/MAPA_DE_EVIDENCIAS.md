@@ -473,3 +473,19 @@ hash do s05 reconferido intacto). **Confirmação visual do operador:** o
 fundo parado do menu pareceu aceitável (coerente com a pausa nativa de
 fase medida em EV-44); não há registro separado de reclamação sobre a
 demora de retomada, medida em 0,53/0,58 s pelo verificador.
+
+**EV-53 · C · Preparação LAN (sem segundo PC).** O `Receptor` ganhou o modo
+opt-in `ignorar_timestamp_remoto` + relógio local monotônico: sem segundo
+PC, dois relógios de parede divergentes rejeitavam todo pacote
+(`atrasado`); no modo LAN a frescura usa só o relógio de recepção e a
+ordem por sequência. `endpoint_coop.py --lan` liga o modo e exige
+bind/peer não-loopback e `--sessao-id` comum (casa continua loopback-only).
+Prova local: 3 datagramas RFCP entre sockets pela interface LAN da mesma
+máquina (origem não-loopback) aceitos com skew simulado de 60 s; suíte
+offline verde. **Ainda falta para LAN real:** rodar um endpoint por PC
+(o harness `dupla_motion_s05` só lança duas cópias na mesma máquina),
+trocar o id de sessão fora de banda, liberar UDP bidirecional/firewall
+(sem NAT: peer IP:porta exatos), medir latência/jitter reais e decidir o
+`max_idade_ms` (700 ms do harness é apertado; endpoint usa 2000 ms).
+O timestamp de saída continua no relógio de parede do remetente (só
+ordenação interna do epoch) — salto de NTP no remetente é risco residual.

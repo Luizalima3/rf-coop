@@ -34,6 +34,21 @@ def _msg(seq=1):
         xyz=(1.0, 2.0, 3.0), timestamp_ms=1_000_000))
 
 
+@pytest.mark.parametrize("argv", [
+    ["--pid", "1", "--jogador", "0", "--port", "40001", "--peer-port", "40002",
+     "--lan"],                                            # loopback + sem sessao
+    ["--pid", "1", "--jogador", "0", "--port", "40001", "--peer-port", "40002",
+     "--lan", "--bind", "0.0.0.0", "--peer", "192.0.2.10"],  # sem sessao-id
+    ["--pid", "1", "--jogador", "0", "--port", "40001", "--peer-port", "40002",
+     "--lan", "--casa", "--bind", "0.0.0.0", "--peer", "192.0.2.10",
+     "--sessao-id", "x"],                                # casa e loopback-only
+])
+def test_cli_lan_recusa_configuracao_invalida_sem_tocar_dolphin(argv):
+    with pytest.raises(SystemExit) as erro:
+        ep.main(argv)
+    assert erro.value.code == 2
+
+
 def test_metricas_nao_confundem_ciclos_com_pacotes():
     m = ep.Metricas()
     m.aceitar(_msg(5), agora=100.0)

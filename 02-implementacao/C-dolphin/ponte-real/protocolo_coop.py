@@ -182,7 +182,8 @@ class Receptor:
     'Valida datagramas e mantém uma pequena janela temporal de estados.'
 
     def __init__(self, sessao: bytes, jogador_local: int, max_idade_ms: int = 2000,
-                 relogio=time.time, *, modo: str = 'v1', epoch=None):
+                 relogio=time.time, *, modo: str = 'v1', epoch=None,
+                 ignorar_timestamp_remoto: bool = False):
         if len(sessao) != 16:
             raise ProtocoloErro('sessao deve ter 16 bytes')
         if jogador_local not in JOGADORES:
@@ -197,6 +198,11 @@ class Receptor:
         self.jogador_local = jogador_local
         self.max_idade_ms = max_idade_ms
         self.relogio = relogio
+        # LAN (opt-in): o timestamp_ms do remetente vem de OUTRO relógio de
+        # parede; comparar os dois rejeita tudo com skew > max_idade_ms.
+        # Nesse modo a frescura usa só o relógio LOCAL de recepção (o chamador
+        # deve passar time.monotonic) e a ordem continua valendo pela seq.
+        self.ignorar_timestamp_remoto = bool(ignorar_timestamp_remoto)
         self.modo = modo
         self.epoch = epoch
         self.ultimo_seq = -1
@@ -278,11 +284,12 @@ class Receptor:
                 and not _sequencia_mais_nova(msg.seq, self.ultimo_seq)):
             self.rejeitados['ordem'] += 1
             return None
-        agora_ms = int(self.relogio() * 1000)
-        if (agora_ms - msg.timestamp_ms > self.max_idade_ms
-                or (self.modo == 'v3' and msg.timestamp_ms > agora_ms)):
-            self.rejeitados['atrasado'] += 1
-            return None
+        if not self.ignorar_timestamp_remoto:
+            agora_ms = int(self.relogio() * 1000)
+            if (agora_ms - msg.timestamp_ms > self.max_idade_ms
+                    or (self.modo == 'v3' and msg.timestamp_ms > agora_ms)):
+                self.rejeitados['atrasado'] += 1
+                return None
         if self.epoch is not None:
             self.epoch.confirmar_campos(
                 msg.sessao, msg.jogador, msg.geracao_cena, msg.geracao_ator,
@@ -303,7 +310,7 @@ class Receptor:
             return None
         if (self.relogio() - self.recebido_em) * 1000 > self.max_idade_ms:
             return None
-        if self.modo == 'v3':
+        if self.modo == 'v3' and not self.ignorar_timestamp_remoto:
             idade = int(self.relogio() * 1000) - self.ultimo.timestamp_ms
             if not 0 <= idade <= self.max_idade_ms:
                 return None

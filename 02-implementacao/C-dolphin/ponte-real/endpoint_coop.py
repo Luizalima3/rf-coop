@@ -617,6 +617,10 @@ def main(argv=None) -> int:
     versao.add_argument("--epoch-v2", action="store_true",
                    help="experimental: filtra pacotes V2 por geracao de cena/ator; "
                         "modo seguro bloqueia continuidade presumida")
+    p.add_argument("--lan", action="store_true",
+                   help="outra maquina: relogio local monotonico e nenhuma "
+                        "comparacao com o timestamp de parede do peer "
+                        "(exige --bind/--peer nao-loopback; verMapa EV-53)")
     p.add_argument("--casa", action="store_true", help="aproximacao local no estado s05")
     p.add_argument("--raiz-exterior", type=lambda s: int(s, 0))
     p.add_argument("--ate-porta", action="store_true")
@@ -631,8 +635,10 @@ def main(argv=None) -> int:
                                         or a.raiz_exterior in (0x929FC940, 0x92A07FC0)):
         p.error("Raiz externa invalida ou fora do modo local")
     if a.casa and (a.epoch_v2 or a.interpolacao_atraso_ms or not a.conducao or a.slot != 0 or a.peer != "127.0.0.1"
-                   or a.bind != "127.0.0.1" or not a.sessao_id):
+                   or a.bind != "127.0.0.1" or not a.sessao_id or a.lan):
         p.error("--casa exige conducao, slot 0, sessao e loopback")
+    if a.lan and (a.bind == "127.0.0.1" or a.peer == "127.0.0.1" or not a.sessao_id):
+        p.error("--lan exige --bind/--peer nao-loopback e --sessao-id comum")
     if a.interpolacao_atraso_ms < 0:
         p.error("--interpolacao-atraso-ms deve ser >= 0")
     if a.max_pacotes_ciclo < 1:
@@ -653,6 +659,8 @@ def main(argv=None) -> int:
     sock.settimeout(0.01)
     marca = MarcaEpoch() if com_epoch else None
     receptor = pc.Receptor(sessao, a.jogador, max_idade_ms=a.max_idade_ms,
+                           relogio=time.monotonic if a.lan else time.time,
+                           ignorar_timestamp_remoto=a.lan,
                            modo="v3" if a.motion_v3 else "v2" if a.epoch_v2 else "v1", epoch=marca)
     rastreador = RastreadorGeracoes() if com_epoch else None
     metricas = Metricas()
