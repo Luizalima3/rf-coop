@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-120
+# Coleta e inventário | EV-38 e EV-69 a EV-121
+
+## EV-121
+
+### E5/B4 · Construtor-base partilha a vtable da auxiliar; tabelas de registro são de código
+
+Hipótese do §6. A cadeia de construção do objeto de mão e as tabelas passadas ao registro da auxiliar têm conteúdo identificável por leitura estática.
+
+**Cadeia de construção.** O construtor-base `0x800D6BC8` chama a inicialização da superclasse (`0x80070854`), instala temporariamente a vtable `0x80355CD0` — a mesma da estrutura auxiliar da EV-112 — e zera `+0x7C`. O construtor derivado `0x800D5C2C` então sobrescreve a vtable com `0x80355C70` e zera dono/tipo/auxiliar/`+0xA8`. No corpo de criação, `+0x7C` só vira 1 depois do anexar bem-sucedido, coerente com o gabarito final do plano.
+
+**Tabelas de registro.** Os endereços passados a `0x8007B03C` pelo registro da auxiliar (`0x803714CC` para categoria 0, `0x803714F4` para categoria 1, conforme a EV-119) contêm, no DOL, sequências de ponteiros de código (`0x800B24B0…` e `0x800661DC…`), não instâncias. Além de argumento-tabela dessa chamada, nenhum papel adicional é afirmado para esses endereços.
+
+**Plano atualizado.** A pendência de construção passa a nomear a cadeia base→derivado. Suíte offline com **1.850 aprovações**; nenhuma escrita ou chamada foi feita.
 
 ## EV-120
 

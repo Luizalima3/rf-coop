@@ -23,7 +23,8 @@ VETOR_GLOBAL = 0x804890C8  # lis/addi em 0x8006BAEC/0x8006BB08 da criação
 SINAL = dict(fase="na_mao", codigo=127, quantidade=1, atributo=1)
 
 PENDENCIAS_CRIACAO = (
-    "alocar 184 bytes pelo allocator do jogo (0x80040DB8)",
+    "alocar 184 bytes pelo allocator do jogo (0x80040DB8) e construir "
+    "(0x800D6BC8 base vtable 0x80355CD0 +0x7C=0, depois 0x800D5C2C vtable final)",
     "instanciar via 0x800D5D30(objeto, 127, retorno_slot40_do_dono "
     "(= *(dono+0x70), a raiz do modelo), vetor_global, "
     "atributo=1, quantidade=1) (wrapper virtual 0x80221CA8, slot 16 da "

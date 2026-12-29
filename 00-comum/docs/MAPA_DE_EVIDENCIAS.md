@@ -619,6 +619,8 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-121 · E5 (C estático e offline, P runtime)**. O [construtor-base](investigacao/COLETA_E_INVENTARIO.md#ev-121) `0x800D6BC8` instala a vtable `0x80355CD0` (partilhada com a auxiliar) e zera `+0x7C` antes do derivado `0x80355C70`; as tabelas do registro contêm ponteiros de código no DOL, sem papel adicional afirmado.
+
 **EV-120 · E5 (C estático e offline, P runtime)**. A [associação da auxiliar](investigacao/COLETA_E_INVENTARIO.md#ev-120) está fechada: objeto em `aux+0x20`, categoria 1/modo 2/tamanho 64/flag via `0x800CE5B4`, sub-objeto com a primeira linha do modelo do dono e `+0x04=1`. Gabaritos do plano atualizados.
 
 **EV-119 · E5 (C estático e offline, P runtime)**. [Slot 40/slot 19/registro](investigacao/COLETA_E_INVENTARIO.md#ev-119): o slot 40 do dono retorna `*(dono+0x70)`; o slot 19 grava escala 1,75 em `+0x1C..+0x24`, limpa a flag da auxiliar e zera `+0xA8` (incluído no gabarito); `0x800CF688` registra a auxiliar por categoria `aux+0x04`. O global do vetor é montado em 54 pontos do executável.
