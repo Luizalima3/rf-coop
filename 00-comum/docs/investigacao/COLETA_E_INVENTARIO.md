@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-113
+# Coleta e inventário | EV-38 e EV-69 a EV-114
+
+## EV-114
+
+### E5/B4 · Constante TOC resolvida e escritor do estado 2 ausente no DOL inteiro
+
+Hipótese do §6. A constante float da inicialização do sub-objeto pode ser resolvida pelo registrador TOC do `_start`, e o estado `+0x98=2` tem um escritor direto em alguma parte do executável. Critério: endereço calculado a partir das instruções de `_start` e valor lido na seção correspondente do DOL; varredura completa de escritores com carga imediata de 2.
+
+**Constante resolvida.** O `_start` (`0x8000403C`) inicializa `r2` em `0x80004224` (`lis`/`ori`: `0x80579E40`) e `r13` em `0x80578628`. A carga `lfs 0,-27984(2)` de `0x800D290C` resolve para `0x805730F0`, na seção 14 do DOL (arquivo `0x39A900`, base `0x80571E40`), onde o valor lido é **`0.0`**, cercado pelas constantes `π/2`, `0`, `π` típicas do pool de constantes. O gabarito do sub-objeto em [objeto_remoto_s05.py](../../ferramentas/debug/objeto_remoto_s05.py) passa a registrar os quatro floats como `0.0` provados, com teste que relê o DOL (ignorado onde o executável não existe).
+
+**Estado 2.** Varredura de todos os `stw reg,152(...)` do executável precedidos por `li reg,2` em até seis instruções: **nenhuma ocorrência**. Combinado à EV-113 (na região da classe só são escritos 0, 1 e 3), o estado 2 não tem escritor direto localizado; pode nascer de valor computado, cópia de estrutura ou nem existir para o item de mão. Permanece registrado como pendência sem significado atribuído — o plano nunca emite esse estado.
+
+**Evidência e limite.** Somente leitura do executável local. Suíte offline com **1.848 aprovações**. O vetor de instanciação continua dependendo de captura de spawn real em runtime autorizado.
 
 ## EV-113
 

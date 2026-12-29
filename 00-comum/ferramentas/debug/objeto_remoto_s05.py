@@ -53,6 +53,7 @@ class PlanoObjeto:
     pendencias: tuple
     campo_mao_dono: int | None = None
     auxiliar: dict = None
+    sub_objeto: dict = None
 
 
 @dataclass(frozen=True)
@@ -73,7 +74,7 @@ def _eh_ponteiro_memoria(valor):
 
 def _recusa(motivo, campo_mao_dono=None):
     return PlanoObjeto(False, (motivo,), {}, None, None, None,
-                       PENDENCIAS_CRIACAO, campo_mao_dono, {})
+                       PENDENCIAS_CRIACAO, campo_mao_dono, {}, {})
 
 
 def planejar(ler, sinal=SINAL):
@@ -131,8 +132,12 @@ def planejar(ler, sinal=SINAL):
     # +0x20/+0x3C zerados na inicialização; +0x0C é a flag de anexo
     # (0 anexado, 1 desanexado) e +0x24 um sub-objeto inicializado à parte.
     auxiliar = {0x00: 0x80355CD0, 0x0C: 0, 0x20: 0, 0x3C: 0}
+    # Sub-objeto em auxiliar+0x24 (0x800D290C): vtable 0x80355BD0,
+    # +0x04 zerado e a constante 0.0 (TOC r2=0x80579E40, -27984 ->
+    # 0x805730F0 na seção 14 do DOL) repetida em +0x08..+0x14.
+    sub_objeto = {0x00: 0x80355BD0, 0x04: 0, 0x08: 0.0, 0x0C: 0.0, 0x10: 0.0, 0x14: 0.0}
     return PlanoObjeto(True, (), campos, escala, composta, volume,
-                       PENDENCIAS_CRIACAO, campo_mao, auxiliar)
+                       PENDENCIAS_CRIACAO, campo_mao, auxiliar, sub_objeto)
 
 
 def planejar_descarte(ler, objeto):

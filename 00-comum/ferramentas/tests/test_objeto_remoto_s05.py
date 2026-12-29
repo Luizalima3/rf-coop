@@ -30,6 +30,20 @@ def base():
     return dados
 
 
+def test_constante_toc_do_sub_objeto_no_dol():
+    import pytest
+    dol = (Path(__file__).resolve().parents[3]
+           / "01-engenharia-reversa/executavel/sys/main.dol")
+    if not dol.exists():
+        pytest.skip("executável local ausente")
+    dados = dol.read_bytes()
+    # r2 = 0x80579E40 (lis/ori em 0x80004224); lfs 0,-27984(2) -> 0x805730F0.
+    alvo = 0x80579E40 - 27984
+    secoes = list(zip(*(struct.unpack_from(">18I", dados, i) for i in (0, 72, 144))))
+    off = next(o + alvo - b for o, b, t in secoes if b <= alvo < b + t)
+    assert struct.unpack_from(">f", dados, off)[0] == 0.0
+
+
 def test_plano_positivo_campos_do_jogo():
     dados = base()
     plano = remoto.planejar(dados.get)
@@ -48,6 +62,8 @@ def test_plano_positivo_campos_do_jogo():
     assert any("0x8007095C" in p for p in plano.pendencias)
     assert any("0x800D5D30" in p for p in plano.pendencias)
     assert plano.auxiliar == {0x00: 0x80355CD0, 0x0C: 0, 0x20: 0, 0x3C: 0}
+    assert plano.sub_objeto == {0x00: 0x80355BD0, 0x04: 0, 0x08: 0.0,
+                                0x0C: 0.0, 0x10: 0.0, 0x14: 0.0}
     assert any("0x80355BD0" in p for p in plano.pendencias)
     assert any("64 bytes" in p and "+0xA4" in p for p in plano.pendencias)
 
