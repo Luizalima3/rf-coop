@@ -619,6 +619,8 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-124 · E5 (C estático e offline, P runtime)**. O [pool do allocator](investigacao/COLETA_E_INVENTARIO.md#ev-124) é heap Metrowerks em `0x80468DA8` (`MWrk`/`MWor`, idêntico nos s05) despachado por tabela SDA com lazy-init; a alocação do objeto remoto chama o allocator sob pausa, nunca varre o heap à mão.
+
 **EV-123 · E5 (C offline, P runtime)**. O [aplicador do plano](investigacao/COLETA_E_INVENTARIO.md#ev-123) grava e verifica a imagem completa (objeto+auxiliar) sobre memória abstrata, com rollback em falha e descarte com deslinke conferido; alocação de nó, instanciação do modelo e chamadas ao jogo seguem pendências de execução autorizada.
 
 **EV-122 · E5 (C estático e offline, P runtime)**. Os [defaults da superclasse](investigacao/COLETA_E_INVENTARIO.md#ev-122) são código vazio 744 e bytes 1/1 (sobrescritos na instanciação), e o slot 0 `0x800D5C7C` devolve o bloco de 184 bytes ao pool — ciclo de vida completo por leitura estática, incluído nas pendências de descarte.

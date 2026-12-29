@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-123
+# Coleta e inventário | EV-38 e EV-69 a EV-124
+
+## EV-124
+
+### E5/B4 · Pool do allocator é heap MWrk despachado por tabela SDA
+
+Hipótese do §6. A alocação dos 184 bytes do objeto remoto deve reutilizar o allocator do jogo; o descritor do pool e o despacho são identificáveis por leitura estática e dos s05.
+
+**Despacho.** O allocator `0x80040DB8(poolsel, tamanho, a5, a6)` consulta o byte de inicialização em `r13-30240` (`0x80571008`; zero ⇒ `0x80040F88` inicializa) e resolve o pool pela tabela SDA em `r13-30248` (`0x80571000 + sel*4`), delegando ao worker `0x8003B0DC`. No corpo de criação, o seletor vem do primeiro word do descritor e o pool concreto é `0x80468DA8` (retornado por `0x8006BB94`).
+
+**Descritor.** Em `0x80468DA8` os dois s05 são idênticos no trecho lido: `+0x00=1`, `+0x04=0x180000`, magias `MWrk` em `+0x0C` e `MWor` em `+0x18`, ponteiros de blocos em `+0x24..` — heap Metrowerks, não uma free-list simples. Varredura manual de blocos livres sobre essa estrutura está descartada: o passo de runtime chama o allocator sob pausa e captura o retorno, como o jogo faz.
+
+**Plano atualizado.** A pendência de alocação nomeia o pool e a proibição de varredura; um teste confere as magias no s05 local (ignorado onde ele não existe). Suíte offline com **1.853 aprovações**; nenhuma escrita ou chamada foi feita.
 
 ## EV-123
 

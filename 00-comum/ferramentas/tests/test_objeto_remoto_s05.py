@@ -92,6 +92,20 @@ def test_endereco_do_vetor_na_criacao_do_dol():
     assert 0x80490000 - 28472 == remoto.VETOR_GLOBAL
 
 
+def test_pool_mwrk_nos_s05():
+    import pytest
+    import auditar_item_s05 as audit
+    caminho = (audit.RAIZ
+               / "01-engenharia-reversa/executavel/sys/main.dol")
+    s05 = (audit.RAIZ / "02-implementacao/C-dolphin/perfis/dolphin3/StateSaves/RUFEMV.s05")
+    if not caminho.exists() or not s05.exists():
+        pytest.skip("referências locais ausentes")
+    ler = audit.abrir(s05.read_bytes(), 3)
+    assert ler(0x80468DB4) == 0x4D57524B  # "MWrk"
+    assert ler(0x80468DC0) == 0x4D576F72  # "MWor"
+    del ler
+
+
 def test_plano_positivo_campos_do_jogo():
     dados = base()
     plano = remoto.planejar(dados.get)
@@ -109,6 +123,7 @@ def test_plano_positivo_campos_do_jogo():
     assert plano.volume is not None
     assert any("0x80040DB8" in p for p in plano.pendencias)
     assert any("0x800D6BC8" in p for p in plano.pendencias)
+    assert any("0x80468DA8" in p for p in plano.pendencias)
     assert any("0x8007095C" in p for p in plano.pendencias)
     assert any("0x800D5D30" in p for p in plano.pendencias)
     assert any("slot 16" in p for p in plano.pendencias)

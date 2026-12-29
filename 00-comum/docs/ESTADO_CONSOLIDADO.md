@@ -11,6 +11,8 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-124 · Nível 2, E5**. [Pool do allocator mapeado](investigacao/COLETA_E_INVENTARIO.md#ev-124): heap Metrowerks (`MWrk`/`MWor` em `0x80468DA8`, idêntico nos s05) despachado pela tabela SDA `0x80571000` com lazy-init em `0x80571008`. Alocação de runtime chama o allocator sob pausa — varredura manual de blocos descartada. Suíte em **1.853 passed**.
+
 - **EV-123 · Nível 2, E5**. [Aplicador do plano](investigacao/COLETA_E_INVENTARIO.md#ev-123): `aplicar`/`descartar` sobre memória abstrata com recusas antes de escrever, verificação por releitura e rollback integral; cadeia de descarte confirmada (deslinke com único chamador em `0x800D6114`). Não aloca nó nem instancia modelo — execução continua pendência autorizada. Suíte em **1.852 passed**.
 
 - **EV-122 · Nível 2, E5**. [Defaults e destrutor](investigacao/COLETA_E_INVENTARIO.md#ev-122): a superclasse grava código vazio 744 e bytes 1/1 (sobrescritos na instanciação); o slot 0 (`0x800D5C7C`) é o destrutor que devolve o bloco de 184 bytes ao pool. Ciclo de vida completo mapeado por leitura estática.
