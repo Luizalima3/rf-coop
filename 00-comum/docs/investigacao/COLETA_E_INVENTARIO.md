@@ -1,4 +1,177 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-97
+# Coleta e inventário | EV-38 e EV-69 a EV-107
+
+## EV-107
+
+### E5/B4 · Comparação antes e depois de guardar
+
+A hipótese é que a presença das duas listas exclusivas da EV-106 varie com a mão e que uma mudança de pose por si só não produza o mesmo resultado. Para comparar duas gravações RUFEMV v6 de um quadro, executar na raiz com os caminhos locais na ordem indicada.
+
+```
+python 00-comum/ferramentas/debug/vinculo_item_s05.py --comparar-mao ocupada.dff livre.dff
+```
+
+O operador informa as condições. Registrar a mão com a EV-104 e manter personagem, área e câmera comparáveis. O relatório identifica os arquivos por SHA-256. Exige três blocos únicos do corpo na ordem esperada em cada quadro, par exclusivo e ordenado do 127 somente no primeiro, sem sobreposição com o corpo. Se faltar contraste, o comando retorna 1 e lista os motivos. Conferir o vínculo e o despacho antes de interpretar ausências. Mesmo um contraste positivo requer confirmação visual e identificação do portador.
+
+Nos perfis 1 e 3, usar parado e andando da T112 como se fossem ocupada e livre retornou 1 por `ocupada_item_ausente`, como esperado. Cada uma das sete variantes no segundo quadro também acusou controle do corpo incompleto. São oito pares negativos por perfil. O positivo continua sintético. Passaram 275 testes offline e 10 UDP locais.
+
+## EV-106
+
+### E5/B4 · Outro item pode produzir a mesma correspondência?
+
+A identificação da EV-105 depende da especificidade das listas. Para testar a hipótese de reutilização, procurar cada bloco completo dentro de cada lista gráfica do catálogo, inclusive como parte de uma lista maior. Exigir que o conjunto de códigos de cada bloco contenha somente 127. Em caso de compartilhamento, suspender a identificação isolada e cruzar com o vínculo da EV-104.
+
+Nos s05 dos perfis 1 e 3, cada varredura percorreu 744 entradas HXGB, das quais 703 têm uma geometria e 41 têm duas. Em 785 geometrias e 923 listas por perfil, os blocos de 640 e 128 bytes apareceram somente no código 127. Isso refuta o compartilhamento dentro das listas examinadas. A comparação não cobre outros recursos da cena, comandos que cruzam limites entre listas ou outras versões do jogo. Ainda falta observar o item em mão no FIFO e na imagem.
+
+O comando da EV-105 com `--fifo` ou `--captura` inclui `catalogo.candidatos` e o controle `listas_exclusivas`. Descritores incompatíveis interrompem a análise. Passaram 264 testes offline e 10 UDP locais, incluindo compartilhamento sintético e seis falhas de estrutura.
+
+## EV-105
+
+### E5/B4 · As listas do item chegam ao quadro?
+
+O vínculo da EV-104 deixa em aberto o envio da geometria. Hipótese do §6. Se o jogo enviar as duas listas sem transformação, será possível localizar os blocos de 640 e 128 bytes uma vez cada, nessa ordem, com o item na mão e verificar seu desaparecimento após guardar. Se o par faltar mesmo com a mão confirmada, investigar o despacho e a transformação dos comandos antes de concluir que o item desapareceu.
+
+Para reproduzir na raiz, executar `python 00-comum/ferramentas/debug/vinculo_item_s05.py --fifo --testes --udp`. A opção independente `--captura caminho.dff` compara uma gravação local RUFEMV v6 de um quadro no formato da T112. O campo `ok` indica execução válida. Conferir `captura.item` separadamente. Os deslocamentos são absolutos em bytes. −1 indica ausência e −2 repetição. O comparador lê os blocos em memória e procura somente dentro do FIFO. Nenhum conteúdo gráfico é exportado.
+
+**Resultado offline.** Nos dois s05, os controles 57A, 57B e 58 coincidiram nas posições 1235694, 1263481 e 1272029 em repouso e 1240612, 1268399 e 1276947 em movimento. Os dois originais conferem por SHA-256. As sete variantes da [T112](TAREFA_112_FIFO_ENTRADAS_57_58.md) reproduziram as remoções esperadas. Nenhum dos nove arquivos contém qualquer uma das duas listas completas do item. Passaram 257 testes offline e 10 UDP local.
+
+O resultado `par_completo` só foi exercitado com dados sintéticos. Uma correspondência de bytes ainda exige verificar a origem no personagem correto e a visibilidade na imagem. Permanece pendente a comparação em jogo com mão ocupada e livre.
+
+## EV-104
+
+### E5/B4 · O modelo acompanha a mão?
+
+Hipótese do §6. O item 127 deve acompanhar a mão com a escala local do objeto. Para distinguir vínculo de movimento, comparar no mesmo quadro a matriz prevista, a matriz do objeto e a raiz do modelo. Se faltar uma matriz válida ou houver divergência, manter a informação de inventário e suspender a previsão gráfica.
+
+**Correção da EV-101.** Os campos +0x1C, +0x20 e +0x24 alimentam a diagonal de uma matriz em 0x800D601C–0x800D6030. A inicialização 0x800D6248 usa a constante 0x80573194, que vale 1,75 nos dois s05. A rotina combina a escala com a matriz da mão em 0x800D6034 e 0x800D6044. A chamada em 0x800D6050 passa a matriz do objeto +0x40 para 0x800315C0. Nos modos 1 e 2 a função 0x80031520 copia os 12 componentes para a raiz do modelo. A escala efetiva em movimento ainda precisa de medição.
+
+O [comparador](../../ferramentas/debug/transformacao_item_s05.py) aplica os fatores às três colunas da base e preserva a translação. O diagnóstico offline usa 1,75 como condição inicial. No perfil 3, o volume simulado passa a ter mínimo (17,80 / 63,87 / 322,17) e máximo (41,33 / 91,18 / 366,01). O ponto de encaixe da EV-100 permanece o mesmo. O perfil 1 continua sem projeção. A caixa unitária da EV-101 fica como referência histórica.
+
+**Medição automática.** O ensaio EV-95 resume quadros comparados, divergências e distância máxima desde a primeira posição da mão na janela. O limite provisório é 0,001 por componente, sujeito a validação real. Na dupla com --ponte-local --encaixe, o monitor local exige a EV-103 e matrizes coerentes no emissor. O observador usa os fatores medidos para estimar o volume na mão do receptor. Essa escala está disponível ao observador dos dois processos no mesmo computador. O pacote UDP permanece sem matrizes, escalas ou ponteiros.
+
+**Evidência.** O comando integrado da EV-103 passou em 241 testes sem UDP e dez testes UDP locais. No teste sintético com rotação de 90 graus e deslocamento de cinco unidades, um quadro de modelo parado foi detectado entre seis quadros distintos. Repetições não aumentaram a contagem. A mudança de mapa descartou o histórico e a ausência após uma lacuna recebeu marca própria. Nos testes UDP, o modelo atrasado bloqueou o encaixe sem perder o aviso do parceiro.
+
+**Pendente.** Segurar 127 em repouso, caminhar, girar e guardar numa captura autorizada. Conferir separadamente os erros do objeto e do modelo, o movimento da mão e o desenho efetivo. Nenhuma abertura de Dolphin, escrita no jogo ou renderização nesta etapa.
+
+## EV-103
+
+### E5/B4 · O modelo pertence ao item na mão?
+
+Hipótese do §6. O recurso 127 e uma estrutura compatível não bastam para identificar o objeto em uso. Procurar o mesmo objeto na mão, no registro do mundo e no modelo. Se algum vínculo faltar, manter o aviso de inventário e suspender a previsão gráfica. A prova visual ainda depende de captura em execução.
+
+### Execução automática sem Dolphin
+
+Na raiz do projeto, com as referências locais conhecidas, executar o [diagnóstico](../../ferramentas/debug/vinculo_item_s05.py).
+
+    rf_coop_toolkit/.venv/Scripts/python.exe 00-comum/ferramentas/debug/vinculo_item_s05.py --testes --udp
+
+Sem opções, verifica o executável e os dois arquivos s05. A opção --testes acrescenta as sete suítes sem UDP. A opção --udp inclui os casos em 127.0.0.1. O relatório JSON indica o resultado de cada etapa e retorna código diferente de zero em caso de falha. A projeção no perfil 3 usa um aviso simulado.
+
+| Controle | Resultado observado |
+| --- | --- |
+| Perfil 1, quadro 14671 | Mão livre, lista vazia, zero estruturas nos endereços sondados e sem encaixe |
+| Perfil 3, quadro 1502348 | Mão livre, lista vazia e duas estruturas compatíveis. Encaixe apenas com sinal simulado |
+| Testes sem UDP | 238 aprovações |
+| Testes UDP locais | 9 aprovações, inclusive sinais com e sem registro do emissor |
+
+A ausência na lista refuta o vínculo das duas estruturas com o item na mão nesse quadro. Não determina se a memória foi liberada nem se outro subsistema ainda usa esses modelos.
+
+### Caminho do mundo e remoção
+
+Em 0x800D6D04 o objeto entra na lista por 0x80075450 e guarda em +0x8C o nó devolvido. Cabeça, cauda e contagem começam em 0x8046ADC4. Cada nó indica próximo, anterior e objeto. O monitor verifica os dois sentidos, limita a travessia a 51 nós e rejeita ciclos, duplicatas e perda de coerência do quadro.
+
+A passagem 0x8005AB74 percorre a lista quando os filtros da cena permitem. Em 0x8005ACA8 testa +0x7C e em 0x8005ACC4 chama a entrada virtual +0x14. Para a tabela 0x80355C70, o destino é 0x800D6084. Estado +0x98 diferente de 2, bit superior de +0xB4 e +0x7C habilitado permitem seguir por 0x800D6D84 e 0x80070954 até 0x800318A8 com o modelo +0x70. Esse caminho chega à EV-102 sem a transformação da prévia. A análise estática não demonstra execução do callback.
+
+A rotina 0x80074BC0 procura o dono em +0x9C com +0x84 zerado, chama 0x800D6150 e a entrada virtual +0x18. Para esse objeto, 0x800D60A4 passa por 0x800D6D24. A remoção do nó em 0x800D6D44 antecede a limpeza do modelo em 0x800D6D54. A saída da lista não comprova por si só a liberação da memória.
+
+### Próxima observação em jogo
+
+O ensaio individual EV-95 registra automaticamente o vínculo. O observador bilateral com --ponte-local --encaixe exige três quadros distintos do mesmo objeto, modelo e nó no emissor. Confere item 127, quantidade e atributo 1, encaixe 0x15, dono, flags e descritores. Só então avalia o encaixe no receptor. O monitor procura três leituras de mão livre e ausência do objeto para relatar a retirada. Não segue ponteiros antigos depois que a lista perde a referência. Uma mudança de cena ou retrocesso de quadro descarta o histórico.
+
+Os cenários positivos são sintéticos, incluindo objeto no meio da lista, troca de modelo no mesmo endereço e transferência nos dois sentidos. Sem abertura do Dolphin, alterações na memória do jogo, instalação de rotinas ou crédito de itens.
+
+## EV-102
+
+### E5/B4 · Do modelo às listas gráficas
+
+Hipótese do §6. A prévia da EV-101 pode indicar como o jogo despacha geometria, mas precisa preservar a transformação da mão. Critério offline de evidência é ligar o descritor do item ao caminho de desenho e invalidar a previsão quando os recursos deixam de coincidir. Se faltar vínculo ativo, manter só o diagnóstico.
+
+**Caminho estático verificado.** Em 0x80161594, a passagem de prévia chama 0x800515DC e depois 0x800518B8 com máscara 7. A primeira recompõe a transformação e chama 0x800315C0 em 0x80051898. Repetir a passagem inteira pode substituir o encaixe da EV-100. A segunda usa 0x800318A8, que percorre grupos em +0x78, +0x80 e +0x88 conforme a máscara. O percurso em 0x800317E0 verifica estado e flags e chama o endereço do nó em +0x5C. Há filtros de visibilidade, portanto o despacho é condicional.
+
+No perfil 3, os candidatos 0x931034A0 e 0x93104140 têm um nó cada, flags 0x3036, retorno ao modelo em +0x30 e função 0x8007BF90. O campo +0x40 do nó está zerado, indicando o ramo para 0x8003A404. Este chama 0x80254170 em 0x8003A498. O último escreve o comando 0x40, endereço e tamanho no FIFO em 0xCC008000. Os candidatos não têm propriedade ou atividade comprovada. Nunca reutilizar esses endereços para criar ou liberar modelos.
+
+**Recursos.** [Diagnóstico somente de leitura](../../ferramentas/debug/desenho_item_s05.py) sem argumentos confere dez chamadas no DOL e os descritores das duas referências locais. Ambos os arquivos têm listas de 640 e 128 bytes. O perfil 1 falha no controle de presença e não tem as duas estruturas nos endereços sondados. O perfil 3 satisfaz a previsão. Nenhum conteúdo das listas é exportado.
+
+**Descarte.** A chamada em 0x80073654 para 0x800BE948 zera os três ponteiros da entrada, libera o identificador e o substitui por −1. Não há prova de que toda porta execute essa rotina. Com --ponte-local --encaixe, cada amostra com sinal de mão confere novamente o modelo, a geometria, as listas, a entrada e o quadro. Perda do sinal ou validação negativa encerra a projeção. Isso descarta apenas o diagnóstico local.
+
+**Validação.** 235 testes sem UDP e oito testes UDP locais. Simulados troca de cena, perda de recurso durante a leitura, descritores divergentes, mão livre e reentrada. Pendente seguir o objeto ligado à mão na execução real, confirmar o despacho gráfico e a duração da instância. Sem abertura de Dolphin ou alteração do jogo.
+
+## EV-101
+
+### E5/B4 · Recurso do item 127 e ciclo do modelo
+
+Hipótese do §6. A representação visual pode aproveitar o recurso já carregado sem criar uma coleta no mundo. O critério offline é localizar o recurso, distinguir criação e liberação de registro de objeto e prever o volume no receptor. Se a identidade ou o quadro divergir, omitir o volume. Ainda não executar funções do jogo.
+
+**Caminhos no DOL.** A inicialização 0x800D6CC0 chama 0x8007095C e depois 0x80075450. Esta última registra o objeto na lista 0x8046ADC4 e pode remover outro quando a contagem atinge 51. A limpeza em 0x800D6D24 passa por 0x8007AFF0 e 0x80070A14. Esse caminho tem efeitos sobre objetos do mundo.
+
+A rotina 0x80161A60 lê o código em +0xBC, ignora 0x2E8, solicita o modelo em 0x800BEDE4, guarda a instância em +0x58 e associa a estrutura +0x60 por 0x80051534. A contraparte 0x80161AC4 desfaz a associação, libera a instância por 0x800BEEE0 e limpa +0x58 e +0x5C. A tabela de recursos é compartilhada. Apenas a instância retornada é liberada nesse caminho. Essa referência não prova que a mesma estrutura possa ser desenhada diretamente na cena.
+
+**Verificação offline.** O [diagnóstico](../../ferramentas/debug/recurso_item_s05.py) sem argumentos lê os dois s05 conhecidos. A entrada em 0x80472F48 + 0x50 + 16 vezes o código 127 contém recursos HXHB, HXGB e HXMB e o quarto valor 0x85. As duas referências apresentam o nome ITM_FD_TAKE e limites coincidentes em HXHB e HXGB. O cálculo transforma oito cantos pela matriz da EV-100, sem deslocamento adicional. É uma estimativa geométrica.
+
+| Perfil | Resultado |
+| --- | --- |
+| 1 | Recurso presente e slot livre, sem projeção |
+| 3 | Quadro 1502348, mínimo (22,73 / 68,53 / 322,86), máximo (36,18 / 84,14 / 347,91) |
+
+A opção --encaixe do observador com --ponte-local agora informa o volume previsto ou a falta de validação. O teste integrado usa recursos sintéticos em ambos os receptores. Cobertura adicional para rotação, quadro alterado, recurso divergente e item guardado. Passaram 233 testes sem UDP e oito testes UDP locais. O Dolphin permaneceu fechado. Próximo critério é identificar o envio para desenho na cena e comprovar descarte seguro em transições antes de instanciar qualquer modelo.
+
+## EV-100
+
+### E5/B4 · Onde posicionar o item recebido
+
+Hipótese do §6. O item 127 observado na EV-95 usou vínculo 0x15. O modelo do parceiro na casa deve fornecer uma matriz própria para esse identificador. O controle positivo é o jogador local. O negativo é o slot 5 livre. Sem identificação única ou quadro coerente, omitir a projeção.
+
+**Caminho estático.** A função 0x8006BA28 verifica +0xA48 em 0x8006BA48 antes de criar o objeto. Se o campo já estiver ocupado, retorna sem criar. A escolha em 0x8006BB4C depende de +0x144. O ramo com valor zero usa 0x15 em 0x8006BB74 e chama 0x800D612C, que registra o dono em +0x9C e o nó em +0xA0. O outro ramo usa ID zero. Não generalizar o encaixe a outros objetos.
+
+Em 0x800D5F98, a atualização consulta 0x80031CF8 pelo modelo do dono. A busca percorre a tabela em +0x38 com contagem +0x34 e passo +0x3C. Compara o identificador de 16 bits no descritor +0x5E. O código em 0x800D603C lê a matriz pelo ponteiro +0x50 do nó e a combina com a transformação local. A previsão assume deslocamento local zero, como na inicialização 0x800D6248. Não comprova o deslocamento durante a animação.
+
+**Referências.** Executar [encaixe_item_s05.py](../../ferramentas/debug/encaixe_item_s05.py) sem argumentos. O script verifica as referências locais, usa um sinal sintético e não inicia o jogo.
+
+| s05 | Jogador | Slot 5 | Resultado |
+| --- | --- | --- | --- |
+| Perfil 1 | WEAPON_R em 0x929FCC28 | estado 0, modelo ausente | sem destino |
+| Perfil 3 | WEAPON_R em 0x929FCC28 | estado 2, modelo 0x92A07FC0 | WEAPON_R em 0x92A082A8, posição aproximada (29,30 / 74,75 / 323,78) |
+
+Os dois modelos ativos do perfil 3 têm 59 entradas de 200 bytes. O ID 0x15 ocorre uma vez em cada tabela, no índice 3. A busca usa o ID e o nome, sem fixar o índice. O campo +0xA48 do endereço do parceiro contém 0x0101D9C8 em ambos os arquivos, inclusive com slot livre. Isso impede chamar diretamente a criação do jogador nesse estado. Não interpretar como item equipado nem zerar o campo.
+
+**Integração.** No próximo ensaio autorizado, acrescentar --encaixe a --ponte-local no observador EV-99. A cada novo aviso estável do item 127, quantidade 1 e atributo 1, o cliente procura o primeiro quadro coerente e registra a posição prevista no receptor. Não transmite endereços nem cria objetos. A confirmação de armazenamento continua separada do diagnóstico de encaixe.
+
+**Evidência.** O teste integrado UDP usa duas grades simuladas e desloca o nó para outro índice. A posição esperada foi registrada em ambos os sentidos. O teste isolado rejeita troca de modelo, slot livre, ID repetido, nome divergente, matriz do jogador, matriz degenerada ou não finita, sinal guardado e troca de quadro. Passaram 232 testes sem UDP e oito em loopback. O plano B é manter apenas o aviso até validar criação, desenho e descarte de um recurso visual sem efeitos sobre o inventário.
+
+## EV-99
+
+### E5/B4 · Da mão observada ao cliente do parceiro
+
+Hipótese do §6. É possível mostrar ao outro cliente qual item o jogador segura e quando ele o guarda, sem interpretar essa ação como nova coleta. Exigir identidade dos canais, mesma cena e mapa, avanço independente e saldo e posição compatíveis com a EV-96. Sem confirmação, omitir o sinal.
+
+O [observador](../../ferramentas/debug/dupla_mochila.py) agora oferece a opção --ponte-local. Em um ensaio autorizado com dois processos já preparados, fornecer --p1 PID1 --p2 PID2 --segundos 180 --ponte-local. A ordem define os jogadores. A preparação do menu e a abertura do Dolphin ficam separadas. O programa usa SessaoLeitura e dois clientes em 127.0.0.1. O banco de ensaio existe apenas em memória. A saída registra as mudanças recebidas por P1 e P2. Alternar a transferência da EV-95 e aguardar a confirmação de cada lado.
+
+Na [ponte](../../../02-implementacao/C-dolphin/ponte-real/coleta_sessao.py), parceiro_nativo contém apenas fase, código, quantidade e atributo ou um valor nulo. O aviso na_mao exige estabilidade. O aviso guardado exige transferência isolada e expira em até meio segundo no ensaio. A próxima consulta exclui sinais vencidos. Lacunas, troca de canal e separação de áreas interrompem a publicação. Uma reconexão exige reassociar os canais. Sem visor a resposta anterior permanece compatível.
+
+**Evidência.** test_udp_fluxo_completo_duas_mochilas_ev95 reproduziu com dados sintéticos as posições 0 e 2 ocupadas e a transferência do código 127 para a posição 1. Cada jogador recebeu os dois avisos do outro por UDP. test_udp_visor_dupla_sem_credito verificou ambos os sentidos com pilha, zero pedidos e mochilas cooperativas vazias. Testes adicionais cobrem leituras congeladas e preservação do recibo diante de respostas inválidas. Passaram 231 testes sem UDP e oito testes em loopback.
+
+**Limites.** A simulação reutiliza os valores observados na EV-95, sem usar captura real da dupla. O sinal é temporário e não representa posse, identidade de origem ou confirmação de coleta. Não há desenho do item no personagem, escrita no Dolphin ou validação entre computadores. Se a consulta falhar, repetir o ensaio sem conceder itens.
+
+## EV-98
+
+### E5/B4 · Retomada por UDP local e consistência da mochila
+
+Hipótese do §6. Uma reconexão deve preservar o pedido e as posições sem aceitar páginas fora da ordem. Se faltar a página esperada, interromper após o limite de tentativas e conservar o recibo para retomar.
+
+Em test_coleta_sessao.py, test_udp_recibo_paginas_fora_de_ordem usa sockets UDP em 127.0.0.1. O teste solicita deliberadamente as páginas 2 e 0 enquanto o cliente espera a 1 e intercala uma ou oito respostas da sessão anterior. A retomada recuperou 5.940 unidades e suas posições com um único pedido. test_udp_ordem_estrita_da_sessao_preserva_pedido entrega três vezes a página 5 no lugar da 1. A espera termina sem publicar inventário parcial e a tentativa seguinte conclui.
+
+**Correção do observador.** test_dupla_confirmacao_anterior_nao_reutilizada expôs uma falsa confirmação quando a grade sintética indicava atributo 2 na retirada e as palavras capturadas indicavam 1. Tentativa.acompanhar agora compara a grade com uma nova decodificação dos mesmos dados antes de avaliar a transferência. Divergência ou leitura incompleta invalidam a tentativa.
+
+**Resultado e limites.** 225 testes sem UDP e cinco testes UDP locais aprovados. A primeira execução restrita não entregou datagramas. A repetição com comunicação local disponível passou. A ordem foi induzida pelo teste. Não houve rede entre computadores, Dolphin ou alteração de inventário nativo.
 
 ## EV-97
 

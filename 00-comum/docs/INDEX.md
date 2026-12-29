@@ -13,7 +13,7 @@
 
 - [Dupla manual, relógio e captura narrativa](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)
 - [Relógio nativo e modelo temporal (canônico)](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md)
-- [Coleta e inventário, primeiro teste local](investigacao/COLETA_E_INVENTARIO.md)
+- [Coleta e inventário](investigacao/COLETA_E_INVENTARIO.md) · [Diagnóstico automático do item 127](investigacao/COLETA_E_INVENTARIO.md#ev-103) · [Movimento e escala](investigacao/COLETA_E_INVENTARIO.md#ev-104) · [Listas gráficas](investigacao/COLETA_E_INVENTARIO.md#ev-105) · [Identificação pelo catálogo](investigacao/COLETA_E_INVENTARIO.md#ev-106) · [Comparar mão ocupada e livre](investigacao/COLETA_E_INVENTARIO.md#ev-107)
 
 | Você é… | Comece por | Depois |
 |---|---|---|

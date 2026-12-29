@@ -1,6 +1,6 @@
 # Estado consolidado do RF-Coop
 
-## Estado atual vigente (fonte única — atualizado em 28/12/2026)
+## Estado atual vigente (fonte única — atualizado em 29/12/2026)
 
 > **Leia este bloco primeiro.** Ele prevalece sobre qualquer registro datado.
 > O histórico completo anterior à reorganização foi preservado em
@@ -11,9 +11,29 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-107 · Nível 2, E5**. O [comparador de mão ocupada e livre](investigacao/COLETA_E_INVENTARIO.md#ev-107) recusou oito pares negativos da T112 por perfil. O contraste positivo ainda é sintético.
+
+- **EV-106 · Nível 2, E5**. A [comparação do catálogo](investigacao/COLETA_E_INVENTARIO.md#ev-106) localizou cada bloco gráfico apenas no código 127 entre 923 listas por perfil. A origem no personagem continua pendente.
+
+- **EV-105 · Nível 2, E5**. O [comparador FIFO](investigacao/COLETA_E_INVENTARIO.md#ev-105) reconheceu os controles do corpo nas nove capturas T112 com os dois perfis. Falta um quadro positivo com o item 127 na mão.
+
+- **EV-104 · Nível 2, E5**. O [monitor de movimento do item 127](investigacao/COLETA_E_INVENTARIO.md#ev-104) compara a mão com a matriz do objeto e a raiz do modelo. A escala inicial de 1,75 corrige a estimativa unitária da EV-101. O ensaio bilateral suprime a previsão gráfica se as matrizes divergirem. Movimento positivo ainda sintético.
+
+- **EV-103 · Nível 2, E5**. O [diagnóstico automatizado do item 127](investigacao/COLETA_E_INVENTARIO.md#ev-103) exige vínculo entre mão, lista de objetos e modelo antes de projetar o sinal da dupla. As duas estruturas do perfil 3 não estão na lista do mundo do s05. Vínculo positivo simulado, sem prova de desenho ou descarte em jogo.
+
+- **EV-102 · Nível 2, E5**. [Despacho gráfico do item 127](investigacao/COLETA_E_INVENTARIO.md#ev-102) rastreado até o FIFO por análise estática. O observador revalida as duas listas a cada amostra com sinal. Sem prova de desenho em jogo ou de instância viva.
+
+- **EV-101 · Nível 2, E5**. [Recurso do item 127](investigacao/COLETA_E_INVENTARIO.md#ev-101) localizado nas duas referências s05. O volume previsto usa o encaixe local do parceiro apenas no perfil 3. Criação, desenho e descarte em jogo continuam pendentes.
+
+- **EV-100 · Nível 2, E5**. [Encaixe do item 127](investigacao/COLETA_E_INVENTARIO.md#ev-100) previsto pela matriz WEAPON_R do parceiro no s05 do perfil 3. Controle negativo no perfil 1. O campo +0xA48 impede reutilizar diretamente a criação do jogador nesse estado. Sem desenho no jogo.
+
+- **EV-99 · Nível 2, E5**. O [observador integrado à ponte](investigacao/COLETA_E_INVENTARIO.md#ev-99) entrega ao outro cliente os sinais de item na mão e guardado, em ambos os sentidos. Leituras simuladas com UDP local real. Pendente comprovar os dois Dolphins e representar o item no jogo.
+
+- **EV-98 · Nível 2, E5**. [Retomada por UDP local](investigacao/COLETA_E_INVENTARIO.md#ev-98) com respostas fora de ordem e até oito páginas antigas. O observador rejeita divergência entre a grade intermediária e as palavras capturadas. Prova com dados sintéticos, sem Dolphin.
+
 - **EV-97 · Nível 2, E5**. Na [retomada paginada](investigacao/COLETA_E_INVENTARIO.md#ev-97), o cliente tolera até oito páginas de outra sessão antes de descontá-las das tentativas. A simulação recuperou a posição atual do item após quatro páginas atrasadas. EV-96 ainda requer duas instâncias reais.
 
-- **EV-96 · Nível 2, E5**. [Observador de duas mochilas](investigacao/COLETA_E_INVENTARIO.md#ev-96) preparado e testado com leituras simuladas. O ensaio real da dupla segue pendente. Sem concessão de itens.
+- **EV-96 · Nível 2, E5**. [Observador de duas mochilas](investigacao/COLETA_E_INVENTARIO.md#ev-96) auditado e ampliado em simulação (guarda simultânea, alteração do parceiro, retomada após tentativa incompleta, confirmação não reutilizável e prazo expirado). O ensaio real da dupla segue pendente de dois Dolphins com PIDs confirmados. Sem concessão de itens.
 
 - **EV-95 · Nível 2, E5**. [Transferência nativa no Dolphin](investigacao/COLETA_E_INVENTARIO.md#ev-95) comprovada no s05 para uma unidade do código 127. A posição prevista 1 recebeu a unidade após ação 0x11 e a mão ficou livre. O jogador confirmou o menu e a operação. Ainda sem crédito cooperativo.
 
@@ -55,7 +75,9 @@
   ou fora de alcance e envia a mão do parceiro na mesma área. Persistência
   em SQLite próprio. Falta observar um objeto real, calibrar o alcance e
   integrar a coleta e a mão ao jogo. O modo jogável continua restrito à casa.
-- **Nível 1 em aberto**. A última dupla `1798487537031769900` terminou
+- **Nível 1 — continuidade em aberto (E4)**. E3 permanece concluído na casa
+  (EV-51/52); o que falta para o Nível 1 completo é a continuidade após
+  portas e o reuso do slot 5. A última dupla `1798487537031769900` terminou
   com s05 intacto nos dois registros, sem eventos de reversão das rotinas.
   Não contar como prova de retorno ou restauração. O controle de EV-66
   não reproduziu a espera com condução inativa sem criação.

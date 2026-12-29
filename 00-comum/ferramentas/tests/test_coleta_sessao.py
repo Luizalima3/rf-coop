@@ -518,7 +518,14 @@ def test_quedas_durante_coleta_e_recuperacao_paginada(tmp_path):
     programa = """
 import os
 import sys
+import types
 sys.path.insert(0, sys.argv[1])
+# O subprocesso roda com -I (sem user site) e pytest pode não estar importável;
+# o módulo só precisa dos decoradores para ser importado aqui.
+_decora = lambda *a, **k: (lambda f: f)
+sys.modules.setdefault("pytest", types.SimpleNamespace(
+    fixture=_decora, mark=types.SimpleNamespace(parametrize=_decora, skipif=_decora),
+    raises=RuntimeError))
 from test_coleta_sessao import (
     ColetaHost, PartidaColeta, PonteColetaLocal, ClienteColeta, OBJ, ITEM,
     observar, preparar_mochila_grande, json,
@@ -650,7 +657,8 @@ def test_paginas_antigas_nao_geram_espera_infinita(dupla):
     assert estado["resultado"] == "estado"
 
 
-def test_udp_recibo_paginas_fora_de_ordem(dupla, tmp_path):
+@pytest.mark.parametrize("rajada", [1, 8])
+def test_udp_recibo_paginas_fora_de_ordem(dupla, tmp_path, rajada):
     p, _ = dupla
     preparar_mochila_grande(p)
     ponte = PonteColetaLocal(p)
@@ -675,7 +683,9 @@ def test_udp_recibo_paginas_fora_de_ordem(dupla, tmp_path):
         segunda = novo.pendente
         assert json.loads(segunda)["pagina"] == 1
         # Produzir respostas reais do mesmo lote, entregando 2 antes de 1.
-        ordem = [None, 2, 0, 2, 0]
+        # A ordem da sessão atual é estrita: no máximo 2 páginas erradas
+        # consecutivas cabem no orçamento de tentativas=3 de concluir.
+        ordem = [2] + [None] * rajada + [0]
         recebidas = []
 
         def trocar(pedido):
@@ -692,10 +702,74 @@ def test_udp_recibo_paginas_fora_de_ordem(dupla, tmp_path):
             return resposta
 
         estado = novo.concluir(trocar)
-        assert recebidas[:5] == [2, 0, 2, 0, 1]
-        assert recebidas[5:] == list(range(2, recebidas[-1] + 1))
+        assert recebidas[:4] == [2, 0, 1, 2]
+        assert recebidas[4:] == list(range(3, recebidas[-1] + 1))
         assert estado["resultado"] == "coletado" and novo.recibo is None
         assert {Objeto(*k): pos for (k, _), pos in zip(
             estado["mochila"], estado["posicoes"], strict=True)} == p.host.posicoes(1)
         assert p.host.mochila(1) == {ITEM: 5940}
         assert p.host.db.execute("SELECT count(*) FROM pedidos").fetchone() == (1,)
+
+
+def test_udp_ordem_estrita_da_sessao_preserva_pedido(dupla, tmp_path):
+    """Reordenação da MESMA sessão viola o contrato: 3 erros seguidos
+    interrompem a espera com o pedido intacto, que depois conclui."""
+    p, _ = dupla
+    preparar_mochila_grande(p)
+    ponte = PonteColetaLocal(p)
+    with socket.socket(type=socket.SOCK_DGRAM) as host, socket.socket(type=socket.SOCK_DGRAM) as jogador:
+        for s in (host, jogador):
+            s.bind(("127.0.0.1", 0))
+            s.settimeout(2)
+        servidor, origem = host.getsockname(), jogador.getsockname()
+
+        def enviar(pedido):
+            jogador.sendto(pedido, servidor)
+            ponte.atender_um(host)
+            return jogador.recvfrom(65535)
+
+        canal = ponte.registrar(1, origem)
+        observar(p, canal)
+        novo = ClienteColeta(canal, servidor, arquivo_recibos=tmp_path / "estrita.db")
+        assert not novo.receber(*enviar(novo.pedir("coletar", OBJ)))
+        pendente = novo.pendente
+        assert json.loads(pendente)["pagina"] == 1
+        enviados = []
+
+        def fora_de_ordem(pedido):
+            enviados.append(pedido)
+            return enviar(json.dumps(dict(json.loads(pedido), pagina=5)).encode())
+
+        with pytest.raises(TimeoutError):
+            novo.concluir(fora_de_ordem)
+        assert enviados == [pendente] * 3
+        assert novo.pendente == pendente and novo.estado is None
+        estado = novo.concluir(lambda dados: enviar(dados))
+        assert estado["resultado"] == "coletado" and novo.recibo is None
+        assert {Objeto(*k): pos for (k, _), pos in zip(
+            estado["mochila"], estado["posicoes"], strict=True)} == p.host.posicoes(1)
+        assert p.host.db.execute("SELECT count(*) FROM pedidos").fetchone() == (1,)
+
+
+@pytest.mark.parametrize("erro", [
+    {"codigo": 0x2E8}, {"quantidade": 0}, {"atributo": True},
+    {"fase": "coletado"}, {"pid": 11},
+])
+def test_cliente_recusa_sinal_invalido_sem_consumir_recibo(dupla, erro):
+    p, _ = dupla
+    ponte = PonteColetaLocal(p)
+    origem, servidor = ("127.0.0.1", 5600), ("127.0.0.1", 5601)
+    canal = ponte.registrar(1, origem)
+    observar(p, canal)
+    cliente = ClienteColeta(canal, servidor)
+    pedido = cliente.pedir("coletar", OBJ)
+    recibo = cliente.recibo
+    correta = ponte.responder(origem, pedido)
+    dados = json.loads(correta)
+    sinal = dict(fase="na_mao", codigo=127, quantidade=1, atributo=1)
+    sinal.update(erro)
+    dados["parceiro_nativo"] = sinal
+    assert not cliente.receber(json.dumps(dados).encode(), servidor)
+    assert cliente.recibo == recibo and cliente.pendente == pedido and cliente.estado is None
+    assert cliente.receber(correta, servidor)
+    assert cliente.recibo is None and cliente.estado["resultado"] == "coletado"

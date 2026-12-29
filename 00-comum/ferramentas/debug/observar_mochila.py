@@ -134,6 +134,14 @@ class Tentativa:
 
     def acompanhar(self, a):
         inicio = self.inicio
+        # Uma divergência transitória não pode ser ocultada pela grade final.
+        try:
+            if audit.ler_inventario(a.palavras.__getitem__) != a.grade:
+                self.conflito = True
+                return
+        except (KeyError, ValueError):
+            self.conflito = True
+            return
         resultado = audit.comparar_armazenamento(inicio.palavras.__getitem__,
                                                 a.palavras.__getitem__)
         if a.mao == RETIRADA:

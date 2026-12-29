@@ -243,8 +243,9 @@ class PartidaColeta:
 class PonteColetaLocal:
     """Ensaio UDP em loopback. A associação das portas é feita fora dos pacotes."""
 
-    def __init__(self, partida):
+    def __init__(self, partida, *, visor=None):
         self.partida = partida
+        self.visor = visor
         self.pares = {}
         self.grandes = {}
 
@@ -301,6 +302,8 @@ class PonteColetaLocal:
             resultado = self.partida.executar(canal, seq, acao, objeto, msg.get("posicao"),
                                              msg.get("recibo"))
             estado = self.partida.estado(canal)
+            if self.visor is not None:
+                estado["parceiro_nativo"] = self.visor(self.partida, canal)
         except (ValueError, RecursionError):
             return None
         estado["posicoes"] = [estado["posicoes"][o] for o in estado["mochila"]]
@@ -325,6 +328,17 @@ class PonteColetaLocal:
             if len(resposta) > 65507:
                 raise ValueError("estado excede o limite do protótipo UDP")
             udp.sendto(resposta, endereco)
+
+
+def _parceiro_valido(valor):
+    if valor is None:
+        return True
+    if type(valor) is not dict or set(valor) != {"fase", "codigo", "quantidade", "atributo"}:
+        return False
+    return (valor["fase"] in ("na_mao", "guardado")
+            and type(valor["codigo"]) is int and 0 <= valor["codigo"] < 0x2E8
+            and type(valor["quantidade"]) is int and 1 <= valor["quantidade"] <= 255
+            and type(valor["atributo"]) is int and 0 <= valor["atributo"] <= 255)
 
 
 def _inventario_valido(estado):
@@ -498,6 +512,7 @@ class ClienteColeta:
                 or any(type(novo.get(k)) is not list for k in ("chao", "mochila", "posicoes"))
                 or len(novo["posicoes"]) != len(novo["mochila"])
                 or any(type(p) is not int or not 0 <= p < 2**63 - 1 for p in novo["posicoes"])
+                or not _parceiro_valido(novo.get("parceiro_nativo"))
                 or not _inventario_valido(novo)):
             return False
         if self.recibo is not None and self.arquivo_recibos is not None:

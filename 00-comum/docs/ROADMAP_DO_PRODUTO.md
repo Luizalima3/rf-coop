@@ -92,7 +92,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Evidências | Saída protegida (T76/T108), recuperação coordenada em duas sessões (EV-49), recepção UDP sem aplicar comandos (EV-50/55) |
 | Dependências | E3 ✅ (EV-51/52) |
 | Bloqueio | `REUTILIZACAO_SLOT5_COMPROVADA = False`. A reconstrução `1/1/0 → 2/2/1` foi medida em bancada. Falta repetir ciclos completos com controle remoto na mesma sessão. |
-| Próxima ação | T115 (EV-65) — isolar condução inativa sem criação, rastrear saltos entre alvos na curva, dispensar pausas de diagnóstico e repetir ida e volta na mesma sessão |
+| Próxima ação | Matriz de invalidação sobre EV-68: a reocupação do produtor (`cave+0x1F8`) reaparece 1:1 com o contador de quadros após repor a chamada em RAM (EV-67, sessões 4–5; EV-68 s1) e congela quando o ponto interno é revalidado após a restauração (EV-68 s2 — que combinou `DisableICache` com a revalidação). Isolar as variáveis: (a) restaurar + revalidar o ponto **sem** `DisableICache`; (b) `DisableICache` **sem** revalidar; (c) nem um nem outro (controle negativo). Não instalar com o core rodando (EV-56/57) nem aceitar reinstalar sobre o produtor não zero |
 | Critério de conclusão | Ciclos repetidos pousada↔exterior com refcounts estáveis e sessão renovada, sem vazamento |
 
 ### E5 — Gameplay e autoridade de mundo (Nível 2-3)
@@ -101,10 +101,10 @@ commit sem relatório completo, o estado é **parcial por construção**.
 |---|---|
 | Objetivo | Itens, combate, diálogos, eventos e progressão compartilhados com autoridade definida |
 | Estado | **Provas locais iniciadas** |
-| Evidências | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-32](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-38/69–80](investigacao/COLETA_E_INVENTARIO.md) (coleta, mochila e mão por UDP local com objetos fictícios), T97-B offline |
+| Evidências | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-32](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-38/69–107](investigacao/COLETA_E_INVENTARIO.md) (coleta, mochila e mão; EV-95 transferência nativa individual; EV-96 observador bilateral pendente de ensaio real; EV-104 movimento e escala, EV-106 exclusividade das listas), T97-B offline |
 | Dependências | E3 fechado para integração completa, ADR-08 parcial |
 | Bloqueio | Identificação de eventos/cutscenes reais e reconciliação de progresso. Isolamento de grupo de `DAT_8049B004` não provado |
-| Próxima ação | Validar o [observador EV-96](investigacao/COLETA_E_INVENTARIO.md#ev-96) com duas cópias, alternando a transferência da EV-95. Completar vazia, A, B, vazia, A e validar pilha, mochila cheia e troca de área. Validar chave EV-86 na grade carregada e após recarga. Validar [EV-97](investigacao/COLETA_E_INVENTARIO.md#ev-97) com transporte UDP local e reordenação de páginas da mesma sessão. Comparar identidade, atributos e alcance entre cópias antes de integrar EV-69. Observar o encontro com Bianca no F2 e validar o relógio no exterior jogável. |
+| Próxima ação | Medir a [transformação EV-104](investigacao/COLETA_E_INVENTARIO.md#ev-104) com item 127 em repouso, caminhada e giro durante a EV-95, comparar um quadro com o item e outro após guardá-lo pelo [comparador EV-107](investigacao/COLETA_E_INVENTARIO.md#ev-107) e verificar o descarte em transição real. Validar o [observador com ponte local EV-99](investigacao/COLETA_E_INVENTARIO.md#ev-99) em duas cópias alternando a transferência EV-95 e conferir a recepção pelo parceiro. Completar vazia, A, B, vazia, A e validar pilha, mochila cheia e troca de área. Validar chave EV-86 na grade carregada e após recarga. Usar a [EV-98](investigacao/COLETA_E_INVENTARIO.md#ev-98) como controle de reenvio ao comparar as duas mochilas. Comparar identidade, atributos e alcance entre cópias antes de integrar EV-69. Observar o encontro com Bianca no F2 e validar o relógio no exterior jogável. |
 | Critério de conclusão | Um sistema vertical (ex.: item visível na mão do outro jogador) de ponta a ponta com autoridade documentada |
 
 ### E6 — Estabilidade, empacotamento e distribuição

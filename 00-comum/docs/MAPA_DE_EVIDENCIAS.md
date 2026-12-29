@@ -18,7 +18,7 @@
 | EV-05a | Dois Dolphins locais com transporte+pose no modo **casa** (servo ±5/eixo, compensação ±75 em X): 1200/1201 pacotes aceitos por lado em 25 s, correlação X remota×puppet 0,9989/0,9983 (atraso de 2 ciclos), pose 703/706, ambos os personagens visíveis andando/girando | **D** | T100 | Modo casa ≠ condução delta (--conducao). Sem controle independente por duas pessoas (toques automatizados) |
 | EV-05b | Cave consumindo deltas em dois Dolphins reais (contador AUX+0x120 avançando: 697/699 na pousada; 658/896 no exterior) durante travessia automatizada | **D** (contador) | T108 | Comandos automatizados; fase externa misturou **correções absolutas** (398 seq. num lado); contador não prova movimento visual causal |
 | EV-05c | E2E **delta automatizado**: RFCP→endpoint→cave entre dois Dolphins (mesma máquina), correlação remota×puppet 0,9955–0,9992, erro p95 ≤4,15, 835/847 deltas consumidos, **0 sequências absolutas**, timeout/retomada sob corte/perda/reordenação injetados, saves intactos | **D** | E2 automatizada 26/12/2026 (`TAREFA_E2_TRANSPORTE_DELTA.md`, evidências `ponte/casa_c2a109e5afe4`) | Analógicos automáticos; sem captura visual correlacionada; loopback |
-| EV-05 | RFCP real → endpoint → cave delta produzindo movimento remoto **causal e visível**, com controle humano independente, só pelo caminho delta | **P** (falta o passo humano; cadeia automatizada provada em EV-05c) | T94 (boot/tela verde — frame remoto fixo 14671), T96 (tráfego aceito, zero movimento E2E observável), T100/T108 (escopos acima) | **B1 residual**: sessão interativa humana (plano em `planos/PLANO_E2_TRANSPORTE_E2E.md`) + LAN duas máquinas |
+| EV-05 | RFCP real → endpoint → cave delta produzindo movimento remoto **causal e visível**, com controle humano independente, só pelo caminho delta | **P** (resta LAN entre máquinas; o passo humano na casa foi cumprido por EV-51/52, que supera este item localmente) | T94 (boot/tela verde — frame remoto fixo 14671), T96 (tráfego aceito, zero movimento E2E observável), T100/T108 (escopos acima); **EV-51/52** (humano na casa) | **B1 residual**: LAN entre duas máquinas (prova de rede separada; o modo local segue com dois Dolphins no mesmo PC) |
 | EV-06 | Condução delta: endpoint publica AUX+0x100/+0x110/+0x114 validity-last; cave é dona de +0x118/+0x11C/+0x120 e aplica cada sequência uma vez | C | T96; `endpoint_coop.py` (cabeçalho T110); `instalar_conducao_puppet.py` | Contrato de código (arena realocada para `0x80800000` em EV-32 para coexistir com o menu); E2E automatizado provado em EV-05c; E2E humano pendente (EV-05) |
 
 ## 2. Movimento, desenho e animação
@@ -271,11 +271,11 @@ continuar→remover→pausar (`menu_s05._remover`).
 
 ## 5. Pendentes que bloqueiam (resumo)
 
-EV-05 (E2E causal delta com humano) · EV-05-LAN / LAN em EV-11j ·
+EV-05-LAN (LAN entre duas máquinas; o passo humano local foi cumprido por
+EV-51/52, que também fecha a confirmação visual de EV-11l/m/n/o e de EV-32/runtime) ·
 EV-07/EV-08 (produtor do delta em `ator+0x90`) · EV-09 (instante de apresentação) ·
-EV-11l/m/n/o (validação visual/manual com controles humanos) ·
 EV-13 (isolamento de grupo `DAT_8049B004`) · EV-17 (reconstrução pós-despawn) ·
-EV-19 (reuso do slot 5) · EV-32/runtime (confirmação visual manual com teclado; cutscene narrativa real) ·
+EV-19 (reuso do slot 5) · cutscene narrativa real (F2, observador EV-33) ·
 EV-39/40 (papel das funções leitoras do calendário; agendador do tick de 2 quadros; coleta real dos 12 cenários do §17 de RELOGIO_NATIVO).
 Detalhe e prioridade em `ROADMAP_DO_PRODUTO.md` §3.
 Catálogo de mecânicas e plano de sincronização (proposta em avaliação, sem novas
@@ -618,6 +618,26 @@ efeito do ponto de execução sobre o código em uso, mas não identifica
 qual camada do emulador responde pela diferença. O [depurador do Dolphin](https://github.com/dolphin-emu/dolphin/blob/master/Source/Core/Core/PowerPC/GDBStub.cpp)
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
+
+**EV-107 · E5 (C controles negativos, P positivo no jogo)**. O [comparador de mão ocupada e livre](investigacao/COLETA_E_INVENTARIO.md#ev-107) recusou oito pares negativos da T112 por perfil. O contraste positivo ainda é sintético.
+
+**EV-106 · E5 (C nos dois s05, P desenho em jogo)**. A [comparação do catálogo](investigacao/COLETA_E_INVENTARIO.md#ev-106) localizou cada bloco gráfico apenas no código 127 entre 923 listas por perfil. A origem no personagem continua pendente.
+
+**EV-105 · E5 · Listas gráficas (C controles, P item em jogo)**. [Comparação FIFO](investigacao/COLETA_E_INVENTARIO.md#ev-105). Dois originais e sete variantes tiveram os resultados previstos para o corpo. Nenhuma lista completa do item 127 localizada. Par positivo apenas sintético.
+
+**EV-104 · E5 · Movimento e escala (C estático e simulação, P jogo)**. [Diagnóstico integrado](investigacao/COLETA_E_INVENTARIO.md#ev-104). Constante 1,75 nas duas referências. Um quadro deliberadamente atrasado detectado em seis amostras distintas. Recepção UDP preservada mesmo quando a previsão é recusada.
+
+**EV-103 · E5 · Registro do objeto e despacho (C estático e simulado, R vínculo das duas estruturas no s05, P jogo)**. [Relatório reproduzível](investigacao/COLETA_E_INVENTARIO.md#ev-103). Lista vazia nos quadros 14671 e 1502348. Monitor integrado aos ensaios individual e bilateral. Uma transferência de inventário não prova visibilidade.
+
+**EV-102 · E5 · Listas gráficas do item (C estático e simulação, P execução)**. [DOL e dois s05](investigacao/COLETA_E_INVENTARIO.md#ev-102) com descritores de 640 e 128 bytes. Duas estruturas compatíveis no perfil 3 sem dono demonstrado. Testes de invalidação durante leitura e retorno à casa.
+
+**EV-101 · E5 · Recurso e volume do item (C estático e simulação, P visual)**. [Análise do ciclo visual](investigacao/COLETA_E_INVENTARIO.md#ev-101) com duas referências, controles de matriz e UDP local. A criação normal entra na lista do mundo. Há uma rota separada de modelo, ainda sem validação de desenho.
+
+**EV-100 · E5 · Encaixe do item (C estático e simulação, R criação direta neste s05, P visual)**. [DOL, duas referências e teste UDP](investigacao/COLETA_E_INVENTARIO.md#ev-100). Nó 0x15 único nos dois modelos ativos. Slot livre e matriz compartilhada são rejeitados. Não há prova de recurso visual independente.
+
+**EV-99 · E5 · Item do parceiro via UDP (C simulação e loopback, P jogo)**. [Ensaio integrado](investigacao/COLETA_E_INVENTARIO.md#ev-99) com código 127, leitura sintética e dois clientes locais. Verificados também incremento de pilha, expiração e rejeição de dados inválidos. Nenhum crédito de inventário.
+
+**EV-98 · E5 · Retomada UDP e consistência (C loopback e simulação, P dupla real)**. [Testes locais](investigacao/COLETA_E_INVENTARIO.md#ev-98) preservaram um único pedido e 5.940 unidades. Após três páginas incorretas da sessão atual, a nova tentativa concluiu. Corrigida confirmação indevida de atributo divergente.
 
 **EV-97 · E5 · Páginas atrasadas (C simulação, P rede)**. [Falha reproduzida e corrigida](investigacao/COLETA_E_INVENTARIO.md#ev-97). A retomada recuperou 5.940 posições após reorganização, com um único pedido. Um fluxo contínuo de páginas antigas esgotou o limite e preservou o pedido.
 
