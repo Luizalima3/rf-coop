@@ -1,4 +1,18 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-107
+# Coleta e inventário | EV-38 e EV-69 a EV-108
+
+## EV-108
+
+### E5/B4 · Planejar o objeto visual do parceiro sem executar o jogo
+
+Hipótese do §6. Se o gabarito de campos que o próprio jogo grava ao criar o objeto de mão for reproduzido com todas as pré-condições conferidas, o passo restante para o item do parceiro aparecer na mão do puppet fica reduzido a alocação, instanciação do modelo e inserção na lista — nenhum dos três executado aqui. Critério offline: cada gate do caminho de criação ou recusa o plano inteiro, sem escrita.
+
+**Caminho conferido no desmontado local.** A criação em `0x8006BA28` sai sem criar quando `dono+0xA48` está ocupado (`0x8006BA48`); após alocar 184 bytes (`0x8006BA7C`, `0x80040DB8`), grava o objeto em `dono+0xA48` (`0x8006BB48`) e chama `0x800D612C` com o tipo do ramo `+0x144` — zero usa `0x15` (`0x8006BB74`). Essa rotina grava dono em `+0x9C`, tipo em `+0xA0`, zera `+0x98` e zera `*(*(+0xA4))`. A inicialização `0x800D6CC0` pede o modelo (`0x8007095C`), grava `+0x80=-1`, `+0x88=2` e `+0x94=64`, registra na lista `0x8046ADC4` por `0x80075450` e guarda o nó retornado em `+0x8C`. Com mais de 50 nós, o registro procura outro objeto com `+0x84=0` e `+0x98=0` para expulsar antes de inserir. O descarte `0x800D6150` zera `+0x9C`, marca `+0x98=1` e grava 1 em `*(*(+0xA4))+0xC`; `0x800D6D24` deslinka o nó (`0x8007AFF0`), zera `+0x8C` e limpa o modelo (`0x80070A14`).
+
+**Implementação offline.** [objeto_remoto_s05.py](../../ferramentas/debug/objeto_remoto_s05.py) monta, somente por leitura, o plano completo: identidade do puppet e encaixe WEAPON_R da EV-100, escala inicial da EV-104 composta sobre a matriz da mão, recurso e listas da EV-101/102, lista do mundo íntegra da EV-103 com menos de 51 nós, e o gabarito de campos escrito pelo jogo (`+0x74=127`, `+0x78` com quantidade/atributo, `+0x7C=1`, `+0x98=0`, `+0x9C=dono`, `+0xA0=0x15`). O plano de descarte calcula anterior/próximo do nó e só manda zerar `dono+0xA48` quando o campo aponta para o próprio objeto.
+
+**Evidência e bloqueio preciso.** Nos s05 locais, o perfil 1 recusa por encaixe indisponível (slot 5 livre) e o perfil 3 recusa por `campo_mao_do_dono_ocupado`: `puppet+0xA48 = 0x0101D9C8` nos dois arquivos, com `+0x144=0` e lista do mundo vazia. É o mesmo bloqueio da EV-100 — reutilizar a criação do jogador local nesse estado retornaria sem criar, e zerar o campo não foi feito nem proposto. Os testes sintéticos cobrem o plano positivo, as recusas de mão ocupada, ramo `+0x144`, sinal guardado e lista inválida, e o descarte com e sem o campo do dono apontando para o objeto. Suíte offline com **1.847 aprovações**.
+
+**Pendente (runtime, com autorização específica).** Alocar e instanciar o modelo fora da lista, resolver quem pode receber o ponteiro em `+0xA48` do puppet sem corromper o valor atual, inserir e remover o nó sob pausa confirmada, e comprovar o desenho (EV-105/107) e a retirada da tela ao guardar. Nenhuma escrita, alocação ou chamada ao jogo foi feita nesta evidência.
 
 ## EV-107
 

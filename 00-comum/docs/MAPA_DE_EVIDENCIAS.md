@@ -619,6 +619,8 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-108 · E5 (C estático e offline, P runtime)**. O [planejador do objeto visual remoto](investigacao/COLETA_E_INVENTARIO.md#ev-108) espelha em gabarito somente leitura os campos que o jogo grava ao criar/descartar o objeto de mão, com recusas fail-closed (campo `+0xA48` do puppet ocupado nas referências, ramo `+0x144`, lista no limite de expulsão). Nenhuma alocação ou escrita foi executada.
+
 **EV-107 · E5 (C controles negativos, P positivo no jogo)**. O [comparador de mão ocupada e livre](investigacao/COLETA_E_INVENTARIO.md#ev-107) recusou oito pares negativos da T112 por perfil. O contraste positivo ainda é sintético.
 
 **EV-106 · E5 (C nos dois s05, P desenho em jogo)**. A [comparação do catálogo](investigacao/COLETA_E_INVENTARIO.md#ev-106) localizou cada bloco gráfico apenas no código 127 entre 923 listas por perfil. A origem no personagem continua pendente.

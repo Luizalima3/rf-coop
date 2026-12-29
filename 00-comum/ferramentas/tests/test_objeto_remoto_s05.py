@@ -1,0 +1,99 @@
+"""EV-108. Plano offline do objeto visual remoto (sem escrita no jogo)."""
+import struct
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "debug"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import objeto_remoto_s05 as remoto
+import transformacao_item_s05 as transformacao
+import vinculo_item_s05 as vinculo
+from test_observar_mochila import grade_encaixe, recurso_sintetico
+
+NO, OBJETO = 0x91020000, 0x91030000
+
+
+def _f(x):
+    return struct.unpack(">I", struct.pack(">f", x))[0]
+
+
+def base():
+    dados, _ = grade_encaixe(42)
+    dados.update(recurso_sintetico())
+    for i, x in enumerate((1.75, 1.0, 0.0)):
+        dados[transformacao.ESCALA_INICIAL + 4 * i] = _f(x)
+    dados[remoto.DONO + 0x144] = 0
+    dados[remoto.DONO + 0xA48] = 0
+    for i in (0, 4, 8):
+        dados[vinculo.LISTA + i] = 0
+    return dados
+
+
+def test_plano_positivo_campos_do_jogo():
+    dados = base()
+    plano = remoto.planejar(dados.get)
+    assert plano.pronto and plano.motivos == ()
+    assert plano.campos[0x74] == 127
+    assert plano.campos[0x78] == (1 << 24) | (1 << 16)
+    assert plano.campos[0x9C] == remoto.DONO
+    assert plano.campos[0xA0] == 0x15
+    assert plano.campos[0x98] == 0 and plano.campos[0x7C] == 1
+    assert plano.campos[0x80] == 0xFFFFFFFF and plano.campos[0x88] == 2
+    assert plano.escala == (1.75, 1.75, 1.75)
+    # A escala não altera a translação do encaixe.
+    assert plano.matriz[3::4] == (12.0, 34.0, 56.0)
+    assert plano.volume is not None
+    assert any("0x80040DB8" in p for p in plano.pendencias)
+
+
+def test_plano_recusa_campo_mao_ocupado():
+    dados = base()
+    dados[remoto.DONO + 0xA48] = 0x0101D9C8  # valor das referências s05
+    plano = remoto.planejar(dados.get)
+    assert not plano.pronto and plano.motivos == ("campo_mao_do_dono_ocupado",)
+    assert plano.campos == {}
+
+
+def test_plano_recusa_outras_pendencias():
+    dados = base()
+    dados[remoto.DONO + 0x144] = 1
+    assert remoto.planejar(dados.get).motivos == ("ramo+0x144_diferente_do_caso_127",)
+    dados = base()
+    assert remoto.planejar(dados.get, dict(remoto.SINAL, fase="guardado")).motivos == (
+        "encaixe_ou_identidade_indisponivel",)
+    dados = base()
+    dados[vinculo.LISTA + 8] = 51
+    plano = remoto.planejar(dados.get)
+    assert not plano.pronto and "lista" in plano.motivos[0]
+
+
+def _com_objeto(campo_mao, dono=remoto.DONO):
+    dados = base()
+    dados[vinculo.LISTA] = NO
+    dados[vinculo.LISTA + 4] = NO
+    dados[vinculo.LISTA + 8] = 1
+    dados[NO] = 0
+    dados[NO + 4] = 0
+    dados[NO + 8] = OBJETO
+    dados[OBJETO + 0x8C] = NO
+    dados[OBJETO + 0x9C] = dono
+    dados[remoto.DONO + 0xA48] = campo_mao
+    return dados
+
+
+def test_plano_descarte():
+    plano = remoto.planejar_descarte(_com_objeto(OBJETO).get, OBJETO)
+    assert plano.pronto and plano.no == NO
+    assert plano.anterior == 0 and plano.proximo == 0
+    assert plano.campo_mao_dono == OBJETO
+    assert any("zerar dono+0xA48" in p for p in plano.pendencias)
+
+    plano = remoto.planejar_descarte(_com_objeto(0x0101D9C8).get, OBJETO)
+    assert plano.pronto
+    assert any("não tocar dono+0xA48" in p for p in plano.pendencias)
+
+    assert not remoto.planejar_descarte(base().get, OBJETO).pronto
+    errado = _com_objeto(OBJETO, dono=0x929E48E0)
+    assert remoto.planejar_descarte(errado.get, OBJETO).motivos == (
+        "objeto_nao_pertence_ao_dono",)

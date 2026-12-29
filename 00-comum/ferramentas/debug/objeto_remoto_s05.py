@@ -1,0 +1,152 @@
+"""EV-108. Plano offline do objeto visual remoto do item 127. Somente leitura.
+
+Espelha os campos que o próprio jogo grava ao criar o objeto de mão
+(0x8006BA28/0x8006BB48/0x800D612C/0x800D6CC0) e ao descartá-lo
+(0x800D6150/0x800D6D24), sem alocar, escrever ou chamar função do jogo.
+Alocação, instanciação do modelo, inserção na lista e limpeza do slot
+do dono são pendências de execução futura autorizada e ficam listadas
+no plano, nunca executadas aqui.
+"""
+from dataclasses import dataclass
+
+import desenho_item_s05 as desenho
+import encaixe_item_s05 as mao
+import recurso_item_s05 as recurso
+import transformacao_item_s05 as transformacao
+import vinculo_item_s05 as vinculo
+
+DONO = mao.PARCEIRO
+TAMANHO_OBJETO = 0xB8  # 184 bytes, como no ramo de alocação 0x8006BA7C
+SINAL = dict(fase="na_mao", codigo=127, quantidade=1, atributo=1)
+
+PENDENCIAS_CRIACAO = (
+    "alocar 184 bytes pelo allocator do jogo (0x80040DB8)",
+    "instanciar o modelo do recurso 127 (0x800BEDE4) e associá-lo (+0x58/+0x60, 0x80161A60)",
+    "preencher +0x70 com a raiz do modelo e ligar +0xA4 à estrutura do modelo",
+    "registrar na lista 0x8046ADC4 (0x80075450) e guardar o nó em +0x8C",
+    "gravar dono+0xA48 = objeto (0x8006BB48) somente após o vínculo existir",
+)
+PENDENCIAS_DESCARTE = (
+    "desanexar do dono (0x800D6150: +0x9C=0, +0x98=1, *(+0xA4)+0xC=1)",
+    "deslinkar o nó (0x8007AFF0) e zerar +0x8C (0x800D6D24)",
+    "limpar a instância do modelo (0x80070A14)",
+)
+
+
+@dataclass(frozen=True)
+class PlanoObjeto:
+    pronto: bool
+    motivos: tuple
+    campos: dict
+    escala: tuple | None
+    matriz: tuple | None
+    volume: object | None
+    pendencias: tuple
+
+
+@dataclass(frozen=True)
+class PlanoDescarte:
+    pronto: bool
+    motivos: tuple
+    no: int | None
+    anterior: int | None
+    proximo: int | None
+    campo_mao_dono: int | None
+    pendencias: tuple
+
+
+def _recusa(motivo):
+    return PlanoObjeto(False, (motivo,), {}, None, None, None, PENDENCIAS_CRIACAO)
+
+
+def planejar(ler, sinal=SINAL):
+    """Valida as pré-condições na memória lida e monta o gabarito de campos.
+
+    Nunca escreve no jogo. Qualquer gate divergente recusa o plano inteiro.
+    """
+    alvo = mao.projetar(ler, sinal)
+    if alvo is None:
+        return _recusa("encaixe_ou_identidade_indisponivel")
+    if ler(DONO + 0x144) != 0:
+        # O ramo não-zero de 0x8006BB4C usa tipo 0, fora do caso EV-95.
+        return _recusa("ramo+0x144_diferente_do_caso_127")
+    if ler(DONO + 0xA48) != 0:
+        # Gate de 0x8006BA48: campo ocupado faz a criação retornar sem criar.
+        # Nas referências s05 ele contém 0x0101D9C8 mesmo com o slot livre.
+        return _recusa("campo_mao_do_dono_ocupado")
+    try:
+        escala = transformacao.inicial(ler)
+        composta = transformacao.compor(alvo.matriz, escala)
+    except (KeyError, TypeError, ValueError):
+        return _recusa("escala_ou_matriz_invalida")
+    volume = recurso.volume_do_encaixe(
+        ler, mao.Encaixe(alvo.quadro, alvo.codigo, composta))
+    if volume is None:
+        return _recusa("volume_ou_recurso_indisponivel")
+    try:
+        desenho.listas(ler)
+        vinculo.membros(ler)
+    except (KeyError, TypeError, ValueError):
+        return _recusa("lista_do_mundo_invalida")
+    if ler(vinculo.LISTA + 8) > 50:
+        # Com mais de 50 nós, 0x80075450 expulsa outro objeto antes de inserir.
+        return _recusa("lista_no_limite_expulsaria_outro_objeto")
+    if ler(mao.FRAME) != alvo.quadro:
+        return _recusa("quadro_mudou_durante_o_planejamento")
+    campos = {
+        0x00: 0x80355C70,                      # vtable do objeto de mão
+        0x1C: escala,                          # fatores aplicados à mão
+        0x40: composta,                        # matriz do objeto
+        0x74: 127,                             # código
+        0x78: (1 << 24) | (1 << 16),           # atributo 1, quantidade 1
+        0x7C: 1,                               # habilitado (0x8005AB74)
+        0x80: 0xFFFFFFFF,                      # inicialização 0x800D6D00
+        0x88: 2,                               # inicialização 0x800D6CF4
+        0x94: 64,                              # inicialização 0x800D6CFC
+        0x98: 0,                               # anexado (0x800D6140)
+        0x9C: DONO,                            # dono (0x800D6134)
+        0xA0: 0x15,                            # tipo do ramo +0x144==0 (0x8006BB74)
+    }
+    return PlanoObjeto(True, (), campos, escala, composta, volume, PENDENCIAS_CRIACAO)
+
+
+def planejar_descarte(ler, objeto):
+    """Monta o plano de descarte de um objeto já ligado, sem executar nada."""
+    def recusa(motivo):
+        return PlanoDescarte(False, (motivo,), None, None, None, None, PENDENCIAS_DESCARTE)
+
+    try:
+        lista = vinculo.membros(ler)
+    except (KeyError, TypeError, ValueError):
+        return recusa("lista_do_mundo_invalida")
+    if objeto not in lista:
+        return recusa("objeto_fora_da_lista")
+    if ler(objeto + 0x9C) != DONO:
+        return recusa("objeto_nao_pertence_ao_dono")
+    no = lista[objeto]
+    if ler(objeto + 0x8C) != no:
+        return recusa("no_reverso_divergente")
+    anterior, proximo = ler(no + 4), ler(no)
+    campo_mao = ler(DONO + 0xA48)
+    pendencias = list(PENDENCIAS_DESCARTE)
+    if campo_mao == objeto:
+        pendencias.append("zerar dono+0xA48 (campo aponta para este objeto)")
+    else:
+        pendencias.append(
+            "não tocar dono+0xA48 (valor atual %08X difere do objeto)" % campo_mao)
+    return PlanoDescarte(True, (), no, anterior, proximo, campo_mao, tuple(pendencias))
+
+
+def main():
+    audit = mao.audit
+    audit.verificar_dol((audit.RAIZ / "01-engenharia-reversa/executavel/sys/main.dol").read_bytes())
+    for perfil in audit.PERFIS:
+        arquivo = audit.RAIZ / f"02-implementacao/C-dolphin/perfis/dolphin{perfil}/StateSaves/RUFEMV.s05"
+        ler = audit.abrir(arquivo.read_bytes(), perfil)
+        plano = planejar(ler)
+        print(perfil, "pronto" if plano.pronto else plano.motivos)
+        del ler
+
+
+if __name__ == "__main__":
+    main()
