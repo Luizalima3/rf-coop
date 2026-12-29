@@ -1,4 +1,18 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-109
+# Coleta e inventário | EV-38 e EV-69 a EV-110
+
+## EV-110
+
+### E5/B4 · Instanciação do modelo e estrutura auxiliar +0xA4
+
+Hipótese do §6. As pendências de execução da EV-108/109 podem ser substituídas pela sequência exata de chamadas do próprio jogo, sem executar nenhuma delas. Critério: cada campo do objeto e da estrutura auxiliar tem escritor identificado no desmontado.
+
+**Instanciação.** A inicialização do objeto chama `0x8007095C` com o objeto já alocado. Essa rotina pede o modelo em `0x800BEDE4` a partir da entrada `código*16` da tabela `0x80472F48` (raiz em `entrada+0x50`, alocação pelo pool de `0x8006BB94`), grava o retorno em `+0x70`, o código em `+0x74`, chama a entrada virtual `+0x1C`, copia o vetor recebido para `+0x10..+0x18` e `+0x34..+0x3C` (e os floats do próprio objeto em `+0x28..+0x30`), e grava atributo em `+0x78` e quantidade em `+0x79`. Se o pedido retornar zero, a inicialização sai sem registrar o objeto.
+
+**Estrutura auxiliar.** Dois pontos alocam 64 bytes (caminhos `0x80094E80`/`0x80040CD8`), inicializam o bloco em `0x800D639C`, gravam o ponteiro em `+0xA4` e associam objeto e estrutura em `0x800D64D0`, após a entrada virtual `+0x28`. É essa estrutura que o anexar zera em `+0xC` (`0x800D612C`) e o desanexar marca com 1 (`0x800D6150`) — o descarte não libera o bloco aqui; a limpeza do modelo vem depois, em `0x80070A14`.
+
+**Plano atualizado.** As pendências de criação em [objeto_remoto_s05.py](../../ferramentas/debug/objeto_remoto_s05.py) passam a nomear a sequência: alocar 184 bytes → instanciar via `0x8007095C` → alocar/inicializar/associar a estrutura de 64 bytes em `+0xA4` → registrar na lista → nunca gravar `dono+0xA48`. O vetor de três floats da instanciação vem da definição do item no chamador, não do snapshot do puppet; fica como argumento a derivar no passo de runtime. A atualização `0x800D5F98` resolve o nó pelo tipo `+0xA0` no modelo `+0x70` e recompõe `+0x40` com a escala de `+0x1C`, coerente com a EV-104.
+
+**Evidência e limite.** Somente leitura do executável e dos s05; nenhuma função do jogo foi chamada ou simulada em execução. Suíte offline com **1.847 aprovações**. Resta o ensaio autorizado: executar a sequência sob pausa confirmada, conferir o desenho (EV-105/107) e o descarte completo.
 
 ## EV-109
 

@@ -45,6 +45,8 @@ def test_plano_positivo_campos_do_jogo():
     assert plano.matriz[3::4] == (12.0, 34.0, 56.0)
     assert plano.volume is not None
     assert any("0x80040DB8" in p for p in plano.pendencias)
+    assert any("0x8007095C" in p for p in plano.pendencias)
+    assert any("64 bytes" in p and "+0xA4" in p for p in plano.pendencias)
 
 
 def test_plano_campo_mao_do_dono():

@@ -21,8 +21,11 @@ SINAL = dict(fase="na_mao", codigo=127, quantidade=1, atributo=1)
 
 PENDENCIAS_CRIACAO = (
     "alocar 184 bytes pelo allocator do jogo (0x80040DB8)",
-    "instanciar o modelo do recurso 127 (0x800BEDE4) e associá-lo (+0x58/+0x60, 0x80161A60)",
-    "preencher +0x70 com a raiz do modelo e ligar +0xA4 à estrutura do modelo",
+    "instanciar via 0x8007095C(objeto, 127, vetor, atributo=1, quantidade=1): "
+    "pede o modelo da entrada 127 da tabela 0x80472F48 (0x800BEDE4) e grava "
+    "+0x70 (modelo), +0x74 (código), +0x78/+0x79 (atributo/quantidade)",
+    "alocar a estrutura auxiliar de 64 bytes, inicializá-la (0x800D639C), "
+    "gravar o ponteiro em +0xA4 e associar objeto↔estrutura (0x800D64D0)",
     "registrar na lista 0x8046ADC4 (0x80075450) e guardar o nó em +0x8C",
     "NÃO gravar dono+0xA48: na classe NPC o campo não é o ponteiro de mão "
     "(0x0101D9C8 nas referências); a posse é resolvida por objeto+0x9C",

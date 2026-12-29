@@ -619,6 +619,8 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-110 · E5 (C estático e offline, P runtime)**. A [instanciação do modelo](investigacao/COLETA_E_INVENTARIO.md#ev-110) está fechada no desmontado: `0x8007095C` pede o modelo da entrada do código na tabela `0x80472F48` e grava `+0x70/+0x74/+0x78/+0x79`; `+0xA4` recebe estrutura auxiliar de 64 bytes alocada e associada (`0x800D639C`/`0x800D64D0`). As pendências do plano nomeiam essa sequência; nenhuma chamada foi executada.
+
 **EV-109 · E5 (C estático e offline, P runtime)**. O campo `+0xA48` do puppet [não é ponteiro de mão](investigacao/COLETA_E_INVENTARIO.md#ev-109) (valor `0x0101D9C8` idêntico nos s05, fora de MEM1/MEM2); a posse se resolve por `+0x9C`. O planejador registra o valor, nunca o escreve e só recusa se ele apontar para memória válida — supersede parcialmente a recusa da EV-108.
 
 **EV-108 · E5 (C estático e offline, P runtime)**. O [planejador do objeto visual remoto](investigacao/COLETA_E_INVENTARIO.md#ev-108) espelha em gabarito somente leitura os campos que o jogo grava ao criar/descartar o objeto de mão, com recusas fail-closed (campo `+0xA48` do puppet ocupado nas referências, ramo `+0x144`, lista no limite de expulsão). Nenhuma alocação ou escrita foi executada.
