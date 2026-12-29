@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-110
+# Coleta e inventário | EV-38 e EV-69 a EV-111
+
+## EV-111
+
+### E5/B4 · Origem do vetor da instanciação
+
+Hipótese do §6. O vetor de três floats que `0x8007095C` copia para `+0x10` e `+0x34` do objeto pode ser lido da definição do item na tabela de recursos. Critério offline: exibir a entrada do item 127 nos dois s05 e a cadeia de chamadores até o argumento.
+
+**Cadeia.** A inicialização `0x800D6CC0` tem um único chamador direto, `0x800D5D30`, cuja assinatura pelos registradores preservados é `(objeto, código, dono, vetor, atributo, quantidade)` — `r30` guarda o terceiro argumento, depois o dono. Esse anexar zera temporariamente `+0x9C/+0xA0`, marca `+0x98=3`, aloca a estrutura de 64 bytes e a associa com o dono. O único chamador de `0x800D5D30` é o wrapper `0x80221CA8` (`mr r31,r3; bl`), sem nenhum chamador direto no executável: é entrada de vtable, despachada pelo código de spawn. O restante do anexar grava `+0xA8=0` ao concluir; a atualização seguinte trata `+0x98=1` com `*(*(+0xA4))+0xC=1` como desanexado.
+
+**Entrada do item.** A entrada 127 em `0x80473788` contém apenas os três ponteiros de recurso da EV-101 e o quarto valor `0x85`, idênticos nos dois perfis e na mesma estrutura das entradas vizinhas (`0x80` a `0x88`). Nenhum trio de floats na entrada: o vetor **não** vem da tabela de recursos. Ele chega pelo despacho virtual de spawn e, depois de um spawn legítimo, fica legível nos campos `+0x10/+0x14/+0x18` do próprio objeto.
+
+**Plano atualizado.** As pendências em [objeto_remoto_s05.py](../../ferramentas/debug/objeto_remoto_s05.py) passam a nomear a assinatura completa `0x800D5D30(objeto, 127, dono, vetor, atributo=1, quantidade=1)` via wrapper `0x80221CA8`, com a derivação do vetor como leitura de um spawn real capturado, nunca como constante chutada. Suíte offline com **1.847 aprovações**; nenhuma chamada foi executada.
 
 ## EV-110
 

@@ -21,9 +21,11 @@ SINAL = dict(fase="na_mao", codigo=127, quantidade=1, atributo=1)
 
 PENDENCIAS_CRIACAO = (
     "alocar 184 bytes pelo allocator do jogo (0x80040DB8)",
-    "instanciar via 0x8007095C(objeto, 127, vetor, atributo=1, quantidade=1): "
-    "pede o modelo da entrada 127 da tabela 0x80472F48 (0x800BEDE4) e grava "
-    "+0x70 (modelo), +0x74 (código), +0x78/+0x79 (atributo/quantidade)",
+    "instanciar via 0x800D5D30(objeto, 127, dono, vetor, atributo=1, quantidade=1) "
+    "(wrapper virtual 0x80221CA8): internamente 0x8007095C pede o modelo da "
+    "entrada 127 da tabela 0x80472F48 (0x800BEDE4) e grava +0x70 (modelo), "
+    "+0x74 (código), +0x78/+0x79 (atributo/quantidade); o vetor não está na "
+    "entrada do recurso — derivá-lo de um spawn legítimo (+0x10/+0x34 do objeto)",
     "alocar a estrutura auxiliar de 64 bytes, inicializá-la (0x800D639C), "
     "gravar o ponteiro em +0xA4 e associar objeto↔estrutura (0x800D64D0)",
     "registrar na lista 0x8046ADC4 (0x80075450) e guardar o nó em +0x8C",

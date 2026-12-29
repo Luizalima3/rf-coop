@@ -11,6 +11,8 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-111 · Nível 2, E5**. [Origem do vetor rastreada](investigacao/COLETA_E_INVENTARIO.md#ev-111): a cadeia de instanciação sobe ao wrapper virtual `0x80221CA8` (sem chamadores diretos) e a entrada 127 da tabela não contém floats — o vetor chega pelo despacho de spawn e pode ser lido de um spawn legítimo (`+0x10/+0x34`). Assinatura completa registrada no plano.
+
 - **EV-110 · Nível 2, E5**. [Instanciação do modelo mapeada](investigacao/COLETA_E_INVENTARIO.md#ev-110): `0x8007095C` grava modelo/código/atributo/quantidade a partir da tabela `0x80472F48`; `+0xA4` é estrutura auxiliar de 64 bytes alocada, inicializada e associada. As pendências do plano da EV-108/109 nomeiam a sequência completa; nada foi executado no jogo.
 
 - **EV-109 · Nível 2, E5**. [Campo `+0xA48` do puppet esclarecido](investigacao/COLETA_E_INVENTARIO.md#ev-109): não é ponteiro de mão na classe NPC (`0x0101D9C8` idêntico nos s05, fora de MEM1/MEM2); a posse é por `+0x9C`. O planejador registra o valor, nunca o escreve e só recusa se apontar para memória válida. Perfil 3 planeja `pronto`; perfil 1 recusa pelo slot 5 livre. Supersede parcialmente a recusa da EV-108.
