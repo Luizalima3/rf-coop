@@ -11,6 +11,8 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-117 · Nível 2, E5**. [Chamadores do slot 16 inconclusivos por offset](investigacao/COLETA_E_INVENTARIO.md#ev-117): 33 sítios `bctrl` via `+64` em várias classes; a família examinada aloca objetos de 84 bytes (outra classe) e não prepara `r6` na janela. Identificar o chamador da nossa tabela exige tipo em tempo de execução ou captura de spawn — vetor segue pela derivação da EV-111.
+
 - **EV-116 · Nível 2, E5**. [Base da tabela delimitada](investigacao/COLETA_E_INVENTARIO.md#ev-116): a tabela do wrapper começa em `0x80378EB8` (dois zeros de cabeçalho antes), ele é o **slot 16**, e os slots 2/3 são a atualização e o despacho já mapeados da classe do objeto de mão. O fim da tabela não é afirmado.
 
 - **EV-115 · Nível 2, E5**. [Estado 2 e wrapper varridos](investigacao/COLETA_E_INVENTARIO.md#ev-115): 142 escritores de `+0x98` no DOL inteiro, nenhum com proveniência do valor 2 (cadeia `li`/`mr`); o ponteiro do wrapper `0x80221CA8` está em tabela de dados em `0x80378EF8`, entre funções da mesma família — despacho virtual corroborado, base da tabela não delimitada. Suíte em **1.849 passed**.

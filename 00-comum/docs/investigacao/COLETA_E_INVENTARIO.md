@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-116
+# Coleta e inventário | EV-38 e EV-69 a EV-117
+
+## EV-117
+
+### E5/B4 · Chamadores virtuais por offset não identificam o slot 16 da nossa classe
+
+Hipótese do §6. Os sítios que chamam o slot `+64` (slot 16) revelam a preparação do argumento vetor para o wrapper do objeto de mão. Critério: janela de contexto com alocação e cômputo dos argumentos antes de cada `bctrl`.
+
+**Resultado.** Há 33 sítios `lwz r12,64(rX)` seguidos de `bctrl` no executável, em várias classes — o deslocamento sozinho não prova a tabela. Uma família repetida (três sítios, ex. `0x800CEF64`) aloca antes um objeto de **84 bytes** pelos allocators comuns, chama os slots `+44` (retorna float) e `+40` sobre outro objeto e só então o slot `+64`, sem preparar `r6` na janela: é outra classe com slot 16 próprio, não o objeto de mão de 184 bytes. Nenhum dos sítios examinados prova ser a nossa tabela (`0x80378EB8`) nem deriva o vetor.
+
+**Consequência registrada.** A identificação do chamador virtual por tipo exige fluxo de tipos em tempo de execução ou captura de spawn real; por offset, está provado apenas que é insuficiente. O vetor continua com a derivação prevista na EV-111 (leitura de `+0x10/+0x34` após spawn legítimo). Nenhuma afirmação nova sobre `r6` é feita a partir desses sítios.
+
+**Evidência e limite.** Somente leitura do desmontado. Suíte offline com **1.849 aprovações**; nenhuma escrita ou chamada foi feita.
 
 ## EV-116
 

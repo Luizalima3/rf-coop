@@ -619,6 +619,8 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-117 · E5 (C estático e offline, P runtime)**. Os [33 chamadores via slot +64](investigacao/COLETA_E_INVENTARIO.md#ev-117) não provam a nossa tabela: a família examinada aloca objetos de 84 bytes (outra classe) sem preparar `r6` na janela. Por offset o chamador é inconclusivo; vetor só por captura de spawn real.
+
 **EV-116 · E5 (C estático e offline, P runtime)**. A [tabela do wrapper](investigacao/COLETA_E_INVENTARIO.md#ev-116) começa em `0x80378EB8` (cabeçalho de dois zeros), o wrapper é o slot 16 e os slots 2/3 são update/despacho da classe do objeto de mão; o fim da tabela não é delimitado nem afirmado.
 
 **EV-115 · E5 (C estático e offline, P runtime)**. [Varredura global do estado 2](investigacao/COLETA_E_INVENTARIO.md#ev-115): nenhum dos 142 escritores de `+0x98` recebe 2 por `li`/`mr` em janela de 20 instruções; o wrapper `0x80221CA8` está em `0x80378EF8` entre funções da mesma família (base da tabela não delimitada, sem afirmação).
