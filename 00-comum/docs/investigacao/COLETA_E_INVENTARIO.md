@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-122
+# Coleta e inventário | EV-38 e EV-69 a EV-123
+
+## EV-123
+
+### E5/B4 · Aplicador do plano sobre memória abstrata, com rollback
+
+Hipótese do §6. Com o ciclo de vida inteiro mapeado (EV-108–122), a imagem completa do objeto e da auxiliar pode ser aplicada e descartada por um aplicador único sobre uma interface de memória, sem tocar o jogo. Critério: recusas antes de qualquer escrita, verificação por releitura e reversão integral em falha.
+
+**Cadeia de descarte confirmada.** O deslinke `0x800D6D24` tem um único chamador direto (`0x800D6114`, no desanexar virtual `0x800D60A4`); o desanexar `0x800D6150` é chamado pela varredura por dono (`0x80074BC0`, EV-103), pela queda de item (`0x800D61B0`) e por pontos do caminho de ações. Na atualização, sem auxiliar ligada, o objeto pede a liberação genérica ao dono com código vazio (`744`) antes de zerar o próprio dono.
+
+**Aplicador.** [objeto_remoto_s05.py](../../ferramentas/debug/objeto_remoto_s05.py) ganha `aplicar` e `descartar` sobre callbacks de leitura/escrita: exigem plano pronto, quadro inalterado e regiões de destino (184 e 64 bytes) zeradas; gravam gabaritos, escrevem `+0x70`/`+0xA4` e `aux+0x20` a partir dos endereços fornecidos pelo chamador, reverificam por releitura e invertem todas as escritas em caso de falha. O descarte confere dono e nó, refaz os elos anterior/próximo e a cabeça/cauda/contagem da lista, zera as duas imagens e só toca `dono+0xA48` quando ele aponta para o objeto.
+
+**Evidência e limite.** Memória falsa determinística nos testes: aplicação completa e descarte com lista de um nó, recusa por região ocupada sem escrita parcial e rollback integral após falha simulada no meio. Suíte offline com **1.852 aprovações**. O aplicador **não** aloca o nó, não instancia o modelo nem chama função do jogo: essas continuam pendências de execução sob pausa autorizada, com a mesma interface de escrita do depurador já usada no projeto.
 
 ## EV-122
 

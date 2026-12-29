@@ -188,6 +188,109 @@ def planejar_descarte(ler, objeto):
     return PlanoDescarte(True, (), no, anterior, proximo, campo_mao, tuple(pendencias))
 
 
+def _palavra(valor):
+    if isinstance(valor, float):
+        return struct.unpack(">I", struct.pack(">f", valor))[0]
+    return valor & 0xFFFFFFFF
+
+
+def _escrever_campos(escrever, base, campos):
+    for offset, valor in campos.items():
+        valores = valor if isinstance(valor, tuple) else (valor,)
+        for i, item in enumerate(valores):
+            escrever(base + offset + 4 * i, struct.pack(">I", _palavra(item)))
+
+
+def _regiao_zerada(ler, endereco, tamanho):
+    return all(ler(endereco + 4 * i) == 0 for i in range(tamanho // 4))
+
+
+def aplicar(ler, escrever, plano, endereco_objeto, endereco_auxiliar, *, endereco_modelo):
+    """Grava a imagem do plano em memória abstrata, com guardas e rollback.
+
+    Não aloca o nó da lista nem instancia o modelo: o chamador fornece os
+    endereços já obtidos e responde pelas pendências de execução.
+    """
+    if not plano.pronto:
+        raise ValueError(f"plano recusado: {plano.motivos}")
+    if not _eh_ponteiro_memoria(endereco_objeto) or not _eh_ponteiro_memoria(endereco_auxiliar) \
+            or not _eh_ponteiro_memoria(endereco_modelo):
+        raise ValueError("endereço fora da memória do jogo")
+    if ler(mao.FRAME) != plano.volume.quadro:
+        raise ValueError("quadro divergente")
+    if not _regiao_zerada(ler, endereco_objeto, TAMANHO_OBJETO) \
+            or not _regiao_zerada(ler, endereco_auxiliar, 64):
+        raise ValueError("região de destino ocupada")
+    escritas = []
+
+    def gravar(endereco, dados):
+        escrever(endereco, dados)
+        escritas.append(endereco)
+
+    def palavra(endereco, valor):
+        gravar(endereco, struct.pack(">I", _palavra(valor)))
+
+    try:
+        _escrever_campos(lambda e, d: gravar(e, d), endereco_objeto, plano.campos)
+        palavra(endereco_objeto + 0x70, endereco_modelo)
+        palavra(endereco_objeto + 0xA4, endereco_auxiliar)
+        _escrever_campos(lambda e, d: gravar(e, d), endereco_auxiliar, plano.auxiliar)
+        _escrever_campos(lambda e, d: gravar(e, d), endereco_auxiliar + 0x24, plano.sub_objeto)
+        palavra(endereco_auxiliar + 0x20, endereco_objeto)
+        # Verificação completa por releitura dos campos gravados.
+        for offset, valor in plano.campos.items():
+            valores = valor if isinstance(valor, tuple) else (valor,)
+            for i, item in enumerate(valores):
+                if ler(endereco_objeto + offset + 4 * i) != _palavra(item):
+                    raise RuntimeError("releitura divergente no objeto")
+        if ler(endereco_objeto + 0x70) != endereco_modelo \
+                or ler(endereco_objeto + 0xA4) != endereco_auxiliar \
+                or ler(endereco_auxiliar + 0x20) != endereco_objeto:
+            raise RuntimeError("releitura divergente nos vínculos")
+    except Exception:
+        for endereco in escritas:
+            try:
+                escrever(endereco, bytes(4))
+            except Exception:
+                pass
+        raise
+    return endereco_objeto
+
+
+def descartar(ler, escrever, plano, endereco_objeto, endereco_auxiliar):
+    """Deslinka o nó, zera as imagens e só toca o campo do dono se ele apontar ao objeto."""
+    if not plano.pronto:
+        raise ValueError(f"descarte recusado: {plano.motivos}")
+    if ler(endereco_objeto + 0x9C) != DONO or ler(endereco_objeto + 0x8C) != plano.no:
+        raise ValueError("objeto não corresponde ao plano de descarte")
+    cabeca, cauda, total = (ler(vinculo.LISTA + i) for i in (0, 4, 8))
+    if ler(plano.no + 8) != endereco_objeto or ler(plano.no + 4) != plano.anterior \
+            or ler(plano.no) != plano.proximo or cabeca == 0 or total < 1:
+        raise ValueError("lista divergente do plano de descarte")
+
+    def palavra(endereco, valor):
+        escrever(endereco, struct.pack(">I", valor & 0xFFFFFFFF))
+
+    if plano.anterior:
+        palavra(plano.anterior, plano.proximo)
+    if plano.proximo:
+        palavra(plano.proximo + 4, plano.anterior)
+    if cabeca == plano.no:
+        palavra(vinculo.LISTA, plano.proximo)
+    if cauda == plano.no:
+        palavra(vinculo.LISTA + 4, plano.anterior)
+    palavra(vinculo.LISTA + 8, total - 1)
+    for endereco in range(endereco_objeto, endereco_objeto + TAMANHO_OBJETO, 4):
+        palavra(endereco, 0)
+    for endereco in range(endereco_auxiliar, endereco_auxiliar + 64, 4):
+        palavra(endereco, 0)
+    if plano.campo_mao_dono == endereco_objeto:
+        palavra(DONO + 0xA48, 0)
+    if not _regiao_zerada(ler, endereco_objeto, TAMANHO_OBJETO) \
+            or not _regiao_zerada(ler, endereco_auxiliar, 64):
+        raise RuntimeError("resíduo após o descarte")
+
+
 def main():
     audit = mao.audit
     audit.verificar_dol((audit.RAIZ / "01-engenharia-reversa/executavel/sys/main.dol").read_bytes())

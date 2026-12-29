@@ -184,3 +184,68 @@ def test_plano_descarte():
     errado = _com_objeto(OBJETO, dono=0x929E48E0)
     assert remoto.planejar_descarte(errado.get, OBJETO).motivos == (
         "objeto_nao_pertence_ao_dono",)
+
+
+class MemFalsa:
+    def __init__(self, dados, falha_em=None):
+        self.palavras = dict(dados)
+        self.falha_em = falha_em
+
+    def ler(self, endereco):
+        return self.palavras.get(endereco, 0)
+
+    def escrever(self, endereco, dados):
+        if endereco == self.falha_em:
+            raise RuntimeError("escrita simulada falhou")
+        assert len(dados) % 4 == 0
+        for i in range(0, len(dados), 4):
+            self.palavras[endereco + i] = struct.unpack(">I", dados[i:i + 4])[0]
+
+
+OBJ, AUX, MODELO = 0x91040000, 0x91050000, 0x91060000
+
+
+def _float(x):
+    return struct.unpack(">I", struct.pack(">f", x))[0]
+
+
+def test_aplicar_e_descartar_em_memoria_falsa():
+    mem = MemFalsa(base())
+    plano = remoto.planejar(mem.ler)
+    assert plano.pronto
+    remoto.aplicar(mem.ler, mem.escrever, plano, OBJ, AUX, endereco_modelo=MODELO)
+    assert mem.ler(OBJ + 0x74) == 127
+    assert mem.ler(OBJ + 0x78) == (1 << 24) | (1 << 16)
+    assert mem.ler(OBJ + 0x9C) == remoto.DONO and mem.ler(OBJ + 0xA0) == 0x15
+    assert mem.ler(OBJ + 0x70) == MODELO and mem.ler(OBJ + 0xA4) == AUX
+    assert mem.ler(OBJ + 0x1C) == _float(1.75)
+    assert mem.ler(AUX + 0x00) == 0x80355CD0 and mem.ler(AUX + 0x04) == 1
+    assert mem.ler(AUX + 0x18) == 64 and mem.ler(AUX + 0x20) == OBJ
+    assert mem.ler(AUX + 0x24) == 0x80355BD0 and mem.ler(AUX + 0x24 + 4) == 1
+    # Nó da lista e campo do dono apontando para o objeto.
+    for endereco, valor in ((vinculo.LISTA, NO), (vinculo.LISTA + 4, NO),
+                            (vinculo.LISTA + 8, 1), (NO + 8, OBJ),
+                            (OBJ + 0x8C, NO), (remoto.DONO + 0xA48, OBJ)):
+        mem.escrever(endereco, struct.pack(">I", valor))
+    plano_d = remoto.planejar_descarte(mem.ler, OBJ)
+    assert plano_d.pronto and plano_d.campo_mao_dono == OBJ
+    remoto.descartar(mem.ler, mem.escrever, plano_d, OBJ, AUX)
+    assert all(mem.ler(OBJ + 4 * i) == 0 for i in range(remoto.TAMANHO_OBJETO // 4))
+    assert all(mem.ler(AUX + 4 * i) == 0 for i in range(16))
+    assert mem.ler(vinculo.LISTA) == 0 and mem.ler(vinculo.LISTA + 8) == 0
+    assert mem.ler(remoto.DONO + 0xA48) == 0
+
+
+def test_aplicar_recusa_regiao_ocupada_e_faz_rollback():
+    mem = MemFalsa(base())
+    mem.escrever(OBJ + 0x10, struct.pack(">I", 1))
+    plano = remoto.planejar(MemFalsa(base()).ler)
+    import pytest
+    with pytest.raises(ValueError, match="ocupada"):
+        remoto.aplicar(mem.ler, mem.escrever, plano, OBJ, AUX, endereco_modelo=MODELO)
+    assert mem.ler(OBJ + 0x74) == 0  # nada foi escrito
+
+    mem = MemFalsa(base(), falha_em=AUX + 0x20)
+    with pytest.raises(RuntimeError):
+        remoto.aplicar(mem.ler, mem.escrever, plano, OBJ, AUX, endereco_modelo=MODELO)
+    assert mem.ler(OBJ + 0x74) == 0 and mem.ler(AUX + 0x00) == 0  # rollback zerou tudo

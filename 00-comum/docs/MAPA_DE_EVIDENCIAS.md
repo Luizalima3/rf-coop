@@ -619,6 +619,8 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-123 · E5 (C offline, P runtime)**. O [aplicador do plano](investigacao/COLETA_E_INVENTARIO.md#ev-123) grava e verifica a imagem completa (objeto+auxiliar) sobre memória abstrata, com rollback em falha e descarte com deslinke conferido; alocação de nó, instanciação do modelo e chamadas ao jogo seguem pendências de execução autorizada.
+
 **EV-122 · E5 (C estático e offline, P runtime)**. Os [defaults da superclasse](investigacao/COLETA_E_INVENTARIO.md#ev-122) são código vazio 744 e bytes 1/1 (sobrescritos na instanciação), e o slot 0 `0x800D5C7C` devolve o bloco de 184 bytes ao pool — ciclo de vida completo por leitura estática, incluído nas pendências de descarte.
 
 **EV-121 · E5 (C estático e offline, P runtime)**. O [construtor-base](investigacao/COLETA_E_INVENTARIO.md#ev-121) `0x800D6BC8` instala a vtable `0x80355CD0` (partilhada com a auxiliar) e zera `+0x7C` antes do derivado `0x80355C70`; as tabelas do registro contêm ponteiros de código no DOL, sem papel adicional afirmado.
