@@ -27,8 +27,9 @@ PENDENCIAS_CRIACAO = (
     "+0x74 (código), +0x78/+0x79 (atributo/quantidade); o vetor não está na "
     "entrada do recurso — derivá-lo de um spawn legítimo (+0x10/+0x34 do objeto)",
     "alocar a estrutura auxiliar de 64 bytes, inicializá-la (0x800D639C: "
-    "vtable 0x80355CD0, +0x20/+0x3C zerados, sub-objeto em +0x24), "
-    "gravar o ponteiro em +0xA4 e associar objeto↔estrutura (0x800D64D0)",
+    "vtable 0x80355CD0, +0x20/+0x3C zerados, sub-objeto em +0x24 com vtable "
+    "0x80355BD0 via 0x800D290C), gravar o ponteiro em +0xA4 e associar "
+    "objeto↔estrutura (0x800D64D0)",
     "registrar na lista 0x8046ADC4 (0x80075450) e guardar o nó em +0x8C",
     "NÃO gravar dono+0xA48: na classe NPC o campo não é o ponteiro de mão "
     "(0x0101D9C8 nas referências); a posse é resolvida por objeto+0x9C",
@@ -37,6 +38,7 @@ PENDENCIAS_DESCARTE = (
     "desanexar do dono (0x800D6150: +0x9C=0, +0x98=1, *(+0xA4)+0xC=1)",
     "deslinkar o nó (0x8007AFF0) e zerar +0x8C (0x800D6D24)",
     "limpar a instância do modelo (0x80070A14)",
+    "liberar a estrutura auxiliar e o sub-objeto (destrutor 0x800D63EC → 0x800D2938)",
 )
 
 

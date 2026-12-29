@@ -48,6 +48,7 @@ def test_plano_positivo_campos_do_jogo():
     assert any("0x8007095C" in p for p in plano.pendencias)
     assert any("0x800D5D30" in p for p in plano.pendencias)
     assert plano.auxiliar == {0x00: 0x80355CD0, 0x0C: 0, 0x20: 0, 0x3C: 0}
+    assert any("0x80355BD0" in p for p in plano.pendencias)
     assert any("64 bytes" in p and "+0xA4" in p for p in plano.pendencias)
 
 
@@ -97,6 +98,7 @@ def _com_objeto(campo_mao, dono=remoto.DONO):
 def test_plano_descarte():
     plano = remoto.planejar_descarte(_com_objeto(OBJETO).get, OBJETO)
     assert plano.pronto and plano.no == NO
+    assert any("0x800D2938" in p for p in plano.pendencias)
     assert plano.anterior == 0 and plano.proximo == 0
     assert plano.campo_mao_dono == OBJETO
     assert any("zerar dono+0xA48" in p for p in plano.pendencias)

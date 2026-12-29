@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-112
+# Coleta e inventário | EV-38 e EV-69 a EV-113
+
+## EV-113
+
+### E5/B4 · Sub-objeto da auxiliar e o estado +0x98=2 que ninguém escreve aqui
+
+Hipótese do §6. O sub-objeto em `auxiliar+0x24` tem gabarito próprio fechável sem executar o jogo, e todo estado de `+0x98` lido pela atualização tem escritor na região da classe. Critério: campos com escritor identificado ou ausência provada por varredura delimitada.
+
+**Sub-objeto (`0x800D290C`).** A inicialização do sub-objeto em `auxiliar+0x24` grava a vtable `0x80355BD0`, zera `+0x04` e grava a mesma constante de ponto flutuante (seção de dados, via TOC) em `+0x08`, `+0x0C`, `+0x10` e `+0x14`. O valor numérico dessa constante não foi resolvido offline — fica registrado como pendência de leitura em spawn real, sem chute. A contrapartida `0x800D2938` libera as alocações do sub-objeto conforme os words `+0x10/+0x20` e é o caminho de limpeza da auxiliar no destrutor `0x800D63EC`.
+
+**Estados de `+0x98`.** Varredura dos escritores do deslocamento 152 entre `0x800D5000` e `0x800D7000`: `3` no anexar (`0x800D5D7C`), `0` no anexar pelo dono (`0x800D6140`) e no retorno do estado 1 na atualização (`0x800D5F10` grava 1; `0x800D6168` e `0x800D61BC` também gravam 1 no desanexar). **Nenhum escritor do valor 2 existe nessa região.** Ainda assim a atualização principal (`0x800D5F58`) e a entrada virtual de despacho (`0x800D6084`) tratam `2` como não-despachante, e a função de ciclo (`0x800D5E7C`) sai cedo nesse estado. O escritor do 2 está fora da região mapeada ou não existe no caminho do item de mão — registrado como pendência, sem atribuir significado.
+
+**Plano atualizado.** As pendências de criação passam a nomear o sub-objeto (`0x80355BD0` via `0x800D290C`) e as de descarte passam a incluir a liberação da auxiliar (`0x800D2938`); os testes travam os dois endereços. Suíte offline com **1.847 aprovações**; nenhuma escrita ou chamada foi feita.
 
 ## EV-112
 
