@@ -144,14 +144,17 @@ def planejar(ler, sinal=SINAL):
         0xA0: 0x15,                            # tipo do ramo +0x144==0 (0x8006BB74)
         0xA8: 0,                               # slot 19 (0x800D625C) e construtor
     }
-    # Estrutura auxiliar de 64 bytes (0x800D639C): vtable própria,
-    # +0x20/+0x3C zerados na inicialização; +0x0C é a flag de anexo
-    # (0 anexado, 1 desanexado) e +0x24 um sub-objeto inicializado à parte.
-    auxiliar = {0x00: 0x80355CD0, 0x0C: 0, 0x20: 0, 0x3C: 0}
-    # Sub-objeto em auxiliar+0x24 (0x800D290C): vtable 0x80355BD0,
-    # +0x04 zerado e a constante 0.0 (TOC r2=0x80579E40, -27984 ->
-    # 0x805730F0 na seção 14 do DOL) repetida em +0x08..+0x14.
-    sub_objeto = {0x00: 0x80355BD0, 0x04: 0, 0x08: 0.0, 0x0C: 0.0, 0x10: 0.0, 0x14: 0.0}
+    # Estrutura auxiliar de 64 bytes (0x800D639C + associação 0x800D64D0):
+    # categoria +0x04=1 e modo +0x08=2 via 0x800CE5B4, tamanho 64 em +0x18,
+    # +0x20 recebe o objeto na associação; +0x0C é a flag de anexo
+    # (1 ao associar, 0 no slot 19) e +0x24 um sub-objeto inicializado à parte.
+    auxiliar = {0x00: 0x80355CD0, 0x04: 1, 0x08: 2, 0x0C: 0, 0x10: 0,
+                0x14: 0, 0x18: 64, 0x20: 0, 0x3C: 0}
+    # Sub-objeto em auxiliar+0x24 (0x800D290C + associação 0x800D29D4):
+    # vtable 0x80355BD0, +0x04=1 após associar, primeiras três floats do
+    # modelo do dono em +0x08..+0x10 e a constante 0.0 (TOC, EV-114) em +0x14
+    # antes da associação; runtime copia do modelo no passo de associação.
+    sub_objeto = {0x00: 0x80355BD0, 0x04: 1, 0x08: 0.0, 0x0C: 0.0, 0x10: 0.0, 0x14: 0.0}
     return PlanoObjeto(True, (), campos, escala, composta, volume,
                        PENDENCIAS_CRIACAO, campo_mao, auxiliar, sub_objeto, vetor)
 

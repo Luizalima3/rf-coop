@@ -1,4 +1,18 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-119
+# Coleta e inventário | EV-38 e EV-69 a EV-120
+
+## EV-120
+
+### E5/B4 · Associação da auxiliar: categoria, modo, tamanho e ponteiro para o objeto
+
+Hipótese do §6. A associação objeto↔auxiliar (`0x800D64D0`) e o registro (`0x800CE5B4`) têm campos finais determináveis estaticamente, incluindo a categoria que seleciona a tabela de registro da EV-119.
+
+**Associação (`0x800D64D0`).** Recebe `(auxiliar, objeto, modelo_do_dono)`. Inicializa o sub-objeto em `auxiliar+0x24` com o terceiro argumento, grava o objeto em `auxiliar+0x20`, marca o byte `auxiliar+0x1C=130` e chama `0x800CE5B4(auxiliar, 1, 2, 0)`.
+
+**Categoria e metadados (`0x800CE5B4`).** Grava `+0x04=1` (a categoria que o registro da EV-119 lê), `+0x08=2`, `+0x10=0`, `+0x14=0`, `+0x18=64` (o tamanho em bytes) e `+0x0C=1` (flag de anexo ligada; o slot 19 a limpa depois). O destrutor `0x800CE5E0` desregistra quando `+0x10` é não-zero e zera a flag.
+
+**Sub-objeto na associação (`0x800D29D4`).** Copia os três primeiros floats do modelo do dono para `sub+0x08..+0x10`, grava `f1` herdado em `sub+0x14` e marca `sub+0x04=1`. No gabarito, `sub+0x08..+0x10` permanecem como cópia de runtime do modelo — não são constantes do plano.
+
+**Plano atualizado.** O gabarito da auxiliar passa a incluir categoria, modo, tamanho e os zeros provados (com `+0x20` pré-associação), e o do sub-objeto marca `+0x04=1` pós-associação. Suíte offline com **1.850 aprovações**; nenhuma escrita ou chamada foi feita.
 
 ## EV-119
 

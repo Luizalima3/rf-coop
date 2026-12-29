@@ -112,8 +112,9 @@ def test_plano_positivo_campos_do_jogo():
     assert any("0x800D5D30" in p for p in plano.pendencias)
     assert any("slot 16" in p for p in plano.pendencias)
     assert plano.vetor == (0.0, 0.0, 0.0)
-    assert plano.auxiliar == {0x00: 0x80355CD0, 0x0C: 0, 0x20: 0, 0x3C: 0}
-    assert plano.sub_objeto == {0x00: 0x80355BD0, 0x04: 0, 0x08: 0.0,
+    assert plano.auxiliar == {0x00: 0x80355CD0, 0x04: 1, 0x08: 2, 0x0C: 0,
+                              0x10: 0, 0x14: 0, 0x18: 64, 0x20: 0, 0x3C: 0}
+    assert plano.sub_objeto == {0x00: 0x80355BD0, 0x04: 1, 0x08: 0.0,
                                 0x0C: 0.0, 0x10: 0.0, 0x14: 0.0}
     assert any("0x80355BD0" in p for p in plano.pendencias)
     assert any("64 bytes" in p and "+0xA4" in p for p in plano.pendencias)
