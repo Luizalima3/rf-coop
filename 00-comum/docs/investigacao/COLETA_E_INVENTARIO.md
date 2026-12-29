@@ -1,4 +1,14 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-124
+# Coleta e inventário | EV-38 e EV-69 a EV-125
+
+## EV-125
+
+### E5/B4 · Executor sobre transporte abstrato: pausa, revalidação, aplicação, retomada
+
+Hipótese do §6. Com o ciclo de vida mapeado (EV-108–124), a sequência de execução cabe num orquestrador único sobre a interface leitura/escrita/pausa já usada pelo projeto, testável sem Dolphin. Critério: nenhuma escrita fora de pausa, replanejamento no quadro atual antes de aplicar, e retomada garantida em todos os caminhos.
+
+**Implementação.** [objeto_remoto_s05.py](../../ferramentas/debug/objeto_remoto_s05.py) ganha `executar_criacao` e `executar_descarte`: pausam o transporte, replanejam do estado atual (recusa propaga sem escrever), aplicam as imagens do aplicador da EV-123 e retomam sempre, inclusive em falha. Alocação do bloco, instanciação do modelo e inserção do nó continuam com o chamador — o executor recebe os endereços já obtidos, como o corpo do jogo recebe o retorno do allocator.
+
+**Evidência e limite.** Transporte falso determinístico nos testes: criação e descarte completos com contadores de pausa/retomada balanceados, e recusa por pré-condição violada na revalidação sem nenhuma escrita. Suíte offline com **1.854 aprovações**. Ligar o transporte ao Dolphin real (pausa via stub/RSP, escrita via depurador) é o passo de runtime autorizado seguinte; nenhuma escrita em jogo foi feita.
 
 ## EV-124
 

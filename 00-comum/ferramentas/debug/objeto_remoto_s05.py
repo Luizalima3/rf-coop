@@ -292,6 +292,39 @@ def descartar(ler, escrever, plano, endereco_objeto, endereco_auxiliar):
         raise RuntimeError("resíduo após o descarte")
 
 
+def executar_criacao(transporte, endereco_objeto, endereco_auxiliar, *, endereco_modelo):
+    """Pausa, replaneja no quadro atual e aplica as imagens; retoma sempre.
+
+    O transporte fornece ler/escrever/pausar/retomar. Alocação do bloco e
+    instanciação do modelo são do chamador (endereços já obtidos), como na
+    sequência do jogo: este executor só grava as imagens já validadas.
+    """
+    transporte.pausar()
+    try:
+        plano = planejar(transporte.ler)
+        if not plano.pronto:
+            raise ValueError(f"plano recusado na execução: {plano.motivos}")
+        aplicar(transporte.ler, transporte.escrever, plano,
+                endereco_objeto, endereco_auxiliar, endereco_modelo=endereco_modelo)
+        return plano
+    finally:
+        transporte.retomar()
+
+
+def executar_descarte(transporte, endereco_objeto, endereco_auxiliar):
+    """Pausa, confirma o plano de descarte no estado atual e aplica; retoma sempre."""
+    transporte.pausar()
+    try:
+        plano = planejar_descarte(transporte.ler, endereco_objeto)
+        if not plano.pronto:
+            raise ValueError(f"descarte recusado na execução: {plano.motivos}")
+        descartar(transporte.ler, transporte.escrever, plano,
+                  endereco_objeto, endereco_auxiliar)
+        return plano
+    finally:
+        transporte.retomar()
+
+
 def main():
     audit = mao.audit
     audit.verificar_dol((audit.RAIZ / "01-engenharia-reversa/executavel/sys/main.dol").read_bytes())

@@ -217,6 +217,19 @@ class MemFalsa:
             self.palavras[endereco + i] = struct.unpack(">I", dados[i:i + 4])[0]
 
 
+class TransporteFalso(MemFalsa):
+    def __init__(self, dados):
+        super().__init__(dados)
+        self.pausas = 0
+        self.retomadas = 0
+
+    def pausar(self):
+        self.pausas += 1
+
+    def retomar(self):
+        self.retomadas += 1
+
+
 OBJ, AUX, MODELO = 0x91040000, 0x91050000, 0x91060000
 
 
@@ -264,3 +277,26 @@ def test_aplicar_recusa_regiao_ocupada_e_faz_rollback():
     with pytest.raises(RuntimeError):
         remoto.aplicar(mem.ler, mem.escrever, plano, OBJ, AUX, endereco_modelo=MODELO)
     assert mem.ler(OBJ + 0x74) == 0 and mem.ler(AUX + 0x00) == 0  # rollback zerou tudo
+
+
+def test_executor_pausa_revalida_e_retoma_sempre():
+    mem = TransporteFalso(base())
+    plano = remoto.executar_criacao(mem, OBJ, AUX, endereco_modelo=MODELO)
+    assert plano.pronto and mem.pausas == mem.retomadas == 1
+    assert mem.ler(OBJ + 0x74) == 127 and mem.ler(AUX + 0x20) == OBJ
+    # Descarte pelo executor, com o nó montado como no teste anterior.
+    for endereco, valor in ((vinculo.LISTA, NO), (vinculo.LISTA + 4, NO),
+                            (vinculo.LISTA + 8, 1), (NO + 8, OBJ),
+                            (OBJ + 0x8C, NO)):
+        mem.escrever(endereco, struct.pack(">I", valor))
+    remoto.executar_descarte(mem, OBJ, AUX)
+    assert mem.pausas == mem.retomadas == 2
+    assert mem.ler(OBJ + 0x74) == 0 and mem.ler(vinculo.LISTA) == 0
+
+    # Pré-condição violada na revalidação: recusa sem escrever, mas retoma.
+    mem = TransporteFalso(base())
+    mem.escrever(remoto.DONO + 0xA48, struct.pack(">I", 0x91030000))
+    import pytest
+    with pytest.raises(ValueError, match="recusado"):
+        remoto.executar_criacao(mem, OBJ, AUX, endereco_modelo=MODELO)
+    assert mem.pausas == mem.retomadas == 1 and mem.ler(OBJ + 0x74) == 0
