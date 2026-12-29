@@ -11,6 +11,8 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-109 · Nível 2, E5**. [Campo `+0xA48` do puppet esclarecido](investigacao/COLETA_E_INVENTARIO.md#ev-109): não é ponteiro de mão na classe NPC (`0x0101D9C8` idêntico nos s05, fora de MEM1/MEM2); a posse é por `+0x9C`. O planejador registra o valor, nunca o escreve e só recusa se apontar para memória válida. Perfil 3 planeja `pronto`; perfil 1 recusa pelo slot 5 livre. Supersede parcialmente a recusa da EV-108.
+
 - **EV-108 · Nível 2, E5**. [Plano offline do objeto visual remoto](investigacao/COLETA_E_INVENTARIO.md#ev-108): gabarito somente leitura dos campos de criação/descarte do objeto de mão (conferidos no desmontado), com recusas fail-closed; nas referências s05 o gate `+0xA48` do puppet está ocupado por `0x0101D9C8`. Nenhuma escrita ou alocação executada; suíte em **1.847 passed**.
 
 - **EV-107 · Nível 2, E5**. O [comparador de mão ocupada e livre](investigacao/COLETA_E_INVENTARIO.md#ev-107) recusou oito pares negativos da T112 por perfil. O contraste positivo ainda é sintético.

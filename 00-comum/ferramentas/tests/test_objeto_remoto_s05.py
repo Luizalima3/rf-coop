@@ -47,12 +47,20 @@ def test_plano_positivo_campos_do_jogo():
     assert any("0x80040DB8" in p for p in plano.pendencias)
 
 
-def test_plano_recusa_campo_mao_ocupado():
+def test_plano_campo_mao_do_dono():
+    # Valor das referências s05 (fora das faixas de memória): semântica
+    # própria da classe NPC. O plano prossegue, registra o valor e
+    # manda nunca escrever o campo.
     dados = base()
-    dados[remoto.DONO + 0xA48] = 0x0101D9C8  # valor das referências s05
+    dados[remoto.DONO + 0xA48] = 0x0101D9C8
     plano = remoto.planejar(dados.get)
-    assert not plano.pronto and plano.motivos == ("campo_mao_do_dono_ocupado",)
-    assert plano.campos == {}
+    assert plano.pronto and plano.campo_mao_dono == 0x0101D9C8
+    assert any("NÃO gravar dono+0xA48" in p for p in plano.pendencias)
+    # Ponteiro para memória válida: outro objeto já vinculado — recusa.
+    dados[remoto.DONO + 0xA48] = 0x91030000
+    plano = remoto.planejar(dados.get)
+    assert not plano.pronto and plano.motivos == ("campo_mao_do_dono_aponta_para_memoria",)
+    assert plano.campo_mao_dono == 0x91030000 and plano.campos == {}
 
 
 def test_plano_recusa_outras_pendencias():

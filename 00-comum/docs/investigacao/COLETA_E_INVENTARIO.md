@@ -1,4 +1,18 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-108
+# Coleta e inventário | EV-38 e EV-69 a EV-109
+
+## EV-109
+
+### E5/B4 · O campo +0xA48 do puppet pode ser ignorado, não zerado
+
+Supersede parcialmente a recusa `campo_mao_do_dono_ocupado` da EV-108. Hipótese do §6: se a posse do objeto for resolvida por `+0x9C`, o campo `+0xA48` do dono pode ficar intocado mesmo sem ser ponteiro de mão válido na classe NPC.
+
+**Estático.** A criação `0x8006BA28` tem quatro chamadores. O caminho genérico `0x800C494C` (ator, código, …) libera o objeto atual pela entrada virtual `+0x08`, zera `+0xA48` e só então cria; o acessor `0x8006BD4C` lê `ator+0xA48` para responder código, quantidade e atributo. São 20 escritores e 104 leitores do deslocamento 2632 no executável. A atualização do objeto consulta o modelo do dono por `+0x9C` (`0x800D5F98`/`0x80031CF8`) e o descarte procura o dono varrendo a lista por `+0x9C` (`0x80074BC0`) — nenhum dos dois passa pelo campo.
+
+**Referências.** Nos dois s05, o jogador tem `+0xA48=0` (mão vazia) e `+0xA4C/+0xA50=0x02E80101`; o puppet tem `+0xA44=0x000002E8`, `+0xA48=0x0101D9C8` e vizinhos como `0xF4DFDFDF`, idênticos nos dois perfis. O valor está fora de MEM1/MEM2 e não é ponteiro: chamar o caminho genérico no puppet liberaria um valor que não é objeto. Nada foi zerado ou escrito.
+
+**Refinamento.** [objeto_remoto_s05.py](../../ferramentas/debug/objeto_remoto_s05.py) registra o valor de `dono+0xA48`, recusa apenas quando ele aponta para memória válida (outro objeto já vinculado, posse ambígua) e troca a pendência de criação para **não gravar** o campo. Com isso o perfil 3 planeja `pronto` e o perfil 1 continua recusado pelo slot 5 livre. Os testes cobrem os dois casos do campo e o descarte continua sem tocar nele quando não aponta para o objeto.
+
+**Limite.** Que o despacho do puppet tolera um objeto sem `+0xA48` ligado só se comprova em execução autorizada: alocar, instanciar o modelo, inserir com `+0x9C=puppet`, observar desenho e descarte. Suíte offline com **1.847 aprovações**.
 
 ## EV-108
 

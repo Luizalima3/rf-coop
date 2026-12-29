@@ -24,7 +24,8 @@ PENDENCIAS_CRIACAO = (
     "instanciar o modelo do recurso 127 (0x800BEDE4) e associá-lo (+0x58/+0x60, 0x80161A60)",
     "preencher +0x70 com a raiz do modelo e ligar +0xA4 à estrutura do modelo",
     "registrar na lista 0x8046ADC4 (0x80075450) e guardar o nó em +0x8C",
-    "gravar dono+0xA48 = objeto (0x8006BB48) somente após o vínculo existir",
+    "NÃO gravar dono+0xA48: na classe NPC o campo não é o ponteiro de mão "
+    "(0x0101D9C8 nas referências); a posse é resolvida por objeto+0x9C",
 )
 PENDENCIAS_DESCARTE = (
     "desanexar do dono (0x800D6150: +0x9C=0, +0x98=1, *(+0xA4)+0xC=1)",
@@ -42,6 +43,7 @@ class PlanoObjeto:
     matriz: tuple | None
     volume: object | None
     pendencias: tuple
+    campo_mao_dono: int | None = None
 
 
 @dataclass(frozen=True)
@@ -55,8 +57,14 @@ class PlanoDescarte:
     pendencias: tuple
 
 
-def _recusa(motivo):
-    return PlanoObjeto(False, (motivo,), {}, None, None, None, PENDENCIAS_CRIACAO)
+def _eh_ponteiro_memoria(valor):
+    return type(valor) is int and (
+        0x80000000 <= valor < 0x81800000 or 0x90000000 <= valor < 0x94000000)
+
+
+def _recusa(motivo, campo_mao_dono=None):
+    return PlanoObjeto(False, (motivo,), {}, None, None, None,
+                       PENDENCIAS_CRIACAO, campo_mao_dono)
 
 
 def planejar(ler, sinal=SINAL):
@@ -70,10 +78,13 @@ def planejar(ler, sinal=SINAL):
     if ler(DONO + 0x144) != 0:
         # O ramo não-zero de 0x8006BB4C usa tipo 0, fora do caso EV-95.
         return _recusa("ramo+0x144_diferente_do_caso_127")
-    if ler(DONO + 0xA48) != 0:
-        # Gate de 0x8006BA48: campo ocupado faz a criação retornar sem criar.
-        # Nas referências s05 ele contém 0x0101D9C8 mesmo com o slot livre.
-        return _recusa("campo_mao_do_dono_ocupado")
+    campo_mao = ler(DONO + 0xA48)
+    if _eh_ponteiro_memoria(campo_mao):
+        # Um ponteiro vivo nesse campo indica outro objeto já vinculado ao
+        # dono; a varredura de posse por +0x9C ficaria ambígua. Valor fora
+        # das faixas de memória (0x0101D9C8 nas referências) é semântica
+        # própria da classe NPC e fica apenas registrado, nunca escrito.
+        return _recusa("campo_mao_do_dono_aponta_para_memoria", campo_mao)
     try:
         escala = transformacao.inicial(ler)
         composta = transformacao.compor(alvo.matriz, escala)
@@ -107,7 +118,8 @@ def planejar(ler, sinal=SINAL):
         0x9C: DONO,                            # dono (0x800D6134)
         0xA0: 0x15,                            # tipo do ramo +0x144==0 (0x8006BB74)
     }
-    return PlanoObjeto(True, (), campos, escala, composta, volume, PENDENCIAS_CRIACAO)
+    return PlanoObjeto(True, (), campos, escala, composta, volume,
+                       PENDENCIAS_CRIACAO, campo_mao)
 
 
 def planejar_descarte(ler, objeto):
