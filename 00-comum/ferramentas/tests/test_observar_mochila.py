@@ -595,6 +595,10 @@ def test_desenho_revalida_descarte_e_reentrada():
         assert d.diagnosticar((dados | {campo: 0}).get, sinal, 42) is None
     assert d.diagnosticar(dados.get, dict(sinal, fase="guardado"), 42) is None
     assert d.diagnosticar((dados | {r.mao.CENA: 2}).get, sinal, 42) is None
+    # Escala inválida suprime a previsão em vez de propagar exceção.
+    for escala in ((-1, 1, 1), (0, 1, 1), (float("inf"), 1, 1), (1, 1)):
+        assert d.diagnosticar(dados.get, sinal, 42, escala=escala) is None
+    assert d.diagnosticar(dados.get, sinal, 42, escala=(1.75, 1.75, 1.75)) is not None
     dados[r.mao.FRAME] = 43
     assert d.diagnosticar(dados.get, sinal, 42) is None
     assert d.diagnosticar(dados.get, sinal, 43)[0].quadro == 43

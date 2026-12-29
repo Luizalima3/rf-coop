@@ -73,7 +73,11 @@ def diagnosticar(ler, sinal, quadro, *, escala=None):
     if not alvo or alvo.quadro != quadro:
         return None
     if escala is not None:
-        alvo = recurso.mao.Encaixe(quadro, alvo.codigo, transformacao.compor(alvo.matriz, escala))
+        try:
+            alvo = recurso.mao.Encaixe(
+                quadro, alvo.codigo, transformacao.compor(alvo.matriz, escala))
+        except (TypeError, ValueError):
+            return None
     volume = recurso.volume_do_encaixe(ler, alvo)
     if not volume:
         return None
