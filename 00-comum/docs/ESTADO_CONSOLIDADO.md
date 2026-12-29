@@ -17,7 +17,7 @@
 
 - **EV-105 · Nível 2, E5**. O [comparador FIFO](investigacao/COLETA_E_INVENTARIO.md#ev-105) reconheceu os controles do corpo nas nove capturas T112 com os dois perfis. Falta um quadro positivo com o item 127 na mão.
 
-- **EV-104 · Nível 2, E5**. O [monitor de movimento do item 127](investigacao/COLETA_E_INVENTARIO.md#ev-104) compara a mão com a matriz do objeto e a raiz do modelo. A escala inicial de 1,75 corrige a estimativa unitária da EV-101. O ensaio bilateral suprime a previsão gráfica se as matrizes divergirem. Movimento positivo ainda sintético.
+- **EV-104 · Nível 2, E5**. O [monitor de movimento do item 127](investigacao/COLETA_E_INVENTARIO.md#ev-104) compara a mão com a matriz do objeto e a raiz do modelo. A escala inicial de 1,75 corrige a estimativa unitária da EV-101. O ensaio bilateral suprime a previsão gráfica se as matrizes divergirem. Movimento positivo ainda sintético. A validação da rotação (`validar_rotacao`) passou a exigir também ortogonalidade entre as linhas — rejeita cisalhamento com determinante ≈1 que antes passava (C offline).
 
 - **EV-103 · Nível 2, E5**. O [diagnóstico automatizado do item 127](investigacao/COLETA_E_INVENTARIO.md#ev-103) exige vínculo entre mão, lista de objetos e modelo antes de projetar o sinal da dupla. As duas estruturas do perfil 3 não estão na lista do mundo do s05. Vínculo positivo simulado, sem prova de desenho ou descarte em jogo.
 

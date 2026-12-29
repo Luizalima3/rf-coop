@@ -523,6 +523,21 @@ def test_encaixe_aceita_apenas_matriz_do_parceiro():
     assert e.projetar(lambda k: next(frames) if k == e.FRAME else dados.get(k), sinal) is None
 
 
+def test_rotacao_exige_ortogonalidade():
+    import math
+    import encaixe_item_s05 as e
+    # Cisalhamento: linhas unitárias, det=0.99, mas r1·r2≈0.141 — não é rotação.
+    cisalhada = (1, 0, 0, 12, .141, .99, 0, 34, 0, 0, 1, 56)
+    with pytest.raises(ValueError):
+        e.validar_rotacao(cisalhada)
+    # Rotação própria de 30° em Z, com translação: aceita.
+    c, s = math.cos(math.radians(30)), math.sin(math.radians(30))
+    e.validar_rotacao((c, -s, 0, 12, s, c, 0, 34, 0, 0, 1, 56))
+    # Reflexão (det=-1): rejeitada, como antes.
+    with pytest.raises(ValueError):
+        e.validar_rotacao((-1, 0, 0, 12, 0, 1, 0, 34, 0, 0, 1, 56))
+
+
 def recurso_sintetico():
     import recurso_item_s05 as r
     import struct

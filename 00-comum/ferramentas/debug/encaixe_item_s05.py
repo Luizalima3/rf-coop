@@ -58,9 +58,15 @@ def _identidade(ler):
 def validar_rotacao(matriz):
     a, b, c, _, d, e, f, _, g, h, i, _ = matriz
     det = a*(e*i-f*h) - b*(d*i-f*g) + c*(d*h-e*g)
+    linhas = ((a, b, c), (d, e, f), (g, h, i))
+    # Linhas unitárias e det≈1 ainda admitem cisalhamento pequeno (Hadamard):
+    # a rotação própria exige também linhas ortogonais, na mesma tolerância.
+    ortogonal = all(abs(sum(x*y for x, y in zip(linhas[p], linhas[q]))) <= .02
+                    for p, q in ((0, 1), (0, 2), (1, 2)))
     if (not all(map(math.isfinite, matriz)) or not math.isclose(det, 1, abs_tol=.02)
+            or not ortogonal
             or any(not math.isclose(math.hypot(*linha), 1, abs_tol=.02)
-                   for linha in ((a, b, c), (d, e, f), (g, h, i)))):
+                   for linha in linhas)):
         raise ValueError("matriz da mão incompatível")
 
 
