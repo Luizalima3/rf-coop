@@ -101,10 +101,10 @@ commit sem relatório completo, o estado é **parcial por construção**.
 |---|---|
 | Objetivo | Itens, combate, diálogos, eventos e progressão compartilhados com autoridade definida |
 | Estado | **Provas locais iniciadas** |
-| Evidências | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-32](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md) (menu em dupla automatizada), T97-B offline |
+| Evidências | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-32](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-38/69](investigacao/COLETA_E_INVENTARIO.md) (coleta, mochila e mão por UDP local com objetos fictícios), T97-B offline |
 | Dependências | E3 fechado para integração completa, ADR-08 parcial |
 | Bloqueio | Identificação de eventos/cutscenes reais e reconciliação de progresso. Isolamento de grupo de `DAT_8049B004` não provado |
-| Próxima ação | Confirmar visualmente a saída do menu com controle humano (roteiro EV-32), medir uma cutscene real somente leitura (ID, etapa, escolha, fim) para distinguir diálogo e cutscene, e integrar a correção de tempo ao exterior jogável |
+| Próxima ação | Validar a mão EV-70 com vazia, A, B, vazia e A. Comparar a [grade EV-80](investigacao/COLETA_E_INVENTARIO.md#ev-80) antes e depois de guardar, com e sem espaço, e ao trocar de área. Comparar identidade, atributos e alcance entre cópias antes de integrar EV-69. Observar o encontro com Bianca no F2 e validar o relógio no exterior jogável. |
 | Critério de conclusão | Um sistema vertical (ex.: item visível na mão do outro jogador) de ponta a ponta com autoridade documentada |
 
 ### E6 — Estabilidade, empacotamento e distribuição

@@ -619,6 +619,71 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-80 · E5 · Grade dos s05 na ponte (C offline, P transferência)**.
+[Comparação por posição](investigacao/COLETA_E_INVENTARIO.md#ev-80) em dois
+perfis com grades iguais. Cada consulta reconstruiu as 60 posições. Os
+destinos foram comparados com o modelo offline e as origens são sintéticas.
+
+**EV-79 · E5 · Transporte da mochila (C UDP local, P jogo)**.
+[Medição e reprodução](investigacao/COLETA_E_INVENTARIO.md#ev-79).
+5.940 unidades em 60 posições após descarte de duas respostas e reconexão.
+Expirações consecutivas testadas separadamente em memória.
+
+**EV-78 · E5 · Mochila cheia (C em memória, P transporte e jogo)**.
+[Teste de reconexão e comparação](investigacao/COLETA_E_INVENTARIO.md#ev-78)
+com 5.940 unidades, confirmação dividida em partes e 200 decisões de vaga
+em grades sintéticas. Referência de comparação implementada offline.
+
+**EV-77 · E5 · Pilhas persistentes (C bancada, P jogo)**.
+[Banco e sessão em memória](investigacao/COLETA_E_INVENTARIO.md#ev-77).
+Três pilhas de 98/99 mantiveram a fragmentação após reinício. A previsão
+de lote não concede unidades. Reenvio e reconexão testados sem sockets.
+
+**EV-76 · E5 · Mão para mochila (C estático e testes sintéticos, P partida)**.
+[Rotina 0x80082354](investigacao/COLETA_E_INVENTARIO.md#ev-76) altera uma
+única posição antes da retirada da mão. A busca não reparte o lote entre
+pilhas. Os dois s05 não demonstram uma tentativa real.
+
+**EV-75 · E5 · Terreno para mão (C estático e testes sintéticos, P transferência real)**.
+[Ação 10](investigacao/COLETA_E_INVENTARIO.md#ev-75) tenta criar uma unidade
+e atualiza a célula. Nenhuma grade presente nos dois s05. Sem prova de
+identidade compartilhada, de crédito na mochila ou de coleta em execução.
+
+**EV-74 · E5 · Elegibilidade (C estático e simulação, P transferência)**.
+[Filtros distintos na mesma rotina de busca](investigacao/COLETA_E_INVENTARIO.md#ev-74).
+Nos dois s05 apenas o código 127 entre os quatro presentes passou na simulação
+da grade menor. Não extrapolar para a coleta fora do menu.
+
+**EV-73 · E5 · Empilhamento (C estático e offline, R limite único, P elegibilidade)**.
+[Executável e dois s05](investigacao/COLETA_E_INVENTARIO.md#ev-73) mostram
+313 códigos com limite 1 e 431 com limite 99. [Busca simulada](../ferramentas/tests/test_item_nativo.py)
+com permissões sintéticas. Nenhuma concessão nativa.
+
+**EV-72 · E5 · Tabela de itens (C estático e offline, H mochila, P capacidade)**.
+[Dois percursos no DOL e duas referências s05](investigacao/COLETA_E_INVENTARIO.md#ev-72)
+delimitam 60 células a partir de 0x80499240. Ordenação e divisão de pilhas
+testadas com dados sintéticos. Nenhuma transferência nativa observada.
+
+**EV-71 · E5 · Última vaga (C em bancada, P mochila nativa)**.
+[Testes e limites](investigacao/COLETA_E_INVENTARIO.md#ev-71). Duas conexões
+disputaram a última vaga sem duplicar nem perder uma unidade. O diagnóstico
+offline rejeita trocas em andamento, inclusive com vínculo nulo.
+
+**EV-70 · E5 · Objeto ligado ao jogador (C estático, H mão visível, P controle positivo)**.
+[Auditoria](../ferramentas/debug/auditar_item_s05.py) verificou a chamada e os acessos do executável local.
+Dois quadros s05 distintos têm vínculo nulo. [Testes](../ferramentas/tests/test_item_nativo.py)
+usam objetos sintéticos. [Limites e reprodução](investigacao/COLETA_E_INVENTARIO.md#ev-70).
+
+**EV-69 · E5 · Coleta e mão do parceiro (D em bancada)**.
+[Roteiro, limites e artefatos](investigacao/COLETA_E_INVENTARIO.md).
+Dois clientes UDP em loopback, uma fruta fictícia, posição e contexto
+simulados. P2 foi bloqueado em menu. P1 coletou, repetiu a solicitação
+após descartar a resposta e manteve uma unidade. P2 recebeu indisponível,
+consultou a mão de P1 e viu a atualização após guardar. Reabertura de
+SQLite confirmou a distribuição chão/P1/P2 em 0/1/0. A reconexão
+invalidou a sessão anterior em teste automatizado. A prova não inclui
+identificação de objeto no Dolphin, mão renderizada ou alteração de save.
+
 **EV-66 · T115 · Controle com condução inativa (C em bancada)**.
 Para E4, repetir EV-65 instalando a condução inativa desde a partida e
 sem criar o parceiro. Em `1798485417614977900` (PIDs 1228 e 15948),

@@ -11,6 +11,27 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-80 · Nível 2, E5**. [Comparação offline dos s05](investigacao/COLETA_E_INVENTARIO.md#ev-80) preservou 60 posições e confirmou 1.175 previsões contra o modelo por perfil. O cliente recusa unidades duplicadas e pilhas mistas. Falta observar uma transferência real.
+- **EV-79 · Nível 2, E5**. [UDP local com mochila cheia](investigacao/COLETA_E_INVENTARIO.md#ev-79) recuperou 5.940 unidades e posições após duas respostas descartadas e reconexão. Retomada por página após expirações simuladas. Itens fictícios, sem integração nativa ou LAN.
+- **EV-78 · Nível 2, E5**. [Mochila cheia e reconexão](investigacao/COLETA_E_INVENTARIO.md#ev-78) testadas em memória com 5.940 unidades. As 200 escolhas de vaga coincidiram com o modelo offline. Faltam validação no jogo e medição do transporte real para respostas grandes.
+- **EV-77 · Nível 2, E5**. [Pilhas individuais](investigacao/COLETA_E_INVENTARIO.md#ev-77) persistem por jogador na bancada. O cliente local pode mover uma unidade por pedido. A previsão de lotes respeita a fragmentação. A coleta nativa continua pendente.
+- **EV-76 · Nível 2, E5**. [Armazenamento da mão](investigacao/COLETA_E_INVENTARIO.md#ev-76) mapeado no executável. A grade recebe a quantidade inteira antes da retirada da mão. Comparador testado com imagens sintéticas. Falta observar a tentativa real com e sem espaço.
+- **EV-75 · Nível 2, E5**. [Coleta no terreno](investigacao/COLETA_E_INVENTARIO.md#ev-75) mapeada para a ação 10. A criação na mão precede a atualização da célula nesse ramo. Ambos os s05 estão sem grades carregadas. Falta observar uma coleta real e o armazenamento posterior.
+- **EV-74 · Nível 2, E5**. [Filtros das grades](investigacao/COLETA_E_INVENTARIO.md#ev-74) identificados no executável. A busca nas 60 posições não filtra por categoria. Nas quatro posições, aceita itens das categorias 19 e 20. Destinos simulados nos dois s05, sem transferência real.
+- **EV-73 · Nível 2, E5**. [Grade e empilhamento](investigacao/COLETA_E_INVENTARIO.md#ev-73) com 60 posições configuradas e limites de 1 ou 99 por código nos dois s05. A mochila experimental permite exceções persistentes. Falta confirmar a elegibilidade das posições e a transferência no jogo.
+- **EV-72 · Nível 2, E5**. [Tabela candidata da mochila](investigacao/COLETA_E_INVENTARIO.md#ev-72) com 60 posições físicas e quatro registros ocupados nos dois s05. O comparador offline distingue mudança de quantidade de ordenação. Falta validar a transferência real e as vagas utilizáveis.
+- **EV-71 · Nível 2, E5**. [Mochila experimental](investigacao/COLETA_E_INVENTARIO.md#ev-71) com vagas e pilhas configuráveis por jogador. A disputa pela última vaga preservou o item excedente no chão. A capacidade nativa segue desconhecida.
+- **EV-70 · Nível 2, E5**. [Análise da mão](investigacao/COLETA_E_INVENTARIO.md#ev-70) identificou como o jogo lê quatro bytes de um objeto ligado ao jogador. Ambos os s05 estão sem vínculo. Falta confirmar com itens conhecidos antes de alimentar a sessão.
+- **EV-69 · Nível 2, E5**. [Coleta e inventário](investigacao/COLETA_E_INVENTARIO.md)
+  passaram em demonstração com dois clientes UDP locais, posições e item
+  fictícios. O anfitrião decide a posse, bloqueia coleta sem controle livre
+  ou fora de alcance e envia a mão do parceiro na mesma área. Persistência
+  em SQLite próprio. Falta observar um objeto real, calibrar o alcance e
+  integrar a coleta e a mão ao jogo. O modo jogável continua restrito à casa.
+- **Nível 1 em aberto**. A última dupla `1798487537031769900` terminou
+  com s05 intacto nos dois registros, sem eventos de reversão das rotinas.
+  Não contar como prova de retorno ou restauração. O controle de EV-66
+  não reproduziu a espera com condução inativa sem criação.
 - **Nível 2 iniciado (E5)**. Inventário de comandos e processo para a
   [fase 2 de T115](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md): variante de
   reencontro no instalador (EV-54), entrada/janela de aplicação na sonda com
@@ -193,8 +214,8 @@
      para essa prova futura. Preservar o estado sem sobrescrevê-lo.
      A cena e o ponto exato de início ainda não foram observados. Repetir
      apenas em cópias com marcações humanas, sem avanço automático.
-  3. [EV-38 · Coleta e inventário](investigacao/COLETA_E_INVENTARIO.md)
-     tem protótipo persistente isolado. Falta identificar objetos nativos.
+  3. [EV-38/69 · Coleta e inventário](investigacao/COLETA_E_INVENTARIO.md)
+     tem protótipo persistente com UDP local. Falta identificar objetos nativos.
   Catálogo completo de mecânicas e plano por fases (propostas em avaliação):
   [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md).
   Limites de T114b e LAN/T115: [PLANO_T114B_ANIMACAO_REMOTA](planos/PLANO_T114B_ANIMACAO_REMOTA.md)
