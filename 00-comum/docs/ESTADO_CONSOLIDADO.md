@@ -186,11 +186,15 @@
   após a preparação LAN (EV-53): **1.565 passed**; após EV-54: **1.566**;
   após os testes de entrada de aplicação da sonda (EV-56..EV-68):
   **1.600 passed** local. Após os protótipos de coleta e inventário
-  (EV-69..EV-80), na base atual (`e79f65ea`): **1.710 passed, 0 failed,
-  0 skipped** local, verificada em 28/12/2026 com `python -m pytest tests
-  -q -rs` em `00-comum/ferramentas/`; CI verde no runner em run
-  `52416908268` (skips esperados de recursos proprietários/toolchain,
-  não falhas).
+  (EV-69..EV-80), na base `e79f65ea`: **1.710 passed, 0 failed,
+  0 skipped** local (28/12/2026); CI verde em run `52416908268`.
+  Na base `30aac934` a CI falhou em dois testes UDP novos (subprocesso
+  `-I` sem pytest e rajada de páginas da mesma sessão acima do orçamento
+  de `tentativas`); corrigidos na base `2b603ed8` com a ordem estrita da
+  sessão preservada: **1.842 passed, 0 failed, 0 skipped** local
+  (29/12/2026, `python -m pytest tests -q -rs` em `00-comum/ferramentas/`);
+  CI verde no runner em run `52616614531` (skips esperados de recursos
+  proprietários/toolchain, não falhas).
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado
