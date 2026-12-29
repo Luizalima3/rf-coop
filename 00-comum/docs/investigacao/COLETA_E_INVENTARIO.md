@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-121
+# Coleta e inventário | EV-38 e EV-69 a EV-122
+
+## EV-122
+
+### E5/B4 · Defaults da superclasse e destrutor que devolve o bloco ao pool
+
+Hipótese do §6. O estado inicial do objeto recém-construído e o fim do seu ciclo de vida (liberação do bloco de 184 bytes) são determináveis estaticamente.
+
+**Superclasse (`0x80070854`).** Após a base `0x80070A70`, instala a vtable `0x80350238`, grava código `744` em `+0x74` e os bytes `1/1` em `+0x78/+0x79` — o estado vazio padrão, coerente com as células vazias do jogador na EV-109. A instanciação da EV-110 sobrescreve código/atributo/quantidade com os do item.
+
+**Destrutor (slot 0, `0x800D5C7C`).** Com `(flags, ponteiro)`: chama a limpeza da base (`0x800D6C0C`) e devolve o bloco ao pool pelos dois caminhos de allocator já vistos (`0x80040E98`/`0x80094EC0`) conforme o descritor do pool. É o último passo do ciclo: anexar → registrar → inicializar → despachar → desanexar → deslinkar → limpar modelo → liberar auxiliar → devolver o bloco.
+
+**Plano atualizado.** As pendências de descarte passam a incluir a liberação do bloco pelo slot 0. Suíte offline com **1.850 aprovações**; nenhuma escrita, alocação ou chamada foi feita. Com isto, o ciclo de vida completo do objeto visual remoto está mapeado por leitura estática; resta apenas a execução autorizada sob pausa.
 
 ## EV-121
 

@@ -11,6 +11,8 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-122 · Nível 2, E5**. [Defaults e destrutor](investigacao/COLETA_E_INVENTARIO.md#ev-122): a superclasse grava código vazio 744 e bytes 1/1 (sobrescritos na instanciação); o slot 0 (`0x800D5C7C`) é o destrutor que devolve o bloco de 184 bytes ao pool. Ciclo de vida completo mapeado por leitura estática.
+
 - **EV-121 · Nível 2, E5**. [Construtor-base e tabelas](investigacao/COLETA_E_INVENTARIO.md#ev-121): a base `0x800D6BC8` instala temporariamente a vtable `0x80355CD0` (a mesma da auxiliar) e zera `+0x7C` antes do derivado; as tabelas do registro da auxiliar contêm ponteiros de código no DOL, sem papel adicional afirmado.
 
 - **EV-120 · Nível 2, E5**. [Associação da auxiliar fechada](investigacao/COLETA_E_INVENTARIO.md#ev-120): `0x800D64D0` grava o objeto em `aux+0x20` e marca `aux+0x1C=130`; `0x800CE5B4` define categoria 1, modo 2, tamanho 64 e flag ligada; o sub-objeto copia a primeira linha do modelo do dono e ganha `+0x04=1`. Gabaritos atualizados no plano.

@@ -171,6 +171,7 @@ def test_plano_descarte():
     plano = remoto.planejar_descarte(_com_objeto(OBJETO).get, OBJETO)
     assert plano.pronto and plano.no == NO
     assert any("0x800D2938" in p for p in plano.pendencias)
+    assert any("0x800D5C7C" in p for p in plano.pendencias)
     assert plano.anterior == 0 and plano.proximo == 0
     assert plano.campo_mao_dono == OBJETO
     assert any("zerar dono+0xA48" in p for p in plano.pendencias)

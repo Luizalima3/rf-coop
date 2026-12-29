@@ -47,6 +47,7 @@ PENDENCIAS_DESCARTE = (
     "deslinkar o nó (0x8007AFF0) e zerar +0x8C (0x800D6D24)",
     "limpar a instância do modelo (0x80070A14)",
     "liberar a estrutura auxiliar e o sub-objeto (destrutor 0x800D63EC → 0x800D2938)",
+    "devolver o bloco de 184 bytes ao pool (destrutor slot 0, 0x800D5C7C)",
 )
 
 
