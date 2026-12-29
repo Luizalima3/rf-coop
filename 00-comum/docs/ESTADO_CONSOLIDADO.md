@@ -136,7 +136,12 @@
   após os lembretes cronometrados das corridas manuais: **1.559 passed**;
   após a preparação LAN (EV-53): **1.565 passed**; após EV-54: **1.566**;
   após os testes de entrada de aplicação da sonda (EV-56..EV-68):
-  **1.600 passed** local.
+  **1.600 passed** local. Após os protótipos de coleta e inventário
+  (EV-69..EV-80), na base atual (`e79f65ea`): **1.710 passed, 0 failed,
+  0 skipped** local, verificada em 28/12/2026 com `python -m pytest tests
+  -q -rs` em `00-comum/ferramentas/`; CI verde no runner em run
+  `52416908268` (skips esperados de recursos proprietários/toolchain,
+  não falhas).
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado
@@ -185,15 +190,16 @@
     exterior (EV-22) **continua exclusiva da bancada**; coleta real dos 12
     cenários de pausa pendente (`coleta_temporal.py`, somente leitura).
 - **O que não funciona / limitações atuais (o avanço automatizado NÃO elimina estas barreiras):**
-  - **Dupla manual parcial (EV-37)**. Boa resposta ao movimento e colisão
-    segundo o jogador, sem fala no parceiro e com Eunice disponível. Houve
-    dois menus e uma retomada conjunta. Posição reprovada pela diferença
-    de 105 unidades no tapete. Após a correção, a mediana horizontal X foi
-    zero nas duas cópias. A segunda sessão manual não comprovou inversões
-    suficientes nem a última retomada. O fundo do menu permanece parado
-    (pausa nativa de fase medida em EV-44). O lançador agora oferece o modo
-    **L** (`--nivel1` manual, 150 s, sem menus) para o reteste conclusivo;
-    ele ainda **não foi executado com humanos**.
+  - **Dupla manual parcial (EV-37) — superada por EV-51/52**. Boa resposta ao
+    movimento e colisão segundo o jogador, sem fala no parceiro e com Eunice
+    disponível. Houve dois menus e uma retomada conjunta. Posição reprovada
+    pela diferença de 105 unidades no tapete. Após a correção, a mediana
+    horizontal X foi zero nas duas cópias. A segunda sessão manual não
+    comprovou inversões suficientes nem a última retomada. O fundo do menu
+    permanece parado (pausa nativa de fase medida em EV-44). O reteste
+    conclusivo com o modo **L** foi executado com humanos e aprovado
+    (EV-51, L; EV-52, M) — ver **EV-51/52 no bloco vigente no topo**,
+    que prevalece sobre este registro datado.
   - **Apenas na mesma máquina (loopback):** LAN entre dois computadores segue
     pendente.
   - **Ciclo de vida e reuso bloqueados:** `REUTILIZACAO_SLOT5_COMPROVADA = False`;

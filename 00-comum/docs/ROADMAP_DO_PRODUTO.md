@@ -30,7 +30,7 @@ timeline
     section Presença completa (Nível 1)
         T114a motion do puppet com fonte controlada : comprovada
         T114b cave local e integração offline : demonstradas separadamente
-        T114b runtime-2 e menu EV-32 : dupla automatizada no s05 (humano/LAN pendentes)
+        T114b runtime-2 e menu EV-32 : dupla automatizada no s05 (manual EV-51/52 concluído; LAN pendente)
         Ciclos de cena e reconexão : pendente
     section Gameplay (Nível 2)
         Autoridade de mundo : P1 para tempo, eventos pendentes
@@ -64,12 +64,12 @@ commit sem relatório completo, o estado é **parcial por construção**.
 | Campo | Conteúdo |
 |---|---|
 | Objetivo | Transportar estado do jogador entre dois Dolphins com sessão, sequência e validação |
-| Estado | **Automatizado comprovado; humano/LAN pendentes** |
+| Estado | **Automatizado e humano comprovados na casa s05 (EV-51/52); LAN pendente** |
 | Evidências | E2 automatizada PASS (26/12/2026): correlação 0,9955–0,9992, 835/847 deltas, 0 absolutas — [`TAREFA_E2_TRANSPORTE_DELTA`](investigacao/TAREFA_E2_TRANSPORTE_DELTA.md), manifesto sanitizado em `relatorios/` |
 | Dependências | E1 (identidade do ator-fonte) |
-| Bloqueio | **B1 residual:** controle humano independente e LAN entre dois computadores ainda não demonstrados (cadeia automatizada provada) |
-| Próxima ação | Sessão interativa humana (modo normal do `jogar_casa.py`) + repetição em LAN com latência/jitter registrados |
-| Critério de conclusão | (a) **mesma máquina:** dois Dolphins reais, dois controles humanos, movimento remoto observado via condução delta, parando no timeout; (b) **duas máquinas:** sessão LAN real entre dois computadores com latência/jitter registrados — (a) sozinha não comprova o produto (ver §4) |
+| Bloqueio | **B1 residual:** LAN entre dois computadores ainda não demonstrada (controle humano comprovado na casa em EV-51/52; cadeia automatizada provada) |
+| Próxima ação | Prova de rede em LAN entre dois PCs — um endpoint por máquina (`endpoint_coop.py --lan`, preparado em EV-53) — com latência/jitter registrados. O modo local segue desenvolvível e testável com dois Dolphins no mesmo PC |
+| Critério de conclusão | (a) **mesma máquina:** atendida na casa s05 (EV-51/52 — dois Dolphins reais, controle humano, movimento via condução delta com timeout); (b) **duas máquinas:** sessão LAN real entre dois computadores com latência/jitter registrados — (a) sozinha não comprova o produto (ver §4) |
 
 ### E3 — Controle independente e representação visual (Nível 1)
 
@@ -101,7 +101,7 @@ commit sem relatório completo, o estado é **parcial por construção**.
 |---|---|
 | Objetivo | Itens, combate, diálogos, eventos e progressão compartilhados com autoridade definida |
 | Estado | **Provas locais iniciadas** |
-| Evidências | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-32](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-38/69](investigacao/COLETA_E_INVENTARIO.md) (coleta, mochila e mão por UDP local com objetos fictícios), T97-B offline |
+| Evidências | [EV-22/23](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-32](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md), [EV-38/69–80](investigacao/COLETA_E_INVENTARIO.md) (coleta, mochila e mão por UDP local com objetos fictícios), T97-B offline |
 | Dependências | E3 fechado para integração completa, ADR-08 parcial |
 | Bloqueio | Identificação de eventos/cutscenes reais e reconciliação de progresso. Isolamento de grupo de `DAT_8049B004` não provado |
 | Próxima ação | Validar a mão EV-70 com vazia, A, B, vazia e A. Comparar a [grade EV-80](investigacao/COLETA_E_INVENTARIO.md#ev-80) antes e depois de guardar, com e sem espaço, e ao trocar de área. Comparar identidade, atributos e alcance entre cópias antes de integrar EV-69. Observar o encontro com Bianca no F2 e validar o relógio no exterior jogável. |
@@ -118,17 +118,17 @@ começam pela inicialização sem s05 e pelo carregamento verificável nas duas 
 |---|---|
 | Objetivo | Mod instalável, atualizado e recuperável por terceiros |
 | Estado | **Não iniciado** |
-| Evidências | CI verde no runner limpo em `52069901059` (base anterior aos testes do verificador EV-32): **1.406 passed + 11 skipped** — os 11 skipped são testes dependentes de binários proprietários/devkitPPC ausentes no runner, não falhas (`1.417` na mesma base local); suíte local atual (`HEAD` `82b90f61`, verificada em 27/12/2026 com `python -m pytest tests -q -rs` em `00-comum/ferramentas`): **1.429 passed, 0 failed, 0 skipped** (inclui os testes adicionais do verificador de menu EV-32 de `e3acdc52`) — base de regressão |
+| Evidências | Suíte local atual (`HEAD` `e79f65ea`, verificada em 28/12/2026 com `python -m pytest tests -q -rs` em `00-comum/ferramentas`): **1.710 passed, 0 failed, 0 skipped** (inclui os testes de coleta/inventário EV-69..EV-80) — base de regressão; CI verde no runner limpo em run `52416908268` (o runner ignora testes que exigem binários proprietários/devkitPPC — skips esperados, não falhas) |
 | Dependências | E3-E5 |
 | Bloqueio | Sem release, instalador ou canal de distribuição |
-| Próxima ação | Definido apenas quando E3 fechar |
+| Próxima ação | E3 fechou (EV-51/52): executar as [provas A–E do estudo de distribuição](DISTRIBUICAO_RF_COOP.md#ordem-dos-experimentos-e-decisão-de-e6), começando por iniciar duas cópias limpas do jogo, sem `s05`, e verificar as alterações carregadas nas duas instâncias. Não iniciar ZIP/instalador antes dessas provas |
 | Critério de conclusão | Instalação limpa em máquina nova reproduzindo o Nível 1 sem tocar o repositório |
 
 ## 3. Bloqueios priorizados (impacto × incerteza eliminável)
 
 | # | Bloqueio | Impacto | Desbloqueia |
 |---|---|---|---|
-| B1 | Transporte E2E automatizado demonstrado (EV-05c); faltam controle humano independente e LAN entre computadores | Alto | E2/E3 (fechamento) |
+| B1 | Transporte E2E automatizado (EV-05c) e controle humano na casa (EV-51/52) demonstrados; falta LAN entre computadores (prova de rede separada) | Alto | E2 (fechamento) |
 | B2 | **Resolvido para a casa s05**: animação remota manual com confirmação visual (EV-51/52); LAN e outras cenas seguem em B1/E2 | Alto | Nível 1 (fechamento de E3) ✅ |
 | B3 | `REUTILIZACAO_SLOT5_COMPROVADA = False` — retorno/repetição de cena inseguros | Alto | E4, qualquer sessão longa |
 | B4 | P1 como referência do relógio em ensaio. Progresso compartilhado pendente | Alto (Nível 2/3) | E5 |
@@ -172,16 +172,17 @@ saída e o descarte de comandos antigos antes de adotar a correção por
 padrão. A arena das caves foi realocada para `0x80800000` (fora do
 buffer do painel) e a sessão automatizada em dupla passou no
 verificador nos dois lados (menu de P1/P2, suspensão sem publicação,
-retomada com sequência nova, rollbacks e s05 intactos); resta a
-confirmação visual no modo manual com teclado humano. Para cutscene
+retomada com sequência nova, rollbacks e s05 intactos); a confirmação
+visual no modo manual foi obtida nos modos L/M (EV-51/52). Para cutscene
 real, usar o observador EV-33 para comparar as marcações humanas
 com os sinais do jogo. Falta captura somente-leitura que identifique ID, etapa,
 escolha e finalização (não forçar `+0xC94`).
-EV-37 registrou a prova manual parcial. Revalidar o alinhamento no tapete,
-as inversões de P2 e duas retomadas separadas. Por escolha do jogador,
+EV-37 registrou a prova manual parcial; o reteste conclusivo pedido ali foi
+executado com humanos nos modos L e M (EV-51/52). Por escolha do jogador,
 [coleta e inventário](investigacao/COLETA_E_INVENTARIO.md) iniciam a primeira
-prova de gameplay offline antes de combate. A conexão ao jogo depende de
-identidade e capacidade nativas verificadas, mantendo as pendências de E3.
+prova de gameplay offline antes de combate (EV-69..EV-80, itens fictícios).
+A conexão ao jogo depende de identidade e capacidade nativas verificadas —
+pendência acompanhada em E5 (E3 está fechado na casa).
 A auditoria do relógio ([RELOGIO_NATIVO_E_MODELO_TEMPORAL](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md),
 EV-39..EV-42) confirmou o funcionamento nativo (tick único, escala ~1 min/s,
 fim de dia 04:59, pausas por interior/menu) e o modo R em runtime na casa

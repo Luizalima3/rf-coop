@@ -323,13 +323,13 @@ fazer se a hipótese central cair. Arquivos citados são os existentes hoje.
 ### Fase 1 — Fundação multiplayer (em andamento)
 - **Objetivo:** presença independente robusta (humano incluso) com menu,
   ciclo de vida e reconexão.
-- **Dependências:** nenhuma nova. **Bloqueios:** B3, validação humana.
+- **Dependências:** nenhuma nova. **Bloqueios:** B3 (a validação humana foi concluída em EV-51/52).
 - **Investigações:** visuais do puppet sob controle humano; respawn (A6);
   travessia ida/volta (I3).
 - **Arquivos:** `dupla_motion_s05.py`, `menu_s05.py`, `mundo_coop.py`,
   `endpoint_coop.py`, `motion_rfcp.py`, `verificar_dupla_motion.py`.
-- **Implementação prevista:** prova humana do menu (roteiro pronto);
-  telemetria de sessão/reconexão sobre o RFCP atual.
+- **Implementação prevista:** prova humana do menu (executada — EV-52,
+  modo M); telemetria de sessão/reconexão sobre o RFCP atual.
 - **Testes offline:** suíte atual + `medir_menu`. **No Dolphin:** sessão
   manual assistida (autorizada) + repetição automatizada de regressão.
 - **Critério:** dois humanos movendo/animando o parceiro (≥3 ciclos com

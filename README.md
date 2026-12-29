@@ -16,7 +16,7 @@ O RF-Coop é uma pesquisa de engenharia reversa e desenvolvimento que busca adic
 
 ## Estado do projeto
 
-O projeto é uma **prova de conceito em desenvolvimento (Nível 1: presença)**, **não** uma sessão cooperativa pronta nem um produto distribuível. É essencial distinguir **ensaios automatizados em memória na mesma máquina** de **uma partida cooperativa realmente jogável por duas pessoas**:
+O projeto é uma **prova de conceito em desenvolvimento (Nível 1: presença — E3 fechado na casa s05, E4 em aberto — e Nível 2 iniciado)**, **não** uma sessão cooperativa pronta nem um produto distribuível. É essencial distinguir **ensaios automatizados em memória na mesma máquina** de **uma partida cooperativa realmente jogável por duas pessoas**:
 
 ### Já demonstrado (em ensaios controlados na mesma máquina / loopback)
 
@@ -27,17 +27,18 @@ O projeto é uma **prova de conceito em desenvolvimento (Nível 1: presença)**,
 - **Integração automatizada de delta e motion:** execução combinada de movimento por delta, animação nativa, aproximação inicial reduzida, direção e bloqueio da caixa de conversa sobre o parceiro em duas instâncias automatizadas no save experimental `s05` (EV-11j/k/m/n/o).
 - **Menu nativo coordenado (EV-32, automatizado):** abertura e fechamento do menu em cada lado na dupla automatizada (com realocação da arena de caves para `0x80800000`), com suspensão de presença, descarte de comandos antigos, estabilização e retomada conferidos pelo verificador nos registros de memória.
 - **Rollbacks e integridade verificados nas sessões automatizadas:** restauração de patches/regiões de memória e hashes inalterados de `s05` e saves conferidos ao encerramento.
-- **Suíte offline verde:** testes automatizados sem emulador (`1.541 passed` localmente em 27/12/2026 após EV-39..EV-43; o runner CI informou a base anterior com 11 testes dependentes de recursos locais ignorados).
+- **Dupla manual validada visualmente na casa s05 (EV-51/52):** modos L (150 s, sem menus) e M (120 s, menus separados) passaram no verificador completo nos dois lados, com confirmação visual do operador — nenhum deslizamento percebido fora da sincronização inicial (a chegada desliza até sincronizar; limitação conhecida).
+- **Protótipo de coleta e inventário (EV-69..EV-80, itens fictícios):** coleta, mão do parceiro e mochila experimental demonstrados por UDP local entre dois clientes, com persistência própria — ainda sem coleta nativa no jogo.
+- **Suíte offline verde:** testes automatizados sem emulador (`1.710 passed, 0 failed, 0 skipped` localmente em 28/12/2026 na base `e79f65ea`, via `python -m pytest tests -q -rs` em `00-comum/ferramentas`; CI verde no runner — run `52416908268`, com skips esperados de recursos proprietários/toolchain).
 
 ### Ainda pendente
 
-- **Dupla local em modo M:** a [prova manual](00-comum/docs/investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md#ev-37--dupla-manual) confirmou o bloqueio de conversa com o parceiro e a disponibilidade de Eunice. O parceiro fica parado no fundo do menu. A posição inicial ainda requer aproximação.
-- **Experiência consistente de movimento:** eliminar deslizamento ou travamento perceptível na tela (no ensaio manual EV-11l, anterior à correção de acompanhamento, houve deslizamento visual).
-- **Rede local (LAN) entre duas máquinas:** todas as provas integradas atuais ocorreram em loopback na mesma máquina.
-- **Ciclos seguros de saída, retorno e reutilização do slot 5:** `REUTILIZACAO_SLOT5_COMPROVADA = False`; travessias de ida e volta e recargas repetidas sem vazamento de recursos permanecem abertas.
-- **Gameplay cooperativo:** o [protótipo de coleta e inventário](00-comum/docs/investigacao/COLETA_E_INVENTARIO.md) funciona em testes isolados. Faltam integração dos itens ao jogo, cutscenes narrativas, combate, agricultura, Runeys, fabricação e NPCs.
+- **Continuidade após portas e reuso do slot 5 (E4):** retomar movimento e animação via UDP depois da travessia, reutilizar o slot 5 com segurança e repetir ciclos completos sem vazamento — `REUTILIZACAO_SLOT5_COMPROVADA = False`.
+- **Deslize na chegada do parceiro:** até os dois lados sincronizarem, a chegada desliza (limitação conhecida de EV-51/52); após a sincronização não houve deslizamento percebido nos modos L/M.
+- **Rede local (LAN) entre duas máquinas:** todas as provas integradas atuais ocorreram em loopback na mesma máquina. É uma prova de rede separada — o modo local continua desenvolvível e testável com dois Dolphins no mesmo PC.
+- **Gameplay cooperativo:** o [protótipo de coleta e inventário](00-comum/docs/investigacao/COLETA_E_INVENTARIO.md) (EV-69..EV-80) funciona com itens fictícios em UDP local. Faltam coleta nativa de ponta a ponta, integração com a mochila nativa e, depois, cutscenes narrativas, combate, agricultura, Runeys, fabricação e NPCs.
 - **Progressão e salvamento compartilhados:** hoje cada Dolphin mantém seu próprio mundo e save.
-- **Empacotamento e distribuição** para terceiros.
+- **Empacotamento e distribuição** para terceiros ([estudo pronto, implementação não iniciada](00-comum/docs/DISTRIBUICAO_RF_COOP.md)).
 
 ## Funcionalidades demonstradas
 
@@ -50,21 +51,20 @@ Somente o que possui evidência registrada no [Mapa de evidências](00-comum/doc
 | Orientação e motion nativo remotos no puppet NPC (slot 5, entradas automáticas) | ✅ Demonstrado em RAM no `s05` (EV-11i/j/n: RFCP V3 + direção + delta) |
 | Menu nativo com suspensão, estabilização e retomada na dupla automatizada | ✅ Demonstrado em memória no `s05` (EV-32, arena `0x80800000`) |
 | Rollbacks de memória e preservação de saves/`s05` | ✅ Verificado nas sessões automatizadas (EV-05c, EV-11i–o, EV-32) |
-| Partida jogável validada visualmente por dois controles humanos | ⏳ Pendente (roteiro pronto; EV-11l anterior mostrou deslizamento) |
-| Jogar em dois computadores diferentes (LAN) | ⏳ Pendente de validação |
-| Saída, retorno de área e reutilização segura do slot 5 | ⏳ Bloqueado (`REUTILIZACAO_SLOT5_COMPROVADA = False`; travessia experimental só de ida EV-18) |
-| Gameplay cooperativo (combate, itens, agricultura, Runeys, fabricação, NPCs, cutscenes) | ⏳ Não implementado |
+| Dupla manual na casa s05 com confirmação visual (modos L e M) | ✅ Demonstrado (EV-51/52: verificador completo nos dois lados + confirmação visual do operador; a chegada desliza até sincronizar) |
+| Jogar em dois computadores diferentes (LAN) | ⏳ Pendente de validação (prova de rede separada; o modo local segue com dois Dolphins no mesmo PC) |
+| Saída, retorno de área e reutilização segura do slot 5 | ⏳ Bloqueado (`REUTILIZACAO_SLOT5_COMPROVADA = False`; ida e volta provadas apenas em sessões independentes — EV-49 — sem retomada UDP nem ciclos repetidos na mesma sessão) |
+| Gameplay cooperativo (combate, itens, agricultura, Runeys, fabricação, NPCs, cutscenes) | ⏳ Protótipo com itens fictícios em UDP local (EV-69..EV-80); coleta nativa não implementada |
 | Relógio coordenado na casa s05 | [Dupla local](02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd), opção R. Prova automática EV-41. A hora para nas duas cópias durante menus. |
 | Mundo, progressão e salvamento compartilhados | ⏳ Pendentes. A prova de relógio no exterior (EV-22) é separada. |
 
 ## O que ainda falta para uma sessão cooperativa jogável
 
-1. **Validação humana e visual (Nível 1):** confirmar ao vivo com dois controles humanos o movimento fluido sem deslizamento/travamento e o ciclo do menu EV-32 no `s05`.
-2. **LAN entre duas máquinas:** validar a ponte em computadores distintos com medição de latência e jitter.
-3. **Ciclo de vida e reutilização segura:** comprovar entrada, saída, retorno de mapa e recriação repetida sem vazar recursos ou corromper o slot 5.
-4. **Gameplay cooperativo (Nível 2):** diferenciar diálogos e cutscenes reais, sincronizar NPCs, combate, inventário/itens visíveis, fazenda, Runeys e fabricação (ver inventário no catálogo técnico).
-5. **Progressão e salvamento único (Nível 3):** autoridade de mundo, eventos persistentes idempotentes e reconciliação de save.
-6. **Empacotamento e distribuição:** instalador e fluxo reproduzível fora do ambiente de desenvolvimento.
+1. **Continuidade após portas e reuso do slot 5 (E4):** retomar movimento e animação via UDP depois da travessia, reutilizar o slot 5 com segurança e repetir ciclos completos sem vazamento.
+2. **LAN entre duas máquinas:** validar a ponte em computadores distintos com medição de latência e jitter (prova de rede separada — o modo local segue com dois Dolphins no mesmo PC).
+3. **Gameplay cooperativo (Nível 2):** sair dos itens fictícios — coleta nativa de ponta a ponta com objetos reais e integração à mochila nativa — e depois diferenciar diálogos e cutscenes reais, sincronizar NPCs, combate, itens visíveis, fazenda, Runeys e fabricação (ver inventário no catálogo técnico).
+4. **Progressão e salvamento único (Nível 3):** autoridade de mundo, eventos persistentes idempotentes e reconciliação de save.
+5. **Empacotamento e distribuição (E6):** executar as provas do [estudo de distribuição](00-comum/docs/DISTRIBUICAO_RF_COOP.md) — começando por iniciar duas cópias limpas, sem `s05` — antes de ZIP portátil e instalador.
 
 ## Arquitetura em alto nível
 
@@ -79,7 +79,7 @@ Jogador A                                  Jogador B
 
 Cada jogador executa sua própria instância do jogo. Uma ponte Python lê o estado do personagem local (slot 0 no `s05`), envia por UDP e injeta comandos validados para conduzir um **puppet NPC experimental no slot 5** da outra instância — aplicando movimento por delta, direção e seleção nativa de animação, com barreira de mundo para suspender a presença durante menus ou transições e restauração automática ao encerrar. Cada instância ainda mantém seu próprio mundo e save independentes; o jogador remoto ainda **não** é um segundo Player Object nativo.
 
-A visão pretendida cresce em três degraus: **Nível 1 — Presença** (em andamento), **Nível 2 — Gameplay** e **Nível 3 — Co-op completo** (progressão e save únicos).
+A visão pretendida cresce em três degraus: **Nível 1 — Presença** (E3 fechado na casa s05; falta E4 — portas/reuso), **Nível 2 — Gameplay** (iniciado com protótipos de coleta/inventário) e **Nível 3 — Co-op completo** (progressão e save únicos).
 
 ## Plataforma e requisitos
 
