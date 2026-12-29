@@ -11,6 +11,8 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-112 · Nível 2, E5**. [Estrutura auxiliar mapeada](investigacao/COLETA_E_INVENTARIO.md#ev-112): 64 bytes com vtable `0x80355CD0`, flag de anexo em `+0x0C` e sub-objeto em `+0x24` (`0x800D639C`); estados `+0x98` (3 anexando, 0 anexado, 1 desanexado) e escrita tripla do anexar conferidas. O plano carrega o gabarito da auxiliar.
+
 - **EV-111 · Nível 2, E5**. [Origem do vetor rastreada](investigacao/COLETA_E_INVENTARIO.md#ev-111): a cadeia de instanciação sobe ao wrapper virtual `0x80221CA8` (sem chamadores diretos) e a entrada 127 da tabela não contém floats — o vetor chega pelo despacho de spawn e pode ser lido de um spawn legítimo (`+0x10/+0x34`). Assinatura completa registrada no plano.
 
 - **EV-110 · Nível 2, E5**. [Instanciação do modelo mapeada](investigacao/COLETA_E_INVENTARIO.md#ev-110): `0x8007095C` grava modelo/código/atributo/quantidade a partir da tabela `0x80472F48`; `+0xA4` é estrutura auxiliar de 64 bytes alocada, inicializada e associada. As pendências do plano da EV-108/109 nomeiam a sequência completa; nada foi executado no jogo.

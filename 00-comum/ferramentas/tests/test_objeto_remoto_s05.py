@@ -47,6 +47,7 @@ def test_plano_positivo_campos_do_jogo():
     assert any("0x80040DB8" in p for p in plano.pendencias)
     assert any("0x8007095C" in p for p in plano.pendencias)
     assert any("0x800D5D30" in p for p in plano.pendencias)
+    assert plano.auxiliar == {0x00: 0x80355CD0, 0x0C: 0, 0x20: 0, 0x3C: 0}
     assert any("64 bytes" in p and "+0xA4" in p for p in plano.pendencias)
 
 

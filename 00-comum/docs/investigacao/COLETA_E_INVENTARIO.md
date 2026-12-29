@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-111
+# Coleta e inventário | EV-38 e EV-69 a EV-112
+
+## EV-112
+
+### E5/B4 · Estrutura auxiliar de 64 bytes e estados do anexo
+
+Hipótese do §6. A estrutura de 64 bytes ligada ao objeto em `+0xA4` tem conteúdo inicializável por leitura estática, e a transição para o estado anexado é a mesma escrita de três campos do anexar genérico. Critério: cada campo com escritor identificado no desmontado.
+
+**Inicialização `0x800D639C`.** A rotina pede a base em `0x800CE4D4`, grava a vtable `0x80355CD0` em `+0x00`, chama `0x800D290C` sobre o sub-objeto em `+0x24` e zera `+0x20` e `+0x3C`. É o word `+0x0C` dessa estrutura que o anexar zera e o desanexar marca com 1; a atualização do objeto (`0x800D5E7C`) repete a marca quando `+0x98=1`, `+0x7C=0` e `+0xA4` está ligado. A limpeza posterior do modelo fica fora dessa estrutura.
+
+**Estados.** O anexar `0x800D5D30` marca `+0x98=3` durante a associação; a atualização principal só despacha desenho com `+0x98=0` e dono em `+0x9C` presente. Os chamadores do anexar de dono `0x800D612C` com tipo `0x15` foram conferidos: o despacho de ação `0x801A9A48` (ação 12) lê o objeto de `ator+0xA48` — caminho do jogador, não utilizável no puppet pelas razões da EV-109 — e um segundo ponto em `0x800EF468` usa a mesma escrita tripla (`+0x9C=dono`, `+0xA0=0x15`, `+0x98=0`). O plano grava exatamente esses três campos no gabarito, sem passar pelo campo do dono.
+
+**Plano atualizado.** [objeto_remoto_s05.py](../../ferramentas/debug/objeto_remoto_s05.py) passa a carregar o gabarito da auxiliar (`vtable`, flag `+0x0C=0`, `+0x20/+0x3C=0`) e a pendência correspondente ao seu tamanho, inicialização e associação. O sub-objeto de `+0x24` continua como passo de runtime nomeado, sem conteúdo chutado. Suíte offline com **1.847 aprovações**; nenhuma alocação ou escrita foi feita.
 
 ## EV-111
 

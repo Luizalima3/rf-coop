@@ -619,6 +619,8 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-112 · E5 (C estático e offline, P runtime)**. A [estrutura auxiliar de 64 bytes](investigacao/COLETA_E_INVENTARIO.md#ev-112) está inicializada em `0x800D639C` (vtable `0x80355CD0`, flag `+0x0C`, sub-objeto `+0x24`) e os estados `+0x98` do anexar/desanexar foram conferidos com seus escritores; o plano carrega esse gabarito.
+
 **EV-111 · E5 (C estático e offline, P runtime)**. O [vetor da instanciação](investigacao/COLETA_E_INVENTARIO.md#ev-111) não está na entrada do recurso (só ponteiros + id `0x85`); chega pelo wrapper virtual `0x80221CA8` → `0x800D5D30(objeto, código, dono, vetor, atributo, quantidade)` e fica legível em `+0x10/+0x34` após um spawn legítimo.
 
 **EV-110 · E5 (C estático e offline, P runtime)**. A [instanciação do modelo](investigacao/COLETA_E_INVENTARIO.md#ev-110) está fechada no desmontado: `0x8007095C` pede o modelo da entrada do código na tabela `0x80472F48` e grava `+0x70/+0x74/+0x78/+0x79`; `+0xA4` recebe estrutura auxiliar de 64 bytes alocada e associada (`0x800D639C`/`0x800D64D0`). As pendências do plano nomeiam essa sequência; nenhuma chamada foi executada.

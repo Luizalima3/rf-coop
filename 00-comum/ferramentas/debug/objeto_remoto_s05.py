@@ -26,7 +26,8 @@ PENDENCIAS_CRIACAO = (
     "entrada 127 da tabela 0x80472F48 (0x800BEDE4) e grava +0x70 (modelo), "
     "+0x74 (código), +0x78/+0x79 (atributo/quantidade); o vetor não está na "
     "entrada do recurso — derivá-lo de um spawn legítimo (+0x10/+0x34 do objeto)",
-    "alocar a estrutura auxiliar de 64 bytes, inicializá-la (0x800D639C), "
+    "alocar a estrutura auxiliar de 64 bytes, inicializá-la (0x800D639C: "
+    "vtable 0x80355CD0, +0x20/+0x3C zerados, sub-objeto em +0x24), "
     "gravar o ponteiro em +0xA4 e associar objeto↔estrutura (0x800D64D0)",
     "registrar na lista 0x8046ADC4 (0x80075450) e guardar o nó em +0x8C",
     "NÃO gravar dono+0xA48: na classe NPC o campo não é o ponteiro de mão "
@@ -49,6 +50,7 @@ class PlanoObjeto:
     volume: object | None
     pendencias: tuple
     campo_mao_dono: int | None = None
+    auxiliar: dict = None
 
 
 @dataclass(frozen=True)
@@ -69,7 +71,7 @@ def _eh_ponteiro_memoria(valor):
 
 def _recusa(motivo, campo_mao_dono=None):
     return PlanoObjeto(False, (motivo,), {}, None, None, None,
-                       PENDENCIAS_CRIACAO, campo_mao_dono)
+                       PENDENCIAS_CRIACAO, campo_mao_dono, {})
 
 
 def planejar(ler, sinal=SINAL):
@@ -123,8 +125,12 @@ def planejar(ler, sinal=SINAL):
         0x9C: DONO,                            # dono (0x800D6134)
         0xA0: 0x15,                            # tipo do ramo +0x144==0 (0x8006BB74)
     }
+    # Estrutura auxiliar de 64 bytes (0x800D639C): vtable própria,
+    # +0x20/+0x3C zerados na inicialização; +0x0C é a flag de anexo
+    # (0 anexado, 1 desanexado) e +0x24 um sub-objeto inicializado à parte.
+    auxiliar = {0x00: 0x80355CD0, 0x0C: 0, 0x20: 0, 0x3C: 0}
     return PlanoObjeto(True, (), campos, escala, composta, volume,
-                       PENDENCIAS_CRIACAO, campo_mao)
+                       PENDENCIAS_CRIACAO, campo_mao, auxiliar)
 
 
 def planejar_descarte(ler, objeto):
