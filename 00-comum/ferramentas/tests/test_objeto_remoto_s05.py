@@ -25,6 +25,8 @@ def base():
         dados[transformacao.ESCALA_INICIAL + 4 * i] = _f(x)
     dados[remoto.DONO + 0x144] = 0
     dados[remoto.DONO + 0xA48] = 0
+    for i in range(3):
+        dados[remoto.VETOR_GLOBAL + 4 * i] = 0
     for i in (0, 4, 8):
         dados[vinculo.LISTA + i] = 0
     return dados
@@ -67,6 +69,29 @@ def test_wrapper_na_tabela_de_dados_do_dol():
     assert struct.unpack_from(">I", dados, base + 12)[0] == 0x800D6084
 
 
+def test_endereco_do_vetor_na_criacao_do_dol():
+    import pytest
+    dol = (Path(__file__).resolve().parents[3]
+           / "01-engenharia-reversa/executavel/sys/main.dol")
+    if not dol.exists():
+        pytest.skip("executável local ausente")
+    dados = dol.read_bytes()
+    secoes = list(zip(*(struct.unpack_from(">18I", dados, i) for i in (0, 72, 144))))
+
+    def palavra(va):
+        off = next(o + va - b for o, b, t in secoes if b <= va < b + t)
+        return struct.unpack_from(">I", dados, off)[0]
+
+    # lis 6,0x8049 em 0x8006BAEC e addi 6,6,-28472 em 0x8006BB08 -> 0x804890C8.
+    lis = palavra(0x8006BAEC)
+    assert lis >> 26 == 15 and (lis >> 21) & 31 == 6 and (lis >> 16) & 31 == 0
+    assert lis & 0xFFFF == 0x8049
+    addi = palavra(0x8006BB08)
+    assert addi >> 26 == 14 and (addi >> 21) & 31 == 6 and (addi >> 16) & 31 == 6
+    assert (addi & 0xFFFF) - 65536 == -28472
+    assert 0x80490000 - 28472 == remoto.VETOR_GLOBAL
+
+
 def test_plano_positivo_campos_do_jogo():
     dados = base()
     plano = remoto.planejar(dados.get)
@@ -85,6 +110,7 @@ def test_plano_positivo_campos_do_jogo():
     assert any("0x8007095C" in p for p in plano.pendencias)
     assert any("0x800D5D30" in p for p in plano.pendencias)
     assert any("slot 16" in p for p in plano.pendencias)
+    assert plano.vetor == (0.0, 0.0, 0.0)
     assert plano.auxiliar == {0x00: 0x80355CD0, 0x0C: 0, 0x20: 0, 0x3C: 0}
     assert plano.sub_objeto == {0x00: 0x80355BD0, 0x04: 0, 0x08: 0.0,
                                 0x0C: 0.0, 0x10: 0.0, 0x14: 0.0}
@@ -119,6 +145,9 @@ def test_plano_recusa_outras_pendencias():
     dados[vinculo.LISTA + 8] = 51
     plano = remoto.planejar(dados.get)
     assert not plano.pronto and "lista" in plano.motivos[0]
+    dados = base()
+    dados[remoto.VETOR_GLOBAL] = 0x7F800000  # infinito não é vetor válido
+    assert remoto.planejar(dados.get).motivos == ("vetor_global_invalido",)
 
 
 def _com_objeto(campo_mao, dono=remoto.DONO):

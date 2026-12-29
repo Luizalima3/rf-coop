@@ -8,6 +8,8 @@ do dono são pendências de execução futura autorizada e ficam listadas
 no plano, nunca executadas aqui.
 """
 from dataclasses import dataclass
+import math
+import struct
 
 import desenho_item_s05 as desenho
 import encaixe_item_s05 as mao
@@ -17,21 +19,24 @@ import vinculo_item_s05 as vinculo
 
 DONO = mao.PARCEIRO
 TAMANHO_OBJETO = 0xB8  # 184 bytes, como no ramo de alocação 0x8006BA7C
+VETOR_GLOBAL = 0x804890C8  # lis/addi em 0x8006BAEC/0x8006BB08 da criação
 SINAL = dict(fase="na_mao", codigo=127, quantidade=1, atributo=1)
 
 PENDENCIAS_CRIACAO = (
     "alocar 184 bytes pelo allocator do jogo (0x80040DB8)",
-    "instanciar via 0x800D5D30(objeto, 127, dono, vetor, atributo=1, quantidade=1) "
-    "(wrapper virtual 0x80221CA8, slot 16 da vtable em 0x80378EB8): "
-    "internamente 0x8007095C pede o modelo da "
+    "instanciar via 0x800D5D30(objeto, 127, dono_via_slot40, vetor_global, "
+    "atributo=1, quantidade=1) (wrapper virtual 0x80221CA8, slot 16 da "
+    "vtable em 0x80378EB8): internamente 0x8007095C pede o modelo da "
     "entrada 127 da tabela 0x80472F48 (0x800BEDE4) e grava +0x70 (modelo), "
-    "+0x74 (código), +0x78/+0x79 (atributo/quantidade); o vetor não está na "
-    "entrada do recurso — derivá-lo de um spawn legítimo (+0x10/+0x34 do objeto)",
+    "+0x74 (código), +0x78/+0x79 (atributo/quantidade); vetor = três floats "
+    "em 0x804890C8 (0,0,0 nos s05), relido na execução",
     "alocar a estrutura auxiliar de 64 bytes, inicializá-la (0x800D639C: "
     "vtable 0x80355CD0, +0x20/+0x3C zerados, sub-objeto em +0x24 com vtable "
     "0x80355BD0 via 0x800D290C), gravar o ponteiro em +0xA4 e associar "
     "objeto↔estrutura (0x800D64D0)",
     "registrar na lista 0x8046ADC4 (0x80075450) e guardar o nó em +0x8C",
+    "após o anexar: +0x7C=1, chamar 0x800CF688(auxiliar) e inicializar "
+    "pelo slot 19 (0x800D6248) com (objeto, dono), como em 0x8006BB18..0x8006BB38",
     "NÃO gravar dono+0xA48: na classe NPC o campo não é o ponteiro de mão "
     "(0x0101D9C8 nas referências); a posse é resolvida por objeto+0x9C",
 )
@@ -55,6 +60,7 @@ class PlanoObjeto:
     campo_mao_dono: int | None = None
     auxiliar: dict = None
     sub_objeto: dict = None
+    vetor: tuple | None = None
 
 
 @dataclass(frozen=True)
@@ -75,7 +81,7 @@ def _eh_ponteiro_memoria(valor):
 
 def _recusa(motivo, campo_mao_dono=None):
     return PlanoObjeto(False, (motivo,), {}, None, None, None,
-                       PENDENCIAS_CRIACAO, campo_mao_dono, {}, {})
+                       PENDENCIAS_CRIACAO, campo_mao_dono, {}, {}, None)
 
 
 def planejar(ler, sinal=SINAL):
@@ -115,6 +121,13 @@ def planejar(ler, sinal=SINAL):
         return _recusa("lista_no_limite_expulsaria_outro_objeto")
     if ler(mao.FRAME) != alvo.quadro:
         return _recusa("quadro_mudou_durante_o_planejamento")
+    try:
+        vetor = struct.unpack(">3f", struct.pack(
+            ">3I", *(ler(VETOR_GLOBAL + 4 * i) for i in range(3))))
+        if not all(map(math.isfinite, vetor)):
+            raise ValueError("vetor não finito")
+    except (KeyError, TypeError, ValueError, struct.error):
+        return _recusa("vetor_global_invalido", campo_mao)
     campos = {
         0x00: 0x80355C70,                      # vtable do objeto de mão
         0x1C: escala,                          # fatores aplicados à mão
@@ -138,7 +151,7 @@ def planejar(ler, sinal=SINAL):
     # 0x805730F0 na seção 14 do DOL) repetida em +0x08..+0x14.
     sub_objeto = {0x00: 0x80355BD0, 0x04: 0, 0x08: 0.0, 0x0C: 0.0, 0x10: 0.0, 0x14: 0.0}
     return PlanoObjeto(True, (), campos, escala, composta, volume,
-                       PENDENCIAS_CRIACAO, campo_mao, auxiliar, sub_objeto)
+                       PENDENCIAS_CRIACAO, campo_mao, auxiliar, sub_objeto, vetor)
 
 
 def planejar_descarte(ler, objeto):

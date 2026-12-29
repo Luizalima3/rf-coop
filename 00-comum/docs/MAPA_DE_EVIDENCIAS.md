@@ -619,6 +619,8 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-118 · E5 (C estático e offline, P runtime)**. O [caminho real de criação](investigacao/COLETA_E_INVENTARIO.md#ev-118) usa a vtable base `0x80355C70` (anexar no slot 18, inicialização no 19) e o vetor é o global `0x804890C8` = `(0,0,0)` nos s05, montado por `lis/addi` no corpo de `0x8006BA28`; o store em `+0xA48` só ocorre se o campo estiver livre (puppet é pulado pelo próprio jogo). Execução no puppet exige replicar o corpo sem os dois gates.
+
 **EV-117 · E5 (C estático e offline, P runtime)**. Os [33 chamadores via slot +64](investigacao/COLETA_E_INVENTARIO.md#ev-117) não provam a nossa tabela: a família examinada aloca objetos de 84 bytes (outra classe) sem preparar `r6` na janela. Por offset o chamador é inconclusivo; vetor só por captura de spawn real.
 
 **EV-116 · E5 (C estático e offline, P runtime)**. A [tabela do wrapper](investigacao/COLETA_E_INVENTARIO.md#ev-116) começa em `0x80378EB8` (cabeçalho de dois zeros), o wrapper é o slot 16 e os slots 2/3 são update/despacho da classe do objeto de mão; o fim da tabela não é delimitado nem afirmado.

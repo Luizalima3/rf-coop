@@ -1,4 +1,18 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-117
+# Coleta e inventário | EV-38 e EV-69 a EV-118
+
+## EV-118
+
+### E5/B4 · Caminho real de criação encontrado; vetor é global estático (0,0,0)
+
+Hipótese do §6. Identificar o chamador pela classe real — vtable e construtor do objeto de mão — e derivar o vetor do contexto desse caminho, não por deslocamento de slot.
+
+**Vtables e construtor.** A vtable do objeto de mão é `0x80355C70` (a que a leitura de mão confere): slot 4 = atualização `0x800D5F58`, slot 5 = despacho `0x800D6084`, slot 6 = desanexar `0x800D60A4`, slot 18 = anexar `0x800D5D30`, slot 19 = inicialização `0x800D6248`. O construtor `0x800D5C2C` chama a base `0x800D6BC8`, instala essa vtable e zera `+0x9C/+0xA0/+0xA4/+0xA8`; tem oito chamadores diretos, entre eles a criação do jogador. A tabela derivada da EV-116 (`0x80378EB8`, wrapper no slot 16) herda update/despacho e encaminha ao mesmo anexar.
+
+**Corpo da criação (`0x8006BA28`).** Porta de entrada em `dono+0xA48` (ocupado ⇒ retorna sem criar); aloca 184 bytes, constrói, chama o slot 40 do dono, e então o slot 18 do objeto com `(objeto, código, retorno do slot 40, vetor, arg5, arg6)`. O vetor é montado no próprio corpo por `lis/addi` para o global **`0x804890C8`** — três floats `(0,0,0)` nos dois s05 —, não vem de tabela de item nem do chamador. Depois: `+0x7C=1`, chamada a `0x800CF688(auxiliar)`, slot 19 com `(objeto, dono)`, gravação em `dono+0xA48` **somente se o campo estiver livre** (no puppet o valor atual faz o jogo pular o store), e o anexar pelo dono `0x800D612C(objeto, dono, 0x15)`.
+
+**Execução no puppet.** Nem `0x8006BA28` (porta de entrada) nem o caminho genérico `0x800C494C` (libera via vtable o valor atual do campo) podem ser chamados no puppet. O passo de runtime deve replicar o corpo pulando o store e gravando direto os três campos do anexar — exatamente o gabarito do plano. O quarto argumento do slot 18 passa a ser lido e validado (recusa `vetor_global_invalido` se não finito); o quinto/sexto seguem os bytes de atributo/quantidade do caminho do jogador.
+
+**Evidência e limite.** Somente leitura do executável e dos s05; teste decodifica o par `lis/addi` do DOL (ignorado onde ele não existe). CI verde em `c2946feb` (run `52638231328`). Suíte offline com **1.850 aprovações**. Resta executar a sequência replicada sob pausa autorizada e comprovar desenho e descarte.
 
 ## EV-117
 
