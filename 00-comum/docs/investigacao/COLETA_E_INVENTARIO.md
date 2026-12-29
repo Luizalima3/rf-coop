@@ -1,4 +1,20 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-118
+# Coleta e inventário | EV-38 e EV-69 a EV-119
+
+## EV-119
+
+### E5/B4 · Slot 40 do dono, slot 19 e o registro da auxiliar
+
+Hipótese do §6. Os três elos restantes da sequência de criação — retorno do slot 40 do dono, inicialização do slot 19 e a chamada `0x800CF688(auxiliar)` — têm efeitos identificáveis por leitura estática.
+
+**Slot 40 do dono (`0x80062990`).** Retorna em `f1` o float em `dono+0x14` (com arredondamento e escrita de volta em `+0x104`/`+0x58` aproximados) e, em `r3`, o ponteiro `*(dono+0x70)`. É esse retorno que a criação do jogador passa como terceiro argumento ao anexar: no puppet vale a raiz do modelo `0x92A07FC0` já validada pelo encaixe. A pendência do plano passa a nomeá-lo assim.
+
+**Slot 19 (`0x800D6248`).** Com o objeto em `r3`: limpa a flag da auxiliar (`*(aux+0xC)=0`), grava a constante de escala (a mesma de `0x80573194`, `1.75`) em `+0x1C/+0x20/+0x24` e zera `+0xA8`. O gabarito passa a incluir `+0xA8=0`; a escala já estava no plano pela EV-104.
+
+**Registro da auxiliar (`0x800CF688`).** Lê `aux+0x04`: se zero, registra a auxiliar na tabela global em `0x803714CC` via `0x8007B03C` e guarda o retorno em `aux+0x10`; se um, usa a entrada irmã em `+0x14F4`. É esse passo que liga a auxiliar ao registro global depois do anexar — no plano, pendência posterior ao slot 18, antes do slot 19, como no corpo de `0x8006BA28`.
+
+**Vetor global compartilhado.** A montagem `lis/addi` de `0x804890C8` ocorre em dezenas de pontos do executável (54 sítios): é um zero-vector global reutilizado, não um dado do item 127 — coerente com os três floats zero lidos nos s05.
+
+**Evidência e limite.** Somente leitura do desmontado. Suíte offline com **1.850 aprovações**. Resta executar a sequência replicada sob pausa autorizada e comprovar desenho e descarte; o campo `aux+0x04` (categoria do registro) é definido pela associação em `0x800D64D0`, não pelo plano.
 
 ## EV-118
 

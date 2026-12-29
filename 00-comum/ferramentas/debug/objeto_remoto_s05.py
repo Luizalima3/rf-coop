@@ -24,7 +24,8 @@ SINAL = dict(fase="na_mao", codigo=127, quantidade=1, atributo=1)
 
 PENDENCIAS_CRIACAO = (
     "alocar 184 bytes pelo allocator do jogo (0x80040DB8)",
-    "instanciar via 0x800D5D30(objeto, 127, dono_via_slot40, vetor_global, "
+    "instanciar via 0x800D5D30(objeto, 127, retorno_slot40_do_dono "
+    "(= *(dono+0x70), a raiz do modelo), vetor_global, "
     "atributo=1, quantidade=1) (wrapper virtual 0x80221CA8, slot 16 da "
     "vtable em 0x80378EB8): internamente 0x8007095C pede o modelo da "
     "entrada 127 da tabela 0x80472F48 (0x800BEDE4) e grava +0x70 (modelo), "
@@ -141,6 +142,7 @@ def planejar(ler, sinal=SINAL):
         0x98: 0,                               # anexado (0x800D6140)
         0x9C: DONO,                            # dono (0x800D6134)
         0xA0: 0x15,                            # tipo do ramo +0x144==0 (0x8006BB74)
+        0xA8: 0,                               # slot 19 (0x800D625C) e construtor
     }
     # Estrutura auxiliar de 64 bytes (0x800D639C): vtable própria,
     # +0x20/+0x3C zerados na inicialização; +0x0C é a flag de anexo

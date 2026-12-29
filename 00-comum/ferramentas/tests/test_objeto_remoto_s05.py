@@ -101,6 +101,7 @@ def test_plano_positivo_campos_do_jogo():
     assert plano.campos[0x9C] == remoto.DONO
     assert plano.campos[0xA0] == 0x15
     assert plano.campos[0x98] == 0 and plano.campos[0x7C] == 1
+    assert plano.campos[0xA8] == 0
     assert plano.campos[0x80] == 0xFFFFFFFF and plano.campos[0x88] == 2
     assert plano.escala == (1.75, 1.75, 1.75)
     # A escala não altera a translação do encaixe.

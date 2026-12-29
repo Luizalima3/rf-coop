@@ -11,6 +11,8 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-119 · Nível 2, E5**. [Slot 40, slot 19 e registro da auxiliar](investigacao/COLETA_E_INVENTARIO.md#ev-119): o retorno do slot 40 do dono é `*(dono+0x70)` (no puppet, a raiz `0x92A07FC0`); o slot 19 grava escala 1,75 e limpa a flag da auxiliar; `0x800CF688` registra a auxiliar em tabela global por `aux+0x04`. O vetor global tem 54 montagens no executável (zero-vector compartilhado).
+
 - **EV-118 · Nível 2, E5**. [Caminho real de criação](investigacao/COLETA_E_INVENTARIO.md#ev-118): o corpo de `0x8006BA28` (aloca→constrói `0x800D5C2C`→slot 40 do dono→slot 18 com vetor global **`0x804890C8` = (0,0,0)**→`+0x7C=1`→auxiliar→slot 19→store em `+0xA48` só se livre→anexar pelo dono) está integralmente mapeado; o planejador lê/valida o vetor e recusa se não finito. CI verde em `c2946feb`; suíte em **1.850 passed**.
 
 - **EV-117 · Nível 2, E5**. [Chamadores do slot 16 inconclusivos por offset](investigacao/COLETA_E_INVENTARIO.md#ev-117): 33 sítios `bctrl` via `+64` em várias classes; a família examinada aloca objetos de 84 bytes (outra classe) e não prepara `r6` na janela. Identificar o chamador da nossa tabela exige tipo em tempo de execução ou captura de spawn — vetor segue pela derivação da EV-111.
