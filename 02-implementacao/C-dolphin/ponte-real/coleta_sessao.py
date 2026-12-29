@@ -4,8 +4,11 @@ O anfitrião define jogador, posição no mundo, item e quantidade. O cliente
 pode indicar uma vaga da própria mochila. Sem acesso ao save ou ao Dolphin.
 """
 from dataclasses import dataclass
+from contextlib import closing
+import sqlite3
 import json
 import math
+import re
 import secrets
 import time
 
@@ -14,6 +17,7 @@ from mundo_coop import Contexto
 # O JSON interno é ASCII. Mesmo duplicando escapes, cada página cabe no UDP local.
 _PARTE = 30000
 _MAX_PARTES = 2048
+_MAX_PAGINAS_ATRASADAS = 8  # Por chamada de concluir, inclusive entre páginas.
 
 
 def _pagina(canal, seq, revisao, texto, indice):
@@ -36,6 +40,7 @@ def _posicao(xyz):
 class Canal:
     jogador: int
     sessao: str
+    mundo: str
 
 
 @dataclass(frozen=True)
@@ -64,6 +69,7 @@ class PartidaColeta:
         self.maos = {}
         self.pontos = {}
         self.pontos_por_chave = {}
+        self.cultivos = {}
         self.revisao = 0
 
     def publicar(self, objeto, item, *, cena, mapa, xyz):
@@ -77,12 +83,32 @@ class PartidaColeta:
         self.pontos[objeto] = ponto
         self.pontos_por_chave[objeto.chave()] = objeto
 
+    def observar_cultivo(self, *, cena, mapa, origem, xyz, revisao, estado, item=None):
+        """Só o anfitrião publica o ciclo. A origem precisa ser estável na área."""
+        if any(type(v) is not int or not 0 <= v < 2**63 for v in (cena, mapa)):
+            raise ValueError("área inválida")
+        area = f"campo/{cena}/{mapa}"
+        ponto = (cena, mapa, _posicao(xyz))
+        chave = area, origem
+        ponto_anterior, antigo = self.cultivos.get(chave, (ponto, None))
+        if ponto_anterior != ponto:
+            raise ValueError("origem de cultivo mudou de posição")
+        objeto = self.host.observar_cultivo(area, origem, revisao, estado, item)
+        self.cultivos[chave] = ponto, objeto
+        if antigo is not None:
+            self.pontos.pop(antigo)
+            self.pontos_por_chave.pop(antigo.chave())
+        if objeto is not None:
+            self.pontos[objeto] = ponto
+            self.pontos_por_chave[objeto.chave()] = objeto
+        return objeto
+
     def conectar(self, jogador):
         if type(jogador) is not int or jogador not in (1,2):
             raise ValueError("jogador inválido")
         if jogador in self.canais:
             self.desconectar(self.canais[jogador])
-        canal = Canal(jogador, secrets.token_hex(16))
+        canal = Canal(jogador, secrets.token_hex(16), self.host.mundo)
         self.canais[jogador] = canal
         return canal
 
@@ -139,7 +165,7 @@ class PartidaColeta:
             return "fora_de_alcance"
         return None
 
-    def executar(self, canal, seq, acao, objeto=None, posicao=None):
+    def executar(self, canal, seq, acao, objeto=None, posicao=None, recibo=None):
         j = self._ativo(canal)
         if type(seq) is not int or not 0 < seq < 2**63:
             raise ValueError("sequência inválida")
@@ -148,18 +174,26 @@ class PartidaColeta:
                 raise ValueError("posição inválida")
         elif posicao is not None:
             raise ValueError("posição inesperada")
-        if (acao not in ("coletar", "segurar", "guardar", "consultar", "mover")
-                or (acao in ("guardar", "consultar")) != (objeto is None)):
+        if acao == "recibo":
+            if (type(recibo) is not str or not re.fullmatch(r"[0-9a-f]{32}/[1-9][0-9]{0,18}", recibo)
+                    or int(recibo[33:]) >= 2**63):
+                raise ValueError("recibo inválido")
+        elif recibo is not None:
+            raise ValueError("recibo inesperado")
+        if (acao not in ("coletar", "segurar", "guardar", "consultar", "mover", "recibo")
+                or (acao in ("guardar", "consultar", "recibo")) != (objeto is None)):
             raise ValueError("ação inválida")
         if objeto is not None:
             objeto.chave()
         ultimo = self.ultimos.get(j)
         if ultimo and seq <= ultimo[0]:
-            if (seq, acao, objeto, posicao) == ultimo[:4]:
-                return ultimo[4]
+            if (seq, acao, objeto, posicao, recibo) == ultimo[:5]:
+                return ultimo[5]
             raise ValueError("sequência antiga ou reutilizada")
         if acao == "consultar":
             resultado = "estado"
+        elif acao == "recibo":
+            resultado = self.host.consultar_pedido(j, recibo)
         elif acao == "coletar":
             resultado = self.host.coletar(j, f"{canal.sessao}/{seq}", objeto,
                                           validar=lambda: self._validar(j, objeto))
@@ -178,7 +212,7 @@ class PartidaColeta:
             else:
                 self.maos[j] = objeto
                 resultado = "na_mao"
-        self.ultimos[j] = seq, acao, objeto, posicao, resultado
+        self.ultimos[j] = seq, acao, objeto, posicao, recibo, resultado
         return resultado
 
     def estado(self, canal):
@@ -241,6 +275,8 @@ class PonteColetaLocal:
             campos = {"sessao","seq","acao","objeto"}
             if msg.get("acao") == "mover":
                 campos.add("posicao")
+            if msg.get("acao") == "recibo":
+                campos.add("recibo")
             if set(msg) != campos or msg["sessao"] != canal.sessao:
                 return None
             seq, acao, chave = msg["seq"], msg["acao"], msg["objeto"]
@@ -254,13 +290,16 @@ class PonteColetaLocal:
                         or any(type(k) is not str for k in chave[:3]) or type(chave[3]) is not int):
                     return None
                 objeto = self.partida.pontos_por_chave.get(tuple(chave))
+                if objeto is None and acao == "coletar":
+                    objeto = self.partida.host.localizar_colheita(chave)
                 if objeto is None and acao in ("segurar", "mover"):
                     # Após reiniciar, a área de origem pode nem ter sido publicada.
                     posses = self.partida.host.pertences(canal.jogador)
                     objeto = next((o for o in posses if o.chave() == tuple(chave)), None)
                 if objeto is None:
                     return None
-            resultado = self.partida.executar(canal, seq, acao, objeto, msg.get("posicao"))
+            resultado = self.partida.executar(canal, seq, acao, objeto, msg.get("posicao"),
+                                             msg.get("recibo"))
             estado = self.partida.estado(canal)
         except (ValueError, RecursionError):
             return None
@@ -317,7 +356,11 @@ def _inventario_valido(estado):
 class ClienteColeta:
     """Um pedido por vez. Para tentar novamente, reenviar o mesmo datagrama."""
 
-    def __init__(self, canal, servidor):
+    def __init__(self, canal, servidor, *, arquivo_recibos=None):
+        self.jogador = canal.jogador
+        self.mundo = canal.mundo
+        self.arquivo_recibos = arquivo_recibos
+        self.recibo = None
         self.sessao = canal.sessao
         self.servidor = servidor
         self.seq = 0
@@ -325,6 +368,35 @@ class ClienteColeta:
         self.pendente = None
         self._partes = []
         self._serie = None
+        if arquivo_recibos is not None:
+            with closing(sqlite3.connect(arquivo_recibos)) as db, db:
+                db.execute("""CREATE TABLE IF NOT EXISTS recibos_cliente (
+                    mundo TEXT NOT NULL, jogador INTEGER NOT NULL, recibo TEXT NOT NULL,
+                    PRIMARY KEY(mundo,jogador))""")
+                linha = db.execute("SELECT recibo FROM recibos_cliente WHERE mundo=? AND jogador=?",
+                                   (self.mundo, self.jogador)).fetchone()
+            if linha:
+                self._consultar_recibo(linha[0])
+
+    def _consultar_recibo(self, recibo):
+        self.recibo = recibo
+        self.seq = 1
+        self.pendente = json.dumps(dict(sessao=self.sessao, seq=1, acao="recibo",
+                                         objeto=None, recibo=recibo)).encode()
+
+    def reconectar(self, canal, servidor):
+        """Novo canal, sem reaplicar ações que possam ter sido confirmadas."""
+        if (canal.jogador != self.jogador or canal.sessao == self.sessao
+                or canal.mundo != self.mundo):
+            raise ValueError("novo canal incompatível")
+        novo = ClienteColeta(canal, servidor, arquivo_recibos=self.arquivo_recibos)
+        if novo.pendente is not None:
+            return novo
+        if self.recibo is None or self.arquivo_recibos is not None:
+            novo.pedir("consultar")
+        else:
+            novo._consultar_recibo(self.recibo)
+        return novo
 
     def pedir(self, acao, objeto=None, *, posicao=None):
         if self.pendente is not None:
@@ -334,10 +406,23 @@ class ClienteColeta:
                 raise ValueError("movimento inválido")
         elif posicao is not None:
             raise ValueError("posição inesperada")
-        self.seq += 1
-        self.pendente = json.dumps(dict(sessao=self.sessao, seq=self.seq, acao=acao,
-                                         objeto=objeto.chave() if objeto else None,
-                                         **({"posicao": posicao} if acao == "mover" else {}))).encode()
+        seq = self.seq + 1
+        if acao == "coletar" and objeto is None:
+            raise ValueError("coleta sem objeto")
+        dados = json.dumps(dict(sessao=self.sessao, seq=seq, acao=acao,
+                                objeto=objeto.chave() if objeto else None,
+                                **({"posicao": posicao} if acao == "mover" else {}))).encode()
+        if acao == "coletar":
+            recibo = f"{self.sessao}/{seq}"
+            if self.arquivo_recibos is not None:
+                with closing(sqlite3.connect(self.arquivo_recibos)) as db, db:
+                    gravados = db.execute("INSERT OR IGNORE INTO recibos_cliente VALUES (?,?,?)",
+                                          (self.mundo, self.jogador, recibo)).rowcount
+                    if not gravados:
+                        raise ValueError("recibo pendente em outro cliente")
+            self.recibo = recibo
+        self.seq = seq
+        self.pendente = dados
         return self.pendente
 
     def concluir(self, trocar, *, tentativas=3):
@@ -345,20 +430,26 @@ class ClienteColeta:
         if self.pendente is None or type(tentativas) is not int or tentativas < 1:
             raise ValueError("pedido ou limite de tentativas inválido")
         falhas = 0
+        descartadas = 0
         while self.pendente is not None:
             pedido = self.pendente
             try:
                 resposta = trocar(pedido)
             except TimeoutError:
                 resposta = None
-            if resposta is not None and self.receber(*resposta):
-                return self.estado
+            if resposta is not None:
+                if self.receber(*resposta):
+                    return self.estado
+                if self._pagina_atrasada and descartadas < _MAX_PAGINAS_ATRASADAS:
+                    descartadas += 1
+                    continue
             falhas = falhas + 1 if pedido == self.pendente else 0
             if falhas >= tentativas:
                 raise TimeoutError("pedido preservado para retomar a transferência")
 
     def receber(self, dados, endereco):
         """True só ao concluir. Após página parcial, enviar o novo pendente."""
+        self._pagina_atrasada = False
         if endereco != self.servidor or self.pendente is None:
             return False
         try:
@@ -366,6 +457,11 @@ class ClienteColeta:
         except (ValueError, RecursionError):
             return False
         if type(novo) is dict and "pagina" in novo:
+            sessao = novo.get("sessao")
+            if (type(sessao) is str and sessao != self.sessao
+                    and re.fullmatch(r"[0-9a-f]{32}", sessao)):
+                self._pagina_atrasada = True
+                return False
             if (set(novo) != {"sessao", "seq", "revisao", "pagina", "total", "trecho"}
                     or novo["sessao"] != self.sessao or novo["seq"] != self.seq
                     or any(type(novo[k]) is not int for k in ("seq", "revisao", "pagina", "total"))
@@ -404,7 +500,12 @@ class ClienteColeta:
                 or any(type(p) is not int or not 0 <= p < 2**63 - 1 for p in novo["posicoes"])
                 or not _inventario_valido(novo)):
             return False
+        if self.recibo is not None and self.arquivo_recibos is not None:
+            with closing(sqlite3.connect(self.arquivo_recibos)) as db, db:
+                db.execute("DELETE FROM recibos_cliente WHERE mundo=? AND jogador=? AND recibo=?",
+                           (self.mundo, self.jogador, self.recibo))
         self.estado = novo
+        self.recibo = None
         self._partes.clear()
         self._serie = None
         self.pendente = None

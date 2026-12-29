@@ -236,6 +236,81 @@ class Terreno:
         return Celula(codigo, 1, self.atributo & 0x7F)
 
 
+@dataclass(frozen=True)
+class RegraCultivo:
+    base: int
+    mascara: int
+    retorna: bool
+
+
+def regra_colheita(ler, tipo, variante):
+    """Entrada de estágio 4. Recorte conservador anterior aos registros do tipo 3."""
+    if (type(tipo) is not int or type(variante) is not int or tipo not in (1, 2)
+            or not 0 <= variante < (18 if tipo == 1 else 19)):
+        raise ValueError("variante fora do recorte")
+    indice = (0x48 if tipo == 2 else 0) + 4 * variante + 4
+    valor = ler(0x80472B30 + 4 * indice)
+    if type(valor) is not int or not 0 <= valor <= 0xFFFFFFFF:
+        raise ValueError("regra incompleta")
+    base, mascara, retorno, identificador = valor.to_bytes(4, "big")
+    if identificador != indice or retorno not in (0, 1):
+        raise ValueError("regra não reconhecida")
+    return RegraCultivo(base, mascara, bool(retorno))
+
+
+@dataclass(frozen=True)
+class AmostraCultivo:
+    quadro: int
+    contexto: tuple
+    terreno: Terreno
+    regra: RegraCultivo | None
+
+
+def amostrar_cultivo(ler, chave):
+    """Identidade local da grade. Não comparar ponteiros entre instâncias."""
+    indice, coluna, linha = chave
+    if any(type(n) is not int or n < 0 for n in chave) or indice >= 20:
+        return None
+    try:
+        quadro = ler(0x80570FF4)
+        grade = ler(0x80472AC8 + 4 * indice)
+        if not quadro or not grade or ler(0x805706D0) != 7:
+            return None
+        cena = ler(0x805706E8)
+        mapa = (ler(0x80499128) >> 8) & 255
+        contexto = (cena, mapa, chave, grade, ler(grade + 8), ler(grade), ler(grade + 4))
+        leitura = reler_terreno(ler, chave)
+        if not leitura or cena == 0x40:
+            return None
+        terreno = leitura[1]
+        regra = (regra_colheita(ler, terreno.tipo, terreno.variante)
+                 if terreno.tipo in (1, 2) else None)
+        if (ler(0x80472AC8 + 4 * indice) != grade or ler(grade + 8) != contexto[4]
+                or ler(0x80570FF4) != quadro):
+            return None
+        return AmostraCultivo(quadro, contexto, terreno, regra)
+    except (ValueError, KeyError, struct.error):
+        return None
+
+
+def verificar_rebrota(antes, apos, nova):
+    """Três imagens ordenadas da mesma sessão. Não concede nem publica itens."""
+    if (not antes or not apos or not nova or not antes.quadro < apos.quadro < nova.quadro
+            or not antes.contexto == apos.contexto == nova.contexto):
+        return "inconclusivo"
+    inicial, meio, fim = antes.terreno, apos.terreno, nova.terreno
+    if not antes.regra or inicial.item_previsto() is None:
+        return "inconclusivo"
+    if not antes.regra.retorna:
+        return "remoção observada" if meio.tipo == 0 else "inconclusivo"
+    if (not antes.regra == apos.regra == nova.regra
+            or meio != Terreno(inicial.tipo, inicial.variante, 3, inicial.atributo & 127)
+            or (fim.tipo, fim.variante) != (inicial.tipo, inicial.variante)
+            or fim.item_previsto() != inicial.item_previsto()):
+        return "inconclusivo"
+    return "ciclo compatível"
+
+
 def alvo_terreno(ler):
     """Resolve o alvo X/Z da ação, nunca a posição atual do corpo."""
     jogador = ler(0x804863D8)
@@ -266,9 +341,9 @@ def reler_terreno(ler, chave):
     grade = ler(0x80472AC8 + 4 * indice)
     if not grade:
         return None
-    largura = ler(grade + 4)
-    if coluna >= largura:
-        raise ValueError("coluna fora da grade")
+    altura, largura = ler(grade), ler(grade + 4)
+    if coluna >= largura or linha >= altura:
+        raise ValueError("célula fora da grade")
     registro = ler(ler(grade + 8) + (linha * largura + coluna) * 0x9C)
     dados = ler(registro).to_bytes(4, "big") + ler(registro + 4).to_bytes(4, "big")
     return chave, Terreno(dados[1], dados[2], dados[3], dados[5])
@@ -380,6 +455,10 @@ def verificar_dol(dol):
         (0x801A9B10, 14, 0x25), (0x801A9B2C, 14, 0x37), (0x801A9B34, 14, 0x42),
         (0x801A9B58, 14, 0x42), (0x801A9B68, 14, 128), (0x801A9B78, 14, 127),
         (0x801A9B7C, 34, 5), (0x801A9B88, 14, 1),
+        (0x8008DC38, 14, 0x48), (0x8008F830, 34, 0xC62),
+        (0x8008F864, 14, 3), (0x8008F868, 38, 3), (0x8008F8AC, 38, 1),
+        (0x8008E7C8, 34, 0xC61), (0x8008E7E8, 34, 0xC60),
+        (0x8008E81C, 38, 4), (0x8008E82C, 38, 4), (0x8008E874, 38, 3),
         (0x800C2420, 32, 0xA48), (0x800C2424, 32, 0x74),
         (0x800C2430, 34, 0x79), (0x800C243C, 34, 0x78),
         (0x800C2458, 14, 0x11), (0x800C2460, 36, 0xA58),
@@ -405,7 +484,8 @@ def verificar_dol(dol):
         raise ValueError("filtro de categorias divergente")
     if palavra(0x800C244C) != 0x41820020:
         raise ValueError("ramo de recusa divergente")
-    for pc, destino, link in ((0x800C23FC, 0x800C4854, 1), (0x800C2444, 0x80082354, 1),
+    for pc, destino, link in ((0x8008F81C, 0x8008DBC4, 1), (0x8008E7B4, 0x8008DBC4, 1),
+                              (0x800C23FC, 0x800C4854, 1), (0x800C2444, 0x80082354, 1),
                               (0x800C2454, 0x8006C418, 1), (0x800C2464, 0x800BFEE8, 1),
                               (0x80082368, 0x80082340, 1), (0x80082350, 0x800815CC, 0),
                               (0x800815EC, 0x800CD704, 1), (0x80082390, 0x80004338, 1),
@@ -429,6 +509,10 @@ def main():
         print(perfil, ler(0x80570FF4), diagnosticar(ler))
         print("grades presentes", sum(bool(ler(0x80472AC8 + 4*i)) for i in range(20)))
         print("alvo da ação 10", alvo_terreno(ler))
+        for tipo, quantidade in ((1, 18), (2, 19)):
+            retorno = [v for v in range(quantidade) if regra_colheita(ler, tipo, v).retorna]
+            elegiveis = [v for v in retorno if Terreno(tipo, v, 4, 1).item_previsto()]
+            print("tipo", tipo, "retorno", retorno, "elegíveis na ação 10", elegiveis)
         for offset in (0x290, 0xA48, 0xA4C, 0xA50, 0xA58, 0xA68, 0xA6C, 0x5C0, 0x310, 0x3BC, 0x468, 0x514):
             print(hex(offset), hex(ler(p + offset)))
         print("temporário", hex(ler(0x805711B0)))

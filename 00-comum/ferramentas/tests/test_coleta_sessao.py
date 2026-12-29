@@ -200,6 +200,31 @@ def test_preserva_estado_se_inventario_invalido(dupla, erro):
     assert cliente.receber(correta, servidor)
 
 
+def test_colheita_reenvio_apos_crescimento(dupla):
+    p, _ = dupla
+    ponte = PonteColetaLocal(p)
+    a, b = ("127.0.0.1", 21000), ("127.0.0.1", 21001)
+    ca, cb = ponte.registrar(1, a), ponte.registrar(2, b)
+    observar(p, ca)
+    observar(p, cb)
+    local = dict(cena=2, mapa=33, origem="canteiro-a", xyz=(0, 0, 0))
+    primeira = p.observar_cultivo(**local, revisao=1, estado="pronto", item=ITEM)
+    pedido = pacote(ca, 1, "coletar", primeira)
+    assert json.loads(ponte.responder(a, pedido))["resultado"] == "coletado"
+    p.observar_cultivo(**local, revisao=2, estado="crescendo")
+    assert json.loads(ponte.responder(a, pedido))["resultado"] == "coletado"
+    with pytest.raises(ValueError):
+        p.observar_cultivo(**dict(local, xyz=(3, 0, 0)), revisao=3, estado="pronto", item=ITEM)
+    segunda = p.observar_cultivo(**local, revisao=3, estado="pronto", item=ITEM)
+    atraso = ponte.responder(b, pacote(cb, 1, "coletar", primeira))
+    assert json.loads(atraso)["resultado"] == "nao_publicado"
+    assert segunda in p.estado(cb)["chao"]
+    assert primeira not in p.estado(cb)["chao"]
+    assert json.loads(ponte.responder(b, pacote(cb, 2, "coletar", segunda)))["resultado"] == "coletado"
+    assert p.host.pertences(1) == {primeira: ITEM}
+    assert p.host.pertences(2) == {segunda: ITEM}
+
+
 def preparar_mochila_grande(p):
     p.host.configurar_mochila(1, vagas=60, por_pilha=99)
     with p.host.db:
@@ -364,3 +389,313 @@ def test_udp_dupla_perda_reenvio_e_reconexao(dupla):
         assert not trocar(b,consulta)["maos"]
         assert len(trocar(a,pacote(nova,1,"consultar",None))["mochila"]) == 1
         assert p.host.mochila(1) == {ITEM:1}
+
+
+@pytest.mark.parametrize("vencedor", [1, 2])
+@pytest.mark.parametrize("reiniciar_clientes", [False, True])
+def test_reconectar_dupla_sem_republicar_objeto(tmp_path, vencedor, reiniciar_clientes):
+    import sqlite3
+
+    objeto = replace(OBJ, categoria="removivel")
+    banco = tmp_path / "reconectar.db"
+    arquivo = tmp_path / "clientes.db" if reiniciar_clientes else None
+    servidor = ("127.0.0.1", 5000)
+    origens = {j: ("127.0.0.1", 5000 + j) for j in (1, 2)}
+    host = ColetaHost(banco, "teste")
+    clientes, pedidos, antigas = {}, {}, {}
+    try:
+        p = PartidaColeta(host, alcance=5, validade_s=.3, relogio=lambda: 1.)
+        p.publicar(objeto, ITEM, cena=2, mapa=33, xyz=(0,0,0))
+        ponte = PonteColetaLocal(p)
+        for j in (vencedor, 3 - vencedor):
+            canal = ponte.registrar(j, origens[j])
+            observar(p, canal)
+            clientes[j] = ClienteColeta(canal, servidor, arquivo_recibos=arquivo)
+            pedidos[j] = clientes[j].pedir("coletar", objeto)
+            antigas[j] = ponte.responder(origens[j], pedidos[j])
+            assert antigas[j]
+        host.db.execute("""CREATE TEMP TRIGGER falha BEFORE INSERT ON sorteios
+                           BEGIN SELECT RAISE(ABORT, 'interrupcao'); END""")
+        with pytest.raises(sqlite3.IntegrityError, match="interrupcao"):
+            host.avaliar_sorteio(objeto, ITEM, 1, "a", "b", trajetorias_iguais=False)
+    finally:
+        host.fechar()
+
+    recibos = {j: c.recibo for j, c in clientes.items()}
+    if reiniciar_clientes:
+        clientes.clear()
+    host = ColetaHost(banco, "teste")
+    try:
+        ponte = PonteColetaLocal(PartidaColeta(host, alcance=5, validade_s=.3))
+        for j in (1, 2):
+            origem = origens[j]
+            canal = ponte.registrar(j, origem)
+            c = (ClienteColeta(canal, servidor, arquivo_recibos=arquivo) if reiniciar_clientes
+                 else clientes[j].reconectar(canal, servidor))
+            assert c.recibo == recibos[j]
+            assert ponte.responder(origem, pedidos[j]) is None
+            assert not c.receber(antigas[j], servidor)
+            assert ponte.responder(origem, c.pendente)
+            c = c.reconectar(ponte.registrar(j, origem), servidor)
+            resposta = ponte.responder(origem, c.pendente)
+            assert c.receber(resposta, servidor)
+            assert c.estado["resultado"] == ("coletado" if j == vencedor else "indisponivel")
+            assert len(c.estado["mochila"]) == int(j == vencedor)
+            assert c.recibo is None
+            assert host.consultar_pedido(j, recibos[3-j]) == "sem_registro"
+            if reiniciar_clientes:
+                novo = ClienteColeta(ponte.registrar(j, origem), servidor, arquivo_recibos=arquivo)
+                assert novo.pendente is None
+        assert not host.chao("horta")
+        assert host.pertences(vencedor) == {objeto: ITEM}
+        assert host.db.execute("SELECT decisao FROM sorteios").fetchall() == [("divergente",)]
+        assert not host.db.execute("SELECT 1 FROM sorteios_pendentes").fetchall()
+        assert not host.pertences(3 - vencedor)
+        assert host.db.execute("SELECT count(*) FROM pedidos").fetchone() == (2,)
+    finally:
+        host.fechar()
+
+
+def test_reconectar_pedido_nao_entregue(dupla):
+    p, _ = dupla
+    ponte = PonteColetaLocal(p)
+    origem, servidor = ("127.0.0.1", 5100), ("127.0.0.1", 5101)
+    c = ClienteColeta(ponte.registrar(1, origem), servidor)
+    c.pedir("coletar", OBJ)
+    with pytest.raises(ValueError):
+        c.reconectar(p.conectar(2), servidor)
+    c = c.reconectar(ponte.registrar(1, origem), servidor)
+    invalido = dict(json.loads(c.pendente), recibo="x")
+    assert ponte.responder(origem, json.dumps(invalido).encode()) is None
+    assert c.receber(ponte.responder(origem, c.pendente), servidor)
+    assert c.estado["resultado"] == "sem_registro"
+    assert p.host.chao("horta") == {OBJ: ITEM}
+    assert not p.host.pertences(1)
+    novo = c.reconectar(ponte.registrar(1, origem), servidor)
+    assert novo.receber(ponte.responder(origem, novo.pendente), servidor)
+    assert novo.estado["resultado"] == "estado"
+
+
+def test_recibo_isolado_e_resposta_atrasada(dupla, tmp_path):
+    p, _ = dupla
+    ponte = PonteColetaLocal(p)
+    origem, servidor = ("127.0.0.1", 5200), ("127.0.0.1", 5201)
+    arquivo = tmp_path / "recibos.db"
+
+    def abrir(canal):
+        return ClienteColeta(canal, servidor, arquivo_recibos=arquivo)
+
+    canal = ponte.registrar(1, origem)
+    antigo = abrir(canal)
+    concorrente = abrir(canal)
+    observar(p, canal)
+    resposta = ponte.responder(origem, antigo.pedir("coletar", OBJ))
+    with pytest.raises(ValueError, match="pendente"):
+        concorrente.pedir("coletar", OBJ)
+    assert concorrente.seq == 0 and concorrente.pendente is None
+    assert abrir(p.conectar(2)).pendente is None
+    outro = replace(canal, mundo="outro", sessao="a" * 32)
+    assert abrir(outro).pendente is None
+    with pytest.raises(ValueError):
+        antigo.reconectar(outro, servidor)
+    novo = abrir(ponte.registrar(1, origem))
+    assert novo.receber(ponte.responder(origem, novo.pendente), servidor)
+    novo.pedir("coletar", OBJ)  # Interrupção antes do envio.
+    assert antigo.receber(resposta, servidor)
+    final = abrir(ponte.registrar(1, origem))
+    assert final.recibo == novo.recibo
+    assert final.receber(ponte.responder(origem, final.pendente), servidor)
+    assert final.estado["resultado"] == "sem_registro"
+    assert p.host.pertences(1) == {OBJ: ITEM}
+
+
+def test_quedas_durante_coleta_e_recuperacao_paginada(tmp_path):
+    """Duas saídas abruptas. O terceiro cliente só recebe os caminhos dos bancos."""
+    import subprocess
+
+    banco = tmp_path / "host.db"
+    arquivo = tmp_path / "cliente.db"
+    programa = """
+import os
+import sys
+sys.path.insert(0, sys.argv[1])
+from test_coleta_sessao import (
+    ColetaHost, PartidaColeta, PonteColetaLocal, ClienteColeta, OBJ, ITEM,
+    observar, preparar_mochila_grande, json,
+)
+host = ColetaHost(sys.argv[2], 'teste')
+p = PartidaColeta(host, alcance=5, validade_s=.3, relogio=lambda: 1.)
+ponte = PonteColetaLocal(p)
+origem, servidor = ('127.0.0.1', 5300), ('127.0.0.1', 5301)
+canal = ponte.registrar(1, origem)
+cliente = ClienteColeta(canal, servidor, arquivo_recibos=sys.argv[3])
+if sys.argv[4] == 'coletar':
+    p.publicar(OBJ, ITEM, cena=2, mapa=33, xyz=(0,0,0))
+    preparar_mochila_grande(p)
+    observar(p, canal)
+    cliente.pedir('coletar', OBJ)
+elif json.loads(cliente.pendente)['acao'] != 'recibo':
+    raise RuntimeError('recibo ausente')
+for indice in range(2048):
+    resposta = ponte.responder(origem, cliente.pendente)
+    pagina = json.loads(resposta)
+    if pagina['pagina'] != indice or pagina['total'] < 3:
+        raise RuntimeError('paginação inesperada')
+    if cliente.receber(resposta, servidor) or cliente.estado is not None:
+        raise RuntimeError('inventário parcial publicado')
+    if sys.argv[4] == 'coletar' or indice == pagina['total'] - 2:
+        print(json.dumps([cliente.recibo, indice, pagina['total']]), flush=True)
+        os._exit(42)
+"""
+    quedas = []
+    for etapa in ("coletar", "recuperar"):
+        execucao = subprocess.run(
+            [sys.executable, "-I", "-c", programa, str(Path(__file__).resolve().parent),
+             str(banco), str(arquivo), etapa], capture_output=True, timeout=30)
+        assert execucao.returncode == 42, execucao.stderr
+        quedas.append(json.loads(execucao.stdout))
+    assert quedas[0][1] == 0
+    assert quedas[1][1] == quedas[1][2] - 2
+    assert quedas[0][0] == quedas[1][0]
+
+    host = ColetaHost(banco, "teste")
+    try:
+        p = PartidaColeta(host, alcance=5, validade_s=.3)
+        ponte = PonteColetaLocal(p)
+        origem, servidor = ("127.0.0.1", 5300), ("127.0.0.1", 5301)
+        canal = ponte.registrar(1, origem)
+        cliente = ClienteColeta(canal, servidor, arquivo_recibos=arquivo)
+        assert cliente.recibo == quedas[0][0]
+        assert json.loads(cliente.pendente)["acao"] == "recibo"
+        estado = cliente.concluir(lambda dados: (ponte.responder(origem, dados), servidor))
+        assert estado["resultado"] == "coletado"
+        assert len(estado["mochila"]) == 5940
+        assert {Objeto(*k): Item(*v) for k, v in estado["mochila"]} == host.pertences(1)
+        assert {Objeto(*k): pos for (k, _), pos in zip(
+            estado["mochila"], estado["posicoes"], strict=True)} == host.posicoes(1)
+        assert host.posicoes(1)[OBJ] == 59
+        assert host.pilhas(1) == {pos: (ITEM, 99) for pos in range(60)}
+        assert host.db.execute("SELECT count(*) FROM pedidos").fetchone() == (1,)
+        assert not host.chao("horta") and not host.pertences(2)
+        novo = ClienteColeta(ponte.registrar(1, origem), servidor, arquivo_recibos=arquivo)
+        assert novo.pendente is None
+    finally:
+        host.fechar()
+
+
+def test_recibo_paginado_com_mudanca_de_posicao_e_rajada_antiga(dupla, tmp_path):
+    p, _ = dupla
+    preparar_mochila_grande(p)
+    # Limite sintético com uma vaga extra para reorganizar após a coleta.
+    p.host.configurar_mochila(1, vagas=61, por_pilha=99)
+    ponte = PonteColetaLocal(p)
+    origem, servidor = ("127.0.0.1", 5400), ("127.0.0.1", 5401)
+    canal = ponte.registrar(1, origem)
+    observar(p, canal)
+    arquivo = tmp_path / "recibos.db"
+    antigo = ClienteColeta(canal, servidor, arquivo_recibos=arquivo)
+    primeira = ponte.responder(origem, antigo.pedir("coletar", OBJ))
+    assert not antigo.receber(primeira, servidor)
+    pedido_antigo = antigo.pendente
+    segunda = ponte.responder(origem, pedido_antigo)
+    assert p.host.posicoes(1)[OBJ] == 59
+    assert p.host.mover(1, OBJ, 60)
+
+    novo = ClienteColeta(ponte.registrar(1, origem), servidor, arquivo_recibos=arquivo)
+    assert ponte.responder(origem, pedido_antigo) is None
+    assert novo.recibo == antigo.recibo
+    inicio = ponte.responder(origem, novo.pendente)
+    assert not novo.receber(inicio, servidor)
+    pendente = novo.pendente
+    atrasadas = [primeira, segunda, segunda, primeira]
+
+    def trocar(pedido):
+        assert novo.estado is None and novo.recibo == antigo.recibo
+        if atrasadas:
+            assert pedido == pendente
+            return atrasadas.pop(), servidor
+        return ponte.responder(origem, pedido), servidor
+
+    estado = novo.concluir(trocar)
+    assert not atrasadas and estado["resultado"] == "coletado"
+    grade = {Objeto(*k): pos for (k, _), pos in zip(
+        estado["mochila"], estado["posicoes"], strict=True)}
+    assert grade == p.host.posicoes(1)
+    assert grade[OBJ] == 60 and len(grade) == 5940
+    assert p.host.db.execute("SELECT count(*) FROM pedidos").fetchone() == (1,)
+    assert novo.recibo is None
+
+
+def test_paginas_antigas_nao_geram_espera_infinita(dupla):
+    p, _ = dupla
+    ponte = PonteColetaLocal(p)
+    origem, servidor = ("127.0.0.1", 5500), ("127.0.0.1", 5501)
+    antigo = ponte.registrar(1, origem)
+    pagina = json.dumps(dict(sessao=antigo.sessao, seq=1, revisao=1, pagina=0,
+                             total=2, trecho="x" * 30000)).encode()
+    novo = ClienteColeta(ponte.registrar(1, origem), servidor)
+    pedido = novo.pedir("consultar")
+    chamadas = []
+
+    def atrasar(dados):
+        chamadas.append(dados)
+        assert len(chamadas) <= 11
+        return pagina, servidor
+
+    with pytest.raises(TimeoutError):
+        novo.concluir(atrasar, tentativas=3)
+    assert chamadas == [pedido] * 11
+    assert novo.pendente == pedido and novo.estado is None
+    estado = novo.concluir(lambda dados: (ponte.responder(origem, dados), servidor))
+    assert estado["resultado"] == "estado"
+
+
+def test_udp_recibo_paginas_fora_de_ordem(dupla, tmp_path):
+    p, _ = dupla
+    preparar_mochila_grande(p)
+    ponte = PonteColetaLocal(p)
+    arquivo = tmp_path / "recibos_udp.db"
+    with socket.socket(type=socket.SOCK_DGRAM) as host, socket.socket(type=socket.SOCK_DGRAM) as jogador:
+        for s in (host, jogador):
+            s.bind(("127.0.0.1", 0))
+            s.settimeout(2)
+        servidor, origem = host.getsockname(), jogador.getsockname()
+
+        def enviar(pedido):
+            jogador.sendto(pedido, servidor)
+            ponte.atender_um(host)
+            return jogador.recvfrom(65535)
+
+        canal = ponte.registrar(1, origem)
+        observar(p, canal)
+        anterior = ClienteColeta(canal, servidor, arquivo_recibos=arquivo)
+        antiga, _ = enviar(anterior.pedir("coletar", OBJ))
+        novo = ClienteColeta(ponte.registrar(1, origem), servidor, arquivo_recibos=arquivo)
+        assert not novo.receber(*enviar(novo.pendente))
+        segunda = novo.pendente
+        assert json.loads(segunda)["pagina"] == 1
+        # Produzir respostas reais do mesmo lote, entregando 2 antes de 1.
+        ordem = [None, 2, 0, 2, 0]
+        recebidas = []
+
+        def trocar(pedido):
+            assert novo.estado is None and novo.recibo == anterior.recibo
+            if ordem:
+                assert pedido == segunda
+                indice = ordem.pop(0)
+                if indice is None:
+                    host.sendto(antiga, origem)
+                    return jogador.recvfrom(65535)
+                pedido = json.dumps(dict(json.loads(pedido), pagina=indice)).encode()
+            resposta = enviar(pedido)
+            recebidas.append(json.loads(resposta[0])["pagina"])
+            return resposta
+
+        estado = novo.concluir(trocar)
+        assert recebidas[:5] == [2, 0, 2, 0, 1]
+        assert recebidas[5:] == list(range(2, recebidas[-1] + 1))
+        assert estado["resultado"] == "coletado" and novo.recibo is None
+        assert {Objeto(*k): pos for (k, _), pos in zip(
+            estado["mochila"], estado["posicoes"], strict=True)} == p.host.posicoes(1)
+        assert p.host.mochila(1) == {ITEM: 5940}
+        assert p.host.db.execute("SELECT count(*) FROM pedidos").fetchone() == (1,)

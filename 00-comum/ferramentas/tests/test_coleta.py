@@ -104,6 +104,67 @@ def test_ordem_e_restricoes(host):
     assert host.posicoes(1) == {OBJ: 2, outra: 0}
 
 
+def test_cultivo_reinicio_e_revisoes(host, tmp_path):
+    primeira = host.observar_cultivo("fazenda", "a", 1, "pronto", ITEM)
+    assert host.observar_cultivo("fazenda", "a", 1, "pronto", ITEM) == primeira
+    assert host.coletar(1, "p", primeira) == "coletado"
+    host.observar_cultivo("fazenda", "a", 2, "incerto")
+    host.fechar()
+    novo = ColetaHost(tmp_path/"mundo.db", "teste")
+    try:
+        assert novo.ultima_revisao_cultivo("fazenda", "a") == 2
+        assert novo.ultima_revisao_cultivo("fazenda", "b") == 0
+        assert novo.observar_cultivo("fazenda", "a", 3, "pronto", ITEM) == primeira
+        assert not novo.chao("fazenda")
+        with pytest.raises(ValueError):
+            novo.observar_cultivo("fazenda", "a", 2, "crescendo")
+        with pytest.raises(ValueError):
+            novo.observar_cultivo("fazenda", "a", 3, "crescendo")
+        with pytest.raises(ValueError):
+            novo.observar_cultivo("fazenda", "a", 4, "pronto", replace(ITEM, nivel=5))
+        novo.observar_cultivo("fazenda", "a", 4, "crescendo")
+        novo.observar_cultivo("fazenda", "a", 5, "crescendo")
+        segunda = novo.observar_cultivo("fazenda", "a", 6, "pronto", ITEM)
+        assert segunda == replace(primeira, spawn=2)
+        assert novo.coletar(1, "p", primeira) == "coletado"
+        assert novo.chao("fazenda") == {segunda: ITEM}
+        assert novo.coletar(2, "p", segunda) == "coletado"
+        assert novo.pertences(1) == {primeira: ITEM}
+        assert novo.pertences(2) == {segunda: ITEM}
+    finally:
+        novo.fechar()
+
+
+def test_cultivo_suspenso_ou_substituido(host):
+    a = host.observar_cultivo("campo", "a", 1, "pronto", ITEM)
+    with pytest.raises(ValueError):
+        host.colocar(replace(a, spawn=2), ITEM)
+    host.observar_cultivo("campo", "a", 2, "incerto")
+    assert not host.chao("campo")
+    assert host.coletar(1, "sem_leitura", a) == "cultivo_inativo"
+    assert host.observar_cultivo("campo", "a", 3, "pronto", ITEM) == a
+    assert host.chao("campo") == {a: ITEM}
+    host.observar_cultivo("campo", "a", 4, "crescendo")
+    b = host.observar_cultivo("campo", "a", 5, "pronto", ITEM)
+    assert host.coletar(1, "atrasado", a) == "cultivo_inativo"
+    assert host.chao("campo") == {b: ITEM}
+    assert not host.mochila(1)
+
+
+def test_cultivo_publicacao_atomica(host):
+    host.observar_cultivo("campo", "a", 1, "crescendo")
+    host.db.execute("""CREATE TRIGGER falha_ciclo BEFORE UPDATE ON cultivos
+                       BEGIN SELECT RAISE(ABORT, 'falha simulada'); END""")
+    with pytest.raises(sqlite3.IntegrityError):
+        host.observar_cultivo("campo", "a", 2, "pronto", ITEM)
+    assert host.ultima_revisao_cultivo("campo", "a") == 1
+    assert not host.chao("campo")
+    host.db.execute("DROP TRIGGER falha_ciclo")
+    a = host.observar_cultivo("campo", "a", 2, "pronto", ITEM)
+    assert a.spawn == 1
+    assert host.chao("campo") == {a: ITEM}
+
+
 def test_migracao_banco_antigo(tmp_path):
     caminho = tmp_path/"antigo.db"
     db = sqlite3.connect(caminho)

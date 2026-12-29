@@ -1,4 +1,355 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-80
+# Coleta e inventário | EV-38 e EV-69 a EV-97
+
+## EV-97
+
+### E5/B4 · Recuperar posições atuais após reconexão
+
+Hipótese do §6. O recibo da coleta deve recuperar a posição atual mesmo que a mochila seja reorganizada antes da reconexão. No teste inicial, o cliente rejeitou as páginas antigas, mas três descartes consumiram as três tentativas e causaram TimeoutError.
+
+A [ponte](../../../02-implementacao/C-dolphin/ponte-real/coleta_sessao.py) separa até oito descartes de páginas de outra sessão vindas do servidor esperado por chamada de concluir. Esse limite é uma escolha do protótipo para tolerar uma rajada curta. O orçamento não se renova ao avançar de página. Ultrapassado o limite, novas páginas antigas consomem tentativas. O pedido fica disponível para retomada.
+
+**Evidência.** Em [test_coleta_sessao.py](../../ferramentas/tests/test_coleta_sessao.py), test_recibo_paginado_com_mudanca_de_posicao_e_rajada_antiga move a unidade da posição 59 para a 60 numa grade sintética com vaga extra. Após a reconexão, quatro páginas atrasadas chegam enquanto a segunda página atual está pendente. As 5.940 posições coincidem com o anfitrião e existe um único pedido. test_paginas_antigas_nao_geram_espera_infinita confirma a interrupção após oito descartes e três falhas e a retomada posterior. Suíte offline com 221 aprovações e dois testes UDP excluídos.
+
+**Limite.** Transporte simulado em memória. Não houve Dolphin nem validação de latência de rede. A ordem das páginas da sessão atual continua estrita.
+
+## EV-96
+
+### E5/B4 · Isolamento de duas mochilas
+
+Hipótese do §6. A transferência da EV-95 pode ser atribuída a um jogador quando a mão e a grade do parceiro permanecem estáveis durante a operação. O [observador](../../ferramentas/debug/dupla_mochila.py) não altera o jogo, não concede itens e não abre nem encerra emuladores.
+
+**Procedimento para sessão autorizada.** Com duas janelas já preparadas e os PIDs conferidos, executar o script com os argumentos --p1 PID1 --p2 PID2 --segundos 180. Deixar o parceiro de mão vazia. Segurar um item com o controle livre, aguardar três segundos, guardar e esperar a confirmação no console. Repetir invertendo os papéis. O programa encerra a leitura ao confirmar ambos ou atingir o prazo. A preparação do menu não faz parte deste leitor.
+
+**Critério.** Cada lado usa seu próprio contador. Após três amostras estáveis, exigir a retirada, o saldo e a posição previstos e a mão livre. O controle exige mão vazia e grade inalterada no parceiro, incluindo três quadros distintos na etapa final. O relatório inclui PIDs, quadros, código, atributo e conferência. Diante de lacuna, interferência ou ordem incompatível, descartar a tentativa e repetir a ação. Reiniciar o observador em caso de troca de área ou recarga.
+
+**Evidência e limites.** Os [testes sintéticos](../../ferramentas/tests/test_observar_mochila.py) alternam o jogador ativo, simulam vaga livre e incremento de pilha, relógios separados por 50 mil quadros, repetição, congelamento, troca de contexto e fechamento dos leitores. Suíte offline com 219 aprovações e dois testes UDP excluídos. As leituras são sequenciais e podem perder mudanças intermediárias. O isolamento real em dois Dolphins ainda precisa de confirmação.
+
+## EV-95
+
+### E5/B4 · Transferência real da mão para a mochila
+
+Hipótese do §6. A previsão offline deve apontar a mesma posição e quantidade que o jogo ao guardar um item. Exigir vínculo estável, ação de retirada, alteração única na grade e liberação da mão. Caso falte uma etapa, manter a operação inconclusiva e não conceder item.
+
+O [ensaio manual](../../ferramentas/debug/ensaio_mochila_s05.py) usou duas cópias temporárias sequenciais do s05 de dolphin3. As marcas são automáticas após três quadros distintos. Os logs e o backup ficam locais em 00-comum/evidencias/ev95.
+
+- PID 33360, log 1798521585916099100.log. Sem correção, 2.645 amostras válidas e apenas mão vazia. Jogador relatou travamento do menu. Processo encerrou com código 2147483651.
+- PID 34188, log 1798521721204245500.log. Com autorização específica, backup da chamada em 0x800F35E8, substituição temporária de 48314a18 por 4bf70f65 e restauração pausada conferida antes do encerramento. 3.610 amostras válidas. Jogador confirmou que conseguiu guardar e usar o menu. O SHA-256 do s05 original permaneceu igual.
+
+| Quadro | Observação |
+| --- | --- |
+| 1502356 | Mão livre. Códigos 635, 630, 0 e 127 nas posições 0 a 3. |
+| 1502563 | Posição 1 livre. Sem prova do destino de 630 nesse instante. |
+| 1502990 | Mão 007f0101, código 127, quantidade 1 e atributo 1. Restam 635 e 0 nas posições 0 e 2. |
+| 1503134 | Retirada 0x11 observada. |
+| 1503194 a 1503198 | Mão livre e grade estável. Só a posição 1 mudou, saldo +1 de 127, conforme previsto. |
+| 1503608 a 1503674 | Outra retirada e 630 na posição 3, sem vínculo inicial estável para confirmar a segunda transferência. |
+
+A sequência longa aceitou somente vazia e A. A transferência independente de 127 satisfaz os critérios da EV-82 e EV-83 neste caso. Não comprova empilhamento, limite real da mochila, origem no terreno ou replicação. As 44 verificações de observação e cultivo passaram. A única escrita de teste foi a correção reversível do menu.
+
+## EV-94
+
+### E5/B4 · Duas quedas durante a transferência da mochila
+
+Hipótese do §6. A confirmação de uma coleta deve sobreviver à perda das páginas parciais mesmo se o cliente cair novamente durante a consulta do recibo. O critério exige um único pedido, todas as identidades e posições corretas e nenhuma mochila parcial publicada.
+
+Em test_coleta_sessao.py, test_quedas_durante_coleta_e_recuperacao_paginada inicia dois processos Python sucessivos com bancos SQLite temporários separados para cliente e anfitrião. Cada processo contém os dois lados da ponte em memória. O primeiro coleta a última unidade disponível para completar a mochila e encerra abruptamente após receber a primeira página. O segundo recupera o recibo e encerra após a penúltima página. A terceira instância usa os arquivos para consultar o mesmo pedido e receber a mochila inteira.
+
+**Resultado.** O teste confirmou 5.940 unidades em 60 pilhas de 99, a unidade coletada na posição 59, todas as identidades e posições iguais às do anfitrião, um pedido e nenhum item no chão ou com P2. A abertura seguinte encontrou o recibo resolvido. Suíte offline com 208 aprovações e dois testes UDP excluídos.
+
+**Limite e plano B.** O teste exercita a implementação EV-93 sem mudanças no protocolo. A nova sessão reinicia a transferência da primeira página. Se houver nova interrupção, manter o recibo e consultar novamente. A capacidade é sintética. Não houve Dolphin, rede ou leitura de inventário nativo.
+
+## EV-93
+
+### E5/B4 · Recibo persistente por mundo e jogador
+
+Hipótese do §6. Se a dupla perder também a memória dos clientes, o identificador da coleta gravado antes de expor o pacote para envio deve permitir recuperar a decisão do anfitrião sem nova retirada.
+
+No protótipo, use ClienteColeta(canal, servidor, arquivo_recibos=caminho) com um arquivo SQLite local próprio e reutilize o caminho ao reabrir. O canal fornece o mundo e o jogador. A abertura prepara a consulta em pendente quando encontra recibo. O transporte precisa enviar essa consulta. A confirmação validada remove apenas o identificador correspondente. Uma segunda coleta concorrente não pode substituir o recibo. Sem arquivo o cliente mantém o comportamento em memória da EV-92.
+
+**Evidência.** Em test_coleta_sessao.py, test_reconectar_dupla_sem_republicar_objeto agora também recria ambos os clientes e o anfitrião com P1 e P2 alternando a vitória. Um único arquivo de clientes preserva as duas respostas separadas. test_recibo_isolado_e_resposta_atrasada verifica outro mundo, outro jogador, concorrência e resposta antiga depois de gravar uma nova intenção. A coleta que não chegou retorna sem_registro. Suíte offline com 207 aprovações e dois testes UDP excluídos.
+
+**Limite e plano B.** As instâncias foram recriadas dentro do mesmo processo. Sem recibo, consultar o estado antes de iniciar nova ação. Se a gravação falhar, o pedido não é liberado para envio. Sem integração ao iniciador ou ao jogo.
+
+## EV-92
+
+### E5/B4 · Reconexão com confirmação perdida
+
+Hipótese do §6. Após reiniciar o anfitrião, recuperar o resultado original pelo identificador da coleta evita repetir a ação com outro número de sessão. A confirmação deve funcionar mesmo sem republicar a área.
+
+ClienteColeta.reconectar recebe o novo canal do mesmo jogador e devolve um novo cliente com consulta pendente. Se houver coleta sem resposta, a ação recibo consulta o pedido anterior por sessão e sequência. ColetaHost.consultar_pedido restringe a leitura ao mundo aberto e ao jogador definido pelo canal. A resposta combina o resultado histórico com o inventário atual. Sem coleta pendente, a reconexão consulta apenas o estado.
+
+**Evidência.** Em test_coleta_sessao.py, test_reconectar_dupla_sem_republicar_objeto alterna o vencedor, descarta ambas as respostas, interrompe a publicação da EV-91 e reabre o banco. Os dois clientes perdem a primeira resposta de reconexão e recuperam a decisão na segunda tentativa. Pacotes antigos são rejeitados. A fila registra divergência e fica vazia após a publicação. Permanecem dois pedidos e uma unidade na mochila vencedora. test_reconectar_pedido_nao_entregue confirma que sem_registro preserva o chão. Suíte offline com 204 aprovações e dois testes UDP excluídos.
+
+**Limite e plano B.** Transporte em memória, sem Dolphin. O cliente precisa manter o recibo em memória até concluir a resposta. Se perder essa referência, consultar o estado atual e aguardar nova ação do jogador. A retomada não dispara automaticamente outra coleta.
+
+## EV-91
+
+### E5/B4 · Recuperação automática das decisões
+
+Hipótese do §6. O anfitrião pode recuperar uma comparação já validada sem pedir outra amostra aos jogadores se persistir a decisão antes de publicá-la. A EV-90 dependia do reenvio integral.
+
+Em coleta.py, ColetaHost valida o lote e grava as decisões novas em sorteios_pendentes numa primeira transação. A segunda aplica as revisões mais recentes e esvazia a fila do mundo na mesma transação. Abrir o mesmo mundo ou iniciar outro lote retoma o trabalho. As leituras brutas ficam fora da fila. A rotina não altera mochilas nem libera novas ofertas.
+
+**Evidência em test_identificar_cultivo.py.** O teste de lote da EV-90 agora interrompe a publicação na segunda origem e repete a falha na primeira reabertura. As três decisões permanecem pendentes até a falha ser removida. Abrir outro mundo preserva a fila. A próxima abertura do mundo correto confirma a revisão 2 nas três origens antes de qualquer reenvio. O teste test_queda_do_processo_apos_gravar_fila encerra abruptamente um processo Python após inserir uma decisão ainda sem confirmação final. O banco reaberto recupera a decisão, esvazia a fila e preserva a única unidade de P1. Suíte offline com 201 aprovações e dois testes UDP excluídos.
+
+**Limite e plano B.** Antes da primeira confirmação em disco, é necessário reenviar o lote. Se a publicação continuar falhando, a abertura registra a falha por exceção e a fila permanece para nova tentativa. Queda de energia, reconexão de clientes e integração com o jogo seguem sem prova.
+
+## EV-90
+
+### E5/B4 · Retomada de várias retiradas
+
+Hipótese do §6. Se uma comparação falhar após atualizar uma origem, uma única transação deve preservar a revisão anterior em todas as origens enviadas. Isso evita misturar decisões de duas rodadas depois de reabrir o banco.
+
+Em identificar_cultivo.py, avaliar_retiradas compara as duas sequências de grades uma vez. Em coleta.py, ColetaHost.avaliar_lote_sorteios verifica as retiradas em uma transação SQLite. Exige uma área, pelo menos uma origem e nenhuma origem repetida. A revisão continua sendo verificada por objeto. A chamada individual usa a mesma rotina.
+
+**Evidência.** Em test_identificar_cultivo.py, test_lote_interrompido_retomado_e_repetido provoca um erro SQLite na segunda gravação da revisão 2. Após reabrir o banco temporário, as três origens conservam a revisão 1. O reenvio em ordem inversa produz uma decisão pendente, uma divergente e uma inconclusiva. A repetição após nova abertura mantém dois itens de P1, um de P2 e o chão vazio. Lote vazio, duplicata, mistura de áreas e geração sem retirada são rejeitados. Suíte offline com 200 testes aprovados e dois de UDP excluídos.
+
+**Limite e plano B.** A falha é simulada dentro da transação. Não houve queda real de processo ou teste no Dolphin. O chamador precisa reenviar as mesmas leituras e revisão. Se elas se perderem, conservar as decisões anteriores e não liberar outra coleta.
+
+## EV-89
+
+### E5/B4 · Decisão do anfitrião após retirada
+
+O objetivo é impedir uma segunda coleta indevida quando a dupla repete ou contradiz um sorteio. Hipótese do §6. Persistir a última revisão do anfitrião por mundo, área, origem e geração permite rejeitar resultados antigos depois de reiniciar o protótipo.
+
+Em `identificar_cultivo.py`, `avaliar_retirada` usa P1 como referência inicial e compara as três leituras de cada lado da EV-88. Em `coleta.py`, `ColetaHost.avaliar_sorteio` exige que o item inicial já tenha dono. Grava na tabela separada `sorteios` a revisão, os dois códigos previstos e a decisão. A repetição é comparada por esses valores resumidos. A revisão é do anfitrião e independe do quadro de cada jogador.
+
+- Trajetórias diferentes ou códigos diferentes resultam em divergência.
+- Trajetórias iguais sem candidato deixam o resultado inconclusivo.
+- Candidatos concordantes aguardam confirmação de uma nova geração.
+
+O teste `test_sorteio_persistente_sem_duplicar` reabre um banco temporário, repete a decisão, tenta substituir a mesma revisão e reenviar uma antiga. Após os pedidos dos dois jogadores, só P2 conserva a unidade original. Suíte offline de coleta, mão, mochila e cultivo com 199 aprovações e dois testes UDP excluídos.
+
+**Limite e plano B.** O ensaio usa dados sintéticos e códigos de amostra. As decisões não alteram o chão nem a mochila. Até validar o reaparecimento nativo, conservar a retirada anterior em todos os casos.
+
+## EV-88
+
+### E5/B4 · Quando uma origem pode voltar a oferecer um item?
+
+Hipótese do §6. Após a retirada, uma célula de tipo zero poderia receber outro objeto. Para evitar duplicação, precisamos identificar a condição de entrada no sorteio e separar uma nova ocorrência de uma recarga.
+
+A cadeia estática passa pelas chamadas em `0x80075578` e `0x800911C0` até `0x8008DFFC`. Entre `0x8008E1C8` e `0x8008E1DC` o jogo exige tipo (+1) e solo (+0) iguais a zero. A chamada em `0x8008E268` participa de uma seleção ponderada. O ramo escolhido grava tipo 3 em `0x8008E300`, consulta `0x8008DF44` e grava a variante em +2 e o atributo 1 em +5. Esse caminho permite resultados diferentes entre cópias. A frequência da chamada continua desconhecida.
+
+### Reprodução offline
+
+Execute `00-comum/ferramentas/debug/identificar_cultivo.py` com os insumos locais da EV-87. Nas 2.871 origens de cada s05 dos perfis 1 e 3, 1.955 têm tipo zero e 1.950 também têm solo zero. Os cinco campos coincidem entre arquivos. São duas referências estáticas, sem sequência temporal.
+
+Em `test_identificar_cultivo.py`, o critério positivo exige em cada sessão três quadros crescentes na mesma origem, com tipo 3 elegível, ambos os campos zerados e tipo 3 elegível com atributo 1. Os quadros podem ter números diferentes entre jogadores. A dupla só concorda quando os cinco campos coincidem em cada etapa. O chamador deve trocar o identificador de sessão a cada recarga. A suíte de coleta, mão, mochila e cultivo passou em 198 testes, com dois de UDP excluídos.
+
+**Limite e plano B.** A rotina pode limpar a célula antes do sorteio no mesmo quadro. A ausência de uma leitura intermediária deixa o caso inconclusivo. Mesmo uma sequência concordante é apenas candidata. Manter a oferta consumida até confirmar a retirada e a nova geração pelo anfitrião. Nenhuma concessão ao inventário decorre deste diagnóstico.
+
+## EV-87
+
+**E5 · B4.** Para testar a origem EV-86 fora do primeiro campo, verificamos
+se cada parcela do catálogo possui uma matriz separada e se a mesma origem
+pode ser oferecida duas vezes após republicação.
+
+**Método.** O [diagnóstico](../../ferramentas/debug/identificar_cultivo.py)
+usa a tabela de desvios em 0x8036F140 da função 0x8017B190. Para cada
+grupo reconhece o retorno direto ou a seleção por índice em uma tabela
+temporária. Os deslocamentos são relativos a 0x80492800. Exige bases
+alinhadas e intervalos de largura × altura × 8 sem sobreposição entre
+0x80493040 e 0x80499060, com limite superior exclusivo. Para grades
+carregadas, confere também a base em +0x10 contra a parcela identificada.
+
+**Reprodução.** Executar na raiz
+`python 00-comum/ferramentas/debug/identificar_cultivo.py`.
+Os dois s05 coincidiram em tipo, variante, estágio e atributo nas 2.871
+células das 116 parcelas. Cada perfil apresentou 1.955 registros de tipo 0
+e 916 de tipo 3. Destes, 513 passaram no filtro da ação 10.
+
+**Disputa offline.** Em SQLite descartável, alternamos quem pediu primeiro
+em cada origem. Republicamos a mesma unidade, tentamos coletar pelo outro
+jogador e repetimos o pedido vencedor. O banco preservou exatamente os
+objetos esperados, 257 para P1 e 256 para P2. Os pedidos foram sequenciais,
+sem sockets, verificação de alcance, limite de mochila ou alteração dos saves.
+
+**Limite.** Os [testes](../../ferramentas/tests/test_identificar_cultivo.py)
+excluem divergências, plantas e registros não elegíveis. Uma chave ausente
+interrompe a comparação. A grade ativa e o reaparecimento de objetos do
+tipo 3 ainda precisam de evidência própria. Não usar a rebrota da EV-85
+para renovar esses objetos. A igualdade das referências não demonstra
+sincronização entre partidas independentes.
+
+## EV-86
+
+**E5 · B4.** Para impedir que recarregar a área gere uma segunda oferta,
+o [identificador offline](../../ferramentas/debug/identificar_cultivo.py)
+testa a chave candidata `campo/grupo/parcela/coluna/linha`. A chave
+identifica o local. A geração da produção continua separada na EV-84.
+
+**Executável.** 0x800BF01C consulta a tabela em 0x803553B8 com passo 8.
+0x8009183C percorre descritores de 32 bytes e chama 0x8017B190 e 0x8008FD20.
+A grade usa altura em +0, largura em +4 e a matriz de dados em +0x10.
+Para índice linear `linha * largura + coluna`, o registro de 156 bytes
+aponta para a célula de 8 bytes correspondente. O identificador verifica
+esse vínculo e exige geometria única, incluindo altura do terreno e limites.
+Os ponteiros e a ordem de carregamento ficam fora da chave.
+
+**Reprodução local.** Na raiz, executar
+`python 00-comum/ferramentas/debug/identificar_cultivo.py`.
+No DOL de referência, 25 grupos contêm 116 geometrias distintas e 2.871
+chaves de célula sem colisões. Para o grupo 0, 0x8017B1F0 soma 0x840
+à base 0x80492800. Nos dois s05, mesmo sem grades carregadas, a matriz
+27 × 15 contém 233 células de tipo 0 e 172 de tipo 3. Os quatro campos
+comparados coincidiram nas 405 posições. Das 172 de tipo 3, 66 passaram
+no filtro EV-75. O tipo 3 é removido nesse ramo, sem prova de rebrota.
+
+**Critério e alternativa.** Os [testes](../../ferramentas/tests/test_identificar_cultivo.py)
+simulam mudança de endereços e índice local de 0 para 19, seguida de uma
+disputa sem crédito duplicado. Recusam geometria ambígua e vínculo incorreto.
+Ainda falta observar a mesma célula carregada nas duas instâncias, antes
+e após travessia. Os s05 podem compartilhar a origem. Não publicar objetos
+com base apenas na igualdade entre eles. Manter a oferta suspensa se a
+identidade for incerta.
+
+## EV-85
+
+**E5 · B4.** A EV-84 precisa distinguir crescimento de desaparecimento.
+O [diagnóstico offline](../../ferramentas/debug/auditar_item_s05.py) testa
+se o ramo de colheita permite voltar ao estágio 3 e se a mesma célula
+apresenta a sequência 4 → 3 → 4 em quadros crescentes.
+
+**Executável.** Para estágio 4, 0x8008DBC4 calcula o índice como
+`4 + variante * 4` no tipo 1 e acrescenta 72 no tipo 2. A entrada fica
+em `0x80472B30 + índice * 4`. O ramo em 0x8008F830 consulta o byte +2.
+Quando ele é zero, a rotina limpa o tipo. Quando é diferente de zero,
+ela grava estágio 3 e limpa o bit alto do atributo. O caminho de crescimento
+em 0x8008DFFC consulta a máscara +1, o valor base +0 e outros modificadores.
+Ele incrementa o contador da célula em +4 e pode zerá-lo e avançar o
+estágio em +3. O valor base isolado não determina uma data de colheita.
+
+**Referências.** Executar `python 00-comum/ferramentas/debug/auditar_item_s05.py`
+na raiz. Ambos os s05 deram o mesmo resultado no recorte de 18 variantes
+do tipo 1 e 19 do tipo 2. No primeiro, as variantes 1, 4, 6, 7, 9, 10,
+12 e 13 permitem retorno e passam no filtro da ação 10. A variante 15
+tem retorno marcado, mas é excluída por 0x8008F8E8. Nenhuma das 19 do
+tipo 2 tem retorno marcado. Nenhuma grade estava carregada nesses quadros.
+
+**Critério e limite.** Os [testes sintéticos](../../ferramentas/tests/test_item_nativo.py)
+conferem ordem, área, grade, variante e atributo. A grade usa altura em
++0 e largura em +4. O diagnóstico rejeita linhas e colunas fora dos limites.
+Ponteiros só ajudam a detectar mudança local. Recarga entre amostras e
+reutilização de endereço ainda são possíveis. Não alimentar a EV-84
+automaticamente. Falta acompanhar uma planta real, identificar sua origem
+nas duas cópias e verificar o efeito de sair e voltar à área.
+
+## EV-84
+
+**E5 · B4.** Uma planta pode produzir outra unidade na mesma posição.
+O objetivo é impedir que uma observação repetida ou um pedido antigo
+retire a nova produção. A hipótese é que o anfitrião consegue separar
+ciclos com uma origem estável e uma revisão crescente por mundo e origem.
+
+**Implementação de bancada.** A [sessão](../../../02-implementacao/C-dolphin/ponte-real/coleta_sessao.py)
+recebe do anfitrião cena, mapa, origem, posição, revisão e estado em
+`observar_cultivo`. A posição precisa permanecer fixa na sessão.
+O [banco](../../ferramentas/core/coleta.py) persiste o ciclo na mesma transação
+que cria a unidade. A revisão é lógica e pode ser recuperada por
+`ultima_revisao_cultivo`. Não usar o contador de quadros como revisão.
+
+| Sinal do anfitrião | Efeito |
+|---|---|
+| Primeiro pronto | Cria a geração 1 com o item informado |
+| Pronto repetido | Preserva a geração e a posse |
+| Incerto | Suspende a oferta e preserva o último estágio conhecido |
+| Crescendo | Encerra a oferta anterior sem retirar unidades das mochilas |
+| Pronto após crescimento | Gera uma nova unidade |
+
+O cliente continua pedindo uma identidade completa. Uma nova tentativa
+contra a oferta encerrada não alcança a seguinte. Repetir uma decisão
+anterior recupera o resultado sem conceder outra unidade.
+
+**Evidência e limite.** Os [testes de banco](../../ferramentas/tests/test_coleta.py)
+e [da dupla](../../ferramentas/tests/test_coleta_sessao.py) cobrem reinício,
+suspensão, revisões antigas, troca de item indevida, falha no meio da
+publicação, reenvio e duas colheitas sucessivas. Sinais sintéticos e mensagens
+em memória. Ainda falta identificar a mesma planta nas duas cópias e provar
+o retorno ao crescimento no jogo. Ausência de leitura ou troca de área
+não demonstram crescimento. Sem confirmação, suspender a oferta.
+
+## EV-83
+
+**E5 · B4.** Para descobrir se uma tentativa seguiu a previsão do mod,
+o [observador](../../ferramentas/debug/observar_mochila.py) calcula o destino
+na primeira marca usando a mesma função de escolha do
+[anfitrião](../../ferramentas/core/coleta.py). Não abre o banco da partida.
+A chave de comparação é o par código e atributo bruto, sem identificar
+a unidade entre cópias.
+
+**Leitura do resultado.** Ao concluir G ou a sequência B → vazia da EV-82,
+o console mostra o índice previsto, as posições alteradas e o saldo do
+item. A concordância exige uma única mudança na posição prevista, saldo
+integral, retirada observada e mão livre estável. O comparador da EV-76
+continua independente da função do anfitrião. Se a fase faltar ou houver
+conflito, o resultado não confirma a transferência. Sem espaço, preservar
+o item não prova que o comando foi executado.
+
+**Evidência.** Os [testes sintéticos](../../ferramentas/tests/test_observar_mochila.py)
+distinguem saldo certo em posição errada, atributo diferente, quantidade
+excedente e a prioridade de uma pilha 98/99 na posição 59 sobre a vaga 0.
+A repetição da EV-80 manteve 60 posições e 1.175 previsões coincidentes
+em cada s05. Nenhum dos arquivos contém a transferência. Falta observar
+uma tentativa real. Em caso de divergência, manter a comparação sem crédito.
+
+## EV-82
+
+**E5 · B4.** Dois estados finais compatíveis podem esconder uma troca
+intermediária. O [observador](../../ferramentas/debug/observar_mochila.py)
+agora distingue o caminho da EV-76 de uma comparação apenas pelos extremos.
+Usar as mesmas marcas da EV-81, com G antes e depois ou B até a segunda vazia.
+
+1. A marca inicial exige três quadros estáveis.
+2. A ação ou pendência 0x11 pode ser observada durante o bloqueio de controle.
+   Esse quadro nunca vale como marca estável. A grade deve apresentar a
+   alteração exata prevista. Se o objeto ainda estiver vinculado, conferir
+   endereço, tabela, dono, código, quantidade e atributo contra a origem.
+3. Após a liberação da mão, o resultado com fase observada inclui os números
+   dos quadros inicial, intermediário e de mão livre. A marca final exige
+   três quadros estáveis. Sem a fase intermediária, o relatório explicita
+   que só comparou antes e depois.
+
+**Evidência e limites.** Os [testes sintéticos](../../ferramentas/tests/test_observar_mochila.py)
+cobrem os dois sinais de retirada, troca de item durante a animação,
+reversão da grade, alteração extra e ordem incorreta. Conflitos observados
+invalidam a tentativa. Uma lacuna de amostragem ainda pode ocultar mudanças.
+Os dois s05 permaneceram sem vínculo e com quatro posições ocupadas.
+Pendente registrar os três momentos numa transferência real. Nenhum
+resultado autoriza crédito, sincronização ou escrita no jogo.
+
+## EV-81
+
+**E5 · B4.** Para confrontar as previsões da EV-76 com uma tentativa humana,
+o [observador](../../ferramentas/debug/observar_mochila.py) reúne mão, grade,
+quadro e contexto. Cada marca exige três quadros distintos com mão e grade
+estáveis. Uma amostra inválida interrompe a janela. A troca detectada de
+área ou ator e o retrocesso do contador invalidam a sequência.
+
+Sem argumentos, o comando lê somente os dois arquivos conhecidos.
+
+```powershell
+python 00-comum/ferramentas/debug/observar_mochila.py
+```
+
+Nos perfis 1 e 3, quadros 14671 e 1502348, retornou quatro posições ocupadas
+e mão sem vínculo. Uma imagem isolada não satisfaz a sequência.
+
+**Procedimento futuro.** Para uma janela já aberta e autorizada, acrescentar
+`--pid PID` com o número da instância. O programa usa SessaoLeitura por até
+180 s e imprime os resultados no console. Não inicia nem encerra o jogo.
+Com o controle livre, alternar o foco para o console e usar Espaço para
+marcar, em ordem, vazia → A → B → vazia → A. A e B devem ter códigos
+distintos. Guardar B antes da segunda marca vazia. Para testar separadamente,
+pressionar G antes e depois da ação, inclusive sem espaço. R reinicia e
+Esc encerra a observação. O programa termina na quinta marca aceita.
+
+**Critério e limites.** Os [testes](../../ferramentas/tests/test_observar_mochila.py)
+usam dados sintéticos. Uma vaga preenchida ou pilha incrementada exige
+a mudança exata esperada e a saída da mão. A ausência de espaço com mão
+preservada não comprova que o comando foi executado. As marcas comparam
+extremos estáveis e não demonstram a fase intermediária nem a geração do ator.
+Se o contexto for ambíguo, reiniciar a sequência. O modo por PID continua
+sem validação ao vivo. Nenhuma observação concede posse.
 
 ## EV-80
 

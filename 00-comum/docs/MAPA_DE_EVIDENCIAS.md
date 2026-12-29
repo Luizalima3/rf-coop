@@ -619,6 +619,63 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-97 · E5 · Páginas atrasadas (C simulação, P rede)**. [Falha reproduzida e corrigida](investigacao/COLETA_E_INVENTARIO.md#ev-97). A retomada recuperou 5.940 posições após reorganização, com um único pedido. Um fluxo contínuo de páginas antigas esgotou o limite e preservou o pedido.
+
+**EV-96 · E5 · Isolamento entre mochilas (C simulação, P dupla real)**. [Leituras pareadas](investigacao/COLETA_E_INVENTARIO.md#ev-96) com relógios independentes e troca de jogador ativo. Testes incluem interferência do parceiro e repetição de quadros.
+
+**EV-95 · E5 · Mão para mochila (C runtime individual, P dupla)**. [Medição s05](investigacao/COLETA_E_INVENTARIO.md#ev-95) nos quadros 1502990, 1503134 e 1503194. Posição prevista e observada 1, saldo +1, código 127. Restauração conferida. Segundo item sem marca inicial estável.
+
+**EV-94 · E5 · Quedas durante paginação (C offline, P jogo)**. [Teste em processos separados](investigacao/COLETA_E_INVENTARIO.md#ev-94). Duas saídas abruptas durante a coleta e a consulta do recibo. A terceira instância recuperou as identidades e posições da mochila com um único pedido.
+
+**EV-93 · E5 · Reinício da dupla (C offline, P jogo)**. [Recibos em disco](investigacao/COLETA_E_INVENTARIO.md#ev-93) com P1 e P2 alternando a vitória, mundos separados, tentativa concorrente e resposta atrasada. A configuração do arquivo é opcional.
+
+**EV-92 · E5 · Confirmação de coleta após reconexão (C offline, P jogo)**. [Teste com dois clientes](investigacao/COLETA_E_INVENTARIO.md#ev-92) alterna o vencedor e perde duas respostas. Duas solicitações originais, uma unidade entregue. Pedido ausente mantém o objeto disponível.
+
+**EV-91 · E5 · Recuperação após queda (C offline, P jogo)**. [Dois testes SQLite](investigacao/COLETA_E_INVENTARIO.md#ev-91) demonstram isolamento por mundo, nova tentativa após falha e retomada após saída abrupta de um processo Python. Nenhum teste no emulador.
+
+**EV-90 · E5 · Retomada em lote (C simulação, P jogo)**. [Teste de interrupção](investigacao/COLETA_E_INVENTARIO.md#ev-90) com três origens, reabertura e reenvio em ordem inversa. P1 conserva duas unidades e P2 uma. Sem renovação de oferta ou recuperação automática das leituras.
+
+**EV-89 · E5 · Decisão após retirada (C simulação, P jogo)**.
+[Ensaio persistente](investigacao/COLETA_E_INVENTARIO.md#ev-89). Após divergência, concordância, reinício e reenvio, P2 mantém uma unidade, P1 nenhuma e o chão fica vazio. Sem prova de nova geração nativa.
+
+**EV-88 · E5 · Sorteio e reaparecimento (C estático e simulado, P jogo)**.
+[Análise e reprodução](investigacao/COLETA_E_INVENTARIO.md#ev-88). Cinco das 1.955 células de tipo zero por s05 falham no teste de solo. O comparador separa trajetórias concordantes e divergentes. Periodicidade, recarga e nova geração de itens ainda exigem observação.
+
+**EV-87 · E5 · Matrizes e disputa por origem (C offline, P jogo)**.
+[Comparação das 116 parcelas](investigacao/COLETA_E_INVENTARIO.md#ev-87).
+513 origens elegíveis em comum. Republicação e reenvio sequenciais em
+banco descartável. Sem evidência de reaparecimento do tipo 3.
+
+**EV-86 · E5 · Origem da célula (C estático e offline, H estabilidade após recarga)**.
+[Catálogo e matriz do grupo 0](investigacao/COLETA_E_INVENTARIO.md#ev-86).
+116 grades no executável, 405 registros comparados por perfil. A disputa
+com endereços diferentes usou grades sintéticas.
+
+**EV-85 · E5 · Retorno ao estágio 3 (C estático e offline, P ciclo real)**.
+[Tabela de crescimento e filtro da ação 10](investigacao/COLETA_E_INVENTARIO.md#ev-85).
+As duas referências confirmam os mesmos sinais de retorno, sem grades
+carregadas. A identidade entre cópias permanece em aberto.
+
+**EV-84 · E5 · Colheitas sucessivas (C bancada, P jogo)**.
+[Ciclos e reenvio](investigacao/COLETA_E_INVENTARIO.md#ev-84).
+Com sinais sintéticos de crescimento, cada jogador recebeu uma geração
+diferente. Reinício e falha de gravação não produziram unidade adicional.
+
+**EV-83 · E5 · Destino previsto pelo anfitrião (C offline, P jogo)**.
+[Observador e testes](investigacao/COLETA_E_INVENTARIO.md#ev-83). O saldo
+correto na vaga errada gerou divergência. Os s05 sustentam a comparação
+da grade estática, sem evidência de transferência em execução.
+
+**EV-82 · E5 · Ordem da retirada (C testes sintéticos, P jogo)**.
+[Critérios e resultados](investigacao/COLETA_E_INVENTARIO.md#ev-82).
+O observador diferencia presença e ausência da fase intermediária.
+Uma mudança incompatível observada invalida os extremos.
+
+**EV-81 · E5 · Marcação de transferências (C offline, P ao vivo)**.
+[Procedimento e limites](investigacao/COLETA_E_INVENTARIO.md#ev-81).
+Dois s05 sem vínculo. Sequência A/B, falta de espaço e alterações de
+grade verificadas com dados sintéticos, sem leitura de processo.
+
 **EV-80 · E5 · Grade dos s05 na ponte (C offline, P transferência)**.
 [Comparação por posição](investigacao/COLETA_E_INVENTARIO.md#ev-80) em dois
 perfis com grades iguais. Cada consulta reconstruiu as 60 posições. Os

@@ -159,7 +159,7 @@ def test_alvo_terreno_e_efeitos(memoria):
     assert audit.alvo_terreno(ler) is None
     memoria.update({
         P + 0x290: 10, P + 0x99C: f(100), P + 0x9A4: f(50),
-        0x80472AC8: 0, 0x80472ACC: grade, grade + 4: 4, grade + 8: base,
+        0x80472AC8: 0, 0x80472ACC: grade, grade: 4, grade + 4: 4, grade + 8: base,
         grade + 0x18: f(-100), grade + 0x20: f(-100),
         grade + 0x24: f(299), grade + 0x2C: f(299),
         base + 6 * 0x9C: reg, reg: 0x00010004, reg + 4: 0x00830000,
@@ -229,6 +229,44 @@ def test_sem_vaga_nao_divide_entre_pilhas(memoria, guardar):
 ])
 def test_guardar_recusa_ambiguidade(guardar, mudanca):
     assert guardar({BASE: 0x01230307, P + 0xA48: 0, **mudanca}) == "inconclusivo"
+
+
+def test_ciclo_do_cultivo():
+    grade, base, registro = 0x91010000, 0x91020000, 0x91030000
+    dados = {0x805706D0: 7, 0x805706E8: 2, 0x80499128: 33 << 8,
+             0x80472AC8: grade, grade: 1, grade+4: 1, grade+8: base,
+             base: registro, 0x80472B50: 0x06010108, registro+4: 0x00010000}
+
+    def ler(frame, estagio, tipo=1, variante=1):
+        dados[0x80570FF4] = frame
+        dados[registro] = tipo << 16 | variante << 8 | estagio
+        return audit.amostrar_cultivo(dados.__getitem__, (0, 0, 0))
+
+    a, b, c = ler(1, 4), ler(2, 3), ler(3, 4)
+    assert a.regra == audit.RegraCultivo(6, 1, True)
+    assert audit.verificar_rebrota(a, b, c) == "ciclo compatível"
+    for meio in (None, a, c, ler(2, 4), ler(2, 2), ler(2, 0, 0)):
+        assert audit.verificar_rebrota(a, meio, c) == "inconclusivo"
+    dados[0x80499128] = 34 << 8
+    assert audit.verificar_rebrota(a, b, ler(3, 4)) == "inconclusivo"
+    dados[0x80499128] = 33 << 8
+    dados[0x80472B50] = 0x06010008
+    assert audit.verificar_rebrota(a, b, ler(3, 4)) == "inconclusivo"
+    assert audit.verificar_rebrota(ler(1, 4), ler(2, 0, 0), ler(3, 4)) == "remoção observada"
+    dados[0x80472B50] = 0x06010107
+    assert ler(3, 4) is None
+    dados[grade] = 0
+    assert ler(3, 0, 0) is None
+    dados[0x80472AC8] = 0
+    assert ler(3, 4) is None
+
+
+def test_regra_tipo_dois_e_exclusao():
+    assert audit.regra_colheita({0x80472C60: 0x0101004C}.__getitem__, 2, 0).retorna is False
+    for tipo, variante in [(1, 18), (2, 19), (3, 0), (1, -1)]:
+        with pytest.raises(ValueError):
+            audit.regra_colheita({}.__getitem__, tipo, variante)
+    assert audit.Terreno(1, 15, 4, 1).item_previsto() is None
 
 
 def test_bloco():

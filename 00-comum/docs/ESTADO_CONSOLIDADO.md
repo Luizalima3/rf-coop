@@ -11,6 +11,33 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-97 · Nível 2, E5**. Na [retomada paginada](investigacao/COLETA_E_INVENTARIO.md#ev-97), o cliente tolera até oito páginas de outra sessão antes de descontá-las das tentativas. A simulação recuperou a posição atual do item após quatro páginas atrasadas. EV-96 ainda requer duas instâncias reais.
+
+- **EV-96 · Nível 2, E5**. [Observador de duas mochilas](investigacao/COLETA_E_INVENTARIO.md#ev-96) preparado e testado com leituras simuladas. O ensaio real da dupla segue pendente. Sem concessão de itens.
+
+- **EV-95 · Nível 2, E5**. [Transferência nativa no Dolphin](investigacao/COLETA_E_INVENTARIO.md#ev-95) comprovada no s05 para uma unidade do código 127. A posição prevista 1 recebeu a unidade após ação 0x11 e a mão ficou livre. O jogador confirmou o menu e a operação. Ainda sem crédito cooperativo.
+
+- **EV-94 · Nível 2, E5**. [Mochila paginada após duas quedas](investigacao/COLETA_E_INVENTARIO.md#ev-94). O recibo persistente recuperou 5.940 unidades em 60 pilhas com um único pedido. A transferência recomeça na primeira página. Prova offline, sem Dolphin.
+
+- **EV-93 · Nível 2, E5**. [Recibo persistente do cliente](investigacao/COLETA_E_INVENTARIO.md#ev-93) por mundo e jogador. Com arquivo configurado, a dupla recupera confirmações após recriar clientes e anfitrião. Ensaio em memória com bancos temporários, sem Dolphin.
+
+- **EV-92 · Nível 2, E5**. [Reconexão da dupla](investigacao/COLETA_E_INVENTARIO.md#ev-92) após reiniciar o anfitrião. O cliente em memória recupera o resultado da coleta pelo novo canal, sem repetir a ação. Testado offline com a fila EV-91.
+
+- **EV-91 · Nível 2, E5**. A [fila persistente](investigacao/COLETA_E_INVENTARIO.md#ev-91) recupera decisões já gravadas ao abrir o mesmo mundo, inclusive após queda do processo de teste. Leituras ainda não confirmadas na fila continuam exigindo reenvio. Sem renovação de oferta.
+
+- **EV-90 · Nível 2, E5**. O [lote de retiradas](investigacao/COLETA_E_INVENTARIO.md#ev-90) é confirmado em uma transação por área. Em simulação, a falha na segunda gravação preservou as três decisões anteriores. A retomada depende do reenvio do lote.
+
+- **EV-89 · Nível 2, E5**. O [anfitrião offline](investigacao/COLETA_E_INVENTARIO.md#ev-89) registra a comparação após retirada e rejeita revisões antigas ou conflitantes após reabrir o banco. A renovação automática permanece bloqueada.
+
+- **EV-88 · Nível 2, E5**. O [sorteio do tipo 3](investigacao/COLETA_E_INVENTARIO.md#ev-88) exige solo e tipo zerados na entrada do ramo. Em cada s05, 1.950 células atendem ao filtro. A comparação de trajetórias é offline. Reaparecimento real e renovação da oferta seguem pendentes.
+
+- **EV-87 · Nível 2, E5**. [Matrizes de terreno](investigacao/COLETA_E_INVENTARIO.md#ev-87) identificadas para 116 parcelas. Quatro campos coincidiram em 2.871 células nos dois s05. A simulação distribuiu 513 unidades de tipo 3 sem duplicação. Pendente validar a coleta em jogo.
+- **EV-86 · Nível 2, E5**. [Identidade espacial candidata](investigacao/COLETA_E_INVENTARIO.md#ev-86) com 2.871 chaves distintas no DOL. Os dois s05 coincidem nos quatro campos de 405 células do grupo 0. Mudança de ponteiros testada em simulação. Falta confirmar a recarga na dupla.
+- **EV-85 · Nível 2, E5**. [Retorno ao crescimento](investigacao/COLETA_E_INVENTARIO.md#ev-85) mapeado no executável. Oito variantes do tipo 1 passam no filtro da ação 10 e têm retorno marcado nos s05. Sequência 4 → 3 → 4 testada apenas com dados sintéticos.
+- **EV-84 · Nível 2, E5**. [Ciclos de colheita](investigacao/COLETA_E_INVENTARIO.md#ev-84) persistentes na bancada. Pedidos antigos não retiram a nova unidade. A origem estável e os estágios da planta ainda dependem de confirmação no jogo.
+- **EV-83 · Nível 2, E5**. [Conferência de destino](investigacao/COLETA_E_INVENTARIO.md#ev-83) usa a previsão do anfitrião no observador e distingue posição, saldo e fase de retirada. Testada com sequências sintéticas. Falta a comparação ao vivo.
+- **EV-82 · Nível 2, E5**. [Retirada da mão](investigacao/COLETA_E_INVENTARIO.md#ev-82) acompanhada em sequências sintéticas. O observador distingue a fase 0x11 da comparação apenas pelos extremos. Pendente transferência ao vivo.
+- **EV-81 · Nível 2, E5**. [Observador de mão e mochila](investigacao/COLETA_E_INVENTARIO.md#ev-81) verificado nos dois s05 e em sequências sintéticas. Marcas exigem três quadros estáveis. Pendentes uso por PID e tentativa humana com itens conhecidos.
 - **EV-80 · Nível 2, E5**. [Comparação offline dos s05](investigacao/COLETA_E_INVENTARIO.md#ev-80) preservou 60 posições e confirmou 1.175 previsões contra o modelo por perfil. O cliente recusa unidades duplicadas e pilhas mistas. Falta observar uma transferência real.
 - **EV-79 · Nível 2, E5**. [UDP local com mochila cheia](investigacao/COLETA_E_INVENTARIO.md#ev-79) recuperou 5.940 unidades e posições após duas respostas descartadas e reconexão. Retomada por página após expirações simuladas. Itens fictícios, sem integração nativa ou LAN.
 - **EV-78 · Nível 2, E5**. [Mochila cheia e reconexão](investigacao/COLETA_E_INVENTARIO.md#ev-78) testadas em memória com 5.940 unidades. As 200 escolhas de vaga coincidiram com o modelo offline. Faltam validação no jogo e medição do transporte real para respostas grandes.

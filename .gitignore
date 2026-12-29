@@ -238,6 +238,7 @@ Thumbs.db
 # T112 - capturas graficas locais
 *.[dD][fF][fF]
 /00-comum/evidencias/t112/
+/00-comum/evidencias/ev95/
 
 # Saneamento 2026-12-26: artefatos temporários e gerados na raiz
 .tmp5/
