@@ -574,6 +574,12 @@ def test_volume_item_rotacao_e_recusa_de_recurso_divergente():
     alvo = r.mao.projetar(dados.get, sinal)
     dados[r.mao.FRAME] += 1
     assert r.volume_do_encaixe(dados.get, alvo) is None
+    dados[r.mao.FRAME] -= 1
+    # Fail-closed: alvo sem estrutura ou com matriz não finita não projeta volume.
+    assert r.volume_do_encaixe(dados.get, object()) is None
+    assert r.volume_do_encaixe(dados.get, replace(alvo, matriz=(float("inf"),) * 12)) is None
+    assert r.volume_do_encaixe(dados.get, replace(alvo, matriz=alvo.matriz[:11])) is None
+    assert r.volume_do_encaixe(dados.get, alvo) is not None
 
 
 def test_desenho_revalida_descarte_e_reentrada():

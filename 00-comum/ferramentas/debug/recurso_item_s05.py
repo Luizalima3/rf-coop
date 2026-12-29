@@ -48,13 +48,16 @@ def prever(ler, sinal):
 
 
 def volume_do_encaixe(ler, alvo):
-    if alvo is None or alvo.codigo != 127:
-        return None
     try:
+        if alvo is None or alvo.codigo != 127:
+            return None
+        matriz = alvo.matriz
+        if len(matriz) != 12 or not all(map(math.isfinite, matriz)):
+            return None
         limites = recurso(ler)
         if ler(mao.FRAME) != alvo.quadro:
             return None
-    except (KeyError, TypeError, ValueError, struct.error):
+    except (AttributeError, KeyError, TypeError, ValueError, struct.error):
         return None
     cantos = list(product(*zip(limites[:3], limites[3:])))
     eixos = []
