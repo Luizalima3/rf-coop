@@ -1,4 +1,14 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-115
+# Coleta e inventário | EV-38 e EV-69 a EV-116
+
+## EV-116
+
+### E5/B4 · Base da tabela do wrapper: slot 16, com update e despacho nos slots 2 e 3
+
+Hipótese do §6. A tabela de dados que contém o wrapper `0x80221CA8` tem início delimitável e pertence à classe do objeto de mão. Critério: fronteira anterior com palavras não-código e identidade dos slots vizinhos já mapeados.
+
+**Delimitação.** Varredura retroativa a partir de `0x80378EF8`: a sequência de ponteiros de código começa em `0x80378EB8`, precedida por dois zeros em `0x80378EB0/EB4` (cabeçalho da tabela). O wrapper é o **slot 16** a partir do ponto de endereços. Os slots 2 e 3 são `0x800D5F58` (atualização principal da EV-112/113) e `0x800D6084` (virtual de despacho da EV-113) — a mesma classe cujos objetos o plano cria. O fim da tabela não é afirmado: zeros internos interrompem a varredura simples.
+
+**Evidência e limite.** Somente leitura do DOL; um teste relê o cabeçalho, os slots 2/3 e o slot 16 (ignorado onde o executável não existe). As pendências do plano passam a nomear o slot. Suíte offline com **1.849 aprovações**; nenhuma escrita ou chamada foi feita. O vetor continua dependendo de captura de spawn real em runtime autorizado.
 
 ## EV-115
 

@@ -57,6 +57,14 @@ def test_wrapper_na_tabela_de_dados_do_dol():
     # Slot do wrapper virtual 0x80221CA8 cercado de funções da mesma família.
     assert struct.unpack_from(">I", dados, off)[0] == 0x80221CA8
     assert struct.unpack_from(">I", dados, off + 4)[0] == 0x80221D44
+    # A tabela começa em 0x80378EB8 (dois zeros de cabeçalho antes): o wrapper
+    # é o slot 16 e os slots 2/3 são update/despacho da mesma classe.
+    base = off - 16 * 4
+    assert struct.unpack_from(">I", dados, base - 8)[0] == 0
+    assert struct.unpack_from(">I", dados, base - 4)[0] == 0
+    assert struct.unpack_from(">I", dados, base)[0] == 0x80221BC8
+    assert struct.unpack_from(">I", dados, base + 8)[0] == 0x800D5F58
+    assert struct.unpack_from(">I", dados, base + 12)[0] == 0x800D6084
 
 
 def test_plano_positivo_campos_do_jogo():
@@ -76,6 +84,7 @@ def test_plano_positivo_campos_do_jogo():
     assert any("0x80040DB8" in p for p in plano.pendencias)
     assert any("0x8007095C" in p for p in plano.pendencias)
     assert any("0x800D5D30" in p for p in plano.pendencias)
+    assert any("slot 16" in p for p in plano.pendencias)
     assert plano.auxiliar == {0x00: 0x80355CD0, 0x0C: 0, 0x20: 0, 0x3C: 0}
     assert plano.sub_objeto == {0x00: 0x80355BD0, 0x04: 0, 0x08: 0.0,
                                 0x0C: 0.0, 0x10: 0.0, 0x14: 0.0}
