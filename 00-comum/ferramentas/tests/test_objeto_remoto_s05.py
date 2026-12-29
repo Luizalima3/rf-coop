@@ -44,6 +44,21 @@ def test_constante_toc_do_sub_objeto_no_dol():
     assert struct.unpack_from(">f", dados, off)[0] == 0.0
 
 
+def test_wrapper_na_tabela_de_dados_do_dol():
+    import pytest
+    dol = (Path(__file__).resolve().parents[3]
+           / "01-engenharia-reversa/executavel/sys/main.dol")
+    if not dol.exists():
+        pytest.skip("executável local ausente")
+    dados = dol.read_bytes()
+    secoes = list(zip(*(struct.unpack_from(">18I", dados, i) for i in (0, 72, 144))))
+    alvo = 0x80378EF8
+    off = next(o + alvo - b for o, b, t in secoes if b <= alvo < b + t)
+    # Slot do wrapper virtual 0x80221CA8 cercado de funções da mesma família.
+    assert struct.unpack_from(">I", dados, off)[0] == 0x80221CA8
+    assert struct.unpack_from(">I", dados, off + 4)[0] == 0x80221D44
+
+
 def test_plano_positivo_campos_do_jogo():
     dados = base()
     plano = remoto.planejar(dados.get)

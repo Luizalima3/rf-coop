@@ -11,6 +11,8 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-115 · Nível 2, E5**. [Estado 2 e wrapper varridos](investigacao/COLETA_E_INVENTARIO.md#ev-115): 142 escritores de `+0x98` no DOL inteiro, nenhum com proveniência do valor 2 (cadeia `li`/`mr`); o ponteiro do wrapper `0x80221CA8` está em tabela de dados em `0x80378EF8`, entre funções da mesma família — despacho virtual corroborado, base da tabela não delimitada. Suíte em **1.849 passed**.
+
 - **EV-114 · Nível 2, E5**. [Constante TOC resolvida](investigacao/COLETA_E_INVENTARIO.md#ev-114): `r2=0x80579E40` no `_start`; a constante do sub-objeto é `0.0` em `0x805730F0` (seção 14), com teste que relê o DOL. Nenhum escritor direto de `+0x98=2` existe no executável inteiro (varredura com `li reg,2`) — estado segue pendência sem significado atribuído. Suíte em **1.848 passed**.
 
 - **EV-113 · Nível 2, E5**. [Sub-objeto da auxiliar e estado 2](investigacao/COLETA_E_INVENTARIO.md#ev-113): sub-objeto em `aux+0x24` com vtable `0x80355BD0` e floats de constante TOC (valor pendente de spawn real); varredura prova que nenhum escritor de `+0x98=2` existe na região da classe — o estado só é lido como não-despachante. Pendências do plano atualizadas.

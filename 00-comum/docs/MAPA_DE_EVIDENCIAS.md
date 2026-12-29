@@ -619,6 +619,8 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-115 · E5 (C estático e offline, P runtime)**. [Varredura global do estado 2](investigacao/COLETA_E_INVENTARIO.md#ev-115): nenhum dos 142 escritores de `+0x98` recebe 2 por `li`/`mr` em janela de 20 instruções; o wrapper `0x80221CA8` está em `0x80378EF8` entre funções da mesma família (base da tabela não delimitada, sem afirmação).
+
 **EV-114 · E5 (C estático e offline, P runtime)**. A [constante do sub-objeto](investigacao/COLETA_E_INVENTARIO.md#ev-114) é `0.0` (TOC `r2=0x80579E40` menos 27984 → `0x805730F0` na seção 14 do DOL, com vizinhos π); nenhum escritor direto de `+0x98=2` existe no executável inteiro. Gabarito do sub-objeto atualizado no plano.
 
 **EV-113 · E5 (C estático e offline, P runtime)**. O [sub-objeto da auxiliar](investigacao/COLETA_E_INVENTARIO.md#ev-113) tem vtable `0x80355BD0` e floats de constante TOC não resolvida; nenhum escritor de `+0x98=2` existe na região `0x800D5000–0x800D7000` (só leituras como não-despachante). Pendências atualizadas sem atribuir significado ao estado 2.

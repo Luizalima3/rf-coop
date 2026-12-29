@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-114
+# Coleta e inventário | EV-38 e EV-69 a EV-115
+
+## EV-115
+
+### E5/B4 · Estado 2 sem escritor direto no DOL inteiro; wrapper localizado em tabela de dados
+
+Hipótese do §6. O estado `+0x98=2` tem escritor direto fora da região da classe, e o wrapper virtual `0x80221CA8` ocupa um slot identificável. Critério: varredura com proveniência de valor em todo o executável e leitura do ponteiro na seção de dados.
+
+**Estado 2.** Há 142 escritores do deslocamento 152 no executável. Nenhum deles recebe o valor 2 por carga imediata ou cópia de registrador (`li`/`mr` em cadeia de até 20 instruções anteriores). Combinado à EV-113/114, não existe escrita direta do estado 2 por esse padrão em nenhum lugar do DOL; um escritor só restaria por valor computado ou cópia de estrutura — não localizado e não presumido. As leituras como não-despachante continuam registradas.
+
+**Wrapper.** O ponteiro `0x80221CA8` ocorre duas vezes no DOL: em pool literal de texto e, em dados, em `0x80378EF8`, cercado por entradas de função da mesma família (`0x80221D44`, `0x80221D40`) e da região `0x800D63xx`, seguido de três zeros e novas entradas `0x802220C4/`0x80222214`. É compatível com slot de tabela virtual; a base da tabela não foi delimitada e não é afirmada. Um teste relê esse endereço do executável local (ignorado onde ele não existe).
+
+**Evidência e limite.** Somente leitura do DOL e do desmontado. Suíte offline com **1.849 aprovações**. O vetor de instanciação continua dependendo de captura de spawn real em runtime autorizado.
 
 ## EV-114
 
