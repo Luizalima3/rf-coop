@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-142
+# Coleta e inventário | EV-38 e EV-69 a EV-143
+
+## EV-143
+
+### E4/E5 · Transação e recuperação integral da rotina visual remota
+
+**Gate do §6.** A instalação da rotina da mão escrevia o código e o desvio em duas gravações sem rollback próprio da região do item: uma falha após a primeira escrita deixava a reserva suja, e o rollback de `ensaio_motion_udp` podia mascarar a falha da mão ou do monitor. A hipótese é que instalação e recuperação podem ser transacionais e verificáveis por completo offline, sem executar o jogo. Critérios: nenhum falso sucesso; restauração exata quando recuperável; falha explícita com endereços quando não recuperável; backup preservado; nenhuma escrita fora das regiões autorizadas (item `0x80800800` + 512, desvio `0x808007A0` + 4).
+
+**Funcionamento.** Antes da primeira escrita, `MaoMovimento.instalar` captura os 512 bytes completos da região do item e os quatro bytes da chamada, registra PID, endereços, tamanhos e SHA-256 em `backup_movimento<etapa>.json` e só instala sobre região reservada no estado esperado. Cada escrita é registrada antes da tentativa e confirmada por releitura — ausência de exceção em `write_bytes` não conta como sucesso; qualquer falha restaura as originais em ordem reversa e registra os endereços sem confirmação. `restaurar` confere a assinatura e a propriedade do backup, não sobrescreve região desconhecida ou de outra operação, restaura primeiro o desvio — se ele falhar, mantém o código válido sem salto pendurado — e reporta exatamente quais endereços permanecem sem confirmação. O backup de `motion_quadro` não é tratado como backup da região do item: cada reserva é restaurada e conferida pelo dono. O rollback de `ensaio_motion_udp.executar` e `sonda_reencontro.janela_motion` recolhe as duas recuperações sem mascarar exceções e registra `rollback_parcial` com os endereços.
+
+**Prova offline.** Os [testes](../../ferramentas/tests/test_mao_movimento.py) com depurador falso e falhas injetáveis cobrem dez cenários: escrita da rotina antes de qualquer byte, escrita parcial, escrita do desvio, releitura divergente depois da instalação e durante a instalação, restauração do desvio falha, limpeza da reserva falha parcialmente, PID muda durante a operação e antes da recuperação, região com dados desconhecidos antes da instalação, segunda tentativa de restauração e rollback completo após falha em cada etapa, mais os dois caminhos completos de instalação e restauração. A suíte passou com **1.947 testes, 0 falhas, 0 ignorados** (`python -m pytest tests -q -rs` em `00-comum/ferramentas`, 30/12/2026). Nenhum Dolphin foi aberto e nenhuma evidência dinâmica foi criada.
+
+**Limites.** A evidência é offline (C). Os limites das regiões não mudaram: motion `0x80800600`/512, item `0x80800800`/512, comandos `0x808009F0`/16, desvio de chamada `0x808007A0`. O comportamento sob falha real de escrita no Dolphin e a prova manual M → I com o 127 real permanecem pendentes.
 
 ## EV-142
 

@@ -358,14 +358,29 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                 rodando = False
                 dados = json.loads(backup.read_text(encoding="utf-8"))
                 exigir(dados["pid"] == proc.pid, "backup de outro PID")
-                try:
-                    if item_casa and dupla.item_casa:
+                # A recuperação da região do item e a do monitor são operações
+                # distintas: cada uma restaura e confirma a própria reserva.
+                # Nenhuma falha mascara a outra; endereços sem confirmação são
+                # registrados exatamente e o backup é preservado.
+                pendencias = []
+                if item_casa and dupla.item_casa:
+                    try:
                         dupla.item_casa.restaurar()
-                finally:
+                    except Exception as erro:
+                        pendencias.append(f"item: {erro!r}")
+                try:
                     (mq.restaurar if codigo else cave.rollback)(d, backup)
+                except Exception as erro:
+                    pendencias.append(f"motion: {erro!r}")
                 for r in dados["regioes"]:
-                    atual = d.read_bytes(r["endereco"], r["tamanho"])
-                    exigir(hashlib.sha256(atual).hexdigest() == r["sha256"], "rollback divergente")
+                    try:
+                        atual = d.read_bytes(r["endereco"], r["tamanho"])
+                        exigir(hashlib.sha256(atual).hexdigest() == r["sha256"], "rollback divergente")
+                    except Exception as erro:
+                        pendencias.append(f"{r['endereco']:08X}+{r['tamanho']}: {erro!r}")
+                if pendencias:
+                    log("rollback_parcial", pendencias=pendencias)
+                    raise RuntimeError("rollback nao confirmado: " + "; ".join(pendencias))
                 log("rollback_ok", regioes=len(dados["regioes"]))
             if encontro is not None and encontro.sair.is_set():
                 pilha.close()

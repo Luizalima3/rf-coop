@@ -12,6 +12,29 @@ BASE = item.BASE + 512
 CMD = BASE + 496
 SAIDA = item.BASE + 416
 VAZIA, PRESENTE, INCERTA, RETIRANDO = 0, 1, 2, 3
+RESERVA_TAM = 512  # região do item em 0x80800800: código + comandos
+CODIGO_TAM = 496   # código do item; os 16 bytes restantes são os comandos
+ESTADOS_CMD = (0, 1, 2, 3, 4, 0xFFFFFFFF)  # valores que a rotina grava em CMD
+
+
+def _ponteiro_jogo(valor):
+    """Faixas de memória do jogo para as palavras de objeto/auxiliar."""
+    return (0x80000000 <= valor < 0x81800000 or 0x90000000 <= valor < 0x94000000)
+
+
+def _comandos_conhecidos(comandos):
+    """Só esta rotina escreve nos comandos: estado, objeto, auxiliar e zero.
+
+    Qualquer outra coisa é dado desconhecido — a restauração não sobrescreve.
+    """
+    if comandos == bytes(16):
+        return True
+    if len(comandos) != 16:
+        return False
+    estado, objeto, auxiliar, fim = struct.unpack(">4I", comandos)
+    return (estado in ESTADOS_CMD and fim == 0
+            and all(p == 0 or (p % 4 == 0 and _ponteiro_jogo(p))
+                    for p in (objeto, auxiliar)))
 
 
 def ler_mao(ler):
@@ -112,6 +135,9 @@ class MaoMovimento:
         self.area = self.destino or (12, obj.mao.MODELO)
         self.codigo = codigo_item(self.destino)
         self.instalada = False
+        self.pendentes = []
+        self.backup = None
+        self.originais = None
         self.chave = None
         self.ultimo = None
         self.invalidos = set()
@@ -123,6 +149,42 @@ class MaoMovimento:
         d.write_bytes(endereco, dados)
         exigir(d.read_bytes(endereco, len(dados)) == dados, "escrita da mão divergente")
 
+    def _pid(self):
+        exigir(self.c.d.get_pid() == self.c.pid, "PID da mão mudou")
+
+    def _gravar_verificado(self, endereco, dados):
+        """Uma escrita só conta como confirmada pela releitura, não pela ausência
+        de exceção em write_bytes."""
+        self._pid()
+        self.c.d.write_bytes(endereco, dados)
+        exigir(self.c.d.read_bytes(endereco, len(dados)) == dados,
+               f"escrita da mão divergente em {endereco:08X}")
+
+    def _caminho_backup(self):
+        return self.pasta/f"backup_movimento{self.etapa}.json"
+
+    def _conferir_backup(self):
+        """Assinatura e propriedade do backup registrado na instalação."""
+        exigir(self.backup is not None, "backup da mão ausente")
+        try:
+            dados = json.loads(self._caminho_backup().read_text(encoding="utf8"))
+            regioes = dados["regioes"]
+        except (OSError, ValueError, KeyError, TypeError) as erro:
+            raise RuntimeError("backup da mão ilegível") from erro
+        exigir(dados.get("pid") == self.c.pid == self.backup["pid"],
+               "backup da mão de outro PID")
+        exigir(len(regioes) == len(self.backup["regioes"]), "backup da mão incompleto")
+        for gravado, esperado in zip(regioes, self.backup["regioes"]):
+            try:
+                bruto = bytes.fromhex(gravado["hex"])
+            except (ValueError, TypeError) as erro:
+                raise RuntimeError("backup da mão corrompido") from erro
+            exigir(gravado["endereco"] == esperado["endereco"]
+                   and gravado["tamanho"] == esperado["tamanho"] == len(bruto)
+                   and hashlib.sha256(bruto).hexdigest() == gravado["sha256"]
+                   and gravado["hex"] == esperado["hex"],
+                   "backup da mão corrompido")
+
     def instalar(self, monitor):
         self.c.conferir()
         d = self.c.d
@@ -131,27 +193,100 @@ class MaoMovimento:
         valido = (mq._variante(monitor) == (self.etapa, *self.area) if self.etapa else
                   hashlib.sha256(monitor).hexdigest() == mq.SHA_MONITOR)
         exigir(valido
-               and self.original == struct.pack(">I", mq.mot._branch(SAIDA, item.FUNCOES["atualizar"]))
-               and d.read_bytes(SAIDA, 4) == self.original and d.read_bytes(BASE, 512) == bytes(512),
-               "área da mão indisponível")
-        with (self.pasta/f"backup_movimento{self.etapa}.json").open("x", encoding="utf8") as arq:
-            json.dump(dict(pid=self.c.pid, saida=SAIDA, original=self.original.hex(),
-                           base=BASE, reserva=bytes(512).hex()), arq)
+               and self.original == struct.pack(">I", mq.mot._branch(SAIDA, item.FUNCOES["atualizar"])),
+               "monitor da mão indisponível")
+        # Antes da primeira escrita: captura integral da região do item e dos
+        # quatro bytes da chamada, com PID, endereços, tamanhos e hashes.
+        self._pid()
+        reserva = bytes(d.read_bytes(BASE, RESERVA_TAM))
+        saida = bytes(d.read_bytes(SAIDA, 4))
+        exigir(len(reserva) == RESERVA_TAM and len(saida) == 4,
+               "leitura incompleta da área da mão")
+        self.backup = dict(
+            pid=self.c.pid, saida=SAIDA, original=self.original.hex(),
+            base=BASE, reserva=reserva.hex(),
+            regioes=[dict(endereco=BASE, tamanho=RESERVA_TAM, hex=reserva.hex(),
+                          sha256=hashlib.sha256(reserva).hexdigest()),
+                     dict(endereco=SAIDA, tamanho=4, hex=saida.hex(),
+                          sha256=hashlib.sha256(saida).hexdigest())])
+        self.originais = {BASE: reserva, SAIDA: saida}
+        with self._caminho_backup().open("x", encoding="utf8") as arq:
+            json.dump(self.backup, arq)
+        # Só instala sobre região reservada no estado esperado; dado
+        # desconhecido não é sobrescrito.
+        exigir(saida == self.original, f"chamada da mão indisponível em {SAIDA:08X}")
+        exigir(reserva == bytes(RESERVA_TAM),
+               f"reserva do item fora do estado esperado em {BASE:08X}")
+        # Transação: cada região é registrada antes da tentativa de escrita e
+        # confirmada por releitura; qualquer falha — inclusive a mudança de PID
+        # antes da gravação — restaura as originais em ordem reversa.
+        iniciadas = []
+        try:
+            for endereco, dados in ((BASE, self.codigo), (SAIDA, self.desvio)):
+                iniciadas.append(endereco)
+                self._gravar_verificado(endereco, dados)
+        except Exception as erro:
+            self._reverter(iniciadas, erro)
+            raise
         self.instalada = True
-        self.gravar(BASE, self.codigo)
-        self.gravar(SAIDA, self.desvio)
         return monitor[:416]+self.desvio+monitor[420:]
 
+    def _reverter(self, iniciadas, erro):
+        """Restaura as regiões iniciadas em ordem reversa e confirma por releitura.
+
+        Endereços sem confirmação ficam registrados em `pendentes` e o backup
+        é preservado para nova tentativa.
+        """
+        falhas = []
+        for endereco in reversed(iniciadas):
+            try:
+                self._gravar_verificado(endereco, self.originais[endereco])
+            except Exception:
+                falhas.append(endereco)
+        if falhas:
+            self.pendentes = falhas
+            raise RuntimeError("rollback da mão não confirmado em "
+                               + ", ".join(f"{e:08X}" for e in falhas)) from erro
+        self.pendentes = []
+
     def restaurar(self):
-        if not self.instalada:
+        if not (self.instalada or self.pendentes):
             return
         d = self.c.d
-        exigir(d.read_bytes(SAIDA, 4) in (self.original, self.desvio)
-               and d.read_bytes(BASE, 496) in (bytes(496), self.codigo), "rotina da mão alterada")
-        self.gravar(SAIDA, self.original)
-        self.gravar(BASE, bytes(512))
-        self.c.log("mao_restaurada", etapa=self.etapa, estado=self.fase)
+        self._pid()
+        self._conferir_backup()
+        # Não sobrescrever região desconhecida ou pertencente a outra operação.
+        atual = bytes(d.read_bytes(BASE, RESERVA_TAM))
+        desvio = bytes(d.read_bytes(SAIDA, 4))
+        exigir(len(atual) == RESERVA_TAM and len(desvio) == 4,
+               "leitura incompleta da área da mão")
+        exigir(desvio in (self.original, self.desvio),
+               f"desvio da mão alterado em {SAIDA:08X}")
+        exigir(atual[:CODIGO_TAM] in (self.originais[BASE][:CODIGO_TAM], self.codigo),
+               f"rotina da mão alterada em {BASE:08X}")
+        exigir(_comandos_conhecidos(atual[CODIGO_TAM:]),
+               f"comandos da mão alterados em {CMD:08X}")
+        # Primeiro o desvio da chamada. Se ele falhar, a reserva fica com o
+        # código instalado intacto: nenhum salto pendurado em código zero.
+        falhas = []
+        try:
+            self._gravar_verificado(SAIDA, self.original)
+        except Exception:
+            falhas.append(SAIDA)
+        if not falhas:
+            try:
+                self._gravar_verificado(BASE, self.originais[BASE])
+            except Exception:
+                falhas.append(BASE)
+        else:
+            falhas.append(BASE)
+        if falhas:
+            self.pendentes = falhas
+            raise RuntimeError("restauração da mão não confirmada em "
+                               + ", ".join(f"{e:08X}" for e in falhas))
+        self.pendentes = []
         self.instalada = False
+        self.c.log("mao_restaurada", etapa=self.etapa, estado=self.fase)
 
     def atualizar(self, presente, *, motivo, seq):
         ler = self.ler

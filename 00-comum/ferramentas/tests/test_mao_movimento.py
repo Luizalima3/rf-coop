@@ -1,7 +1,10 @@
 from pathlib import Path
+import hashlib
+import json
 import sys
 import socket
 import struct
+from types import SimpleNamespace as NS
 
 import pytest
 
@@ -299,3 +302,332 @@ def test_leituras_opostas_sem_forcar_item():
     logs[0][0]["real"] = 1
     with pytest.raises(RuntimeError):
         m.conferir_dupla(logs, False)
+
+
+# --- EV-143. Transação e recuperação integral da região da mão (memória falsa).
+
+PID_FALSO = 7
+CODIGO_FALSO = bytes((0xA0 + i) % 256 for i in range(496))
+
+
+def _desvio_original():
+    return struct.pack(">I", m.mq.mot._branch(m.SAIDA, m.item.FUNCOES["atualizar"]))
+
+
+def _monitor_falso():
+    return bytes(416) + _desvio_original() + bytes(60)
+
+
+class MemoriaFalsa:
+    """Depurador falso com falhas injetáveis; registra toda escrita tentada.
+
+    `falhas[endereco]` é uma fila única por endereço: "total" recusa a escrita
+    sem gravar; ("parcial", n) grava n bytes e falha; ("sujeira", dados) grava
+    o pedido e sobrescreve a região sem lançar exceção — a confirmação só vem
+    da releitura.
+    """
+
+    def __init__(self, pid=PID_FALSO):
+        self.pid = pid
+        self.regioes = {}
+        self.escritas = []
+        self.falhas = {}
+        self.ao_escrever = None
+
+    def get_pid(self):
+        return self.pid
+
+    def _alvo(self, endereco):
+        for inicio, dados in self.regioes.items():
+            if inicio <= endereco < inicio + len(dados):
+                return inicio, dados
+        return None, None
+
+    def _aplicar(self, endereco, dados):
+        inicio, reg = self._alvo(endereco)
+        if reg is None:
+            self.regioes[endereco] = bytearray(dados)
+        else:
+            reg[endereco - inicio:endereco - inicio + len(dados)] = dados
+
+    def read_bytes(self, endereco, n):
+        inicio, dados = self._alvo(endereco)
+        if dados is None:
+            return bytes(n)
+        return bytes(dados[endereco - inicio:endereco - inicio + n])
+
+    def write_bytes(self, endereco, dados):
+        dados = bytes(dados)
+        self.escritas.append((endereco, dados))
+        if self.ao_escrever is not None:
+            self.ao_escrever(endereco, dados)
+        fila = self.falhas.get(endereco)
+        if fila:
+            falha = fila.pop(0)
+            if falha == "total":
+                raise OSError(f"escrita bloqueada em {endereco:08X}")
+            if falha[0] == "parcial":
+                self._aplicar(endereco, dados[:falha[1]])
+                raise OSError(f"escrita parcial em {endereco:08X}")
+            self._aplicar(endereco, dados)
+            self._aplicar(endereco, falha[1])
+            return
+        self._aplicar(endereco, dados)
+
+
+def _memoria_pronta(pid=PID_FALSO):
+    memoria = MemoriaFalsa(pid)
+    memoria.regioes[m.item.BASE] = bytearray(512)   # motion em 0x80800600
+    memoria.regioes[m.BASE] = bytearray(512)        # item em 0x80800800
+    memoria.regioes[m.item.BASE][416:420] = _desvio_original()
+    return memoria
+
+
+def _mao_falsa(tmp_path, memoria, monkeypatch, etapa=0):
+    monkeypatch.setattr(m, "codigo_item", lambda destino: CODIGO_FALSO)
+    monitor = _monitor_falso()
+    if etapa:
+        chave = (etapa, *(m.obj.mao.EXTERIOR if etapa == 1 else m.obj.mao.RETORNO))
+        monkeypatch.setattr(m.mq, "VARIANTE_REENCONTRO",
+                            {chave: hashlib.sha256(monitor).hexdigest()})
+    else:
+        monkeypatch.setattr(m.mq, "SHA_MONITOR", hashlib.sha256(monitor).hexdigest())
+    eventos = []
+    controle = NS(d=memoria, pid=memoria.pid, token=5, conferir=lambda: None,
+                  log=lambda tipo, **dados: eventos.append(dict(tipo=tipo, **dados)))
+    return m.MaoMovimento(controle, None, tmp_path, etapa, False), eventos, monitor
+
+
+def _backup_gravado(tmp_path, etapa=0):
+    caminho = tmp_path / f"backup_movimento{etapa}.json"
+    assert caminho.is_file(), "o backup deve ser preservado"
+    dados = json.loads(caminho.read_text(encoding="utf8"))
+    assert dados["pid"] == PID_FALSO
+    for regiao in dados["regioes"]:
+        bruto = bytes.fromhex(regiao["hex"])
+        assert len(bruto) == regiao["tamanho"]
+        assert hashlib.sha256(bruto).hexdigest() == regiao["sha256"]
+    return dados
+
+
+def _autorizadas(endereco):
+    return m.SAIDA <= endereco < m.SAIDA + 4 or m.BASE <= endereco < m.BASE + 512
+
+
+def test_instalacao_e_restauracao_completas(tmp_path, monkeypatch):
+    memoria = _memoria_pronta()
+    mao, eventos, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    devolvido = mao.instalar(monitor)
+    assert mao.instalada and not mao.pendentes
+    assert devolvido == monitor[:416] + mao.desvio + monitor[420:]
+    assert memoria.regioes[m.BASE][:m.CODIGO_TAM] == CODIGO_FALSO
+    assert memoria.regioes[m.item.BASE][416:420] == mao.desvio
+    _backup_gravado(tmp_path)
+    mao.restaurar()
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+    assert any(e["tipo"] == "mao_restaurada" for e in eventos)
+
+
+def test_instalacao_na_variante_de_reencontro(tmp_path, monkeypatch):
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch, etapa=1)
+    assert mao.destino == m.obj.mao.EXTERIOR
+    mao.instalar(monitor)
+    assert mao.instalada
+    mao.restaurar()
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+
+
+def test_escrita_da_rotina_falha_antes_de_qualquer_byte(tmp_path, monkeypatch):
+    """Cenário 1: falha antes de qualquer byte; nenhum falso sucesso."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    memoria.falhas[m.BASE] = ["total"]
+    with pytest.raises(OSError):
+        mao.instalar(monitor)
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+    _backup_gravado(tmp_path)
+    for endereco, _ in memoria.escritas:
+        assert _autorizadas(endereco)
+
+
+def test_escrita_da_rotina_falha_parcialmente(tmp_path, monkeypatch):
+    """Cenário 2: escrita parcial é revertida pela transação."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    memoria.falhas[m.BASE] = [("parcial", 137)]
+    with pytest.raises(OSError):
+        mao.instalar(monitor)
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    _backup_gravado(tmp_path)
+
+
+def test_escrita_do_desvio_falha(tmp_path, monkeypatch):
+    """Cenário 3: falha no desvio reverte código e desvio em ordem reversa."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    memoria.falhas[m.SAIDA] = ["total"]
+    with pytest.raises(OSError):
+        mao.instalar(monitor)
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+    # Instalação grava código e depois o desvio; o rollback inverte a ordem.
+    assert [e for e, _ in memoria.escritas] == [m.BASE, m.SAIDA, m.SAIDA, m.BASE]
+    _backup_gravado(tmp_path)
+
+
+def test_releitura_diverge_depois_da_instalacao(tmp_path, monkeypatch):
+    """Cenário 4: alteração externa posterior não é sobrescrita pela restauração."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    mao.instalar(monitor)
+    assert mao.instalada
+    memoria.regioes[m.BASE][200] ^= 0xFF
+    with pytest.raises(RuntimeError, match="rotina da mão alterada"):
+        mao.restaurar()
+    assert memoria.regioes[m.BASE][200] != CODIGO_FALSO[200]
+    assert mao.instalada and not mao.pendentes
+    _backup_gravado(tmp_path)
+
+
+def test_escrita_sem_excecao_mas_releitura_divergente(tmp_path, monkeypatch):
+    """A escrita só conta confirmada pela releitura, não pela ausência de erro."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    memoria.falhas[m.BASE] = [("sujeira", bytes([0xCC]) * 512)]
+    with pytest.raises(RuntimeError, match="escrita da mão divergente"):
+        mao.instalar(monitor)
+    # write_bytes não lançou exceção, mas a releitura divergiu: nenhum falso
+    # sucesso. O rollback confirmado devolveu a região ao estado original.
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+    _backup_gravado(tmp_path)
+
+
+def test_restauracao_do_desvio_falha(tmp_path, monkeypatch):
+    """Cenário 5: desvio irrecuperável mantém o código válido, sem salto pendurado."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    mao.instalar(monitor)
+    memoria.falhas[m.SAIDA] = ["total"]
+    with pytest.raises(RuntimeError, match="restauração da mão não confirmada"):
+        mao.restaurar()
+    assert mao.pendentes == [m.SAIDA, m.BASE]
+    assert mao.instalada
+    assert memoria.regioes[m.item.BASE][416:420] == mao.desvio
+    assert memoria.regioes[m.BASE][:m.CODIGO_TAM] == CODIGO_FALSO
+    _backup_gravado(tmp_path)
+
+
+def test_limpeza_da_reserva_falha_parcialmente(tmp_path, monkeypatch):
+    """Cenário 6: limpeza parcial do desvio restaurado reporta o endereço."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    mao.instalar(monitor)
+    memoria.falhas[m.BASE] = [("parcial", 200)]
+    with pytest.raises(RuntimeError, match="restauração da mão não confirmada"):
+        mao.restaurar()
+    assert mao.pendentes == [m.BASE]
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+    assert memoria.regioes[m.BASE][:200] == bytes(200)
+    assert memoria.regioes[m.BASE][200:m.CODIGO_TAM] == CODIGO_FALSO[200:]
+    _backup_gravado(tmp_path)
+
+
+def test_pid_muda_durante_operacao(tmp_path, monkeypatch):
+    """Cenário 7: PID alterado impõe falha explícita; nova tentativa recupera."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+
+    def mudar_pid(endereco, _dados):
+        if endereco == m.BASE:
+            memoria.pid += 1
+
+    memoria.ao_escrever = mudar_pid
+    with pytest.raises(RuntimeError, match="rollback da mão não confirmado"):
+        mao.instalar(monitor)
+    assert not mao.instalada
+    assert mao.pendentes == [m.SAIDA, m.BASE]
+    _backup_gravado(tmp_path)
+    memoria.pid = PID_FALSO
+    memoria.ao_escrever = None
+    mao.restaurar()
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+
+
+def test_recuperacao_recusa_pid_divergente(tmp_path, monkeypatch):
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    mao.instalar(monitor)
+    memoria.pid += 1
+    with pytest.raises(RuntimeError, match="PID da mão mudou"):
+        mao.restaurar()
+    assert mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE][:m.CODIGO_TAM] == CODIGO_FALSO
+    _backup_gravado(tmp_path)
+
+
+def test_regiao_com_dados_desconhecidos_antes_da_instalacao(tmp_path, monkeypatch):
+    """Cenário 8: dado desconhecido bloqueia a instalação sem qualquer escrita."""
+    memoria = _memoria_pronta()
+    memoria.regioes[m.BASE][40] = 0xAA
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    with pytest.raises(RuntimeError, match="reserva do item fora do estado esperado"):
+        mao.instalar(monitor)
+    assert memoria.escritas == []
+    assert memoria.regioes[m.BASE][40] == 0xAA
+    assert not mao.instalada and not mao.pendentes
+    dados = _backup_gravado(tmp_path)
+    assert dados["regioes"][0]["hex"] == memoria.regioes[m.BASE].hex()
+
+
+def test_segunda_tentativa_de_restauracao(tmp_path, monkeypatch):
+    """Cenário 9: falha transitória é recuperada; restauração confirmada não repete."""
+    memoria = _memoria_pronta()
+    mao, eventos, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    mao.instalar(monitor)
+    memoria.falhas[m.SAIDA] = ["total"]
+    with pytest.raises(RuntimeError):
+        mao.restaurar()
+    assert mao.pendentes == [m.SAIDA, m.BASE]
+    mao.restaurar()
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+    assert sum(e["tipo"] == "mao_restaurada" for e in eventos) == 1
+    escritas = len(memoria.escritas)
+    mao.restaurar()
+    assert len(memoria.escritas) == escritas
+
+
+@pytest.mark.parametrize("falha", ["codigo_total", "codigo_parcial", "desvio_total"])
+def test_rollback_completo_apos_falha_em_cada_etapa(tmp_path, monkeypatch, falha):
+    """Cenário 10: cada etapa falha devolve as duas regiões ao estado exato."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    if falha == "codigo_total":
+        memoria.falhas[m.BASE] = ["total"]
+    elif falha == "codigo_parcial":
+        memoria.falhas[m.BASE] = [("parcial", 137)]
+    else:
+        memoria.falhas[m.SAIDA] = ["total"]
+    with pytest.raises(OSError):
+        mao.instalar(monitor)
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+    dados = _backup_gravado(tmp_path)
+    assert dados["regioes"][0]["endereco"] == m.BASE and dados["regioes"][0]["tamanho"] == 512
+    assert dados["regioes"][1]["endereco"] == m.SAIDA and dados["regioes"][1]["tamanho"] == 4
+    for endereco, _ in memoria.escritas:
+        assert _autorizadas(endereco)

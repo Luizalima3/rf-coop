@@ -11,6 +11,8 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+**EV-143 · E4/E5 (C offline, P prova manual M → I)**. [Transação e recuperação integral da rotina visual remota](investigacao/COLETA_E_INVENTARIO.md#ev-143). A instalação da rotina da mão ficou transacional: captura integral da região do item (`0x80800800`, 512 bytes) e dos quatro bytes do desvio da chamada (`0x808007A0`) com PID, endereços, tamanhos e hashes antes da primeira escrita; cada escrita é confirmada por releitura; falha restaura as originais em ordem reversa e registra os endereços sem confirmação. A recuperação confere a assinatura e a propriedade do backup, restaura primeiro o desvio, não sobrescreve região desconhecida e preserva o backup. O rollback de `ensaio_motion_udp` e `sonda_reencontro` integra as duas reservas sem duplicar restaurações nem mascarar exceções. Dez cenários de falha e dois caminhos de sucesso cobertos com memória falsa (16 testes novos; suíte em **1.947 passed**). Sem execução do Dolphin; a prova manual M → I com o 127 real permanece pendente.
+
 **EV-142 · E4/E5 (D teste automático, P mão real)**. [Item na casa inicial](investigacao/COLETA_E_INVENTARIO.md#ev-142). M → I permite uma sessão de 120 s na casa sem porta. Na dupla automática, o mesmo objeto de teste 127 permaneceu vinculado pelos dois menus e acompanhou a corrida antes, entre e após as pausas. Abrir os menus em repouso. O zeramento da EV-32 era da área antiga. M → R conserva a rota separada da EV-141. A aparência e a troca do item real ainda precisam de validação manual.
 
 **EV-141 · E4/E5 (C offline, P dupla manual)**. [Mão na casa inicial](investigacao/COLETA_E_INVENTARIO.md#ev-141). M → R manual envia o estado da mão junto com a direção antes da porta e informa a recepção no console. O relatório compara a última leitura estável na casa com a primeira no exterior. A criação visual continua restrita às janelas de reencontro. Falta confirmar o 127 real no jogo.
@@ -264,7 +266,9 @@
   sessão preservada: **1.842 passed, 0 failed, 0 skipped** local
   (29/12/2026, `python -m pytest tests -q -rs` em `00-comum/ferramentas/`);
   CI verde no runner em run `52616614531` (skips esperados de recursos
-  proprietários/toolchain, não falhas).
+  proprietários/toolchain, não falhas). Após as EV-131..EV-143 e a transação
+  da rotina da mão (EV-143), na árvore de trabalho sobre `ef5d858c`
+  (30/12/2026): **1.947 passed, 0 failed, 0 skipped** no mesmo comando.
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado

@@ -469,11 +469,21 @@ def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conduca
                     ponto_chamada(rsp, False, log, delta=True)
             finally:
                 if backup is not None:
-                    try:
-                        if mao:
+                    # Mão e monitor têm reservas e backups próprios: cada um é
+                    # restaurado e confirmado separadamente, sem mascarar falhas.
+                    pendencias = []
+                    if mao:
+                        try:
                             mao.restaurar()
-                    finally:
+                        except Exception as erro:
+                            pendencias.append(f"mao: {erro!r}")
+                    try:
                         mq.restaurar(d, backup)
+                    except Exception as erro:
+                        pendencias.append(f"motion: {erro!r}")
+                    if pendencias:
+                        log("rollback_parcial", etapa=etapa, pendencias=pendencias)
+                        raise RuntimeError("restauracao nao confirmada: " + "; ".join(pendencias))
                     log("aplicacao_restaurada", etapa=etapa)
                     if getattr(conducao, "ciclo", False):
                         for entrada in (mq.CHAMADA, *mq.GUARDAS):
