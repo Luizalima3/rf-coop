@@ -11,7 +11,7 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
-**EV-144 · E4/E5 (C offline, P prova manual M → I)**. [Recuperação de falhas parciais e retomada por backup](investigacao/COLETA_E_INVENTARIO.md#ev-144). A recuperação da região da mão passou a atribuir estados mistos byte a byte contra {original, código instalado}: uma limpeza parcial agora é reconhecida como da própria rotina e concluída na tentativa seguinte, enquanto dado estranho continua recusado (fail-closed). O desvio de chamada também é avaliado byte a byte. A confirmação de escrita exige o PID ainda válido entre a escrita e a releitura. Nova instância retoma a recuperação pelo JSON persistido (`retomar_backup`), com conferência de PID, hashes, endereços e tamanhos. Seis testes novos de falha parcial e retomada (suíte em **1.953 passed**); CI atual do runner: run #73. Sem execução do Dolphin; a prova manual M → I com o 127 real permanece pendente.
+**EV-144 · E4/E5 (C offline, P prova manual M → I)**. [Recuperação de falhas parciais e retomada por backup](investigacao/COLETA_E_INVENTARIO.md#ev-144). A recuperação da região da mão passou a atribuir estados mistos byte a byte contra {original, código instalado}: uma limpeza parcial agora é reconhecida como da própria rotina e concluída na tentativa seguinte, enquanto dado estranho continua recusado (fail-closed). O desvio de chamada também é avaliado byte a byte. A confirmação de escrita exige o PID ainda válido entre a escrita e a releitura. Nova instância retoma a recuperação pelo JSON persistido (`retomar_backup`), com conferência de PID, hashes, endereços e tamanhos — o SHA-256 é conferência de integridade contra dano acidental, não autenticação de origem. Seis testes novos de falha parcial e retomada (suíte em **1.953 passed**). CI #74 verde em `f82af20f`; a recuperação transacional está encerrada como concluída offline, sem nova EV para aperfeiçoar a mesma rotina. A próxima prioridade funcional é a reutilização segura do slot 5 (E4/B3). Sem execução do Dolphin; a prova manual M → I com o 127 real permanece pendente.
 
 **EV-143 · E4/E5 (C offline, P prova manual M → I)**. [Transação e recuperação integral da rotina visual remota](investigacao/COLETA_E_INVENTARIO.md#ev-143). A instalação da rotina da mão ficou transacional: captura integral da região do item (`0x80800800`, 512 bytes) e dos quatro bytes do desvio da chamada (`0x808007A0`) com PID, endereços, tamanhos e hashes antes da primeira escrita; cada escrita é confirmada por releitura; falha restaura as originais em ordem reversa e registra os endereços sem confirmação. A recuperação confere a assinatura e a propriedade do backup, restaura primeiro o desvio, não sobrescreve região desconhecida e preserva o backup. O rollback de `ensaio_motion_udp` e `sonda_reencontro` integra as duas reservas sem duplicar restaurações nem mascarar exceções. Dez cenários de falha e dois caminhos de sucesso cobertos com memória falsa (16 testes novos; suíte em **1.947 passed**). Sem execução do Dolphin; a prova manual M → I com o 127 real permanece pendente.
 
@@ -270,9 +270,9 @@
   CI verde no runner em run `52616614531` (skips esperados de recursos
   proprietários/toolchain, não falhas). Após as EV-131..EV-144, a transação
   da rotina da mão (EV-143) e a recuperação de falhas parciais com retomada
-  por backup (EV-144), na árvore de trabalho sobre `f89f31a6`
+  por backup (EV-144), no commit `f82af20f`
   (30/12/2026): **1.953 passed, 0 failed, 0 skipped** no mesmo comando;
-  CI atual do runner: run #73.
+  CI #74 verde no runner sobre o mesmo commit.
 - **O que já está demonstrado (provas automatizadas e isoladas):**
   - **Transporte e delta (T92/T93, E2/EV-05c, EV-18):** sessão RFCP e guardas
     fail-closed; condução delta em 1 instância (EV-04); E2E delta automatizado

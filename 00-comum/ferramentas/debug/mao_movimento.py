@@ -175,7 +175,10 @@ class MaoMovimento:
     def _ler_backup(self):
         """Lê o backup persistido e confere estrutura, endereços, tamanhos e
         hashes — a mesma conferência vale para a instância que instalou e para
-        a retomada em nova instância."""
+        a retomada em nova instância. Os hashes detectam dano acidental, mas
+        não autenticam a origem: quem alterar os bytes e o hash juntos produz
+        um arquivo internamente consistente. Este mecanismo é conferência de
+        integridade, não autenticação criptográfica."""
         try:
             dados = json.loads(self._caminho_backup().read_text(encoding="utf8"))
             regioes = dados["regioes"]
