@@ -1,4 +1,14 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-126
+# Coleta e inventário | EV-38 e EV-69 a EV-127
+
+## EV-127
+
+### E5/B4 · Roteiro de alocação pelos três ramos do pool
+
+Hipótese do §6. A seleção de allocator no corpo de criação (`0x8006BA5C`) é decidível pelos words vivos do descritor do pool. Critério: cada ramo com função e argumentos lidos nas instruções.
+
+**Ramos.** Com `pool` de `0x8006BB94` (`0x80468DA8`): se `pool+0x10 != 0`, chama `0x80040DB8(seletor=*(pool+0), 184, *(pool+0xC), pool+0x18)`; senão, se `pool+0x20 != 0`, chama `0x80094E80(pool+36, 32, 184)`; senão, `0x80040CD8` com os mesmos argumentos do primeiro. Nos s05 de referência `+0x10=0` e `+0x20=1`, ou seja, o ramo do meio está ativo.
+
+**Implementação.** `roteiro_alocacao(ler)` em [objeto_remoto_s05.py](../../ferramentas/debug/objeto_remoto_s05.py) replica a seleção sobre os words atuais e devolve `(função, argumentos)` sem chamar nada. Os três ramos estão cobertos por teste com pool falso. Suíte offline com **1.856 aprovações**; nenhuma alocação foi feita.
 
 ## EV-126
 
