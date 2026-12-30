@@ -243,6 +243,46 @@ def medir_menu(log):
                 menu_retomadas=retomadas)
 
 
+def medir_item_casa(log, origem):
+    """Prova automática com um único 127 atravessando os dois menus."""
+    menus = medir_menu(log)
+    exigir(len(menus["menu_retomadas"]) == 2, "faltam duas retomadas independentes")
+    inicio = unico(log, "mao_vinculada")
+    painel = unico(log, "mao_painel")
+    fim = unico(log, "mao_retirada")
+    restaurada = unico(log, "mao_restaurada")
+    exigir(inicio["objeto"] == painel["objeto"] == fim["objeto"] and painel["estado"] == 2
+           and inicio["tempo"] < painel["tempo"] < fim["tempo"] < restaurada["tempo"]
+           and restaurada["estado"] == 0 and fim["motivo"] == "vazia", "ciclo da casa incompleto")
+    tx = {e["seq"]: e for e in eventos(origem, "tx")}
+    recebidos = {}
+    for e in eventos(log, "mao_casa_rx"):
+        s = e["seq"]
+        exigir(s in tx and e["teste"] and s not in recebidos
+               and (tx[s]["frame"], tx[s]["mao_local"], tx[s]["simular"]) ==
+               (e["quadro"], e["valor"], e["simular"]), "origem do item divergente")
+        recebidos[s] = e["simular"]
+    exigir(recebidos[inicio["seq"]] and not recebidos[fim["seq"]], "sinal de teste divergente")
+    corridas = [set(), set(), set()]
+    janela = 0
+    livre = False
+    for e in log:
+        if e["tipo"] == "estado_mundo":
+            livre = e["mundo"] == "livre"
+            if e["mundo"] == "menu":
+                janela += 1
+        if e["tipo"] != "mao_pose":
+            continue
+        exigir(livre and janela <= 2 and inicio["tempo"] <= e["tempo"] <= fim["tempo"]
+               and (e["objeto"], e["modelo"]) == (inicio["objeto"], inicio["modelo"]),
+               "objeto substituído ou atualizado em pausa")
+        if (e["motion"] == 12 and e["escala"] == [1.75]*3
+                and 0 <= e["erro_modelo"] <= .001 and 0 <= e["erro_objeto"] <= .001):
+            corridas[janela].add(e["quadro"])
+    exigir(all(len(c) >= 3 for c in corridas), "corrida insuficiente entre menus")
+    return dict(quadros_item_casa=list(map(len, corridas)), pacotes_mao=len(recebidos))
+
+
 def medir_relogio(log):
     from itertools import groupby
     backup = unico(log, "backup_relogio")
@@ -308,7 +348,7 @@ def verificar(logs):
     exigir(len(logs) == len(set(pids)) == 2, "PIDs")
     exigir(redes[0]["sessao"] == redes[1]["sessao"] != "", "sessao")
     for chave in ("combinado", "corte", "aproximar", "manual", "corrida", "acompanhar", "direcao",
-                  "sonda", "mundo", "evento_simulado", "menu", "alinhado", "relogio", "nivel1"):
+                  "sonda", "mundo", "evento_simulado", "menu", "alinhado", "relogio", "nivel1", "item_casa"):
         exigir(redes[0].get(chave, False) == redes[1].get(chave, False), chave)
     if redes[0].get("sonda"):
         exigir([r["sem_fala"] for r in redes] == [True, False], "controle A/B")
@@ -393,6 +433,8 @@ def verificar(logs):
                 resultados[-1].update(medir_direcao(log, origem))
         if rede.get("menu"):
             resultados[-1].update(medir_menu(log))
+        if rede.get("item_casa") and rede.get("corrida"):
+            resultados[-1].update(medir_item_casa(log, origem))
         if rede.get("relogio"):
             resultados[-1].update(medir_relogio(log))
     return resultados

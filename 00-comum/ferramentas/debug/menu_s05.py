@@ -10,7 +10,7 @@ LEGADO = bytes.fromhex("48314a18")
 NATIVO = bytes.fromhex("4bf70f65")
 
 
-def controles(tmp, lado, automatico=False):
+def controles(tmp, lado, automatico=False, *, mao=False):
     abrir, voltar = (("M", "N"), ("U", "O"))[lado]
     if automatico:
         inicio = 29 + lado * 43
@@ -20,7 +20,10 @@ def controles(tmp, lado, automatico=False):
     for nome, tecla in (("WiimoteNew.ini", "+"), ("GCPadNew.ini", "Start")):
         p = tmp/"Config"/nome
         texto = p.read_text(encoding="utf8")
-        for botao, valor in ((tecla, abrir), ("B", voltar)):
+        botoes = [(tecla, abrir), ("B", voltar)]
+        if mao and not automatico:
+            botoes.append(("A", ("V", "P")[lado]))
+        for botao, valor in botoes:
             padrao = r"^(Buttons/" + re.escape(botao) + r" = )$"
             texto, n = re.subn(padrao, lambda m: m[1]+valor, texto, count=1, flags=re.M)
             if n != 1:

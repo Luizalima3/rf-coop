@@ -45,7 +45,7 @@ class Comparacao:
 
 def comparar(ler, objeto, modelo, *, raiz_dono=0x929FC940):
     """Chamado apenas dentro da leitura que já validou identidade e lista."""
-    if raiz_dono not in (0x929FC940, mao.MODELO, mao.EXTERIOR[1]):
+    if raiz_dono not in (0x929FC940, mao.MODELO, mao.EXTERIOR[1], mao.RETORNO[1]):
         raise ValueError("raiz do dono desconhecida")
     no = mao._no(ler, raiz_dono)
     matriz = _floats(ler, no, 12)

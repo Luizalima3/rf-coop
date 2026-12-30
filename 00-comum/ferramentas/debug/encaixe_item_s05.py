@@ -13,6 +13,7 @@ JOGADOR = 0x929E48E0
 PARCEIRO = 0x929E8CE0
 MODELO = 0x92A07FC0
 EXTERIOR = (2, 0x92A01F80)
+RETORNO = (12, 0x92A020C0)
 
 
 @dataclass(frozen=True)
@@ -78,7 +79,7 @@ def projetar(ler, sinal, *, destino=None):
     if any(type(sinal[k]) is not int for k in ("codigo", "quantidade", "atributo")):
         return None
     try:
-        if destino not in (None, EXTERIOR):
+        if destino not in (None, EXTERIOR, RETORNO):
             return None
         cena, modelo = destino or (12, MODELO)
         inicio = _identidade(ler)

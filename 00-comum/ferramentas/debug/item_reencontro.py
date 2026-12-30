@@ -15,10 +15,10 @@ PACOTE = struct.Struct(">16sBBI4s")
 
 def variante(codigo, destino):
     """Só as duas comparações do item mudam. Não aceita endereços recebidos."""
-    exigir(destino == obj.mao.EXTERIOR and hashlib.sha256(codigo).hexdigest() == item.SHA_ITEM,
+    exigir(destino in (obj.mao.EXTERIOR, obj.mao.RETORNO) and hashlib.sha256(codigo).hexdigest() == item.SHA_ITEM,
            "destino ou rotina não reconhecidos")
     dados = bytearray(codigo)
-    for off, antes, depois in ((52, 0x61297FC0, 0x61291F80), (72, 0x2C08000C, 0x2C080002)):
+    for off, antes, depois in ((52, 0x61297FC0, 0x61290000 | (destino[1] & 0xffff)), (72, 0x2C08000C, 0x2C080000 | destino[0])):
         exigir(struct.unpack_from(">I", dados, off)[0] == antes, "comparação divergente")
         struct.pack_into(">I", dados, off, depois)
     return bytes(dados)
@@ -71,7 +71,7 @@ def parada_confirmada(inicio, quadro, xyz):
 def executar_item(proc, d, sl, rsp, saida, canal, lado, cena, raiz, modo, log, aviso):
     ler = sl.u32
     destino = (cena, raiz)
-    exigir(proc.poll() is None and proc.pid == d.get_pid() and destino == obj.mao.EXTERIOR,
+    exigir(proc.poll() is None and proc.pid == d.get_pid() and destino in (obj.mao.EXTERIOR, obj.mao.RETORNO),
            "PID ou área inválida")
     log("identidade_item", dados=[hex(n) for n in obj.mao._identidade(ler)],
         esperado=hex(raiz), alocacao=obj.roteiro_alocacao(ler),
@@ -81,15 +81,18 @@ def executar_item(proc, d, sl, rsp, saida, canal, lado, cena, raiz, modo, log, a
         reserva=d.read_bytes(item.BASE, 512) == bytes(512))
     no = obj.mao._no(ler, raiz)
     log("encaixe", no=hex(no))
-    exigir(no == 0x92A02268, "encaixe divergente")
+    exigir(no - raiz == 0x92A02268 - obj.mao.EXTERIOR[1], "encaixe divergente")
     exigir(modo in ("teste", "manual", "medir"), "modo divergente")
     if modo != "medir":
         codigo = variante(item.montar(), destino)
         local = bytes.fromhex("007f0101") if modo == "teste" else mao_local(ler)
         sinal = trocar(canal, lado, destino, local)
-        log("recebido_item", origem=1-lado, sintetico=modo == "teste", presente=sinal)
-    if modo != "medir" and sinal:
-        pasta = saida/f"item{lado}"
+        log("recebido_item", cena=cena, raiz=hex(raiz), origem=1-lado, sintetico=modo == "teste", presente=sinal)
+    # A prova automática conserva o controle positivo estático da EV-136.
+    # Na partida a janela contínua é a única responsável pela criação.
+    continuo = modo == "manual" and getattr(canal, "mao_movimento", False)
+    if modo != "medir" and sinal and not continuo:
+        pasta = saida/(f"item{lado}" if cena == 2 else f"item_retorno{lado}")
         pasta.mkdir()
         receptor = DestinoItem()
         exigir(receptor.observar_visor(dict(sessao=canal.sessoes[1-lado].hex(), seq=1,
@@ -98,7 +101,7 @@ def executar_item(proc, d, sl, rsp, saida, canal, lado, cena, raiz, modo, log, a
         exigir(d.read_bytes(item.BASE, 512) == bytes(512) and ler(item.mq.CHAMADA) == item.mq.ORIGINAL,
                "reversão do item divergente")
     canal.barreira.wait(20)
-    log("item_conferido", modo=modo)
+    log("item_conferido", cena=cena, modo=modo, continuo=continuo)
     return aviso
 
 
@@ -187,8 +190,9 @@ def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False, e
     aviso = item.pausa.confirmar_pausa(rsp, log, lambda: sl.u32(obj.mao.FRAME))
     if etapa == 2:
         exigir(raiz == sl.u32(obj.DONO+112) == 0x92A020C0, "modelo de retorno divergente")
-        return aviso
-    return executar_item(proc, d, sl, rsp, pasta, canal, lado, 2, raiz,
+        if not getattr(canal, "item_retorno", False):
+            return aviso
+    return executar_item(proc, d, sl, rsp, pasta, canal, lado, cena, raiz,
                          "teste" if sintetico else "manual", log, aviso)
 
 
@@ -196,17 +200,25 @@ def controlar_area(d, sl, rsp, canal, lado, log, aviso, etapa=1):
     """Uma janela por geração, sempre com novos sockets, token e backups."""
     import secrets
     from sonda_reencontro import ConducaoExterior, areas, medir
-    cena, raiz = {1: obj.mao.EXTERIOR, 2: (12, 0x92A020C0)}[etapa]
+    cena, raiz = {1: obj.mao.EXTERIOR, 2: obj.mao.RETORNO}[etapa]
     exigir(aviso and d.get_pid() == sl.pid and all(areas(d).values()), "área ocupada após restauração")
     token = secrets.randbelow(0xfffffffe)+1
     controle = ConducaoExterior(d, rsp, token, log, recuperar_curva=True)
     controle.ciclo = controle.apos_item = controle.pausada = True
     controle.aviso = aviso
     controle.sem_parada = True
+    if getattr(canal, "mao_movimento", False):
+        from mao_movimento import MaoMovimento
+        controle.mao = MaoMovimento(controle, sl, canal.pasta_mao, etapa, canal.teste)
     canal.barreira.wait()
     print(f"P{lado+1} - Movimento por 35 segundos. Evite portas, menus e interacoes.", flush=True)
-    medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=d, token=token, rsp=rsp,
-          prazo=time.monotonic()+45, observar=True, combinado=controle)
+    canal.pausa_controle = None
+    try:
+        medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=d, token=token, rsp=rsp,
+              prazo=time.monotonic()+45, observar=True, combinado=controle)
+    finally:
+        if controle.pausada:
+            canal.pausa_controle = controle.aviso
     exigir(controle.pausada and controle.aviso and all(areas(d).values()),
            "restauração incompleta após condução")
     log("controle_restaurado", etapa=etapa, cena=cena)
@@ -218,6 +230,9 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
     import json
     from ensaio_exterior import modo, jogo
     import area_item_s05 as area
+    if getattr(canal, "mao_movimento", False):
+        canal.pasta_mao = pasta / f"mao{lado}"
+        canal.pasta_mao.mkdir()
 
     backup = None
     aviso = None
@@ -250,6 +265,7 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
                   "e pare. Nao abra menus.", flush=True)
             item.pausa.retomar_janela(rsp, log, aviso)
             aviso = None
+            canal.pausa_controle = None
             inicio_area = reencontrar(proc, d, sl, rsp, pasta, canal, lado, log,
                                       sintetico=canal.teste, etapa=2)
             aviso = controlar_area(d, sl, rsp, canal, lado, log, inicio_area, etapa=2)
@@ -259,6 +275,7 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
         raise
     finally:
         if backup:
+            aviso = aviso or getattr(canal, "pausa_controle", None)
             if not aviso:
                 aviso = item.pausa.confirmar_pausa(rsp, log, lambda: sl.u32(obj.mao.FRAME))
             pc = int(aviso.split("40:")[1][:8], 16)
@@ -268,7 +285,7 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
             area.conferir_backup(d, backup, log, "saida_m")
 
 
-def conferir_prova_m(eventos, lado):
+def conferir_prova_m(eventos, lado, *, item_retorno=False):
     """Recusar um registro incompleto, fora de ordem ou de outra rota."""
     sequencia = iter(eventos)
     def obter(tipo):
@@ -281,29 +298,42 @@ def conferir_prova_m(eventos, lado):
     obter("rollback_ok")
     obter("rollback_delta")
     obter("protegido")
-    encontro = obter("encontro")
-    ativo = obter("par_ativo")
-    exigir(encontro["cena"] == 2, "destino divergente")
-    exigir(ativo["raiz"] == hex(obj.mao.EXTERIOR[1]), "modelo divergente")
-    exigir(ativo.get("alinhado") is True and encontro.get("remoto")
-           and ativo.get("parceiro") == encontro["remoto"], "posição de recriação divergente")
-    recebido = obter("recebido_item")
-    exigir(recebido["origem"] == 1-lado and recebido["sintetico"] and recebido["presente"],
-           "sinal de prova ausente")
-    chave = None
-    quadro = 0
-    for _ in range(2):
-        amostra = obter("amostra")
-        pose = obter("pose")
-        atual = (amostra["objeto"], amostra["auxiliar"], pose["modelo"], pose["no"])
-        exigir(amostra["estado"] == 2 and amostra["quadro"] > quadro and chave in (None, atual)
-               and pose["escala"] == [1.75]*3 and 0 <= pose["erro_objeto"] <= .001
-               and 0 <= pose["erro_modelo"] <= .001, "pose ou objeto divergente")
-        chave, quadro = atual, amostra["quadro"]
-    exigir(obter("amostra")["estado"] == 4 and obter("retirada")["registros_iguais"],
-           "retirada incompleta")
-    exigir(obter("restaurado")["reserva"] == 512 and obter("item_conferido")["modo"] == "teste",
-           "restauração do item incompleta")
+    def conferir_area(cena, raiz):
+        encontro = obter("encontro")
+        ativo = obter("par_ativo")
+        exigir(encontro["cena"] == cena, "destino divergente")
+        exigir(ativo.get("cena", cena) == cena and ativo["raiz"] == hex(raiz), "modelo divergente")
+        exigir(ativo.get("alinhado") is True and encontro.get("remoto")
+               and ativo.get("parceiro") == encontro["remoto"], "posição de recriação divergente")
+        recebido = obter("recebido_item")
+        exigir(recebido["origem"] == 1-lado and recebido["sintetico"] and recebido["presente"],
+               "sinal de prova ausente")
+        if item_retorno:
+            exigir((recebido.get("cena"), recebido.get("raiz")) == (cena, hex(raiz)),
+                   "sinal de retorno divergente")
+        chave = None
+        quadro = 0
+        for _ in range(2):
+            amostra = obter("amostra")
+            pose = obter("pose")
+            atual = (amostra["objeto"], amostra["auxiliar"], pose["modelo"], pose["no"])
+            exigir(amostra["estado"] == 2 and amostra["quadro"] > quadro and chave in (None, atual)
+                   and pose["escala"] == [1.75]*3 and 0 <= pose["erro_objeto"] <= .001
+                   and 0 <= pose["erro_modelo"] <= .001, "pose ou objeto divergente")
+            chave, quadro = atual, amostra["quadro"]
+        exigir(obter("amostra")["estado"] == 4 and obter("retirada")["registros_iguais"],
+               "retirada incompleta")
+        reserva = obter("restaurado")["reserva"]
+        fim_item = obter("item_conferido")
+        exigir(reserva == 512 and fim_item["modo"] == "teste"
+               and (not item_retorno or fim_item.get("cena") == cena),
+               "restauração do item incompleta")
+
+    conferir_area(*obj.mao.EXTERIOR)
+    if item_retorno:
+        exigir(obter("controle_restaurado")["etapa"] == 1, "exterior ainda ativo")
+        conferir_area(*obj.mao.RETORNO)
+        exigir(obter("controle_restaurado")["etapa"] == 2, "retorno ainda ativo")
     restaurado = obter("reversao")
     fim = obter("fim")
     exigir(restaurado["origem"] == "saida_m" and restaurado["regioes"] == 3

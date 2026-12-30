@@ -39,6 +39,13 @@ class Amostra:
     palavras: dict
 
 
+def retirada_compativel(palavra, jogador, acao, pendente):
+    return ((acao == 0x11 or pendente == 0x11)
+            and acao in (0, 1, 0x11) and pendente in (0x11, 0x20)
+            and palavra(jogador + 0xA68) == 0 and palavra(jogador + 0xA6C) == 4
+            and all(palavra(jogador + offset) >> 16 == 0x2E8 for offset in (0xA4C, 0xA50)))
+
+
 def capturar(sl):
     """Descarta leituras incompletas e mudanças durante a amostragem."""
     mundo = mc.ler(sl)
@@ -69,9 +76,7 @@ def capturar(sl):
         if raiz != 0x929FC940:
             return None
         if acao == 0x11 or pendente == 0x11:
-            if (acao not in (0, 1, 0x11) or pendente not in (0x11, 0x20)
-                    or palavra(jogador + 0xA68) or palavra(jogador + 0xA6C) != 4
-                    or any(palavra(jogador + offset) >> 16 != 0x2E8 for offset in (0xA4C, 0xA50))):
+            if not retirada_compativel(palavra, jogador, acao, pendente):
                 return None
             objeto = palavra(jogador + 0xA48)
             if objeto:
@@ -271,6 +276,37 @@ class Sequencia:
             self.troca_b = None
         self.janela.clear()
         return f"{self.rotulos[i]} no quadro {a.quadro}: {a.mao}"
+
+
+class PreparacaoMao:
+    """Observação local antes da porta. Não transporta estado para a outra área."""
+    def __init__(self, log):
+        self.log = log
+        self.seq = Sequencia()
+        self.anterior = None
+
+    def observar(self, amostra):
+        if amostra and self.seq.ultimo and (
+                amostra.contexto != self.seq.ultimo.contexto or amostra.quadro < self.seq.ultimo.quadro):
+            self.anterior = None
+        self.seq.observar(amostra)
+        if not amostra or len(self.seq.janela) < 3 or amostra.mao == self.anterior:
+            return
+        self.anterior = amostra.mao
+        if amostra.mao == "candidato 007f0101":
+            self.seq.tentativa = Tentativa(amostra)
+            estado = "127"
+        elif amostra.mao == "sem vínculo":
+            estado = "vazia"
+            if self.seq.tentativa:
+                self.seq.guardar()
+                c = self.seq.conferencia
+                self.log("mochila_127", quadro=amostra.quadro, saldo=c.saldo,
+                         alteradas=c.alteradas, confirmado=c.resultado == TRANSFERENCIA_CONFIRMADA)
+        else:
+            estado = "outro"
+            self.seq.tentativa = None
+        self.log("mao_casa", quadro=amostra.quadro, estado=estado)
 
 
 def acompanhar(pid, segundos):

@@ -36,6 +36,51 @@ def limite_casa(sl, *, antecipar=False):
     return None
 
 
+class DirecaoMaoCasa(ep.pose_casa.DirecaoCasa):
+    """Recebe a mão e o ângulo juntos, sem instalar o objeto na área do menu."""
+    def __init__(self, teste=False):
+        super().__init__()
+        self.teste = teste
+        self.invalidar()
+
+    def invalidar(self):
+        self.seq = self.extra = self.ultimo = self.anunciado = None
+        self.estaveis = 0
+
+    def separar(self, pacote, *, v3=False):
+        from mao_movimento import separar
+        campos = separar(pacote, self.teste)
+        if campos is None:
+            return None
+        bruto, mao, simular = campos
+        base = ep.pose_casa.DirecaoCasa.separar(bruto, v3=v3)
+        if base is None:
+            return None
+        return base[0], (base[1], mao, simular)
+
+    def para(self, msg):
+        extra = super().para(msg)
+        return extra[0] if extra else None
+
+    def observar(self, msg, log):
+        if msg is None or self.para(msg) is None:
+            self.invalidar()
+            return
+        mao = self.extra[1]
+        if self.ultimo and msg.seq == self.ultimo[0]:
+            return
+        log("mao_casa_rx", seq=msg.seq, quadro=msg.frame, valor=mao, teste=self.teste,
+            simular=self.extra[2])
+        if not self.ultimo or mao != self.ultimo[2] or msg.frame < self.ultimo[1]:
+            self.estaveis = 1
+        elif msg.frame > self.ultimo[1]:
+            self.estaveis += 1
+        self.ultimo = msg.seq, msg.frame, mao
+        if self.estaveis == 3 and mao != self.anunciado:
+            log("mao_parceiro_casa", seq=msg.seq, quadro=msg.frame, valor=mao)
+            self.anunciado = mao
+
+
 class Lado:
     def __init__(self, lado, sessao, canal, peer, barreira):
         self.lado, self.sessao = lado, sessao
@@ -54,6 +99,8 @@ class Lado:
         self.simular_evento = False
         self.relogio = False
         self.nivel1 = False
+        self.item_casa = None
+        self.variante_mao = None
         self.delta = ep.ConducaoDelta()
 
     def controles(self):
@@ -70,8 +117,9 @@ class Lado:
                 teclas["Up"] += "+"+pulso(177 if self.lado == 0 else 181, 211, 2)
                 ida, volta = ("Left", "Right") if self.lado == 0 else ("Right", "Left")
                 # Separar antes da criação. Aguardar repouso antes de correr.
-                teclas[ida] += "+"+pulso(247, 248.25)+"+"+pulso(262, 264)
-                teclas[volta] += "+"+pulso(269, 270)
+                espera = 12 if getattr(self.mundos.encontro, "item_retorno", False) else 0
+                teclas[ida] += "+"+pulso(247, 248.25)+"+"+pulso(262+espera, 264+espera)
+                teclas[volta] += "+"+pulso(269+espera, 270+espera)
             return teclas
         if self.sonda:
             return dict.fromkeys(("Left", "Right", "Up", "Down"), "0")
@@ -83,6 +131,10 @@ class Lado:
         eixo = "sin(6.283185*timer(3))*0.8"
         if self.corrida:
             eixo = "sin(6.283185*timer(6))*8"
+            if getattr(self.mundos, "item_casa", False):
+                # Abrir cada painel já em repouso, sem congelar uma passada.
+                t = "timer(300)*300"
+                janela = f"({janela})*clamp((abs({t}-38)-13)*8,0,1)*clamp((abs({t}-81)-13)*8,0,1)"
         if self.nivel1:
             # Depois da fase alternada, corredores em sentidos opostos e paradas.
             tempo = "timer(300)*300"
@@ -94,16 +146,34 @@ class Lado:
         return {"Left": f"clamp(-{eixo},0,1)*{janela}",
                 "Right": f"clamp({eixo},0,1)*{janela}", "Up": "0", "Down": "0"}
 
+    def instalar_mao(self, d, proc, codigo, log):
+        from types import SimpleNamespace
+        from mao_movimento import MaoMovimento
+        def conferir():
+            exigir(proc.poll() is None and d.get_pid() == proc.pid
+                   and cave.u32(d, ep.CENA) == 12 and d.read_bytes(ep.MAPA, 1) == b"!"
+                   and cave.u32(d, NPC+112) == 0x92A07FC0
+                   and cave.validar_puppet(d) == (NPC, []), "identidade da casa perdida")
+        pasta = self.pasta/f"mao_casa{self.lado}"
+        pasta.mkdir()
+        controle = SimpleNamespace(d=d, pid=proc.pid, token=self.token, log=log, conferir=conferir)
+        self.item_casa = MaoMovimento(controle, None, pasta, 0, self.corrida)
+        self.variante_mao = (0, *self.item_casa.area)
+        return self.item_casa.instalar(codigo)
+
+    def monitor_ok(self):
+        return next(mq.divergencias(self.d, self.codigo, mao=self.variante_mao), None) is None
+
     def armar(self, d, proc, codigo):
         self.d, self.proc, self.codigo = d, proc, codigo
-        exigir(d.get_pid() == proc.pid and proc.poll() is None and mq.instalada(d, codigo)
+        exigir(d.get_pid() == proc.pid and proc.poll() is None and self.monitor_ok()
                and struct.unpack(">III", d.read_bytes(mq.TOKEN, 12)) == (self.token, 0, 0)
                and cave.u32(d, ep.FRAME) == 1502348, "carga inicial")
         self.anterior = 1502348
         self.armando = True
         self.fonte = ContinuidadeFonte(self.ler, proc.pid, self.sessao, self.lado)
         self.armando = False
-        self.destino = ep.DestinoMotion(d, NPC, monitor=True)
+        self.destino = ep.DestinoMotion(d, NPC, monitor=True, mao=self.variante_mao)
         self.barreira.wait(90)
 
     def ler(self):
@@ -111,7 +181,7 @@ class Lado:
         pid = self.proc.pid
         if self.armando:
             return InicioCargaS05(pid, self.sessao, self.lado, self.token)
-        if self.proc.poll() is not None or d.get_pid() != pid or not mq.instalada(d, self.codigo):
+        if self.proc.poll() is not None or d.get_pid() != pid or not self.monitor_ok():
             return None
         token, frame, eco = struct.unpack(">III", d.read_bytes(mq.TOKEN, 12))
         if (token != self.token or eco != token or frame < self.anterior or frame <= 1502348
@@ -125,12 +195,18 @@ class Lado:
 
     def rodar(self, log, *, manter_leitura=None):
         sl = ep.SessaoLeitura(pid=self.proc.pid)
+        if self.item_casa:
+            self.item_casa.ler = sl.u32
         if manter_leitura is not None:
             manter_leitura.callback(sl.fechar)
             self.leitura_area = sl
         try:
             self.barreira.wait(45)
-            self.transmitir(sl, log)
+            try:
+                self.transmitir(sl, log)
+            finally:
+                if self.item_casa:
+                    self.item_casa.encerrar()
         except Exception as erro:
             log("falha_ponte", erro=repr(erro), frame=sl.u32(ep.FRAME),
                 modo=sl.u32(mundo.MODO), divergencias=list(mq.divergencias(self.d, self.codigo)))
@@ -161,7 +237,7 @@ class Lado:
         inicio = time.monotonic()
         manual = self.parar is not None
         log("rede", lado=self.lado, sessao=self.sessao.hex(), peer=self.peer, manual=manual,
-            alinhado=self.delta.alinhar_s05,
+            alinhado=self.delta.alinhar_s05, item_casa=self.item_casa is not None,
             relogio=self.relogio,
             nivel1=self.nivel1,
             corrida=self.corrida, acompanhar=self.acompanhar, direcao=self.direcao is not None,
@@ -182,7 +258,16 @@ class Lado:
         avisos = [10, 30] if manual and (self.menu or self.nivel1) and self.lado == 0 else []
         roteiro = ([35, 75, 110] if self.nivel1 else [30, 65, 90] if self.menu else []) \
             if manual and self.lado == 0 else []
-        if getattr(self.mundos, "encontro", None) is not None:
+        preparacao = None
+        encontro = getattr(self.mundos, "encontro", None)
+        if self.item_casa or (manual and getattr(encontro, "mao_movimento", False) and not encontro.teste):
+            from observar_mochila import PreparacaoMao, capturar
+            from mao_movimento import anexar, ler_mao
+            self.direcao = DirecaoMaoCasa(self.corrida)
+            preparacao = PreparacaoMao(log) if manual else None
+            ultimo_quadro = None
+        transmitir_mao = isinstance(self.direcao, DirecaoMaoCasa)
+        if encontro is not None or self.item_casa:
             roteiro = []
         while time.monotonic() - inicio < duracao:
             while roteiro and time.monotonic() - inicio >= roteiro[0]:
@@ -218,10 +303,15 @@ class Lado:
                     break
             if self.menu:
                 self.janela_menu.verificar(sl)
+            if preparacao:
+                quadro = sl.u32(ep.FRAME)
+                if quadro and quadro != ultimo_quadro:
+                    preparacao.observar(capturar(sl))
+                    ultimo_quadro = quadro
             exigir(not self.barreira.broken, "par interrompido")
             # A construcao do painel zera a cave de motion ate o ponto
             # final do menu; nao emitir nem consumir ate a reinstalacao.
-            cave_ok = not self.menu or mq.instalada(self.d, self.codigo)
+            cave_ok = not self.menu or self.monitor_ok()
             if cave_ok:
                 pacote, dados, _, erro = ep.emitir_v3(self.d, sl, 0, self.fonte, self.sessao,
                                                       self.lado, seq)
@@ -229,6 +319,8 @@ class Lado:
                 pacote, dados, erro = None, {}, "menu_construindo"
             if pacote is not None:
                 yaw = sl.floats(LOCAL + 0x14, 1)
+                if transmitir_mao:
+                    mao_local = ler_mao(sl.u32)
                 if not yaw or not math.isfinite(yaw[0]) or abs(yaw[0]) > math.tau + .01:
                     raise RuntimeError("angulo local invalido")
                 dados["yaw"] = yaw[0]
@@ -246,6 +338,11 @@ class Lado:
                 if pausa_ate:
                     log("retomada", seq=seq)
                     pausa_ate = 0
+                if transmitir_mao:
+                    simular = self.corrida and time.monotonic()-inicio < 110
+                    pacote = anexar(pacote, mao_local, self.corrida, simular)
+                    dados["mao_local"] = mao_local
+                    dados["simular"] = simular
                 self.canal.sendto(pacote, self.peer)
                 log("tx", seq=seq, **dados)
                 seq += 1
@@ -291,6 +388,13 @@ class Lado:
                     estado_anterior = motivo
                 if not permitido:
                     msg = None
+            if transmitir_mao:
+                self.direcao.observar(msg if cave_ok and mundo_livre else None, log)
+            if self.item_casa and cave_ok and mundo_livre and msg:
+                _, real, simulado = self.direcao.extra
+                valor = int(simulado) if self.corrida else real
+                self.item_casa.atualizar(valor == 1, seq=msg.seq,
+                                         motivo={0:"vazia", 3:"retirando"}.get(valor, "incerta"))
             if self.sem_fala:
                 exigir(sl.u32(fala.DONO) == NPC and sl.u32(NPC + 0x268) == fala.CANDIDATO
                        and sl.u32(fala.ATIVO) == 0, "vinculo de conversa perdido")
@@ -390,7 +494,7 @@ def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproxim
                     aviso = relatorio_dupla.aviso(lado, tipo, campos)
                     if aviso:
                         print(aviso, flush=True)
-                elif tipo not in ("tx", "rx", "bloqueio", "alvo"):
+                elif tipo not in ("tx", "rx", "bloqueio", "alvo", "mao_casa_rx", "mao_pose"):
                     print(lado, tipo, campos, flush=True)
                 print(json.dumps(dict(tipo=tipo, tempo=time.monotonic(), **campos)), file=arq, flush=True)
             with tempfile.TemporaryDirectory(prefix="rf_dupla_", ignore_cleanup_errors=True) as tmp:
@@ -419,6 +523,9 @@ def montar_parser():
     parser.add_argument("--corte", action="store_true", help="interromper envio por tres segundos em cada lado")
     parser.add_argument("--menu-nativo", action="store_true", help="corrigir chamada do menu do s05")
     parser.add_argument("--reencontro-m", action="store_true", help="uma ida monitorada ao Distrito Comercial")
+    parser.add_argument("--mao-movimento", action="store_true")
+    parser.add_argument("--item-casa", action="store_true")
+    parser.add_argument("--item-retorno", action="store_true", help="prova de item na volta do modo M")
     parser.add_argument("--voltar-m", action="store_true", help="monitorar também o retorno à casa")
     parser.add_argument("--prova-m-automatica", action="store_true", help="rota e item sintéticos exclusivos do ensaio")
     parser.add_argument("--relogio-autorizado", action="store_true", help="relógio coordenado na casa s05")
@@ -427,8 +534,16 @@ def montar_parser():
 
 def validar(args):
     """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
+    if getattr(args, "item_casa", False) and not (
+            args.menu_nativo and args.sem_fala and args.direcao and args.acompanhar
+            and not args.relogio_autorizado and not args.reencontro_m):
+        raise ValueError("item inicial exige dupla com menu, sem travessia ou relógio")
     if getattr(args, "prova_m_automatica", False) and not args.reencontro_m:
         raise ValueError("prova requer reencontro")
+    if getattr(args, "mao_movimento", False) and not args.item_retorno:
+        raise ValueError("mão exige item no retorno")
+    if getattr(args, "item_retorno", False) and not args.voltar_m:
+        raise ValueError("item de retorno exige --voltar-m")
     if getattr(args, "voltar_m", False) and not args.reencontro_m:
         raise ValueError("volta requer reencontro")
     if getattr(args, "reencontro_m", False) and not (
@@ -486,12 +601,16 @@ def main():
     print(pasta, flush=True)
     ctx = mp.get_context("spawn")
     mundos = mundo.CanalLocal(ctx) if args.mundo else None
+    if mundos:
+        mundos.item_casa = args.item_casa
     if args.reencontro_m:
         from medir_mundo_s05 import Encontro
         mundos.encontro = Encontro(ctx)
         mundos.encontro.sair = ctx.Event()
         mundos.encontro.teste = args.prova_m_automatica
         mundos.encontro.voltar = args.voltar_m
+        mundos.encontro.item_retorno = args.item_retorno
+        mundos.encontro.mao_movimento = args.mao_movimento
     parar = ctx.Event() if args.teclado else None
     if parar is not None:
         signal.signal(signal.SIGINT, lambda *_: parar.set())
@@ -510,22 +629,32 @@ def main():
             filho.start()
         for filho in filhos:
             filho.join()
-        if args.teclado and all(p.exitcode == 0 for p in filhos):
+        if (args.teclado or args.item_casa) and all(p.exitcode == 0 for p in filhos):
             print(relatorio_dupla.salvar(pasta), flush=True)
             print("Registros da partida em", pasta, flush=True)
         exigir(all(p.exitcode == 0 for p in filhos), "ensaio interrompido")
+        if args.item_casa and args.corrida:
+            from verificar_dupla_motion import verificar
+            logs = [list(map(json.loads, (pasta/f"lado{i}.jsonl").read_text(
+                encoding="utf8").splitlines())) for i in (0, 1)]
+            print(verificar(logs))
         if args.prova_m_automatica:
             from item_reencontro import conferir_prova_m
             from verificar_retorno import conferir_controle_m
             pids = set()
+            registros_dupla = []
             for lado in (0, 1):
                 with (pasta/f"lado{lado}.jsonl").open(encoding="utf8") as arquivo:
                     registros = list(map(json.loads, arquivo))
-                pids.add(conferir_prova_m(registros, lado))
+                registros_dupla.append(registros)
+                pids.add(conferir_prova_m(registros, lado, item_retorno=args.item_retorno))
                 print(f"P{lado+1} exterior", conferir_controle_m(registros))
                 if args.voltar_m:
                     print(f"P{lado+1} retorno", conferir_controle_m(registros, 2))
             exigir(len(pids) == 2, "processos da dupla divergentes")
+            if args.mao_movimento:
+                from mao_movimento import conferir_dupla
+                print("Encaixe em corrida", conferir_dupla(registros_dupla, True))
 
 
 if __name__ == "__main__":

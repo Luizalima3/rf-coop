@@ -1,0 +1,301 @@
+from pathlib import Path
+import sys
+import socket
+import struct
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"debug"))
+import mao_movimento as m
+from relatorio_dupla import ciclos_mao_real
+
+
+def test_item_da_casa_isolado_da_rota_e_relogio():
+    from dupla_motion_s05 import montar_parser, validar
+    parser = montar_parser()
+    base = ("--dupla-autorizada --teclado --mundo --menu-nativo --aproximar "
+            "--acompanhar --sem-fala --direcao --item-casa").split()
+    args = parser.parse_args(base)
+    validar(args)
+    assert args.combinado and not args.corrida
+    for outra in ("--reencontro-m", "--relogio-autorizado"):
+        with pytest.raises(ValueError):
+            validar(parser.parse_args(base+[outra]))
+    for ausente in ("--menu-nativo", "--sem-fala", "--direcao", "--mundo"):
+        with pytest.raises(ValueError):
+            validar(parser.parse_args([x for x in base if x != ausente]))
+
+
+def test_resumo_inicial_exige_origem_e_restauracao():
+    from relatorio_dupla import resumo_item_inicial
+    log = [dict(tipo="mao_casa_rx", seq=6, quadro=123, valor=1, teste=False, simular=False),
+           dict(tipo="mao_vinculada", etapa=0, seq=6, objeto=1, modelo=2),
+           dict(tipo="mao_retirada", etapa=0, objeto=1, motivo="encerramento"),
+           dict(tipo="mao_restaurada", etapa=0, estado=0)]
+    emissor = [dict(tipo="tx", seq=6, frame=123, mao_local=1, simular=False)]
+    assert "Retiradas preventivas 1" in resumo_item_inicial(log, emissor)
+    with pytest.raises(ValueError):
+        resumo_item_inicial(log[:-1], emissor)
+    with pytest.raises(ValueError):
+        resumo_item_inicial(log, [])
+
+
+@pytest.mark.parametrize("lado", [0, 1])
+def test_udp_preparacao_casa_preserva_direcao_e_descarta_atraso(lado):
+    from dupla_motion_s05 import DirecaoMaoCasa, ep, pc
+    sessao = bytes(range(16))
+    visual = DirecaoMaoCasa()
+    rx = pc.Receptor(sessao, 1-lado, modo="v3", epoch=ep.MarcaEpoch())
+    eventos = []
+    def log(tipo, **dados):
+        eventos.append(dict(tipo=tipo, **dados))
+    with socket.socket(type=socket.SOCK_DGRAM) as origem, socket.socket(type=socket.SOCK_DGRAM) as destino:
+        destino.bind(("127.0.0.1", 0))
+        destino.settimeout(1)
+        origem.connect(destino.getsockname())
+        for seq, quadro, valor, teste in [(1, 10, 1, False), (2, 10, 1, False), (3, 11, 1, False),
+                                          (2, 11, 0, False), (4, 12, 0, True), (4, 12, 1, False)]:
+            base = pc.empacotar_v3(sessao=sessao, jogador=lado, seq=seq, frame=quadro,
+                                   cena=12, mapa=33, xyz=(0., 0., 0.), geracao_cena=1,
+                                   geracao_ator=1, motion=0)
+            yaw = struct.pack(">f", 1.5 if valor else -1.)
+            origem.send(m.anexar(base+yaw, valor, teste))
+            ep.drenar_datagramas(destino, rx, peer="127.0.0.1", peer_port=origem.getsockname()[1],
+                                 metricas=ep.Metricas(), visual=visual, max_pacotes=1)
+            visual.observar(rx.remoto(), log)
+            assert visual.para(rx.remoto()) == struct.pack(">f", 1.5)
+    assert [e["seq"] for e in eventos if e["tipo"] == "mao_casa_rx"] == [1, 2, 3, 4]
+    assert [e["quadro"] for e in eventos if e["tipo"] == "mao_parceiro_casa"] == [12]
+    visual.observar(None, log)
+    assert visual.para(rx.remoto()) is None
+
+
+def test_mao_na_porta_nao_transporta_objeto_da_casa():
+    from relatorio_dupla import comparar_mao_porta
+    log, emissor = [], []
+    for n in range(3):
+        log.append(dict(tipo="mao_casa_rx", seq=n, valor=1, quadro=n, tempo=.1*n))
+        emissor.append(dict(tipo="tx", seq=n, mao_local=1, frame=n))
+    assert "No exterior: inconclusivo" in comparar_mao_porta(log, emissor)
+    for n in range(3):
+        log.append(dict(tipo="mao_rx", etapa=1, seq=n, teste=False, recebido=0, quadro=n+10, tempo=5+.1*n))
+        emissor.append(dict(tipo="mao_tx", etapa=1, seq=n, real=0, enviado=0, quadro=n+10, teste=False))
+    assert "Antes da porta: item 127 | No exterior: mão vazia" in comparar_mao_porta(log, emissor)
+    log[-1]["quadro"] = 11
+    assert "No exterior: inconclusivo" in comparar_mao_porta(log, emissor)
+    emissor[0]["mao_local"] = 0
+    assert "sem correspondência" in comparar_mao_porta(log, emissor)
+
+
+@pytest.mark.parametrize("lado", [0, 1])
+def test_udp_ev95_nao_ressuscita_127_por_pacote_atrasado(lado):
+    """Marcas da EV-95, sem inferir mão vazia durante a retirada. Movimento simulado."""
+    from sonda_reencontro import Recepcao, banco
+    sessao = bytes(range(16))
+    rx = Recepcao(sessao, 1-lado, 1, 2)
+    with socket.socket(type=socket.SOCK_DGRAM) as origem, socket.socket(type=socket.SOCK_DGRAM) as destino:
+        destino.bind(("127.0.0.1", 0))
+        destino.settimeout(1)
+        origem.connect(destino.getsockname())
+
+        def trocar(dados):
+            origem.send(dados)
+            bruto, valor, _ = m.separar(destino.recv(2048), False)
+            if rx.aceitar(bruto):
+                return valor
+
+        for seq, (quadro, mao) in enumerate(((1502356, 0), (1502563, 0), (1502990, 1),
+                                              (1503134, m.RETIRANDO), (1503198, 0))):
+            pacote = banco.pc.empacotar_v3(sessao=sessao, jogador=lado, seq=seq, frame=quadro,
+                                           cena=2, mapa=33, xyz=(0., 0., 0.), geracao_cena=1,
+                                           geracao_ator=1, motion=0)
+            dados = m.anexar(pacote+struct.pack(">f", 0.), mao, False)
+            assert trocar(dados) == mao
+            if mao == 1:
+                ocupado = dados
+        assert trocar(ocupado) is None
+
+
+@pytest.mark.parametrize("lado,tecla", [(0, "V"), (1, "P")])
+def test_confirmar_item_apenas_no_perfil_temporario(tmp_path, lado, tecla):
+    import menu_s05
+    cfg = tmp_path/"Config"
+    cfg.mkdir()
+    for nome, abrir in (("WiimoteNew.ini", "+"), ("GCPadNew.ini", "Start")):
+        (cfg/nome).write_text(f"Buttons/{abrir} = \nButtons/B = \nButtons/A = \n", encoding="utf8")
+    menu_s05.controles(tmp_path, lado, mao=True)
+    for arq in cfg.iterdir():
+        assert f"Buttons/A = {tecla}\n" in arq.read_text(encoding="utf8")
+
+
+def test_leitor_nativo():
+    j, o = m.obj.mao.JOGADOR, 0x93102980
+    dados = {0x804863D8:j, j:0x803500D0, j+112:0x929FC940, j+0x290:0,
+             j+0xA58:32, j+0xA50:0x02e80000, j+0xA68:0, j+0xA6C:4,
+             j+0xA4C:0x02e80000, 0x805711B0:0x02e80000, j+0xA48:0,
+             o:0x80355C70, o+0x9C:j, o+0x7C:1, o+0x98:0, o+0xA0:21,
+             o+0x74:127, o+0x78:0x01010000}
+    assert m.ler_mao(dados.__getitem__) == m.VAZIA
+    dados[j+0xA48] = o
+    assert m.ler_mao(dados.__getitem__) == m.PRESENTE
+    for campo in (j+0x290, j+0xA58):
+        retirando = {**dados, campo:0x11}
+        assert m.ler_mao(retirando.__getitem__) == m.RETIRANDO
+        retirando[j+0xA68] = 1
+        assert m.ler_mao(retirando.__getitem__) == m.INCERTA
+    for campo in (o+0x9C, o+0x74, o+0x78, j+112):
+        assert m.ler_mao({**dados, campo:0}.__getitem__) == m.INCERTA
+
+
+@pytest.mark.parametrize("motivo,esperado", [
+    ("vazia", (2, 2, 0)), ("encerramento", (2, 0, 2)),
+    ("expiracao", (2, 0, 2)), ("incerta", (2, 0, 2)),
+])
+def test_duas_trocas_com_reuso_do_mesmo_objeto(monkeypatch, motivo, esperado):
+    from types import SimpleNamespace as NS
+    eventos, emissor = [], []
+    o, aux, modelo = 1000, 2000, 3000
+    ram = {m.mq.TOKEN: 5, m.CMD: 0, m.CMD+4: o, m.CMD+8: aux,
+           m.obj.mao.JOGADOR+0xA48:0, o:0x80355C70, o+0x74:127, o+0x9C:m.obj.DONO,
+           o+0xA0:21, o+0xA4:aux, aux+32:o, o+0x70:modelo, m.obj.DONO+0x100:12}
+    def escrever(addr, dados):
+        assert addr == m.CMD
+        ram[addr] = int.from_bytes(dados[:4], "big")
+    def log(tipo, **dados):
+        eventos.append(dict(tipo=tipo, **dados))
+    d = NS(write_bytes=escrever, get_pid=lambda: 7, read_bytes=lambda a, n: bytes(n))
+    c = NS(d=d, pid=7, token=5, conferir=lambda: None, log=log)
+    monkeypatch.setattr(m, "codigo_item", lambda destino: bytes(496))
+    monkeypatch.setattr(m.obj, "planejar", lambda *a, **k: NS(pronto=True))
+    monkeypatch.setattr(m.obj, "roteiro_alocacao", lambda ler: (m.item.FUNCOES["alocar"], (0x80468DCC, 32, 184)))
+    fila = []
+    monkeypatch.setattr(m.obj, "registros_auxiliares", lambda ler: ({}, fila))
+    monkeypatch.setattr(m.obj.vinculo, "membros", lambda ler: {o:1} if ler(m.CMD) == 2 else {})
+    monkeypatch.setattr(m.obj.desenho, "estrutura", lambda *a: True)
+    monkeypatch.setattr(m.obj.transformacao, "comparar", lambda ler, *a, **k:
+                        NS(escala=[1.75]*3, erro_objeto=0, erro_modelo=0, xyz=[ler(m.obj.mao.FRAME), 0, 0]))
+    mao = m.MaoMovimento(c, NS(u32=ram.__getitem__), None, 1, False)
+    def sinal(seq, valor):
+        emissor.append(dict(tipo="mao_tx", etapa=1, teste=False, seq=seq, enviado=valor, real=valor))
+        log("mao_rx", seq=seq, recebido=valor, teste=False)
+    for seq in (0, 2):
+        sinal(seq, 1)
+        mao.atualizar(True, motivo=None, seq=seq)
+        assert ram[m.CMD] == 1
+        ram[m.CMD] = 2
+        for quadro in range(3):
+            ram[m.obj.mao.FRAME] = quadro + 10*seq
+            mao.atualizar(True, motivo=None, seq=seq)
+        if motivo in ("vazia", "incerta"):
+            sinal(seq+1, 0 if motivo == "vazia" else 2)
+        mao.atualizar(False, motivo=motivo, seq=seq+1)
+        assert ram[m.CMD] == 3
+        ram[m.CMD] = 4
+        fila.append(aux)
+        mao.atualizar(False, motivo="encerramento", seq=None)
+        assert ram[m.CMD] == 4
+        fila.clear()
+        mao.atualizar(False, motivo="encerramento", seq=None)
+        assert ram[m.CMD] == 0
+    log("mao_restaurada", estado=0)
+    assert ciclos_mao_real(eventos, emissor, 1) == esperado
+    emissor[-1]["teste"] = True
+    with pytest.raises(ValueError):
+        ciclos_mao_real(eventos, emissor, 1)
+
+
+@pytest.mark.parametrize("depois,antes,confirmado", [
+    ([(0, 11), (0, 12), (0, 13)], True, True),
+    ([(3, 11), (0, 12), (0, 13), (0, 14)], False, True),
+    ([], True, False),
+    ([(0, 11), (0, 11), (0, 12)], False, False),
+    ([(2, 11), (0, 12), (0, 13), (0, 14)], True, False),
+    ([(1, 11), (0, 12), (0, 13), (0, 14)], False, False),
+    ([(0, 20), (0, 21), (0, 22)], True, False),
+])
+def test_retirada_em_andamento(depois, antes, confirmado):
+    emissor, log = [], []
+    def sinal(valor, quadro):
+        seq = len(emissor)
+        emissor.append(dict(tipo="mao_tx", etapa=1, seq=seq, quadro=quadro,
+                            real=valor, enviado=valor, teste=False))
+        log.append(dict(tipo="mao_rx", seq=seq, quadro=quadro, tempo=quadro*.05,
+                        recebido=valor, teste=False))
+    sinal(1, 1)
+    log.append(dict(tipo="mao_vinculada", seq=0, objeto=9, modelo=10))
+    for i in range(3):
+        log.append(dict(tipo="mao_pose", objeto=9, modelo=10, motion=12, quadro=i,
+                        escala=[1.75]*3, xyz=[i, 0, 0], erro_modelo=0, erro_objeto=0))
+    sinal(3, 10)
+    retirada = dict(tipo="mao_retirada", motivo="retirando", seq=1, objeto=9)
+    if antes:
+        log.append(retirada)
+    for valor, quadro in depois:
+        sinal(valor, quadro)
+    if not antes:
+        log.append(retirada)
+    log.append(dict(tipo="mao_restaurada", estado=0))
+    assert ciclos_mao_real(log, emissor, 1) == (1, int(confirmado), int(not confirmado))
+
+
+def test_modo_real_recusa_sinal_de_teste():
+    for valor in (0, 1, 2, 3):
+        pacote = m.anexar(b"abc", valor, False)
+        assert m.separar(pacote, False) == (b"abc", valor, False)
+        assert m.separar(pacote, True) is None
+        assert m.separar(m.anexar(b"abc", valor, True), False) is None
+    assert m.separar(bytes([3, 0]), False) is None
+    assert m.separar(bytes([4, 0, 0]), False) is None
+    assert m.separar(m.anexar(b"abc", 0, False, True), False) is None
+    assert m.separar(m.anexar(b"abc", 0, True, True), True) == (b"abc", 0, True)
+
+
+def test_assinatura_exige_monitor_e_item_da_mesma_area():
+    class Memoria:
+        def read_bytes(self, endereco, n):
+            return self.item
+    d = Memoria()
+    d.item = bytes(496)
+    assert next(m.mq.divergencias(d, bytes(480), mao=(1, *m.obj.mao.EXTERIOR))) == "mao_divergente"
+    assert next(m.mq.divergencias(d, bytes(480))) == "binario_local"
+
+
+def test_prova_recusa_repouso_ou_objeto_imovel():
+    logs = [[], []]
+    for lado in (0, 1):
+        for etapa in (1, 2):
+            def add(tipo, **kwargs):
+                logs[lado].append(dict(tipo=tipo, etapa=etapa, **kwargs))
+            for seq in (0, 1):
+                add("mao_tx", real=0, enviado=0, teste=True, simular=not seq, seq=seq)
+                add("mao_rx", recebido=0, teste=True, simular=not seq, seq=seq)
+                if not seq:
+                    for i in range(3):
+                        add("mao_pose", motion=12, quadro=i, escala=[1.75]*3, objeto=9,
+                            modelo=1, erro_modelo=0, erro_objeto=0, xyz=(i, 0, 0))
+            add("mao_retirada", objeto=9)
+            add("mao_restaurada", estado=0)
+    assert len(m.conferir_dupla(logs, True)) == 4
+    logs[0][2]["xyz"] = (1, 0, 0)
+    with pytest.raises(RuntimeError):
+        m.conferir_dupla(logs, True)
+    logs[0][2].update(xyz=(0, 0, 0), motion=0)
+    with pytest.raises(RuntimeError):
+        m.conferir_dupla(logs, True)
+
+
+def test_leituras_opostas_sem_forcar_item():
+    logs = [[], []]
+    for etapa in (1, 2):
+        for lado in (0, 1):
+            for seq, valor in enumerate((lado, 1-lado, 2, 0)):
+                logs[lado].append(dict(tipo="mao_tx", etapa=etapa, seq=seq, teste=False,
+                                       real=valor, enviado=valor))
+                logs[1-lado].append(dict(tipo="mao_rx", etapa=etapa, seq=seq, teste=False,
+                                         recebido=valor))
+        for log in logs:
+            log.append(dict(tipo="mao_restaurada", etapa=etapa, estado=0))
+    assert len(m.conferir_dupla(logs, False)) == 4
+    logs[0][0]["real"] = 1
+    with pytest.raises(RuntimeError):
+        m.conferir_dupla(logs, False)

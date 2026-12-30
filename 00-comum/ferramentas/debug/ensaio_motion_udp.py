@@ -168,13 +168,17 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
     controles = dupla.controles() if dupla else dict.fromkeys(("Left", "Right", "Up", "Down"), "0")
     jc.preparar(tmp, dupla.lado if dupla else 0, False, comandos=controles)
     menu = bool(dupla and getattr(dupla, "menu", False))
+    encontro = getattr(getattr(dupla, "mundos", None), "encontro", None)
+    item_casa = getattr(getattr(dupla, "mundos", None), "item_casa", False)
     if menu:
         import menu_s05
-        menu_s05.controles(tmp, dupla.lado, automatico=dupla.corrida)
+        # Na rota automática não deixar as teclas digitadas no PC abrirem menus.
+        if not getattr(encontro, "teste", False):
+            menu_s05.controles(tmp, dupla.lado, automatico=dupla.corrida,
+                               mao=item_casa or getattr(encontro, "mao_movimento", False))
     porta = jc.porta(socket.SOCK_STREAM)
     cmd = [str(PASTA / "Dolphin.exe"), "-u", str(tmp), "-e", str(PASTA / "roms/RFF_USA.rvz"),
            "-s", str(jc.ESTADO)]
-    encontro = getattr(getattr(dupla, "mundos", None), "encontro", None)
     if encontro is not None:
         ultima_pausa = None
         registrar = log
@@ -245,6 +249,11 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                     pilha.callback(desfazer_tempo)
                 if menu:
                     def reinstalar_cave():
+                        if item_casa:
+                            exigir(dupla.monitor_ok() and dupla.delta_ok(), "rotinas alteradas pelo painel")
+                            log("mao_painel", estado=cave.u32(d, dupla.item_casa.codigo_cmd),
+                                objeto=cave.u32(d, dupla.item_casa.codigo_cmd+4))
+                            return
                         refeita = reinstalar_motion(d, codigo, dupla.token,
                                                     getattr(dupla, "anterior", 1502348))
                         if dupla.combinado:
@@ -296,6 +305,12 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
             rodando = False
             try:
                 log("instalado", backup=backup.name, por_quadro=bool(codigo))
+                if item_casa:
+                    from sonda_reencontro import ponto_chamada
+                    codigo = dupla.instalar_mao(d, proc, codigo, log)
+                    for entrada in (cave.CAVE+512, cave.CAVE+416, mq.CHAMADA):
+                        for ativo in (True, False):
+                            ponto_chamada(rsp, ativo, log, restaurado=entrada)
                 if dupla:
                     dupla.armar(d, proc, codigo)
                 rodando = True
@@ -343,7 +358,11 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                 rodando = False
                 dados = json.loads(backup.read_text(encoding="utf-8"))
                 exigir(dados["pid"] == proc.pid, "backup de outro PID")
-                (mq.restaurar if codigo else cave.rollback)(d, backup)
+                try:
+                    if item_casa and dupla.item_casa:
+                        dupla.item_casa.restaurar()
+                finally:
+                    (mq.restaurar if codigo else cave.rollback)(d, backup)
                 for r in dados["regioes"]:
                     atual = d.read_bytes(r["endereco"], r["tamanho"])
                     exigir(hashlib.sha256(atual).hexdigest() == r["sha256"], "rollback divergente")

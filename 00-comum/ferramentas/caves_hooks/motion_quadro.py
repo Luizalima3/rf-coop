@@ -75,10 +75,26 @@ def _montar(monitor, parametros):
     return codigo
 
 
-def divergencias(d, codigo):
+MAO_MONITOR = {
+    "ff59cc1bc20fffd292cd4f4e0350e972b8fb4956ed8cf0317bbc5370b0696deb":
+        ((0, 12, 0x92A07FC0), "e57a5c0c7a4bb8760a13021e1db8e1fea5c7df1cf79cb602ba687114f79a3f2b"),
+    "db3c18004a39796f13ef948a5de8f2bcdc12a4f6d5e2d69bf3b06d5d63119698":
+        ((1, 2, 0x92A01F80), "71b653d09fb06c749c440fd8e120b3f3cc6f70dcfe504dc65aef7bf306f790ed"),
+    "ccb011955edc10e53a247cf218cfec4d7768dd2266eece08caee6574b0c9336a":
+        ((2, 12, 0x92A020C0), "4318898aac4eda4827d2a02ab1b8a53ef54559d0af7f137f66bfb03d21f82423"),
+}
+
+
+def divergencias(d, codigo, *, mao=None):
     monitor = len(codigo) == TAM_MONITOR
     aceitos = ({SHA_MONITOR} | set(VARIANTE_REENCONTRO.values())) if monitor else {SHA}
-    if hashlib.sha256(codigo).hexdigest() not in aceitos:
+    assinatura = hashlib.sha256(codigo).hexdigest()
+    if mao is not None:
+        dados = d.read_bytes(mot.CAVE+512, 496)
+        if not dados or MAO_MONITOR.get(assinatura) != (mao, hashlib.sha256(dados).hexdigest()):
+            yield "mao_divergente"
+            return
+    elif assinatura not in aceitos:
         yield "binario_local"
         return
     if monitor:

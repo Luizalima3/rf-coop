@@ -52,6 +52,36 @@ def estabilizar(seq, ler, *args):
         seq.observar(ler(*args))
 
 
+@pytest.mark.parametrize("retirada,entrada,confirmado", [
+    (True, True, True), (False, True, False), (True, False, False),
+])
+def test_preparacao_da_mao_antes_da_porta(quadros, retirada, entrada, confirmado):
+    # EV-95: grade observada, campos de memória e quadros intermediários simulados.
+    eventos = []
+    monitor = obs.PreparacaoMao(lambda tipo, **dados: eventos.append(dict(tipo=tipo, **dados)))
+    grade = {0:635, 2:0}
+    for _ in range(4):
+        monitor.observar(quadros(127, grade=grade))
+    assert [e["estado"] for e in eventos] == ["127"]
+    if retirada:
+        monitor.observar(quadros(127, grade={**grade, 1:127} if entrada else grade, acao=0x11))
+    for _ in range(4):
+        monitor.observar(quadros(None, grade={**grade, 1:127} if entrada else grade))
+    assert [e["tipo"] for e in eventos] == ["mao_casa", "mochila_127", "mao_casa"]
+    assert eventos[1]["confirmado"] is confirmado
+    assert eventos[2]["estado"] == "vazia"
+
+
+def test_preparacao_sem_reuso_de_outra_area(quadros):
+    eventos = []
+    monitor = obs.PreparacaoMao(lambda tipo, **dados: eventos.append(tipo))
+    for _ in range(3):
+        monitor.observar(quadros(127, grade={}))
+    for _ in range(3):
+        monitor.observar(replace(quadros(None, grade={1:127}), contexto=(12, 33, P, 0x929FC940)))
+    assert eventos == ["mao_casa", "mao_casa"]
+
+
 def test_sequencia(quadros):
     seq = obs.Sequencia()
     for codigo in (None, 1, 0, None, 1):

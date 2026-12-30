@@ -43,7 +43,8 @@ def limite_motion(d, ator, motion):
 class DestinoMotion:
     """Uma instancia por sessao. Perda de identidade exige novo preflight."""
 
-    def __init__(self, d, ator, *, monitor=False):
+    def __init__(self, d, ator, *, monitor=False, mao=None):
+        self.mao = mao
         self.d = d
         self.ator = ator
         self.por_quadro = cave.u32(d, mq.CHAMADA) == mq.PATCH
@@ -60,6 +61,8 @@ class DestinoMotion:
         self.identidade = self._identidade()
 
     def instalada(self):
+        if self.mao is not None:
+            return self.por_quadro and next(mq.divergencias(self.d, self.codigo, mao=self.mao), None) is None
         if self.por_quadro:
             return mq.instalada(self.d, self.codigo)
         return (cave.verificar(self.d)["branch_para_cave"]
@@ -76,7 +79,7 @@ class DestinoMotion:
         # Por-quadro: identidade original do s05 ou uma das raizes de
         # reencontro comprovadas em EV-49 (exterior/casa apos a porta).
         if self.por_quadro:
-            variante = mq._variante(self.codigo)
+            variante = self.mao or mq._variante(self.codigo)
             _, cena, modelo = variante or (0, 12, 0x92A07FC0)
             if identidade != (0x929E8CE0, modelo, cena, 33):
                 raise ValueError("motion por quadro restrito ao s05 e a variante instalada")

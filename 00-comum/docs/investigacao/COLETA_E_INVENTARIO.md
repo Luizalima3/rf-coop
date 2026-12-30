@@ -1,4 +1,95 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-135
+# Coleta e inventário | EV-38 e EV-69 a EV-142
+
+## EV-142
+
+### E4/E5 · Item na casa inicial com menus
+
+**Gate do §6.** A EV-141 só mostrava a recepção no console. A EV-32 registrou o zeramento no endereço antigo 0x8040D800. A hipótese é que o item em 0x80800800 ligado à animação em 0x80800600 possa permanecer durante o painel. Exigir um único objeto e modelo por janela, pelo menos três quadros de corrida com encaixe válido em cada trecho, ausência de publicação nas pausas, retomadas com sequência nova, retirada e restauração verificadas. Em divergência interromper sem reinstalar sobre memória desconhecida.
+
+**Manual.** No [iniciador](../../../02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd) escolher M e depois I. Permanecer na casa por 120 s. P1 usa setas e M/V/N para abrir, confirmar e voltar. P2 usa IJKL e U/P/O. Parar os dois antes de abrir um menu. Preparar o 127 × 1 com atributo 1 em apenas uma mão, fechar o menu, correr, parar, guardar o item e observar o parceiro. Inverter os papéis. Fechar os menus antes do encerramento. Não há transferência de mochila. R continua sendo a prova de travessia, separada de I.
+
+**Funcionamento.** A [ponte](../../ferramentas/debug/dupla_motion_s05.py) confere as duas assinaturas e a raiz inicial 0x92A07FC0. O movimento e as atualizações do item ficam suspensos durante os menus. O painel mantém o objeto. A ponte espera a estabilização e uma sequência nova, sem recriar se o sinal continuar o mesmo. A [auditoria](../../ferramentas/debug/verificar_dupla_motion.py) distingue o sinal de teste da leitura da mão.
+
+**Registros em** `00-comum/evidencias/t114b`. A primeira dupla `1798655933415250300` (9780/1840) não conseguiu abrir a leitura com o contador pausado. A inicialização foi transferida para a sessão de leitura já usada com o jogo rodando. Em `1798655972024863300` (7732/33536), o item persistiu, mas a segunda cópia congelou a pose de corrida no menu. O verificador recusou a execução. O roteiro passou a deixar ambos em repouso antes dos menus. Isso não resolve a abertura durante uma passada.
+
+**Prova aceita.** `1798656135253260400` (28828/2732). O verificador completo e o do item passaram. P1 teve 47, 27 e 25 quadros válidos de corrida antes, entre e após os menus. P2 teve 39, 26 e 29. A conferência cruzou 1.198 e 1.204 pacotes, respectivamente. As duas cópias encerraram com restauração verificada e SHA-256 original do s05 preservado. Foram medições de memória com sinal sintético, sem captura de tela. A mão ocupada real, a aparência e a interação com a mochila continuam pendentes.
+
+## EV-141
+
+### E4/E5 · Conferência da mão entre as janelas antes da porta
+
+**Gate do §6.** A EV-139 só mostrava a mão local na casa. Para distinguir falhas de comunicação de mudanças na travessia, enviar também a leitura da mão no pacote local de direção. Exigir sequência válida, três quadros distintos e comparação com o envio da outra janela. Na ausência de evidência, indicar resultado inconclusivo. Nenhum item anterior é usado para preencher uma leitura ausente após a porta.
+
+**Como conferir.** Escolher M e depois R no iniciador. Ao preparar o 127 em P1, fechar o menu e aguardar a indicação de recepção em P2. Repetir no sentido inverso. Em repouso ou movimento livre, o [modo M](../../ferramentas/debug/dupla_motion_s05.py) verifica o quadro após ler mão e orientação. A barreira do menu invalida a informação anterior. A [comparação no resumo](../../ferramentas/debug/relatorio_dupla.py) confere sequência, quadro e valor contra a outra janela. Usa três quadros consecutivos de leitura estável em cada ponta, com intervalo inferior a 300 ms entre pacotes, sem inferir o que aconteceu durante a carga.
+
+**Limites.** Os [testes](../../ferramentas/tests/test_mao_movimento.py) usam UDP local nos dois sentidos com leituras simuladas, quadro repetido, pacote atrasado e sinal de teste indevido. O cenário de troca de área começa com o 127 e termina com mão vazia. O código da representação na casa inicial não foi instalado. O menu reescreve a área da animação e o ciclo do objeto ainda precisa de proteção durante essa operação. Esta etapa não abriu o Dolphin.
+
+## EV-140
+
+### E4/E5 · Retirada em andamento
+
+**Gate do §6.** O quadro 1503134 da EV-95 registrou uma retirada antes da mão livre. A EV-139 tratava essa fase como leitura incerta, o que fazia o relatório perder um ciclo mesmo se a retirada fosse confirmada depois. Hipótese de distinguir a fase com os mesmos campos do observador local. Exigir origem e quadro correspondentes, vínculo do 127, corrida, remoção nativa e mão livre posterior. Sem confirmação, classificar a remoção como preventiva.
+
+**Funcionamento.** O [leitor](../../ferramentas/debug/mao_movimento.py) compartilha a validação de 0x11 com o [observador](../../ferramentas/debug/observar_mochila.py). Na extensão local do modo M → R, 0 indica vazia, 1 indica 127, 2 indica incerta e 3 indica retirada em andamento. Só 1 mantém o objeto. O [relatório](../../ferramentas/debug/relatorio_dupla.py) exige três avanços de quadro com mão vazia para confirmar a transição 3 → 0, mesmo quando a retirada gráfica termina antes. Intervalos de pelo menos 300 ms entre recepções, regressão de quadro, estado incerto ou reaparecimento do item invalidam essa confirmação. A transição direta 1 → 0 da EV-138 permanece disponível. Somente a verificação da grade local permite afirmar que o item entrou na mochila.
+
+**Escopo.** Os [testes](../../ferramentas/tests/test_mao_movimento.py) usam campos simulados e marcas históricas da EV-95. A fase 1503134 passa a ser reproduzida como 3 no teste UDP. Os cenários de confirmação incluem retirada antes e depois da mão livre, repetição de quadro, interrupção, reaparecimento e falta de confirmação. Sem execução do Dolphin nesta etapa.
+
+## EV-139
+
+### E4/E5 · Reconhecer o 127 antes da porta
+
+**Gate do §6.** O jogador precisava atravessar sem saber se a leitura local havia identificado o item. Reutilizar a [observação de mochila](../../ferramentas/debug/observar_mochila.py) da EV-95 na preparação manual, exigir três quadros estáveis e separar a confirmação de armazenamento local da leitura remota. Se faltar a retirada, a mudança de saldo ou a posição prevista, informar que o armazenamento não foi confirmado.
+
+**Uso.** Em M → R, na primeira casa, preparar o item, fechar o menu e parar até o console informar o estado de cada jogador. Para a prova remota, manter o 127 na mão e atravessar. Para testar apenas a mochila, guardar o item ainda na casa e conferir a posição informada, numerada a partir de 1 na tela. Cada alteração estável aparece no resumo. Não há escrita na mochila. A representação remota continua restrita às janelas posteriores ao reencontro.
+
+**Validação offline.** O arquivo local `00-comum/evidencias/ev95/1798521721204245500.log` contém as marcas 1502356, 1502563, 1502990, 1503134 e 1503198. Os [testes da ponte](../../ferramentas/tests/test_mao_movimento.py) reproduzem os estados vazio, vazio, 127, incerto e vazio em UDP local nos dois sentidos e reenviam o pacote ocupado atrasado. O quadro de retirada é tratado como incerto. Os [testes de mochila](../../ferramentas/tests/test_observar_mochila.py) usam grades e quadros intermediários simulados para conferir o destino, incluindo controles negativos sem retirada, sem saldo ou com troca de área. A prova não reproduz a memória completa do Dolphin nem confirma a passagem do item pela porta.
+
+## EV-138
+
+### E4/E5 · Ciclos da mão real em M → R
+
+**Gate do §6.** É preciso diferenciar o fim de uma representação provocado pela leitura de mão vazia da limpeza automática ao perder o sinal ou sair. A hipótese é que sequência, etapa e identidade do objeto permitam fazer essa distinção mesmo com reuso de endereço. Exigir duas trocas simuladas, fila auxiliar drenada e rejeição de origem sintética. Se faltar evidência, registrar verificação pendente.
+
+**Leitura do relatório.** Em cada área, P1 → P2 significa mão de P1 representada na janela de P2. O [relatório](../../ferramentas/debug/relatorio_dupla.py) compara os pacotes com a origem oposta. Para contar um ciclo exige leitura real do 127, vínculo, pelo menos três quadros e posições distintas de corrida com encaixe válido, uma leitura posterior de mão vazia e remoção confirmada. Expiração, leitura incerta e encerramento contam como retiradas preventivas. Guardar, consumir e soltar podem esvaziar a mão. O relatório não identifica a operação de inventário. Se o jogador mantiver o item até o final, a limpeza é esperada e não comprova troca.
+
+**Teste offline.** Os [testes](../../ferramentas/tests/test_mao_movimento.py) simulam o registro nativo e duas criações no mesmo endereço por cenário. A [rotina](../../ferramentas/debug/mao_movimento.py) aguarda a drenagem da fila e mantém o motivo inicial mesmo que a confirmação chegue durante o encerramento. Apenas o cenário de mão vazia contou dois ciclos. As outras três causas contaram duas retiradas preventivas cada. A leitura real ocupada ainda precisa de validação no jogo. Não abrir menus durante o controle na rota experimental.
+
+## EV-137
+
+### E4/E5 · Mão em movimento
+
+**Gate do §6.** Na EV-136 a retirada antecedia a corrida. A hipótese é que ligar o monitor à rotina do item em 0x80800800 permite manter o objeto durante o controle. Exigir as assinaturas dos dois trechos por área, pelo menos três quadros de corrida com posições de mão distintas e erros de matriz até 0,001, mesmo objeto e modelo, origem oposta conferida por sequência, retirada e restauração. Em falha, interromper a prova. A opção V continua disponível sem essa extensão.
+
+**Uso manual.** No [iniciador](../../../02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd), escolher M e depois R. Na casa inicial, abrir a mochila com M ou U, botão A com V ou P e voltar com N ou O, respectivamente. Preparar o 127 em apenas uma mão e deixar a outra vazia. Fechar menus, seguir a rota da EV-135 e aguardar o aviso de controle. Observar se apenas o parceiro correspondente segura o objeto enquanto corre. Repetir com os papéis invertidos. Não abrir menus durante a travessia ou nas janelas de movimento. A primeira casa serve para preparar a mão. A leitura contínua começa no reencontro no exterior e recomeça na casa após a volta.
+
+**Funcionamento.** A [ponte](../../ferramentas/debug/sonda_reencontro.py) inclui a mão no mesmo pacote local de movimento, após conferir o quadro. Só aplica o dado depois de validar o pacote e a geração. A [rotina da mão](../../ferramentas/debug/mao_movimento.py) distingue vazia, 127 × 1 com atributo 1 e incerta. Só o 127 é representado. Estado incerto, mão vazia ou expiração retiram a representação. O modo manual recusa a marca de teste. Cada área tem backup próprio. A saída aguarda retirada do objeto e do registro auxiliar antes da restauração normal. Não há transferência de mochila.
+
+**Provas em** `00-comum/evidencias/t114b`. Em `1798653704121258000`, a assinatura antiga rejeitou a combinação. A restauração do monitor e da mão foi registrada, mas faltou a confirmação da proteção da porta antes do descarte das cópias. Em `1798653917747402300` o menu impediu a saída. As entradas de menu foram removidas do roteiro automático. Em `1798654068092112000` o comando ficou pendente. Após invalidar os dois pontos da rotina, `1798654256446702400` registrou 16 quadros válidos de corrida de cada lado até uma matriz inválida interromper o ensaio. Agora uma leitura inválida é descartada e três quadros inválidos consecutivos interrompem a sessão.
+
+**Resultado de** `1798654436303487500` (PIDs 12204 e 21220). As leituras reais recebidas coincidiram com a emissão oposta e foram todas vazias. Um campo de teste independente comandou a representação durante 24 segundos por etapa. O mesmo objeto permaneceu vinculado em cada etapa e a retirada passou nas quatro janelas. Ambas as cópias encerraram com reversão conferida.
+
+| Destino | Pacotes reais recebidos | Encaixes válidos durante corrida |
+|---|---:|---:|
+| P1 exterior | 810 | 21/22 |
+| P2 exterior | 808 | 22/22 |
+| P1 volta | 808 | 12/12 |
+| P2 volta | 807 | 12/12 |
+
+Uma leitura adicional de matriz incompatível em P1 no exterior foi descartada. A medição é de memória, sem captura visual. A mão real ocupada continua pendente. O F2 indicado pelo jogador é candidato para outras observações, sem autorização implícita para usar as rotinas do s05 nele.
+
+## EV-136
+
+### E4/E5 · Item na volta à casa
+
+**Gate do §6.** O parceiro já voltava, mas a prova de item terminava no exterior. Hipótese de reaproveitar o ciclo nativo com a raiz da nova casa e uma nova leitura da mão. Exigir posições recebidas idênticas às de criação, sinal válido da área, duas poses do mesmo objeto em quadros distintos, erros de matriz até 0,001, retirada com registros iguais, restauração e retomada EV-135. Se a identidade divergir, interromper a prova e manter a opção anterior sem item no retorno.
+
+A [rotina](../../ferramentas/debug/item_reencontro.py) confere a assinatura do código original, a cena 12, raiz 0x92A020C0 e o nó WEAPON_R identificado na grade. Na volta o nó medido é 0x92A023A8. O sinal do exterior não vale na casa. Cada etapa guarda seu próprio backup e o [relatório](../../ferramentas/debug/relatorio_dupla.py) separa as retiradas. Na modalidade manual só a leitura 127 × 1 com atributo 1 autoriza a representação. Uma mão vazia ou sem suporte não cria objeto.
+
+Em `00-comum/evidencias/t114b/1798652693195183300` (PIDs 29560 e 15164), as quatro verificações de item passaram. A corrida de retorno não forneceu três poses coerentes após repouso. A rotina automática ganhou 12 segundos de espera antes da corrida na casa, somente na opção com item.
+
+**Rota completa confirmada.** Em `1798653043447715100` (PIDs 2480 e 18096) os dois jogos passaram nos critérios do item e do controle nas duas áreas. Erros medianos de corrida no exterior de 15,9 e 19,5 unidades e no retorno de 9,8 e 19,5. Erro angular mediano zero e distância inicial e final zero nas quatro medições. As cópias encerraram com restauração conferida e o s05 original manteve o SHA-256.
+
+**Uso experimental.** No [iniciador](../../../02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd) escolher M e depois R. Seguir o mesmo percurso de V descrito abaixo e aguardar a liberação do movimento. R relê a mão no retorno. O sinal sintético existe apenas na prova automática. A validação manual da mão real e a exibição durante a corrida continuam pendentes.
 
 ## EV-135
 
@@ -13,6 +104,8 @@ O [controle de área](../../ferramentas/debug/item_reencontro.py) começa em pau
 **Medições locais em** `00-comum/evidencias/t114b`. A dupla `1798615386322041200` confirmou o exterior nos dois lados, com erros medianos de 15,9 e 19,2 unidades. A dupla `1798615621613195500` também retornou à casa. A corrida começou durante a criação e os erros iniciais foram 126,9 e 108,5 unidades. As medianas durante a corrida na casa foram 15,5 e 15,0, ambas com erro angular mediano zero e distância final zero. Na dupla `1798615936914275100`, atrasar o movimento fez os dois jogadores começarem no mesmo ponto. A mediana da segunda cópia na volta atingiu 82,2, acima do limite. A criação no mesmo ponto não foi aceita como solução.
 
 **Separação antes da criação.** A variante de retorno usa duas faixas de posição no interior, baseadas no trecho percorrido pelas cópias. X entre 4850 e 4940 para P1 e entre 5060 e 5150 para P2, Y entre 0 e 10 e Z entre 388 e 440. A região do teste antigo continua inalterada. Exigir três avanços sem afastamento acima de uma unidade, identidade livre e mesma etapa antes de trocar posições. O servidor não desloca o alvo. Após a confirmação, cada lado cria o parceiro na posição enviada pelo outro. A cena 12 da volta usa raiz 0x92A020C0 e não recebe o comando de item da cena 2.
+
+**Retorno com separação confirmado.** A dupla automática `1798616296187384000` (PIDs 28308 e 26828) completou casa → Distrito Comercial → casa. Erros horizontais medianos de P1 e P2 durante a corrida no exterior de 15,91 e 19,50 unidades, e na volta de 0,045 e 19,50. Ambas as janelas começaram e terminaram com erro zero nos dois lados, com pico de 39 e erro angular mediano de 0°. Na volta, cada lado teve 13 quadros de corrida coerentes. Restauração verificada, processos encerrados e SHA-256 do s05 original preservado. O verificador aceitou as quatro combinações de lado e etapa. A suíte passou nos 1.900 testes. Ainda falta validar a rota manualmente e manter o item real durante o deslocamento.
 
 ## EV-134
 

@@ -29,17 +29,19 @@ set "MENU_ARG="
 set "LEVEL_ARG="
 if "%MODO%"=="2" set "MENU_ARG=--menu-nativo"
 if "%MODO%"=="2" (
-    echo Prova opcional de uma ida ao Distrito Comercial com recriacao do parceiro.
-    echo A prova retira o item visual 127 antes de reativar o movimento.
-    echo Ha 35 segundos de controle no exterior. Evite portas ate o aviso de retorno.
-    echo Fechem os menus antes da porta. Saiam em sequencia e sigam os avisos de parada.
-    echo Fora da casa, P1 para primeiro e P2 segue um pouco mais. Nao abram menus.
-    echo Na volta, P1 da um passo para a esquerda e P2 para a direita. Aguardem o aviso.
-    choice /C NSV /N /M "Travessia experimental? [N] ficar na casa / [S] ida / [V] ida e volta "
-    if errorlevel 4 goto fim
+    echo I testa o item 127 na casa por 120 segundos. Nao passe pela porta.
+    echo Em I, parem antes de abrir o menu e fechem antes do fim da partida.
+    echo I e R: botao A da mochila em V para P1 e P para P2.
+    echo S, V e R: fechem os menus antes da porta e sigam os avisos de parada.
+    echo No exterior P1 para primeiro. Na volta P1 vai para a esquerda e P2 para a direita.
+    echo R sincroniza o item em movimento por 35 segundos em cada destino.
+    choice /C NSVRI /N /M "[N] casa / [S] ida / [V] ida e volta / [R] rota com item / [I] item na casa "
+    if errorlevel 6 goto fim
     if not errorlevel 1 goto fim
     if errorlevel 2 set "MENU_ARG=--menu-nativo --reencontro-m"
     if errorlevel 3 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m"
+    if errorlevel 4 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --item-retorno --mao-movimento"
+    if errorlevel 5 set "MENU_ARG=--menu-nativo --item-casa"
 )
 if "%MODO%"=="3" set "MENU_ARG=--menu-nativo --relogio-autorizado"
 if "%MODO%"=="4" set "LEVEL_ARG=--nivel1"

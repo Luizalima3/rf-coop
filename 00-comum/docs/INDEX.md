@@ -13,6 +13,13 @@
 
 - [Dupla manual, relógio e captura narrativa](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md)
 - [Relógio nativo e modelo temporal (canônico)](investigacao/RELOGIO_NATIVO_E_MODELO_TEMPORAL.md)
+- [Item na casa inicial e menus · EV-142](investigacao/COLETA_E_INVENTARIO.md#ev-142)
+- [Mão remota antes da porta](investigacao/COLETA_E_INVENTARIO.md#ev-141)
+- [Retirada em andamento no modo M](investigacao/COLETA_E_INVENTARIO.md#ev-140)
+- [Preparar o item na casa inicial · EV-139](investigacao/COLETA_E_INVENTARIO.md#ev-139)
+- [Ciclos da mão real · EV-138](investigacao/COLETA_E_INVENTARIO.md#ev-138)
+- [Mão em movimento · EV-137](investigacao/COLETA_E_INVENTARIO.md#ev-137)
+- [Item na volta à casa · EV-136](investigacao/COLETA_E_INVENTARIO.md#ev-136)
 - [Coleta e inventário](investigacao/COLETA_E_INVENTARIO.md) · [Diagnóstico automático do item 127](investigacao/COLETA_E_INVENTARIO.md#ev-103) · [Movimento e escala](investigacao/COLETA_E_INVENTARIO.md#ev-104) · [Listas gráficas](investigacao/COLETA_E_INVENTARIO.md#ev-105) · [Identificação pelo catálogo](investigacao/COLETA_E_INVENTARIO.md#ev-106) · [Comparar mão ocupada e livre](investigacao/COLETA_E_INVENTARIO.md#ev-107) · [Ciclo do objeto remoto](investigacao/COLETA_E_INVENTARIO.md#ev-128) · [Descarte adiado](investigacao/COLETA_E_INVENTARIO.md#ev-129) · [Entrega local](investigacao/COLETA_E_INVENTARIO.md#ev-130) · [Item visível no parceiro](investigacao/COLETA_E_INVENTARIO.md#ev-131) · [Animação e item](investigacao/COLETA_E_INVENTARIO.md#ev-132) · [Separação e saída](investigacao/COLETA_E_INVENTARIO.md#ev-133) · [Reencontro no modo M](investigacao/COLETA_E_INVENTARIO.md#ev-134) · [Controle após a porta](investigacao/COLETA_E_INVENTARIO.md#ev-135)
 
 | Você é… | Comece por | Depois |

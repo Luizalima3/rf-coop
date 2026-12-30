@@ -179,7 +179,8 @@ def ponto_chamada(rsp, instalar, log, *, delta=False, restaurado=None):
     op = "Z" if instalar else "z"
     endereco = banco.delta.ENTRY if delta else banco.mq.CHAMADA
     if restaurado is not None:
-        if restaurado not in (banco.mq.CHAMADA, *banco.mq.GUARDAS):
+        if restaurado not in (banco.mq.CHAMADA, *banco.mq.GUARDAS,
+                              banco.mq.mot.CAVE+416, banco.mq.mot.CAVE+512):
             raise ValueError("endereco fora da restauracao")
         endereco = restaurado
     corpo = f"{op}1,{endereco:08X},4".encode()
@@ -320,6 +321,7 @@ class ConducaoExterior:
 
 @contextmanager
 def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conducao=None):
+    mao = getattr(conducao, "mao", None)
     if rsp is None or not token:
         raise ValueError("monitor sem pausa ou token")
     mq = banco.mq
@@ -339,8 +341,14 @@ def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conduca
             conducao.instalar(pilha)
         backup = mq.instalar(d, d.get_pid(), codigo, 128, token=token,
                              reencontro=(etapa, cena, raiz))
+        if mao:
+            codigo = mao.instalar(codigo)
+            for endereco in (banco.mq.mot.CAVE+512, banco.mq.mot.CAVE+416):
+                for ativo in (True, False):
+                    ponto_chamada(rsp, ativo, log, restaurado=endereco)
         log("aplicacao_instalada", etapa=etapa, cena=cena, raiz=hex(raiz))
-        destino = banco.DestinoMotion(d, banco.NPC, monitor=True)
+        destino = banco.DestinoMotion(d, banco.NPC, monitor=True,
+                                      mao=(etapa, cena, raiz) if mao else None)
         if observar:
             ponto_chamada(rsp, True, log)
             ponto = True
@@ -388,7 +396,11 @@ def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conduca
                 ponto_delta = False
                 retomar_janela(rsp, log)
                 rodando = True
-        yield destino
+        try:
+            yield destino
+        finally:
+            if mao:
+                mao.encerrar()
         if getattr(conducao, "ciclo", False):
             # Encerrar na chamada original. Uma pausa arbitrária pode interromper
             # a rotina entre a leitura do quadro e a publicação do eco.
@@ -412,6 +424,9 @@ def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conduca
             conducao.conferir()
             # O interpretador pode concluir uma chamada já buscada. Preservar
             # o monitor e o backup até a próxima pausa, com os comandos inválidos.
+            if mao:
+                mao.restaurar()
+                codigo = codigo[:416]+mao.original+codigo[420:]
             banco.exigir(mq.instalada(d, codigo) and mq.mot.u32(d, mq.TOKEN) == token,
                          "monitor mudou antes da drenagem")
             ponto_chamada(rsp, False, log)
@@ -454,7 +469,11 @@ def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conduca
                     ponto_chamada(rsp, False, log, delta=True)
             finally:
                 if backup is not None:
-                    mq.restaurar(d, backup)
+                    try:
+                        if mao:
+                            mao.restaurar()
+                    finally:
+                        mq.restaurar(d, backup)
                     log("aplicacao_restaurada", etapa=etapa)
                     if getattr(conducao, "ciclo", False):
                         for entrada in (mq.CHAMADA, *mq.GUARDAS):
@@ -492,6 +511,9 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
                                                                alinhar_s05=True)
         janela = (janela_motion(depurgador, rsp, token, etapa, cena, raiz, log, observar, conducao)
                   if depurgador is not None else nullcontext())
+        mao = getattr(conducao, "mao", None)
+        if mao:
+            import mao_movimento as mm
         with janela as destino:
             canal.barreira.wait()
             tx = recebidos = 0
@@ -503,6 +525,9 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
             repouso = set()
             ultimo_pacote = time.monotonic()
             silencio = False
+            inicio_mao = time.monotonic()
+            remoto = None
+            seq_mao = None
             while time.monotonic() < fim:
                 time.sleep(.04)
                 if getattr(conducao, "apos_item", False) and (
@@ -519,8 +544,12 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
                         or sl.u32(banco.ep.L.POOL+20) != banco.NPC
                         or sl.u32(banco.NPC+112) != raiz or sl.u32(banco.NPC+0x260) != 1):
                     raise RuntimeError("identidade de destino perdida")
+                if mao and time.monotonic()-ultimo_pacote >= .3:
+                    mao.atualizar(False, motivo="expiracao", seq=seq_mao)
                 dados, ator, erro = banco.ep.coletar_origem_v3(leitor, sl, 0)
                 yaw = sl.floats(banco.LOCAL+0x14, 1)
+                if mao:
+                    real = mm.ler_mao(sl.u32)
                 if erro or not yaw or sl.u32(banco.ep.FRAME) != m.frame:
                     continue
                 if (ator["ator"] != banco.LOCAL or ator["raiz"] != 0x929FC940
@@ -529,17 +558,34 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
                     raise RuntimeError("origem de diagnostico divergente")
                 pacote = banco.pc.empacotar_v3(sessao=sessao, jogador=lado, seq=tx,
                             geracao_cena=etapa, geracao_ator=etapa, **dados)
-                udp.send(pacote+struct.pack(">f", yaw[0]))
+                pacote += struct.pack(">f", yaw[0])
+                if mao:
+                    simular = mao.teste and time.monotonic()-inicio_mao < 24
+                    pacote = mm.anexar(pacote, real, mao.teste, simular)
+                    log("mao_tx", etapa=etapa, seq=tx, quadro=m.frame, real=real, enviado=real,
+                        teste=mao.teste, simular=simular)
+                udp.send(pacote)
                 log("sonda_tx", etapa=etapa, seq=tx, yaw=yaw[0], **dados)
                 tx += 1
                 for _ in range(8):
                     try:
-                        par = rx.aceitar(udp.recv(2048))
+                        bruto = udp.recv(2048)
+                        if mao:
+                            campos = mm.separar(bruto, mao.teste)
+                            if not campos:
+                                continue
+                            bruto, recebido, simulado = campos
+                        par = rx.aceitar(bruto)
                     except BlockingIOError:
                         break
                     if par:
                         msg, angulo = par
                         ultimo_pacote = time.monotonic()
+                        if mao:
+                            remoto = int(simulado) if mao.teste else recebido
+                            seq_mao = msg.seq
+                            log("mao_rx", etapa=etapa, seq=msg.seq, quadro=msg.frame,
+                                recebido=recebido, teste=mao.teste, simular=simulado)
                         limite = banco.limite_motion(leitor, banco.NPC, msg.motion)
                         log("sonda_rx", etapa=etapa, cena=msg.cena, seq=msg.seq, frame=msg.frame,
                             xyz=msg.xyz, motion=msg.motion, yaw=angulo, limite=limite)
@@ -564,6 +610,9 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
                                 corrida.clear()
                         if msg.motion == 12 and limite > 12:
                             corrida.add(msg.frame)
+                if mao and remoto is not None and time.monotonic()-ultimo_pacote < .3:
+                    motivo = {mm.VAZIA: "vazia", mm.RETIRANDO: "retirando"}.get(remoto, "incerta")
+                    mao.atualizar(remoto == mm.PRESENTE, seq=seq_mao, motivo=motivo)
                 if (not getattr(conducao, "apos_item", False) and cena == 2 and (destino is None or len(repouso) >= 3)
                         and corrida_confirmada(canal.corridas_rx, lado, corrida)):
                     break

@@ -81,6 +81,21 @@ def test_prova_m_recusa_registro_incompleto_e_pose_incorreta():
         r.conferir_prova_m(eventos[:-1], 0)
     with pytest.raises(RuntimeError):
         r.conferir_prova_m(eventos[:5]+[dict(eventos[5], parceiro=[-1795, 699, 2390])]+eventos[6:], 0)
+    eventos[6].update(cena=2, raiz=hex(r.obj.mao.EXTERIOR[1]))
+    eventos[-3].update(cena=2)
+    casa = [e.copy() for e in eventos[4:-2]]
+    casa[0].update(cena=12)
+    casa[-1].update(cena=12)
+    casa[1].update(raiz=hex(r.obj.mao.RETORNO[1]))
+    casa[2].update(cena=12, raiz=casa[1]["raiz"])
+    volta = (eventos[:-2] + [evento("controle_restaurado", etapa=1)] + casa
+             + [evento("controle_restaurado", etapa=2)] + eventos[-2:])
+    assert r.conferir_prova_m(volta, 0, item_retorno=True) == 2
+    with pytest.raises(RuntimeError):
+        r.conferir_prova_m(eventos, 0, item_retorno=True)
+    casa[2].update(cena=2)
+    with pytest.raises(RuntimeError):
+        r.conferir_prova_m(volta, 0, item_retorno=True)
     eventos[8]["erro_modelo"] = .1
     with pytest.raises(RuntimeError):
         r.conferir_prova_m(eventos, 0)
@@ -136,6 +151,10 @@ def test_opcao_de_volta_exige_m_e_percurso_automatico_separado():
         ida = dupla.controles()
         encontro.voltar = True
         volta = dupla.controles()
+        encontro.item_retorno = True
+        com_item = dupla.controles()
+        assert com_item["Up"] == volta["Up"]
+        assert all(com_item[k] != volta[k] for k in ("Right", "Left"))
         assert ida["Down"] == volta["Down"]
         assert ida["Up"] != volta["Up"]
         assert all(ida[tecla] != volta[tecla] for tecla in ("Right", "Left"))
@@ -179,3 +198,28 @@ def test_relatorio_isola_os_backups_da_casa():
     dados = [dict(tipo=t) for t in ("boot", "rollback_delta", "protegido", "rollback_delta", "fim")]
     assert trecho_casa(dados) == dados[:2]+dados[-1:]
     assert trecho_casa(dados[:2]) == dados[:2]
+
+
+def test_retorno_isola_sinal_do_exterior_e_modelo_original():
+    sessao = bytes(range(16))
+    for destino in (r.obj.mao.EXTERIOR, (12, r.obj.mao.MODELO), r.obj.mao.RETORNO):
+        dados = r.PACOTE.pack(sessao, 0, *destino, bytes.fromhex("007f0101"))
+        if destino == r.obj.mao.RETORNO:
+            assert r.receber(dados, sessao, 0, r.obj.mao.RETORNO)
+        else:
+            with pytest.raises(RuntimeError):
+                r.receber(dados, sessao, 0, r.obj.mao.RETORNO)
+
+
+def test_relatorio_nao_empresta_retirada_da_outra_area():
+    import relatorio_dupla as relatorio
+    log = [dict(tipo="protegido")]
+    for cena in (2, 12):
+        log.extend([dict(tipo="par_ativo", cena=cena),
+                    dict(tipo="recebido_item", cena=cena, sintetico=True, presente=True)])
+        log.extend([dict(tipo="pose", erro_modelo=0, erro_objeto=0)] * 2)
+        if cena == 2:
+            log.append(dict(tipo="retirada", registros_iguais=True))
+    texto = relatorio.resumo([log, log])
+    assert texto.count("item 127 conferido e retirado") == 2
+    assert texto.count("item sem confirmação completa") == 2
