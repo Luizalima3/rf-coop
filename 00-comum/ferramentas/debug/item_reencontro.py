@@ -1,5 +1,6 @@
 """EV-134. Janela de item após criação coordenada, com o par pausado."""
 import hashlib
+import math
 import socket
 import struct
 import time
@@ -50,6 +51,23 @@ def mao_local(ler):
     return bytes(4)
 
 
+def faixa_manual(lado, posicao):
+    """Deixar espaço para o parceiro sem deslocar o alvo recebido."""
+    if not posicao:
+        return False
+    z = posicao[2]
+    return 2200 < z < 2300 if lado == 0 else 2410 < z < 2500
+
+
+def parada_confirmada(inicio, quadro, xyz):
+    """Não publicar uma origem enquanto o jogador ainda cruza a faixa."""
+    if not xyz or len(xyz) != 3 or not all(map(math.isfinite, xyz)):
+        return None, False
+    if inicio is None or quadro < inicio[0] or math.dist(xyz, inicio[1]) > 1:
+        return (quadro, tuple(xyz)), False
+    return inicio, quadro >= inicio[0]+3
+
+
 def executar_item(proc, d, sl, rsp, saida, canal, lado, cena, raiz, modo, log, aviso):
     ler = sl.u32
     destino = (cena, raiz)
@@ -84,11 +102,12 @@ def executar_item(proc, d, sl, rsp, saida, canal, lado, cena, raiz, modo, log, a
     return aviso
 
 
-def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False):
-    """Uma ida da casa ao Distrito Comercial. Recebe o jogo rodando e termina em pausa."""
+def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False, etapa=1):
+    """Uma passagem da rota s05. Recebe o jogo rodando e termina em pausa."""
     import mundo_coop as mundo
-    from ensaio_exterior import reconstruir
+    from ensaio_exterior import reconstruir, origem_lateral
     from medir_mundo_s05 import destino_valido
+    cena = {1: 2, 2: 12}[etapa]
 
     def pos():
         return sl.floats(item.banco.LOCAL+132, 3)
@@ -96,53 +115,105 @@ def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False):
     def ler_destino():
         exigir(proc.poll() is None and d.get_pid() == proc.pid, "PID divergente")
         m = mundo.ler(sl) or mundo.ler(sl)
-        if (m and (m.cena, m.mapa, m.fase) == (2, 33, 7) and not m.ocupado
-                and m.contexto == mundo.Contexto.LIVRE and destino_valido(2, pos())
+        if (m and (m.cena, m.mapa, m.fase) == (cena, 33, 7) and not m.ocupado
+                and m.contexto == mundo.Contexto.LIVRE
+                and (origem_lateral(pos(), lado) if etapa == 2 else destino_valido(cena, pos()))
                 and sl.u32(obj.mao.ESTADO) == sl.u32(obj.DONO+0x260) == 0):
             return m
         return None
 
+    alinhar = not sintetico or getattr(canal, "teste", False)
     def confirmar():
         def estavel():
             atual = ler_destino()
-            exigir(atual is not None, "destino mudou")
+            exigir(atual is not None and parada_confirmada(primeiro, atual.frame, pos())[1],
+                   "destino mudou")
             return atual
-        canal.confirmar(lado, 1, 2, estavel)
+        canal.confirmar(lado, etapa, cena, estavel)
         local = pos()
-        remoto = canal.trocar_origem(lado, local)
+        remoto = canal.trocar_origem(lado, local, cena, lateral=etapa == 2)
         estavel()
-        log("encontro", etapa=1, cena=2, local=local, remoto=remoto)
+        log("encontro", etapa=etapa, cena=cena, local=local, remoto=remoto)
         # A rota automática leva os dois ao mesmo ponto. Apenas a bancada
         # usa o afastamento nativo do ensaio de criação nesse caso.
-        if sintetico:
+        if not alinhar:
             return None
         exigir((local[0]-remoto[0])**2+(local[2]-remoto[2])**2 >= 110**2,
                "jogadores próximos demais para recriar sem sobreposição")
         return remoto
 
-    fim = time.monotonic()+128
+    fim = min(time.monotonic()+128, getattr(canal, "limite_rota", float("inf")))
     primeiro = None
+    proximo = 0
+    avisado = False
     while time.monotonic() < fim:
         exigir(not canal.barreira.broken, "par ausente")
         m = ler_destino()
-        if m is None:
+        agora = time.monotonic()
+        informar = agora >= proximo
+        xyz = pos()
+        if informar:
+            log("trajeto", quadro=sl.u32(obj.mao.FRAME), cena=sl.u32(obj.mao.CENA), pos=xyz)
+            proximo = agora+3
+            if (etapa == 2 and not sintetico and not m and xyz and sl.u32(obj.mao.CENA) == 12
+                    and 0 < xyz[1] < 10 and 388 < xyz[2] < 440 and not origem_lateral(xyz, lado)):
+                direcao = "esquerda" if xyz[0] > (4900 if lado == 0 else 5100) else "direita"
+                print(f"P{lado+1} - De um passo curto para a {direcao} e pare.", flush=True)
+        if m is None or (etapa == 1 and alinhar and not faixa_manual(lado, xyz)):
+            if not sintetico and m and xyz and (avisado or informar):
+                alvo = 2250 if lado == 0 else 2450
+                direcao = "baixo" if xyz[2] < alvo else "cima"
+                print(f"P{lado+1} - Ande para {direcao} ate o aviso de parada.", flush=True)
+            avisado = False
             primeiro = None
-        elif primeiro is None:
-            primeiro = m.frame
-        elif m.frame >= primeiro+3:
-            break
+            canal.chegadas[lado] = 0
+        else:
+            if not avisado:
+                print(f"P{lado+1} - Pare aqui e aguarde o parceiro.", flush=True)
+                avisado = True
+            primeiro, parado = parada_confirmada(primeiro, m.frame, xyz)
+            canal.chegadas[lado] = agora if parado else 0
+            if parado and 0 <= agora-canal.chegadas[1-lado] < .5:
+                # O primeiro mantém o registro válido enquanto o outro chega.
+                break
         time.sleep(.08)
     else:
-        raise RuntimeError("destino exterior não estabilizou")
-    raiz = reconstruir(d, log, cena=2, isolado=True, confirmar=confirmar)
+        raise RuntimeError(f"destino {cena} não estabilizou")
+    raiz = reconstruir(d, log, cena=cena, isolado=True, confirmar=confirmar,
+                       lado_retorno=lado if etapa == 2 else None)
     canal.barreira.wait()
-    log("par_ativo", cena=2, raiz=hex(raiz))
+    log("par_ativo", cena=cena, raiz=hex(raiz), alinhado=alinhar,
+        parceiro=sl.floats(obj.DONO+132, 3), local=pos())
     aviso = item.pausa.confirmar_pausa(rsp, log, lambda: sl.u32(obj.mao.FRAME))
+    if etapa == 2:
+        exigir(raiz == sl.u32(obj.DONO+112) == 0x92A020C0, "modelo de retorno divergente")
+        return aviso
     return executar_item(proc, d, sl, rsp, pasta, canal, lado, 2, raiz,
                          "teste" if sintetico else "manual", log, aviso)
 
 
-def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log):
+def controlar_area(d, sl, rsp, canal, lado, log, aviso, etapa=1):
+    """Uma janela por geração, sempre com novos sockets, token e backups."""
+    import secrets
+    from sonda_reencontro import ConducaoExterior, areas, medir
+    cena, raiz = {1: obj.mao.EXTERIOR, 2: (12, 0x92A020C0)}[etapa]
+    exigir(aviso and d.get_pid() == sl.pid and all(areas(d).values()), "área ocupada após restauração")
+    token = secrets.randbelow(0xfffffffe)+1
+    controle = ConducaoExterior(d, rsp, token, log, recuperar_curva=True)
+    controle.ciclo = controle.apos_item = controle.pausada = True
+    controle.aviso = aviso
+    controle.sem_parada = True
+    canal.barreira.wait()
+    print(f"P{lado+1} - Movimento por 35 segundos. Evite portas, menus e interacoes.", flush=True)
+    medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=d, token=token, rsp=rsp,
+          prazo=time.monotonic()+45, observar=True, combinado=controle)
+    exigir(controle.pausada and controle.aviso and all(areas(d).values()),
+           "restauração incompleta após condução")
+    log("controle_restaurado", etapa=etapa, cena=cena)
+    return controle.aviso
+
+
+def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
     """Executar só após o rollback integral das rotinas da casa."""
     import json
     from ensaio_exterior import modo, jogo
@@ -153,9 +224,14 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log):
     try:
         exigir(d.get_pid() == proc.pid == sl.pid, "PID alterado na porta")
         area.liberar_saida(sl.u32, permitir_local=True)
+        for entrada in (item.mq.CHAMADA, *item.mq.GUARDAS):
+            for ativo in (True, False):
+                item.pausa.ponto_chamada(rsp, ativo, log, restaurado=entrada)
+        for ativo in (True, False):
+            item.pausa.ponto_chamada(rsp, ativo, log, delta=True)
         canal.barreira.wait()
         print(f"P{lado+1} - Saindo. Nao abra menus. Atravesse a porta e siga para baixo.", flush=True)
-        item.pausa.retomar_janela(rsp, log)
+        item.pausa.retomar_janela(rsp, log, pausa_casa)
         leituras = area.amostras_distintas(lambda: modo.ler_estado(d))
         exigir(sl.u32(obj.mao.CENA) == 12, "porta atravessada antes da proteção")
         caminho = modo.aplicar(d, proc.pid, modo.carregar_caves(), jogo.ESTADO,
@@ -164,8 +240,21 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log):
         backup = json.loads(caminho.read_text(encoding="utf8"))
         log("protegido", backup=caminho.name)
         canal.barreira.wait()
-        aviso = reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, sintetico=canal.teste)
-    except BaseException:
+        inicio_area = reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, sintetico=canal.teste)
+        aviso = controlar_area(d, sl, rsp, canal, lado, log, inicio_area)
+        if canal.voltar:
+            canal.chegadas[lado] = 0
+            canal.barreira.wait()
+            direcao = "esquerda" if lado == 0 else "direita"
+            print(f"P{lado+1} - Volte pela porta agora. Na casa, de um passo para a {direcao} "
+                  "e pare. Nao abra menus.", flush=True)
+            item.pausa.retomar_janela(rsp, log, aviso)
+            aviso = None
+            inicio_area = reencontrar(proc, d, sl, rsp, pasta, canal, lado, log,
+                                      sintetico=canal.teste, etapa=2)
+            aviso = controlar_area(d, sl, rsp, canal, lado, log, inicio_area, etapa=2)
+    except BaseException as erro:
+        log("falha_reencontro", erro=repr(erro))
         canal.barreira.abort()
         raise
     finally:
@@ -177,3 +266,46 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log):
                    and not modo.CAVE <= pc < modo.CAVE + modo.CAVE_TAM, "pausa de saída inválida")
             modo.reverter(d, backup)
             area.conferir_backup(d, backup, log, "saida_m")
+
+
+def conferir_prova_m(eventos, lado):
+    """Recusar um registro incompleto, fora de ordem ou de outra rota."""
+    sequencia = iter(eventos)
+    def obter(tipo):
+        for evento in sequencia:
+            if evento["tipo"] == tipo:
+                return evento
+        raise RuntimeError(f"P{lado+1}: faltou {tipo}")
+
+    pid = obter("boot")["pid"]
+    obter("rollback_ok")
+    obter("rollback_delta")
+    obter("protegido")
+    encontro = obter("encontro")
+    ativo = obter("par_ativo")
+    exigir(encontro["cena"] == 2, "destino divergente")
+    exigir(ativo["raiz"] == hex(obj.mao.EXTERIOR[1]), "modelo divergente")
+    exigir(ativo.get("alinhado") is True and encontro.get("remoto")
+           and ativo.get("parceiro") == encontro["remoto"], "posição de recriação divergente")
+    recebido = obter("recebido_item")
+    exigir(recebido["origem"] == 1-lado and recebido["sintetico"] and recebido["presente"],
+           "sinal de prova ausente")
+    chave = None
+    quadro = 0
+    for _ in range(2):
+        amostra = obter("amostra")
+        pose = obter("pose")
+        atual = (amostra["objeto"], amostra["auxiliar"], pose["modelo"], pose["no"])
+        exigir(amostra["estado"] == 2 and amostra["quadro"] > quadro and chave in (None, atual)
+               and pose["escala"] == [1.75]*3 and 0 <= pose["erro_objeto"] <= .001
+               and 0 <= pose["erro_modelo"] <= .001, "pose ou objeto divergente")
+        chave, quadro = atual, amostra["quadro"]
+    exigir(obter("amostra")["estado"] == 4 and obter("retirada")["registros_iguais"],
+           "retirada incompleta")
+    exigir(obter("restaurado")["reserva"] == 512 and obter("item_conferido")["modo"] == "teste",
+           "restauração do item incompleta")
+    restaurado = obter("reversao")
+    fim = obter("fim")
+    exigir(restaurado["origem"] == "saida_m" and restaurado["regioes"] == 3
+           and fim["pid"] == pid and fim["s05_intacto"], "fim de sessão divergente")
+    return pid

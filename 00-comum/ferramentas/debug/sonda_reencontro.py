@@ -232,6 +232,10 @@ class ConducaoExterior:
         banco.exigir(d.get_pid() == self.pid and c.u32(d, banco.ep.FRAME) == 1502348
                      and c.u32(d, banco.NPC+112) == 0x92A07FC0
                      and c.u32(d, banco.ep.CENA) == 12, "inicio do s05 divergente")
+        self._preparar_delta(pilha)
+
+    def _preparar_delta(self, pilha):
+        c, d = banco.delta, self.d
         banco.exigir(all(areas(d).values()) and c.AUX == banco.cave.AUX == banco.ep.AUX_CONDUCAO
                      and c.CAVE+c.CAVE_TAM <= banco.cave.CAVE and banco.cave.MB == 0x124,
                      "layout exterior divergente")
@@ -250,6 +254,10 @@ class ConducaoExterior:
     def instalar(self, pilha):
         c, d = banco.delta, self.d
         self.conferir()
+        if getattr(self, "apos_item", False):
+            banco.exigir(self.pausada and self.ciclo, "instalação sem pausa")
+            self._preparar_delta(pilha)
+            self.atualizar_cache()
         banco.exigir(c.verificar(d)["instalada"] and c.u32(d, c.AUX+0x10C) == 1
                      and not any(d.read_bytes(c.AUX+0x110, 20))
                      and d.read_bytes(c.CAVE, len(self.codigo)) == self.codigo,
@@ -318,7 +326,7 @@ def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conduca
     codigo = mq.montar_reencontro_offline(etapa, cena, raiz)
     def pausar():
         return confirmar_pausa(rsp, log, lambda: mq.mot.u32(d, banco.ep.FRAME))
-    aviso = pausar()
+    aviso = conducao.aviso if getattr(conducao, "apos_item", False) else pausar()
     if conducao:
         conducao.pausada = True
     backup = None
@@ -493,8 +501,15 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
             fim = time.monotonic() + (min(35, max(0, prazo-time.monotonic())) if depurgador is not None else 16 if cena == 2 else 2)
             corrida = set()
             repouso = set()
+            ultimo_pacote = time.monotonic()
+            silencio = False
             while time.monotonic() < fim:
                 time.sleep(.04)
+                if getattr(conducao, "apos_item", False) and (
+                        canal.barreira.broken or time.monotonic()-ultimo_pacote > 1.0):
+                    log("fim_por_silencio", etapa=etapa)
+                    silencio = True
+                    break
                 m = mundo_coop.ler(sl)
                 if not m:
                     continue
@@ -524,6 +539,7 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
                         break
                     if par:
                         msg, angulo = par
+                        ultimo_pacote = time.monotonic()
                         limite = banco.limite_motion(leitor, banco.NPC, msg.motion)
                         log("sonda_rx", etapa=etapa, cena=msg.cena, seq=msg.seq, frame=msg.frame,
                             xyz=msg.xyz, motion=msg.motion, yaw=angulo, limite=limite)
@@ -548,8 +564,11 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
                                 corrida.clear()
                         if msg.motion == 12 and limite > 12:
                             corrida.add(msg.frame)
-                if (cena == 2 and (destino is None or len(repouso) >= 3)
+                if (not getattr(conducao, "apos_item", False) and cena == 2 and (destino is None or len(repouso) >= 3)
                         and corrida_confirmada(canal.corridas_rx, lado, corrida)):
                     break
+        if silencio:
+            canal.barreira.abort()
+            raise RuntimeError("sem comunicação estável após o reencontro")
         canal.barreira.wait()
         log("fim_sonda", cena=cena, tx=tx, rx=recebidos, corrida_rx=len(corrida))

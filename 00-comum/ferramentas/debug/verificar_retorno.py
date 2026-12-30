@@ -567,9 +567,55 @@ def verificar_dupla(lados):
     return resultado
 
 
+def conferir_controle_m(registros, etapa=1):
+    """EV-135. O movimento precisa chegar ao ator e terminar em repouso."""
+    import math
+    cena = {1: 2, 2: 12}[etapa]
+    dados = [dict(x, t=x["tempo"]) if "t" not in x and "tempo" in x else x for x in registros]
+    verificar_pose(dados, etapa, apos_repouso=True)
+    resultado = medir_movimento_ciclo(dados, etapa)
+    if (min(resultado["percurso"], resultado["origem"]) < 30 or
+            resultado["erro_xz"] > 40 or resultado["erro_graus"] > 5):
+        raise ValueError(f"movimento divergente na etapa {etapa}: {resultado}")
+    repouso = set()
+    corrida = None
+    restaurado = False
+    for x in dados:
+        if x.get("etapa") != etapa:
+            continue
+        if x["tipo"] == "controle_restaurado" and x["cena"] == cena:
+            restaurado = True
+            break
+        if x["tipo"] != "motion_rx":
+            continue
+        if x["motion"] == 12:
+            corrida = x["frame"]
+            repouso.clear()
+        elif (corrida is not None and x["frame"] > corrida and x["coerente"]
+              and x.get("eco") and x.get("produtor") and x["seq_consumida"] == x["seq"]
+              and x["npc"] == x["motion"] == 0):
+            repouso.add(x["frame"])
+    if not restaurado or len(repouso) < 3:
+        raise ValueError("sem repouso ou restauração do controle")
+    fontes = {x["seq"]: x["xyz"] for x in dados if x["tipo"] == "sonda_rx" and x["etapa"] == etapa}
+    erros = [math.dist(x["pos"][::2], fontes[x["seq"]][::2]) for x in dados
+             if x["tipo"] == "conducao_rx" and x["cena"] == cena and x["coerente"]]
+    return dict(resultado, repouso=len(repouso), erro_inicial=erros[0],
+                erro_maximo=max(erros), erro_final=erros[-1])
+
+
 if __name__ == "__main__":
     import sys
     for arquivo in sys.argv[1:]:
+        if (Path(arquivo)/"lado0.jsonl").exists():
+            for lado in (0, 1):
+                dados = list(map(json.loads, (Path(arquivo)/f"lado{lado}.jsonl").read_text(encoding="utf8").splitlines()))
+                etapas = [x["etapa"] for x in dados if x["tipo"] == "controle_restaurado"]
+                if etapas not in ([1], [1, 2]):
+                    raise ValueError("nenhuma etapa válida do modo M")
+                for etapa in etapas:
+                    print(f"P{lado+1} etapa {etapa}", conferir_controle_m(dados, etapa))
+            continue
         if Path(arquivo).is_dir():
             lados = [list(map(json.loads, (Path(arquivo)/f"mundo{i}.jsonl")
                               .read_text().splitlines())) for i in range(2)]

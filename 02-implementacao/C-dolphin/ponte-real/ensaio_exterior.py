@@ -71,19 +71,35 @@ def aguardar_avancos(ler):
     return base
 
 
-def reconstruir(d, log, *, cena=2, isolado=False, confirmar=None, observar_espera=None):
+def origem_lateral(pos, lado):
+    """EV-135. Trecho percorrido ao voltar na dupla 1798615621613195500."""
+    if lado not in (0, 1) or not pos:
+        return False
+    x, y, z = pos
+    return (4850 < x < 4940 if lado == 0 else 5060 < x < 5150) and 0 < y < 10 and 388 < z < 440
+
+
+def reconstruir(d, log, *, cena=2, isolado=False, confirmar=None, observar_espera=None,
+                lado_retorno=None):
     exigir(cena == 2 or (isolado and cena == 12), "Cena nao prevista")
     npc = modo.u32(d, spawn.VTABLE_ENTRY) if isolado else 0x8040C000
     exigir(npc == (spawn.CAVE if isolado else 0x8040C000), f"NPC inesperado {npc:#x}")
     base = aguardar_avancos(lambda: verificar(d, cena=cena, npc=npc))
     x, y, z = struct.unpack(">fff", d.read_bytes(PLAYER + 132, 12))
-    exigir((-2100 < x < -1700 and 680 < y < 720 and 2200 < z < 2500) if cena == 2
-           else (4950 < x < 5050 and 0 < y < 10 and 400 < z < 470), "Fora da rota")
+    if lado_retorno is not None:
+        exigir(cena == 12 and isolado and confirmar is not None and
+               origem_lateral((x, y, z), lado_retorno), "Origem lateral divergente")
+    else:
+        exigir((-2100 < x < -1700 and 680 < y < 720 and 2200 < z < 2500) if cena == 2
+               else (4950 < x < 5050 and 0 < y < 10 and 400 < z < 470), "Fora da rota")
     destino = (x + 105, y, z - 50)
     remoto = None
     if confirmar is not None:
         remoto = confirmar()
-        if remoto is not None:
+        if lado_retorno is not None:
+            exigir(origem_lateral(remoto, 1-lado_retorno), "Parceiro fora da faixa lateral")
+            destino = remoto
+        elif remoto is not None:
             rx, ry, rz = remoto
             exigir(isolado and ((cena == 2 and -2100 < rx < -1700 and 680 < ry < 720
                    and 2200 < rz < 2500) or (cena == 12 and 4950 < rx < 5050 and 0 < ry < 10

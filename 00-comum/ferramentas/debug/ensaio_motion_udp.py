@@ -176,12 +176,23 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
            "-s", str(jc.ESTADO)]
     encontro = getattr(getattr(dupla, "mundos", None), "encontro", None)
     if encontro is not None:
+        ultima_pausa = None
+        registrar = log
+
+        def log(tipo, **campos):
+            nonlocal ultima_pausa
+            if tipo == "pausa" and campos.get("valor", "").startswith("T05"):
+                ultima_pausa = campos["valor"]
+            registrar(tipo, **campos)
+
         cmd.extend(["-C", "Dolphin.Core.DisableICache=True"])
     for opcao in (f"General.GDBPort={porta}", "General.GDBStubEnabled=True", "Core.EnableCheats=False",
                   "Input.BackgroundInput=True", "Interface.ConfirmStop=False",
                   "Display.RenderWindowWidth=640", "Display.RenderWindowHeight=480"):
         cmd.extend(["-C", "Dolphin." + opcao])
     proc = subprocess.Popen(cmd)
+    if encontro is not None:
+        encontro.limite_rota = time.monotonic()+300
     d = None
     try:
         log("boot", pid=proc.pid, porta=porta)
@@ -303,10 +314,14 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
             finally:
                 if rodando:
                     try:
-                        rsp.sendall(b"\x03")
-                        if menu:
+                        if encontro is not None and encontro.sair.is_set():
+                            from sonda_reencontro import confirmar_pausa
+                            ultima_pausa = confirmar_pausa(rsp, log, lambda: cave.u32(d, ep.FRAME))
+                        elif menu:
+                            rsp.sendall(b"\x03")
                             dupla.janela_menu.coleta.ler_pausa(rsp, log)
                         else:
+                            rsp.sendall(b"\x03")
                             resposta = b""
                             while len(resposta) < 128:
                                 parte = rsp.recv(128)
@@ -336,7 +351,7 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
             if encontro is not None and encontro.sair.is_set():
                 pilha.close()
                 from item_reencontro import continuar_m
-                continuar_m(proc, d, dupla.leitura_area, rsp, dupla.pasta, encontro, dupla.lado, log)
+                continuar_m(proc, d, dupla.leitura_area, rsp, dupla.pasta, encontro, dupla.lado, log, ultima_pausa)
     finally:
         try:
             if d is not None:

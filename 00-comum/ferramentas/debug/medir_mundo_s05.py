@@ -63,18 +63,22 @@ class Encontro:
         self.barreira = ctx.Barrier(2, timeout=10)
         self.etapas = [ctx.Array("q", 4) for _ in range(2)]
         self.portas = ctx.Array("i", 2)
+        self.chegadas = ctx.Array("d", 2)
         self.corridas_rx = ctx.Array("i", 2)
         self.origens = [ctx.Array("d", 3) for _ in range(2)]
         self.sessoes = [secrets.token_bytes(16) for _ in range(2)]
 
-    def trocar_origem(self, lado, pos, cena=2):
-        if not destino_valido(cena, pos):
+    def trocar_origem(self, lado, pos, cena=2, *, lateral=False):
+        from ensaio_exterior import origem_lateral
+        def valida(p, i):
+            return (cena == 12 and origem_lateral(p, i)) if lateral else destino_valido(cena, p)
+        if not valida(pos, lado):
             self.barreira.abort()
             raise RuntimeError("origem exterior invalida")
         self.origens[lado][:] = pos
         self.barreira.wait()
         remoto = tuple(self.origens[1-lado][:])
-        if not destino_valido(cena, remoto):
+        if not valida(remoto, 1-lado):
             raise RuntimeError("origem remota invalida")
         return remoto
 

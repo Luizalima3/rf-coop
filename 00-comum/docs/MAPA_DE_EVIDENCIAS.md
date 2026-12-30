@@ -619,6 +619,10 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-135 · E4 (D dupla automática, P manual)**. [Controle após a porta](investigacao/COLETA_E_INVENTARIO.md#ev-135). A dupla local do modo M saiu, recriou os parceiros, conferiu e retirou o item 127 de teste e retomou movimento, direção e animação no Distrito Comercial. Após a volta à casa houve uma segunda recriação e outra janela de movimento. Controle por 35 segundos em cada destino, com restauração verificada. A volta não recria o item. Não há circulação livre, menu testado na rota ou mão real validada.
+
+**EV-134 · E4/E5 (D dupla automática, P mão real)**. [Reencontro no modo M](investigacao/COLETA_E_INVENTARIO.md#ev-134). A opção de travessia da casa ao Distrito Comercial recriou os parceiros e o item 127 por UDP com sinal de teste nas duas cópias. A conferência das matrizes e a retirada passaram nos dois lados. O modo manual consulta a mão depois da transição. Ainda falta validar essa origem em jogo, a volta e a continuidade da condução no exterior. A prova termina após a conferência.
+
 **EV-133 · E5/B4 (D s05 isolado, P dupla)**. [Separação e saída](investigacao/COLETA_E_INVENTARIO.md#ev-133). Distância inicial entre parceiro e NPC de 8 para 112 sem mover o NPC. Retirada do item 127 antes da porta, exterior com slot livre e comandos zerados. No modo M, a guarda da casa independe do envio de pacotes e foi testada apenas offline. Travessia com duas partidas e item real pendente.
 
 **EV-132 · E5 (D jogo isolado, P dupla real)**. [Animação e item](investigacao/COLETA_E_INVENTARIO.md#ev-132) confirmados em nove ciclos no s05. Seis retiradas por guarda e três por expiração. Sinais sintéticos nos dois sentidos pela ponte local. A integração monitorada com dois Dolphins no modo M permanece pendente.

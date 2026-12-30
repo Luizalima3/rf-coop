@@ -1,6 +1,6 @@
 # Estado consolidado do RF-Coop
 
-## Estado atual vigente (fonte única — atualizado em 29/12/2026)
+## Estado atual vigente (fonte única — atualizado em 30/12/2026)
 
 > **Leia este bloco primeiro.** Ele prevalece sobre qualquer registro datado.
 > O histórico completo anterior à reorganização foi preservado em
@@ -10,6 +10,10 @@
 > [ARQUITETURA_E_DECISOES](ARQUITETURA_E_DECISOES.md) ·
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
+
+**EV-135 · E4 (D dupla automática, P manual)**. [Controle após a porta](investigacao/COLETA_E_INVENTARIO.md#ev-135). A dupla local do modo M saiu, recriou os parceiros, conferiu e retirou o item 127 de teste e retomou movimento, direção e animação no Distrito Comercial. Após a volta à casa houve uma segunda recriação e outra janela de movimento. Controle por 35 segundos em cada destino, com restauração verificada. A volta não recria o item. Não há circulação livre, menu testado na rota ou mão real validada.
+
+**EV-134 · E4/E5 (D dupla automática, P mão real)**. [Reencontro no modo M](investigacao/COLETA_E_INVENTARIO.md#ev-134). A opção de travessia da casa ao Distrito Comercial recriou os parceiros e o item 127 por UDP com sinal de teste nas duas cópias. A conferência das matrizes e a retirada passaram nos dois lados. O modo manual consulta a mão depois da transição. Ainda falta validar essa origem em jogo, a volta e a continuidade da condução no exterior. A prova termina após a conferência.
 
 **EV-133 · E5/B4 (D s05 isolado, P dupla)**. [Separação e saída](investigacao/COLETA_E_INVENTARIO.md#ev-133). Distância inicial entre parceiro e NPC de 8 para 112 sem mover o NPC. Retirada do item 127 antes da porta, exterior com slot livre e comandos zerados. No modo M, a guarda da casa independe do envio de pacotes e foi testada apenas offline. Travessia com duas partidas e item real pendente.
 
@@ -126,18 +130,18 @@
   fictícios. O anfitrião decide a posse, bloqueia coleta sem controle livre
   ou fora de alcance e envia a mão do parceiro na mesma área. Persistência
   em SQLite próprio. Falta observar um objeto real, calibrar o alcance e
-  integrar a coleta e a mão ao jogo. O modo jogável continua restrito à casa.
+  integrar a coleta e a mão ao jogo. A restrição à casa nessa evidência antecede a EV-135.
 - **Nível 1 — continuidade em aberto (E4)**. E3 permanece concluído na casa
-  (EV-51/52); o que falta para o Nível 1 completo é a continuidade após
-  portas e o reuso do slot 5. A última dupla `1798487537031769900` terminou
+  (EV-51/52); a EV-135 demonstra apenas uma rota
+  temporizada. A dupla histórica `1798487537031769900` terminou
   com s05 intacto nos dois registros, sem eventos de reversão das rotinas.
   Não contar como prova de retorno ou restauração. O controle de EV-66
   não reproduziu a espera com condução inativa sem criação.
 - **Nível 2 iniciado (E5)**. Inventário de comandos e processo para a
   [fase 2 de T115](investigacao/MUNDO_COOP_RELOGIO_EVENTOS.md): variante de
   reencontro no instalador (EV-54), entrada/janela de aplicação na sonda com
-  pausa RSP e testes offline (EV-56..EV-68). Falta a prova runtime completa
-  de aplicação pós-retorno e a integração no fluxo normal.
+  pausa RSP e testes offline (EV-56..EV-68). A EV-135 demonstrou a aplicação
+  após o retorno em uma rota automática. Faltam ciclos consecutivos e validação manual.
 - **EV-65 · T115 parcial**. Sem criação nem condução, o contador repetiu
   por até 0,204 s. Com ambas as rotinas, a espera até detectar ativação
   voltou a 4,125 s. Falta isolar a criação da condução inativa. A opção

@@ -68,6 +68,14 @@ def fundo_menu(log, lado):
                f"parceiro {alcance('xyz'):.1f} | Poses distintas do parceiro {poses}")
 
 
+def trecho_casa(log):
+    """As instalações após a porta têm seus próprios backups e contadores."""
+    for i, evento in enumerate(log):
+        if evento["tipo"] == "protegido":
+            return log[:i] + [x for x in log[i:] if x["tipo"] == "fim"]
+    return log
+
+
 def resumo(logs):
     linhas = ["Resumo da dupla local"]
     faltam = []
@@ -88,10 +96,46 @@ def resumo(logs):
             faltam.append(f"P{lado+1}")
     if faltam:
         linhas.append("Teste de menu pendente para " + " e ".join(faltam) + ".")
+    for i, log in enumerate(logs):
+        if not any(x["tipo"] == "protegido" for x in log):
+            continue
+        ativo = next((x for x in log if x["tipo"] == "par_ativo"), {})
+        recebido = next((x for x in log if x["tipo"] == "recebido_item"), {})
+        poses = [x for x in log if x["tipo"] == "pose"]
+        retirada = any(x["tipo"] == "retirada" and x.get("registros_iguais") for x in log)
+        restaurado = any(x["tipo"] == "reversao" and x.get("origem") == "saida_m"
+                         and x.get("regioes") == 3 for x in log)
+        origem = "sinal de teste" if recebido.get("sintetico") else "leitura da mão"
+        resultado = "sem item confirmado"
+        if recebido.get("presente"):
+            resultado = ("item 127 conferido e retirado" if len(poses) == 2 and retirada
+                         and all(max(p["erro_modelo"], p["erro_objeto"]) <= .001 for p in poses)
+                         else "item sem confirmação completa")
+        parceiro = "parceiro recriado" if ativo.get("cena") == 2 else "reencontro incompleto"
+        saida = "saída restaurada" if restaurado else "restauração pendente"
+        linhas.append(f"P{i+1} | Distrito Comercial | {parceiro} | {origem} | {resultado} | {saida}")
+        for etapa, local in ((1, "Exterior"), (2, "Retorno à casa")):
+            if not any(x["tipo"] == "controle_restaurado" and x["etapa"] == etapa for x in log):
+                continue
+            from verificar_retorno import conferir_controle_m
+            try:
+                valores = conferir_controle_m(log, etapa)
+            except (KeyError, ValueError, TypeError) as erro:
+                linhas.append(f"P{i+1} | {local} | Controle restaurado. Movimento sem confirmação ({erro}).")
+            else:
+                linhas.append(f"P{i+1} | {local} | Corrida e parada confirmadas | "
+                              f"Erro mediano {valores['erro_xz']:.1f} unidades e "
+                              f"{valores['erro_graus']:.1f} graus | "
+                              f"Início {valores['erro_inicial']:.1f}, pico {valores['erro_maximo']:.1f}, "
+                              f"fim {valores['erro_final']:.1f} unidades | Controle restaurado")
+    travessia = any(x["tipo"] == "protegido" for log in logs for x in log)
+    logs = [trecho_casa(log) for log in logs]
     try:
         dados = verificar(logs)
     except (ValueError, KeyError, IndexError, TypeError, ArithmeticError) as erro:
-        linhas.append(f"Validação técnica incompleta ({erro}). Consulte os registros da sessão.")
+        linhas.append(f"Validação técnica incompleta ({erro}). Consulte os registros da sessão."
+                      if not travessia
+                      else "A validação completa da casa ficou pendente nesta travessia.")
         for i, log in enumerate(logs):
             try:
                 menus = medir_menu(log)

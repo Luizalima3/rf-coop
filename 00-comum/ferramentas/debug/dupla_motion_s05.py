@@ -58,9 +58,20 @@ class Lado:
 
     def controles(self):
         if getattr(getattr(self.mundos, "encontro", None), "teste", False):
-            from relogio_areas import controles
-            teclas = controles(True)
-            teclas["Down"] = teclas["Down"].replace("(88-", "(109-")
+            def pulso(inicio, fim, ganho=40):
+                t = "timer(300)*300"
+                return f"clamp(({t}-{inicio})*{ganho},0,1)*clamp(({fim}-{t})*{ganho},0,1)"
+            # Saídas escalonadas, correções nas duas paredes e recuo de P1 fora.
+            teclas = dict(Down=pulso(11 if self.lado == 0 else 16, 109, 2),
+                        Right=pulso(48, 54.5)+"+"+pulso(144, 146.5),
+                        Left=pulso(58, 67)+"+"+pulso(137, 139.5),
+                        Up=pulso(115, 118.2) if self.lado == 0 else "0")
+            if self.mundos.encontro.voltar:
+                teclas["Up"] += "+"+pulso(177 if self.lado == 0 else 181, 211, 2)
+                ida, volta = ("Left", "Right") if self.lado == 0 else ("Right", "Left")
+                # Separar antes da criação. Aguardar repouso antes de correr.
+                teclas[ida] += "+"+pulso(247, 248.25)+"+"+pulso(262, 264)
+                teclas[volta] += "+"+pulso(269, 270)
             return teclas
         if self.sonda:
             return dict.fromkeys(("Left", "Right", "Up", "Down"), "0")
@@ -171,6 +182,8 @@ class Lado:
         avisos = [10, 30] if manual and (self.menu or self.nivel1) and self.lado == 0 else []
         roteiro = ([35, 75, 110] if self.nivel1 else [30, 65, 90] if self.menu else []) \
             if manual and self.lado == 0 else []
+        if getattr(self.mundos, "encontro", None) is not None:
+            roteiro = []
         while time.monotonic() - inicio < duracao:
             while roteiro and time.monotonic() - inicio >= roteiro[0]:
                 marco = roteiro.pop(0)
@@ -406,6 +419,7 @@ def montar_parser():
     parser.add_argument("--corte", action="store_true", help="interromper envio por tres segundos em cada lado")
     parser.add_argument("--menu-nativo", action="store_true", help="corrigir chamada do menu do s05")
     parser.add_argument("--reencontro-m", action="store_true", help="uma ida monitorada ao Distrito Comercial")
+    parser.add_argument("--voltar-m", action="store_true", help="monitorar também o retorno à casa")
     parser.add_argument("--prova-m-automatica", action="store_true", help="rota e item sintéticos exclusivos do ensaio")
     parser.add_argument("--relogio-autorizado", action="store_true", help="relógio coordenado na casa s05")
     return parser
@@ -415,6 +429,8 @@ def validar(args):
     """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
     if getattr(args, "prova_m_automatica", False) and not args.reencontro_m:
         raise ValueError("prova requer reencontro")
+    if getattr(args, "voltar_m", False) and not args.reencontro_m:
+        raise ValueError("volta requer reencontro")
     if getattr(args, "reencontro_m", False) and not (
             args.teclado and args.menu_nativo and args.mundo and args.acompanhar
             and args.sem_fala and args.direcao and not args.relogio_autorizado):
@@ -475,6 +491,7 @@ def main():
         mundos.encontro = Encontro(ctx)
         mundos.encontro.sair = ctx.Event()
         mundos.encontro.teste = args.prova_m_automatica
+        mundos.encontro.voltar = args.voltar_m
     parar = ctx.Event() if args.teclado else None
     if parar is not None:
         signal.signal(signal.SIGINT, lambda *_: parar.set())
@@ -498,10 +515,17 @@ def main():
             print("Registros da partida em", pasta, flush=True)
         exigir(all(p.exitcode == 0 for p in filhos), "ensaio interrompido")
         if args.prova_m_automatica:
+            from item_reencontro import conferir_prova_m
+            from verificar_retorno import conferir_controle_m
+            pids = set()
             for lado in (0, 1):
-                tipos = [json.loads(l)["tipo"] for l in (pasta/f"lado{lado}.jsonl").read_text(encoding="utf8").splitlines()]
-                exigir(all(k in tipos for k in ("par_ativo", "pose", "retirada", "item_conferido", "reversao")),
-                       "prova de reencontro incompleta")
+                with (pasta/f"lado{lado}.jsonl").open(encoding="utf8") as arquivo:
+                    registros = list(map(json.loads, arquivo))
+                pids.add(conferir_prova_m(registros, lado))
+                print(f"P{lado+1} exterior", conferir_controle_m(registros))
+                if args.voltar_m:
+                    print(f"P{lado+1} retorno", conferir_controle_m(registros, 2))
+            exigir(len(pids) == 2, "processos da dupla divergentes")
 
 
 if __name__ == "__main__":

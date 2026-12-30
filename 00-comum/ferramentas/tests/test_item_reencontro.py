@@ -26,3 +26,156 @@ def test_recusa_codigo_sem_assinatura_e_destino_invalido():
     for destino in (r.obj.mao.EXTERIOR, (12, r.obj.mao.MODELO)):
         with pytest.raises(RuntimeError):
             r.variante(bytes(496), destino)
+
+
+def test_item_real_sem_substituir_mao_vazia(monkeypatch):
+    import auditar_item_s05 as audit
+    for mao in ("sem vínculo", "desconhecido", audit.Celula(127, 1, 2),
+                audit.Celula(127, 2, 1), audit.Celula(126, 1, 1)):
+        monkeypatch.setattr(audit, "_mao", lambda ler: mao)
+        assert r.mao_local(None) == bytes(4)
+    monkeypatch.setattr(audit, "_mao", lambda ler: audit.Celula(127, 1, 1))
+    assert r.mao_local(None) == bytes.fromhex("007f0101")
+
+
+def test_porta_antecipada_somente_no_m_com_reencontro():
+    from types import SimpleNamespace
+    from dupla_motion_s05 import limite_casa, montar_parser, validar
+    sl = SimpleNamespace(u32=lambda p: 12, ler=lambda p, n: b"!", floats=lambda p, n: (-422, 1, 635))
+    assert limite_casa(sl) is None
+    assert limite_casa(sl, antecipar=True) == "preparar_saida"
+    parser = montar_parser()
+    base = "--dupla-autorizada --teclado --mundo --menu-nativo --aproximar --acompanhar --sem-fala --direcao".split()
+    manual = parser.parse_args(base+["--reencontro-m"])
+    validar(manual)
+    assert manual.combinado and not manual.prova_m_automatica
+    for extras in (["--prova-m-automatica"], ["--reencontro-m", "--relogio-autorizado"]):
+        with pytest.raises(ValueError):
+            validar(parser.parse_args(base+extras))
+
+
+def test_faixas_manuais_separam_sem_deslocar_o_parceiro():
+    assert r.faixa_manual(0, (-1900, 700, 2250))
+    assert r.faixa_manual(1, (-1900, 700, 2450))
+    assert not r.faixa_manual(0, (-1900, 700, 2450))
+    assert not r.faixa_manual(1, (-1900, 700, 2250))
+    assert not r.faixa_manual(1, None)
+
+
+def test_prova_m_recusa_registro_incompleto_e_pose_incorreta():
+    def evento(tipo, **campos):
+        return dict(tipo=tipo, **campos)
+    eventos = [
+        evento("boot", pid=2), evento("rollback_ok"), evento("rollback_delta"), evento("protegido"),
+        evento("encontro", cena=2, remoto=[-1900, 699, 2440]),
+        evento("par_ativo", raiz=hex(r.obj.mao.EXTERIOR[1]), alinhado=True, parceiro=[-1900, 699, 2440]),
+        evento("recebido_item", origem=1, sintetico=True, presente=True)]
+    for quadro in (10, 20):
+        eventos.extend([evento("amostra", quadro=quadro, objeto=1, auxiliar=2, estado=2),
+                        evento("pose", modelo=3, no=4, escala=[1.75]*3, erro_objeto=0, erro_modelo=0)])
+    eventos.extend([evento("amostra", estado=4), evento("retirada", registros_iguais=True),
+                    evento("restaurado", reserva=512), evento("item_conferido", modo="teste"),
+                    evento("reversao", origem="saida_m", regioes=3), evento("fim", pid=2, s05_intacto=True)])
+    assert r.conferir_prova_m(eventos, 0) == 2
+    with pytest.raises(RuntimeError):
+        r.conferir_prova_m(eventos[:-1], 0)
+    with pytest.raises(RuntimeError):
+        r.conferir_prova_m(eventos[:5]+[dict(eventos[5], parceiro=[-1795, 699, 2390])]+eventos[6:], 0)
+    eventos[8]["erro_modelo"] = .1
+    with pytest.raises(RuntimeError):
+        r.conferir_prova_m(eventos, 0)
+
+
+def test_resumo_distingue_item_real_ausente_e_prova():
+    import relatorio_dupla as relatorio
+    dados = [dict(tipo="protegido"), dict(tipo="par_ativo", cena=2),
+             dict(tipo="recebido_item", sintetico=False, presente=False),
+             dict(tipo="reversao", origem="saida_m", regioes=3)]
+    texto = relatorio.resumo([dados, dados])
+    assert texto.count("sem item confirmado") == 2 and "sinal de teste" not in texto
+    dados[2].update(sintetico=True, presente=True)
+    dados.extend([dict(tipo="pose", erro_modelo=0, erro_objeto=0)]*2)
+    dados.append(dict(tipo="retirada", registros_iguais=True))
+    texto = relatorio.resumo([dados, dados])
+    assert texto.count("item 127 conferido e retirado") == 2
+    assert texto.count("sinal de teste") == 2
+
+
+def test_controle_m_exige_pose_movimento_repouso_e_reversao():
+    from verificar_retorno import conferir_controle_m
+    eventos = []
+    for frame in range(10):
+        motion = 12 if 3 <= frame < 7 else 0
+        eventos.append(dict(tipo="sonda_rx", etapa=1, seq=frame, tempo=frame, motion=motion,
+                            xyz=[frame*20, 0, 0], yaw=0))
+        eventos.append(dict(tipo="conducao_rx", cena=2, seq=frame, tempo=frame, frame=frame,
+                            coerente=True, pos=[frame*20-10, 0, 0], yaw=0))
+        eventos.append(dict(tipo="motion_rx", etapa=1, npc=motion, motion=motion, frame=frame,
+                            coerente=True, contador=1, seq=1, seq_consumida=1, produtor=frame+1,
+                            eco=True, valido=1, pose=str(frame), fase=frame))
+    fim = dict(tipo="controle_restaurado", etapa=1, cena=2)
+    assert conferir_controle_m(eventos+[fim])["repouso"] == 3
+    for invalido in (eventos, eventos[:-3]+[fim], eventos+[dict(fim, etapa=2)]):
+        with pytest.raises(ValueError):
+            conferir_controle_m(invalido)
+
+
+def test_opcao_de_volta_exige_m_e_percurso_automatico_separado():
+    from dupla_motion_s05 import montar_parser, validar, Lado
+    from types import SimpleNamespace
+    base = "--dupla-autorizada --teclado --mundo --menu-nativo --aproximar --acompanhar --sem-fala --direcao".split()
+    with pytest.raises(ValueError):
+        validar(montar_parser().parse_args(base+["--voltar-m"]))
+    args = montar_parser().parse_args(base+["--reencontro-m", "--voltar-m"])
+    validar(args)
+    assert not args.prova_m_automatica
+    for lado in (0, 1):
+        dupla = Lado(lado, None, None, None, None)
+        encontro = SimpleNamespace(teste=True, voltar=False)
+        dupla.mundos = SimpleNamespace(encontro=encontro)
+        ida = dupla.controles()
+        encontro.voltar = True
+        volta = dupla.controles()
+        assert ida["Down"] == volta["Down"]
+        assert ida["Up"] != volta["Up"]
+        assert all(ida[tecla] != volta[tecla] for tecla in ("Right", "Left"))
+
+
+def test_origem_parada_exige_tres_avancos_sem_sair_da_tolerancia():
+    pos = [-2000., 700., 2250.]
+    origem, pronto = r.parada_confirmada(None, 9, pos)
+    assert not pronto
+    assert r.parada_confirmada(origem, 9, pos) == (origem, False)
+    assert r.parada_confirmada(origem, 12, [-2000., 700., 2251.]) == (origem, True)
+    nova, pronto = r.parada_confirmada(origem, 13, [-2000., 700., 2251.1])
+    assert not pronto and nova[0] == 13
+    assert not r.parada_confirmada(nova, 8, pos)[1]
+    assert r.parada_confirmada(nova, 18, [0, 0, float("nan")]) == (None, False)
+
+
+def test_faixa_de_volta_por_lado_sem_ampliar_a_rota_original():
+    from concurrent.futures import ThreadPoolExecutor
+    import multiprocessing as mp
+    from ensaio_exterior import origem_lateral
+    from medir_mundo_s05 import Encontro, destino_valido
+    origem = [(4900, 3, 394), (5100, 3, 394)]
+    encontro = Encontro(mp.get_context("spawn"))
+    for i in range(2):
+        assert origem_lateral(origem[i], i)
+        assert not destino_valido(12, origem[i])
+        for pos in (None, (5000, 4, 434), (4900, 40, 394), (4900, 3, 360),
+                    (float("nan"), 1, 399), origem[1-i]):
+            assert not origem_lateral(pos, i)
+    with ThreadPoolExecutor(2) as executor:
+        tarefas = [executor.submit(encontro.trocar_origem, i, origem[i], 12, lateral=True)
+                   for i in range(2)]
+        assert [t.result() for t in tarefas] == origem[::-1]
+    with pytest.raises(RuntimeError):
+        encontro.trocar_origem(0, origem[0], 2, lateral=True)
+
+
+def test_relatorio_isola_os_backups_da_casa():
+    from relatorio_dupla import trecho_casa
+    dados = [dict(tipo=t) for t in ("boot", "rollback_delta", "protegido", "rollback_delta", "fim")]
+    assert trecho_casa(dados) == dados[:2]+dados[-1:]
+    assert trecho_casa(dados[:2]) == dados[:2]

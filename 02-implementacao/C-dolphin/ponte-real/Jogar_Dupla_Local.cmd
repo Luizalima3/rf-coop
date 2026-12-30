@@ -5,7 +5,7 @@ title RF-Coop - Dupla local experimental
 echo RF-Coop  /  Casa s05  /  72 segundos (120 nos modos M/R; 150 no modo L)
 echo.
 echo Jogador 1: setas       Jogador 2: I J K L
-echo Aguarde os dois avisos "pronto". Evite a porta.
+echo Aguarde os dois avisos "pronto". Evite a porta fora da prova de reencontro.
 echo Durante transicoes, o parceiro aguarda a estabilizacao dos dois jogos.
 echo Deixe as janelas fecharem sozinhas para restaurar a memoria.
 echo.
@@ -28,6 +28,19 @@ set "MODO=%errorlevel%"
 set "MENU_ARG="
 set "LEVEL_ARG="
 if "%MODO%"=="2" set "MENU_ARG=--menu-nativo"
+if "%MODO%"=="2" (
+    echo Prova opcional de uma ida ao Distrito Comercial com recriacao do parceiro.
+    echo A prova retira o item visual 127 antes de reativar o movimento.
+    echo Ha 35 segundos de controle no exterior. Evite portas ate o aviso de retorno.
+    echo Fechem os menus antes da porta. Saiam em sequencia e sigam os avisos de parada.
+    echo Fora da casa, P1 para primeiro e P2 segue um pouco mais. Nao abram menus.
+    echo Na volta, P1 da um passo para a esquerda e P2 para a direita. Aguardem o aviso.
+    choice /C NSV /N /M "Travessia experimental? [N] ficar na casa / [S] ida / [V] ida e volta "
+    if errorlevel 4 goto fim
+    if not errorlevel 1 goto fim
+    if errorlevel 2 set "MENU_ARG=--menu-nativo --reencontro-m"
+    if errorlevel 3 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m"
+)
 if "%MODO%"=="3" set "MENU_ARG=--menu-nativo --relogio-autorizado"
 if "%MODO%"=="4" set "LEVEL_ARG=--nivel1"
 if defined MENU_ARG echo P1: setas, M abre o menu, N volta. P2: I/J/K/L, U abre, O volta.
