@@ -43,6 +43,9 @@ TITULARIDADE_DESCONHECIDA = "desconhecida"
 # Word de estado do bloco do slot 5 quando o puppet está ativo (T58/T76).
 ESTADO_BLOCO_ATIVO = 2
 
+# Sentinela de handle por recurso (T44): L1 vazio = 0; L2 vazio = 0xFFFFFFFF.
+SENTINELA_HANDLE = {"L1": 0, "L2": 0xFFFFFFFF}
+
 
 @dataclass(frozen=True)
 class Titular:
@@ -81,17 +84,45 @@ def _ids_validos(valor) -> tuple[int, int, int] | None:
     return None
 
 
+def _handle_valido(nome: str, handle) -> bool:
+    """Handle observado e que não é a sentinela de recurso vazio."""
+    if not _inteiro(handle) or handle == 0:
+        return False
+    return handle != SENTINELA_HANDLE.get(nome)
+
+
+def _prova_valida(snapshot) -> bool:
+    """Verifica a prova causal transportada pelo snapshot: delta EXATO de +1 por
+    recurso entre o baseline declarado e os contadores atuais. Uma declaração
+    avulsa (`aquisicao_comprovada=True` sem `prova_aquisicao` verificável) não é
+    prova — o parser pode transportar uma prova validada, não fabricá-la."""
+    prova = snapshot.prova_aquisicao
+    cont = snapshot.contadores if isinstance(snapshot.contadores, dict) else {}
+    if not isinstance(prova, dict):
+        return False
+    base = prova.get("contadores_baseline")
+    if not isinstance(base, dict):
+        return False
+    for r in RECURSOS:
+        antes, depois = base.get(r), cont.get(r)
+        if not _inteiro(antes) or not _inteiro(depois) or depois - antes != 1:
+            return False
+    return True
+
+
 @dataclass(frozen=True)
 class SnapshotSlot5:
     """Snapshot somente-leitura do slot 5 e dos recursos L1/L2/L3.
 
-    `None` = indisponível: nenhum campo ausente vira autorização. O jogo fornece
-    contadores GLOBAIS por id de recurso, não contagem por titular — a titularidade
-    nunca é lida diretamente. `aquisicao_comprovada` carrega a prova causal já
-    estabelecida pelo projeto (delta exato +1 por recurso contra um baseline
-    anterior, handle preservado, leituras estáveis e identidade conferida — T75);
-    sem ela a titularidade permanece indeterminada e a guarda recusa. `origens`
-    registra origem/validade de cada campo (ver `parse_snapshot`).
+    `None` = indisponível: **nenhum campo ausente vira autorização** — para o
+    modo 0 ser autorizado o snapshot precisa estar completo (pid, sessão, quadro,
+    vivo=True, estado_slot ativo, handles L1/L2 válidos, ids def==puppet,
+    contadores ≥ 1). O jogo fornece contadores GLOBAIS por id, não contagem por
+    titular: a titularidade nunca é lida diretamente. `aquisicao_comprovada` é a
+    declaração do chamador; a prova é `prova_aquisicao` (baseline por recurso),
+    que a guarda verifica (delta exato +1) — uma declaração avulsa sem prova
+    verificável não autoriza (T75). `origens` registra origem/validade de cada
+    campo (ver `parse_snapshot`); campo com origem `invalido` invalida o snapshot.
     """
     pid: int | None = None
     sessao: str | None = None
@@ -105,6 +136,7 @@ class SnapshotSlot5:
     titulares: tuple[Titular, ...] = ()
     ids_player: tuple[int, int, int] | None = None
     aquisicao_comprovada: bool | None = None
+    prova_aquisicao: dict | None = None
     origens: dict | None = None
 
 
@@ -112,15 +144,18 @@ def parse_snapshot(dados) -> SnapshotSlot5:
     """Constrói um `SnapshotSlot5` a partir de um dict/JSON de leitura. Puro e
     offline (funciona com snapshots sintéticos). Campo ausente vira `None`
     (indisponível); campo com tipo inválido vira `None` e é registrado como
-    `invalido` em `origens`. Não inventa titularidade: `aquisicao_comprovada` só
-    é True quando o snapshot traz a prova causal explicitamente. Chaves
-    desconhecidas são registradas em `origens["desconhecidos"]` e não alimentam
-    nenhuma classificação."""
+    `invalido` em `origens` (o que invalida o snapshot na guarda). Não fabrica
+    titularidade: `aquisicao_comprovada` é apenas a declaração do chamador — a
+    prova é `prova_aquisicao` (baseline por recurso), transportada como está e
+    verificada pela guarda (delta +1); um booleano avulso sem prova verificável
+    não autoriza. Item inválido em `titulares` invalida o campo (não é ignorado).
+    Chaves desconhecidas são registradas em `origens["desconhecidos"]` e não
+    alimentam nenhuma classificação."""
     if not isinstance(dados, dict):
         raise ValueError("snapshot não é um dict")
     conhecidos = {"versao", "pid", "sessao", "quadro", "estado_slot", "vivo",
                   "ids_def", "ids_puppet", "contadores", "handles", "ids_player",
-                  "titulares", "aquisicao_comprovada", "origens"}
+                  "titulares", "aquisicao_comprovada", "prova_aquisicao", "origens"}
     origens = {"desconhecidos": sorted(set(dados) - conhecidos)}
 
     def obs(nome, validator):
@@ -156,18 +191,31 @@ def parse_snapshot(dados) -> SnapshotSlot5:
         return {r: (x.get(r) if _inteiro(x.get(r)) else None) for r in ("L1", "L2")}
 
     def v_titulares(x):
+        # Item inválido invalida o campo inteiro (não é silenciosamente ignorado).
         if not isinstance(x, list):
             return None
         titulares = []
         for item in x:
             if not isinstance(item, dict):
-                continue
+                return None
             ids = _ids_validos(item.get("ids"))
             nome = item.get("nome")
             if ids is None or not isinstance(nome, str) or not nome:
-                continue
+                return None
             titulares.append(Titular(nome, ids, bool(item.get("tem_referencia", True))))
         return tuple(titulares)
+
+    def v_prova(x):
+        # Prova causal transportada: baseline por recurso (a guarda verifica o delta).
+        if not isinstance(x, dict):
+            return None
+        base = x.get("contadores_baseline")
+        if not isinstance(base, dict):
+            return None
+        saida = {r: (base.get(r) if _inteiro(base.get(r)) else None) for r in RECURSOS}
+        if any(saida[r] is None for r in RECURSOS):
+            return None
+        return {"contadores_baseline": saida}
 
     pid = obs("pid", v_int)
     return SnapshotSlot5(
@@ -183,6 +231,7 @@ def parse_snapshot(dados) -> SnapshotSlot5:
         titulares=obs("titulares", v_titulares) or (),
         ids_player=obs("ids_player", v_ids),
         aquisicao_comprovada=obs("aquisicao_comprovada", v_bool),
+        prova_aquisicao=obs("prova_aquisicao", v_prova),
         origens=origens,
     )
 
@@ -193,28 +242,46 @@ def avaliar_titularidade(snapshot: SnapshotSlot5, *, pid_esperado=None,
     indisponível. Retorna `{"L1": cls, "L2": cls, "L3": cls, "valido": bool,
     "motivos": [...]}`.
 
-    Inferência documentada (o jogo não fornece contagem por titular): a
-    titularidade é PROVADA somente com prova causal de aquisição
-    (`aquisicao_comprovada is True`) + snapshot válido e completo + ids do def
-    iguais aos ids adquiridos + contador observado >= 1 + indicadores de
-    aquisição não contraditórios. Ids compartilhados com outro titular não
-    impedem a prova — o delta +1 do baseline atribui ao puppet a referência
-    adicionada — mas sem prova o contador global não é atribuível. Limitações:
-    a inferência assume nenhum evento concorrente não observado entre o baseline
-    e o atual; os titulares refletem apenas o que o snapshot observou. Um
-    contador global positivo, sozinho, nunca comprova propriedade.
+    Para o modo 0 ser autorizado o snapshot precisa estar COMPLETO: pid, sessão e
+    quadro observados; vivo=True; estado_slot ativo; handles L1/L2 válidos; ids do
+    def e adquiridos observados; contadores L1/L2/L3 observados. Qualquer campo
+    ausente/inválido => snapshot inválido => recusa (nenhum `None` vira
+    autorização). Sobre um snapshot válido, a titularidade é PROVADA somente com
+    prova causal verificável (`aquisicao_comprovada is True` + `prova_aquisicao`
+    com delta exato +1 por recurso) + ids do def iguais aos adquiridos + contador
+    >= 1. Ids compartilhados com outro titular não impedem a prova (o delta +1
+    atribui ao puppet a referência adicionada), mas sem prova verificável o
+    contador global não é atribuível. Limitações: a prova assume nenhum evento
+    concorrente não observado entre o baseline e o atual; os titulares refletem
+    apenas o que o snapshot observou. Contador global positivo, sozinho, nunca
+    comprova propriedade.
     """
     motivos: list[str] = []
-    if pid_esperado is not None and snapshot.pid != pid_esperado:
+    if not _inteiro(snapshot.pid):
+        motivos.append("pid não observado")
+    elif pid_esperado is not None and snapshot.pid != pid_esperado:
         motivos.append("pid do snapshot (%r) divergente do esperado (%r)"
                        % (snapshot.pid, pid_esperado))
-    if sessao_esperada is not None and snapshot.sessao != sessao_esperada:
+    if not (isinstance(snapshot.sessao, str) and snapshot.sessao):
+        motivos.append("sessão não observada")
+    elif sessao_esperada is not None and snapshot.sessao != sessao_esperada:
         motivos.append("sessão do snapshot (%r) divergente da esperada (%r)"
                        % (snapshot.sessao, sessao_esperada))
+    if not _inteiro(snapshot.quadro):
+        motivos.append("quadro não observado: atualidade da captura não verificável")
+    if snapshot.vivo is not True:
+        motivos.append("puppet não vivo ou não observado (+0x260 != 1): aquisição não concluída")
+    if snapshot.estado_slot != ESTADO_BLOCO_ATIVO:
+        motivos.append("estado do bloco %r != ativo %d: aquisição não concluída"
+                       % (snapshot.estado_slot, ESTADO_BLOCO_ATIVO))
     if snapshot.ids_def is None:
         motivos.append("ids do def não observados ou inválidos")
     if snapshot.ids_puppet is None:
         motivos.append("ids adquiridos pelo puppet não observados ou inválidos")
+    handles = snapshot.handles if isinstance(snapshot.handles, dict) else {}
+    for nome in ("L1", "L2"):
+        if not _handle_valido(nome, handles.get(nome)):
+            motivos.append("handle %s inválido ou não observado: %r" % (nome, handles.get(nome)))
     cont = snapshot.contadores if isinstance(snapshot.contadores, dict) else {}
     for r in RECURSOS:
         if r not in cont:
@@ -223,14 +290,13 @@ def avaliar_titularidade(snapshot: SnapshotSlot5, *, pid_esperado=None,
             motivos.append("contador %s com dado desconhecido: %r" % (r, cont[r]))
         elif cont[r] < 0:
             motivos.append("contador %s negativo (inconsistente): %r" % (r, cont[r]))
-    # Indicadores de aquisição: presentes e contraditórios => aquisição não concluída.
-    if snapshot.vivo is False:
-        motivos.append("puppet não vivo (+0x260 != 1): aquisição não concluída")
-    if snapshot.estado_slot is not None and snapshot.estado_slot != ESTADO_BLOCO_ATIVO:
-        motivos.append("estado do bloco %r != ativo %d: aquisição não concluída"
-                       % (snapshot.estado_slot, ESTADO_BLOCO_ATIVO))
+    if isinstance(snapshot.origens, dict):
+        invalidos = sorted(k for k, v in snapshot.origens.items() if v == "invalido")
+        if invalidos:
+            motivos.append("campos com origem inválida: %s" % ", ".join(invalidos))
     valido = not motivos
 
+    prova_ok = _prova_valida(snapshot)
     titularidade: dict[str, str] = {}
     for r in RECURSOS:
         c = cont.get(r)
@@ -241,7 +307,7 @@ def avaliar_titularidade(snapshot: SnapshotSlot5, *, pid_esperado=None,
         elif snapshot.ids_def != snapshot.ids_puppet:
             # Def divergente dos ids adquiridos: quem detém a referência é outro.
             titularidade[r] = TITULARIDADE_DESCONHECIDA
-        elif snapshot.aquisicao_comprovada is True:
+        elif snapshot.aquisicao_comprovada is True and prova_ok:
             titularidade[r] = TITULARIDADE_PROVADA
         else:
             titularidade[r] = TITULARIDADE_INDETERMINADA
@@ -252,9 +318,10 @@ def avaliar_titularidade(snapshot: SnapshotSlot5, *, pid_esperado=None,
 
 def avaliar_despawn(*, snapshot: SnapshotSlot5 | None = None, modo: int,
                     ids_def=None, ids_puppet=None, contadores=None, titulares=(),
-                    ids_player=None, aquisicao_comprovada=None, pid=None, sessao=None,
-                    quadro=None, estado_slot=None, vivo=None, handles=None,
-                    origens=None, pid_esperado=None, sessao_esperada=None) -> dict:
+                    ids_player=None, aquisicao_comprovada=None, prova_aquisicao=None,
+                    pid=None, sessao=None, quadro=None, estado_slot=None, vivo=None,
+                    handles=None, origens=None, pid_esperado=None,
+                    sessao_esperada=None) -> dict:
     """Decide se um despawn do slot 5 é seguro. Conservadora: recusa na dúvida.
 
     Regras:
@@ -282,7 +349,8 @@ def avaliar_despawn(*, snapshot: SnapshotSlot5 | None = None, modo: int,
             contadores=contadores, handles=handles,
             titulares=tuple(t for t in titulares if getattr(t, "nome", None) != "puppet"),
             ids_player=_ids_validos(ids_player) if isinstance(ids_player, (list, tuple)) else ids_player,
-            aquisicao_comprovada=aquisicao_comprovada, origens=origens)
+            aquisicao_comprovada=aquisicao_comprovada, prova_aquisicao=prova_aquisicao,
+            origens=origens)
 
     # Modo 1: liberação incondicional — nunca autorizada para o slot 5.
     if modo == MODO_FORCADO:
@@ -298,33 +366,34 @@ def avaliar_despawn(*, snapshot: SnapshotSlot5 | None = None, modo: int,
                 "avisos": [], "motivos": list(riscos), "modo": modo,
                 "titularidade": {r: TITULARIDADE_DESCONHECIDA for r in RECURSOS}}
 
-    # Modo 0: titularidade por prova causal.
+    # Modo 0: riscos observáveis primeiro; a autorização exige snapshot completo
+    # + prova causal verificável. Riscos específicos (def divergente, contador
+    # zerado) são fatos lidos e são reportados mesmo em snapshot incompleto —
+    # reportar um risco não é autorizar; a ausência de campos nunca autoriza.
     tit = avaliar_titularidade(snapshot, pid_esperado=pid_esperado,
                                sessao_esperada=sessao_esperada)
+    cont = snapshot.contadores if isinstance(snapshot.contadores, dict) else {}
     riscos: list[str] = []
     avisos: list[str] = []
     motivos = list(tit["motivos"])
-    if not tit["valido"]:
-        # Snapshot inválido: recusa sem tentar completar por inferência.
-        return {"permitido": False, "classificacao": "inconclusivo", "riscos": [],
-                "avisos": [], "motivos": _sem_repeticao(motivos), "modo": modo,
-                "titularidade": {r: tit[r] for r in RECURSOS}}
-    if snapshot.ids_def != snapshot.ids_puppet:
+    if snapshot.ids_def is not None and snapshot.ids_puppet is not None \
+            and snapshot.ids_def != snapshot.ids_puppet:
         riscos.append("def corrente %s diverge dos ids adquiridos %s"
                       % (snapshot.ids_def, snapshot.ids_puppet))
     for r in RECURSOS:
-        cls = tit[r]
-        if cls == TITULARIDADE_AUSENTE:
+        c = cont.get(r)
+        if _inteiro(c) and c == 0:
             riscos.append("referência %s ausente (contador zerado): nada a liberar com segurança" % r)
-        elif cls == TITULARIDADE_INDETERMINADA:
+    for r in RECURSOS:
+        if tit[r] == TITULARIDADE_INDETERMINADA:
             motivos.append("titularidade %s indeterminada: contador global positivo sem prova causal de aquisição" % r)
-        elif cls == TITULARIDADE_DESCONHECIDA:
+        elif tit[r] == TITULARIDADE_DESCONHECIDA:
             motivos.append("titularidade %s desconhecida: dados ausentes ou inconsistentes" % r)
     if riscos:
         return {"permitido": False, "classificacao": "recusado", "riscos": riscos,
                 "avisos": [], "motivos": _sem_repeticao(riscos + motivos), "modo": modo,
                 "titularidade": {r: tit[r] for r in RECURSOS}}
-    if all(tit[r] == TITULARIDADE_PROVADA for r in RECURSOS):
+    if tit["valido"] and all(tit[r] == TITULARIDADE_PROVADA for r in RECURSOS):
         compartilhado = (snapshot.ids_player is not None
                          and snapshot.ids_def == snapshot.ids_player) or any(
             t.tem_referencia and t.ids == snapshot.ids_def for t in snapshot.titulares)
@@ -338,6 +407,8 @@ def avaliar_despawn(*, snapshot: SnapshotSlot5 | None = None, modo: int,
         return {"permitido": True, "classificacao": "autorizado", "riscos": [],
                 "avisos": avisos, "motivos": [], "modo": modo,
                 "titularidade": {r: tit[r] for r in RECURSOS}}
+    # Snapshot incompleto ou titularidade não provada: recusa inconclusiva, sem
+    # completar por inferência.
     return {"permitido": False, "classificacao": "inconclusivo", "riscos": [],
             "avisos": [], "motivos": _sem_repeticao(motivos), "modo": modo,
             "titularidade": {r: tit[r] for r in RECURSOS}}

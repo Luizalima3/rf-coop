@@ -41,11 +41,12 @@ def test_modo0_com_contadores_e_outro_titular_sem_prova_recusa():
     """Contador global positivo + ids compartilhados sem prova causal: não autoriza.
 
     Regressão do comportamento antigo (aviso + permitido): um contador global
-    não identifica quem detém a referência que será decrementada.
+    não identifica quem detém a referência que será decrementada. Com snapshot
+    completo, a ausência de prova verificável resulta em `indeterminada`
+    (inconclusivo), nunca em `provada`.
     """
-    r = G.avaliar_despawn(ids_def=PC00N, ids_puppet=PC00N, contadores=CONT_OK,
-                          titulares=[G.Titular("player", PC00N)],
-                          ids_player=PC00N, modo=G.MODO_CONTADO)
+    r = G.avaliar_despawn(snapshot=_provado(aquisicao_comprovada=None),
+                          modo=G.MODO_CONTADO)
     assert not r["permitido"]
     assert r["classificacao"] == "inconclusivo"
     assert r["titularidade"] == {"L1": "indeterminada", "L2": "indeterminada",
@@ -120,11 +121,23 @@ def test_estado_do_ciclo():
 # --- modelo de titularidade e snapshot (§3/§6) --------------------------------
 
 def _provado(**kw):
-    """Snapshot com aquisição comprovada (prova causal) por padrão."""
-    base = dict(ids_def=PC00N, ids_puppet=PC00N, contadores={"L1": 2, "L2": 2, "L3": 1},
+    """Snapshot COMPLETO (pid/sessão/quadro/estado ativo/vivo/handles válidos) com
+    prova causal válida por padrão: baseline = contadores - 1 (delta exato +1 por
+    recurso). Um teste queira prova inválida sobrescreve `prova_aquisicao`; para
+    testar declaração avulsa, passe `prova_aquisicao=None` ou
+    `aquisicao_comprovada=None/False`."""
+    base = dict(pid=10832, sessao="gen-A", quadro=100, estado_slot=2, vivo=True,
+                ids_def=PC00N, ids_puppet=PC00N,
+                contadores={"L1": 2, "L2": 2, "L3": 1},
+                handles={"L1": 0x91920000, "L2": 1007},
                 ids_player=PC00N, titulares=(G.Titular("player", PC00N),),
-                aquisicao_comprovada=True, vivo=True)
+                aquisicao_comprovada=True)
     base.update(kw)
+    if "prova_aquisicao" not in kw:
+        cont = base.get("contadores") or {}
+        base["prova_aquisicao"] = {
+            "contadores_baseline": {r: (cont[r] - 1 if r in cont else None)
+                                    for r in ("L1", "L2", "L3")}}
     return G.SnapshotSlot5(**base)
 
 
@@ -150,8 +163,11 @@ def test_parse_snapshot_ausente_vira_indisponivel():
                              "contadores": {"L1": 2, "L2": 2, "L3": 1}})
     assert snap.pid is None and snap.vivo is None and snap.aquisicao_comprovada is None
     assert snap.origens["pid"] == "ausente" and snap.origens["vivo"] == "ausente"
-    # Sem prova causal explícita, a titularidade não é comprovada.
-    assert G.avaliar_titularidade(snap)["L1"] == "indeterminada"
+    # Snapshot incompleto (pid/sessão/quadro/estado/handles/vivo ausentes) é
+    # inválido: nenhum campo ausente vira autorização — titularidade desconhecida.
+    tit = G.avaliar_titularidade(snap)
+    assert tit["valido"] is False
+    assert tit["L1"] == "desconhecida"
 
 
 def test_parse_snapshot_tipo_invalido_nao_inventa():
@@ -315,3 +331,63 @@ def test_cenario12_regressoes_guardas_anteriores_preservadas():
     r = G.avaliar_despawn(ids_def=PC05N, ids_puppet=PC00N, contadores=CONT_OK,
                           titulares=[], ids_player=PC00N, modo=G.MODO_CONTADO)
     assert not r["permitido"] and any("diverge" in x for x in r["riscos"])
+
+
+# --- regressões da auditoria: snapshot incompleto / prova sem procedência -----
+
+def test_snapshot_incompleto_cenario_auditoria_recusa():
+    """Cenário exato da auditoria: declaração avulsa + vivo/estado/handles/PID/
+    sessão/quadro ausentes. Nenhum campo `None` vira autorização."""
+    snap = G.SnapshotSlot5(ids_def=PC00N, ids_puppet=PC00N,
+                           contadores={"L1": 2, "L2": 2, "L3": 1},
+                           aquisicao_comprovada=True)
+    r = G.avaliar_despawn(snapshot=snap, modo=G.MODO_CONTADO)
+    assert r["permitido"] is False
+    assert r["classificacao"] == "inconclusivo"
+    assert r["titularidade"] == {"L1": "desconhecida", "L2": "desconhecida",
+                                 "L3": "desconhecida"}
+
+
+def test_booleano_avulso_sem_prova_verificavel_recusa():
+    """Snapshot completo mas `aquisicao_comprovada=True` sem prova verificável:
+    uma declaração avulsa não é prova causal."""
+    snap = _provado(prova_aquisicao=None)
+    r = G.avaliar_despawn(snapshot=snap, modo=G.MODO_CONTADO)
+    assert r["permitido"] is False
+    assert r["classificacao"] == "inconclusivo"
+    assert r["titularidade"]["L1"] == "indeterminada"
+
+
+def test_prova_com_delta_errado_recusa():
+    """Prova cujo delta não é exatamente +1 por recurso não é prova causal."""
+    snap = _provado(prova_aquisicao={"contadores_baseline": {"L1": 0, "L2": 0, "L3": 0}})
+    # contadores {2,2,1} - baseline {0,0,0} = delta {+2,+2,+1} != +1
+    r = G.avaliar_despawn(snapshot=snap, modo=G.MODO_CONTADO)
+    assert r["permitido"] is False
+    assert r["titularidade"]["L1"] == "indeterminada"
+
+
+def test_titular_invalido_invalida_snapshot():
+    """Item inválido em titulares invalida o snapshot (não é ignorado)."""
+    snap = G.parse_snapshot({"ids_def": [0, 0, 2], "ids_puppet": [0, 0, 2],
+                             "contadores": {"L1": 2, "L2": 2, "L3": 1},
+                             "handles": {"L1": 7, "L2": 1007}, "pid": 1, "sessao": "g",
+                             "quadro": 5, "estado_slot": 2, "vivo": True,
+                             "aquisicao_comprovada": True,
+                             "prova_aquisicao": {"contadores_baseline": {"L1": 1, "L2": 1, "L3": 0}},
+                             "titulares": [{"nome": "player", "ids": [0, 0, 2]}, "estranho"]})
+    assert snap.origens["titulares"] == "invalido"
+    assert G.avaliar_titularidade(snap)["valido"] is False
+    assert G.avaliar_despawn(snapshot=snap, modo=G.MODO_CONTADO)["permitido"] is False
+
+
+def test_cada_campo_obrigatorio_ausente_recusa():
+    """Cada campo obrigatório posto como `None` individualmente => recusa."""
+    from dataclasses import replace
+    completo = _provado()
+    assert G.avaliar_despawn(snapshot=completo, modo=G.MODO_CONTADO)["permitido"] is True
+    for campo in ("pid", "sessao", "quadro", "vivo", "estado_slot", "handles"):
+        snap = replace(completo, **{campo: None})
+        r = G.avaliar_despawn(snapshot=snap, modo=G.MODO_CONTADO)
+        assert r["permitido"] is False, campo
+        assert r["classificacao"] == "inconclusivo", campo
