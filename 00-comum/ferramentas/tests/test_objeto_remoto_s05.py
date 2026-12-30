@@ -106,6 +106,20 @@ def test_pool_mwrk_nos_s05():
     del ler
 
 
+def test_roteiro_alocacao_tres_ramos():
+    pool = remoto.POOL
+    base_pool = {pool: 1, pool + 0xC: 0x4D57524B, pool + 0x10: 0, pool + 0x20: 1}
+    mem = MemFalsa(base_pool)
+    assert remoto.roteiro_alocacao(mem.ler) == (0x80094E80, (pool + 36, 32, 184))
+    mem.palavras[pool + 0x10] = 1
+    assert remoto.roteiro_alocacao(mem.ler) == (
+        0x80040DB8, (1, 184, 0x4D57524B, pool + 0x18))
+    mem.palavras[pool + 0x10] = 0
+    mem.palavras[pool + 0x20] = 0
+    assert remoto.roteiro_alocacao(mem.ler) == (
+        0x80040CD8, (1, 184, 0x4D57524B, pool + 0x18))
+
+
 def test_plano_positivo_campos_do_jogo():
     dados = base()
     plano = remoto.planejar(dados.get)

@@ -20,6 +20,7 @@ import vinculo_item_s05 as vinculo
 DONO = mao.PARCEIRO
 TAMANHO_OBJETO = 0xB8  # 184 bytes, como no ramo de alocação 0x8006BA7C
 VETOR_GLOBAL = 0x804890C8  # lis/addi em 0x8006BAEC/0x8006BB08 da criação
+POOL = 0x80468DA8  # descritor MWrk retornado por 0x8006BB94
 SINAL = dict(fase="na_mao", codigo=127, quantidade=1, atributo=1)
 
 PENDENCIAS_CRIACAO = (
@@ -362,6 +363,19 @@ def executar_descarte(transporte, endereco_objeto, endereco_auxiliar):
         return plano
     finally:
         transporte.retomar()
+
+
+def roteiro_alocacao(ler):
+    """Replica a seleção de ramo de 0x8006BA5C sobre os words vivos do pool.
+
+    Retorna (endereço da função, argumentos) exatamente como o corpo de
+    criação os monta; quem chama decide pelo transporte, nunca por varredura.
+    """
+    if ler(POOL + 0x10) != 0:
+        return 0x80040DB8, (ler(POOL), TAMANHO_OBJETO, ler(POOL + 0xC), POOL + 0x18)
+    if ler(POOL + 0x20) != 0:
+        return 0x80094E80, (POOL + 36, 32, TAMANHO_OBJETO)
+    return 0x80040CD8, (ler(POOL), TAMANHO_OBJETO, ler(POOL + 0xC), POOL + 0x18)
 
 
 def main():
