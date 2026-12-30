@@ -292,6 +292,45 @@ def descartar(ler, escrever, plano, endereco_objeto, endereco_auxiliar):
         raise RuntimeError("resíduo após o descarte")
 
 
+class TransporteDepurador:
+    """Adapta depurador+DME e socket RSP do projeto ao protocolo do executor.
+
+    A confirmação de pausa e a retomada usam as funções já provadas em
+    medir_eventos_s05 (import preguiçoso para não acoplar o módulo);
+    testes injetam falsos com a mesma assinatura.
+    """
+
+    def __init__(self, depurador, rsp, *, confirmar_pausa=None, retomar_core=None):
+        self.depurador = depurador
+        self.rsp = rsp
+        self._confirmar_pausa = confirmar_pausa
+        self._retomar_core = retomar_core
+
+    def ler(self, endereco):
+        dados = self.depurador.read_bytes(endereco, 4)
+        if not dados or len(dados) < 4:
+            raise ValueError(f"leitura incompleta em {endereco:08X}")
+        return struct.unpack(">I", dados[:4])[0]
+
+    def escrever(self, endereco, dados):
+        self.depurador.write_bytes(endereco, dados)
+
+    def pausar(self):
+        self.rsp.sendall(b"\x03")
+        if self._confirmar_pausa is not None:
+            self._confirmar_pausa(self.rsp)
+            return
+        from medir_eventos_s05 import ler_pausa
+        ler_pausa(self.rsp, lambda *a, **k: None)
+
+    def retomar(self):
+        if self._retomar_core is not None:
+            self._retomar_core(self.rsp)
+            return
+        from medir_eventos_s05 import continuar
+        continuar(self.rsp)
+
+
 def executar_criacao(transporte, endereco_objeto, endereco_auxiliar, *, endereco_modelo):
     """Pausa, replaneja no quadro atual e aplica as imagens; retoma sempre.
 

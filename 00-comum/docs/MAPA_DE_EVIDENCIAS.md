@@ -619,6 +619,8 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-126 · E5 (C offline, P runtime)**. O [adaptador de transporte](investigacao/COLETA_E_INVENTARIO.md#ev-126) liga o executor ao depurador+RSP já provados no projeto (pausa/retomada de `medir_eventos_s05`, leitura fail-closed), testado ponta a ponta com falsos; conectar a um Dolphin real continua pendência autorizada.
+
 **EV-125 · E5 (C offline, P runtime)**. O [executor do objeto remoto](investigacao/COLETA_E_INVENTARIO.md#ev-125) orquestra pausa/revalidação/aplicação/retomada sobre transporte abstrato, com retomada garantida também em recusa; testado com transporte falso. Alocação, instanciação e inserção do nó permanecem com o chamador de runtime.
 
 **EV-124 · E5 (C estático e offline, P runtime)**. O [pool do allocator](investigacao/COLETA_E_INVENTARIO.md#ev-124) é heap Metrowerks em `0x80468DA8` (`MWrk`/`MWor`, idêntico nos s05) despachado por tabela SDA com lazy-init; a alocação do objeto remoto chama o allocator sob pausa, nunca varre o heap à mão.

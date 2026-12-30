@@ -1,4 +1,14 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-125
+# Coleta e inventário | EV-38 e EV-69 a EV-126
+
+## EV-126
+
+### E5/B4 · Adaptador para o transporte real (depurador + RSP) do projeto
+
+Hipótese do §6. O executor da EV-125 pode ser ligado ao Dolphin real apenas por um adaptador fino sobre a conexão de depuração e o socket RSP já usados pelo projeto, sem mudar nenhuma guarda.
+
+**Implementação.** `TransporteDepurador` em [objeto_remoto_s05.py](../../ferramentas/debug/objeto_remoto_s05.py): leitura de palavra via `read_bytes` do depurador (falha ⇒ `ValueError`, fail-closed), escrita via `write_bytes`, pausa por byte `0x03` + `ler_pausa` e retomada por `continuar` de `medir_eventos_s05` (import preguiçoso, sem acoplar o módulo). Confirmação e retomada são injetáveis para teste.
+
+**Evidência e limite.** Teste com depurador falso e RSP falso: o executor cria a imagem ponta a ponta pelo adaptador (byte de pausa enviado, pausa/retomada registradas) e, com leitura falhando, recusa sem escrever mas retomando. Suíte offline com **1.855 aprovações**. Nenhum Dolphin foi aberto e nenhuma escrita real foi feita; ligar o adaptador a um processo concreto continua sendo o passo de runtime autorizado.
 
 ## EV-125
 

@@ -230,6 +230,29 @@ class TransporteFalso(MemFalsa):
         self.retomadas += 1
 
 
+class DepuradorFalso:
+    def __init__(self, memoria):
+        self.memoria = memoria
+        self.falhar_leitura = False
+
+    def read_bytes(self, endereco, tamanho):
+        if self.falhar_leitura:
+            return None
+        return b"".join(struct.pack(">I", self.memoria.ler(endereco + 4 * i))
+                        for i in range(tamanho // 4))
+
+    def write_bytes(self, endereco, dados):
+        self.memoria.escrever(endereco, dados)
+
+
+class RSPFalso:
+    def __init__(self):
+        self.enviados = []
+
+    def sendall(self, dados):
+        self.enviados.append(dados)
+
+
 OBJ, AUX, MODELO = 0x91040000, 0x91050000, 0x91060000
 
 
@@ -300,3 +323,33 @@ def test_executor_pausa_revalida_e_retoma_sempre():
     with pytest.raises(ValueError, match="recusado"):
         remoto.executar_criacao(mem, OBJ, AUX, endereco_modelo=MODELO)
     assert mem.pausas == mem.retomadas == 1 and mem.ler(OBJ + 0x74) == 0
+
+
+def test_transporte_depurador_com_executor():
+    mem = MemFalsa(base())
+    dep = DepuradorFalso(mem)
+    rsp = RSPFalso()
+    eventos = []
+    transporte = remoto.TransporteDepurador(
+        dep, rsp,
+        confirmar_pausa=lambda r: eventos.append("pausa"),
+        retomar_core=lambda r: eventos.append("retomada"))
+    plano = remoto.executar_criacao(transporte, OBJ, AUX, endereco_modelo=MODELO)
+    assert plano.pronto and rsp.enviados == [b"\x03"] and eventos == ["pausa", "retomada"]
+    assert mem.ler(OBJ + 0x74) == 127 and mem.ler(AUX + 0x20) == OBJ
+
+    # Falha de leitura no replanejamento: recusa, nada escrito, retomada feita.
+    mem = MemFalsa(base())
+    dep = DepuradorFalso(mem)
+    dep.falhar_leitura = True
+    rsp = RSPFalso()
+    eventos = []
+    transporte = remoto.TransporteDepurador(
+        dep, rsp,
+        confirmar_pausa=lambda r: eventos.append("pausa"),
+        retomar_core=lambda r: eventos.append("retomada"))
+    import pytest
+    with pytest.raises(ValueError):
+        remoto.executar_criacao(transporte, OBJ, AUX, endereco_modelo=MODELO)
+    assert rsp.enviados == [b"\x03"] and eventos == ["pausa", "retomada"]
+    assert mem.ler(OBJ + 0x74) == 0

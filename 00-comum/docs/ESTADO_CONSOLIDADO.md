@@ -11,6 +11,8 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+- **EV-126 · Nível 2, E5**. [Adaptador de transporte real](investigacao/COLETA_E_INVENTARIO.md#ev-126): `TransporteDepurador` liga o executor à conexão de depuração e ao RSP do projeto (pausa `0x03` + `ler_pausa`, retomada `continuar`, import preguiçoso), com leitura fail-closed; testado ponta a ponta com depurador/RSP falsos. Suíte em **1.855 passed**.
+
 - **EV-125 · Nível 2, E5**. [Executor sobre transporte abstrato](investigacao/COLETA_E_INVENTARIO.md#ev-125): pausa → replanejamento no quadro atual → aplicação das imagens → retomada sempre, inclusive em recusa; testado com transporte falso (criação/descarte completos e recusa sem escrita). Alocação/instanciação/inserção seguem com o chamador. Suíte em **1.854 passed**.
 
 - **EV-124 · Nível 2, E5**. [Pool do allocator mapeado](investigacao/COLETA_E_INVENTARIO.md#ev-124): heap Metrowerks (`MWrk`/`MWor` em `0x80468DA8`, idêntico nos s05) despachado pela tabela SDA `0x80571000` com lazy-init em `0x80571008`. Alocação de runtime chama o allocator sob pausa — varredura manual de blocos descartada. Suíte em **1.853 passed**.
