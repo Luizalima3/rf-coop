@@ -132,10 +132,15 @@ def avaliar_guardas(d, *, leituras: list[dict] | None = None,
     if len(ids_puppet) == len(OWN.RECURSOS):
         titulares = [G.Titular("player", ids_player),
                      G.Titular("puppet", ids_puppet)]
+        # Prova causal de aquisicao (T75): delta exato +1 por recurso contra o
+        # baseline. Sem ela a guarda recusa o modo 0 (contador global nao basta).
+        prova = baseline is not None and not OWN.avaliar_aquisicao(baseline, atual)
         seg = G.avaliar_despawn(
             ids_def=atual["ids_def"], ids_puppet=ids_puppet,
             contadores={k: (v or 0) for k, v in atual["contadores"].items()},
-            titulares=titulares, ids_player=ids_player, modo=G.MODO_CONTADO)
+            titulares=titulares, ids_player=ids_player, modo=G.MODO_CONTADO,
+            aquisicao_comprovada=prova, vivo=vivo, quadro=atual.get("frame"),
+            handles=atual.get("handles"))
         if not seg["permitido"]:
             motivos.extend(seg["riscos"])
     return {"ids_def": atual["ids_def"], "ids_puppet": ids_puppet,

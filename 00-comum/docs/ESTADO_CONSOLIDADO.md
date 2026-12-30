@@ -335,7 +335,13 @@
     pendente.
   - **Ciclo de vida e reuso bloqueados:** `REUTILIZACAO_SLOT5_COMPROVADA = False`;
     travessia só de ida; reconstrução pós-despawn (`1/1/0 → 2/2/1`) não medida;
-    caves de pose (`0x8040C000`) continuam fora do suporte a menu.
+    caves de pose (`0x8040C000`) continuam fora do suporte a menu. As guardas
+    offline de titularidade (EV-19, classe C) foram endureçadas: o modo 0 só é
+    autorizado com prova causal de aquisição (delta +1 vs. baseline, T75);
+    contador global positivo isolado não autoriza; modo 1 segue sempre recusado;
+    snapshot inválido/desconhecido ou PID/sessão divergente são recusados. Isso
+    não prova reutilização no jogo — a captura dinâmica somente-leitura continua
+    pendente (B3).
   - **Cutscenes reais e gameplay ausentes:** sinais atuais ainda não
     distinguem diálogo comum de cutscene narrativa real; mundos e saves são
     independentes (sem autoridade de mundo); ataque, itens, inventário,

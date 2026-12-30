@@ -58,3 +58,34 @@ Procedimento:
 Critério de falha segura: se o DAP não estiver conectado, se o executável não
 puder ser confirmado como o esperado, ou se alguma ferramenta de escrita for
 necessária, PARE e registre o bloqueio em vez de prosseguir.
+
+## Formato de snapshot de leitura para as guardas de titularidade (preparação — não executado)
+
+As guardas offline (`core/seguranca_slot5.py`: `parse_snapshot`,
+`avaliar_titularidade`, `avaliar_despawn`) avaliam um snapshot somente-leitura do
+slot 5 e dos recursos L1/L2/L3. O leitor canônico é `core/ownership_slot5.py`
+(`ler_snapshot`, via DME/`SessaoLeitura`); este formato é a representação pura que
+a guarda avalia offline. **Isto é preparação: nenhuma captura foi executada e o
+procedimento DAP acima permanece somente-leitura de construção.**
+
+Campos (`None` = indisponível; campo indisponível nunca vira autorização):
+
+| Campo | Fonte canônica (C — descompilação/T75) |
+|---|---|
+| `pid`, `sessao` | conexão por PID exato (DME) e geração de sessão; indisponível se não capturado |
+| `quadro` | `0x80570FF4` (frame) |
+| `estado_slot` | word de estado do bloco `0x804866FC + slot*0x34` (2 = ativo) |
+| `vivo` | ator `+0x260 == 1` |
+| `ids_def` | tabela de def `0x803369D8` + `TABELA_L12` (idx/L3) |
+| `ids_puppet` | ator `+0xA4`/`+0xA8`/`+0xFC` (palavras de 32 bits, T75) |
+| `contadores` | L1 objeto `+0x18`; L2 `0x80469958 + id*0xC` `+0x20`; L3 `0x8046A200 + id*0x14` `+0x0C` |
+| `handles` | L1 objeto `+0x00`; L2 `+0x1C` |
+| `titulares`, `ids_player` | ids dos demais atores do pool (`+0xA4/+0xA8/+0xFC`) |
+| `aquisicao_comprovada` | prova causal: delta exato +1 por recurso contra baseline (`ownership_slot5.avaliar_aquisicao`, T75); declarar `+0x260==1` sozinho NÃO basta |
+| `origens` | origem/validade de cada campo (`observado`/`ausente`/`invalido`) |
+
+Regras: campo sem fonte confiável é registrado como `None` (indisponível) e a
+guarda permanece conservadora; `parse_snapshot` não inventa titularidade
+(`aquisicao_comprovada` só é True quando o snapshot traz a prova causal); um
+contador global positivo, sozinho, nunca comprova propriedade. O parser funciona
+offline com snapshots sintéticos (`tests/test_seguranca_slot5.py`).
