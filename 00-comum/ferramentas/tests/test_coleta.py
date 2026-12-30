@@ -15,6 +15,30 @@ OBJ = Objeto("fruto", "horta", "planta-a", 1)
 ITEM = Item("fruta-teste", 2, 1)
 
 
+def test_recibo_entrega_sobrevive_reinicio_e_devolucao(tmp_path):
+    caminho = tmp_path/"mundo.db"
+    h = ColetaHost(caminho, "teste")
+    try:
+        h.colocar(OBJ, ITEM)
+        h.coletar(1, "a", OBJ)
+        with pytest.raises(ValueError):
+            h.entregar(1, "a", OBJ, validar=lambda: None)
+        assert h.entregar(1, "b", OBJ, validar=lambda: None) == "entregue"
+    finally:
+        h.fechar()
+    h = ColetaHost(caminho, "teste")
+    try:
+        assert h.consultar_pedido(1, "b") == "entregue"
+        assert h.pertences(2) == {OBJ: ITEM}
+        assert h.entregar(2, "c", OBJ, validar=lambda: None) == "entregue"
+        assert h.entregar(1, "b", OBJ, validar=lambda: pytest.fail("reenvio")) == "entregue"
+        assert h.pertences(1) == {OBJ: ITEM} and not h.pertences(2)
+        with pytest.raises(ValueError):
+            h.coletar(1, "b", OBJ)
+    finally:
+        h.fechar()
+
+
 @pytest.fixture
 def host(tmp_path):
     h = ColetaHost(tmp_path/"mundo.db", "teste")

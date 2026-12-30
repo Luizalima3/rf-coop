@@ -12,6 +12,7 @@ CENA = 0x805706E8
 JOGADOR = 0x929E48E0
 PARCEIRO = 0x929E8CE0
 MODELO = 0x92A07FC0
+EXTERIOR = (2, 0x92A01F80)
 
 
 @dataclass(frozen=True)
@@ -70,18 +71,21 @@ def validar_rotacao(matriz):
         raise ValueError("matriz da mão incompatível")
 
 
-def projetar(ler, sinal):
+def projetar(ler, sinal, *, destino=None):
     """Somente o caso 127 da EV-95 com deslocamento local zero."""
     if type(sinal) is not dict or sinal != dict(fase="na_mao", codigo=127, quantidade=1, atributo=1):
         return None
     if any(type(sinal[k]) is not int for k in ("codigo", "quantidade", "atributo")):
         return None
     try:
-        inicio = _identidade(ler)
-        if (not inicio[0] or inicio[1:] != (12, 2, JOGADOR, PARCEIRO, 0x803500D0,
-                                            0x929FC940, 0x80363E80, 1, MODELO)):
+        if destino not in (None, EXTERIOR):
             return None
-        no = _no(ler, MODELO)
+        cena, modelo = destino or (12, MODELO)
+        inicio = _identidade(ler)
+        if (not inicio[0] or inicio[1:] != (cena, 2, JOGADOR, PARCEIRO, 0x803500D0,
+                                            0x929FC940, 0x80363E80, 1, modelo)):
+            return None
+        no = _no(ler, modelo)
         matriz = struct.unpack(">12f", struct.pack(">12I", *(ler(no+k) for k in range(0, 48, 4))))
         validar_rotacao(matriz)
         if inicio != _identidade(ler):

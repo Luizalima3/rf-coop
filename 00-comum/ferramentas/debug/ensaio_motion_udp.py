@@ -174,6 +174,9 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
     porta = jc.porta(socket.SOCK_STREAM)
     cmd = [str(PASTA / "Dolphin.exe"), "-u", str(tmp), "-e", str(PASTA / "roms/RFF_USA.rvz"),
            "-s", str(jc.ESTADO)]
+    encontro = getattr(getattr(dupla, "mundos", None), "encontro", None)
+    if encontro is not None:
+        cmd.extend(["-C", "Dolphin.Core.DisableICache=True"])
     for opcao in (f"General.GDBPort={porta}", "General.GDBStubEnabled=True", "Core.EnableCheats=False",
                   "Input.BackgroundInput=True", "Interface.ConfirmStop=False",
                   "Display.RenderWindowWidth=640", "Display.RenderWindowHeight=480"):
@@ -193,7 +196,7 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
         log("limites", valores=limites)
         exigir(min(limites.values()) > 27, "tabela invalida")
         exigir(not menu or (dupla and dupla.combinado), "menu exige conducao combinada")
-        with socket.create_connection(("127.0.0.1", porta), 5) as rsp, ExitStack() as pilha:
+        with socket.create_connection(("127.0.0.1", porta), 5) as rsp, ExitStack() as leituras, ExitStack() as pilha:
             rodando = False
             if dupla and dupla.combinado:
                 exigir(d.get_pid() == proc.pid and delta.AUX == cave.AUX == ep.AUX_CONDUCAO
@@ -288,7 +291,10 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                 rsp.sendall(b"$c#63")
                 exigir(rsp.recv(1) == b"+", "resume")
                 if dupla:
-                    dupla.rodar(log)
+                    if encontro is None:
+                        dupla.rodar(log)
+                    else:
+                        dupla.rodar(log, manter_leitura=leituras)
                 else:
                     ensaiar(d, log, corte_ativo, codigo)
             except Exception as erro:
@@ -327,6 +333,10 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                     atual = d.read_bytes(r["endereco"], r["tamanho"])
                     exigir(hashlib.sha256(atual).hexdigest() == r["sha256"], "rollback divergente")
                 log("rollback_ok", regioes=len(dados["regioes"]))
+            if encontro is not None and encontro.sair.is_set():
+                pilha.close()
+                from item_reencontro import continuar_m
+                continuar_m(proc, d, dupla.leitura_area, rsp, dupla.pasta, encontro, dupla.lado, log)
     finally:
         try:
             if d is not None:

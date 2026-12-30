@@ -21,6 +21,21 @@ import relatorio_dupla
 from epoch_bridge import ContinuidadeFonte, EventoFonte, InicioCargaS05
 
 
+def limite_casa(sl, *, antecipar=False):
+    """Bloqueia também nos quadros sem pacote de movimento."""
+    if sl.u32(ep.CENA) != 12 or sl.ler(ep.MAPA, 1) != b"!":
+        return "mudanca_area"
+    xyz = sl.floats(LOCAL + 132, 3)
+    if not xyz or not all(map(math.isfinite, xyz)):
+        return "posicao_indisponivel"
+    x, y, z = xyz
+    if antecipar and -480 < x < 60 and -20 < y < 30 and 610 < z < 765:
+        return "preparar_saida"
+    if ep.perto_da_porta(xyz):
+        return "limite_porta"
+    return None
+
+
 class Lado:
     def __init__(self, lado, sessao, canal, peer, barreira):
         self.lado, self.sessao = lado, sessao
@@ -42,6 +57,11 @@ class Lado:
         self.delta = ep.ConducaoDelta()
 
     def controles(self):
+        if getattr(getattr(self.mundos, "encontro", None), "teste", False):
+            from relogio_areas import controles
+            teclas = controles(True)
+            teclas["Down"] = teclas["Down"].replace("(88-", "(109-")
+            return teclas
         if self.sonda:
             return dict.fromkeys(("Left", "Right", "Up", "Down"), "0")
         if self.parar is not None:
@@ -92,8 +112,11 @@ class Lado:
         return EventoFonte(pid, self.sessao, self.lado, token, 12, 33, LOCAL, 0x929FC940,
                            pid, token, frame)
 
-    def rodar(self, log):
+    def rodar(self, log, *, manter_leitura=None):
         sl = ep.SessaoLeitura(pid=self.proc.pid)
+        if manter_leitura is not None:
+            manter_leitura.callback(sl.fechar)
+            self.leitura_area = sl
         try:
             self.barreira.wait(45)
             self.transmitir(sl, log)
@@ -102,7 +125,8 @@ class Lado:
                 modo=sl.u32(mundo.MODO), divergencias=list(mq.divergencias(self.d, self.codigo)))
             raise
         finally:
-            sl.fechar()
+            if manter_leitura is None:
+                sl.fechar()
             if self.destino.instalada():
                 self.destino.desativar()
             else:
@@ -168,10 +192,19 @@ class Lado:
             if avisos and inicio + duracao - time.monotonic() <= avisos[-1]:
                 log("tempo_restante", segundos=avisos.pop(),
                     etapa="nivel1" if self.nivel1 else "menu")
-            if self.menu:
-                self.janela_menu.verificar(sl)
             if manual and self.parar.is_set():
                 break
+            if manual:
+                encontro = getattr(self.mundos, "encontro", None)
+                motivo = limite_casa(sl, antecipar=encontro is not None)
+                if motivo:
+                    if motivo == "preparar_saida":
+                        encontro.sair.set()
+                    self.parar.set()
+                    log(motivo)
+                    break
+            if self.menu:
+                self.janela_menu.verificar(sl)
             exigir(not self.barreira.broken, "par interrompido")
             # A construcao do painel zera a cave de motion ate o ponto
             # final do menu; nao emitir nem consumir ate a reinstalacao.
@@ -372,12 +405,20 @@ def montar_parser():
     parser.add_argument("--aproximar", action="store_true", help="acelerar somente a chegada inicial do s05")
     parser.add_argument("--corte", action="store_true", help="interromper envio por tres segundos em cada lado")
     parser.add_argument("--menu-nativo", action="store_true", help="corrigir chamada do menu do s05")
+    parser.add_argument("--reencontro-m", action="store_true", help="uma ida monitorada ao Distrito Comercial")
+    parser.add_argument("--prova-m-automatica", action="store_true", help="rota e item sintéticos exclusivos do ensaio")
     parser.add_argument("--relogio-autorizado", action="store_true", help="relógio coordenado na casa s05")
     return parser
 
 
 def validar(args):
     """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
+    if getattr(args, "prova_m_automatica", False) and not args.reencontro_m:
+        raise ValueError("prova requer reencontro")
+    if getattr(args, "reencontro_m", False) and not (
+            args.teclado and args.menu_nativo and args.mundo and args.acompanhar
+            and args.sem_fala and args.direcao and not args.relogio_autorizado):
+        raise ValueError("reencontro exclusivo do modo M completo")
     if args.nivel1 and (not (args.mundo and args.acompanhar and args.sem_fala and args.direcao
                              and (args.teclado or args.corrida)) or args.menu_nativo or args.simular_evento):
         raise ValueError("nível 1 exige a dupla alinhada sem menus nem eventos")
@@ -429,6 +470,11 @@ def main():
     print(pasta, flush=True)
     ctx = mp.get_context("spawn")
     mundos = mundo.CanalLocal(ctx) if args.mundo else None
+    if args.reencontro_m:
+        from medir_mundo_s05 import Encontro
+        mundos.encontro = Encontro(ctx)
+        mundos.encontro.sair = ctx.Event()
+        mundos.encontro.teste = args.prova_m_automatica
     parar = ctx.Event() if args.teclado else None
     if parar is not None:
         signal.signal(signal.SIGINT, lambda *_: parar.set())
@@ -451,6 +497,11 @@ def main():
             print(relatorio_dupla.salvar(pasta), flush=True)
             print("Registros da partida em", pasta, flush=True)
         exigir(all(p.exitcode == 0 for p in filhos), "ensaio interrompido")
+        if args.prova_m_automatica:
+            for lado in (0, 1):
+                tipos = [json.loads(l)["tipo"] for l in (pasta/f"lado{lado}.jsonl").read_text(encoding="utf8").splitlines()]
+                exigir(all(k in tipos for k in ("par_ativo", "pose", "retirada", "item_conferido", "reversao")),
+                       "prova de reencontro incompleta")
 
 
 if __name__ == "__main__":

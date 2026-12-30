@@ -619,6 +619,18 @@ qual camada do emulador responde pela diferença. O [depurador do Dolphin](https
 trata os pontos de execução internamente. O ensaio não comprova uma
 solução sem depurador nem a sincronização de posição na área externa.
 
+**EV-133 · E5/B4 (D s05 isolado, P dupla)**. [Separação e saída](investigacao/COLETA_E_INVENTARIO.md#ev-133). Distância inicial entre parceiro e NPC de 8 para 112 sem mover o NPC. Retirada do item 127 antes da porta, exterior com slot livre e comandos zerados. No modo M, a guarda da casa independe do envio de pacotes e foi testada apenas offline. Travessia com duas partidas e item real pendente.
+
+**EV-132 · E5 (D jogo isolado, P dupla real)**. [Animação e item](investigacao/COLETA_E_INVENTARIO.md#ev-132) confirmados em nove ciclos no s05. Seis retiradas por guarda e três por expiração. Sinais sintéticos nos dois sentidos pela ponte local. A integração monitorada com dois Dolphins no modo M permanece pendente.
+
+**EV-131 · E5 (D jogo isolado, P dupla)**. [Item 127 visível na mão do slot 5](investigacao/COLETA_E_INVENTARIO.md#ev-131) na casa s05. Sete ciclos nativos, três consecutivos na mesma cópia, com recuperação dos registros. A bancada usa o espaço de motion e ainda não integra o modo M.
+
+**EV-130 · E5 (C protótipo, P jogo)**. A [entrega local](investigacao/COLETA_E_INVENTARIO.md#ev-130) transferiu a mesma unidade nos dois sentidos por UDP com perda de resposta. Restrita ao inventário do protótipo.
+
+**EV-129 · E5 (C protótipo, P jogo)**. O [descarte adiado](investigacao/COLETA_E_INVENTARIO.md#ev-129) impede zerar uma auxiliar registrada. Estruturas conferidas nos dois s05. O ciclo do parceiro continua pendente em jogo.
+
+**EV-128 · E5 (C simulação, P ciclo nativo)**. A [recuperação do objeto remoto](investigacao/COLETA_E_INVENTARIO.md#ev-128) foi testada com interrupção após cada escrita em memória simulada. Falta provar a liberação nativa dos recursos.
+
 **EV-127 · E5 (C estático e offline, P runtime)**. O [roteiro de alocação](investigacao/COLETA_E_INVENTARIO.md#ev-127) replica os três ramos de `0x8006BA5C` sobre os words vivos do pool (nos s05: ramo do meio); devolve função+argumentos sem chamar nada.
 
 **EV-126 · E5 (C offline, P runtime)**. O [adaptador de transporte](investigacao/COLETA_E_INVENTARIO.md#ev-126) liga o executor ao depurador+RSP já provados no projeto (pausa/retomada de `medir_eventos_s05`, leitura fail-closed), testado ponta a ponta com falsos; conectar a um Dolphin real continua pendência autorizada.

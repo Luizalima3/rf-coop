@@ -1,4 +1,100 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-127
+# Coleta e inventário | EV-38 e EV-69 a EV-133
+
+## EV-133
+
+### E5/B4 · Separação do NPC e saída da casa
+
+**Critério do §6.** O item precisa aparecer sem que o parceiro cubra o NPC ou deixe objetos na mudança de área. Testar se passos horizontais de até 20 afastam só o parceiro, se a retirada termina antes da porta e se a cena 2 avança com o slot 5 livre e comandos zerados. Em caso de identidade divergente, fila pendente ou código residual, abortar a prova e descartar a cópia. Manter o modo M restrito à casa.
+
+**Separação.** Na [bancada](../../ferramentas/debug/ensaio_item_parceiro.py) combinada, a [verificação da casa](../../ferramentas/debug/area_item_s05.py) identifica os slots 5 e 7. Com distância inferior a 110, afasta o parceiro na direção da diferença em XZ, usando +X se os centros coincidem. O slot 5 passou de X 60 a 164, com o NPC em X 52 e ambos em Z 323. A correção é inicial e não soma deslocamento aos pacotes. Nas evidências locais em `00-comum/evidencias/ev133`, a captura `1798596661714606800/item2.png` mostra os dois separados durante a corrida com o item 127.
+
+**Saída.** A bancada anuncia a saída antes do percurso. O receptor rejeita novas mensagens dessa sessão e pede retirada mesmo com sinal recente. A travessia exige lista e fila vazias, chamadas restauradas, áreas auxiliares limpas e três avanços antes de instalar a proteção da porta. O PID 23600 em `1798597072841585400/ensaio.jsonl` confirmou a retirada, liberação no quadro 1502446, exterior de 1503242 a 1503296 e restauração das três regiões da saída. A captura ainda mostra o clareamento da tela.
+
+**Limites.** O primeiro ensaio parou de avançar após a separação. As cópias seguintes usaram DisableICache. A aproximação de câmera não alcançou a porta, uma tentativa foi interrompida por quadros repetidos e outra encontrou a parede. A rota direta ganhou um segundo passo à direita. O sinal de mão é sintético por UDP local em uma cópia. A saída controlada não valida portas arbitrárias nem a volta. No modo M a dupla deve parar antes da porta mesmo sem pacote disponível. Essa guarda tem [testes locais](../../ferramentas/tests/test_area_item_s05.py) e ainda requer validação com duas partidas.
+
+**Repetição.** O PID 28368 em `1798597201082920700/ensaio.jsonl` avançou de 1503270 a 1503370 na cena 2. A imagem `exterior.png` confirma o Distrito Comercial. Após a restauração das três regiões, estado do slot, comando e item estavam zerados. A prova passou a exigir pelo menos 100 quadros no exterior.
+
+## EV-132
+
+### E5/B4 · Animação e item na mesma chamada
+
+Hipótese do §6. Encadear o fim da rotina de animação com a criação e retirada da EV-131 permite manter o modelo do item ao alternar marcha e corrida. Exigir em jogo a mesma identidade do objeto, modelo, nó e auxiliar nas duas animações, coincidência da matriz, retirada por guarda ou silêncio, repouso e restauração. Se falhar, conservar a EV-131 isolada e o modo M vigente.
+
+**Resultado offline.** A [bancada](../../ferramentas/debug/ensaio_item_parceiro.py) com `--combinado` sem opção de execução monta 1008 bytes, SHA-256 `5180e4ae6cc81ff95a5f809383ac2abd9c462fc36c26dd9a9689c11a6580d945`. Mantém os primeiros 396 bytes da animação simples, troca a última saída por um desvio para 0x80800800 e deixa a chamada original a cargo da rotina de item. Os estados ficam em 0x808007F0 e 0x808009F0. O s05 local do perfil 3 contém zeros nos 1024 bytes a partir de 0x80800600 e nos 24 bytes da caixa de animação. As referências de motion 0, 11 e 12 passaram com limite 128. Esta leitura não prova disponibilidade durante o jogo ou menu.
+
+O [destino do item](../../../02-implementacao/C-dolphin/ponte-real/item_visual_s05.py) recebe as respostas validadas da dupla de leitura. Recusa alterações de sessão e ignora duplicatas. Apenas o sinal 127 com quantidade e atributo 1 solicita criação. A falta de sinal válido oculta a representação sem declarar a mão vazia ou alterar a mochila. A fase de retirada concluída só pode ser rearmada depois da conferência da lista e da fila. A dupla de leitura continua sem escrever.
+
+**Prova no Dolphin.** Nove ciclos no perfil 3 da casa, uma cópia temporária de cada vez. Nos três ensaios, o primeiro e o terceiro ciclos terminaram por guarda e o segundo por expiração de sinal. A rotina de animação recebeu diretamente os índices 11 e 12. O item 127 manteve objeto, nó, auxiliar e modelo entre as duas animações em cada ciclo. As 18 amostras de pose tiveram erro máximo inferior a 0,000001 em relação à mão, escala 1,75 e erro zero entre modelo e objeto. A lista, os registros e a fila voltaram à condição inicial após cada retirada. Repouso confirmado. A chamada original, os 1024 bytes da reserva e a caixa de animação foram restaurados e relidos nas três cópias. O SHA-256 do s05 original permaneceu inalterado.
+
+| Pasta local em `00-comum/evidencias/ev132/` | PID | Origem do sinal de mão | Quadros de retirada |
+|---|---|---|---|
+| 1798596101272193900 | 35564 | Envelope UDP sintético | 1502588, 1502640, 1502694 |
+| 1798596213365920300 | 33308 | Visor sintético P1 → cliente P2 | 1502588, 1502640, 1502694 |
+| 1798596272833822800 | 26616 | Visor sintético P2 → cliente P1 | 1502586, 1502640, 1502694 |
+
+A versão atual da bancada usa a ponte de coleta e dois clientes UDP locais nos testes combinados. Substitui as leituras da origem por sinais sintéticos. Os comandos de item são aplicados com pausas. O teste verifica a decisão de retirar após expiração, sem medir latência em jogo contínuo. Comparar item.png, item2.png e depois.png na subpasta ciclo2 do PID 33308 com o log ensaio.jsonl. Há um NPC sobreposto. O movimento observado é a animação no lugar, sem condução de posição por rede. A suíte passou em 1883 testes.
+
+**Pendente.** A variante simples não contém as guardas de geração da variante monitorada usada pelo modo M. Integrar essas guardas e testar a troca de cena antes da ativação no modo jogável. Ainda falta ligar duas partidas reais, ler a mão de um jogador e aplicar o sinal no outro sem as pausas da bancada.
+
+## EV-131
+
+### E5/B4 · Item 127 visível no parceiro da casa
+
+**Resultado demonstrado no s05 do perfil 3.** O parceiro do slot 5 recebeu o modelo nativo na mão direita. Sete ciclos completos em cinco cópias, três deles na mesma partida. O teste usa comandos locais. Não está ligado à mochila do outro jogador ou ao modo M.
+
+Hipótese do §6. A entrada 0x8006BA28 recusa o campo não nulo em dono+0xA48 do NPC. Separar as chamadas nativas e fornecer o dono diretamente permite preservar esse campo. Critério de prova local. Um único objeto do 127, dono 0x929E8CE0, vínculo reverso íntegro, nó 0x15 WEAPON_R, matriz do modelo acompanhando a mão e aparecimento e desaparecimento na imagem. Se a identidade divergir, interromper a operação e descartar a cópia sem limpar à força recursos do jogo.
+
+A [rotina temporária](../../ferramentas/caves_hooks/item_parceiro.s) ocupa a reserva de animação 0x80800600 e substitui a chamada 0x8009383C. **Incompatível com a instalação simultânea de motion.** A [bancada](../../ferramentas/debug/ensaio_item_parceiro.py) sem argumentos apenas monta o binário. Execução exige autorização específica. SHA-256 dos 496 bytes incluindo preenchimento `7f006f1e275adf19d86e23c9bc925d8d48b447f7bde39eb7a95f65c5b22cbf20`. Estados 1 e 3 pedem criar e retirar. Estados 2 e 4 confirmam retorno das chamadas. O valor 0xFFFFFFFF sinaliza operação em curso ou falha. O host verifica os recursos separadamente.
+
+Na criação, o pool usa 0x80094E80 com 184 bytes. O construtor 0x800D5C2C precede 0x800D5D30, que cria modelo, nó e auxiliar. Depois de habilitar +0x7C, a rotina registra a auxiliar, inicializa a escala e anexa ao parceiro por 0x800D612C. A retirada chama 0x800D6150 e 0x800D60A4, exige nó e modelo zerados e solicita ao destrutor 0x800D5C7C a devolução do bloco. O jogo drena a fila da EV-129. Nenhuma escrita no campo de mão do NPC pelo ensaio.
+
+**Evidência local fora do Git.** Em `00-comum/evidencias/ev131/`, cada subpasta contém o log ensaio.jsonl. Em 1798595132134423000 (PID 19656) e 1798595201966381300 (PID 18648), comparar antes.png, item.png, item2.png e depois.png. Na última pasta também há ciclo2 e ciclo3. Outro NPC se sobrepõe visualmente. A identificação do dono depende da leitura conjunta, e não apenas da imagem.
+
+| PID 18648 | Quadros com objeto | Retirada confirmada |
+|---|---|---|
+| 1 | 1502554 e 1502572 | 1502590 |
+| 2 | 1502608 e 1502626 | 1502642 |
+| 3 | 1502660 e 1502678 | 1502696 |
+
+As três criações reutilizaram objeto 0x93102980, modelo 0x93102A60, auxiliar 0x92A0D360 e nó 0x8048972C. A escala foi 1,75, o erro máximo da matriz prevista foi inferior a 0,000001 e o erro modelo–objeto foi zero. A lista voltou a ficar vazia, os registros voltaram aos valores iniciais e a fila ficou vazia. A reutilização é evidência de recuperação dos recursos observados. Não mede vazamentos em toda a memória.
+
+PIDs 6668, 20408 e 30200 também completaram um ciclo cada sem imagem conclusiva. A captura com sobreposição externa do PID 20408 foi excluída com autorização. PIDs 2452 e 10352 terminaram antes da instalação, respectivamente por leitura iniciada com o quadro parado e encerramento durante a carga. Nas cinco instalações a chamada original 0x4805F41D e os 512 bytes da reserva foram restaurados e conferidos. Hash do s05 original conferido ao final.
+
+**Próxima etapa.** Unificar o despacho com motion sem disputar o mesmo ponto, validar recebimento real do sinal do parceiro, repetição, perda de conexão e retirada antes da mudança de geração. Manter o modo comum sem esta instalação até a prova combinada.
+
+## EV-130
+
+### E5/B4 · Entrega de uma unidade entre duas mochilas do protótipo
+
+Hipótese do §6. Transferir a propriedade de uma unidade já coletada na mesma transação do recibo preserva sua identidade mesmo com perda de resposta. Exigir uma única unidade após ida, devolução e reinício. Se o destino não comportar o item ou a observação falhar, conservar a mão e a mochila originais.
+
+A ação `entregar` em [coleta_sessao.py](../../../02-implementacao/C-dolphin/ponte-real/coleta_sessao.py) usa o objeto previamente selecionado por `segurar`. O anfitrião identifica o remetente pelo canal e o destinatário pelo outro jogador. Confere os dois controles, validade das observações, cena, mapa e distância. O [anfitrião](../../ferramentas/core/coleta.py) valida a posse e escolhe a posição de destino pelas regras de pilha. Muda dono e posição da mesma linha e registra a ação no recibo. Pedidos anteriores à migração são classificados como coleta. A mão do doador só é retirada após sucesso. O receptor vê o estado na próxima consulta.
+
+O teste `test_udp_entrega_ida_e_volta_com_perda` usa dois clientes locais e descarta a primeira resposta de cada entrega. Um segundo teste reabre o banco, devolve a unidade e repete o pedido antigo sem nova transferência. Foram testadas seis recusas, incluindo falta de espaço e perda de observação. O banco e a mão são do protótipo. Não existe crédito ou débito nas mochilas do Dolphin, nem associação automática de uma observação da EV-95 a uma unidade do banco. A prioridade do jogo continua na EV-129.
+
+## EV-129
+
+### E5/B4 · A auxiliar registrada tem destruição adiada
+
+Hipótese do §6. Zerar a auxiliar durante a retirada pode deixar ponteiros ativos no jogo. Conferir a função de retirada, o consumidor da fila e os vínculos reversos. Bloquear o descarte manual se o registro estiver ativo ou o estado for inconsistente.
+
+Em 0x800D60A4 a auxiliar sem nó em +0x10 segue pelo destrutor virtual. Com nó, 0x800CE5E0 insere a auxiliar na fila 0x804B1524. O chamador remove o vínculo com o objeto e chama 0x800D6D24. O consumidor 0x800CF7FC retira da fila, desliga do registro 0x804B14D4 ou 0x804B14FC conforme o tipo, invoca a função virtual +0x0C e depois o destrutor +8 com argumento 1. A limpeza 0x800CEB04 também drena a fila. Assim, repetir a solicitação ou zerar a estrutura antes da drenagem não é seguro.
+
+O [diagnóstico](../../ferramentas/debug/objeto_remoto_s05.py) encontrou 6 e 1 entradas nos registros do perfil 1, 6 e 2 no perfil 3 e fila vazia em ambos. As tabelas locais apontam para 0x800D63EC e 0x800D64B8 em +8 e +0x0C. O plano de criação recusa um segundo objeto do parceiro e é revalidado antes da aplicação. O descarte simulado recusa auxiliares registradas e enfileiradas. O [observador](../../ferramentas/debug/ensaio_mochila_s05.py) acompanha a auxiliar da mão local pela lista atual. Pode perder a passagem pela fila entre amostras. Ausência nos registros não prova liberação do bloco pelo alocador.
+
+Falta validar no jogo a retirada em movimento e em mudança de cena. Antes da criação remota, confirmar a geração do dono e o caminho de liberação única de cada recurso. Não usar a limpeza simulada para substituir o destrutor nativo.
+
+## EV-128
+
+### E5/B4 · Recuperação da criação e do descarte
+
+Prioridade acordada. Fechar o ciclo de vida do objeto visual remoto, exibir 127 na mão do parceiro, transferir entre jogadores e consolidar uma mecânica completa antes de expandir para combate, NPCs, fazenda e eventos.
+
+Hipótese do §6. Uma falha depois da escrita pode deixar a lista ou a imagem parcialmente alterada. Para testar, interromper após cada destino da criação e do descarte simulados e exigir igualdade com os valores anteriores. Se não for possível confirmar a restauração, sinalizar erro explícito e interromper o ensaio.
+
+O executor agora guarda os valores antes da primeira escrita, inclui a tentativa interrompida na reversão e confere por releitura. O descarte revalida o plano, a associação nos dois sentidos, o código, as tabelas da auxiliar e os membros restantes. Os 17 testes de test_objeto_remoto_s05.py passaram, incluindo remoção entre dois vizinhos, descarte repetido, troca de identidade, falha por destino e reversão incompleta.
+
+**Limite.** Memória simulada. Limpar a imagem não libera o nó, o modelo ou a auxiliar no jogo. A próxima prova deve identificar a geração e o proprietário da alocação, retirar a auxiliar de seu registro e confirmar a liberação nativa única dos recursos, inclusive se a cena encerrar antes do comando de guardar. Ainda não há criação ou descarte nativo comprovado no parceiro.
 
 ## EV-127
 

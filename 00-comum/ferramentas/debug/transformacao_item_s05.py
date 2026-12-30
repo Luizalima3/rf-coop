@@ -43,9 +43,11 @@ class Comparacao:
         return max(self.erro_objeto, self.erro_modelo) <= .001
 
 
-def comparar(ler, objeto, modelo):
+def comparar(ler, objeto, modelo, *, raiz_dono=0x929FC940):
     """Chamado apenas dentro da leitura que já validou identidade e lista."""
-    no = mao._no(ler, 0x929FC940)
+    if raiz_dono not in (0x929FC940, mao.MODELO, mao.EXTERIOR[1]):
+        raise ValueError("raiz do dono desconhecida")
+    no = mao._no(ler, raiz_dono)
     matriz = _floats(ler, no, 12)
     mao.validar_rotacao(matriz)
     escala = _floats(ler, objeto+0x1C, 3)

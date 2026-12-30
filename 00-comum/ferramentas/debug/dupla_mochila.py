@@ -172,6 +172,7 @@ class EnsaioUDP:
         import socket
         from coleta import ColetaHost
         from coleta_sessao import ClienteColeta, PartidaColeta, PonteColetaLocal
+        from item_visual_s05 import DestinoItem
 
         def abrir():
             s = pilha.enter_context(socket.socket(type=socket.SOCK_DGRAM))
@@ -182,6 +183,7 @@ class EnsaioUDP:
         host = ColetaHost(":memory:", "ensaio-dupla")
         pilha.callback(host.fechar)
         partida = PartidaColeta(host, alcance=5, validade_s=.5)
+        self.visuais = {j: DestinoItem(partida.validade) for j in (1, 2)}
         self.ponte = PonteColetaLocal(partida)
         self.servidor = abrir()
         self.clientes = {}
@@ -204,6 +206,8 @@ class EnsaioUDP:
             if estado["mochila"] or estado["chao"] or estado["maos"]:
                 raise RuntimeError("inventário inesperado durante leitura")
             sinal = estado["parceiro_nativo"]
+            if not self.visuais[j].observar_visor(estado, self.ponte.partida.agora()):
+                raise RuntimeError("resposta visual fora de ordem")
             if sinal != self.anteriores.get(j):
                 print(f"P{j} recebeu de P{3-j}", sinal, flush=True)
                 self.anteriores[j] = sinal
@@ -255,7 +259,12 @@ def acompanhar(p1, p2, segundos, *, abrir, capturar=obs.capturar, ponte_local=Fa
                     sinal = visor.clientes[j][1].estado["parceiro_nativo"]
                     monitor = monitores[emissor]
                     leitura = None
-                    if (sinal and par[pid] is not None and monitor.confirmado_agora
+                    # O visor continua somente leitura. Simula apenas os estados
+                    # ausente e visível, sem publicar qualquer comando no jogo.
+                    comando = visor.visuais[j].comando(
+                        2 if pid in mostrados else 0, visor.ponte.partida.agora())
+                    if ((comando == 1 or (pid in mostrados and comando is None))
+                            and sinal and par[pid] is not None and monitor.confirmado_agora
                             and monitor.pose and monitor.pose.coincide):
                         leitura = diagnosticar(sessoes[pid].u32, sinal, par[pid].quadro,
                                                escala=monitor.pose.escala)

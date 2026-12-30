@@ -10,6 +10,7 @@ import time
 
 import observar_mochila as obs
 from vinculo_item_s05 import Monitor
+from objeto_remoto_s05 import MonitorAuxiliar
 from camada_leitura import SessaoLeitura, ErroLeitura
 
 PERFIL = obs.audit.RAIZ / "02-implementacao/C-dolphin/perfis/dolphin3"
@@ -21,6 +22,7 @@ def medir(proc, fim, log):
     sl = None
     seq = obs.Sequencia()
     monitor = Monitor()
+    auxiliar = MonitorAuxiliar()
     anterior = None
     validas = 0
     proximo = 0
@@ -37,6 +39,14 @@ def medir(proc, fim, log):
             sinal = monitor.observar(sl.u32, a.quadro if a else None)
             if sinal:
                 log("vínculo", a.quadro if a else None, sinal)
+            if a:
+                try:
+                    evento = auxiliar.observar(sl.u32, a.quadro,
+                                               monitor.vinculo if monitor.confirmado_agora else None)
+                except (ErroLeitura, ValueError, KeyError):
+                    evento = None
+                if evento:
+                    log("auxiliar", a.quadro, *evento)
             if time.monotonic() >= proximo:
                 log("restam", round(fim-time.monotonic()), "amostras", validas,
                     "quadro", sl.u32(obs.mc.FRAME), "fase", sl.u32(obs.mc.FASE))

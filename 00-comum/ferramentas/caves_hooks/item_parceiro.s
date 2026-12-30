@@ -1,0 +1,126 @@
+# s05. Chamado no lugar do bl para atualizar, apenas no ensaio isolado.
+.text
+.global inicio
+.ifdef COMBINADO
+.set comando,0x9f0
+.else
+.set comando,0x7f0
+.endif
+inicio:
+    lis r7,0x8048
+    lwz r8,0x63ec(r7)
+    cmpw r3,r8
+    bne original
+    lis r8,0x929e
+    ori r8,r8,0x8ce0
+    cmpw r3,r8
+    bne original
+    lwz r8,0x6800(r7)
+    cmpwi r8,2
+    bne original
+    lwz r8,0x70(r3)
+    lis r9,0x92a0
+    ori r9,r9,0x7fc0
+    cmpw r8,r9
+    bne original
+    lis r8,0x8057
+    lwz r8,0x6e8(r8)
+    cmpwi r8,12
+    bne original
+    lis r9,0x8080
+    lwz r8,comando(r9)
+    cmpwi r8,1
+    beq executar
+    cmpwi r8,3
+    bne original
+executar:
+    stwu r1,-0x60(r1)
+    mflr r0
+    stw r0,0x5c(r1)
+    stmw r29,0x50(r1)
+    stw r4,0x40(r1)
+    stw r5,0x44(r1)
+    stw r6,0x48(r1)
+    mr r29,r3
+    addi r30,r9,comando
+    li r0,-1
+    stw r0,0(r30)
+    cmpwi r8,3
+    beq retirar
+    lwz r0,4(r30)
+    cmpwi r0,0
+    bne fim
+    lis r3,0x8047
+    addi r3,r3,-0x7234
+    li r4,32
+    li r5,184
+    bl alocar
+    cmpwi r3,0
+    beq fim
+    mr r31,r3
+    stw r31,4(r30)
+    bl construir
+    mr r3,r31
+    li r4,127
+    lwz r5,0x70(r29)
+    lis r6,0x8049
+    addi r6,r6,-0x6f38
+    li r7,1
+    li r8,1
+    bl instanciar
+    cmpwi r3,0
+    beq fim
+    li r0,1
+    stw r0,0x7c(r31)
+    lwz r3,0xa4(r31)
+    cmpwi r3,0
+    beq fim
+    stw r3,8(r30)
+    bl registrar
+    cmpwi r3,1
+    bne fim
+    mr r3,r31
+    mr r4,r29
+    bl escala
+    mr r3,r31
+    mr r4,r29
+    li r5,21
+    bl anexar
+    li r0,2
+    b concluir
+retirar:
+    lwz r31,4(r30)
+    cmpwi r31,0
+    beq fim
+    lwz r8,0x9c(r31)
+    cmpw r8,r29
+    bne fim
+    lwz r8,0xa4(r31)
+    lwz r9,8(r30)
+    cmpw r8,r9
+    bne fim
+    mr r3,r31
+    bl separar
+    mr r3,r31
+    bl desregistrar
+    lwz r8,0x8c(r31)
+    lwz r9,0x70(r31)
+    or. r8,r8,r9
+    bne fim
+    mr r3,r31
+    li r4,1
+    bl destruir
+    li r0,4
+concluir:
+    stw r0,0(r30)
+fim:
+    mr r3,r29
+    lwz r4,0x40(r1)
+    lwz r5,0x44(r1)
+    lwz r6,0x48(r1)
+    lmw r29,0x50(r1)
+    lwz r0,0x5c(r1)
+    mtlr r0
+    addi r1,r1,0x60
+original:
+    b atualizar

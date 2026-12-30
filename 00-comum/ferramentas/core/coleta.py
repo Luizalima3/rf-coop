@@ -97,6 +97,8 @@ class ColetaHost:
               PRIMARY KEY(mundo,jogador,pedido));
         """)
         with self._transacao():
+            if "acao" not in {c[1] for c in self.db.execute("PRAGMA table_info(pedidos)")}:
+                self.db.execute("ALTER TABLE pedidos ADD COLUMN acao TEXT NOT NULL DEFAULT 'coletar'")
             if "posicao" not in {c[1] for c in self.db.execute("PRAGMA table_info(objetos)")}:
                 self.db.execute("ALTER TABLE objetos ADD COLUMN posicao INTEGER CHECK(posicao>=0)")
             for jogador in (1, 2):
@@ -390,17 +392,26 @@ class ColetaHost:
 
     def coletar(self, jogador, pedido, objeto, *, validar=None):
         """O host fornece o jogador. O pedido nunca define item ou quantidade."""
+        return self._alterar_posse(jogador, pedido, objeto, "coletar", validar)
+
+    def entregar(self, jogador, pedido, objeto, *, validar):
+        """Transfere a mesma unidade ao parceiro após validação da partida."""
+        if not callable(validar):
+            raise ValueError("entrega exige validação da partida")
+        return self._alterar_posse(jogador, pedido, objeto, "entregar", validar)
+
+    def _alterar_posse(self, jogador, pedido, objeto, acao, validar):
         self._jogador(jogador)
         _texto(pedido)
         chave = objeto.chave()
         id_pedido = self.mundo, jogador, pedido
         with self._transacao():
             anterior = self.db.execute("""
-                SELECT categoria,area,origem,spawn,resultado FROM pedidos
+                SELECT categoria,area,origem,spawn,resultado,acao FROM pedidos
                 WHERE (mundo,jogador,pedido)=(?,?,?)
             """, id_pedido).fetchone()
             if anterior:
-                if anterior[:4] != chave:
+                if anterior[:4] != chave or anterior[5] != acao:
                     raise ValueError("pedido reutilizado para outro objeto")
                 return anterior[4]
             linha = self.db.execute("""
@@ -411,11 +422,25 @@ class ColetaHost:
             veto = validar() if validar is not None else None
             if veto is not None:
                 _texto(veto)
-                if veto == "coletado":
+                if veto in ("coletado", "entregue"):
                     raise ValueError("validação não pode conceder item")
                 resultado = veto
             elif not linha:
                 resultado = "inexistente"
+            elif acao == "entregar":
+                parceiro = 3 - jogador
+                if linha[0] != jogador:
+                    resultado = "sem_posse"
+                elif (destino := self._destino(parceiro, Item(*linha[1:]), 1)) is None:
+                    resultado = "mochila_cheia"
+                else:
+                    alterados = self.db.execute("""
+                        UPDATE objetos SET dono=?,posicao=?
+                        WHERE (mundo,categoria,area,origem,spawn,dono)=(?,?,?,?,?,?)
+                    """, (parceiro, destino, self.mundo, *chave, jogador)).rowcount
+                    if alterados != 1:
+                        raise RuntimeError("posse divergente na entrega")
+                    resultado = "entregue"
             elif linha[0] is not None:
                 resultado = "indisponivel"
             elif objeto.categoria == COLHEITA and not self.db.execute("""
@@ -431,8 +456,8 @@ class ColetaHost:
                     WHERE (mundo,categoria,area,origem,spawn)=(?,?,?,?,?) AND dono IS NULL
                 """, (jogador, destino, self.mundo, *chave))
                 resultado = "coletado"
-            self.db.execute("INSERT INTO pedidos VALUES (?,?,?,?,?,?,?,?)",
-                            (*id_pedido, *chave, resultado))
+            self.db.execute("INSERT INTO pedidos VALUES (?,?,?,?,?,?,?,?,?)",
+                            (*id_pedido, *chave, resultado, acao))
             return resultado
 
     def mochila(self, jogador):

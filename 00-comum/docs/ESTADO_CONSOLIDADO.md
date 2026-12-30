@@ -11,6 +11,18 @@
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
 
+**EV-133 · E5/B4 (D s05 isolado, P dupla)**. [Separação e saída](investigacao/COLETA_E_INVENTARIO.md#ev-133). Distância inicial entre parceiro e NPC de 8 para 112 sem mover o NPC. Retirada do item 127 antes da porta, exterior com slot livre e comandos zerados. No modo M, a guarda da casa independe do envio de pacotes e foi testada apenas offline. Travessia com duas partidas e item real pendente.
+
+**EV-132 · Nível 2, E5**. [Animação e item](investigacao/COLETA_E_INVENTARIO.md#ev-132) confirmados em nove ciclos no s05. Seis retiradas por guarda e três por expiração. Sinais sintéticos nos dois sentidos pela ponte local. A integração monitorada com dois Dolphins no modo M permanece pendente.
+
+**EV-131 · Nível 2, E5**. [Item 127 visível na mão do slot 5](investigacao/COLETA_E_INVENTARIO.md#ev-131) na casa s05. Sete ciclos nativos, três consecutivos na mesma cópia, com recuperação dos registros. A bancada usa o espaço de motion e ainda não integra o modo M.
+
+**EV-130 · Nível 2, E5**. A [entrega local](investigacao/COLETA_E_INVENTARIO.md#ev-130) transferiu a mesma unidade nos dois sentidos por UDP com perda de resposta. Restrita ao inventário do protótipo.
+
+**EV-129 · Nível 2, E5**. O [descarte adiado](investigacao/COLETA_E_INVENTARIO.md#ev-129) impede zerar uma auxiliar registrada. Estruturas conferidas nos dois s05. O ciclo do parceiro continua pendente em jogo.
+
+- **EV-128 · Nível 2, E5**. A [recuperação do objeto remoto](investigacao/COLETA_E_INVENTARIO.md#ev-128) foi testada com interrupção após cada escrita em memória simulada. Falta provar a liberação nativa dos recursos.
+
 - **EV-127 · Nível 2, E5**. [Roteiro de alocação](investigacao/COLETA_E_INVENTARIO.md#ev-127): os três ramos de `0x8006BA5C` decididos pelos words `pool+0x10/+0x20` (nos s05, ramo do meio `0x80094E80(pool+36, 32, 184)`); `roteiro_alocacao(ler)` devolve função+argumentos sem chamar nada, coberto por teste nos três ramos. Suíte em **1.856 passed**.
 
 - **EV-126 · Nível 2, E5**. [Adaptador de transporte real](investigacao/COLETA_E_INVENTARIO.md#ev-126): `TransporteDepurador` liga o executor à conexão de depuração e ao RSP do projeto (pausa `0x03` + `ler_pausa`, retomada `continuar`, import preguiçoso), com leitura fail-closed; testado ponta a ponta com depurador/RSP falsos. Suíte em **1.855 passed**.

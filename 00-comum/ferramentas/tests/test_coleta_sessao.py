@@ -270,6 +270,66 @@ def test_retomar_pagina_depois_de_esgotar_tentativas(dupla):
     assert p.host.db.execute("SELECT count(*) FROM pedidos").fetchone() == (1,)
 
 
+@pytest.mark.parametrize("motivo", ["sem_observacao", "controle_bloqueado", "outra_area",
+                                    "fora_de_alcance", "fora_da_mao", "mochila_cheia"])
+def test_entrega_recusada_preserva_unidade(dupla, motivo):
+    p, tempo = dupla
+    a, b = p.conectar(1), p.conectar(2)
+    observar(p, a)
+    observar(p, b, replace(M, ocupado=motivo == "controle_bloqueado",
+                           mapa=99 if motivo == "outra_area" else M.mapa),
+             (90, 0, 0) if motivo == "fora_de_alcance" else (0, 0, 0))
+    assert p.executar(a, 1, "coletar", OBJ) == "coletado"
+    if motivo != "fora_da_mao":
+        assert p.executar(a, 2, "segurar", OBJ) == "na_mao"
+    if motivo == "sem_observacao":
+        tempo[0] += 1
+        observar(p, a, replace(M, frame=11))
+    if motivo == "mochila_cheia":
+        p.host.configurar_mochila(2, vagas=0, por_pilha=1)
+    assert p.executar(a, 3, "entregar", OBJ) == motivo
+    assert p.host.pertences(1) == {OBJ: ITEM} and not p.host.pertences(2)
+    assert (1 in p.maos) == (motivo != "fora_da_mao")
+
+
+def test_udp_entrega_ida_e_volta_com_perda(dupla):
+    from contextlib import ExitStack
+    p, _ = dupla
+    ponte = PonteColetaLocal(p)
+    with ExitStack() as stack:
+        host, a, b = [stack.enter_context(socket.socket(type=socket.SOCK_DGRAM)) for _ in range(3)]
+        for s in (host, a, b):
+            s.bind(("127.0.0.1", 0))
+            s.settimeout(2)
+        clientes = {}
+        for j, s in enumerate((a, b), 1):
+            canal = ponte.registrar(j, s.getsockname())
+            observar(p, canal)
+            clientes[s] = ClienteColeta(canal, host.getsockname())
+
+        def enviar(s, acao, perder=False):
+            def trocar(dados):
+                nonlocal perder
+                s.sendto(dados, host.getsockname())
+                ponte.atender_um(host)
+                resposta = s.recvfrom(65535)
+                if perder:
+                    perder = False
+                    raise TimeoutError
+                return resposta
+            clientes[s].pedir(acao, None if acao == "consultar" else OBJ)
+            return clientes[s].concluir(trocar)
+
+        assert enviar(a, "coletar")["resultado"] == "coletado"
+        for origem, destino in ((a, b), (b, a)):
+            assert enviar(origem, "segurar")["resultado"] == "na_mao"
+            r = enviar(origem, "entregar", True)
+            assert r["resultado"] == "entregue" and not r["mochila"] and not r["maos"]
+            assert len(enviar(destino, "consultar")["mochila"]) == 1
+            assert not p.host.chao(OBJ.area)
+        assert p.host.pertences(1) == {OBJ: ITEM} and not p.host.pertences(2)
+
+
 def test_udp_mochila_cheia(dupla):
     p, _ = dupla
     preparar_mochila_grande(p)

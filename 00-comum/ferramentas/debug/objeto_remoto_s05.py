@@ -48,7 +48,9 @@ PENDENCIAS_DESCARTE = (
     "desanexar do dono (0x800D6150: +0x9C=0, +0x98=1, *(+0xA4)+0xC=1)",
     "deslinkar o nó (0x8007AFF0) e zerar +0x8C (0x800D6D24)",
     "limpar a instância do modelo (0x80070A14)",
-    "liberar a estrutura auxiliar e o sub-objeto (destrutor 0x800D63EC → 0x800D2938)",
+    "se registrada, aguardar a fila nativa 0x800CF7FC sem repetir o pedido. "
+    "Só a auxiliar sem registro segue diretamente pelo ramo de 0x800D60A4. "
+    "O destrutor 0x800D63EC chama 0x800D2938 para o sub-objeto",
     "devolver o bloco de 184 bytes ao pool (destrutor slot 0, 0x800D5C7C)",
 )
 
@@ -89,12 +91,12 @@ def _recusa(motivo, campo_mao_dono=None):
                        PENDENCIAS_CRIACAO, campo_mao_dono, {}, {}, None)
 
 
-def planejar(ler, sinal=SINAL):
+def planejar(ler, sinal=SINAL, *, destino=None):
     """Valida as pré-condições na memória lida e monta o gabarito de campos.
 
     Nunca escreve no jogo. Qualquer gate divergente recusa o plano inteiro.
     """
-    alvo = mao.projetar(ler, sinal)
+    alvo = mao.projetar(ler, sinal, destino=destino)
     if alvo is None:
         return _recusa("encaixe_ou_identidade_indisponivel")
     if ler(DONO + 0x144) != 0:
@@ -118,7 +120,10 @@ def planejar(ler, sinal=SINAL):
         return _recusa("volume_ou_recurso_indisponivel")
     try:
         desenho.listas(ler)
-        vinculo.membros(ler)
+        for objeto in vinculo.membros(ler):
+            vinculo._ponteiro(objeto, 0xA0)
+            if ler(objeto+0x9C) == DONO:
+                return _recusa("parceiro_ja_possui_objeto", campo_mao)
     except (KeyError, TypeError, ValueError):
         return _recusa("lista_do_mundo_invalida")
     if ler(vinculo.LISTA + 8) > 50:
@@ -207,6 +212,43 @@ def _regiao_zerada(ler, endereco, tamanho):
     return all(ler(endereco + 4 * i) == 0 for i in range(tamanho // 4))
 
 
+def _validar_blocos(objeto, auxiliar, modelo):
+    blocos = [(objeto, TAMANHO_OBJETO), (auxiliar, 64), (modelo, 4)]
+    for i, (p, n) in enumerate(blocos):
+        if not _eh_ponteiro_memoria(p) or p % 4 or not _eh_ponteiro_memoria(p+n-1):
+            raise ValueError("bloco inválido")
+        if any(p < q+m and q < p+n for q, m in blocos[:i]):
+            raise ValueError("blocos sobrepostos")
+
+
+def _transacao(ler, escrever, mudancas, conferir):
+    antes = {p: ler(p) for p in mudancas}
+    tentados = []
+    try:
+        for p, valor in mudancas.items():
+            tentados.append(p)
+            escrever(p, struct.pack(">I", valor))
+        if any(ler(p) != v for p, v in mudancas.items()):
+            raise RuntimeError("releitura divergente")
+        conferir()
+    except Exception as erro:
+        falhas = []
+        for p in reversed(tentados):
+            try:
+                escrever(p, struct.pack(">I", antes[p]))
+            except Exception:
+                # Uma falha pode ocorrer antes ou depois da escrita.
+                pass
+            try:
+                if ler(p) != antes[p]:
+                    falhas.append(p)
+            except Exception:
+                falhas.append(p)
+        if falhas:
+            raise RuntimeError(f"rollback não confirmado em {falhas}") from erro
+        raise
+
+
 def aplicar(ler, escrever, plano, endereco_objeto, endereco_auxiliar, *, endereco_modelo):
     """Grava a imagem do plano em memória abstrata, com guardas e rollback.
 
@@ -220,43 +262,105 @@ def aplicar(ler, escrever, plano, endereco_objeto, endereco_auxiliar, *, enderec
         raise ValueError("endereço fora da memória do jogo")
     if ler(mao.FRAME) != plano.volume.quadro:
         raise ValueError("quadro divergente")
+    if planejar(ler) != plano:
+        raise ValueError("plano de criação desatualizado")
     if not _regiao_zerada(ler, endereco_objeto, TAMANHO_OBJETO) \
             or not _regiao_zerada(ler, endereco_auxiliar, 64):
         raise ValueError("região de destino ocupada")
-    escritas = []
+    _validar_blocos(endereco_objeto, endereco_auxiliar, endereco_modelo)
+    mudancas = {}
 
     def gravar(endereco, dados):
-        escrever(endereco, dados)
-        escritas.append(endereco)
+        mudancas[endereco] = struct.unpack(">I", dados)[0]
 
-    def palavra(endereco, valor):
-        gravar(endereco, struct.pack(">I", _palavra(valor)))
-
-    try:
-        _escrever_campos(lambda e, d: gravar(e, d), endereco_objeto, plano.campos)
-        palavra(endereco_objeto + 0x70, endereco_modelo)
-        palavra(endereco_objeto + 0xA4, endereco_auxiliar)
-        _escrever_campos(lambda e, d: gravar(e, d), endereco_auxiliar, plano.auxiliar)
-        _escrever_campos(lambda e, d: gravar(e, d), endereco_auxiliar + 0x24, plano.sub_objeto)
-        palavra(endereco_auxiliar + 0x20, endereco_objeto)
-        # Verificação completa por releitura dos campos gravados.
-        for offset, valor in plano.campos.items():
-            valores = valor if isinstance(valor, tuple) else (valor,)
-            for i, item in enumerate(valores):
-                if ler(endereco_objeto + offset + 4 * i) != _palavra(item):
-                    raise RuntimeError("releitura divergente no objeto")
-        if ler(endereco_objeto + 0x70) != endereco_modelo \
-                or ler(endereco_objeto + 0xA4) != endereco_auxiliar \
-                or ler(endereco_auxiliar + 0x20) != endereco_objeto:
-            raise RuntimeError("releitura divergente nos vínculos")
-    except Exception:
-        for endereco in escritas:
-            try:
-                escrever(endereco, bytes(4))
-            except Exception:
-                pass
-        raise
+    _escrever_campos(gravar, endereco_objeto, plano.campos)
+    mudancas[endereco_objeto + 0x70] = endereco_modelo
+    mudancas[endereco_objeto + 0xA4] = endereco_auxiliar
+    _escrever_campos(gravar, endereco_auxiliar, plano.auxiliar)
+    _escrever_campos(gravar, endereco_auxiliar + 0x24, plano.sub_objeto)
+    mudancas[endereco_auxiliar + 0x20] = endereco_objeto
+    _transacao(ler, escrever, mudancas, lambda: None)
     return endereco_objeto
+
+
+REGISTROS = (0x804B14D4, 0x804B14FC)
+FILA = 0x804B1524
+
+
+def registros_auxiliares(ler):
+    """Valida os dois registros e a fila de descarte sem alterar a cena."""
+    registros = {}
+    fila = set()
+    nos = set()
+    for tipo, lista in enumerate((*REGISTROS, FILA)):
+        atual, cauda, total = (ler(lista+i) for i in (0, 4, 8))
+        if type(total) is not int or not 0 <= total <= 4096:
+            raise ValueError("limite de leitura do registro excedido")
+        anterior = 0
+        for _ in range(total):
+            vinculo._ponteiro(atual, 12)
+            if atual in nos or ler(atual+4) != anterior:
+                raise ValueError("registro auxiliar inconsistente")
+            nos.add(atual)
+            aux = vinculo._ponteiro(ler(atual+8), 20)
+            if lista == FILA:
+                if aux in fila or aux not in registros:
+                    raise ValueError("fila duplicada ou sem registro")
+                fila.add(aux)
+            else:
+                if aux in registros or ler(aux+4) != tipo or ler(aux+16) != atual:
+                    raise ValueError("vínculo reverso da auxiliar divergente")
+                registros[aux] = (tipo, atual)
+            anterior, atual = atual, ler(atual)
+        if atual or anterior != cauda:
+            raise ValueError("extremos do registro divergentes")
+    return registros, fila
+
+
+class MonitorAuxiliar:
+    """Segue o endereço apenas enquanto alcançável pelas listas atuais."""
+    def __init__(self):
+        self.alvo = None
+        self.ultimo = None
+
+    def observar(self, ler, quadro, vinculo_atual):
+        if not vinculo_atual and not self.alvo:
+            return None
+        if not quadro or ler(mao.FRAME) != quadro or ler(mao.CENA) != 12:
+            return None
+        registros, fila = registros_auxiliares(ler)
+        if vinculo_atual:
+            objeto, modelo, no = vinculo_atual
+            if (vinculo.membros(ler).get(objeto) != no or ler(objeto+0x70) != modelo
+                    or ler(objeto+0x9C) != mao.JOGADOR or ler(mao.JOGADOR+0xA48) != objeto):
+                return None
+            aux = ler(objeto+0xA4)
+            if (aux not in registros or registros[aux][0] != 1 or aux in fila
+                    or ler(aux) != 0x80355CD0 or ler(aux+0x20) != objeto):
+                return None
+            alvo = (objeto, aux, registros[aux])
+            estado = "registrada" if self.alvo in (None, alvo) else "substituida"
+        else:
+            objeto, aux, registro = self.alvo
+            alvo = self.alvo
+            if aux not in registros:
+                estado, alvo = "ausente_dos_registros", None
+            elif registros[aux] != registro or ler(aux) != 0x80355CD0:
+                estado, alvo = "identidade_divergente", None
+            elif aux in fila:
+                estado = "enfileirada"
+            elif ler(aux+0x20) != objeto:
+                estado, alvo = "associacao_alterada", None
+            else:
+                return None
+        if ler(mao.FRAME) != quadro:
+            return None
+        self.alvo = alvo
+        evento = (estado, objeto, aux)
+        if evento != self.ultimo:
+            self.ultimo = evento
+            return evento
+        return None
 
 
 def descartar(ler, escrever, plano, endereco_objeto, endereco_auxiliar):
@@ -270,8 +374,27 @@ def descartar(ler, escrever, plano, endereco_objeto, endereco_auxiliar):
             or ler(plano.no) != plano.proximo or cabeca == 0 or total < 1:
         raise ValueError("lista divergente do plano de descarte")
 
+    _validar_blocos(endereco_objeto, endereco_auxiliar, ler(endereco_objeto+0x70))
+    registros, fila = registros_auxiliares(ler)
+    if endereco_auxiliar in fila:
+        raise ValueError("descarte já enfileirado pelo jogo")
+    if endereco_auxiliar in registros or ler(endereco_auxiliar+16):
+        raise ValueError("auxiliar registrada exige descarte nativo")
+    if (ler(endereco_objeto) != 0x80355C70 or ler(endereco_objeto+0x74) != 127
+            or ler(endereco_objeto+0xA4) != endereco_auxiliar
+            or ler(endereco_auxiliar+0x20) != endereco_objeto
+            or ler(endereco_auxiliar) != 0x80355CD0
+            or ler(endereco_auxiliar+0x24) != 0x80355BD0
+            or planejar_descarte(ler, endereco_objeto) != plano):
+        raise ValueError("identidade ou plano de descarte divergente")
+    restantes = vinculo.membros(ler)
+    del restantes[endereco_objeto]
+    mudancas = {}
+
     def palavra(endereco, valor):
-        escrever(endereco, struct.pack(">I", valor & 0xFFFFFFFF))
+        if endereco in mudancas:
+            raise ValueError("destino sobreposto")
+        mudancas[endereco] = valor
 
     if plano.anterior:
         palavra(plano.anterior, plano.proximo)
@@ -288,9 +411,12 @@ def descartar(ler, escrever, plano, endereco_objeto, endereco_auxiliar):
         palavra(endereco, 0)
     if plano.campo_mao_dono == endereco_objeto:
         palavra(DONO + 0xA48, 0)
-    if not _regiao_zerada(ler, endereco_objeto, TAMANHO_OBJETO) \
-            or not _regiao_zerada(ler, endereco_auxiliar, 64):
-        raise RuntimeError("resíduo após o descarte")
+
+    def conferir():
+        if vinculo.membros(ler) != restantes:
+            raise RuntimeError("lista divergente após descarte")
+
+    _transacao(ler, escrever, mudancas, conferir)
 
 
 class TransporteDepurador:
@@ -385,7 +511,10 @@ def main():
         arquivo = audit.RAIZ / f"02-implementacao/C-dolphin/perfis/dolphin{perfil}/StateSaves/RUFEMV.s05"
         ler = audit.abrir(arquivo.read_bytes(), perfil)
         plano = planejar(ler)
-        print(perfil, "pronto" if plano.pronto else plano.motivos)
+        registros, fila = registros_auxiliares(ler)
+        print(perfil, "pronto" if plano.pronto else plano.motivos,
+              "registros", [sum(t == i for t, _ in registros.values()) for i in (0, 1)],
+              "fila", len(fila))
         del ler
 
 

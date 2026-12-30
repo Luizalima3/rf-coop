@@ -746,6 +746,18 @@ def test_item_em_movimento_e_modelo_parado(quadros):
     assert m.vinculo is None and not m.confirmado_agora and m.pose is None
 
 
+def test_pose_parceiro_independe_da_mao_local(quadros):
+    import transformacao_item_s05 as t
+    d = objeto_127(quadros)
+    alvo = t.mao._no(d.get, 0x929FC940)
+    d[alvo+12] = 0
+    modelo = d[O+0x70]
+    assert not t.comparar(d.get, O, modelo).coincide
+    assert t.comparar(d.get, O, modelo, raiz_dono=t.mao.MODELO).coincide
+    with pytest.raises(ValueError):
+        t.comparar(d.get, O, modelo, raiz_dono=modelo)
+
+
 def test_escala_nao_altera_translacao(quadros):
     import transformacao_item_s05 as t
     import vinculo_item_s05 as v

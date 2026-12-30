@@ -165,6 +165,20 @@ class PartidaColeta:
             return "fora_de_alcance"
         return None
 
+    def _validar_entrega(self, j, objeto):
+        a, b = self._atual(j), self._atual(3-j)
+        if not a or not b:
+            return "sem_observacao"
+        if not a.livre or not b.livre:
+            return "controle_bloqueado"
+        if (a.cena, a.mapa) != (b.cena, b.mapa):
+            return "outra_area"
+        if math.dist(a.xyz, b.xyz) > self.alcance:
+            return "fora_de_alcance"
+        if self.maos.get(j) != objeto:
+            return "fora_da_mao"
+        return None
+
     def executar(self, canal, seq, acao, objeto=None, posicao=None, recibo=None):
         j = self._ativo(canal)
         if type(seq) is not int or not 0 < seq < 2**63:
@@ -180,7 +194,7 @@ class PartidaColeta:
                 raise ValueError("recibo inválido")
         elif recibo is not None:
             raise ValueError("recibo inesperado")
-        if (acao not in ("coletar", "segurar", "guardar", "consultar", "mover", "recibo")
+        if (acao not in ("coletar", "entregar", "segurar", "guardar", "consultar", "mover", "recibo")
                 or (acao in ("guardar", "consultar", "recibo")) != (objeto is None)):
             raise ValueError("ação inválida")
         if objeto is not None:
@@ -194,6 +208,11 @@ class PartidaColeta:
             resultado = "estado"
         elif acao == "recibo":
             resultado = self.host.consultar_pedido(j, recibo)
+        elif acao == "entregar":
+            resultado = self.host.entregar(j, f"{canal.sessao}/{seq}", objeto,
+                                           validar=lambda: self._validar_entrega(j, objeto))
+            if resultado == "entregue":
+                self.maos.pop(j, None)
         elif acao == "coletar":
             resultado = self.host.coletar(j, f"{canal.sessao}/{seq}", objeto,
                                           validar=lambda: self._validar(j, objeto))
@@ -293,7 +312,7 @@ class PonteColetaLocal:
                 objeto = self.partida.pontos_por_chave.get(tuple(chave))
                 if objeto is None and acao == "coletar":
                     objeto = self.partida.host.localizar_colheita(chave)
-                if objeto is None and acao in ("segurar", "mover"):
+                if objeto is None and acao in ("segurar", "mover", "entregar"):
                     # Após reiniciar, a área de origem pode nem ter sido publicada.
                     posses = self.partida.host.pertences(canal.jogador)
                     objeto = next((o for o in posses if o.chave() == tuple(chave)), None)
@@ -421,12 +440,12 @@ class ClienteColeta:
         elif posicao is not None:
             raise ValueError("posição inesperada")
         seq = self.seq + 1
-        if acao == "coletar" and objeto is None:
+        if acao in ("coletar", "entregar") and objeto is None:
             raise ValueError("coleta sem objeto")
         dados = json.dumps(dict(sessao=self.sessao, seq=seq, acao=acao,
                                 objeto=objeto.chave() if objeto else None,
                                 **({"posicao": posicao} if acao == "mover" else {}))).encode()
-        if acao == "coletar":
+        if acao in ("coletar", "entregar"):
             recibo = f"{self.sessao}/{seq}"
             if self.arquivo_recibos is not None:
                 with closing(sqlite3.connect(self.arquivo_recibos)) as db, db:

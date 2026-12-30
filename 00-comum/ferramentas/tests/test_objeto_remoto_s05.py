@@ -14,6 +14,142 @@ from test_observar_mochila import grade_encaixe, recurso_sintetico
 NO, OBJETO = 0x91020000, 0x91030000
 
 
+def _ligado():
+    mem = MemFalsa(base())
+    remoto.aplicar(mem.ler, mem.escrever, remoto.planejar(mem.ler), OBJ, AUX,
+                   endereco_modelo=MODELO)
+    a, b, outro = NO-32, NO+32, OBJETO+0x200
+    mem.palavras.update({
+        vinculo.LISTA: a, vinculo.LISTA+4: b, vinculo.LISTA+8: 3,
+        a: NO, a+8: OBJETO, OBJETO+0x8C: a,
+        NO: b, NO+4: a, NO+8: OBJ, OBJ+0x8C: NO,
+        b+4: NO, b+8: outro, outro+0x8C: b,
+    })
+    return mem
+
+
+def test_descarte_preserva_vizinhos_e_recusa_repeticao():
+    import pytest
+    m = _ligado()
+    plano = remoto.planejar_descarte(m.ler, OBJ)
+    antes = vinculo.membros(m.ler)
+    del antes[OBJ]
+    remoto.descartar(m.ler, m.escrever, plano, OBJ, AUX)
+    assert vinculo.membros(m.ler) == antes
+    assert m.ler(remoto.DONO+0xA48) == plano.campo_mao_dono
+    with pytest.raises(ValueError):
+        remoto.descartar(m.ler, m.escrever, plano, OBJ, AUX)
+
+
+def test_auxiliar_nativa_registrada_ou_enfileirada_nao_pode_ser_zerada():
+    import pytest
+    m = _ligado()
+    plano = remoto.planejar_descarte(m.ler, OBJ)
+    for i, lista in enumerate((remoto.REGISTROS[1], remoto.FILA)):
+        no = NO + 256 + 16*i
+        m.palavras.update({lista: no, lista+4: no, lista+8: 1, no+8: AUX})
+        if not i:
+            m.palavras[AUX+16] = no
+        antes = m.palavras.copy()
+        with pytest.raises(ValueError, match="enfileirado" if i else "registrada"):
+            remoto.descartar(m.ler, m.escrever, plano, OBJ, AUX)
+        assert antes == m.palavras
+    m.palavras[AUX+16] = 0
+    with pytest.raises(ValueError, match="reverso"):
+        remoto.registros_auxiliares(m.ler)
+
+
+def test_monitor_segue_fila_sem_reler_auxiliar_removida():
+    m = _ligado()
+    mao = remoto.mao
+    m.palavras.update({mao.FRAME: 10, mao.CENA: 12, OBJ+0x9C: mao.JOGADOR,
+                       mao.JOGADOR+0xA48: OBJ})
+    lista, fila = remoto.REGISTROS[1], remoto.FILA
+    no = NO+256
+    m.palavras.update({lista: no, lista+4: no, lista+8: 1, no+8: AUX, AUX+16: no})
+    monitor = remoto.MonitorAuxiliar()
+    v = (OBJ, MODELO, NO)
+    assert monitor.observar(m.ler, 10, v) == ("registrada", OBJ, AUX)
+    assert monitor.observar(m.ler, 10, v) is None
+    m.palavras.update({fila: no+16, fila+4: no+16, fila+8: 1, no+24: AUX,
+                       mao.FRAME: 11, AUX+32: 0, mao.JOGADOR+0xA48: 0})
+    assert monitor.observar(m.ler, 11, None) == ("enfileirada", OBJ, AUX)
+    m.palavras[mao.FRAME] = 12
+    for p in (lista, fila):
+        for i in (0, 4, 8):
+            m.palavras[p+i] = 0
+    def ler(p):
+        assert not AUX <= p < AUX+64 and not OBJ <= p < OBJ+184
+        return m.ler(p)
+    assert monitor.observar(ler, 12, None) == ("ausente_dos_registros", OBJ, AUX)
+    assert monitor.alvo is None
+
+
+def test_descarte_recusa_troca_de_identidade():
+    import pytest
+    for p in (remoto.DONO+0xA48, OBJ+0x74, OBJ+0xA4, AUX, AUX+0x20, AUX+0x24):
+        m = _ligado()
+        plano = remoto.planejar_descarte(m.ler, OBJ)
+        m.palavras[p] = 42
+        antes = m.palavras.copy()
+        with pytest.raises(ValueError):
+            remoto.descartar(m.ler, m.escrever, plano, OBJ, AUX)
+        assert m.palavras == antes
+
+
+def test_nao_cria_segundo_objeto_mesmo_com_campo_de_mao_livre():
+    import pytest
+    m = _ligado()
+    anterior = remoto.planejar(MemFalsa(base()).ler)
+    assert remoto.planejar(m.ler).motivos == ("parceiro_ja_possui_objeto",)
+    antes = m.palavras.copy()
+    with pytest.raises(ValueError, match="desatualizado"):
+        remoto.aplicar(m.ler, m.escrever, anterior, OBJ+512, AUX+512, endereco_modelo=MODELO+512)
+    assert antes == m.palavras
+
+
+def test_falha_apos_cada_escrita():
+    import pytest
+    for criar in (True, False):
+        m = MemFalsa(base()) if criar else _ligado()
+        if criar:
+            plano = remoto.planejar(m.ler)
+            def executar(fn):
+                remoto.aplicar(m.ler, fn, plano, OBJ, AUX, endereco_modelo=MODELO)
+        else:
+            plano = remoto.planejar_descarte(m.ler, OBJ)
+            def executar(fn):
+                remoto.descartar(m.ler, fn, plano, OBJ, AUX)
+        antes = m.palavras.copy()
+        destinos = []
+        def registrar(p, dados):
+            destinos.append(p)
+            m.escrever(p, dados)
+        executar(registrar)
+        assert destinos
+        for alvo in destinos:
+            m.palavras = antes.copy()
+            def interromper(p, dados):
+                m.escrever(p, dados)
+                if p == alvo:
+                    raise RuntimeError("interrupção")
+            with pytest.raises(RuntimeError, match="interrupção"):
+                executar(interromper)
+            assert all(m.ler(p) == antes.get(p, 0) for p in m.palavras.keys() | antes.keys())
+
+
+def test_rollback_incompleto_e_sinalizado():
+    import pytest
+    m = _ligado()
+    def falhar(p, dados):
+        if dados == bytes(4):
+            m.escrever(p, dados)
+        raise RuntimeError("falha")
+    m.palavras[1] = 1
+    with pytest.raises(RuntimeError, match="rollback"):
+        remoto._transacao(m.ler, falhar, {1: 0}, lambda: None)
+
+
 def _f(x):
     return struct.unpack(">I", struct.pack(">f", x))[0]
 

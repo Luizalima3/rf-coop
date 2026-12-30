@@ -116,7 +116,11 @@ def main():
     parser.add_argument("--controle-delta-inativo", action="store_true")
     parser.add_argument("--ciclo-combinado", action="store_true")
     parser.add_argument("--sem-parada-diagnostica", action="store_true")
+    parser.add_argument("--item-reencontro", choices=("medir", "teste"))
     args = parser.parse_args()
+    if args.item_reencontro and not (args.somente_exterior and args.aplicar_apos_retorno
+            and args.sem_cache_instrucoes == "ambos" and not args.conducao_exterior_autorizada):
+        parser.error("item requer dupla exterior isolada sem condução")
     if args.sem_parada_diagnostica and not args.ciclo_combinado:
         parser.error("sem parada exige ciclo combinado")
     if args.ciclo_combinado and (not args.conducao_exterior_autorizada or not args.aplicar_apos_retorno
@@ -171,6 +175,12 @@ def main():
             from verificar_retorno import verificar_controle_exterior
             print(verificar_controle_exterior([list(map(json.loads, (saida/f"mundo{i}.jsonl")
                   .read_text().splitlines())) for i in range(2)]))
+            return
+        if args.item_reencontro:
+            for i in range(2):
+                eventos = [json.loads(l)["tipo"] for l in (saida/f"mundo{i}.jsonl").read_text().splitlines()]
+                if not all(k in eventos for k in ("par_ativo", "item_conferido", "rollback")):
+                    raise RuntimeError(f"reencontro incompleto no lado {i}")
             return
         if args.somente_exterior:
             from verificar_retorno import diagnostico_exterior, verificar_exterior
@@ -244,6 +254,7 @@ def executar(args, saida, lado, canal):
         anterior = None
         rsp = None
         conducao = None
+        pausa_item = None
         pilha_delta = ExitStack()
         proc = subprocess.Popen(cmd)
         try:
@@ -315,6 +326,10 @@ def executar(args, saida, lado, canal):
                     baseline = modo.carregar_baseline(modo.EVID / "baseline_pc00n.json")
                     backup = modo.aplicar(d, proc.pid, modo.carregar_caves(), jogo.ESTADO, baseline=baseline)
                     log("protegido", backup=backup.name)
+                    if args.item_reencontro == "teste":
+                        from item_reencontro import reencontrar
+                        pausa_item = reencontrar(proc, d, sl, rsp, saida, canal, lado, log, sintetico=True)
+                        break
                     continue
                 cal = sl.ler(0x80492820, 7)
                 mapa = sl.ler(rede.MAPA, 1)
@@ -390,6 +405,13 @@ def executar(args, saida, lado, canal):
                             if args.dupla_retorno_autorizada:
                                 canal.barreira.wait()
                                 log("par_ativo", cena=cena)
+                                if args.item_reencontro:
+                                    from item_reencontro import executar_item
+                                    from sonda_reencontro import confirmar_pausa
+                                    pausa_item = confirmar_pausa(rsp, log, lambda: sl.u32(rede.FRAME))
+                                    executar_item(proc, d, sl, rsp, saida, canal, lado, cena, raiz,
+                                                  args.item_reencontro, log, pausa_item)
+                                    break
                                 if args.sonda_udp_autorizada:
                                     from sonda_reencontro import medir
                                     medir(sl, canal, lado, len(recuperados)+1, cena, raiz, log,
@@ -440,7 +462,7 @@ def executar(args, saida, lado, canal):
                     break
         finally:
             try:
-                if args.controle_sem_criacao and backup and not conducao:
+                if (args.controle_sem_criacao or args.item_reencontro) and backup and not conducao and pausa_item is None:
                     from sonda_reencontro import confirmar_pausa
                     confirmar_pausa(rsp, log, lambda: modo.u32(d, rede.FRAME))
                 if conducao and not conducao.pausada:
