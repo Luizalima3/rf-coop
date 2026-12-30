@@ -1,4 +1,16 @@
-# Coleta e inventário | EV-38 e EV-69 a EV-143
+# Coleta e inventário | EV-38 e EV-69 a EV-144
+
+## EV-144
+
+### E4/E5 · Recuperação de falhas parciais e retomada por backup
+
+**Gate do §6.** A recuperação da EV-143 aceitava a região de código apenas inteira no estado original ou inteira no estado instalado: uma limpeza parcial (200 dos 512 bytes gravados) deixava região mista que a segunda tentativa recusava de novo, e o mesmo valia para o desvio de 4 bytes. Além disso, o backup persistido só funcionava dentro da mesma instância — após uma interrupção do processo Python, `restaurar()` retornava sem carregar o JSON, pois `self.backup`/`self.originais` começam vazios. A hipótese é que a atribuição byte a byte contra {original, código instalado} reconhece todos os estados que as próprias escritas parciais da rotina podem deixar, e que uma retomada explícita pelo arquivo reconstrói a transação com as conferências de sempre. Critérios: a segunda tentativa conclui a limpeza recuperável; dado não atribuível continua recusado; a confirmação de escrita exige o PID válido entre escrita e releitura.
+
+**Mecanismo.** `_atribuiveis` exige que cada byte da região de código (e os quatro bytes do desvio) seja o original ou o do código instalado — qualquer outro byte é dado desconhecido e mantém a recusa fail-closed; os comandos seguem a validação de estados que a própria rotina grava. `_gravar_verificado` reverifica o PID após a escrita e a releitura: mudança de PID no meio invalida a confirmação e o endereço vai para `pendentes`. `retomar_backup` reconstrói `backup`/`originais`/`original`/`desvio` a partir do `backup_movimento<etapa>.json`, conferindo PID, hashes, endereços e tamanhos (`_ler_backup`), e marca as duas regiões como pendentes; a restauração em si passa pelos mesmos guardas de `restaurar`.
+
+**Prova offline.** Seis testes novos em [test_mao_movimento.py](../../ferramentas/tests/test_mao_movimento.py): restauração parcial com segunda tentativa bem-sucedida e byte estranho recusado no meio; falha parcial na restauração do desvio com recuperação na tentativa seguinte; rollback que também falha após instalação parcial (estado registrado como pendente e recuperável); mudança de PID entre escrita e releitura (confirmação invalidada); retomada por backup em nova instância (recuperação completa); e recusa da retomada com arquivo ausente, PID alheio, hash inválido ou endereço errado. A suíte passou com **1.953 testes, 0 falhas, 0 ignorados** (`python -m pytest tests -q -rs` em `00-comum/ferramentas`, 30/12/2026); CI atual do runner: run #73. Nenhum Dolphin foi aberto e nenhuma evidência dinâmica foi criada.
+
+**Limites.** A evidência é offline (C). A retomada por backup recalcula o código instalado (`codigo_item`) na nova instância: derivação da toolchain diferente do build original é recusada pelos guardas, nunca sobrescrita. O comportamento sob falha real de escrita no Dolphin e a prova manual M → I com o 127 real permanecem pendentes.
 
 ## EV-143
 

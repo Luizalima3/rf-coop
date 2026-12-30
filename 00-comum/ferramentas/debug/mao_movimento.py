@@ -37,6 +37,13 @@ def _comandos_conhecidos(comandos):
                     for p in (objeto, auxiliar)))
 
 
+def _atribuiveis(atual, originais, instalados):
+    """Cada byte deve ser o original ou o do código instalado: os únicos
+    estados que escritas parciais desta rotina podem deixar. Qualquer outro
+    byte é dado desconhecido ou de outra operação — a recuperação recusa."""
+    return all(a == o or a == c for a, o, c in zip(atual, originais, instalados))
+
+
 def ler_mao(ler):
     import auditar_item_s05 as audit
     from observar_mochila import retirada_compativel
@@ -154,36 +161,62 @@ class MaoMovimento:
 
     def _gravar_verificado(self, endereco, dados):
         """Uma escrita só conta como confirmada pela releitura, não pela ausência
-        de exceção em write_bytes."""
+        de exceção em write_bytes; o PID precisa continuar válido até o fim,
+        inclusive entre a escrita e a releitura."""
         self._pid()
         self.c.d.write_bytes(endereco, dados)
         exigir(self.c.d.read_bytes(endereco, len(dados)) == dados,
                f"escrita da mão divergente em {endereco:08X}")
+        self._pid()
 
     def _caminho_backup(self):
         return self.pasta/f"backup_movimento{self.etapa}.json"
 
-    def _conferir_backup(self):
-        """Assinatura e propriedade do backup registrado na instalação."""
-        exigir(self.backup is not None, "backup da mão ausente")
+    def _ler_backup(self):
+        """Lê o backup persistido e confere estrutura, endereços, tamanhos e
+        hashes — a mesma conferência vale para a instância que instalou e para
+        a retomada em nova instância."""
         try:
             dados = json.loads(self._caminho_backup().read_text(encoding="utf8"))
             regioes = dados["regioes"]
         except (OSError, ValueError, KeyError, TypeError) as erro:
             raise RuntimeError("backup da mão ilegível") from erro
-        exigir(dados.get("pid") == self.c.pid == self.backup["pid"],
-               "backup da mão de outro PID")
-        exigir(len(regioes) == len(self.backup["regioes"]), "backup da mão incompleto")
-        for gravado, esperado in zip(regioes, self.backup["regioes"]):
+        exigir(len(regioes) == 2, "backup da mão incompleto")
+        for gravado, (endereco, tamanho) in zip(regioes, ((BASE, RESERVA_TAM), (SAIDA, 4))):
+            exigir(gravado["endereco"] == endereco and gravado["tamanho"] == tamanho,
+                   f"backup da mão em endereço divergente: {endereco:08X}")
             try:
                 bruto = bytes.fromhex(gravado["hex"])
             except (ValueError, TypeError) as erro:
                 raise RuntimeError("backup da mão corrompido") from erro
-            exigir(gravado["endereco"] == esperado["endereco"]
-                   and gravado["tamanho"] == esperado["tamanho"] == len(bruto)
-                   and hashlib.sha256(bruto).hexdigest() == gravado["sha256"]
-                   and gravado["hex"] == esperado["hex"],
+            exigir(len(bruto) == tamanho
+                   and hashlib.sha256(bruto).hexdigest() == gravado["sha256"],
                    "backup da mão corrompido")
+        return dados
+
+    def _conferir_backup(self):
+        """Assinatura e propriedade do backup registrado na instalação."""
+        exigir(self.backup is not None, "backup da mão ausente")
+        dados = self._ler_backup()
+        exigir(dados.get("pid") == self.c.pid == self.backup["pid"],
+               "backup da mão de outro PID")
+        exigir(dados["regioes"] == self.backup["regioes"], "backup da mão divergente")
+
+    def retomar_backup(self):
+        """Retomada explícita pelo JSON persistido — para nova instância depois
+        de interrupção do processo. Conferência de PID, hashes, endereços e
+        tamanhos; a restauração em si passa pelos guardas de `restaurar`, que
+        só aceitam bytes atribuíveis à própria rotina."""
+        dados = self._ler_backup()
+        exigir(dados.get("pid") == self.c.pid, "backup da mão de outro PID")
+        self.backup = dados
+        self.originais = {regiao["endereco"]: bytes.fromhex(regiao["hex"])
+                          for regiao in dados["regioes"]}
+        self.original = struct.pack(">I", mq.mot._branch(SAIDA, item.FUNCOES["atualizar"]))
+        self.desvio = struct.pack(">I", mq.mot._branch(SAIDA, BASE))
+        # Depois da interrupção, nenhuma região está confirmada.
+        self.instalada = False
+        self.pendentes = [BASE, SAIDA]
 
     def instalar(self, monitor):
         self.c.conferir()
@@ -260,9 +293,11 @@ class MaoMovimento:
         desvio = bytes(d.read_bytes(SAIDA, 4))
         exigir(len(atual) == RESERVA_TAM and len(desvio) == 4,
                "leitura incompleta da área da mão")
-        exigir(desvio in (self.original, self.desvio),
+        # Estados mistos de escritas parciais são atribuíveis byte a byte;
+        # qualquer byte estranho mantém a recusa fail-closed.
+        exigir(_atribuiveis(desvio, self.original, self.desvio),
                f"desvio da mão alterado em {SAIDA:08X}")
-        exigir(atual[:CODIGO_TAM] in (self.originais[BASE][:CODIGO_TAM], self.codigo),
+        exigir(_atribuiveis(atual[:CODIGO_TAM], self.originais[BASE][:CODIGO_TAM], self.codigo),
                f"rotina da mão alterada em {BASE:08X}")
         exigir(_comandos_conhecidos(atual[CODIGO_TAM:]),
                f"comandos da mão alterados em {CMD:08X}")

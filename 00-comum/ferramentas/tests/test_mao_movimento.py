@@ -333,6 +333,7 @@ class MemoriaFalsa:
         self.escritas = []
         self.falhas = {}
         self.ao_escrever = None
+        self.ao_ler = None
 
     def get_pid(self):
         return self.pid
@@ -351,6 +352,8 @@ class MemoriaFalsa:
             reg[endereco - inicio:endereco - inicio + len(dados)] = dados
 
     def read_bytes(self, endereco, n):
+        if self.ao_ler is not None:
+            self.ao_ler(endereco, n)
         inicio, dados = self._alvo(endereco)
         if dados is None:
             return bytes(n)
@@ -555,7 +558,10 @@ def test_pid_muda_durante_operacao(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="rollback da mão não confirmado"):
         mao.instalar(monitor)
     assert not mao.instalada
-    assert mao.pendentes == [m.SAIDA, m.BASE]
+    # O código foi gravado, mas a confirmação exigia o PID ainda válido; o
+    # desvio nem foi iniciado. Somente a reserva fica sem confirmação.
+    assert mao.pendentes == [m.BASE]
+    assert memoria.regioes[m.BASE][:m.CODIGO_TAM] == CODIGO_FALSO
     _backup_gravado(tmp_path)
     memoria.pid = PID_FALSO
     memoria.ao_escrever = None
@@ -631,3 +637,164 @@ def test_rollback_completo_apos_falha_em_cada_etapa(tmp_path, monkeypatch, falha
     assert dados["regioes"][1]["endereco"] == m.SAIDA and dados["regioes"][1]["tamanho"] == 4
     for endereco, _ in memoria.escritas:
         assert _autorizadas(endereco)
+
+
+# --- EV-144. Recuperação de falhas parciais e retomada por backup.
+
+def test_restauracao_parcial_recuperavel_e_fail_closed(tmp_path, monkeypatch):
+    """Falha parcial na restauração: a segunda tentativa conclui a limpeza;
+    byte estranho no meio da região mista continua sendo recusado."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    mao.instalar(monitor)
+    memoria.falhas[m.BASE] = [("parcial", 200)]
+    with pytest.raises(RuntimeError, match="restauração da mão não confirmada"):
+        mao.restaurar()
+    assert mao.pendentes == [m.BASE]
+    assert memoria.regioes[m.BASE][:200] == bytes(200)
+    assert memoria.regioes[m.BASE][200:m.CODIGO_TAM] == CODIGO_FALSO[200:]
+    # Byte estranho na região mista: não atribuível, não sobrescrito.
+    memoria.regioes[m.BASE][250] = 0x97
+    with pytest.raises(RuntimeError, match="rotina da mão alterada"):
+        mao.restaurar()
+    assert memoria.regioes[m.BASE][250] == 0x97
+    # De volta ao atribuível: a segunda tentativa conclui a limpeza.
+    memoria.regioes[m.BASE][250] = CODIGO_FALSO[250]
+    mao.restaurar()
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+
+
+def test_restauracao_parcial_do_desvio_e_segunda_tentativa(tmp_path, monkeypatch):
+    """Falha parcial no desvio da chamada: o estado misto é atribuível e a
+    segunda tentativa conclui desvio e reserva."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    mao.instalar(monitor)
+    memoria.falhas[m.SAIDA] = [("parcial", 2)]
+    with pytest.raises(RuntimeError, match="restauração da mão não confirmada"):
+        mao.restaurar()
+    assert mao.pendentes == [m.SAIDA, m.BASE]
+    original, desvio = _desvio_original(), mao.desvio
+    assert memoria.regioes[m.item.BASE][416:418] == original[:2]
+    assert memoria.regioes[m.item.BASE][418:420] == desvio[2:]
+    assert memoria.regioes[m.BASE][:m.CODIGO_TAM] == CODIGO_FALSO
+    mao.restaurar()
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.item.BASE][416:420] == original
+    assert memoria.regioes[m.BASE] == bytearray(512)
+
+
+def test_rollback_falha_apos_instalacao_parcial(tmp_path, monkeypatch):
+    """Rollback também falha: a instalação parcial fica registrada como
+    pendente e a recuperação posterior conclui a limpeza."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    memoria.falhas[m.BASE] = [("parcial", 137), "total"]
+    with pytest.raises(RuntimeError, match="rollback da mão não confirmado"):
+        mao.instalar(monitor)
+    assert not mao.instalada
+    assert mao.pendentes == [m.BASE]
+    assert memoria.regioes[m.BASE][:137] == CODIGO_FALSO[:137]
+    assert memoria.regioes[m.BASE][137:] == bytes(375)
+    _backup_gravado(tmp_path)
+    # O estado misto é atribuível à rotina: a recuperação conclui.
+    mao.restaurar()
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+
+
+def test_pid_muda_entre_escrita_e_releitura(tmp_path, monkeypatch):
+    """PID alterado entre escrita e releitura invalida a confirmação; com o
+    PID de volta, a recuperação posterior conclui."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    primeira = []
+
+    def mudar_na_leitura(endereco, n):
+        # Só depois da escrita registrada: a captura anterior não dispara.
+        if endereco == m.BASE and memoria.escritas and not primeira:
+            primeira.append(True)
+            memoria.pid += 1
+
+    memoria.ao_ler = mudar_na_leitura
+    with pytest.raises(RuntimeError, match="rollback da mão não confirmado"):
+        mao.instalar(monitor)
+    assert not mao.instalada
+    assert mao.pendentes == [m.BASE]
+    _backup_gravado(tmp_path)
+    # O código foi gravado, mas a confirmação morreu com o PID.
+    assert memoria.regioes[m.BASE][:m.CODIGO_TAM] == CODIGO_FALSO
+    memoria.pid = PID_FALSO
+    memoria.ao_ler = None
+    mao.restaurar()
+    assert not mao.instalada and not mao.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+
+
+def _nova_instancia(memoria, tmp_path, etapa=0):
+    controle = NS(d=memoria, pid=memoria.pid, token=5, conferir=lambda: None,
+                  log=lambda tipo, **dados: None)
+    return m.MaoMovimento(controle, None, tmp_path, etapa, False)
+
+
+def test_retomada_por_backup_em_nova_instancia(tmp_path, monkeypatch):
+    """Após interrupção do processo, nova instância retoma a recuperação pelo
+    JSON, com conferência de PID, hashes, endereços e propriedade."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    mao.instalar(monitor)
+    assert mao.instalada
+    # Interrupção: a instância é descartada; a reserva e o backup permanecem.
+    del mao
+    nova = _nova_instancia(memoria, tmp_path)
+    assert not nova.instalada and not nova.pendentes
+    # Sem a retomada explícita, a nova instância não conhece o backup.
+    nova.restaurar()
+    assert memoria.regioes[m.BASE][:m.CODIGO_TAM] == CODIGO_FALSO
+    nova.retomar_backup()
+    assert nova.pendentes == [m.BASE, m.SAIDA]
+    nova.restaurar()
+    assert not nova.instalada and not nova.pendentes
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
+
+
+def test_retomada_recusa_backup_estrangeiro_ou_corrompido(tmp_path, monkeypatch):
+    """Retomada fail-closed: arquivo ausente, PID alheio, hash inválido ou
+    endereço errado recusam; o backup válido ainda permite restaurar."""
+    memoria = _memoria_pronta()
+    mao, _, monitor = _mao_falsa(tmp_path, memoria, monkeypatch)
+    mao.instalar(monitor)
+    caminho = tmp_path / "backup_movimento0.json"
+    valido = json.loads(caminho.read_text(encoding="utf8"))
+
+    caminho.unlink()
+    with pytest.raises(RuntimeError, match="backup da mão ilegível"):
+        _nova_instancia(memoria, tmp_path).retomar_backup()
+
+    caminho.write_text(json.dumps(dict(valido, pid=PID_FALSO + 1)), encoding="utf8")
+    with pytest.raises(RuntimeError, match="backup da mão de outro PID"):
+        _nova_instancia(memoria, tmp_path).retomar_backup()
+
+    corrompido = json.loads(json.dumps(valido))
+    corrompido["regioes"][0]["sha256"] = "0" * 64
+    caminho.write_text(json.dumps(corrompido), encoding="utf8")
+    with pytest.raises(RuntimeError, match="backup da mão corrompido"):
+        _nova_instancia(memoria, tmp_path).retomar_backup()
+
+    fora = json.loads(json.dumps(valido))
+    fora["regioes"][1]["endereco"] = m.CMD
+    caminho.write_text(json.dumps(fora), encoding="utf8")
+    with pytest.raises(RuntimeError, match="endereço divergente"):
+        _nova_instancia(memoria, tmp_path).retomar_backup()
+
+    caminho.write_text(json.dumps(valido), encoding="utf8")
+    nova = _nova_instancia(memoria, tmp_path)
+    nova.retomar_backup()
+    nova.restaurar()
+    assert memoria.regioes[m.BASE] == bytearray(512)
+    assert memoria.regioes[m.item.BASE][416:420] == _desvio_original()
