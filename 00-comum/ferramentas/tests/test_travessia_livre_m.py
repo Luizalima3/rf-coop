@@ -1,4 +1,12 @@
-"""EV-19d. Dupla simulada, sem acesso ao emulador."""
+"""EV-19d. Dupla simulada, sem acesso ao emulador.
+
+Desde a auditoria offline de 31/12/2026 inclui a bateria adversarial do
+`travessia_m.verificar`: controle positivo com dupla sintética, registros
+falsos, incompletos, duplicados e fora de ordem, vínculo de PID e falha em
+um único lado. Nenhuma parte executa o Dolphin ou toca memória de jogo.
+"""
+import copy
+import json
 import sys
 import time
 import threading
@@ -53,3 +61,348 @@ def test_espera_apenas_adiantado(monkeypatch, ticks):
 def test_recusa_registro_incompleto():
     with pytest.raises(ValueError):
         rota.verificar([[], []])
+
+
+# ---------------------------------------------------------------------------
+# Bateria adversarial da auditoria offline de 31/12/2026.
+#
+# A dupla sintética abaixo reproduz o formato dos registros reais da sessão
+# 1798694480559011400 (eventos por lado, sem emulador). O controle positivo
+# prova que a bateria alcança as verificações mais profundas antes das
+# mutações; sem ele, uma mutação "rejeitada" poderia falhar por motivo errado.
+# ---------------------------------------------------------------------------
+
+PUPPET = 0x929E8CE0
+PLAYER = 0x929E48E0
+A = [-1994.18, 699.0, 2254.0]     # posição de P1 no exterior
+B = [-1932.14, 699.0, 2437.86]    # posição de P2 no exterior
+C = [-290.68, 1.25, -622.04]      # posição de P1 na casa
+D = [-283.10, 1.25, -615.70]      # posição de P2 na casa
+
+
+def _estado(pid, frame=1459396):
+    """Estado pós-retirada (slot livre) no formato aceito por conferir()."""
+    return {
+        "frame": frame, "ids_def": [0, 0, 2],
+        "puppet": {"slot": 5, "ator": PUPPET, "valida": True, "vtable": 2151038592,
+                   "classe": 183, "raiz": 0, "flag_260": 0, "ids": [0, 0, 140]},
+        "player": {"slot": 0, "ator": PLAYER, "valida": True, "vtable": 2150957264,
+                   "classe": 0, "raiz": 0x929FC940, "flag_260": 0, "ids": [0, 0, 0]},
+        "contadores": {"L1": 1, "L2": 1, "L3": 0},
+        "handles": {"L1": 2442270368, "L2": 1103},
+        "pid": pid, "estado_slot": 0,
+    }
+
+
+def _bloco(etapa, cena, y, t0, f0):
+    """Amostras de motion/condução/sonda de uma etapa + controle_restaurado.
+
+    A ordem é a exigida pelos verificadores: `verificar_pose` com
+    `apos_repouso` ignora amostras até coletar três repousos; em seguida
+    `conferir_controle_m` exige repouso com quadro MAIOR que a corrida.
+    """
+    ev = []
+    for j in range(3):  # repouso inicial
+        f = f0 - 10 + j
+        ev.append({"tipo": "motion_rx", "tempo": t0 + j*.1, "etapa": etapa, "npc": 0,
+                   "frame": f, "coerente": True, "fase": 1.0 + j, "pose": f"rep{j}",
+                   "valido": 1, "estado_254": 0, "recurso": 1, "produtor": 1,
+                   "token_ativo": True, "eco": True, "quadro_monitor": f, "ator": PUPPET,
+                   "motion": 0, "seq": j, "seq_recebida": j, "limite": 128,
+                   "contador": 1, "seq_consumida": j})
+    for i in range(3):  # corrida com fonte sonda e condução coerente
+        f = f0 + i*6
+        t = t0 + 1 + i*.5
+        x = A[0] + i*20
+        pos = [x, y, A[2]]
+        xyz = [x + 5, y, A[2]]
+        ev.append({"tipo": "sonda_rx", "tempo": t, "etapa": etapa, "cena": cena, "seq": i,
+                   "frame": f + 100, "xyz": xyz, "motion": 12, "yaw": 0.0, "limite": 128})
+        ev.append({"tipo": "conducao_rx", "tempo": t, "cena": cena, "seq": i, "frame": f,
+                   "pos": pos, "yaw": 0.0, "coerente": True, "consumidos": i,
+                   "reserva_exterior": 12, "repouso_sobreposto": False,
+                   "aguardando_separacao": False})
+        ev.append({"tipo": "motion_rx", "tempo": t, "etapa": etapa, "npc": 12, "frame": f,
+                   "coerente": True, "fase": 17.0 + i*2, "pose": f"cor{i}", "valido": 1,
+                   "estado_254": 0, "recurso": 1, "produtor": i + 1, "token_ativo": True,
+                   "eco": True, "quadro_monitor": f, "ator": PUPPET, "motion": 12,
+                   "seq": 7, "seq_recebida": 7, "limite": 128, "contador": 1,
+                   "seq_consumida": 7})
+    for j in range(3):  # repouso final, quadros após a corrida
+        f = f0 + 40 + j*6
+        ev.append({"tipo": "motion_rx", "tempo": t0 + 5 + j*.1, "etapa": etapa, "npc": 0,
+                   "frame": f, "coerente": True, "fase": 30.0 + j, "pose": f"par{j}",
+                   "valido": 1, "estado_254": 0, "recurso": 1, "produtor": 9,
+                   "token_ativo": True, "eco": True, "quadro_monitor": f, "ator": PUPPET,
+                   "motion": 0, "seq": 20 + j, "seq_recebida": 20 + j, "limite": 128,
+                   "contador": 1, "seq_consumida": 20 + j})
+    ev.append({"tipo": "controle_restaurado", "tempo": t0 + 10, "etapa": etapa, "cena": cena})
+    return ev
+
+
+def _lado(pid, cena_local, cena_par, pos_local2, pos_par2, pos_local12, pos_par12,
+          relogio, relogio_remoto):
+    """Um lado completo da dupla, no formato dos registros reais."""
+    ev = [
+        {"tipo": "boot", "tempo": 210833.0, "pid": pid, "porta": 52638},
+        {"tipo": "baseline04", "tempo": 210845.0, "base": {"pid": pid, "frame": 1459031}},
+        {"tipo": "criado04", "tempo": 210852.0, "estado": {"pid": pid, "frame": 1459082}},
+        {"tipo": "rollback_ok", "tempo": 210885.0, "regioes": 6},
+        {"tipo": "protegido", "tempo": 210887.0, "backup": f"backup_{pid}.json"},
+    ]
+    for etapa, cena in enumerate((12, 2, 12)):
+        ev += [
+            {"tipo": "retirada_backup", "tempo": 210890.0 + etapa,
+             "arquivo": f"retirada_{pid}_{etapa}.json", "pid": pid, "cena": cena},
+            {"tipo": "retirada_restaurada", "tempo": 210891.0 + etapa, "pid": pid, "cena": cena},
+            {"tipo": "retirada_observada", "tempo": 210892.0 + etapa, "pid": pid, "cena": cena,
+             "estado": _estado(pid)},
+        ]
+        if etapa == 2:
+            break
+        local, par = (cena_local, cena_par) if etapa == 0 else (cena_par, cena_local)
+        ev.append({"tipo": "separados", "tempo": 210929.0 + etapa, "etapa": etapa + 1,
+                   "estado": 0, "local": local, "par": par})
+        if etapa == 0:
+            ev.append({"tipo": "relogios_proximos", "tempo": 210985.0,
+                       "local": relogio, "remoto": relogio_remoto})
+        destino = 2 if etapa == 0 else 12
+        ev.append({"tipo": "par_ativo", "tempo": 210991.0 + etapa, "cena": destino,
+                   "raiz": "0x92a01f80", "alinhado": True,
+                   "parceiro": pos_par2 if etapa == 0 else pos_par12,
+                   "local": pos_local2 if etapa == 0 else pos_local12})
+        y = 699.0 if etapa == 0 else 1.25
+        ev += _bloco(etapa + 1, destino, y, 210991.5 + etapa, 1460247 + etapa*100)
+    ev += [
+        {"tipo": "reversao", "tempo": 211176.0, "origem": "saida_m", "regioes": 3},
+        {"tipo": "rollback_s04", "tempo": 211176.5, "pid": pid, "frame": 1461935},
+        {"tipo": "fim", "tempo": 211177.0, "pid": pid, "estado_intacto": True,
+         "s05_intacto": True},
+    ]
+    return ev
+
+
+def _dupla():
+    """Dupla sintética válida: P1 casa→exterior→casa; P2 espelhado."""
+    return [
+        _lado(101, 2, 12, A, B, C, D, 186659, 186656),
+        _lado(202, 12, 2, B, A, D, C, 186656, 186659),
+    ]
+
+
+def _achar(eventos, tipo, ocorrencia=1, cena=None):
+    n = 0
+    for e in eventos:
+        if e["tipo"] == tipo and (cena is None or e.get("cena") == cena):
+            n += 1
+            if n == ocorrencia:
+                return e
+    raise AssertionError(f"tipo {tipo} não encontrado")
+
+
+def _posicao_parceiro_fora(d):
+    _achar(d[1], "par_ativo", cena=2)["local"] = [A[0] + 100, A[1], A[2]]
+
+
+def test_controle_positivo_dupla_sintetica_aceita():
+    """Se este teste falhar, todas as mutações abaixo perdem o significado."""
+    rota.verificar(_dupla())
+
+
+@pytest.mark.parametrize("mutar,esperado,trecho", [
+    pytest.param(lambda d: d[1][0].update(pid=101), ValueError, "PID inválido",
+                 id="pid-repetido"),
+    pytest.param(lambda d: d[1][0].update(pid=0), ValueError, "PID inválido",
+                 id="boot-sem-pid"),
+    pytest.param(lambda d: _achar(d[1], "baseline04")["base"].update(pid=999),
+                 ValueError, "procedência", id="baseline-de-outro-pid"),
+    pytest.param(lambda d: _achar(d[1], "criado04")["estado"].update(pid=999),
+                 ValueError, "procedência", id="criado-de-outro-pid"),
+    pytest.param(lambda d: _achar(d[1], "criado04")["estado"].update(frame=1459031),
+                 ValueError, "procedência", id="criado-sem-avanco-de-quadro"),
+    pytest.param(lambda d: _achar(d[0], "retirada_observada", 1)["estado"]
+                 .update(estado_slot=2), RuntimeError, "identidade ou recursos",
+                 id="slot-ocupado-na-retirada"),
+    pytest.param(lambda d: _achar(d[0], "retirada_observada", 1)["estado"]
+                 ["contadores"].update(L1=2, L2=2, L3=1), RuntimeError,
+                 "identidade ou recursos", id="contadores-vivos-na-retirada"),
+    pytest.param(lambda d: _achar(d[0], "retirada_observada", 2)["estado"]
+                 ["player"].update(raiz=0), RuntimeError, "identidade ou recursos",
+                 id="jogador-ausente-na-retirada"),
+    pytest.param(lambda d: _achar(d[0], "retirada_backup", 2).update(pid=202),
+                 ValueError, "retirada divergente", id="retirada-backup-de-outro-pid"),
+    pytest.param(lambda d: _achar(d[0], "retirada_restaurada", 3).update(pid=202),
+                 ValueError, "retirada divergente", id="retirada-restaurada-de-outro-pid"),
+    pytest.param(lambda d: _achar(d[0], "retirada_observada", 2).update(pid=202),
+                 ValueError, "retirada divergente", id="retirada-observada-de-outro-pid"),
+    pytest.param(lambda d: _achar(d[1], "rollback_s04").update(pid=101),
+                 ValueError, "restauração de outra cópia", id="rollback-de-outro-pid"),
+    pytest.param(lambda d: _achar(d[1], "fim").update(pid=101), ValueError,
+                 "estado final", id="fim-de-outro-pid"),
+    pytest.param(lambda d: _achar(d[1], "fim").update(estado_intacto=False), ValueError,
+                 "estado final", id="fim-nao-integro"),
+    pytest.param(lambda d: _achar(d[1], "fim").update(s05_intacto=False), ValueError,
+                 "estado final", id="s05-nao-integro"),
+    pytest.param(lambda d: _achar(d[1], "reversao").update(origem="outra"), ValueError,
+                 "saída não restaurada", id="reversao-de-outra-origem"),
+    pytest.param(lambda d: _achar(d[1], "par_ativo", cena=2).update(alinhado=False),
+                 ValueError, "reencontro fora", id="reencontro-desalinhado"),
+    pytest.param(lambda d: _achar(d[1], "par_ativo", cena=2).update(cena=12),
+                 ValueError, "reencontro fora", id="reencontro-na-cena-errada"),
+    pytest.param(_posicao_parceiro_fora, ValueError, "posição divergente",
+                 id="posicao-do-parceiro-fora-do-limite-40"),
+    pytest.param(lambda d: _achar(d[1], "separados", 1).update(estado=1), ValueError,
+                 "separação não demonstrada", id="separados-com-parceiro-ativo"),
+    pytest.param(lambda d: _achar(d[1], "separados", 1).update(local=2, par=2),
+                 ValueError, "separação não demonstrada", id="separados-na-mesma-cena"),
+    pytest.param(lambda d: _achar(d[0], "relogios_proximos").update(remoto=186614),
+                 ValueError, "horários divergentes", id="relogios-distantes"),
+])
+def test_verificador_rejeita_registro_falso(mutar, esperado, trecho):
+    d = _dupla()
+    mutar(d)
+    with pytest.raises(esperado, match=trecho):
+        rota.verificar(d)
+
+
+@pytest.mark.parametrize("tipo", [
+    "boot", "baseline04", "criado04", "rollback_ok", "protegido", "separados",
+    "relogios_proximos", "par_ativo", "controle_restaurado", "reversao",
+    "rollback_s04", "fim", "retirada_backup", "retirada_restaurada",
+    "retirada_observada",
+])
+def test_verificador_rejeita_lado_incompleto(tipo):
+    d = _dupla()
+    d[1] = [e for e in d[1] if e["tipo"] != tipo]
+    with pytest.raises(ValueError):
+        rota.verificar(d)
+
+
+@pytest.mark.parametrize("alvo,campo", [
+    (("boot", None), "pid"),
+    (("retirada_backup", 12), "cena"),
+    (("par_ativo", 2), "alinhado"),
+])
+def test_verificador_rejeita_campo_ausente(alvo, campo):
+    """Recusa sem graciosidade: campo ausente vira KeyError, não ValueError
+    (limitação L3 da auditoria de 31/12/2026). O essencial é não aceitar."""
+    d = _dupla()
+    evento = _achar(d[1], alvo[0], cena=alvo[1])
+    del evento[campo]
+    with pytest.raises((KeyError, TypeError, ValueError)):
+        rota.verificar(d)
+
+
+def test_verificador_rejeita_lado_inteiro_duplicado():
+    d = _dupla()
+    d[1] = copy.deepcopy(d[0])
+    with pytest.raises(ValueError, match="PID inválido"):
+        rota.verificar(d)
+
+
+def test_verificador_rejeita_fim_falso_antes_do_real():
+    d = _dupla()
+    real = _achar(d[1], "fim")
+    d[1].insert(d[1].index(real), {"tipo": "fim", "tempo": real["tempo"] - .1,
+                                   "pid": 202, "estado_intacto": False,
+                                   "s05_intacto": True})
+    with pytest.raises(ValueError, match="estado final divergente"):
+        rota.verificar(d)
+
+
+def test_lacuna_conhecida_duplicados_apos_consumo():
+    """Limitação L2 da auditoria de 31/12/2026: `verificar` consome cada tipo
+    em sequência e ignora duplicados que aparecem DEPOIS do consumo — um
+    `boot`, `rollback_s04` e `fim` extras com outro PID não barram a sessão.
+    Este teste characteriza o comportamento atual; se o verificador for
+    endurecido, ele deve passar a recusar e este teste precisa ser atualizado.
+    Não é comportamento desejado."""
+    d = _dupla()
+    d[1] += [
+        {"tipo": "boot", "tempo": 1.0, "pid": 303, "porta": 1},
+        {"tipo": "rollback_s04", "tempo": 2.0, "pid": 303, "frame": 1},
+        {"tipo": "fim", "tempo": 3.0, "pid": 303, "estado_intacto": True,
+         "s05_intacto": True},
+    ]
+    rota.verificar(d)
+
+
+def test_verificador_rejeita_restaurada_e_observada_trocadas():
+    d = _dupla()
+    rb = _achar(d[1], "retirada_restaurada", 1)
+    ob = _achar(d[1], "retirada_observada", 1)
+    i, j = d[1].index(rb), d[1].index(ob)
+    d[1][i], d[1][j] = d[1][j], d[1][i]
+    with pytest.raises(ValueError, match="retirada divergente"):
+        rota.verificar(d)
+
+
+def test_verificador_rejeita_reversao_fora_de_ordem():
+    """`reversao` só é aceita depois de todos os eventos consumidos;
+    movida para antes das retiradas finais, a sessão cai."""
+    d = _dupla()
+    rev = d[1].pop(d[1].index(_achar(d[1], "reversao")))
+    d[1].insert(d[1].index(_achar(d[1], "controle_restaurado", 1)) + 1, rev)
+    with pytest.raises(ValueError, match="saída não restaurada"):
+        rota.verificar(d)
+
+
+def test_verificador_rejeita_controle_restaurado_de_outra_etapa():
+    d = _dupla()
+    _achar(d[1], "controle_restaurado", 2)["etapa"] = 1
+    with pytest.raises(ValueError, match="controle não restaurado"):
+        rota.verificar(d)
+
+
+def test_verificador_rejeita_fim_antes_do_rollback_s04():
+    d = _dupla()
+    fim = d[1].pop(d[1].index(_achar(d[1], "fim")))
+    d[1].insert(d[1].index(_achar(d[1], "rollback_s04")), fim)
+    with pytest.raises(ValueError, match="sem fim"):
+        rota.verificar(d)
+
+
+def test_verificador_rejeita_par_ativo_antes_de_separados():
+    d = _dupla()
+    pa = d[1].pop(d[1].index(_achar(d[1], "par_ativo", cena=2)))
+    d[1].insert(d[1].index(_achar(d[1], "separados", 1)), pa)
+    with pytest.raises(ValueError, match="reencontro fora"):
+        rota.verificar(d)
+
+
+def test_falha_em_um_lado_barra_a_aprovacao():
+    d = _dupla()
+    d[1] = [e for e in d[1] if e["tipo"] != "fim"]
+    with pytest.raises(ValueError, match="P2 sem fim"):
+        rota.verificar(d)
+
+
+def test_falha_no_lado_0_tambem_barra_a_aprovacao():
+    d = _dupla()
+    _achar(d[0], "par_ativo", cena=2)["alinhado"] = False
+    with pytest.raises(ValueError, match="reencontro fora"):
+        rota.verificar(d)
+
+
+def test_verificador_rejeita_tres_lados():
+    primeiro, segundo = _dupla()
+    with pytest.raises(ValueError, match="faltou um lado"):
+        rota.verificar([primeiro, [], segundo])
+
+
+# Reprodução local da auditoria: os registros brutos são locais por decisão
+# de repositório (gitignore de `evidencias/**/*.jsonl`); o teste roda onde a
+# evidência existe e é ignorado no CI público. O resumo sanitizado com hashes
+# fica em 00-comum/evidencias/t114b/1798694480559011400/auditoria_offline_20261231.json.
+SESSAO_EV19D = (Path(__file__).resolve().parents[3]
+                / "00-comum/evidencias/t114b/1798694480559011400")
+
+
+@pytest.mark.skipif(not (SESSAO_EV19D / "lado0.jsonl").exists(),
+                    reason="registros brutos locais; resumo sanitizado versionado no mapa")
+def test_reproducao_local_da_sessao_ev19d():
+    """O verificador aceita a sessão real 1798694480559011400 a partir dos
+    registros brutos — reprodução offline da conclusão da EV-19d."""
+    lados = [list(map(json.loads, (SESSAO_EV19D / f"lado{i}.jsonl")
+                      .read_text(encoding="utf8").splitlines())) for i in range(2)]
+    rota.verificar(lados)

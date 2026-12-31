@@ -1,0 +1,111 @@
+# Plano — prova humana da EV-19d (rota F, teclado)
+
+> **Status: PLANEJADO — NÃO EXECUTADO.** Este arquivo não autoriza nenhuma
+> operação. A execução exige autorização explícita na sessão corrente
+> (regras 9, 10 e 15 do AGENTS.md), PID explícito e perfis próprios
+> (`perfis/dolphin1`, `perfis/dolphin2`). Autorizações antigas não valem.
+>
+> Preparado pela auditoria offline de 31/12/2026
+> ([relatório](../auditorias/AUDITORIA_EV19D_OFFLINE.md)). Estado vigente:
+> [ESTADO_CONSOLIDADO](../ESTADO_CONSOLIDADO.md).
+
+## 1. Objetivo
+
+Demonstrar com **duas pessoas** (classificação P) o que a dupla automática
+classe D demonstrou na sessão `1798694480559011400`: separação, travessia
+M → F (casa 12 ↔ Distrito Comercial 2, mapa 33), reencontro, volta e
+restauração verificada — com controle de teclado (P1: setas; P2: I/J/K/L),
+sem depender das sequências automatizadas.
+
+## 2. Pré-requisitos
+
+- Suíte offline verde (2.055 passed em 31/12/2026, incluindo a bateria
+  adversarial da EV-19d em `tests/test_travessia_livre_m.py`).
+- Limitações conhecidas do verificador aceitas como tal (L1–L5 e M1 no
+  relatório da auditoria): o verificador **não** vincula `par_ativo`/
+  `separados` a PID e os registros não autodeclarão o modo D/F — por isso a
+  anotação manual de PID e do comando executado (§4) é parte da prova.
+- `REUTILIZACAO_SLOT5_COMPROVADA = False` permanece vigente; a prova não o
+  altera.
+- s04 com o hash esperado por `travessia_m.S04`; proteções, backups e planos
+  de reversão do instalador no lugar.
+- Dois Dolphins encerrados antes de iniciar; nenhuma outra instância do jogo
+  aberta; sem ROM/save em uso por outro processo.
+
+## 3. Procedimento
+
+1. Registrar antes de iniciar (em papel ou arquivo local): data, comandos
+   exatos, PIDs observados no console, quem opera qual teclado.
+2. Iniciar pelo iniciador `Jogar_Dupla_Local.cmd` → modo **M** → opção
+   **F** (`--menu-nativo --reencontro-m --voltar-m --livre-m`, com
+   `--teclado` implícito). Não usar outras portas nem repetir a saída.
+3. Seguir os avisos do console (texto vigente no bloco "Como jogar a rota F"
+   do ESTADO_CONSOLIDADO):
+   - aguardar o aviso para se afastar; fechar os menus antes de se aproximar
+     da saída;
+   - quando um se aproxima, o parceiro é retirado nas duas cópias — observar
+     se o parceiro **some nos dois jogos**;
+   - cada um atravessa no próprio ritmo, segue para baixo e para na faixa
+     indicada pelo console;
+   - após o reencontro, subir em direção à casa para voltar; dentro da casa
+     P1 dá um passo à esquerda e P2 à direita; aguardar o aviso de movimento
+     antes de andar outra vez.
+4. Escopo único: **uma ida e volta**, sem item, sem menus após a primeira
+   saída, sem outras portas.
+5. Limites: 120 s por janela de movimento, 128 s por busca de destino,
+   390 s como referência da rota. `Ctrl+C` encerra com restauração; se as
+   verificações falharem, a sessão descarta as cópias — **não** reabrir na
+   mesma sessão sem registrar o motivo.
+6. Ao final, conferir no console: reversão (`saida_m`), `rollback_s04`,
+   `fim` íntegro e s05 intacto; deixar as janelas fecharem sozinhas.
+
+## 4. Critérios humanos (observar e registrar por etapa)
+
+Para cada um dos dois jogadores e cada etapa (casa→exterior, exterior,
+retorno, casa):
+
+- [ ] slot livre durante a separação — o parceiro sumiu **dos dois jogos**;
+- [ ] mesma cena e mesma data; relógios próximos (console/registros);
+- [ ] parceiro recriado na origem recebida (o verificador cruza posições
+      ≤ 40; como L1 não vincula PID, anotar no registro os PIDs do console
+      e a coincidência visual da posição de criação);
+- [ ] recursos válidos (bloco 2, contadores 2/2/1) e movimento após a criação;
+- [ ] o teclado responde antes e depois do reencontro, sem atraso perceptível
+      nem input fantasma (o parceiro não se move sem comando local);
+- [ ] restauração verificada ao final (reversão, rollback_s04, fim íntegro).
+
+Registrar anomalias: atrasos, colisões, personagem preso, menu inesperado,
+aviso de parada fora da faixa, diferença grande de relógio.
+
+## 5. Veredito
+
+- **Automático:** rodar `travessia_m.verificar` sobre os `lado0/lado1.jsonl`
+  da sessão gerada (mesmo procedimento do teste
+  `test_reproducao_local_da_sessao_ev19d`, apontando para a pasta nova).
+  Lembrar das limitações L1–L5: recusa do verificador barra a sessão; aceite
+  não cobre o que só ser humano observa (§4).
+- **Humano:** critérios do §4 conferidos pelos dois jogadores, com as
+  anotações de PID/comando do §3.1.
+- Só com os dois vereditos positivos a EV-19d fecha a prova humana; qualquer
+  falha impede aprovação e vira registro preciso (motivo exato), sem
+  generalização para outras áreas/cenas/portas.
+
+## 6. O que este plano NÃO autoriza
+
+- Executar `travessia_m.py`/rotinas de runtime fora de sessão autorizada.
+- Escrever em ROM, save, memória de jogo ou cave sem backup e autorização
+  explícita da sessão corrente.
+- Abrir/fechar/reiniciar Dolphins fora do procedimento do iniciador.
+- Commit/push automático; mover `REUTILIZACAO_SLOT5_COMPROVADA`.
+- Generalizar o slot 5 para outras cenas ou reuso arbitrário.
+
+## 7. Se falhar
+
+1. Registrar o erro exato de `falha_reencontro` e o estado do console.
+2. Comparar com as sessões vizinhas já caracterizadas (relatório da
+   auditoria, §1): barreira (`1798694880651158500`), destino que não
+   estabiliza (`1798694272398432400`), `PID divergente`
+   (`1798695502068191800`), movimento sem poses coerentes
+   (`1798695147884777200`).
+3. Duas tentativas sem avanço na mesma hipótese ⇒ parar, registrar e
+   comparar alternativas (gate §6 do roadmap); não aprofundar indefinidamente.

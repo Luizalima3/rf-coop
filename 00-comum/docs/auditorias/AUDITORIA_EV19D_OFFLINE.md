@@ -1,0 +1,166 @@
+# Auditoria offline da EV-19d — 31/12/2026
+
+> **Escopo.** Auditoria offline focada na EV-19d (travessia assíncrona M → F em
+> cópias descartáveis do s04), conforme o plano de cinco itens: (1) bateria
+> adversarial do verificador, (2) vínculo de PID em retiradas/reencontros/
+> restaurações, (3) falha em um só lado barra a aprovação, (4) evidência
+> sanitizada, (5) preparação da validação humana sem executá-la.
+>
+> **Não feito, por deliberação:** nenhuma execução no Dolphin, nenhuma leitura
+> ou escrita de memória de jogo, nenhuma alteração em `travessia_m.py`,
+> `item_reencontro.py`, `dupla_motion_s05.py` ou no mecanismo de runtime. Os
+> testes offline não autorizam executar a rotina (regra 9 do AGENTS.md).
+>
+> Estado vigente: [ESTADO_CONSOLIDADO](../ESTADO_CONSOLIDADO.md) ·
+> Mapa: [MAPA_DE_EVIDENCIAS](../MAPA_DE_EVIDENCIAS.md) ·
+> Roadmap: [ROADMAP_DO_PRODUTO](../ROADMAP_DO_PRODUTO.md).
+
+## 1. Reprodução do veredito a partir dos registros brutos (item A)
+
+Os registros brutos da sessão `1798694480559011400` (PIDs 5696 e 27140)
+permanecem **locais por decisão de repositório**: `.gitignore` cobre
+`**/evidencias/**/*.jsonl`, `resumo_dupla.txt` e `retirada_*.json` (guarda de
+publicação T105). A conclusão da EV-19d foi reproduzida offline a partir dos
+arquivos locais:
+
+- `travessia_m.verificar` **aceitou** a dupla a partir dos `lado0/lado1.jsonl`
+  brutos: três retiradas por jogo (cenas 12→2→12), separação na ida e na volta,
+  espera de relógio (P1 adiantado, diferença 45→3), dois reencontros com
+  conferência cruzada de posições (≤ 40), controle restaurado nas duas etapas,
+  reversão, `rollback_s04` e `fim` com PID correto e estado íntegro.
+- Reprodução versionada: `python -m pytest tests/test_travessia_livre_m.py -k
+  reproducao_local` (a partir de `00-comum/ferramentas`; o teste é ignorado no
+  CI público porque os logs não existem lá).
+- Resumo sanitizado com SHA-256 de cada arquivo bruto, contagens por tipo e o
+  veredito: `00-comum/evidencias/t114b/1798694480559011400/auditoria_offline_20261231.json`.
+  Quem tiver os logs locais pode conferir a integridade; quem só tem o
+  repositório pode conferir código, testes e o resumo derivado.
+
+**Sessões vizinhas (mesma noite, todas com `rede.manual=true`):**
+
+| Sessão | Desfecho nos registros brutos |
+|---|---|
+| `1798692821372285100` | abortada pelas guardas: titularidade L1/L2/L3 indeterminada sem prova causal |
+| `1798694099676470600` | `destinos ou horarios divergentes` — coerente com o mapa |
+| `1798694272398432400` | `destino 2 nao estabilizou` — P2 saiu antes; sem criação sem P1 |
+| `1798694480559011400` | **aceita pelo verificador** (esta auditoria) |
+| `1798694880651158500` | `falha_reencontro` (BrokenBarrierError / `sem chamada para encerrar a etapa`); verificador rejeita: `P1 sem controle_restaurado` |
+| `1798695147884777200` | fluxo completo, mas verificador rejeitou por movimento: `corrida sem tres poses coerentes` (P1) e `sem repouso ou restauracao do controle` (P2) |
+| `1798695502068191800` | `falha_reencontro`: `PID divergente` nos dois lados; fluxo incompleto |
+
+Duas correções de fato ao mapa de evidências:
+
+1. A razão "controle negativo com slot ocupado" atribuída à sessão
+   `1798694880651158500` **não foi confirmada** nos registros brutos: nenhuma
+   sessão vizinha tem `retirada_observada` com `estado_slot != 0`; a rejeição
+   observável é `falha_reencontro` antes de `controle_restaurado`.
+2. O verificador **rejeita sessão real** (`1798695147884777200`), não apenas
+   mutações sintéticas — bom sinal de que os critérios de movimento têm mordida.
+
+## 2. Bateria adversarial do verificador (item B)
+
+`00-comum/ferramentas/tests/test_travessia_livre_m.py` foi expandido de 6 para
+**59 testes** (suíte completa: **2.055 passed, 0 failed** em 31/12/2026). A
+bateria usa uma dupla sintética no formato dos registros reais, com **controle
+positivo** (`test_controle_positivo_dupla_sintetica_aceita`) que prova a
+bateria alcança as verificações mais profundas antes das mutações.
+
+| Grupo | Casos | Resultado |
+|---|---|---|
+| Registro falso | 22 mutações: PID repetido/zero, baseline e criação de outro PID, criação sem avanço de quadro, slot ocupado na retirada, contadores vivos na retirada, jogador ausente, retirada de outro PID (backup/restaurada/observada), rollback de outra cópia, fim de outro PID/não íntegro, reversão de outra origem, reencontro desalinhado/cena errada, posição do parceiro > 40, separados com parceiro ativo/mesma cena, relógios distantes | todas recusadas com a mensagem esperada |
+| Registro incompleto | remoção de cada um dos 15 tipos obrigatórios num só lado | recusada (`P<n> sem <tipo>` ou checagem correspondente) |
+| Campo ausente | `pid` do boot, `cena` da retirada, `alinhado` do par_ativo | recusada — mas via `KeyError`, não `ValueError` (limitação L3) |
+| Duplicados | lado inteiro duplicado; `fim` falso antes do real | recusados |
+| Duplicados pós-consumo | `boot`/`rollback_s04`/`fim` extras com outro PID **depois** do consumo | **aceitos** — caracterização da limitação L2 (`test_lacuna_conhecida_duplicados_apos_consumo`) |
+| Fora de ordem | restaurada/observada trocadas; reversão antes das retiradas finais; controle_restaurado de outra etapa; fim antes do rollback_s04; par_ativo antes de separados | todas recusadas |
+| Falha em um lado | lado 2 sem `fim`; lado 0 desalinhado; três lados | sessão barrada em todos os casos |
+
+## 3. Vínculo de PID (item 2)
+
+Onde cada evento carrega PID e o que o verificador confere:
+
+| Evento | Campo `pid` | Verificado? |
+|---|---|---|
+| `boot` | sim | sim — não nulo e distinto entre lados |
+| `baseline04` / `criado04` | sim | sim — procedência (mesmo PID, quadro anterior à criação) |
+| `retirada_backup/restaurada/observada` | sim | sim — PID **e** cena por etapa (12, 2, 12) |
+| `rollback_s04` | sim | sim — `restauração de outra cópia` |
+| `fim` | sim | sim — `estado final divergente` |
+| `separados`, `relogios_proximos`, `par_ativo`, `controle_restaurado`, `reversao`, `motion_rx`, `conducao_rx`, `sonda_rx` | **não** | impossível — o campo não existe no registro |
+
+Conferência nos dados reais da sessão aceita: os seis `retirada_*.json`
+três por PID, cenas 12→2→12, `pid`/`cena` coincidem com os eventos
+`retirada_backup` de cada lado, sem arquivo órfão e sem evento sem arquivo.
+A sessão `1798695502068191800` mostra o runtime barrando `PID divergente`
+durante a sessão — a vinculação dinâmica existe no mecanismo, mas os eventos de
+reencontro não a transportam para o registro.
+
+**Limitação L1:** o reencontro (`par_ativo`) e a separação (`separados`) não
+são vinculados a PID pelo verificador; o vínculo depende do arquivamento por
+lado (cada `ladoN.jsonl` vem de um processo) e da conferência cruzada de
+posições (≤ 40) entre os dois lados. Recomendação (não executada): registrar
+`pid` nos pontos de log de `item_reencontro.py` (`separados`, `par_ativo`,
+`controle_restaurado`) — vale só para futuras sessões; a sessão aceita não pode
+ser retro-editada.
+
+## 4. Falha em um só lado (item 3)
+
+`verificar` consome os dois lados em sequência e qualquer exceção propaga —
+testado com falha no lado 1 e no lado 0, incluindo o caso em que a posição
+cruzada exige reencontros dos dois lados (um lado sozinho não aprova a sessão).
+A garantia desejada está coberta por teste.
+
+## 5. Limitações e lacunas registradas
+
+- **L1** — `par_ativo`/`separados`/`controle_restaurado`/`relogios_proximos`
+  sem PID (§3).
+- **L2** — duplicados de eventos **após** o consumo são ignorados; um `fim`
+  contraditório no fim do arquivo não barra a sessão (characterizado por teste).
+- **L3** — campo obrigatório ausente lança `KeyError`/`TypeError`, não
+  `ValueError`: recusa sem graciosidade.
+- **L4** — proximidade de relógio só é conferida no reencontro de ida
+  (etapa 0); o reencontro de volta não tem verificação de relógio no
+  `verificar` (a sessão real tem um `relogios_proximos` por lado, coerente com
+  o verificador; se a volta precisa de checagem é decisão de desenho do
+  mecanismo).
+- **L5** — mensagens de falha de reencontro/posição não identificam o lado.
+- **M1 (autodeclaração da evidência)** — os registros **não autodeclarão o modo
+  da rota**: `rede.manual=true` vem de `--teclado`, que `--reencontro-m`
+  exige tanto na rota D (`--prova-m-automatica`, roteiro de teclas sintético)
+  quanto na F (teclado humano); nenhum campo registra qual das duas foi usada.
+  O rótulo "dupla automática" da sessão aceita vem do registro de execução
+  (commit `a70f356c`), não dos logs; é consistente com a espera de relógio só
+  em P1 (adiantada, 45→3), mas não verificável independentemente a partir dos
+  registros. Recomendação: registrar o modo (`teste`/`sintetico`) no evento
+  `rede` nas próximas sessões.
+
+Nenhuma limitação acima mudou o verificador nesta tarefa: endurecê-lo exigiria
+revalidar a sessão aceita e registrar a mudança no mapa de evidências.
+
+## 6. Evidência sanitizada (item 4)
+
+`00-comum/evidencias/t114b/1798694480559011400/auditoria_offline_20261231.json`
+(derivado, versionável): SHA-256 e tamanho de cada arquivo bruto, contagem de
+eventos por tipo, PIDs, veredito, vinculação das retiradas, limitações L1–L5/M1
+e o desfecho das sessões vizinhas. Os logs brutos **não** foram versionados
+(decisão T105 vigente); o resumo não contém séries temporais, posições nem
+dados de memória.
+
+## 7. Validação humana preparada, não executada (item 5)
+
+Plano em [`planos/PLANO_EV19D_PROVA_HUMANA.md`](../planos/PLANO_EV19D_PROVA_HUMANA.md):
+pré-requisitos, procedimento da rota F (P1 setas, P2 I/J/K/L), critérios por
+etapa (o que observar e registrar, compensando L1 com anotação manual de PID),
+veredito (verificador + critérios humanos) e o que o plano **não** autoriza.
+A execução exige autorização explícita na sessão corrente (regras 9, 10 e 15
+do AGENTS.md).
+
+## 8. Conclusão
+
+A EV-19d automática permanece **aceita e agora reproduzível offline a partir
+dos registros brutos locais**, com bateria adversarial que cobre registros
+falsos, incompletos, duplicados, fora de ordem, vínculo de PID e falha em um só
+lado. As lacunas encontradas (L1–L5, M1) são de registro e de robustez do
+verificador — nenhuma invalida a demonstração automática, e todas estão
+registradas para decisão. A prova continua **sem controle humano comprovado**:
+essa é a próxima ação do E4, preparada no plano do §7.

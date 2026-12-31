@@ -1,0 +1,140 @@
+{
+  "descricao": "Resumo sanitizado da auditoria offline da EV-19d. Os registros brutos permanecem locais (gitignore de evidencias/**/*.jsonl); este artefato derivado guarda contagens, PIDs e SHA-256 para conferencia de integridade e reproducao da conclusao.",
+  "sessao": "1798694480559011400",
+  "data_auditoria": "2026-12-31",
+  "modo": "rotulo D (dupla automatica) conforme registro de execucao — ver autodeclaracao_modo; rota experimental M -> F (casa 12 <-> Distrito Comercial 2, mapa 33)",
+  "pids": {
+    "lado0": 5696,
+    "lado1": 27140
+  },
+  "verificacao": {
+    "verificador": "00-comum/ferramentas/debug/travessia_m.py :: verificar",
+    "resultado": "aceito — separacao na ida e na volta, tres retiradas por jogo, duas recriacoes por jogador, controle restaurado nas duas etapas, reversao e rollback_s04 com PID correto, fim integro",
+    "reproducao_local": "00-comum/ferramentas: python -m pytest tests/test_travessia_livre_m.py -k reproducao_local (roda apenas onde os registros brutos existem)",
+    "bateria_adversarial": "00-comum/ferramentas/tests/test_travessia_livre_m.py (controle positivo sintético, registros falsos, incompletos, duplicados e fora de ordem, vínculo de PID e falha em um só lado; 59 testes no arquivo, 2.055 na suíte completa)",
+    "relatorio": "00-comum/docs/auditorias/AUDITORIA_EV19D_OFFLINE.md"
+  },
+  "arquivos": {
+    "lado0.jsonl": {
+      "sha256": "3a69a910181955e58ed15db9b7bd3eea80ee96f71316b5060f3bc61b42d451e2",
+      "bytes": 2542847,
+      "eventos": 7977
+    },
+    "lado1.jsonl": {
+      "sha256": "41c98da85a95bb4e19763c6cda72f3b10a77b091bab68e1e4282508e45724e8c",
+      "bytes": 2551338,
+      "eventos": 7988
+    },
+    "resumo_dupla.txt": {
+      "sha256": "ffb31ad8809139957892598210684e3aa2f66e6058cd1550f61cfc4e0ff06c89",
+      "bytes": 1369
+    },
+    "retirada_27140_1798694535861783100.json": {
+      "sha256": "e4f26d6732cd817ebed217762b97cc2dcce140689eb836e267f218f2e945091c",
+      "bytes": 1444,
+      "pid": 27140,
+      "cena": 12
+    },
+    "retirada_27140_1798694676544085300.json": {
+      "sha256": "9fa94ba339a496d1f9961152ebb786d50cc565beb8993d760fe56c1b25a080f5",
+      "bytes": 1443,
+      "pid": 27140,
+      "cena": 2
+    },
+    "retirada_27140_1798694824389278400.json": {
+      "sha256": "6a77b459c3366cd3c64f6b5eb41fe1a8308990b3289cbd926c0460987a383815",
+      "bytes": 1444,
+      "pid": 27140,
+      "cena": 12
+    },
+    "retirada_5696_1798694535861783100.json": {
+      "sha256": "dcb78e4452e44f0387d71592c084cbc859e175e64007baf0d4fc00d6386ba226",
+      "bytes": 1442,
+      "pid": 5696,
+      "cena": 12
+    },
+    "retirada_5696_1798694676544085300.json": {
+      "sha256": "0b467e3b74fe9976b2fb31d93e5f556dbd095f758c88eec94e60741f23029c9a",
+      "bytes": 1441,
+      "pid": 5696,
+      "cena": 2
+    },
+    "retirada_5696_1798694824389278400.json": {
+      "sha256": "39c3ac2da6809c751572efae826afb2c7525dfa72278e4b20906dbc970f93ec7",
+      "bytes": 1442,
+      "pid": 5696,
+      "cena": 12
+    }
+  },
+  "vinculacao_retiradas": "tres arquivos por PID com cenas 12->2->12; pid e cena em cada JSON coincidem com o evento retirada_backup do lado correspondente; nenhum arquivo orfao e nenhum evento sem arquivo",
+  "contagem_eventos": {
+    "lado0": {
+      "total": 7977,
+      "boot": 1,
+      "baseline04": 1,
+      "criado04": 1,
+      "rollback_ok": 1,
+      "protegido": 1,
+      "retirada_backup": 3,
+      "retirada_restaurada": 3,
+      "retirada_observada": 3,
+      "separados": 2,
+      "relogios_proximos": 1,
+      "espera_relogio": 1,
+      "par_ativo": 2,
+      "controle_restaurado": 2,
+      "reversao": 1,
+      "rollback_s04": 1,
+      "fim": 1,
+      "motion_rx": 1634,
+      "conducao_rx": 1634,
+      "sonda_rx": 1634
+    },
+    "lado1": {
+      "total": 7988,
+      "boot": 1,
+      "baseline04": 1,
+      "criado04": 1,
+      "rollback_ok": 1,
+      "protegido": 1,
+      "retirada_backup": 3,
+      "retirada_restaurada": 3,
+      "retirada_observada": 3,
+      "separados": 2,
+      "relogios_proximos": 1,
+      "par_ativo": 2,
+      "controle_restaurado": 2,
+      "reversao": 1,
+      "rollback_s04": 1,
+      "fim": 1,
+      "motion_rx": 1642,
+      "conducao_rx": 1642,
+      "sonda_rx": 1642
+    }
+  },
+  "autodeclaracao_modo": {
+    "constatacao": "o evento rede desta sessao traz manual=true, mas manual vem de --teclado, obrigatorio para --reencontro-m tanto na rota D (prova automatica) quanto na F (teclado humano); nenhum campo registra --prova-m-automatica (roteiro de teclas sinteticas). Os registros brutos nao autodeclarao D ou F.",
+    "rotulo_d": "o rotulo 'dupla automatica' vem do registro de execucao (commit a70f356c, 31/12/2026), nao dos logs; e consistente com a espera de relogio registrada apenas em P1 (adiantada, diferenca 45->3, citada no estado consolidado).",
+    "recomendacao": "nas proximas sessoes, registrar o modo (teste/sintetico) no evento rede; mudanca de logging exige nova evidencia."
+  },
+  "limites_verificador": [
+    "par_ativo, separados, controle_restaurado e relogios_proximos nao registram pid; o vinculo de PID do reencontro depende do arquivamento por lado e da conferencia cruzada de posicoes (limite 40).",
+    "duplicados de eventos que aparecem apos o consumo sao ignorados (characterizacao: test_lacuna_conhecida_duplicados_apos_consumo).",
+    "campo obrigatorio ausente lanca KeyError em vez de ValueError (test_verificador_rejeita_campo_ausente).",
+    "proximidade de relogio e conferida apenas no reencontro de ida (etapa 0); o reencontro de volta nao tem verificacao de relogio no verificar.",
+    "a mensagem de falha de reencontro/posicao nao identifica o lado (P1/P2)."
+  ],
+  "sessoes_relacionadas": {
+    "1798692821372285100": "abortada pelas guardas: titularidade L1/L2/L3 indeterminada sem prova causal de aquisicao.",
+    "1798694099676470600": "'destinos ou horarios divergentes' — coerente com o mapa de evidencias (diferenca de horario bloqueou o reencontro).",
+    "1798694272398432400": "'destino 2 nao estabilizou' — P2 saiu antes; sem criacao sem P1.",
+    "1798694880651158500": "falha_reencontro nos dois lados (BrokenBarrierError e 'sem chamada para encerrar a etapa'); o verificador a rejeita ('P1 sem controle_restaurado'). A razao 'slot ocupado' registrada no mapa nao foi confirmada nos registros brutos: nenhuma sessao vizinha tem retirada_observada com estado_slot != 0.",
+    "1798695147884777200": "fluxo completo (tres retiradas por lado, resumo) mas o verificador rejeitou pelos criterios de movimento ('corrida sem tres poses coerentes' em P1; 'sem repouso ou restauracao do controle' em P2) — o verificador rejeita sessao real, nao apenas mutacoes sinteticas.",
+    "1798695502068191800": "falha_reencontro 'PID divergente' nos dois lados; fluxo incompleto (duas retiradas por lado)."
+  },
+  "limites_evidencia": [
+    " nao comprova controle humano, LAN, menus, inventario, outras areas nem permanencia indefinida;",
+    " este resumo nao substitui os registros brutos: nao contem series temporais de movimento, posicoes nem hashes de memoria;",
+    " auditoria offline: nenhum Dolphin executado, nenhuma memoria de jogo lida ou escrita nesta tarefa."
+  ]
+}
