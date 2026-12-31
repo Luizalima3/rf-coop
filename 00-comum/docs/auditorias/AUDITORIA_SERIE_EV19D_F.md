@@ -121,3 +121,16 @@ testes**): controle positivo sintético aceito nos dois modos coerentes
   cobre a cadeia de entrada offline — P1 setas, P2 I/K/J/L, botões limpos e
   âncora única do pulso A no s04 (perfil temporário limpo; o perfil real não
   é tocado) — elevando a suíte a **2.119 passed, 0 failed** (31/12/2026).
+- **Falha transitória de CI em `c25d3f14` (31/12/2026)**: o workflow
+  "Testes offline" falhou no passo da suíte (exit 1), mas a falha não foi
+  reproduzida: 4 execuções locais completas da mesma árvore verdes
+  (1× Python 3.12.10 e 3× 3.11.9 + pytest 9.2.0 + `requirements.txt`
+  recém-instalado; 2.119 passed cada), stress 30/30 do teste mais sensível a
+  tempo (`test_espera_apenas_adiantado`, barreira de 2 s) e reexecução por
+  commit vazio (`da54afd1`, árvore idêntica) **verde** no CI
+  ([run 53057212934](https://github.com/Luizalima3/rf-coop/actions/runs/53057212934)).
+  Classificada como **transitória**; os logs da run falha não são acessíveis
+  sem autenticação (API 403; navegador negado por configuração), portanto o
+  teste específico que falhou não foi identificado. Para diagnóstico
+  definitivo, a página da run é visível logado no GitHub:
+  `actions/runs/53054847757`.
