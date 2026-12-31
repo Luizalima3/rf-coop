@@ -19,8 +19,10 @@ sem depender das sequências automatizadas.
 
 ## 2. Pré-requisitos
 
-- Suíte offline verde (2.055 passed em 31/12/2026, incluindo a bateria
-  adversarial da EV-19d em `tests/test_travessia_livre_m.py`).
+- Suíte offline verde: **2.068 passed em 31/12/2026** após o endurecimento do
+  verificador (72 testes da bateria adversarial da EV-19d em
+  `tests/test_travessia_livre_m.py`; a auditoria anterior ao endurecimento
+  registrou 2.055/59 — histórico no relatório, §2/§9).
 - Endurecimento de 31/12/2026 (§9 do relatório da auditoria): o verificador
   recusa duplicados de eventos singulares, identifica o lado (P1/P2) nas
   falhas e confere `pid` quando o registro o traz; o logging passa a gravar
@@ -85,10 +87,20 @@ aviso de parada fora da faixa, diferença grande de relógio.
 ## 5. Veredito
 
 - **Automático:** rodar `travessia_m.verificar` sobre os `lado0/lado1.jsonl`
-  da sessão gerada (mesmo procedimento do teste
-  `test_reproducao_local_da_sessao_ev19d`, apontando para a pasta nova).
-  Lembrar das limitações L1–L5: recusa do verificador barra a sessão; aceite
-  não cobre o que só ser humano observa (§4).
+  da sessão gerada. A partir da raiz do repositório (PowerShell), trocando
+  `SESSAO` pela pasta impressa pelo iniciador:
+
+  ```powershell
+  & "rf_coop_toolkit\.venv\Scripts\python.exe" -c "import sys, json; from pathlib import Path; sys.path[:0] = ['00-comum/ferramentas/debug', '00-comum/ferramentas/core', '02-implementacao/C-dolphin/ponte-real']; import travessia_m; pasta = Path('00-comum/evidencias/t114b/SESSAO'); travessia_m.verificar([list(map(json.loads, (pasta / f'lado{i}.jsonl').read_text(encoding='utf8').splitlines())) for i in range(2)]); print('ACEITO')"
+  ```
+
+  (mesmo procedimento do teste `test_reproducao_local_da_sessao_ev19d`, que
+  roda contra a sessão D `1798694480559011400`). O verificador endurecido foi
+  testado nos dois formatos de registro: o antigo, sem `pid` nos reencontros
+  (sessão D aceita), e o novo, com `pid` (dupla sintética — esta prova será
+  do segundo). Limitações remanescentes: L3 (campo ausente vira `KeyError`,
+  não recusa padronizada) e L4 (relógio conferido só na ida); L1/L2/L5/M1
+  estão fechadas para novas sessões (§9 do relatório).
 - **Humano:** critérios do §4 conferidos pelos dois jogadores, com as
   anotações de PID/comando do §3.1.
 - Só com os dois vereditos positivos a EV-19d fecha a prova humana; qualquer
@@ -114,3 +126,19 @@ aviso de parada fora da faixa, diferença grande de relógio.
    (`1798695147884777200`).
 3. Duas tentativas sem avanço na mesma hipótese ⇒ parar, registrar e
    comparar alternativas (gate §6 do roadmap); não aprofundar indefinidamente.
+
+## Anexo A — registro da sessão (copiar antes de iniciar)
+
+```text
+Data/hora: ____/____ 2026
+Operadores: P1 = ________ (setas) · P2 = ________ (I/J/K/L)
+Lançador: Jogar_Dupla_Local.cmd → M → F
+PIDs do console: P1 = ________ · P2 = ________
+Pasta da sessão (impressa pelo iniciador): 00-comum/evidencias/t114b/________
+rede.teste nos registros: false (esperado na rota F)
+Anomalias observadas (hora, o que foi visto): ________
+Veredito do verificador (comando do §5): ACEITO / REJEITOU (motivo: ________)
+Critérios humanos (§4): P1 ok / P2 ok — itens não cumpridos: ________
+Veredito final da prova humana EV-19d: APROVADO / REPROVADO
+  (escopo: uma ida e volta, rota F, casa 12 ↔ Distrito Comercial 2, mapa 33)
+```
