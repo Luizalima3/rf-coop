@@ -296,3 +296,42 @@ Sobre essa base, esta sessão fez:
   históricos datados (EV-143/144, investigações antigas) mantidos como estão.
 - **Sem alteração** no mecanismo de runtime da série F (aproximação, corrida,
   contato, ficha) nem nas entregas paralelas; nenhuma execução no Dolphin.
+
+## 12. Addendum — residual L3 e O5 fechados; L4 analisada (31/12/2026, tarde)
+
+Continuação offline pedida ("siga sem usar o dolphin").
+
+- **Residual L3 fechado na rota da travessia**: a chamada ao
+  `conferir_controle_m` compartilhado dentro de `verificar` passou pelo
+  invólucro `_controle_gracioso` — campo ausente em amostra de
+  `motion_rx`/`conducao_rx`/`sonda_rx` recusa com `ValueError` identificando
+  o campo (antes: `KeyError` cru), e erro de tipo vira `ValueError`. O módulo
+  compartilhado `verificar_retorno.py` **não foi alterado** (serve às rotas
+  EV-19b/c). Detalhe descoberto no caminho: `pose` só é consumido nas
+  amostras de corrida (`motion=12`) — amostra de repouso sem `pose` não é
+  lida e não pode ser recusada por ele (o teste usa a amostra correta).
+- **O5 fechado** (observação da auditoria da série F): `verificar_partida`
+  recebeu as guardas de lado vazio e de evento malformado — mesma classe de
+  recusa padronizada do `verificar`.
+- **Testes**: +5 (amostras incompletas ×3, malformado, lado vazio); arquivo
+  em **102 testes**; suíte completa **2.117 passed, 0 failed** (31/12/2026).
+  As duas reproduções locais continuam aceitas pelo verificador na combinação
+  final.
+- **L4 analisada — mantida aberta como decisão registrada, sem mudança**:
+  a pergunta é se o verificador deve exigir relógios próximos também no
+  reencontro de **volta** (casa). Evidência dos registros aceitos:
+  (a) o mecanismo só alinha relógio na ida — `alinhar_hora` é chamado para a
+  etapa 1 e recusa cena ≠ 2; há um `relogios_proximos` por lado, e ambas as
+  sessões aceitas (`1798694480559011400`, `1798708559320863700`) completaram
+  o reencontro de volta sem alinhamento; (b) o tempo para na casa (o próprio
+  ESTADO registra que atrasos grandes na volta podem impedir a criação
+  *porque* o tempo para) — a janela de divergência na volta é limitada pela
+  transição de cena; (c) nenhuma falha registrada correlaciona relógio com
+  reencontro de volta (as `falha_reencontro` existentes são barreira,
+  destino, PID e movimento). **Conclusão: sem evidência que motive o
+  requisito novo; o verificador atual está alinhado ao mecanismo.** Se uma
+  falha futura de criação na volta correlacionar com relógio, reavaliar — o
+  caminho seria o mecanismo alinhar na volta (exigiria mudar `alinhar_hora`,
+  que hoje recusa cena ≠ 2), com nova sessão e nova evidência. Nenhuma
+  mudança de código ou de critério foi feita.
+- Digests das duas sessões regenerados com o estado final de L3/L4.

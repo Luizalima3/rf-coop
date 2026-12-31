@@ -76,6 +76,8 @@ testes**): controle positivo sintético aceito nos dois modos coerentes
   com evento malformado lança `KeyError`. No fluxo do lançador,
   `fechar_partida` captura qualquer exceção e a registra na ficha sem falhar —
   mesma classe do residual L3 do `verificar` (amostras de movimento).
+  **Corrigido no mesmo dia** (guardas de lado vazio e evento malformado —
+  [AUDITORIA_EV19D_OFFLINE](AUDITORIA_EV19D_OFFLINE.md) §12).
 - **O6** — os limiares do `MovimentoCasa` (F2) estão cobertos por testes
   unitários da própria entrega e pelas linhas de casa nas fichas; não foram
   reexecutados aqui (sem informação nova a extrair dos brutos).

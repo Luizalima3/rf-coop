@@ -121,8 +121,8 @@
   "limites_verificador": [
     "L1 (histórico nesta sessão): par_ativo, separados, controle_restaurado e relogios_proximos não registram pid; o vínculo do reencontro dependia do arquivamento por lado e da conferência cruzada de posições (limite 40). O verificador passou a conferir pid quando presente e o logging novo o grava nos eventos de reencontro (futuras sessões).",
     "L2 (fechada em 31/12/2026): duplicados de eventos singulares após o consumo são recusados (unicidade de boot/baseline04/criado04/rollback_ok/protegido/reversao/rollback_s04/fim).",
-    "L3 (parcialmente fechada em 31/12/2026): campos ausentes no verificar/conferir recusam com ValueError padronizada; amostras de movimento/condução seguem sob o conferir_controle_m compartilhado; a ficha (EV-19d-F) registra o erro sem falhar.",
-    "L4 (aberta): proximidade de relógio só é conferida no reencontro de ida (etapa 0); o reencontro de volta não tem verificação de relógio.",
+    "L3 (fechada na rota da travessia em 31/12/2026): campos ausentes no verificar/conferir e amostras de movimento/condução/sonda recusam com ValueError identificando o campo (invólucro sobre o conferir_controle_m compartilhado, não alterado).",
+    "L4 (analisada, mantida aberta como decisão registrada): proximidade de relógio só é conferida no reencontro de ida; sem evidência de problema de relógio na volta (AUDITORIA_EV19D_OFFLINE §12); reavaliar se falhas futuras de criação na volta correlacionarem.",
     "L5 (fechada em 31/12/2026): as mensagens de falha por lado identificam P1/P2."
   ],
   "sessoes_relacionadas": {

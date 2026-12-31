@@ -133,6 +133,6 @@
   "limites": [
     " resumo derivado: não substitui os registros brutos (não contém séries temporais, posições nem hashes de memória);",
     " aceite do verificador não cobre controle humano, LAN, menus, inventário, outras áreas nem permanência indefinida;",
-    " L3 parcialmente fechada em 31/12/2026 (recusa padronizada de campos ausentes no verificar/conferir; amostras de movimento seguem no conferir_controle_m compartilhado; a ficha registra o erro sem falhar); L4 aberta (relatório da auditoria, §9/§11)."
+    " L3 fechada na rota da travessia em 31/12/2026 (recusa padronizada de campos ausentes, inclusive amostras de movimento/condução/sonda); L4 analisada e mantida aberta como decisão registrada (relatórios §11/§12)."
   ]
 }

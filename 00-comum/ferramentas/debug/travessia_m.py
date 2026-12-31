@@ -269,16 +269,29 @@ def retirar(proc, d, sl, rsp, pasta, log, aviso, cena, raiz, base_recursos):
     return aviso
 
 
+def _controle_gracioso(eventos, etapa, **kw):
+    """L3 (fechamento em 31/12/2026): amostras de motion/condução/sonda sem
+    campo ou com tipo errado recusam com ValueError identificando a causa, em
+    vez do KeyError/TypeError cru do verificador compartilhado — que não é
+    alterado (serve também às rotas EV-19b/c)."""
+    from verificar_retorno import conferir_controle_m
+    try:
+        return conferir_controle_m(eventos, etapa, **kw)
+    except KeyError as erro:
+        raise ValueError(f"amostra sem campo {erro}") from erro
+    except (TypeError, IndexError, ArithmeticError) as erro:
+        raise ValueError(f"amostra de movimento/condução/sonda inválida: {erro}") from erro
+
+
 def verificar(dupla):
     """Exigir separação efetiva, reencontros e reversões na mesma dupla.
 
     Endurecimento offline de 31/12/2026 (classe C): mensagens por lado,
     unicidade dos eventos singulares, conferência de `pid` quando o registro
-    o traz e recusa padronizada de campos ausentes (L3 parcial — amostras de
-    movimento seguem sob o `conferir_controle_m` compartilhado). Registros
-    anteriores (sem esses campos) não são afetados.
+    o traz e recusa padronizada de campos ausentes (L3 — inclusive amostras
+    de movimento, via `_controle_gracioso`). Registros anteriores (sem esses
+    campos) não são afetados.
     """
-    from verificar_retorno import conferir_controle_m
     if len(dupla) != 2:
         raise ValueError("faltou um lado")
     pids = set()
@@ -350,7 +363,7 @@ def verificar(dupla):
             mesmo_pid(controle, "controle de outro processo")
             if campo(controle, "etapa") != etapa+1:
                 recusar("controle não restaurado")
-            conferir_controle_m(eventos, etapa+1, saida_em_movimento=(
+            _controle_gracioso(eventos, etapa+1, saida_em_movimento=(
                     etapa+1 == 1 and any(e["tipo"] == "fim_livre"
                                          and e.get("etapa") == 1 for e in eventos)))
         if not any(e["tipo"] == "reversao" and e.get("origem") == "saida_m"
@@ -417,6 +430,11 @@ def verificar_partida(dupla, *, automatico):
         raise ValueError("faltou um lado")
     redes = []
     for lado, eventos in enumerate(dupla):
+        if not eventos:
+            raise ValueError(f"P{lado+1} sem eventos")
+        for e in eventos:  # O5 (auditoria da série F): recusa padronizada.
+            if not isinstance(e, dict) or "tipo" not in e:
+                raise ValueError(f"P{lado+1}: evento malformado no registro")
         rede = [e for e in eventos if e["tipo"] == "rede"]
         if len(rede) != 1 or rede[0].get("lado") != lado:
             raise ValueError(f"P{lado+1} sem identificação única da rede")

@@ -572,6 +572,40 @@ def test_verificar_partida_rejeita(mutar, motivo):
         rota.verificar_partida(d, automatico=True)
 
 
+def test_verificar_partida_rejeita_evento_malformado():
+    """O5 (auditoria da série F): o portão da ficha também recusa evento
+    malformado com ValueError padronizada, não KeyError."""
+    d = _dupla_ficha()
+    d[0].append("lixo")
+    with pytest.raises(ValueError, match="malformado"):
+        rota.verificar_partida(d, automatico=True)
+
+
+def test_verificar_partida_rejeita_lado_vazio():
+    d = _dupla_ficha()
+    d[1].clear()
+    with pytest.raises(ValueError, match="sem eventos"):
+        rota.verificar_partida(d, automatico=True)
+
+
+@pytest.mark.parametrize("tipo,campo", [
+    ("motion_rx", "pose"),
+    ("sonda_rx", "xyz"),
+    ("conducao_rx", "pos"),
+])
+def test_verificador_rejeita_amostra_de_movimento_incompleta(tipo, campo):
+    """L3 (fechamento em 31/12/2026): campo ausente em amostra de
+    motion/condução/sonda recusa com ValueError identificando o campo, em vez
+    do KeyError cru do `conferir_controle_m` compartilhado (não alterado).
+    `pose` só é consumido nas amostras de corrida (motion 12)."""
+    d = _dupla()
+    amostra = next(e for e in d[0] if e["tipo"] == tipo
+                   and (tipo != "motion_rx" or e["motion"] == 12))
+    del amostra[campo]
+    with pytest.raises(ValueError, match=campo):
+        rota.verificar(d)
+
+
 def test_diagnostico_analogico_por_quadro():
     m = rota.MovimentoCasa()
     sl = NS(kpad_estado=lambda: {"stick_x_0x60": .5, "stick_y_0x64": 0.0},
