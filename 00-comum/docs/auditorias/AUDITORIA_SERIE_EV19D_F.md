@@ -117,3 +117,7 @@ testes**): controle positivo sintético aceito nos dois modos coerentes
   e 2 NOT_TESTED. Nenhuma mudança feita nesse subprojeto.
 - Suíte completa após os acréscimos: **2.118 passed, 0 failed**
   (31/12/2026).
+- Rodada seguinte (preparação da prova humana): `test_mapeamento_de_teclado_da_prova_humana`
+  cobre a cadeia de entrada offline — P1 setas, P2 I/K/J/L, botões limpos e
+  âncora única do pulso A no s04 (perfil temporário limpo; o perfil real não
+  é tocado) — elevando a suíte a **2.119 passed, 0 failed** (31/12/2026).

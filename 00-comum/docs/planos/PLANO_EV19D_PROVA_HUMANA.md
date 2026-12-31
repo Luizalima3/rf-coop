@@ -19,11 +19,24 @@ sem depender das sequências automatizadas.
 
 ## 2. Pré-requisitos
 
-- Suíte offline verde: **2.117 passed em 31/12/2026** (102 testes no arquivo
+- Suíte offline verde: **2.119 passed em 31/12/2026** (102 testes no arquivo
   da travessia: bateria adversarial, reproduções locais das sessões
   `1798694480559011400` e `1798708559320863700`, os testes da ficha
   EV-19d-F e o fechamento da L3; histórico das contagens no relatório,
   §2/§9/§10/§11/§12).
+- Cadeia de entrada humana coberta por teste offline
+  (`test_mapeamento_de_teclado_da_prova_humana`): P1 setas, P2 I/K/J/L,
+  botões limpos (sem interferência cruzada) e âncora única do pulso A no
+  s04 — gerada em perfil temporário limpo, nunca no perfil real.
+- Pré-checagem de ambiente antes de qualquer autorização (somente leitura,
+  na raiz do repositório):
+  ```powershell
+  Get-Process Dolphin* -ErrorAction SilentlyContinue   # esperado: nada
+  Get-FileHash "02-implementacao\C-dolphin\perfis\dolphin3\StateSaves\RUFEMV.s04",
+    "02-implementacao\C-dolphin\perfis\dolphin3\StateSaves\RUFEMV.s05" -Algorithm SHA256
+  # esperado: s04 = 2f8f5ad9… (travessia_m.S04); s05 = 7759d981…
+  & "rf_coop_toolkit\.venv\Scripts\python.exe" -c "import keystone; print('ok')"
+  ```
 - Pipeline já validado em execução real sem intervenção manual pela sessão D
   autônoma `1798708559320863700` (lançador → mecanismo → logging novo →
   verificador endurecido → digest; relatório, §10). A prova humana usa o

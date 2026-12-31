@@ -80,3 +80,34 @@ def test_fluxo_preparar_do_lancador_com_perfil_limpo(tmp_path, monkeypatch):
     assert "Nunchuk/Stick/Up = UP" in wm
     assert (dest / "GameSettings/RUFEMV.ini").is_file()
     assert (dest / "GC").is_dir()
+
+
+def test_mapeamento_de_teclado_da_prova_humana(tmp_path, monkeypatch):
+    """Preparação para a prova humana (rota F): o lançador grava no perfil
+    temporário de cada lado as setas (P1) e I/K/J/L (P2) — o mesmo contrato
+    que `Lado.controles()` usa em modo teclado — limpa os botões (sem
+    interferência cruzada entre jogadores) e preserva uma única âncora
+    "Buttons/A = \\n", que o trecho livre substitui pelo pulso do Wii Remote
+    para reconectar no s04. NUNCA toca o perfil real (PERFIL é o limpo)."""
+    limpo = tmp_path / "perfil_limpo"
+    prep.preparar(limpo)
+    monkeypatch.setattr(jogo, "PERFIL", limpo)
+    esperados = {0: {"Up": "UP", "Down": "DOWN", "Left": "LEFT", "Right": "RIGHT"},
+                 1: {"Up": "I", "Down": "K", "Left": "J", "Right": "L"}}
+    prefixos = ("Buttons/", "D-Pad/", "Triggers/", "C-Stick/", "Nunchuk/Buttons/")
+    for lado, teclas in esperados.items():
+        dest = tmp_path / f"sessao_{lado}"
+        jogo.preparar(dest, lado, False, comandos=jogo.controles(lado, False))
+        wm = (dest / "Config/WiimoteNew.ini").read_text(encoding="utf8")
+        gp = (dest / "Config/GCPadNew.ini").read_text(encoding="utf8")
+        assert "Device = DInput/0/Keyboard Mouse" in wm
+        assert "Device = DInput/0/Keyboard Mouse" in gp
+        for direcao, tecla in teclas.items():
+            assert f"Nunchuk/Stick/{direcao} = {tecla}\n" in wm
+            assert f"Main Stick/{direcao} = {tecla}\n" in gp
+        # Botões sem valor após o "=" (limpeza anti-interferência)…
+        assert wm.count("Buttons/A = \n") == 1  # âncora do pulso A do livre
+        for arquivo in (wm, gp):
+            for linha in arquivo.splitlines():
+                if linha.startswith(prefixos):
+                    assert linha.endswith("= "), linha
