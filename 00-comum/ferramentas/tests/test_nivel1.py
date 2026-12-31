@@ -8,6 +8,35 @@ from verificar_dupla_motion import medir_simultaneos
 from verificar_retorno import verificar, verificar_motion, verificar_pose
 
 
+def test_alinhamento_na_volta_nao_aceita_correcao_tardia():
+    from verificar_retorno import verificar_alinhamento_retorno
+    alvo = [5096., 3., 424.]
+    origem = dict(tipo="origem_retorno", t=1, local=[4924., 3., 424.], remoto=alvo)
+    pos = dict(tipo="conducao_rx", cena=12, t=3, coerente=True, pos=alvo)
+    assert verificar_alinhamento_retorno([origem, pos]) == 0
+    with pytest.raises(ValueError, match="sobreposição"):
+        verificar_alinhamento_retorno([dict(origem, local=alvo), pos])
+    with pytest.raises(ValueError, match="posição inicial"):
+        verificar_alinhamento_retorno([origem, dict(pos, t=2, pos=[5016., 3., 424.]), pos])
+
+
+def test_duas_voltas_compartilham_apenas_instalacao_e_reversao():
+    from verificar_retorno import separar_ciclos
+    registros = [dict(tipo="boot", dois_ciclos=True, pid=10), dict(tipo="delta_inicial"),
+                 dict(tipo="recursos", frame=100), dict(tipo="novo_ciclo", pid=10, frame=100),
+                 dict(tipo="recursos", frame=101), dict(tipo="rollback"),
+                 dict(tipo="rollback_delta"), dict(tipo="fim", pid=10)]
+    a, b = separar_ciclos(registros)
+    assert [x["frame"] for x in a if "frame" in x] == [100]
+    assert [x["frame"] for x in b if "frame" in x] == [101]
+    assert a[:2] == b[:2] and a[-3:] == b[-3:]
+    for invalido in (registros[:3]+registros[4:], registros+registros,
+                     registros[:3]+[dict(registros[3], pid=11)]+registros[4:],
+                     registros[:4]+[dict(registros[4], frame=99)]+registros[5:]):
+        with pytest.raises(ValueError):
+            separar_ciclos(invalido)
+
+
 def test_conducao_exterior_exige_deslocamento_e_angulo_apos_parada():
     from verificar_retorno import verificar_conducao
     def ponto():
@@ -682,6 +711,18 @@ def test_corrida_exige_movimento_real_em_sentidos_opostos():
                   [dict(x, frame=1) for x in rx], [dict(x, mundo="menu") for x in rx]):
         with pytest.raises(ValueError):
             medir_simultaneos(dados)
+
+
+@pytest.mark.parametrize("ativo", [True, False])
+def test_bloco_do_reencontro_exige_pid_estado_e_ator(ativo):
+    from verificar_retorno import conferir_bloco
+    snap = dict(pid=123, estado_slot=2 if ativo else 0,
+                puppet=dict(slot=5, ator=0x929E8CE0, flag_260=int(ativo)))
+    conferir_bloco(snap, 123, ativo)
+    for erro in (dict(pid=456), dict(estado_slot=None), dict(estado_slot=1),
+                 dict(puppet=dict(snap["puppet"], slot=4))):
+        with pytest.raises(ValueError, match="bloco"):
+            conferir_bloco(dict(snap, **erro), 123, ativo)
 
 
 def test_retorno_exige_tres_trechos_estaveis():

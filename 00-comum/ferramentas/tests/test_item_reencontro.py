@@ -172,6 +172,17 @@ def test_origem_parada_exige_tres_avancos_sem_sair_da_tolerancia():
     assert r.parada_confirmada(nova, 18, [0, 0, float("nan")]) == (None, False)
 
 
+def test_corredor_da_segunda_saida_nao_amplia_a_primeira():
+    from ensaio_exterior import faixa_segunda_saida
+    from medir_mundo_s05 import destino_valido
+    for pos in ((-1868.96, 676.56, 1865.80), (-1917.35, 699.57, 1720.08)):
+        assert faixa_segunda_saida(pos)
+        assert not destino_valido(2, pos)
+    for pos in (None, (-1917, 699, 2415), (-1900, 710, 1800), (5000, 4, 434),
+                (float("nan"), 700, 1780)):
+        assert not faixa_segunda_saida(pos)
+
+
 def test_faixa_de_volta_por_lado_sem_ampliar_a_rota_original():
     from concurrent.futures import ThreadPoolExecutor
     import multiprocessing as mp

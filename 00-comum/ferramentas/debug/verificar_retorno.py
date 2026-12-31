@@ -4,6 +4,17 @@ from pathlib import Path
 import json
 
 
+def conferir_bloco(snapshot, pid, ativo):
+    """EV-19. A identidade do bloco deve acompanhar cada mudança de recursos."""
+    estado = snapshot.get("estado_slot")
+    if (type(estado) is not int or estado != (2 if ativo else 0)
+            or snapshot.get("pid") != pid or type(pid) is not int or pid <= 0
+            or snapshot["puppet"].get("slot") != 5
+            or snapshot["puppet"].get("ator") != 0x929E8CE0
+            or snapshot["puppet"].get("flag_260") != int(ativo)):
+        raise ValueError("PID ou bloco do slot 5 divergente")
+
+
 def verificar(registros):
     def unico(tipo):
         registro, = [x for x in registros if x["tipo"] == tipo]
@@ -39,6 +50,10 @@ def verificar(registros):
     if [x["local"] for x in trechos] != [(12, 33), (2, 33), (12, 33)]:
         raise ValueError("ida e volta não comprovadas")
     recuperar = boot.get("recuperar", False)
+    # Os registros históricos anteriores à EV-19a não traziam esses campos.
+    observar_bloco = boot.get("validar_bloco", False) or any(
+        "estado_slot" in x.get("base", {}) or "estado_slot" in x.get("estado", {})
+        for x in registros if x["tipo"] in ("livre", "reconstruido"))
     eventos = [(x["tipo"], x["cena"]) for x in registros
                if x["tipo"] in ("livre", "chamada_restaurada", "reconstruido")]
     esperado = [(tipo, cena) for cena in (2, 12)
@@ -60,6 +75,8 @@ def verificar(registros):
             cena = trecho["local"][0]
             livre, = [x for x in registros if x["tipo"] == "livre" and x["cena"] == cena]
             base = livre["base"]
+            if observar_bloco:
+                conferir_bloco(base, boot["pid"], False)
             if (base["contadores"] != dict(L1=1,L2=1,L3=0)
                     or base["handles"] != trecho["handles"]
                     or base["puppet"]["raiz"] or base["puppet"]["flag_260"]
@@ -70,6 +87,8 @@ def verificar(registros):
             for x in registros:
                 if x["tipo"] == "reconstruido" and x["cena"] == cena:
                     estado = x["estado"]
+                    if observar_bloco:
+                        conferir_bloco(estado, boot["pid"], True)
                     if (int(x["raiz"],16) != ator["raiz"] or estado["frame"] <= frame
                             or estado["contadores"] != trecho["contadores"]
                             or estado["handles"] != trecho["handles"]):
@@ -520,7 +539,56 @@ def verificar_janelas_ciclo(registros):
     return {c: v[-1] for c, v in consumos.items()}
 
 
-def verificar_dupla(lados):
+def separar_ciclos(registros):
+    """Um boot e uma reversão global. Cada trecho mantém os próprios dados de jogo."""
+    def indice(tipo):
+        i, = [n for n, x in enumerate(registros) if x["tipo"] == tipo]
+        return i
+    inicio, meio, fim = indice("delta_inicial"), indice("novo_ciclo"), indice("rollback")
+    if not (indice("boot") == 0 < inicio < meio < fim < indice("rollback_delta")
+            < indice("fim") == len(registros)-1 and registros[0].get("dois_ciclos")
+            and registros[0]["pid"] == registros[meio]["pid"]):
+        raise ValueError("sessão interrompida entre ciclos")
+    quadros = [x["frame"] for x in registros if x["tipo"] in ("recursos", "novo_ciclo")]
+    if any(b < a for a, b in zip(quadros, quadros[1:])):
+        raise ValueError("recuo de quadro entre ciclos")
+    return (registros[:meio]+registros[fim:], registros[:inicio+1]+registros[meio+1:])
+
+
+def verificar_dois_ciclos(lados):
+    pares = [separar_ciclos(r) for r in lados]
+    resultados = []
+    for i in range(2):
+        dupla = [p[i] for p in pares]
+        resultados.append(verificar_dupla(dupla))
+        for registros in dupla:
+            verificar_alinhamento_retorno(registros)
+    return resultados
+
+
+def verificar_alinhamento_retorno(registros):
+    """A primeira posição após a criação deve coincidir com a origem recebida."""
+    import math
+    origem, = [x for x in registros if x["tipo"] == "origem_retorno"]
+    primeira = next((x for x in registros if x["tipo"] == "conducao_rx"
+                     and x["cena"] == 12 and x["coerente"]), None)
+    if primeira is None or primeira["t"] <= origem["t"]:
+        raise ValueError("sem leitura inicial após o retorno")
+    def plano(xyz):
+        if len(xyz) != 3 or not all(map(math.isfinite, xyz)):
+            raise ValueError("posição inválida na volta")
+        return xyz[0], xyz[2]
+    alvo = plano(origem["remoto"])
+    if math.dist(plano(origem["local"]), alvo) < 110:
+        raise ValueError("sobreposição no retorno")
+    erro = math.dist(plano(primeira["pos"]), alvo)
+    if erro > 1:
+        raise ValueError(f"posição inicial divergente na volta: {erro}")
+    return erro
+
+
+def verificar_ciclo_slot5(lados):
+    """Confere liberação, recriação e reversão nos dois destinos, sem avaliar movimento."""
     if len(lados) != 2:
         raise ValueError("faltou um lado")
     pids = set()
@@ -546,6 +614,11 @@ def verificar_dupla(lados):
                 or any(x["etapa"] != etapa for registros in lados for x in registros
                        if x["tipo"] == "encontro" and x["cena"] == cena)):
             raise ValueError("encontro divergente")
+    return resultado
+
+
+def verificar_dupla(lados):
+    resultado = verificar_ciclo_slot5(lados)
     if any(r[0].get("sonda") or any(x["tipo"] == "areas" for x in r) for r in lados):
         verificar_sonda(lados)
     if any(r[0].get("aplicar") for r in lados):

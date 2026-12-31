@@ -14,7 +14,7 @@ import time
 
 RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ / "02-implementacao/C-dolphin/ponte-real"))
-from ensaio_exterior import ROTA, jogo, rede, modo, reconstruir
+from ensaio_exterior import ROTA, jogo, rede, modo, reconstruir, origem_lateral, faixa_segunda_saida
 import mundo_coop
 from camada_leitura import SessaoLeitura, ErroLeitura
 
@@ -58,6 +58,32 @@ def destino_valido(cena, pos):
     return cena == 12 and 4950 < x < 5050 and 0 < y < 10 and 400 < z < 470
 
 
+def rota_ciclos(comandos, lado, repetir):
+    """Separar antes da criação, correr após o reencontro e voltar à porta."""
+    t = "timer(600)*600"
+    def pulso(a, b):
+        return f"clamp(({t}-{a})*40,0,1)*clamp(({b}-{t})*40,0,1)"
+    saida = {k: v.replace("timer(300)*300", t) for k, v in comandos.items()}
+    ida, volta = ("Left", "Right") if lado == 0 else ("Right", "Left")
+    for base in ([195, 390] if repetir else [195]):
+        saida[ida] += "+" + pulso(base, base+1.25) + "+" + pulso(base+17, base+19)
+        if not repetir or base != 195:
+            saida[volta] += "+" + pulso(base+23, base+26.25)
+    if repetir:
+        if lado == 0:
+            saida["Up"] += "+" + pulso(98, 101.2) + "+" + pulso(293, 296.2)
+        # Aproximar da porta só após desarmar a condução. Com os parceiros
+        # parados nas laterais não há colisão no centro da sala.
+        saida[volta] += "+" + (pulso(237, 240.2) if lado == 0 else pulso(243, 245.7))
+        saida["Down"] += "+" + pulso(240.3 if lado == 0 else 245.8, 290)
+        # No segundo exterior a porta fica mais perto. Correr para as
+        # laterais durante a medição, deixando o corredor livre na retomada.
+        saida[volta] += "+" + pulso(311, 314)
+        saida[ida] += "+" + pulso(317, 320)
+        saida["Up"] += "+" + pulso(320.2, 346)
+    return saida
+
+
 class Encontro:
     def __init__(self, ctx):
         self.barreira = ctx.Barrier(2, timeout=10)
@@ -68,9 +94,11 @@ class Encontro:
         self.origens = [ctx.Array("d", 3) for _ in range(2)]
         self.sessoes = [secrets.token_bytes(16) for _ in range(2)]
 
-    def trocar_origem(self, lado, pos, cena=2, *, lateral=False):
+    def trocar_origem(self, lado, pos, cena=2, *, lateral=False, segunda_saida=False):
         from ensaio_exterior import origem_lateral
         def valida(p, i):
+            if segunda_saida:
+                return cena == 2 and not lateral and faixa_segunda_saida(p)
             return (cena == 12 and origem_lateral(p, i)) if lateral else destino_valido(cena, p)
         if not valida(pos, lado):
             self.barreira.abort()
@@ -119,9 +147,12 @@ def main():
     parser.add_argument("--controle-sem-criacao", action="store_true")
     parser.add_argument("--controle-delta-inativo", action="store_true")
     parser.add_argument("--ciclo-combinado", action="store_true")
+    parser.add_argument("--dois-ciclos", action="store_true")
     parser.add_argument("--sem-parada-diagnostica", action="store_true")
     parser.add_argument("--item-reencontro", choices=("medir", "teste"))
     args = parser.parse_args()
+    if args.dois_ciclos and not args.ciclo_combinado:
+        parser.error("duas voltas exigem ciclo combinado")
     if args.item_reencontro and not (args.somente_exterior and args.aplicar_apos_retorno
             and args.sem_cache_instrucoes == "ambos" and not args.conducao_exterior_autorizada):
         parser.error("item requer dupla exterior isolada sem condução")
@@ -194,9 +225,10 @@ def main():
                 print(diagnostico_exterior(registros))
             print(verificar_exterior(lados))
             return
-        from verificar_retorno import verificar_dupla
-        verificar_dupla([list(map(json.loads, (saida/f"mundo{i}.jsonl").read_text().splitlines()))
-                         for i in range(2)])
+        from verificar_retorno import verificar_dupla, verificar_dois_ciclos
+        conferir = verificar_dois_ciclos if args.dois_ciclos else verificar_dupla
+        conferir([list(map(json.loads, (saida/f"mundo{i}.jsonl").read_text().splitlines()))
+                  for i in range(2)])
         print("Ida e volta com recursos e restauracao confirmadas nos dois lados.")
 
 
@@ -233,10 +265,16 @@ def executar(args, saida, lado, canal):
                         comandos["Down"] = comandos["Down"].replace("(109-", f"({fim_ida}-")
                         comandos["Up"] = comandos["Up"].replace("(143-", "(151-")
                         if lado == 0:
-                            comandos["Up"] = comandos["Up"].replace("-118)", "-113)")
+                            comandos["Up"] = comandos["Up"].replace("-118)", "-115)" if args.dois_ciclos else "-113)")
                         t = "timer(300)*300"
                         tecla = "Left" if lado == 0 else "Right"
-                        comandos[tecla] = f"({comandos[tecla]})+clamp(({t}-195)*2,0,1)*clamp((198-{t})*2,0,1)"
+                        if lado == 1:
+                            # EV-19: contornar o parceiro parado em Z=2003 após a condução.
+                            fim_desvio = 128.15 if args.dois_ciclos else 128.5
+                            desvio = f"clamp(({t}-126)*4,0,1)*clamp(({fim_desvio}-{t})*4,0,1)"
+                            comandos["Up"] = f'({comandos["Up"]})*(1-({desvio}))'
+                            comandos[tecla] = f"({comandos[tecla]})+({desvio})"
+                        comandos = rota_ciclos(comandos, lado, args.dois_ciclos)
                 canal.barreira.wait()
         jogo.preparar(Path(tmp), lado, False, comandos=comandos)
         porta_gdb = jogo.porta(socket.SOCK_STREAM) if args.aplicar_apos_retorno or args.controle_sem_criacao else 0
@@ -268,7 +306,7 @@ def executar(args, saida, lado, canal):
                 aplicar=args.aplicar_apos_retorno, somente_exterior=args.somente_exterior,
                 controle_sem_criacao=args.controle_sem_criacao,
                 controle_delta=args.controle_delta_inativo,
-                ciclo=args.ciclo_combinado,
+                ciclo=args.ciclo_combinado, validar_bloco=True, dois_ciclos=args.dois_ciclos,
                 sem_parada=args.sem_parada_diagnostica,
                 sem_cache=sem_cache if args.sem_cache_instrucoes else None,
                 observar_chamada=observar, combinado=args.conducao_exterior_autorizada,
@@ -299,8 +337,14 @@ def executar(args, saida, lado, canal):
             exterior = None
             recuperados = []
             ocupacao = None
-            while time.monotonic() - inicio < (280 if args.ciclo_combinado else 142 if porta_gdb else 113) and proc.poll() is None:
-                if args.ciclo_combinado and time.monotonic()-inicio > 235 and recuperados == [2]:
+            deslocamento = 0
+            parada = None
+            quadros_retorno = set()
+            maximo_z = None
+            while time.monotonic() - inicio < (475 if args.dois_ciclos else 280 if args.ciclo_combinado else 142 if porta_gdb else 113) and proc.poll() is None:
+                if args.dois_ciclos and not recuperados and time.monotonic()-inicio > 125+deslocamento:
+                    raise RuntimeError("janela de separação no exterior encerrada")
+                if args.ciclo_combinado and time.monotonic()-inicio > 221+deslocamento and recuperados == [2]:
                     raise RuntimeError("janela de retorno encerrada sem reencontro")
                 if args.dupla_retorno_autorizada and canal.barreira.broken:
                     raise RuntimeError("par ausente")
@@ -328,8 +372,24 @@ def executar(args, saida, lado, canal):
                     if d.get_pid() != proc.pid:
                         raise RuntimeError("PID divergente")
                     baseline = modo.carregar_baseline(modo.EVID / "baseline_pc00n.json")
-                    backup = modo.aplicar(d, proc.pid, modo.carregar_caves(), jogo.ESTADO, baseline=baseline)
+                    def pausar_saida():
+                        nonlocal aviso_saida
+                        from sonda_reencontro import confirmar_pausa
+                        aviso_saida = confirmar_pausa(rsp, log, lambda: sl.u32(rede.FRAME))
+                        if conducao:
+                            conducao.pausada = True
+                        if proc.poll() is not None or d.get_pid() != proc.pid or sl.u32(rede.CENA) != 12:
+                            raise RuntimeError("origem mudou antes da proteção")
+
+                    aviso_saida = None
+                    backup = modo.aplicar(d, proc.pid, modo.carregar_caves(), jogo.ESTADO, baseline=baseline,
+                                           pausar_antes_de_instalar=pausar_saida if rsp else None)
                     log("protegido", backup=backup.name)
+                    if aviso_saida:
+                        from sonda_reencontro import retomar_janela
+                        retomar_janela(rsp, log, aviso_saida)
+                        if conducao:
+                            conducao.pausada = False
                     if args.item_reencontro == "teste":
                         from item_reencontro import reencontrar
                         pausa_item = reencontrar(proc, d, sl, rsp, saida, canal, lado, log, sintetico=True)
@@ -354,9 +414,54 @@ def executar(args, saida, lado, canal):
                             if sl.u32(rede.FRAME) == frame:
                                 log("estado_ator", frame=frame, cena=cena, estado_254=estado)
                         log("recursos", frame=frame, cena=cena, mapa=mapa[0], **recurso)
+                        if args.dois_ciclos and not deslocamento and recuperados == [2, 12]:
+                            if cena != 12 or recurso["estado5"] != 2:
+                                raise RuntimeError("retorno perdido antes da segunda saída")
+                            quadros_retorno.add(frame)
+                            if len(quadros_retorno) < 5:
+                                continue
+                            canal.barreira.wait()
+                            log("novo_ciclo", pid=proc.pid, frame=frame)
+                            deslocamento = 195
+                            recuperados = []
+                            from sonda_reencontro import banco
+                            conducao.controle = banco.ep.ConducaoDelta(aproximar_s05=True, acompanhar_s05=True,
+                                alinhar_s05=True, recuperar_exterior=args.recuperar_curva_exterior)
+                            exterior = parada = None
+                            maximo_z = None
+                            canal.corridas_rx[lado] = 0
+                            canal.sessoes = [hashlib.sha256(s+b"volta2").digest()[:16] for s in canal.sessoes]
+                            canal.barreira.wait()
+                            continue
+                        lateral = args.ciclo_combinado and cena == 12 and recuperados == [2]
+                        separar_fora = args.dois_ciclos and cena == 2 and not recuperados
+                        segunda_saida = separar_fora and bool(deslocamento)
+                        def na_faixa(p):
+                            if lateral:
+                                return origem_lateral(p, lado)
+                            return faixa_segunda_saida(p) if segunda_saida else destino_valido(cena, p)
+                        if lateral or separar_fora:
+                            from item_reencontro import parada_confirmada
+                            log("aproximacao", frame=frame, cena=cena, pos=pos, ciclo=1+bool(deslocamento),
+                                ticks=m.calendario.ticks)
+                            canal.chegadas[lado] = 0
+                            parada, estavel = parada_confirmada(parada, frame, pos)
+                            if separar_fora:
+                                if not pos or not 1200 < pos[2] < 2500:
+                                    continue
+                                maximo_z = max(maximo_z or pos[2], pos[2])
+                                if lado == 0 and maximo_z-pos[2] < 110:
+                                    continue
+                                if lado == 1 and time.monotonic()-inicio < 106+deslocamento:
+                                    continue
+                            if not estavel or not na_faixa(pos):
+                                continue
+                            canal.chegadas[lado] = time.monotonic()
+                            if not 0 <= time.monotonic()-canal.chegadas[1-lado] < 1:
+                                continue
                         if (args.recuperar_autorizado and backup and exterior and
                                 time.monotonic()-exterior > 2 and
-                                ((cena == 2 and not recuperados and pos and pos[2] > (2380 if porta_gdb else 2200))
+                                (separar_fora or (cena == 2 and not recuperados and pos and pos[2] > (2380 if porta_gdb else 2200))
                                  or (cena == 12 and recuperados == [2]))):
                             if (proc.poll() is not None or d.get_pid() != proc.pid
                                     or recurso["estado5"] or recurso["puppet"]["flag_260"]):
@@ -364,9 +469,11 @@ def executar(args, saida, lado, canal):
                             def confirmar():
                                 def ler_destino():
                                     atual = mundo_coop.ler(sl) or mundo_coop.ler(sl)
+                                    xyz = sl.floats(0x929E48E0+132,3)
                                     if (not atual or (atual.cena, atual.mapa, atual.fase) != (cena,33,7)
                                             or atual.ocupado or atual.contexto != mundo_coop.Contexto.LIVRE
-                                            or not destino_valido(cena, sl.floats(0x929E48E0+132,3))
+                                            or not na_faixa(xyz)
+                                            or ((lateral or separar_fora) and not parada_confirmada(parada, atual.frame, xyz)[1])
                                             or sl.u32(0x804866FC+5*0x34) != 0
                                             or proc.poll() is not None or d.get_pid() != proc.pid):
                                         raise RuntimeError("destino mudou")
@@ -375,7 +482,9 @@ def executar(args, saida, lado, canal):
                                 log("encontro", etapa=len(recuperados)+1, cena=cena)
                                 if args.conducao_exterior_autorizada and (cena == 2 or args.ciclo_combinado):
                                     origem = sl.floats(0x929E48E0+132, 3)
-                                    remoto = canal.trocar_origem(lado, origem, cena)
+                                    remoto = canal.trocar_origem(lado, origem, cena, lateral=lateral, segunda_saida=segunda_saida)
+                                    if (lateral or separar_fora) and (origem[0]-remoto[0])**2+(origem[2]-remoto[2])**2 < 110**2:
+                                        raise RuntimeError("retorno sem separação segura")
                                     ler_destino()
                                     log("origem_exterior" if cena == 2 else "origem_retorno", local=origem, remoto=remoto)
                                     return remoto
@@ -404,6 +513,8 @@ def executar(args, saida, lado, canal):
 
                             raiz = reconstruir(d, lambda tipo, **kw: log(tipo, cena=cena, **kw),
                                         cena=cena, isolado=True,
+                                        lado_retorno=lado if lateral else None,
+                                        segunda_saida=segunda_saida,
                                         observar_espera=observar_espera if args.conducao_exterior_autorizada else None,
                                         confirmar=confirmar if args.dupla_retorno_autorizada else None)
                             if args.dupla_retorno_autorizada:
@@ -422,7 +533,7 @@ def executar(args, saida, lado, canal):
                                           depurgador=d if args.aplicar_apos_retorno else None,
                                           token=secrets.randbelow(0xFFFFFFFE) + 1
                                           if args.aplicar_apos_retorno else None,
-                                          rsp=rsp, prazo=inicio+(267 if cena == 12 and args.ciclo_combinado else 136),
+                                          rsp=rsp, prazo=inicio+deslocamento+(239 if cena == 12 and args.ciclo_combinado else 136),
                                           observar=observar, combinado=conducao)
                                     if args.ciclo_combinado:
                                         from sonda_reencontro import retomar_janela
@@ -462,7 +573,7 @@ def executar(args, saida, lado, canal):
                     exterior = exterior or time.monotonic()
                     if not args.retorno_autorizado and time.monotonic() - exterior > (42 if canal else 23):
                         break
-                if args.retorno_autorizado and time.monotonic()-inicio > (235 if args.ciclo_combinado else 140 if porta_gdb else 107 if args.dupla_retorno_autorizada else 68):
+                if args.retorno_autorizado and time.monotonic()-inicio > (245+deslocamento if args.ciclo_combinado else 140 if porta_gdb else 107 if args.dupla_retorno_autorizada else 68):
                     break
         finally:
             try:

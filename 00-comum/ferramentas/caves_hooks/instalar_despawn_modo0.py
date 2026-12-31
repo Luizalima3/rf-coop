@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import secrets
 import struct
 import sys
 import time
@@ -94,17 +95,38 @@ def ids_do_def(d) -> tuple[int, int, int]:
     return G.ids_do_def(idx, l3, {idx: (v >> 16, v & 0xFFFF)})
 
 
-def ler_estado(d) -> dict:
+ESTADO_SLOT5 = 0x804866FC + SLOT_PUPPET * 0x34
+
+
+def leitor_sessao(d):
+    """Identifica uma sequência de observações da mesma conexão."""
+    sessao = secrets.token_hex(16)
+    pid = d.get_pid()
+
+    def ler():
+        if d.get_pid() != pid:
+            raise Abortado("PID mudou durante a coleta")
+        return ler_estado(d, sessao=sessao)
+    return ler
+
+
+def ler_estado(d, *, sessao=None) -> dict:
     """Uma leitura completa: frame, identidades (u32) e recursos canonicos."""
-    return OWN.ler_snapshot(OWN.SessaoBytes(d), ids_def=ids_do_def(d),
-                            slot_puppet=SLOT_PUPPET, slot_player=SLOT_JOGADOR)
+    pid = d.get_pid()
+    estado = u32(d, ESTADO_SLOT5)
+    snap = OWN.ler_snapshot(OWN.SessaoBytes(d), ids_def=ids_do_def(d),
+                             slot_puppet=SLOT_PUPPET, slot_player=SLOT_JOGADOR)
+    if u32(d, ESTADO_SLOT5) != estado or d.get_pid() != pid:
+        raise Abortado("PID ou estado do slot mudou durante a leitura")
+    return dict(snap, pid=pid, sessao=sessao, estado_slot=estado)
 
 
 def capturar_leituras(d, n: int = 3, intervalo: float = 0.2) -> list[dict]:
     """N leituras reais separadas no tempo (para provar estabilidade)."""
     leituras = []
+    ler = leitor_sessao(d)
     for i in range(n):
-        leituras.append(ler_estado(d))
+        leituras.append(ler())
         if i + 1 < n:
             time.sleep(intervalo)
     return leituras
@@ -118,10 +140,22 @@ def avaliar_guardas(d, *, leituras: list[dict] | None = None,
     `baseline` e um snapshot ANTERIOR (ex.: antes da construcao do puppet).
     """
     if leituras is None:
-        leituras = [ler_estado(d)]
+        leituras = [leitor_sessao(d)()]
+    if not leituras:
+        raise Abortado("sem leituras do slot 5")
     atual = leituras[-1]
     motivos = OWN.avaliar_guardas_estrito(
         leituras, baseline=baseline, vtable_esperada=vtable_esperada)
+
+    pid = d.get_pid()
+    sessao = leituras[0].get("sessao")
+    for leitura in leituras:
+        if leitura.get("pid") != pid or type(leitura.get("pid")) is not int:
+            motivos.append("PID ausente ou divergente")
+        if not isinstance(sessao, str) or not sessao.strip() or leitura.get("sessao") != sessao:
+            motivos.append("sessao ausente ou divergente")
+        if type(leitura.get("estado_slot")) is not int or leitura["estado_slot"] != 2:
+            motivos.append("slot 5 sem estado ativo observado")
 
     puppet, player = atual["puppet"], atual["player"]
     ids_puppet = tuple(puppet.get("ids") or ())
@@ -137,17 +171,20 @@ def avaliar_guardas(d, *, leituras: list[dict] | None = None,
         prova = baseline is not None and not OWN.avaliar_aquisicao(baseline, atual)
         seg = G.avaliar_despawn(
             ids_def=atual["ids_def"], ids_puppet=ids_puppet,
-            contadores={k: (v or 0) for k, v in atual["contadores"].items()},
+            contadores=atual["contadores"],
+            pid=atual.get("pid"), sessao=atual.get("sessao"),
+            pid_esperado=pid, sessao_esperada=sessao, estado_slot=atual.get("estado_slot"),
+            prova_aquisicao={"contadores_baseline": dict(baseline["contadores"])} if prova else None,
             titulares=titulares, ids_player=ids_player, modo=G.MODO_CONTADO,
             aquisicao_comprovada=prova, vivo=vivo, quadro=atual.get("frame"),
             handles=atual.get("handles"))
-        if not seg["permitido"]:
-            motivos.extend(seg["riscos"])
+    if seg["permitido"] is not True:
+        motivos.extend(seg.get("motivos") or seg.get("riscos") or ["guarda central recusou"])
     return {"ids_def": atual["ids_def"], "ids_puppet": ids_puppet,
             "ids_player": ids_player, "vivo": vivo,
             "recursos": atual["recursos"], "contadores": atual["contadores"],
             "handles": atual["handles"], "leituras": len(leituras),
-            "baseline": bool(baseline), "permitido": not motivos,
+            "baseline": bool(baseline), "permitido": seg["permitido"] is True and not motivos,
             "motivos": OWN._sem_repeticao(motivos), "guarda": seg,
             "snapshot": atual}
 
@@ -185,16 +222,22 @@ def _gravar_backup(backup) -> Path:
 
 
 def aplicar(d, pid, caves, savestate: Path, *, baseline: dict | None = None,
-            leituras: list[dict] | None = None, intervalo: float = 0.2) -> Path:
+            leituras: list[dict] | None = None, intervalo: float = 0.2,
+            pausar_antes_de_instalar=None) -> Path:
     preflight(d, caves)
     if not validar_instancia(d, pid)["avancando"]:
         raise Abortado("frame nao avanca")
     if baseline is None:
         raise Abortado("baseline de aquisicao ausente (--baseline)")
     guarda = avaliar_guardas(
-        d, leituras=leituras or capturar_leituras(d, 3, intervalo), baseline=baseline)
+        d, leituras=capturar_leituras(d, 3, intervalo) if leituras is None else leituras, baseline=baseline)
     if not guarda["permitido"]:
         raise Abortado("guardas: " + "; ".join(guarda["motivos"]))
+    if guarda["snapshot"]["pid"] != pid:
+        raise Abortado("PID da coleta diverge do solicitado")
+    if pausar_antes_de_instalar is not None:
+        pausar_antes_de_instalar()
+        preflight(d, caves)
     # link=True mantem o valor publicado na T73 (0x48399C41/0x48399C65). A cave
     # refaz a chamada com `bl` proprio e retorna com `b`, entao o bit de link do
     # site externo e irrelevante na execucao - mas o valor fica identico ao doc.
@@ -207,9 +250,16 @@ def aplicar(d, pid, caves, savestate: Path, *, baseline: dict | None = None,
               "caves": {str(end): dados.hex() for end, dados in caves.items()},
               "escrito": {k: "0x%08X" % v for k, v in escrito.items()},
               "guarda": guarda,
+              "contadores_baseline": dict(baseline["contadores"]),
               "regioes": [_regiao(d, CAVE, CAVE_TAM)] +
                          [_regiao(d, s["endereco"], 4) for s in SITES]}
     caminho = _gravar_backup(backup)
+    # O hash do save e a persistencia do backup podem levar varios quadros.
+    # Recusar antes do bloco de rollback: ainda nao houve escrita no jogo.
+    final = ler_estado(d)
+    campos = ("estado_slot", "puppet", "player", "ids_def", "contadores", "handles")
+    if final["pid"] != pid or any(final[k] != guarda["snapshot"][k] for k in campos):
+        raise Abortado("PID, identidade ou recursos mudaram apos a coleta")
     try:
         for end, dados in caves.items():
             d.write_bytes(end, dados)
@@ -259,6 +309,9 @@ def reverter(d, backup) -> None:
 class _LeituraSomente:
     def __init__(self, sessao):
         self.sessao = sessao
+
+    def get_pid(self):
+        return self.sessao.pid
 
     def read_bytes(self, a, n):
         dados = self.sessao.ler(a, n)

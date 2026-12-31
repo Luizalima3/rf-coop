@@ -247,7 +247,7 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
         canal.barreira.wait()
         print(f"P{lado+1} - Saindo. Nao abra menus. Atravesse a porta e siga para baixo.", flush=True)
         item.pausa.retomar_janela(rsp, log, pausa_casa)
-        leituras = area.amostras_distintas(lambda: modo.ler_estado(d))
+        leituras = area.amostras_distintas(modo.leitor_sessao(d))
         exigir(sl.u32(obj.mao.CENA) == 12, "porta atravessada antes da proteção")
         caminho = modo.aplicar(d, proc.pid, modo.carregar_caves(), jogo.ESTADO,
                                 baseline=modo.carregar_baseline(modo.EVID/"baseline_pc00n.json"),

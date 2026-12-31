@@ -19,6 +19,9 @@ import gerar_despawn_modo0 as GEN  # noqa: E402
 
 
 class MemFalsa:
+    def get_pid(self):
+        return 10832
+
     def __init__(self, mapa=None):
         self.regioes = {a: bytearray(v) for a, v in (mapa or {}).items()}
 
@@ -64,6 +67,7 @@ def mapa_base(site1=None, cave=b"", puppet=True, contadores=(2, 2, 1),
         I.TABELA_L12: u32(0),
         I.POOL: bytes(pool),
         I.OWN.FRAME: u32(frame),
+        I.ESTADO_SLOT5: u32(2 if puppet else 0),
         # Player: ids (0,0,2) como palavras de 32 bits
         P0: u32(0x80363E80),
         P0 + 0x70: u32(0x92A00000),
@@ -100,7 +104,7 @@ def _leituras(mapa, frames=(100, 101, 102)):
     for f in frames:
         m = dict(mapa)
         m[I.OWN.FRAME] = u32(f)
-        out.append(I.ler_estado(MemFalsa(m)))
+        out.append(I.ler_estado(MemFalsa(m), sessao="teste"))
     return out
 
 
@@ -221,6 +225,61 @@ def _aplicar(d, tmp_path, mapa=None, **kwargs):
     return I.aplicar(d, 10832, CAVES, sav, **kwargs)
 
 
+@pytest.mark.parametrize("campo,valor", [
+    ("pid", None), ("pid", 10833), ("sessao", None), ("sessao", "outra"),
+    ("estado_slot", None), ("estado_slot", 0), ("estado_slot", 2.0),
+])
+def test_recusa_amostra_intermediaria_invalida(campo, valor):
+    mapa = mapa_base()
+    leituras = _leituras(mapa)
+    leituras[1][campo] = valor
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=leituras, baseline=_baseline())
+    assert not g["permitido"] and g["motivos"]
+
+
+def test_lotes_independentes_nao_compartilham_sessao():
+    d = MemFalsa(mapa_base())
+    a, b = I.capturar_leituras(d, 2, 0)
+    assert a["sessao"] == b["sessao"] != I.leitor_sessao(d)()["sessao"]
+    assert a["pid"] == d.get_pid() and a["estado_slot"] == 2
+
+
+def test_inconclusivo_sem_riscos_impede_escrita(tmp_path, monkeypatch):
+    d = MemFalsa(mapa_base())
+    monkeypatch.setattr(I, "validar_instancia", lambda d, pid: {"avancando": True})
+    monkeypatch.setattr(I.G, "avaliar_despawn", lambda **kw: {
+        "permitido": False, "riscos": [], "motivos": ["prova inconclusiva"]})
+    monkeypatch.setattr(d, "write_bytes", lambda *args: pytest.fail("escrita indevida"))
+    with pytest.raises(I.Abortado, match="prova inconclusiva"):
+        _aplicar(d, tmp_path)
+
+
+def test_slot_liberado_apos_coleta_impede_escrita(tmp_path, monkeypatch):
+    d = MemFalsa(mapa_base())
+    def gravar(backup):
+        d.regioes[I.ESTADO_SLOT5] = bytearray(u32(0))
+        return tmp_path / "backup.json"
+    monkeypatch.setattr(I, "_gravar_backup", gravar)
+    monkeypatch.setattr(I, "validar_instancia", lambda d, pid: {"avancando": True})
+    monkeypatch.setattr(d, "write_bytes", lambda *args: pytest.fail("escrita indevida"))
+    with pytest.raises(I.Abortado, match="apos a coleta"):
+        _aplicar(d, tmp_path)
+
+
+def test_pausa_revalida_codigo_antes_do_backup(tmp_path, monkeypatch):
+    d = MemFalsa(mapa_base())
+    monkeypatch.setattr(I, "validar_instancia", lambda d, pid: {"avancando": True})
+    monkeypatch.setattr(I, "_gravar_backup", lambda *args: pytest.fail("backup indevido"))
+    monkeypatch.setattr(d, "write_bytes", lambda *args: pytest.fail("escrita indevida"))
+
+    def pausar():
+        d.regioes[I.CAVE][0] = 1
+
+    with pytest.raises(I.Abortado):
+        _aplicar(d, tmp_path, pausar_antes_de_instalar=pausar)
+    assert d.regioes[I.CAVE][0] == 1
+
+
 def test_aplicar_e_reverter(tmp_path, monkeypatch):
     d = MemFalsa(mapa_base())
     antes = {a: bytes(v) for a, v in d.regioes.items()}
@@ -229,7 +288,9 @@ def test_aplicar_e_reverter(tmp_path, monkeypatch):
 
     backup = json.loads(_aplicar(d, tmp_path).read_text())
     assert backup["estrategia"] == "B"
+    assert backup["contadores_baseline"] == _baseline()["contadores"]
     assert backup["guarda"]["permitido"] is True
+    assert backup["guarda"]["guarda"]["permitido"] is True
     assert I.u32(d, I.SITES[0]["endereco"]) == 0x48399C41
     assert I.u32(d, I.SITES[1]["endereco"]) == 0x48399C65
 

@@ -130,7 +130,7 @@ def atravessar(d, pid, rsp, ler, aviso, log, inicio):
     baseline = modo.carregar_baseline(modo.EVID/"baseline_pc00n.json")
     log("liberada", quadro=ler(obj.mao.FRAME))
     pausa.retomar_janela(rsp, log, aviso)
-    leituras = amostras_distintas(lambda: modo.ler_estado(d))
+    leituras = amostras_distintas(modo.leitor_sessao(d))
     log("avancos", quadros=[l["frame"] for l in leituras])
     exigir(ler(obj.mao.CENA) == 12 and time.monotonic()-inicio < 40, "origem tardia")
     caminho = modo.aplicar(d, pid, modo.carregar_caves(), banco.jc.ESTADO,
