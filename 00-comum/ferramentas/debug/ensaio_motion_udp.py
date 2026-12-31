@@ -4,7 +4,7 @@ Nao executa no import. Requer autorizacao de sessao para abrir/fechar a
 copia, instalar motion, publicar na mailbox e reverter com o core pausado.
 """
 import argparse
-from contextlib import ExitStack
+from contextlib import ExitStack, nullcontext
 import hashlib
 import json
 import os
@@ -144,7 +144,7 @@ def reinstalar_delta(d, binario):
     return True
 
 
-def aguardar(proc, porta):
+def aguardar(proc, porta, *, livre=False):
     fim = time.monotonic() + 65
     while proc.poll() is None and time.monotonic() < fim:
         time.sleep(.4)
@@ -157,7 +157,8 @@ def aguardar(proc, porta):
             d = ep.conectar(proc.pid)
         except RuntimeError:
             continue
-        if cave.u32(d, ep.FRAME) == 1502348:
+        if (0 < cave.u32(d, ep.FRAME) < 1502348 and cave.u32(d, ep.CENA) == 12
+                if livre else cave.u32(d, ep.FRAME) == 1502348):
             return d
         d.un_hook()
     raise RuntimeError("s05 pausado indisponivel")
@@ -177,8 +178,20 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
             menu_s05.controles(tmp, dupla.lado, automatico=dupla.corrida,
                                mao=item_casa or getattr(encontro, "mao_movimento", False))
     porta = jc.porta(socket.SOCK_STREAM)
+    livre = getattr(encontro, "livre", False)
+    estado = jc.ESTADO
+    if livre:
+        from travessia_m import S04, preparar_s04
+        estado = jc.ESTADO.with_suffix(".s04")
+        exigir(hashlib.sha256(estado.read_bytes()).hexdigest() == S04, "s04 inesperado")
+        # Reconectar o Wii Remote interrompido no s04 antes da criação.
+        cfg = tmp/"Config"/"WiimoteNew.ini"
+        texto = cfg.read_text(encoding="utf8")
+        exigir("Buttons/A = \n" in texto, "botão A do perfil indisponível")
+        cfg.write_text(texto.replace("Buttons/A = \n",
+            "Buttons/A = (timer(1) > 0.5) * (timer(600)*600 < 7)\n", 1), encoding="utf8")
     cmd = [str(PASTA / "Dolphin.exe"), "-u", str(tmp), "-e", str(PASTA / "roms/RFF_USA.rvz"),
-           "-s", str(jc.ESTADO)]
+           "-s", str(estado)]
     if encontro is not None:
         ultima_pausa = None
         registrar = log
@@ -196,13 +209,17 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
         cmd.extend(["-C", "Dolphin." + opcao])
     proc = subprocess.Popen(cmd)
     if encontro is not None:
-        encontro.limite_rota = time.monotonic()+300
-    d = None
+        encontro.limite_rota = time.monotonic()+(390 if livre else 300)
+    d = conexao = None
     try:
         log("boot", pid=proc.pid, porta=porta)
-        d = aguardar(proc, porta)
+        d = aguardar(proc, porta, livre=livre)
         time.sleep(.3)
-        exigir(cave.u32(d, ep.FRAME) == 1502348 and cave.u32(d, ep.CENA) == 12
+        if livre:
+            conexao = socket.create_connection(("127.0.0.1", porta), 5)
+            d = preparar_s04(d, proc, estado, conexao, encontro, log)
+        from conexao_segura import quadro_inicial
+        exigir(cave.u32(d, ep.FRAME) == quadro_inicial(d) and cave.u32(d, ep.CENA) == 12
                and d.read_bytes(ep.MAPA, 1) == b"!" and cave.validar_puppet(d) == (NPC, [])
                and cave.u32(d, cave.ENTRY) == 0x9421FFE0 and not any(d.read_bytes(cave.AUX, cave.AUX_TAM))
                and not any(d.read_bytes(cave.CAVE, cave.CAVE_TAM)), "preflight s05")
@@ -211,7 +228,7 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
         log("limites", valores=limites)
         exigir(min(limites.values()) > 27, "tabela invalida")
         exigir(not menu or (dupla and dupla.combinado), "menu exige conducao combinada")
-        with socket.create_connection(("127.0.0.1", porta), 5) as rsp, ExitStack() as leituras, ExitStack() as pilha:
+        with (nullcontext(conexao) if conexao else socket.create_connection(("127.0.0.1", porta), 5)) as rsp, ExitStack() as leituras, ExitStack() as pilha:
             rodando = False
             if dupla and dupla.combinado:
                 exigir(d.get_pid() == proc.pid and delta.AUX == cave.AUX == ep.AUX_CONDUCAO
@@ -313,6 +330,20 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                             ponto_chamada(rsp, ativo, log, restaurado=entrada)
                 if dupla:
                     dupla.armar(d, proc, codigo)
+                if livre:
+                    from sonda_reencontro import ponto_chamada, retomar_janela
+                    from medir_eventos_s05 import ler_pausa
+                    import select
+                    ponto_chamada(rsp, True, log)
+                    rodando = True
+                    retomar_janela(rsp, log, ultima_pausa)
+                    exigir(select.select([rsp], [], [], 8)[0], "sem atualização do parceiro")
+                    pc, _ = ler_pausa(rsp, log)
+                    rodando = False
+                    ponto_chamada(rsp, False, log)
+                    exigir(int(pc,16) == mq.CHAMADA, "pausa fora da animação")
+                    for ativo in (True, False):
+                        ponto_chamada(rsp, ativo, log, delta=True)
                 rodando = True
                 rsp.sendall(b"$c#63")
                 exigir(rsp.recv(1) == b"+", "resume")
@@ -388,13 +419,20 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                 continuar_m(proc, d, dupla.leitura_area, rsp, dupla.pasta, encontro, dupla.lado, log, ultima_pausa)
     finally:
         try:
+            if conexao is not None:
+                if (d is not None and proc.poll() is None and d.get_pid() == proc.pid
+                        and getattr(encontro, "def04", None)):
+                    from travessia_m import restaurar_s04
+                    restaurar_s04(d, proc, encontro, log)
             if d is not None:
                 d.un_hook()
         finally:
             if proc.poll() is None:
                 proc.terminate()
                 proc.wait(timeout=10)
-            log("fim", pid=proc.pid, s05_intacto=hashlib.sha256(jc.ESTADO.read_bytes()).hexdigest() == S05)
+            if conexao is not None:
+                conexao.close()
+            log("fim", pid=proc.pid, estado_intacto=hashlib.sha256(estado.read_bytes()).hexdigest() == (S04 if livre else S05), s05_intacto=hashlib.sha256(jc.ESTADO.read_bytes()).hexdigest() == S05)
 
 
 def main():

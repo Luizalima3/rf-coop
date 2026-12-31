@@ -14,6 +14,9 @@ LISTA = 0x804B14FC
 NO = 0x804896D4
 
 
+from conexao_segura import quadro_inicial
+
+
 def conferir(d, pid):
     u = lambda a: delta.u32(d, a)
     if (d.get_pid() != pid or delta.validar_puppet(d) != (NPC, [])
@@ -30,7 +33,7 @@ def conferir(d, pid):
 
 
 def bloquear(d, pid, pasta, log):
-    if delta.u32(d, 0x80570FF4) != 1502348 or delta.u32(d, ALVO) == CANDIDATO:
+    if delta.u32(d, 0x80570FF4) != quadro_inicial(d) or delta.u32(d, ALVO) == CANDIDATO:
         raise RuntimeError("fora da carga inicial ou conversa selecionada")
     identidade = conferir(d, pid)
     anterior = bytes(d.read_bytes(ATIVO, 4))

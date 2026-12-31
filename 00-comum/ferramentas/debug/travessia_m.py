@@ -1,10 +1,144 @@
-"""Modo M livre no s05. Despacho único pela chamada do jogador, sob proteção modo 0."""
+"""Modo M livre no s04. Despacho único pela chamada do jogador, sob proteção modo 0."""
 import json
 import struct
 import time
+import hashlib
+
+S04 = "2f8f5ad91f0c08f9db121f9227de69a02359cd19239270dec51d5ca7b0195fd2"
+CHAMADA_MUNDO = 0x8005E188
+ORIGINAL_MUNDO = 0x8005D53C
 
 
-def rotina(base, original):
+from conexao_segura import Carga04
+
+
+def preparar_s04(d, proc, estado, rsp, canal, log):
+    from ensaio_exterior import modo, spawn, rede, exigir, PLAYER
+    from camada_leitura import SessaoLeitura
+    import instalar_spawn_call_v8 as definicao
+    from medir_eventos_s05 import continuar
+    from sonda_reencontro import confirmar_pausa, retomar_janela
+    pid = proc.pid
+    exigir(hashlib.sha256(estado.read_bytes()).hexdigest() == S04 and d.get_pid() == pid,
+           "estado ou PID divergente")
+    continuar(rsp)
+    sl = SessaoLeitura(pid=pid)
+    try:
+        import mundo_coop as mundo
+        for n in range(150):
+            m = mundo.ler(sl)
+            if n % 20 == 0:
+                log("inicio04", mundo=repr(m), limite=sl.u32(0x8046B7EC),
+                    npc=sl.u32(0x804866FC+7*52), pos=sl.floats(PLAYER+132,3))
+            if m and m.fase == 7 and m.contexto == mundo.Contexto.LIVRE and not m.ocupado:
+                break
+            time.sleep(.1)
+        else:
+            raise RuntimeError("s04 sem controle livre")
+        def pausar():
+            nonlocal aviso
+            aviso = confirmar_pausa(rsp, log, lambda: sl.u32(rede.FRAME))
+            exigir(proc.poll() is None and d.get_pid() == pid and sl.u32(rede.CENA) == 12
+                   and sl.u32(rede.L.POOL) == PLAYER and sl.u32(PLAYER+112) == 0x929FC940,
+                   "origem inválida no s04")
+        aviso = None
+        pausar()
+        import select
+        from medir_eventos_s05 import ler_pausa
+        from sonda_reencontro import ponto_chamada
+        ponto_chamada(rsp, True, log, restaurado=CHAMADA_MUNDO)
+        retomar_janela(rsp, log, aviso)
+        pronto = select.select([rsp], [], [], 95)[0]
+        if not pronto:
+            pausar()
+            ponto_chamada(rsp, False, log, restaurado=CHAMADA_MUNDO)
+            raise RuntimeError("s04 sem atualização nativa apos espera do Wii Remote")
+        avisos = []
+        def receber(tipo, valor):
+            avisos.append(valor)
+            log(tipo, valor=valor)
+        pc, _ = ler_pausa(rsp, receber)
+        aviso = avisos[-1]
+        ponto_chamada(rsp, False, log, restaurado=CHAMADA_MUNDO)
+        exigir(int(pc, 16) == CHAMADA_MUNDO, "pausa inesperada")
+        log("controle04", frame=sl.u32(rede.FRAME))
+        spawn.preflight(d, spawn.gerar_cave())
+        arquivo = definicao.mudar_def_pc00n(d, pid)
+        canal.def04 = json.loads(arquivo.read_text(encoding="utf8"))
+        log("def04", backup=arquivo.name)
+        base = modo.leitor_sessao(d)()
+        log("baseline04", base=base)
+        conferir(base, pid, 0, False)
+        retomar_janela(rsp, log, aviso)
+        arquivo = spawn.aplicar(d, pid, spawn.gerar_cave(), estado, pausar=pausar)
+        canal.spawn04 = json.loads(arquivo.read_text(encoding="utf8"))
+        log("spawn04", backup=arquivo.name)
+        from sonda_reencontro import banco
+        entrada = CHAMADA_MUNDO
+        alvo = banco.delta.CAVE
+        codigo = rotina(alvo, ORIGINAL_MUNDO, criar=True)
+        anterior = sl.ler(entrada, 4)
+        exigir(anterior == struct.pack(">I", modo.codificar_branch(entrada, ORIGINAL_MUNDO, True))
+               and sl.ler(alvo, len(codigo)) == bytes(len(codigo)), "chamada inicial alterada")
+        ramo = modo.codificar_branch(entrada, alvo, True)
+        log("chamada04", endereco=entrada, backup=anterior.hex(), alvo=alvo, vazio=len(codigo))
+        pausado = True
+        try:
+            d.write_bytes(alvo, codigo)
+            exigir(sl.ler(alvo,len(codigo)) == codigo, "rotina inicial divergente")
+            d.write_bytes(entrada, struct.pack(">I", ramo))
+            exigir(sl.u32(entrada) == ramo, "chamada inicial divergente")
+            for ativo in (True,False):
+                ponto_chamada(rsp, ativo, log, restaurado=entrada)
+            pausado = False
+            retomar_janela(rsp, log, aviso)
+            fim = time.monotonic()+12
+            while time.monotonic() < fim:
+                if sl.u32(modo.ESTADO_SLOT5) == 2 and sl.u32(alvo+0x50) == 0:
+                    time.sleep(.6)
+                    break
+                time.sleep(.05)
+        finally:
+            if not pausado:
+                pausar()
+            exigir(proc.poll() is None and d.get_pid() == pid and sl.u32(entrada) == ramo
+                   and not alvo <= int(aviso.split("40:")[1][:8],16) < alvo+len(codigo),
+                   "chamada inicial perdida")
+            d.write_bytes(entrada, anterior)
+            exigir(sl.ler(entrada, 4) == anterior, "reversão da chamada inicial")
+            cmd = sl.u32(alvo+0x50)
+            exigir(sl.ler(alvo,len(codigo)) in (codigo, codigo[:80]+bytes(4)+codigo[84:]), "código divergente")
+            d.write_bytes(alvo, bytes(len(codigo)))
+            exigir(sl.ler(alvo,len(codigo)) == bytes(len(codigo)), "limpeza inicial divergente")
+            for ativo in (True,False):
+                ponto_chamada(rsp, ativo, log, restaurado=entrada)
+            log("chamada04_restaurada", comando=cmd)
+        atual = modo.ler_estado(d)
+        log("criado04", estado=atual)
+        conferir(atual, pid, 0x92A07FC0, True)
+        exigir(not modo.OWN.avaliar_aquisicao(base, atual), "aquisição s04 divergente")
+        canal.referencia04 = base
+        return Carga04(d, base, atual["frame"])
+    finally:
+        sl.fechar()
+
+
+def restaurar_s04(d, proc, canal, log):
+    from ensaio_exterior import spawn, rede, exigir, modo
+    import instalar_spawn_call_v8 as definicao
+    frame = modo.u32(d, rede.FRAME)
+    time.sleep(.25)
+    exigir(frame and modo.u32(d, rede.FRAME) == frame and d.get_pid() == proc.pid
+           and canal.def04["pid"] == proc.pid, "sem pausa final no s04")
+    if getattr(canal, "spawn04", None):
+        exigir(canal.spawn04["pid"] == proc.pid, "PID de criação inválido")
+        spawn.reverter(d, canal.spawn04)
+    # Cópia descartável sempre encerrada ainda pausada, nunca retomar com def restaurado.
+    definicao.restaurar_def(d, canal.def04, permitir_com_ator=True)
+    log("rollback_s04", pid=proc.pid, frame=frame)
+
+
+def rotina(base, original, *, criar=False):
     from keystone import Ks, KS_ARCH_PPC, KS_MODE_32, KS_MODE_BIG_ENDIAN
     # A palavra final é consumida antes da chamada, inclusive em caso de reentrada.
     cmd = base + 0x50
@@ -21,7 +155,8 @@ def rotina(base, original):
         li 10,0
         stw 10,0(9)
         li 3,5
-        bl {0x80073390}
+        {"addi 4,9,4" if criar else ""}
+        bl {0x800A4340 if criar else 0x80073390}
         fim:
         lwz 3,20(1)
         lwz 0,36(1)
@@ -29,10 +164,10 @@ def rotina(base, original):
         addi 1,1,32
         b {original}
     """
-    codigo = bytes(Ks(KS_ARCH_PPC, KS_MODE_32, KS_MODE_BIG_ENDIAN).asm(asm, base)[0])
+    codigo = bytes(Ks(KS_ARCH_PPC, KS_MODE_32 | KS_MODE_BIG_ENDIAN).asm(asm, base)[0])
     if len(codigo) > 0x50:
         raise ValueError("despacho excede a reserva")
-    return codigo.ljust(0x50, b"\0")+struct.pack(">I", 1)
+    return codigo.ljust(0x50, b"\0")+struct.pack(">I", 1)+(struct.pack(">fff",60.,1.,323.) if criar else b"")
 
 
 def conferir(s, pid, raiz, ativo):
@@ -110,3 +245,97 @@ def retirar(proc, d, sl, rsp, pasta, log, aviso, cena, raiz, base_recursos):
     log("retirada_observada", pid=pid, cena=cena, estado=depois)
     conferir(depois, pid, raiz, False)
     return aviso
+
+
+def verificar(dupla):
+    """Exigir separação efetiva, reencontros e reversões na mesma dupla."""
+    from verificar_retorno import conferir_controle_m
+    if len(dupla) != 2:
+        raise ValueError("faltou um lado")
+    pids = set()
+    encontros = {}
+    for lado, eventos in enumerate(dupla):
+        fluxo = iter(eventos)
+        def proximo(tipo):
+            for e in fluxo:
+                if e["tipo"] == tipo:
+                    return e
+            raise ValueError(f"P{lado+1} sem {tipo}")
+
+        pid = proximo("boot")["pid"]
+        if not pid or pid in pids:
+            raise ValueError("PID inválido ou repetido")
+        pids.add(pid)
+        base = proximo("baseline04")["base"]
+        criado = proximo("criado04")["estado"]
+        if base["pid"] != pid or criado["pid"] != pid or base["frame"] >= criado["frame"]:
+            raise ValueError("procedência divergente")
+        proximo("rollback_ok")
+        proximo("protegido")
+        for etapa, cena in enumerate((12, 2, 12)):
+            for tipo in ("retirada_backup", "retirada_restaurada", "retirada_observada"):
+                evento = proximo(tipo)
+                if evento["pid"] != pid or evento["cena"] != cena:
+                    raise ValueError("retirada divergente")
+            conferir(evento["estado"], pid, 0, False)
+            if etapa == 2:
+                break
+            separado = proximo("separados")
+            if (separado["etapa"] != etapa+1 or separado["estado"] or
+                    {separado["local"], separado["par"]} != {12, 2}):
+                raise ValueError("separação não demonstrada")
+            if etapa == 0:
+                horas = proximo("relogios_proximos")
+                if abs(horas["local"] - horas["remoto"]) > 3:
+                    raise ValueError("horários divergentes")
+            destino = 2 if etapa == 0 else 12
+            ativo = proximo("par_ativo")
+            if ativo["cena"] != destino or not ativo["alinhado"]:
+                raise ValueError("reencontro fora de área")
+            encontros[lado, destino] = ativo
+            if proximo("controle_restaurado")["etapa"] != etapa+1:
+                raise ValueError("controle não restaurado")
+            conferir_controle_m(eventos, etapa+1, saida_em_movimento=(
+                    etapa+1 == 1 and any(e["tipo"] == "fim_livre" and e["etapa"] == 1 for e in eventos)))
+        if not any(e["tipo"] == "reversao" and e["origem"] == "saida_m" for e in fluxo):
+            raise ValueError("saída não restaurada")
+        if proximo("rollback_s04")["pid"] != pid:
+            raise ValueError("restauração de outra cópia")
+        fim = proximo("fim")
+        if fim["pid"] != pid or not fim["estado_intacto"] or not fim["s05_intacto"]:
+            raise ValueError("estado final divergente")
+    for (lado, cena), evento in encontros.items():
+        from math import dist
+        if not dist(evento["parceiro"], encontros[1-lado, cena]["local"]) <= 40:
+            raise ValueError("posição divergente após reencontro")
+
+
+def alinhar_hora(canal, lado, ler, rsp, sl, log):
+    """Esperar o jogador atrasado sem alterar a hora nem atravessar o dia."""
+    from sonda_reencontro import confirmar_pausa, retomar_janela
+    from ensaio_exterior import exigir, rede
+    fim = min(canal.limite_rota, time.monotonic()+80)
+    aviso = None
+    try:
+        while True:
+            mundo = ler()
+            exigir(mundo and mundo.cena == 2 and not canal.cancelar.is_set()
+                   and time.monotonic() < fim, "espera do relógio interrompida")
+            local = mundo.calendario.ticks
+            canal.etapas[lado][:] = [1, 2, local, time.monotonic_ns()]
+            canal.barreira.wait()
+            etapa, cena, remoto, _ = canal.etapas[1-lado][:]
+            canal.barreira.wait()
+            exigir((etapa,cena) == (1,2) and local//43200 == remoto//43200,
+                   "data ou destino divergente")
+            if abs(local-remoto) <= 3:
+                log("relogios_proximos", local=local, remoto=remoto)
+                break
+            if local > remoto and not aviso:
+                log("espera_relogio", local=local, remoto=remoto)
+                aviso = confirmar_pausa(rsp, log, lambda: sl.u32(rede.FRAME))
+            time.sleep(.08)
+    finally:
+        if aviso:
+            retomar_janela(rsp, log, aviso)
+    canal.barreira.wait()

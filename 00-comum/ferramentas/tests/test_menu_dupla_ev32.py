@@ -105,8 +105,11 @@ def test_lancador_oferece_s_m_r_l_n_sem_injecao():
     texto = (RAIZ / "02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd").read_text()
     assert "choice /C SMRLN" in texto
     # S sem flag; M menu; R menu+relógio; L nível 1 manual sem menus; N cancela.
-    assert texto.count("--menu-nativo") == 6
-    assert "choice /C NSVRI " in texto
+    assert texto.count("--menu-nativo") == 7
+    assert "choice /C NSVRIF " in texto
+    assert 'if errorlevel 7 goto fim' in texto
+    assert 'if errorlevel 6 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --livre-m"' in texto
+    assert texto.count("--livre-m") == 1
     assert 'if errorlevel 5 set "MENU_ARG=--menu-nativo --item-casa"' in texto
     assert texto.count("--item-retorno") == 1
     assert 'if errorlevel 4 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --item-retorno --mao-movimento"' in texto

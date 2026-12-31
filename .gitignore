@@ -245,3 +245,6 @@ Thumbs.db
 /parser.out
 /yacctab.py
 .kilo/
+
+# Backups locais por processo da travessia M
+/00-comum/evidencias/t114b/*/retirada_*.json

@@ -640,8 +640,8 @@ def verificar_dupla(lados):
     return resultado
 
 
-def conferir_controle_m(registros, etapa=1):
-    """EV-135. O movimento precisa chegar ao ator e terminar em repouso."""
+def conferir_controle_m(registros, etapa=1, *, saida_em_movimento=False):
+    """EV-135 exige parada final. Em F a aproximação seguinte pode interromper outra corrida."""
     import math
     cena = {1: 2, 2: 12}[etapa]
     dados = [dict(x, t=x["tempo"]) if "t" not in x and "tempo" in x else x for x in registros]
@@ -651,6 +651,7 @@ def conferir_controle_m(registros, etapa=1):
             resultado["erro_xz"] > 40 or resultado["erro_graus"] > 5):
         raise ValueError(f"movimento divergente na etapa {etapa}: {resultado}")
     repouso = set()
+    parada_completa = 0
     corrida = None
     restaurado = False
     for x in dados:
@@ -668,12 +669,23 @@ def conferir_controle_m(registros, etapa=1):
               and x.get("eco") and x.get("produtor") and x["seq_consumida"] == x["seq"]
               and x["npc"] == x["motion"] == 0):
             repouso.add(x["frame"])
-    if not restaurado or len(repouso) < 3:
+            parada_completa = max(parada_completa, len(repouso))
+    # A última corrida de F leva à porta. Exigir o ciclo completo anterior e
+    # confirmação da retirada, mantendo todas as corridas na medição de erro.
+    if saida_em_movimento:
+        if etapa != 1 or not any(e["tipo"] == "fim_livre" and e["etapa"] == 1 for e in dados):
+            raise ValueError("saída livre não registrada")
+        if not any(e["tipo"] == "retirada_observada" and e["cena"] == 2
+                   and e["estado"]["estado_slot"] == 0 for e in dados):
+            raise ValueError("retirada não confirmada")
+    else:
+        parada_completa = len(repouso)
+    if not restaurado or parada_completa < 3:
         raise ValueError("sem repouso ou restauração do controle")
     fontes = {x["seq"]: x["xyz"] for x in dados if x["tipo"] == "sonda_rx" and x["etapa"] == etapa}
     erros = [math.dist(x["pos"][::2], fontes[x["seq"]][::2]) for x in dados
              if x["tipo"] == "conducao_rx" and x["cena"] == cena and x["coerente"]]
-    return dict(resultado, repouso=len(repouso), erro_inicial=erros[0],
+    return dict(resultado, repouso=parada_completa, erro_inicial=erros[0],
                 erro_maximo=max(erros), erro_final=erros[-1])
 
 

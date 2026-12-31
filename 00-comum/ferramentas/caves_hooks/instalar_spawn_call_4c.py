@@ -182,10 +182,13 @@ def _regiao_do_backup(backup: dict, endereco: int) -> dict:
     raise Abortado("backup sem a regiao 0x%08X" % endereco)
 
 
-def aplicar(d, pid: int, cave: bytes, savestate: Path) -> Path:
+def aplicar(d, pid: int, cave: bytes, savestate: Path, *, pausar=None) -> Path:
     preflight(d, cave)
     if not validar_instancia(d, pid)["avancando"]:
         raise Abortado("frame nao avanca em 1 s (dolphin pausado?)")
+    if pausar is not None:
+        pausar()
+        preflight(d, cave)
     backup = {"versao": VERSAO_BACKUP, "pid": pid,
               "timestamp": datetime.now().isoformat(timespec="seconds"),
               "savestate": {"caminho": str(savestate),

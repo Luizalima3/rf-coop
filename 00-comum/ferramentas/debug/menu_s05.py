@@ -10,6 +10,9 @@ LEGADO = bytes.fromhex("48314a18")
 NATIVO = bytes.fromhex("4bf70f65")
 
 
+from conexao_segura import quadro_inicial
+
+
 def controles(tmp, lado, automatico=False, *, mao=False):
     abrir, voltar = (("M", "N"), ("U", "O"))[lado]
     if automatico:
@@ -38,7 +41,7 @@ def preparar(d, pid, pasta, log):
         return bytes(d.read_bytes(CHAMADA, 4))
 
     anterior = conferir()
-    if (anterior != LEGADO or d.read_bytes(0x80570FF4, 4) != (1502348).to_bytes(4, "big")
+    if (anterior != LEGADO or d.read_bytes(0x80570FF4, 4) != (quadro_inicial(d)).to_bytes(4, "big")
             or d.read_bytes(0x805706E8, 4) != (12).to_bytes(4, "big")):
         raise RuntimeError("desvio inesperado")
     arquivo = pasta / f"menu_{pid}_{time.time_ns()}.json"

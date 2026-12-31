@@ -31,6 +31,9 @@ VARIANTE_REENCONTRO = {
 }
 
 
+from conexao_segura import quadro_inicial
+
+
 def _variante(codigo):
     return next((k for k, h in VARIANTE_REENCONTRO.items()
                  if hashlib.sha256(codigo).hexdigest() == h), None)
@@ -151,12 +154,12 @@ def instalar(d, pid, codigo, limite, *, token=None, reencontro=None):
         hash_ok = True
         raiz_ok = mot.u32(d, 0x929E8D50) == reencontro[2]
         cena_ok = mot.u32(d, CENA_MUNDO) == reencontro[1]
-        frame_ok = mot.u32(d, 0x80570FF4) > 1502348
+        frame_ok = mot.u32(d, 0x80570FF4) > quadro_inicial(d)
     else:
         hash_ok = hashlib.sha256(codigo).hexdigest() == (SHA_MONITOR if token else SHA)
         raiz_ok = mot.u32(d, 0x929E8D50) == 0x92A07FC0
         cena_ok = True
-        frame_ok = mot.u32(d, 0x80570FF4) == 1502348
+        frame_ok = mot.u32(d, 0x80570FF4) == quadro_inicial(d)
     if (not hash_ok or not raiz_ok or not cena_ok or not frame_ok
             or d.get_pid() != pid or mot.u32(d, CHAMADA) != ORIGINAL
             or mot.u32(d, mot.ENTRY) != 0x9421FFE0 or limite != 128

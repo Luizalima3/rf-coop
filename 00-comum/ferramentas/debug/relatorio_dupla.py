@@ -12,6 +12,14 @@ ESTADOS_MAO = ("mão vazia", "item 127", "leitura incerta", "retirada em andamen
 
 def aviso(lado, tipo, campos):
     jogador = f"P{lado+1}"
+    if tipo == "separados":
+        return f"{jogador} | Áreas diferentes. Parceiro ausente até o reencontro."
+    if tipo == "espera_relogio":
+        return f"{jogador} | Aguarde parado até os relógios coincidirem."
+    if tipo == "relogios_proximos":
+        return f"{jogador} | Horários compatíveis. Aguarde a criação do parceiro."
+    if tipo == "retirada_observada" and campos["estado"]["estado_slot"] == 0:
+        return f"{jogador} | Parceiro retirado."
     if tipo == "mao_parceiro_casa":
         return f"{jogador} | Recebido de P{2-lado} antes da porta | {ESTADOS_MAO[campos['valor']]}"
     if tipo == "mao_casa":
@@ -248,6 +256,13 @@ def resumo(logs):
     linhas = ["Resumo da dupla local"]
     faltam = []
     for lado, log in enumerate(logs):
+        if any(e["tipo"] == "baseline04" for e in log):
+            retiradas = sum(e["tipo"] == "retirada_observada" and
+                            e["estado"]["estado_slot"] == 0 for e in log)
+            destinos = ["exterior" if e["cena"] == 2 else "casa"
+                        for e in log if e["tipo"] == "par_ativo"]
+            linhas.append(f"P{lado+1} | Retiradas {retiradas} | Reencontros " +
+                          (", ".join(destinos) or "nenhum"))
         aberturas = 0
         aberto = False
         for x in log:
@@ -296,7 +311,8 @@ def resumo(logs):
                 continue
             from verificar_retorno import conferir_controle_m
             try:
-                valores = conferir_controle_m(log, etapa)
+                valores = conferir_controle_m(log, etapa, saida_em_movimento=(
+                    etapa == 1 and any(e["tipo"] == "fim_livre" and e["etapa"] == 1 for e in log)))
             except (KeyError, ValueError, TypeError) as erro:
                 linhas.append(f"P{i+1} | {local} | Controle restaurado. Movimento sem confirmação ({erro}).")
             else:

@@ -130,6 +130,16 @@ def test_controle_m_exige_pose_movimento_repouso_e_reversao():
                             eco=True, valido=1, pose=str(frame), fase=frame))
     fim = dict(tipo="controle_restaurado", etapa=1, cena=2)
     assert conferir_controle_m(eventos+[fim])["repouso"] == 3
+    # A aproximação da porta inicia outra corrida após o ciclo medido.
+    porta = [dict(eventos[-1], frame=10, motion=12, npc=12),
+             dict(tipo="fim_livre", etapa=1), fim,
+             dict(tipo="retirada_observada", cena=2, estado={"estado_slot": 0})]
+    assert conferir_controle_m(eventos+porta, saida_em_movimento=True)["repouso"] == 3
+    with pytest.raises(ValueError):
+        conferir_controle_m(eventos+porta)
+    for invalido in (eventos+porta[:-1], eventos[:-3]+porta, eventos+porta[2:]):
+        with pytest.raises(ValueError):
+            conferir_controle_m(invalido, saida_em_movimento=True)
     for invalido in (eventos, eventos[:-3]+[fim], eventos+[dict(fim, etapa=2)]):
         with pytest.raises(ValueError):
             conferir_controle_m(invalido)

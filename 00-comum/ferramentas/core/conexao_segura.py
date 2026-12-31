@@ -49,3 +49,21 @@ def validar_instancia(d, pid: int, amostras: int = 4, intervalo: float = 0.25) -
     validos = [f for f in frames if f is not None]
     avancando = len(validos) >= 2 and len(set(validos)) > 1
     return {"pid": pid, "frames": frames, "avancando": avancando}
+
+
+class Carga04:
+    """Vínculo local com a construção observada. Não altera leituras do emulador."""
+    def __init__(self, d, referencia, quadro):
+        self.motor, self.referencia, self.quadro = d, referencia, quadro
+
+    def __getattr__(self, nome):
+        return getattr(self.motor, nome)
+
+    def inicio(self):
+        if self.get_pid() != self.referencia["pid"] or self.quadro <= self.referencia["frame"]:
+            raise RuntimeError("carga do s04 divergente")
+        return self.quadro
+
+
+def quadro_inicial(d):
+    return d.inicio() if isinstance(d, Carga04) else 1502348

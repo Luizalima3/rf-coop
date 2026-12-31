@@ -2,10 +2,10 @@
 setlocal
 pushd "%~dp0..\..\.." || exit /b 1
 title RF-Coop - Dupla local experimental
-echo RF-Coop  /  Casa s05  /  72 segundos (120 nos modos M/R; 150 no modo L)
+echo RF-Coop  /  Casa s05 ou s04 em M-F  /  72 s na casa, 120 s em M/R, 150 s em L
 echo.
 echo Jogador 1: setas       Jogador 2: I J K L
-echo Aguarde os dois avisos "pronto". Evite a porta fora da prova de reencontro.
+echo Aguarde as instrucoes do modo escolhido. Evite a porta fora da prova de reencontro.
 echo Durante transicoes, o parceiro aguarda a estabilizacao dos dois jogos.
 echo Deixe as janelas fecharem sozinhas para restaurar a memoria.
 echo.
@@ -33,15 +33,18 @@ if "%MODO%"=="2" (
     echo Em I, parem antes de abrir o menu e fechem antes do fim da partida.
     echo I e R: botao A da mochila em V para P1 e P para P2.
     echo S, V e R: fechem os menus antes da porta e sigam os avisos de parada.
-    echo No exterior P1 para primeiro. Na volta P1 vai para a esquerda e P2 para a direita.
+    echo No exterior cada jogador para na faixa indicada. Na volta P1 vai para a esquerda e P2 para a direita.
     echo R sincroniza o item em movimento por 35 segundos em cada destino.
-    choice /C NSVRI /N /M "[N] casa / [S] ida / [V] ida e volta / [R] rota com item / [I] item na casa "
-    if errorlevel 6 goto fim
+    echo F usa s04. Afastem-se ao aviso. Ao sair, o parceiro some nos dois jogos.
+    echo F permite uma ida e volta pela porta da casa. Sem menus depois da saida.
+    choice /C NSVRIF /N /M "[N] casa / [S] ida / [V] ida e volta / [R] rota com item / [I] item na casa / [F] livre experimental "
+    if errorlevel 7 goto fim
     if not errorlevel 1 goto fim
     if errorlevel 2 set "MENU_ARG=--menu-nativo --reencontro-m"
     if errorlevel 3 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m"
     if errorlevel 4 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --item-retorno --mao-movimento"
     if errorlevel 5 set "MENU_ARG=--menu-nativo --item-casa"
+    if errorlevel 6 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --livre-m"
 )
 if "%MODO%"=="3" set "MENU_ARG=--menu-nativo --relogio-autorizado"
 if "%MODO%"=="4" set "LEVEL_ARG=--nivel1"

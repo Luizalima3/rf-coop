@@ -179,7 +179,7 @@ def ponto_chamada(rsp, instalar, log, *, delta=False, restaurado=None):
     op = "Z" if instalar else "z"
     endereco = banco.delta.ENTRY if delta else banco.mq.CHAMADA
     if restaurado is not None:
-        if restaurado not in (banco.mq.CHAMADA, *banco.mq.GUARDAS,
+        if restaurado not in (0x8005E188, banco.mq.CHAMADA, *banco.mq.GUARDAS,
                               banco.mq.mot.CAVE+416, banco.mq.mot.CAVE+512):
             raise ValueError("endereco fora da restauracao")
         endereco = restaurado
@@ -525,12 +525,25 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
         if mao:
             import mao_movimento as mm
         with janela as destino:
+            if getattr(canal, "livre", False):
+                limite = time.monotonic()+4
+                while True:
+                    sinal = sinais_execucao(sl, token)
+                    if sinal["eco"] and sinal["produtor"]:
+                        log("animacao_pronta", etapa=etapa, quadro=sinal["produtor"])
+                        break
+                    if time.monotonic() >= limite:
+                        raise RuntimeError("animação sem confirmação após reencontro")
+                    time.sleep(.03)
             canal.barreira.wait()
             tx = recebidos = 0
             if prazo is None:
                 prazo = time.monotonic()+16
 
             fim = time.monotonic() + (min(35, max(0, prazo-time.monotonic())) if depurgador is not None else 16 if cena == 2 else 2)
+            movimento_livre = getattr(canal, "livre", False)
+            if movimento_livre:
+                fim = prazo
             corrida = set()
             repouso = set()
             ultimo_pacote = time.monotonic()
@@ -566,6 +579,13 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
                         or (dados["frame"], dados["cena"], dados["mapa"]) != (m.frame,cena,33)
                         or not math.isfinite(yaw[0]) or abs(yaw[0]) > math.tau+.01):
                     raise RuntimeError("origem de diagnostico divergente")
+                if movimento_livre:
+                    if etapa == 1 and dados["xyz"][2] < 2180:
+                        canal.suspender.set()
+                    if canal.suspender.is_set() or canal.cancelar.is_set() or time.monotonic()+.5 >= fim:
+                        canal.suspender.set()
+                        log("fim_livre", etapa=etapa, pos=dados["xyz"])
+                        break
                 pacote = banco.pc.empacotar_v3(sessao=sessao, jogador=lado, seq=tx,
                             geracao_cena=etapa, geracao_ator=etapa, **dados)
                 pacote += struct.pack(">f", yaw[0])

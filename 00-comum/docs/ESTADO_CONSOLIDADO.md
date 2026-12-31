@@ -1,6 +1,6 @@
 # Estado consolidado do RF-Coop
 
-## Estado atual vigente (fonte única — atualizado em 30/12/2026)
+## Estado atual vigente (fonte única — atualizado em 31/12/2026)
 
 > **Leia este bloco primeiro.** Ele prevalece sobre qualquer registro datado.
 > O histórico completo anterior à reorganização foi preservado em
@@ -10,6 +10,10 @@
 > [ARQUITETURA_E_DECISOES](ARQUITETURA_E_DECISOES.md) ·
 > [PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS](PLANO_MULTIPLAYER_E_CATALOGO_DE_MECANICAS.md) ·
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md) · [INDEX](INDEX.md).
+
+**EV-19d · E4/B3 — M → F experimental (D em dupla automática, P com teclado humano).** O iniciador usa cópias do s04 para observar o slot livre e a aquisição no mesmo PID antes de liberar o controle. A sessão local `1798694480559011400` (5696 e 27140) confirmou separação na ida e na volta, três retiradas em cada jogo, duas recriações por jogador na posição recebida, corrida, parada e restauração. A primeira versão encerrava a condução externa após 35 s. No exterior, a espera da cópia adiantada reduziu a diferença de 45 para 3 frações de minuto sem gravar horário. Erros horizontais medianos P1/P2 de 15,9/19,5 no exterior e 15/37,5 ao voltar, com início e fim em zero. Limites da prova em [EV-19d](MAPA_DE_EVIDENCIAS.md). Não generalizar o slot 5 para outras cenas.
+
+**Como jogar a rota F.** Aguardar o aviso para se afastar. P1 usa as setas e P2 usa I/J/K/L. Fechar os menus antes de se aproximar da saída. Quando um se aproxima, o parceiro é retirado nas duas cópias. Cada um atravessa no próprio ritmo, segue para baixo e para na faixa indicada pelo console. Após o reencontro, subir em direção à casa para voltar. Dentro da casa P1 dá um passo à esquerda e P2 à direita. Aguardar o aviso de movimento antes de andar outra vez. Só uma ida e volta, sem item, menus após a primeira saída ou outras portas. Limites de 120 s por janela de movimento, 128 s por busca de destino e 390 s como referência da rota. Atrasos grandes na volta podem impedir a criação porque o tempo para na casa. A sessão descarta as cópias se as verificações falharem.
 
 **EV-19c · E4/B3 — duas idas e voltas consecutivas no s05 (D, rota automática local).** A sessão `1798678220870173600` completou casa → exterior → casa → exterior → casa nos mesmos PIDs 5632 e 15072. A bancada agora espera os jogadores se afastarem e pararem antes de criar na origem recebida, como na volta do modo M. O erro horizontal da primeira leitura coerente foi zero nas quatro recriações na casa. Na corrida de retorno, medianas P1/P2 de 19,50/19,50 e 18,00/19,50 (limite 40). Todos os oito reencontros individuais confirmaram liberação e aquisição dos recursos. Desvios e condução restaurados, s05 intacto. A segunda saída usa um corredor específico e os comandos automáticos afastam os parceiros da passagem antes do desligamento. Manter `REUTILIZACAO_SLOT5_COMPROVADA = False` fora dessa prova. Ainda falta validar repetição com controle humano, horários divergentes e estabilidade em outras rotas. O rastreio nativo via DAP segue separado.
 

@@ -21,6 +21,9 @@ import relatorio_dupla
 from epoch_bridge import ContinuidadeFonte, EventoFonte, InicioCargaS05
 
 
+from conexao_segura import quadro_inicial
+
+
 def limite_casa(sl, *, antecipar=False):
     """Bloqueia também nos quadros sem pacote de movimento."""
     if sl.u32(ep.CENA) != 12 or sl.ler(ep.MAPA, 1) != b"!":
@@ -106,7 +109,9 @@ class Lado:
     def controles(self):
         if getattr(getattr(self.mundos, "encontro", None), "teste", False):
             def pulso(inicio, fim, ganho=40):
-                t = "timer(300)*300"
+                t = "(timer(600)*600-18)" if getattr(self.mundos.encontro, "livre", False) else "timer(300)*300"
+                if inicio >= 137 and getattr(self.mundos.encontro, "livre", False):
+                    inicio, fim = inicio+28, fim+28
                 return f"clamp(({t}-{inicio})*{ganho},0,1)*clamp(({fim}-{t})*{ganho},0,1)"
             # Saídas escalonadas, correções nas duas paredes e recuo de P1 fora.
             teclas = dict(Down=pulso(11 if self.lado == 0 else 16, 109, 2),
@@ -120,6 +125,15 @@ class Lado:
                 espera = 12 if getattr(self.mundos.encontro, "item_retorno", False) else 0
                 teclas[ida] += "+"+pulso(247, 248.25)+"+"+pulso(262+espera, 264+espera)
                 teclas[volta] += "+"+pulso(269+espera, 270+espera)
+            if getattr(self.mundos.encontro, "livre", False):
+                atraso = 10*self.lado
+                teclas["Right"] = pulso(48+atraso,54.5+atraso)+"+"+pulso(144,146.5)
+                teclas["Left"] = pulso(58+atraso,67+atraso)+"+"+pulso(137,139.5)
+                teclas["Down"] = pulso(11+atraso,109+atraso,2)
+                teclas["Up"] = pulso(115,118.2) if not self.lado else "0"
+                teclas["Up"] += "+"+pulso(177 if self.lado == 0 else 181,211,2)
+                teclas[ida] += "+"+pulso(247,248.25)+"+"+pulso(262,264)
+                teclas[volta] += "+"+pulso(269,270)
             return teclas
         if self.sonda:
             return dict.fromkeys(("Left", "Right", "Up", "Down"), "0")
@@ -168,8 +182,8 @@ class Lado:
         self.d, self.proc, self.codigo = d, proc, codigo
         exigir(d.get_pid() == proc.pid and proc.poll() is None and self.monitor_ok()
                and struct.unpack(">III", d.read_bytes(mq.TOKEN, 12)) == (self.token, 0, 0)
-               and cave.u32(d, ep.FRAME) == 1502348, "carga inicial")
-        self.anterior = 1502348
+               and cave.u32(d, ep.FRAME) == quadro_inicial(d), "carga inicial")
+        self.anterior = quadro_inicial(d)
         self.armando = True
         self.fonte = ContinuidadeFonte(self.ler, proc.pid, self.sessao, self.lado)
         self.armando = False
@@ -184,7 +198,7 @@ class Lado:
         if self.proc.poll() is not None or d.get_pid() != pid or not self.monitor_ok():
             return None
         token, frame, eco = struct.unpack(">III", d.read_bytes(mq.TOKEN, 12))
-        if (token != self.token or eco != token or frame < self.anterior or frame <= 1502348
+        if (token != self.token or eco != token or frame < self.anterior or frame <= quadro_inicial(d)
                 or cave.u32(d, ep.L.POOL) != LOCAL or cave.u32(d, LOCAL) != 0x803500D0
                 or cave.u32(d, LOCAL + 112) != 0x929FC940 or cave.u32(d, ep.CENA) != 12
                 or d.read_bytes(ep.MAPA, 1) != b"!" or cave.u32(d, mq.TOKEN) != token):
@@ -203,6 +217,14 @@ class Lado:
         try:
             self.barreira.wait(45)
             try:
+                if getattr(getattr(self.mundos, "encontro", None), "livre", False):
+                    limite = time.monotonic()+12
+                    while sl.u32(mq.TOKEN+4) <= self.anterior:
+                        exigir(time.monotonic() < limite, "produtor inicial sem avanço")
+                        time.sleep(.04)
+                    self.barreira.wait(20)
+                    if self.lado == 0:
+                        print("Podem se afastar agora. Fechem os menus antes de sair.", flush=True)
                 self.transmitir(sl, log)
             finally:
                 if self.item_casa:
@@ -266,6 +288,7 @@ class Lado:
             self.direcao = DirecaoMaoCasa(self.corrida)
             preparacao = PreparacaoMao(log) if manual else None
             ultimo_quadro = None
+        aguardando_espaco = getattr(encontro, "livre", False)
         transmitir_mao = isinstance(self.direcao, DirecaoMaoCasa)
         if encontro is not None or self.item_casa:
             roteiro = []
@@ -290,7 +313,7 @@ class Lado:
             if avisos and inicio + duracao - time.monotonic() <= avisos[-1]:
                 log("tempo_restante", segundos=avisos.pop(),
                     etapa="nivel1" if self.nivel1 else "menu")
-            if manual and self.parar.is_set():
+            if manual and (self.parar.is_set() or (encontro is not None and encontro.sair.is_set())):
                 break
             if manual:
                 encontro = getattr(self.mundos, "encontro", None)
@@ -298,7 +321,8 @@ class Lado:
                 if motivo:
                     if motivo == "preparar_saida":
                         encontro.sair.set()
-                    self.parar.set()
+                    if motivo != "preparar_saida":
+                        self.parar.set()
                     log(motivo)
                     break
             if self.menu:
@@ -411,6 +435,12 @@ class Lado:
                     x, y, z = msg.xyz
                     alvo = replace(msg, xyz=(x - ep.deslocamento_casa(self.lado), y,
                                              z + distancia))
+                if aguardando_espaco and entrega:
+                    from sonda_reencontro import aguardar_separacao
+                    if pacote is not None:
+                        aguardando_espaco = aguardar_separacao(dados, msg, True)
+                    if aguardando_espaco:
+                        alvo = None
                 self.delta.atualizar(self.d, alvo if entrega else None, casa=(NPC, self.lado),
                                      apos_menu=apos_menu)
                 if entrega:
@@ -523,6 +553,7 @@ def montar_parser():
     parser.add_argument("--corte", action="store_true", help="interromper envio por tres segundos em cada lado")
     parser.add_argument("--menu-nativo", action="store_true", help="corrigir chamada do menu do s05")
     parser.add_argument("--reencontro-m", action="store_true", help="uma ida monitorada ao Distrito Comercial")
+    parser.add_argument("--livre-m", action="store_true")
     parser.add_argument("--mao-movimento", action="store_true")
     parser.add_argument("--item-casa", action="store_true")
     parser.add_argument("--item-retorno", action="store_true", help="prova de item na volta do modo M")
@@ -534,6 +565,8 @@ def montar_parser():
 
 def validar(args):
     """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
+    if getattr(args, "livre_m", False) and (not args.voltar_m or args.item_retorno):
+        raise ValueError("livre exige ida e volta sem item")
     if getattr(args, "item_casa", False) and not (
             args.menu_nativo and args.sem_fala and args.direcao and args.acompanhar
             and not args.relogio_autorizado and not args.reencontro_m):
@@ -593,7 +626,10 @@ def main():
     except ValueError as erro:
         parser.error(str(erro))
     if args.teclado:
-        print("P1: setas | P2: I/J/K/L | Aguarde os dois avisos pronto. Ctrl+C encerra com restauracao.", flush=True)
+        if args.livre_m:
+            print("P1: setas | P2: I/J/K/L | Aguardem o aviso para se afastar. Ctrl+C encerra.", flush=True)
+        else:
+            print("P1: setas | P2: I/J/K/L | Aguarde os dois avisos pronto. Ctrl+C encerra com restauracao.", flush=True)
         if args.menu_nativo:
             print("Menu nativo: P1 M abre / N volta | P2 U abre / O volta.", flush=True)
     pasta = bancada.RAIZ / "00-comum/evidencias/t114b" / str(time.time_ns())
@@ -606,12 +642,17 @@ def main():
     if args.reencontro_m:
         from medir_mundo_s05 import Encontro
         mundos.encontro = Encontro(ctx)
+        mundos.encontro.livre = args.livre_m
+        mundos.encontro.suspender = ctx.Event()
+        mundos.encontro.cenas = ctx.Array("i", 2)
         mundos.encontro.sair = ctx.Event()
         mundos.encontro.teste = args.prova_m_automatica
         mundos.encontro.voltar = args.voltar_m
         mundos.encontro.item_retorno = args.item_retorno
         mundos.encontro.mao_movimento = args.mao_movimento
     parar = ctx.Event() if args.teclado else None
+    if args.livre_m:
+        mundos.encontro.cancelar = parar
     if parar is not None:
         signal.signal(signal.SIGINT, lambda *_: parar.set())
     barreira = ctx.Barrier(2)
@@ -638,7 +679,11 @@ def main():
             logs = [list(map(json.loads, (pasta/f"lado{i}.jsonl").read_text(
                 encoding="utf8").splitlines())) for i in (0, 1)]
             print(verificar(logs))
-        if args.prova_m_automatica:
+        if args.prova_m_automatica and args.livre_m:
+            from travessia_m import verificar
+            verificar([list(map(json.loads, (pasta/f"lado{i}.jsonl").read_text(encoding="utf8").splitlines()))
+                       for i in range(2)])
+        elif args.prova_m_automatica:
             from item_reencontro import conferir_prova_m
             from verificar_retorno import conferir_controle_m
             pids = set()

@@ -6,6 +6,10 @@
 > Estado vigente: [ESTADO_CONSOLIDADO](ESTADO_CONSOLIDADO.md). Visão:
 > [VISAO_DO_PRODUTO](VISAO_DO_PRODUTO.md).
 
+### EV-19d · E4/B3 · transição assíncrona no modo M
+
+O parceiro deve sair de ambas as salas quando alguém cruza a porta e voltar apenas com os dois no mesmo destino. O s05 já contém o ator e não fornece uma leitura anterior à criação no mesmo processo. A alternativa em teste usa o s04, observa o slot livre, cria o ator e mede a aquisição. A remoção ocorre antes da passagem pela porta. Para confirmar o reencontro, exigir em cada PID slot livre durante a separação, mesma cena e data, relógios próximos, origem estável do outro jogador, recursos válidos, movimento após a criação e reversão verificada. Se a espera ou a identidade falhar, cancelar a criação, restaurar e encerrar as cópias. Não extrapolar para outras portas.
+
 ## 1. Linha do tempo (histórico reconstruído a partir de commits, relatórios e evidências)
 
 ```mermaid
