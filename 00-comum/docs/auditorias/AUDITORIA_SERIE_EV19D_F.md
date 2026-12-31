@@ -1,0 +1,94 @@
+# Auditoria da série EV-19d-F — 31/12/2026
+
+> **Escopo.** Auditoria offline (somente leitura) da série **EV-19d-F**
+> (entregas paralelas `78177844` e `f37a830c`): reproduzir, a partir dos
+> registros brutos locais, as alegações registradas em ESTADO_CONSOLIDADO,
+> MAPA_DE_EVIDENCIAS, ROADMAP e nas fichas `verificacao_f.txt`. Nenhum Dolphin
+> foi executado; nenhum mecanismo de runtime da série foi alterado.
+> **Método:** execução dos próprios pontos de verificação da série
+> (`travessia_m.verificar_partida`, `diagnostico_p2.conferir`/
+> `conferir_corrida`/`conferir_reencontro`) sobre os logs + bateria
+> adversarial nova do portão da ficha. Antecedente:
+> [AUDITORIA_EV19D_OFFLINE](AUDITORIA_EV19D_OFFLINE.md).
+
+## 1. Inventário
+
+Dezoito pastas de sessão em `00-comum/evidencias/t114b/` após a sessão
+autônoma `1798708559320863700`:
+
+- **13 citadas** nos documentos (F1, F3 ×3, F4 ×5, F5, F6 ×3) — todas com
+  `lado0/lado1.jsonl`;
+- **5 intermediárias** (`1798746028528998500`, `1798746131624457700`,
+  `1798746231794244600`, `1798746441242740900`, `1798746536952344200`):
+  ensaios `diagnostico_p2` sem citação documental — **todas rejeitadas pelo
+  próprio portão** (`esperados quatro movimentos separados`); a exclusão das
+  evidência está correta;
+- artefatos: 5 fichas (`verificacao_f.txt`, locais por gitignore), 2
+  `resumo_dupla.txt` (F5 e F6 final) e arquivos `retirada_*.json` em contagem
+  coerente com os fluxos (F5: 6; F6 final: 6; F6 tentativa 1: 2; tentativa 2: 4).
+
+## 2. Reprodução das alegações
+
+| Sessão | Alegação (ESTADO/MAPA/ficha) | Reprodução dos brutos |
+|---|---|---|
+| F1 `…102987205600` | tentativa por teclado sem travessia; P2 parado; ficha salva | recusada como teclado (`P1 sem protegido`) **e** como roteiro (`modo de controle divergente`) ✓ |
+| F3 `…5767282438900` | passou; P2 a 498,2; P1 parado; erro zero | ✓ `498.24`; P1 `0.00`; erro final `0.0` |
+| F3 `…5890696443600` | passou; P2 a 541,8 | ✓ `541.80`; P1 `0.00` |
+| F3 `…6335165403300` | verificação estrita recusou; P1 moveu 9,3; 23 quadros ativos de P2 | ✓ recusada (`P1 não ficou parado`); P1 `9.33`; P2 `23` quadros ativos |
+| F4 `…6776222001400` | controle: P1 deslocado 12,96 (deve recusar) | ✓ recusada (`P1 não ficou parado`); o valor 12,96 não foi recalculado (O4) |
+| F4 `…6858998757700` | sem empurrão, sem prova de afastamento (deve recusar) | ✓ recusada (`sequência de aproximação incompleta`) |
+| F4 `…6954368506100` | falhou no realinhamento do segundo jogo | recusada — **porém em estágio anterior** (O1): `contato visual não atingiu a faixa protegida` |
+| F4 `…7050687849400` | passou; PIDs 28056/25732; P1 0; 42 quadros; aproximação até 94; erro zero | ✓ PIDs ✓; `42` quadros; mínimo `93.99998`; erros `[0.0, 0.0]` |
+| F4 `…7141745745300` | passou; PIDs 14996/23632; 43 quadros; mínimo 94; erro zero | ✓ PIDs ✓; `43` quadros; mínimo `94.00000`; erros `[0.0, 0.0]` |
+| F5 `…7411156754700` | PIDs 14404/15908; contato nas duas cenas: 33/23 quadros ≤100, mínimo 94,00; P1 deslocamento 0; erros após afastamento zero | ✓ `verificar_partida` aceito; cena 2: `33` quadros, mínimo `93.99995`, P1 `0.0`, erros `[0,0]`; cena 12: `23` quadros, mínimo `94.00010`, idem |
+| F6 `…7993041696800` | interrompida por mudança de destino (`destino mudou`) | ✓ recusada (`P1 sem par_ativo`); `RuntimeError('destino mudou')` nos logs, como a ficha |
+| F6 `…8158950200200` | encerramento da animação incompleto | ✓ recusada (`P1 sem controle_restaurado`); erros nos logs coerentes com a ficha |
+| F6 `…8536717239900` | aceita; PIDs 18420/24308; mínimos 90,44/90,43 · 90,65/91,57 · 90,40/90,16; recuo 0,24 (P2 na volta); erros 0/0 · 6,83/0 · 0/6,11 | ✓ `verificar_partida` aceito; **as seis métricas reproduzidas ao detalhe**, PIDs da ficha ✓ |
+
+Formato novo de evidência confirmado nas sessões F5/F6: `rede` com
+`teste=true`, `manual=true`, `sessao`/`bind`/`peer`; `pid` presente e correto
+em todos os `separados`/`par_ativo`/`controle_restaurado` (o
+`verificar_partida` os exige — portão fechado para registros novos).
+
+## 3. Bateria adversarial nova do `verificar_partida`
+
+Os testes da entrega paralela cobriam mistura de campos, registro parcial e
+console CP1252. Cobertura acrescentada nesta auditoria (arquivo em **97
+testes**): controle positivo sintético aceito nos dois modos coerentes
+(`automatico=True/False` com `teste` igual) e sete recusas — `par_ativo` sem
+`pid`, `separados` com `pid` estranho, `rede` duplicada, `rede` sem `sessao`,
+`rede` sem `bind`, `manual` falso e `bind` igual nos dois lados.
+
+## 4. Observações (não mudam conclusões)
+
+- **O1** — `1798746954368506100`: a rejeição reproduzida dos registros
+  atuais ocorre antes do estágio documentado (faixa de contato, não
+  realinhamento). A sessão de fato falhou; a atribuição de estágio pode
+  refletir a versão do código durante o desenvolvimento. Parêntese
+  acrescentado ao MAPA.
+- **O2** — as 5 sessões intermediárias não citadas estão corretamente fora
+  das evidências (rejeitadas pelo próprio portão).
+- **O3** — o cabeçalho da ficha F1 tem a seta corrompida (`M  F`): é o artefato
+  CP1252 já documentado na época e corrigido depois; consistente.
+- **O4** — o valor "12,96" do controle F4 não foi recalculado isoladamente
+  (a recusa foi confirmada; o métrica sai do mesmo `avaliar` que recusou).
+- **O5** — `verificar_partida` usa acesso bruto (`e["tipo"]`): chamada direta
+  com evento malformado lança `KeyError`. No fluxo do lançador,
+  `fechar_partida` captura qualquer exceção e a registra na ficha sem falhar —
+  mesma classe do residual L3 do `verificar` (amostras de movimento).
+- **O6** — os limiares do `MovimentoCasa` (F2) estão cobertos por testes
+  unitários da própria entrega e pelas linhas de casa nas fichas; não foram
+  reexecutados aqui (sem informação nova a extrair dos brutos).
+
+## 5. Classificação e estado
+
+- A reprodução é classe **C** (offline, somente leitura). As sessões mantêm a
+  classificação documentada: F4/F5/F6-final são **D** (automáticas); F1 e as
+  tentativas recusadas são ensaios rejeitados; **a prova humana (P) continua
+  pendente** — nada nesta auditoria a substitui, e as fichas reservam campos
+  de observação para os dois operadores.
+- Nenhuma alteração no mecanismo de runtime da série; nenhum Dolphin; nenhum
+  registro bruto modificado (somente leitura + digests derivados já
+  versionados para as sessões anteriores).
+- Suíte completa após a bateria nova: **2.112 passed, 0 failed**
+  (31/12/2026; 97 no arquivo da travessia).

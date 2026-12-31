@@ -9,6 +9,7 @@
 
 - [Prova humana da rota F · EV-19d (preparado, não executado)](planos/PLANO_EV19D_PROVA_HUMANA.md)
 - [Auditoria offline da EV-19d · 31/12/2026](auditorias/AUDITORIA_EV19D_OFFLINE.md)
+- [Auditoria da série EV-19d-F · 31/12/2026](auditorias/AUDITORIA_SERIE_EV19D_F.md)
 - [Cutscenes cooperativas, escolhas e teste do F2](investigacao/CUTSCENES_COOP.md)
 
 - [Distribuição do RF-Coop, referências de mods e proposta de instalação](DISTRIBUICAO_RF_COOP.md)

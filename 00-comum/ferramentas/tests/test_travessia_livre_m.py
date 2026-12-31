@@ -523,6 +523,55 @@ def test_ficha_sem_saida_console_windows(tmp_path, monkeypatch):
     assert "travessia não começou" in buffer.getvalue().decode("cp1252")
 
 
+def _dupla_ficha(automatico=True):
+    """Dupla sintética no formato novo para a ficha: `rede` com sessão/bind/peer
+    e `pid` nos eventos de reencontro (exigência do `verificar_partida`)."""
+    d = _dupla()
+    for lado, registros in enumerate(d):
+        pid = 101 if lado == 0 else 202
+        registros.insert(1, {"tipo": "rede", "tempo": 210833.5, "lado": lado,
+                             "manual": True, "teste": automatico,
+                             "sessao": "dupla-teste", "peer": ["local", 2-lado],
+                             "bind": ["local", 1+lado]})
+        for e in registros:
+            if e["tipo"] in ("separados", "par_ativo", "controle_restaurado"):
+                e["pid"] = pid
+    return d
+
+
+def test_verificar_partida_aceita_dupla_nova_formato():
+    """Controle positivo do portão da ficha: formato novo aceito nos dois modos
+    (roteiro automático e teclado humano), com o `teste` coerente."""
+    rota.verificar_partida(_dupla_ficha(automatico=True), automatico=True)
+    rota.verificar_partida(_dupla_ficha(automatico=False), automatico=False)
+
+
+@pytest.mark.parametrize("mutar,motivo", [
+    pytest.param(lambda d: [e for e in d[1] if e["tipo"] == "par_ativo"][0].pop("pid"),
+                 "PID confirmado", id="par-ativo-sem-pid"),
+    pytest.param(lambda d: [e for e in d[0] if e["tipo"] == "separados"][0].update(pid=999),
+                 "PID confirmado", id="separados-com-pid-estranho"),
+    pytest.param(lambda d: d[1].append(dict(next(e for e in d[1] if e["tipo"] == "rede"))),
+                 "única", id="rede-duplicada"),
+    pytest.param(lambda d: next(e for e in d[1] if e["tipo"] == "rede").pop("sessao"),
+                 "identificação da sessão", id="rede-sem-sessao"),
+    pytest.param(lambda d: next(e for e in d[0] if e["tipo"] == "rede").pop("bind"),
+                 "identificação da sessão", id="rede-sem-bind"),
+    pytest.param(lambda d: next(e for e in d[1] if e["tipo"] == "rede").update(manual=False),
+                 "modo de controle", id="manual-falso"),
+    pytest.param(lambda d: next(e for e in d[1] if e["tipo"] == "rede").update(bind=["local", 1]),
+                 "mesma dupla", id="bind-igual-nos-dois-lados"),
+])
+def test_verificar_partida_rejeita(mutar, motivo):
+    """Bateria adversarial do portão da ficha (auditoria da série F, 31/12):
+    PID obrigatório nos reencontros, `rede` única e com identificação de
+    sessão, modo coerente e bind/peer trocados entre os lados."""
+    d = _dupla_ficha()
+    mutar(d)
+    with pytest.raises(ValueError, match=motivo):
+        rota.verificar_partida(d, automatico=True)
+
+
 def test_diagnostico_analogico_por_quadro():
     m = rota.MovimentoCasa()
     sl = NS(kpad_estado=lambda: {"stick_x_0x60": .5, "stick_y_0x64": 0.0},
