@@ -258,8 +258,11 @@ class Lado:
         seq = 0
         inicio = time.monotonic()
         manual = self.parar is not None
+        # teste=True distingue a rota D (roteiro sintético) da F (teclado humano);
+        # manual vem de --teclado e é obrigatório nas duas rotas M.
+        teste = getattr(getattr(self.mundos, "encontro", None), "teste", False)
         log("rede", lado=self.lado, sessao=self.sessao.hex(), peer=self.peer, manual=manual,
-            alinhado=self.delta.alinhar_s05, item_casa=self.item_casa is not None,
+            teste=teste, alinhado=self.delta.alinhar_s05, item_casa=self.item_casa is not None,
             relogio=self.relogio,
             nivel1=self.nivel1,
             corrida=self.corrida, acompanhar=self.acompanhar, direcao=self.direcao is not None,

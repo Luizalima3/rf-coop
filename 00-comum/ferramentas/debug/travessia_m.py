@@ -248,13 +248,25 @@ def retirar(proc, d, sl, rsp, pasta, log, aviso, cena, raiz, base_recursos):
 
 
 def verificar(dupla):
-    """Exigir separação efetiva, reencontros e reversões na mesma dupla."""
+    """Exigir separação efetiva, reencontros e reversões na mesma dupla.
+
+    Endurecimento offline de 31/12/2026 (classe C): mensagens por lado,
+    unicidade dos eventos singulares e conferência de `pid` quando o registro
+    o traz — registros anteriores (sem esses campos) não são afetados.
+    """
     from verificar_retorno import conferir_controle_m
     if len(dupla) != 2:
         raise ValueError("faltou um lado")
     pids = set()
     encontros = {}
+    singulares = ("boot", "baseline04", "criado04", "rollback_ok", "protegido",
+                  "reversao", "rollback_s04", "fim")
     for lado, eventos in enumerate(dupla):
+        prefixo = f"P{lado+1}: "
+
+        def recusar(motivo):
+            raise ValueError(prefixo + motivo)
+
         fluxo = iter(eventos)
         def proximo(tipo):
             for e in fluxo:
@@ -262,52 +274,66 @@ def verificar(dupla):
                     return e
             raise ValueError(f"P{lado+1} sem {tipo}")
 
+        def mesmo_pid(evento, motivo):
+            if "pid" in evento and evento["pid"] != pid:
+                recusar(motivo)
+
         pid = proximo("boot")["pid"]
         if not pid or pid in pids:
-            raise ValueError("PID inválido ou repetido")
+            recusar("PID inválido ou repetido")
         pids.add(pid)
         base = proximo("baseline04")["base"]
         criado = proximo("criado04")["estado"]
         if base["pid"] != pid or criado["pid"] != pid or base["frame"] >= criado["frame"]:
-            raise ValueError("procedência divergente")
+            recusar("procedência divergente")
         proximo("rollback_ok")
         proximo("protegido")
         for etapa, cena in enumerate((12, 2, 12)):
             for tipo in ("retirada_backup", "retirada_restaurada", "retirada_observada"):
                 evento = proximo(tipo)
                 if evento["pid"] != pid or evento["cena"] != cena:
-                    raise ValueError("retirada divergente")
+                    recusar("retirada divergente")
             conferir(evento["estado"], pid, 0, False)
             if etapa == 2:
                 break
             separado = proximo("separados")
+            mesmo_pid(separado, "separação de outro processo")
             if (separado["etapa"] != etapa+1 or separado["estado"] or
                     {separado["local"], separado["par"]} != {12, 2}):
-                raise ValueError("separação não demonstrada")
+                recusar("separação não demonstrada")
             if etapa == 0:
                 horas = proximo("relogios_proximos")
+                mesmo_pid(horas, "horários de outro processo")
                 if abs(horas["local"] - horas["remoto"]) > 3:
-                    raise ValueError("horários divergentes")
+                    recusar("horários divergentes")
             destino = 2 if etapa == 0 else 12
             ativo = proximo("par_ativo")
+            mesmo_pid(ativo, "reencontro de outro processo")
             if ativo["cena"] != destino or not ativo["alinhado"]:
-                raise ValueError("reencontro fora de área")
+                recusar("reencontro fora de área")
             encontros[lado, destino] = ativo
-            if proximo("controle_restaurado")["etapa"] != etapa+1:
-                raise ValueError("controle não restaurado")
+            controle = proximo("controle_restaurado")
+            mesmo_pid(controle, "controle de outro processo")
+            if controle["etapa"] != etapa+1:
+                recusar("controle não restaurado")
             conferir_controle_m(eventos, etapa+1, saida_em_movimento=(
                     etapa+1 == 1 and any(e["tipo"] == "fim_livre" and e["etapa"] == 1 for e in eventos)))
         if not any(e["tipo"] == "reversao" and e["origem"] == "saida_m" for e in fluxo):
-            raise ValueError("saída não restaurada")
+            recusar("saída não restaurada")
         if proximo("rollback_s04")["pid"] != pid:
-            raise ValueError("restauração de outra cópia")
+            recusar("restauração de outra cópia")
         fim = proximo("fim")
         if fim["pid"] != pid or not fim["estado_intacto"] or not fim["s05_intacto"]:
-            raise ValueError("estado final divergente")
+            recusar("estado final divergente")
+        # Duplicados depois do consumo eram ignorados (L2); agora a sessão cai.
+        for tipo in singulares:
+            n = sum(1 for e in eventos if e["tipo"] == tipo)
+            if n != 1:
+                recusar(f"{tipo} com {n} registros (exigido 1)")
     for (lado, cena), evento in encontros.items():
         from math import dist
         if not dist(evento["parceiro"], encontros[1-lado, cena]["local"]) <= 40:
-            raise ValueError("posição divergente após reencontro")
+            raise ValueError(f"P{lado+1}: posição divergente após reencontro")
 
 
 def alinhar_hora(canal, lado, ler, rsp, sl, log):

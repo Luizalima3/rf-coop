@@ -3,7 +3,10 @@
 Desde a auditoria offline de 31/12/2026 inclui a bateria adversarial do
 `travessia_m.verificar`: controle positivo com dupla sintética, registros
 falsos, incompletos, duplicados e fora de ordem, vínculo de PID e falha em
-um único lado. Nenhuma parte executa o Dolphin ou toca memória de jogo.
+um único lado. O mesmo dia endureceu o verificador (unicidade de singulares,
+lado nas mensagens e `pid` conferido quando presente); os testes abaixo
+cobrem os dois formatos de registro. Nenhuma parte executa o Dolphin ou toca
+memória de jogo.
 """
 import copy
 import json
@@ -310,20 +313,48 @@ def test_verificador_rejeita_fim_falso_antes_do_real():
         rota.verificar(d)
 
 
-def test_lacuna_conhecida_duplicados_apos_consumo():
-    """Limitação L2 da auditoria de 31/12/2026: `verificar` consome cada tipo
-    em sequência e ignora duplicados que aparecem DEPOIS do consumo — um
-    `boot`, `rollback_s04` e `fim` extras com outro PID não barram a sessão.
-    Este teste characteriza o comportamento atual; se o verificador for
-    endurecido, ele deve passar a recusar e este teste precisa ser atualizado.
-    Não é comportamento desejado."""
+@pytest.mark.parametrize("tipo", ["boot", "baseline04", "criado04", "rollback_ok",
+                                  "protegido", "reversao", "rollback_s04", "fim"])
+def test_verificador_rejeita_duplicado_apos_consumo(tipo):
+    """L2, fechada pelo endurecimento de 31/12/2026: duplicados de eventos
+    singulares que aparecem DEPOIS do consumo agora barram a sessão."""
     d = _dupla()
-    d[1] += [
-        {"tipo": "boot", "tempo": 1.0, "pid": 303, "porta": 1},
-        {"tipo": "rollback_s04", "tempo": 2.0, "pid": 303, "frame": 1},
-        {"tipo": "fim", "tempo": 3.0, "pid": 303, "estado_intacto": True,
-         "s05_intacto": True},
-    ]
+    d[1].append({"tipo": tipo, "tempo": 999999.0, "pid": 303, "origem": "outra"})
+    with pytest.raises(ValueError, match="P2"):
+        rota.verificar(d)
+
+
+def test_verificador_ignora_duplicados_de_eventos_comuns():
+    """A unicidade vale só para os singulares; repetições legítimas como
+    `pausa` e `trajeto` (milhares na sessão real) não podem barra a sessão."""
+    d = _dupla()
+    d[0] += [{"tipo": "pausa", "tempo": 1.0, "valor": "x"},
+             {"tipo": "trajeto", "tempo": 2.0, "quadro": 1, "cena": 12,
+              "pos": [0.0, 0.0, 0.0]}]
+    rota.verificar(d)
+
+
+@pytest.mark.parametrize("tipo,cena", [
+    ("separados", None), ("relogios_proximos", None),
+    ("par_ativo", 2), ("controle_restaurado", 2),
+])
+def test_verificador_rejeita_pid_de_outro_processo_quando_presente(tipo, cena):
+    """Checagem retrocompatível: quando o registro traz `pid` (logging novo),
+    ele precisa coincidir com o PID de boot do lado."""
+    d = _dupla()
+    _achar(d[1], tipo, cena=cena)["pid"] = 999
+    with pytest.raises(ValueError, match="P2"):
+        rota.verificar(d)
+
+
+def test_dupla_com_pid_nos_eventos_de_reencontro_e_aceita():
+    """O formato novo de logging (pid em separados/par_ativo/controle_restaurado)
+    passa pelo verificador endurecido."""
+    d = _dupla()
+    for lado, pid in enumerate((101, 202)):
+        for e in d[lado]:
+            if e["tipo"] in ("separados", "par_ativo", "controle_restaurado"):
+                e["pid"] = pid
     rota.verificar(d)
 
 

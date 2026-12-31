@@ -21,10 +21,12 @@ sem depender das sequências automatizadas.
 
 - Suíte offline verde (2.055 passed em 31/12/2026, incluindo a bateria
   adversarial da EV-19d em `tests/test_travessia_livre_m.py`).
-- Limitações conhecidas do verificador aceitas como tal (L1–L5 e M1 no
-  relatório da auditoria): o verificador **não** vincula `par_ativo`/
-  `separados` a PID e os registros não autodeclarão o modo D/F — por isso a
-  anotação manual de PID e do comando executado (§4) é parte da prova.
+- Endurecimento de 31/12/2026 (§9 do relatório da auditoria): o verificador
+  recusa duplicados de eventos singulares, identifica o lado (P1/P2) nas
+  falhas e confere `pid` quando o registro o traz; o logging passa a gravar
+  `pid` em `separados`/`par_ativo`/`controle_restaurado` e `teste` (rota D×F)
+  no evento `rede`. A anotação manual de PID e do comando (§4) segue como
+  redundância, não como única fonte.
 - `REUTILIZACAO_SLOT5_COMPROVADA = False` permanece vigente; a prova não o
   altera.
 - s04 com o hash esperado por `travessia_m.S04`; proteções, backups e planos
@@ -35,7 +37,9 @@ sem depender das sequências automatizadas.
 ## 3. Procedimento
 
 1. Registrar antes de iniciar (em papel ou arquivo local): data, comandos
-   exatos, PIDs observados no console, quem opera qual teclado.
+   exatos, PIDs observados no console, quem opera qual teclado. Os registros
+   da sessão passam a trazer `teste=false` no evento `rede` (rota F humana);
+   conferir isso junto com os PIDs.
 2. Iniciar pelo iniciador `Jogar_Dupla_Local.cmd` → modo **M** → opção
    **F** (`--menu-nativo --reencontro-m --voltar-m --livre-m`, com
    `--teclado` implícito). Não usar outras portas nem repetir a saída.
@@ -67,8 +71,9 @@ retorno, casa):
 - [ ] slot livre durante a separação — o parceiro sumiu **dos dois jogos**;
 - [ ] mesma cena e mesma data; relógios próximos (console/registros);
 - [ ] parceiro recriado na origem recebida (o verificador cruza posições
-      ≤ 40; como L1 não vincula PID, anotar no registro os PIDs do console
-      e a coincidência visual da posição de criação);
+      ≤ 40 e, com o logging novo, confere o `pid` de `par_ativo`; manter a
+      anotação dos PIDs do console e a coincidência visual da posição de
+      criação como redundância);
 - [ ] recursos válidos (bloco 2, contadores 2/2/1) e movimento após a criação;
 - [ ] o teclado responde antes e depois do reencontro, sem atraso perceptível
       nem input fantasma (o parceiro não se move sem comando local);

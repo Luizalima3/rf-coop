@@ -11,7 +11,8 @@
     "verificador": "00-comum/ferramentas/debug/travessia_m.py :: verificar",
     "resultado": "aceito — separacao na ida e na volta, tres retiradas por jogo, duas recriacoes por jogador, controle restaurado nas duas etapas, reversao e rollback_s04 com PID correto, fim integro",
     "reproducao_local": "00-comum/ferramentas: python -m pytest tests/test_travessia_livre_m.py -k reproducao_local (roda apenas onde os registros brutos existem)",
-    "bateria_adversarial": "00-comum/ferramentas/tests/test_travessia_livre_m.py (controle positivo sintético, registros falsos, incompletos, duplicados e fora de ordem, vínculo de PID e falha em um só lado; 59 testes no arquivo, 2.055 na suíte completa)",
+    "bateria_adversarial": "00-comum/ferramentas/tests/test_travessia_livre_m.py (controle positivo sintético, registros falsos, incompletos, duplicados e fora de ordem, vínculo de PID e falha em um só lado; 72 testes no arquivo, 2068 na suíte completa)",
+    "endurecimento_posterior": "31/12/2026, classe C, offline: unicidade dos eventos singulares (fecha L2), mensagens com o lado P1/P2 (fecha L5) e pid conferido quando presente; a sessão aceita foi revalidada após o endurecimento. Logging novo (pid em separados/par_ativo/controle_restaurado; teste em rede) vale para futuras sessões.",
     "relatorio": "00-comum/docs/auditorias/AUDITORIA_EV19D_OFFLINE.md"
   },
   "arquivos": {
@@ -115,14 +116,14 @@
   "autodeclaracao_modo": {
     "constatacao": "o evento rede desta sessao traz manual=true, mas manual vem de --teclado, obrigatorio para --reencontro-m tanto na rota D (prova automatica) quanto na F (teclado humano); nenhum campo registra --prova-m-automatica (roteiro de teclas sinteticas). Os registros brutos nao autodeclarao D ou F.",
     "rotulo_d": "o rotulo 'dupla automatica' vem do registro de execucao (commit a70f356c, 31/12/2026), nao dos logs; e consistente com a espera de relogio registrada apenas em P1 (adiantada, diferenca 45->3, citada no estado consolidado).",
-    "recomendacao": "nas proximas sessoes, registrar o modo (teste/sintetico) no evento rede; mudanca de logging exige nova evidencia."
+    "resolucao": "31/12/2026: o evento rede passou a registrar teste=... (true na rota D com roteiro sintetico, false na rota F com teclado) — vale para novas sessoes; os registros desta sessao continuam sem autodeclaracao."
   },
   "limites_verificador": [
-    "par_ativo, separados, controle_restaurado e relogios_proximos nao registram pid; o vinculo de PID do reencontro depende do arquivamento por lado e da conferencia cruzada de posicoes (limite 40).",
-    "duplicados de eventos que aparecem apos o consumo sao ignorados (characterizacao: test_lacuna_conhecida_duplicados_apos_consumo).",
-    "campo obrigatorio ausente lanca KeyError em vez de ValueError (test_verificador_rejeita_campo_ausente).",
-    "proximidade de relogio e conferida apenas no reencontro de ida (etapa 0); o reencontro de volta nao tem verificacao de relogio no verificar.",
-    "a mensagem de falha de reencontro/posicao nao identifica o lado (P1/P2)."
+    "L1 (histórico nesta sessão): par_ativo, separados, controle_restaurado e relogios_proximos não registram pid; o vínculo do reencontro dependia do arquivamento por lado e da conferência cruzada de posições (limite 40). O verificador passou a conferir pid quando presente e o logging novo o grava nos eventos de reencontro (futuras sessões).",
+    "L2 (fechada em 31/12/2026): duplicados de eventos singulares após o consumo são recusados (unicidade de boot/baseline04/criado04/rollback_ok/protegido/reversao/rollback_s04/fim).",
+    "L3 (aberta): campo obrigatório ausente lança KeyError em vez de ValueError (test_verificador_rejeita_campo_ausente).",
+    "L4 (aberta): proximidade de relógio só é conferida no reencontro de ida (etapa 0); o reencontro de volta não tem verificação de relógio.",
+    "L5 (fechada em 31/12/2026): as mensagens de falha por lado identificam P1/P2."
   ],
   "sessoes_relacionadas": {
     "1798692821372285100": "abortada pelas guardas: titularidade L1/L2/L3 indeterminada sem prova causal de aquisicao.",

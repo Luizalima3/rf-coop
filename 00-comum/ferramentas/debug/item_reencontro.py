@@ -159,7 +159,8 @@ def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False, e
             if {par, canal.cenas[lado]} == {2, 12}:
                 exigir(sl.u32(obj.mao.ESTADO) == 0, "slot ativo em áreas separadas")
                 if not getattr(canal, "separado", False):
-                    log("separados", etapa=etapa, local=canal.cenas[lado], par=par, estado=0)
+                    log("separados", etapa=etapa, pid=proc.pid,
+                        local=canal.cenas[lado], par=par, estado=0)
                     canal.separado = True
         m = ler_destino()
         agora = time.monotonic()
@@ -198,7 +199,7 @@ def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False, e
     raiz = reconstruir(d, log, cena=cena, isolado=True, confirmar=confirmar,
                        lado_retorno=lado if etapa == 2 else None)
     canal.barreira.wait()
-    log("par_ativo", cena=cena, raiz=hex(raiz), alinhado=alinhar,
+    log("par_ativo", cena=cena, raiz=hex(raiz), alinhado=alinhar, pid=proc.pid,
         parceiro=sl.floats(obj.DONO+132, 3), local=pos())
     aviso = item.pausa.confirmar_pausa(rsp, log, lambda: sl.u32(obj.mao.FRAME))
     if getattr(canal, "livre", False):
@@ -245,7 +246,7 @@ def controlar_area(d, sl, rsp, canal, lado, log, aviso, etapa=1):
             canal.pausa_controle = controle.aviso
     exigir(controle.pausada and controle.aviso and all(areas(d).values()),
            "restauração incompleta após condução")
-    log("controle_restaurado", etapa=etapa, cena=cena)
+    log("controle_restaurado", etapa=etapa, cena=cena, pid=d.get_pid())
     return controle.aviso
 
 

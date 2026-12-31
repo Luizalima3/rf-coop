@@ -7,9 +7,11 @@
 > sanitizada, (5) preparação da validação humana sem executá-la.
 >
 > **Não feito, por deliberação:** nenhuma execução no Dolphin, nenhuma leitura
-> ou escrita de memória de jogo, nenhuma alteração em `travessia_m.py`,
-> `item_reencontro.py`, `dupla_motion_s05.py` ou no mecanismo de runtime. Os
-> testes offline não autorizam executar a rotina (regra 9 do AGENTS.md).
+> ou escrita de memória de jogo e nenhuma alteração no mecanismo de runtime
+> (rotinas de escrita, cave, instaladores). Os testes offline não autorizam
+> executar a rotina (regra 9 do AGENTS.md). O §9 registra, como decisão
+> posterior da mesma data, o endurecimento offline do verificador e a mudança
+> de logging para futuras sessões — sem tocar nas rotinas de runtime.
 >
 > Estado vigente: [ESTADO_CONSOLIDADO](../ESTADO_CONSOLIDADO.md) ·
 > Mapa: [MAPA_DE_EVIDENCIAS](../MAPA_DE_EVIDENCIAS.md) ·
@@ -164,3 +166,43 @@ lado. As lacunas encontradas (L1–L5, M1) são de registro e de robustez do
 verificador — nenhuma invalida a demonstração automática, e todas estão
 registradas para decisão. A prova continua **sem controle humano comprovado**:
 essa é a próxima ação do E4, preparada no plano do §7.
+
+## 9. Addendum — endurecimento executado na mesma data (decisão delegada)
+
+Após o §8, a decisão de endurecer o verificador e o logging foi delegada e
+executada offline (novamente sem Dolphin e sem memória de jogo). As linhas
+§2–§5 descrevem o estado **auditado**; este addendum registra o que mudou em
+seguida:
+
+- **Verificador** (`travessia_m.py::verificar`, classe C):
+  - **L2 fechada** — os oito eventos singulares (`boot`, `baseline04`,
+    `criado04`, `rollback_ok`, `protegido`, `reversao`, `rollback_s04`, `fim`)
+    precisam aparecer exatamente uma vez por lado; duplicados após o consumo
+    são recusados. Repetições legítimas (`pausa`, `trajeto` etc.) continuam
+    permitidas.
+  - **L5 fechada** — mensagens de falha por lado identificam P1/P2.
+  - **PID retrocompatível** — `separados`, `relogios_proximos`, `par_ativo` e
+    `controle_restaurado` são conferidos **quando** o registro traz `pid`;
+    registros antigos (incluída a sessão aceita) não são afetados.
+  - **L3 e L4 permanecem** abertas, como registradas no §5.
+- **Logging para futuras sessões** (fecha L1/M1 *apenas* daqui em diante; a
+  sessão aceita não é retroeditável):
+  - `pid` em `separados` e `par_ativo` (`item_reencontro.py`) e em
+    `controle_restaurado`;
+  - `teste` no evento `rede` (`dupla_motion_s05.py`): `true` distingue a rota D
+    (roteiro sintético) da F (teclado humano), que `manual` não distingue.
+- **Revalidação:** a sessão `1798694480559011400` continua **aceita** pelo
+  verificador endurecido (teste `reproducao_local`); o teste de
+  characterização L2 virou teste de recusa parametrizado (8 tipos) e foram
+  adicionados testes de PID presente/ausente e de formato novo.
+  `test_travessia_livre_m.py`: **72 testes**; suíte completa: **2.068 passed,
+  0 failed** (31/12/2026). `py_compile` limpo nos quatro arquivos alterados.
+- **Digest** regenerado com os limites atualizados (L2/L5 fechadas, L1/M1
+  históricas nesta sessão, L3/L4 abertas); hashes dos brutos inalterados.
+- **Documentos:** ESTADO_CONSOLIDADO, MAPA_DE_EVIDENCIAS (linha EV-19d),
+  ROADMAP (seção EV-19d) e o plano de prova humana (§2/§3/§4) refletem o
+  estado pós-endurecimento.
+
+Ressalva: o endurecimento é classe **C (offline)** — prova lógica do
+verificador, não evidência nova no jogo. A sessão aceita continua sustentada
+pelos registros brutos locais + digest com hashes.
