@@ -19,7 +19,7 @@ Para o protótipo offline, consulte [EV-38](investigacao/COLETA_E_INVENTARIO.md)
 - Dois Dolphins locais trocam posição, orientação e pose por UDP. O avatar remoto é um NPC PC00N no slot 5.
 - No s05, a entrada 57 do slot 0 desenha o corpo principal e a 58 contribui para os painéis vermelhos da roupa. Restam detalhes de outros desenhos. A T113 delimitou quatro componentes em +0x29C no jogador e doze em +0x26C no NPC.
 - Slot 7 não está confirmado como jogador. Segundo Player Object suspenso.
-- Travessia pousada → exterior do s05: ensaio automatizado com reconstrução por lado; retorno e repetição segura **não demonstrados**. `REUTILIZACAO_SLOT5_COMPROVADA = False`.
+- Travessia pousada → exterior do s05: retorno e repetição **demonstrados em rota automática** (EV-19b/c); travessia assíncrona M → F em cópias descartáveis do s04 com ficha de verificação e diagnósticos de aproximação/corrida/contato (EV-19d e EV-19d-F..F6, D). Controle humano (P) pendente — plano em `planos/PLANO_EV19D_PROVA_HUMANA.md`. `REUTILIZACAO_SLOT5_COMPROVADA = False` (reuso arbitrário não comprovado; B3).
 - EV-37 registrou a dupla manual e o desvio de 105 unidades. Conferir o alinhamento, as retomadas e o fundo do menu. Para a narrativa, comparar duas capturas marcadas com o observador EV-33 antes de atribuir um ID. Manter o ataque suspenso.
 
 ## Como retomar

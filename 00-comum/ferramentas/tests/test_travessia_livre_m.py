@@ -281,18 +281,31 @@ def test_verificador_rejeita_lado_incompleto(tipo):
         rota.verificar(d)
 
 
-@pytest.mark.parametrize("alvo,campo", [
+@pytest.mark.parametrize("alvo,campo_ausente", [
     (("boot", None), "pid"),
     (("retirada_backup", 12), "cena"),
+    (("retirada_observada", None), "estado"),
+    (("separados", None), "par"),
     (("par_ativo", 2), "alinhado"),
+    (("par_ativo", 2), "parceiro"),
 ])
-def test_verificador_rejeita_campo_ausente(alvo, campo):
-    """Recusa sem graciosidade: campo ausente vira KeyError, não ValueError
-    (limitação L3 da auditoria de 31/12/2026). O essencial é não aceitar."""
+def test_verificador_rejeita_campo_ausente_com_mensagem_padronizada(alvo, campo_ausente):
+    """L3 (fechamento parcial em 31/12/2026): campo ausente recusa com
+    ValueError padronizada, não KeyError/TypeError. Amostras de movimento/
+    condução seguem sob o `conferir_controle_m` compartilhado (relatório §11)."""
     d = _dupla()
     evento = _achar(d[1], alvo[0], cena=alvo[1])
-    del evento[campo]
-    with pytest.raises((KeyError, TypeError, ValueError)):
+    del evento[campo_ausente]
+    with pytest.raises(ValueError, match="campo"):
+        rota.verificar(d)
+
+
+def test_verificador_rejeita_evento_malformado():
+    """Registro que não é objeto (ou sem `tipo`) recusa na varredura inicial,
+    mesmo depois do último evento consumido."""
+    d = _dupla()
+    d[0].append("registro que não é objeto")
+    with pytest.raises(ValueError, match="malformado"):
         rota.verificar(d)
 
 

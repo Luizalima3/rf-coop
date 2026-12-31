@@ -19,10 +19,10 @@ sem depender das sequências automatizadas.
 
 ## 2. Pré-requisitos
 
-- Suíte offline verde: **2.069 passed em 31/12/2026** (73 testes da bateria
-  adversarial da EV-19d em `tests/test_travessia_livre_m.py`, incluindo as
-  reproduções locais das sessões `1798694480559011400` e
-  `1798708559320863700`; histórico das contagens no relatório, §2/§9/§10).
+- Suíte offline verde: **2.104 passed em 31/12/2026** (89 testes no arquivo
+  da travessia: bateria adversarial, reproduções locais das sessões
+  `1798694480559011400` e `1798708559320863700` e os testes da ficha
+  EV-19d-F; histórico das contagens no relatório, §2/§9/§10/§11).
 - Pipeline já validado em execução real sem intervenção manual pela sessão D
   autônoma `1798708559320863700` (lançador → mecanismo → logging novo →
   verificador endurecido → digest; relatório, §10). A prova humana usa o

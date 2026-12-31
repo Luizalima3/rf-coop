@@ -251,3 +251,48 @@ sintético autodeclarado)**, com o verificador endurecido e o logging novo.
   prova humana usará.
 - Testes: 73 no arquivo; suíte completa **2.069 passed, 0 failed**
   (31/12/2026).
+
+## 11. Addendum — L3 parcial e integração com a série EV-19d-F (31/12/2026, tarde)
+
+Continuação offline pedida pelo usuário ("veja o último commit e continue
+dali, sem abrir o Dolphin"). O último commit do repositório ao retomar não
+era mais o §10: duas entregas paralelas (`78177844`, `f37a830c`) construíram
+a série **EV-19d-F** — ficha de verificação (`verificacao_f.txt`, fora do
+Git), `verificar_partida` (vincula registros ao modo efetivamente iniciado:
+`teste` tem de coincidir com a rota chamada, `pid` obrigatório nos reencontros
+para registros novos, sessão/bind/peer trocados entre os lados),
+diagnóstico de movimento na casa (`MovimentoCasa`), `diagnostico_p2.py`
+(aproximação protegida, corrida simultânea, contato) e as sessões F1–F6
+correspondentes. O lançador passou a chamar `fechar_partida` no lugar do
+`verificar` direto. CI de `f37a830c`: verde.
+
+Sobre essa base, esta sessão fez:
+
+- **L3 parcialmente fechada** (`travessia_m.py`, classe C): `_campo` e
+  acessores padronizados no `verificar` — campo ausente agora recusa com
+  `ValueError` identificando registro e campo, em vez de `KeyError`/
+  `TypeError`; evento malformado (não-dict ou sem `tipo`) é recusado na
+  varredura inicial do lado; `conferir` valida a forma do estado da retirada
+  antes dos valores; posição de reencontro não numérica recusa com
+  `ValueError`. **Escopo residual**: amostras de `motion_rx`/`conducao_rx`/
+  `sonda_rx` continuam sob o `conferir_controle_m` compartilhado (usado pela
+  rota M inteira — não alterado); na ficha, `fechar_partida` já captura
+  qualquer exceção e a registra sem falhar.
+- **L4 permanece aberta** (relógio só no reencontro de ida) — decisão de
+  desenho do mecanismo, não do verificador.
+- **Testes**: `test_verificador_rejeita_campo_ausente_com_mensagem_padronizada`
+  (6 casos, recusa estrita) e `test_verificador_rejeita_evento_malformado`;
+  arquivo em **89 testes** (77 desta frente + 12 da série F); suíte completa
+  **2.104 passed, 0 failed** (31/12/2026). As duas reproduções locais
+  (sessões `1798694480559011400` e `1798708559320863700`) continuam aceitas
+  pelo verificador na combinação endurecido + série F.
+- **Digests regenerados** com o estado L3 (hashes dos brutos inalterados,
+  conferidos um a um).
+- **Varredura de consistência documental** (a classe de problema apontada pelo
+  usuário): `INDICE_CONTINUIDADE_IA.md` dizia que retorno/repetição "não
+  demonstrados" (ultrapassado desde EV-19b/c/d) — atualizado; ROADMAP E6
+  citava a suíte "atual" de 1.953 (30/12) — atualizado para 2.104 com a
+  referência anterior datada; contagens de ESTADO/plano alinhadas. Blocos
+  históricos datados (EV-143/144, investigações antigas) mantidos como estão.
+- **Sem alteração** no mecanismo de runtime da série F (aproximação, corrida,
+  contato, ficha) nem nas entregas paralelas; nenhuma execução no Dolphin.

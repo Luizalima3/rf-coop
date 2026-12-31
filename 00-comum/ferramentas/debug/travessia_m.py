@@ -171,15 +171,36 @@ def rotina(base, original, *, criar=False):
     return codigo.ljust(0x50, b"\0")+struct.pack(">I", 1)+(struct.pack(">fff",60.,1.,323.) if criar else b"")
 
 
+def _campo(registro, nome):
+    """L3 (fechamento parcial em 31/12/2026): campo ausente recusa com
+    ValueError em vez de KeyError/TypeError. Não interpreta o valor."""
+    if not isinstance(registro, dict):
+        raise ValueError(f"registro sem campos: {registro!r}")
+    if nome not in registro:
+        raise ValueError(f"registro {registro.get('tipo', '?')!r} sem campo {nome!r}")
+    return registro[nome]
+
+
 def conferir(s, pid, raiz, ativo):
     from ensaio_exterior import VIVO, LIVRE, PUPPET, PLAYER, HANDLES, exigir
-    p = s["puppet"]
+    exigir(isinstance(s, dict), "estado da retirada ausente")
+    for chave in ("pid", "estado_slot", "puppet", "player", "handles",
+                  "ids_def", "contadores"):
+        exigir(chave in s, f"estado incompleto na retirada: sem {chave!r}")
+    p, jogador = s["puppet"], s["player"]
+    for chave in ("ator", "flag_260", "raiz"):
+        exigir(chave in p, f"puppet do estado incompleto: sem {chave!r}")
+    for chave in ("ator", "valida", "raiz"):
+        exigir(chave in jogador, f"player do estado incompleto: sem {chave!r}")
+    if ativo:
+        for chave in ("valida", "classe", "ids"):
+            exigir(chave in p, f"puppet do estado incompleto: sem {chave!r}")
     exigir(s["pid"] == pid and s["estado_slot"] == (2 if ativo else 0)
            and p["ator"] == PUPPET and p["flag_260"] == int(ativo)
            and p["raiz"] == (raiz if ativo else 0)
            and (not ativo or (p["valida"] and p["classe"] == 27 and tuple(p["ids"]) == (0,0,2)))
-           and s["player"]["ator"] == PLAYER and s["player"]["valida"]
-           and s["player"]["raiz"] == 0x929FC940 and s["handles"] == HANDLES
+           and jogador["ator"] == PLAYER and jogador["valida"]
+           and jogador["raiz"] == 0x929FC940 and s["handles"] == HANDLES
            and tuple(s["ids_def"]) == (0,0,2) and s["contadores"] == (VIVO if ativo else LIVRE),
            "identidade ou recursos divergentes na retirada")
 
@@ -252,8 +273,10 @@ def verificar(dupla):
     """Exigir separação efetiva, reencontros e reversões na mesma dupla.
 
     Endurecimento offline de 31/12/2026 (classe C): mensagens por lado,
-    unicidade dos eventos singulares e conferência de `pid` quando o registro
-    o traz — registros anteriores (sem esses campos) não são afetados.
+    unicidade dos eventos singulares, conferência de `pid` quando o registro
+    o traz e recusa padronizada de campos ausentes (L3 parcial — amostras de
+    movimento seguem sob o `conferir_controle_m` compartilhado). Registros
+    anteriores (sem esses campos) não são afetados.
     """
     from verificar_retorno import conferir_controle_m
     if len(dupla) != 2:
@@ -268,6 +291,15 @@ def verificar(dupla):
         def recusar(motivo):
             raise ValueError(prefixo + motivo)
 
+        def campo(registro, nome):
+            try:
+                return _campo(registro, nome)
+            except ValueError as erro:
+                raise ValueError(prefixo + str(erro)) from erro
+
+        for e in eventos:
+            if not isinstance(e, dict) or "tipo" not in e:
+                recusar("evento malformado no registro")
         fluxo = iter(eventos)
         def proximo(tipo):
             for e in fluxo:
@@ -279,52 +311,56 @@ def verificar(dupla):
             if "pid" in evento and evento["pid"] != pid:
                 recusar(motivo)
 
-        pid = proximo("boot")["pid"]
+        pid = campo(proximo("boot"), "pid")
         if not pid or pid in pids:
             recusar("PID inválido ou repetido")
         pids.add(pid)
-        base = proximo("baseline04")["base"]
-        criado = proximo("criado04")["estado"]
-        if base["pid"] != pid or criado["pid"] != pid or base["frame"] >= criado["frame"]:
+        base = campo(proximo("baseline04"), "base")
+        criado = campo(proximo("criado04"), "estado")
+        if (campo(base, "pid") != pid or campo(criado, "pid") != pid
+                or campo(base, "frame") >= campo(criado, "frame")):
             recusar("procedência divergente")
         proximo("rollback_ok")
         proximo("protegido")
         for etapa, cena in enumerate((12, 2, 12)):
             for tipo in ("retirada_backup", "retirada_restaurada", "retirada_observada"):
                 evento = proximo(tipo)
-                if evento["pid"] != pid or evento["cena"] != cena:
+                if campo(evento, "pid") != pid or campo(evento, "cena") != cena:
                     recusar("retirada divergente")
-            conferir(evento["estado"], pid, 0, False)
+            conferir(campo(evento, "estado"), pid, 0, False)
             if etapa == 2:
                 break
             separado = proximo("separados")
             mesmo_pid(separado, "separação de outro processo")
-            if (separado["etapa"] != etapa+1 or separado["estado"] or
-                    {separado["local"], separado["par"]} != {12, 2}):
+            if (campo(separado, "etapa") != etapa+1 or campo(separado, "estado") or
+                    {campo(separado, "local"), campo(separado, "par")} != {12, 2}):
                 recusar("separação não demonstrada")
             if etapa == 0:
                 horas = proximo("relogios_proximos")
                 mesmo_pid(horas, "horários de outro processo")
-                if abs(horas["local"] - horas["remoto"]) > 3:
+                if abs(campo(horas, "local") - campo(horas, "remoto")) > 3:
                     recusar("horários divergentes")
             destino = 2 if etapa == 0 else 12
             ativo = proximo("par_ativo")
             mesmo_pid(ativo, "reencontro de outro processo")
-            if ativo["cena"] != destino or not ativo["alinhado"]:
+            if campo(ativo, "cena") != destino or not campo(ativo, "alinhado"):
                 recusar("reencontro fora de área")
             encontros[lado, destino] = ativo
             controle = proximo("controle_restaurado")
             mesmo_pid(controle, "controle de outro processo")
-            if controle["etapa"] != etapa+1:
+            if campo(controle, "etapa") != etapa+1:
                 recusar("controle não restaurado")
             conferir_controle_m(eventos, etapa+1, saida_em_movimento=(
-                    etapa+1 == 1 and any(e["tipo"] == "fim_livre" and e["etapa"] == 1 for e in eventos)))
-        if not any(e["tipo"] == "reversao" and e["origem"] == "saida_m" for e in fluxo):
+                    etapa+1 == 1 and any(e["tipo"] == "fim_livre"
+                                         and e.get("etapa") == 1 for e in eventos)))
+        if not any(e["tipo"] == "reversao" and e.get("origem") == "saida_m"
+                   for e in fluxo):
             recusar("saída não restaurada")
-        if proximo("rollback_s04")["pid"] != pid:
+        if campo(proximo("rollback_s04"), "pid") != pid:
             recusar("restauração de outra cópia")
         fim = proximo("fim")
-        if fim["pid"] != pid or not fim["estado_intacto"] or not fim["s05_intacto"]:
+        if (campo(fim, "pid") != pid or not campo(fim, "estado_intacto")
+                or not campo(fim, "s05_intacto")):
             recusar("estado final divergente")
         # Duplicados depois do consumo eram ignorados (L2); agora a sessão cai.
         for tipo in singulares:
@@ -333,7 +369,14 @@ def verificar(dupla):
                 recusar(f"{tipo} com {n} registros (exigido 1)")
     for (lado, cena), evento in encontros.items():
         from math import dist
-        if not dist(evento["parceiro"], encontros[1-lado, cena]["local"]) <= 40:
+        parceiro = _campo(evento, "parceiro")
+        local = _campo(encontros[1-lado, cena], "local")
+        try:
+            divergente = not dist(parceiro, local) <= 40
+        except (TypeError, ValueError) as erro:
+            raise ValueError(
+                f"P{lado+1}: posição de reencontro não numérica") from erro
+        if divergente:
             raise ValueError(f"P{lado+1}: posição divergente após reencontro")
 
 
