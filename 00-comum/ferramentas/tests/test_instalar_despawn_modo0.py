@@ -215,6 +215,21 @@ def test_guarda_aborta_puppet_nao_vivo():
                for m in g["motivos"])
 
 
+def test_baseline_de_outro_processo_recusa():
+    """Baseline lido de outro PID não atesta a aquisição — recusa de ponta a ponta
+    entre instalador (que transporta a procedência) e guarda central (que a verifica)."""
+    class OutroPid(MemFalsa):
+        def get_pid(self):
+            return 99999
+
+    mapa = mapa_base()
+    baseline = I.ler_estado(OutroPid(mapa_base(puppet=False, contadores=(1, 1, 0),
+                                               l2_handle=0xFFFFFFFF, frame=90)))
+    g = I.avaliar_guardas(MemFalsa(mapa), leituras=_leituras(mapa), baseline=baseline)
+    assert g["permitido"] is False
+    assert g["guarda"]["permitido"] is False
+
+
 # --- aplicar / reverter -------------------------------------------------------
 def _aplicar(d, tmp_path, mapa=None, **kwargs):
     sav = tmp_path / "e.sav"

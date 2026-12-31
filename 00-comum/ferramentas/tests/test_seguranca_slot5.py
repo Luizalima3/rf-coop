@@ -123,9 +123,9 @@ def test_estado_do_ciclo():
 def _provado(**kw):
     """Snapshot COMPLETO (pid/sessão/quadro/estado ativo/vivo/handles válidos) com
     prova causal válida por padrão: baseline = contadores - 1 (delta exato +1 por
-    recurso). Um teste queira prova inválida sobrescreve `prova_aquisicao`; para
-    testar declaração avulsa, passe `prova_aquisicao=None` ou
-    `aquisicao_comprovada=None/False`."""
+    recurso) + procedência (mesmo pid, quadro anterior ao atual). Um teste queira
+    prova inválida sobrescreve `prova_aquisicao`; para testar declaração avulsa ou
+    procedência ausente/divergente, passe o valor correspondente."""
     base = dict(pid=10832, sessao="gen-A", quadro=100, estado_slot=2, vivo=True,
                 ids_def=PC00N, ids_puppet=PC00N,
                 contadores={"L1": 2, "L2": 2, "L3": 1},
@@ -135,9 +135,12 @@ def _provado(**kw):
     base.update(kw)
     if "prova_aquisicao" not in kw:
         cont = base.get("contadores") or {}
+        quadro = base.get("quadro")
         base["prova_aquisicao"] = {
             "contadores_baseline": {r: (cont[r] - 1 if r in cont else None)
-                                    for r in ("L1", "L2", "L3")}}
+                                    for r in ("L1", "L2", "L3")},
+            "baseline_pid": base.get("pid"),
+            "baseline_quadro": quadro - 10 if type(quadro) is int else None}
     return G.SnapshotSlot5(**base)
 
 
@@ -391,3 +394,33 @@ def test_cada_campo_obrigatorio_ausente_recusa():
         r = G.avaliar_despawn(snapshot=snap, modo=G.MODO_CONTADO)
         assert r["permitido"] is False, campo
         assert r["classificacao"] == "inconclusivo", campo
+
+
+# --- procedência do baseline (fecha a lacuna de EV-19a) -----------------------
+
+def test_prova_sem_procedencia_recusa():
+    """Baseline com contadores mas sem procedência (pid/quadro) não é prova causal."""
+    snap = _provado(prova_aquisicao={"contadores_baseline": {"L1": 1, "L2": 1, "L3": 0}})
+    r = G.avaliar_despawn(snapshot=snap, modo=G.MODO_CONTADO)
+    assert r["permitido"] is False
+    assert r["classificacao"] == "inconclusivo"
+    assert r["titularidade"]["L1"] == "indeterminada"
+
+
+def test_prova_baseline_de_outro_processo_recusa():
+    """Baseline de outro PID não atesta a aquisição do processo da captura atual."""
+    snap = _provado(prova_aquisicao={"contadores_baseline": {"L1": 1, "L2": 1, "L3": 0},
+                                     "baseline_pid": 999, "baseline_quadro": 90})
+    r = G.avaliar_despawn(snapshot=snap, modo=G.MODO_CONTADO)
+    assert r["permitido"] is False
+    assert r["titularidade"]["L1"] == "indeterminada"
+
+
+def test_prova_baseline_posterior_recusa():
+    """Baseline cujo quadro não é estritamente anterior à captura atual não é prévio."""
+    snap = _provado(prova_aquisicao={"contadores_baseline": {"L1": 1, "L2": 1, "L3": 0},
+                                     "baseline_pid": 10832, "baseline_quadro": 100})
+    # snapshot.quadro = 100; baseline_quadro = 100 não é estritamente anterior
+    r = G.avaliar_despawn(snapshot=snap, modo=G.MODO_CONTADO)
+    assert r["permitido"] is False
+    assert r["titularidade"]["L1"] == "indeterminada"

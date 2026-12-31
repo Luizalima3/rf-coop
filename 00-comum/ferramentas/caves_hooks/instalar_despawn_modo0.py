@@ -174,7 +174,9 @@ def avaliar_guardas(d, *, leituras: list[dict] | None = None,
             contadores=atual["contadores"],
             pid=atual.get("pid"), sessao=atual.get("sessao"),
             pid_esperado=pid, sessao_esperada=sessao, estado_slot=atual.get("estado_slot"),
-            prova_aquisicao={"contadores_baseline": dict(baseline["contadores"])} if prova else None,
+            prova_aquisicao={"contadores_baseline": dict(baseline["contadores"]),
+                             "baseline_pid": baseline.get("pid"),
+                             "baseline_quadro": baseline.get("frame")} if prova else None,
             titulares=titulares, ids_player=ids_player, modo=G.MODO_CONTADO,
             aquisicao_comprovada=prova, vivo=vivo, quadro=atual.get("frame"),
             handles=atual.get("handles"))
@@ -251,6 +253,7 @@ def aplicar(d, pid, caves, savestate: Path, *, baseline: dict | None = None,
               "escrito": {k: "0x%08X" % v for k, v in escrito.items()},
               "guarda": guarda,
               "contadores_baseline": dict(baseline["contadores"]),
+              "baseline_procedencia": {"pid": baseline.get("pid"), "quadro": baseline.get("frame")},
               "regioes": [_regiao(d, CAVE, CAVE_TAM)] +
                          [_regiao(d, s["endereco"], 4) for s in SITES]}
     caminho = _gravar_backup(backup)

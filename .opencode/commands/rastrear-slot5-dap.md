@@ -81,11 +81,12 @@ Campos (`None` = indisponível; campo indisponível nunca vira autorização):
 | `contadores` | L1 objeto `+0x18`; L2 `0x80469958 + id*0xC` `+0x20`; L3 `0x8046A200 + id*0x14` `+0x0C` |
 | `handles` | L1 objeto `+0x00`; L2 `+0x1C` |
 | `titulares`, `ids_player` | ids dos demais atores do pool (`+0xA4/+0xA8/+0xFC`) |
-| `aquisicao_comprovada` | prova causal: delta exato +1 por recurso contra baseline (`ownership_slot5.avaliar_aquisicao`, T75); declarar `+0x260==1` sozinho NÃO basta |
+| `prova_aquisicao` | prova causal: baseline por recurso (`contadores_baseline`) + procedência (`baseline_pid`/`baseline_quadro`); a guarda verifica delta exato +1 e baseline do mesmo processo e de quadro anterior (`ownership_slot5.avaliar_aquisicao`, T75); `aquisicao_comprovada=True` sozinho é declaração, não prova |
 | `origens` | origem/validade de cada campo (`observado`/`ausente`/`invalido`) |
 
 Regras: campo sem fonte confiável é registrado como `None` (indisponível) e a
-guarda permanece conservadora; `parse_snapshot` não inventa titularidade
-(`aquisicao_comprovada` só é True quando o snapshot traz a prova causal); um
-contador global positivo, sozinho, nunca comprova propriedade. O parser funciona
-offline com snapshots sintéticos (`tests/test_seguranca_slot5.py`).
+guarda permanece conservadora; `parse_snapshot` não inventa titularidade —
+`prova_aquisicao` precisa do baseline por recurso e da procedência (pid/quadro),
+e a guarda verifica delta +1 e baseline do mesmo processo e anterior; um contador
+global positivo, sozinho, nunca comprova propriedade. O parser funciona offline
+com snapshots sintéticos (`tests/test_seguranca_slot5.py`).

@@ -93,9 +93,14 @@ def _handle_valido(nome: str, handle) -> bool:
 
 def _prova_valida(snapshot) -> bool:
     """Verifica a prova causal transportada pelo snapshot: delta EXATO de +1 por
-    recurso entre o baseline declarado e os contadores atuais. Uma declaração
-    avulsa (`aquisicao_comprovada=True` sem `prova_aquisicao` verificável) não é
-    prova — o parser pode transportar uma prova validada, não fabricá-la."""
+    recurso entre o baseline declarado e os contadores atuais, E a procedência do
+    baseline — mesmo processo (`baseline_pid` == pid da captura atual) e leitura
+    anterior (`baseline_quadro` < quadro atual). Uma declaração avulsa
+    (`aquisicao_comprovada=True` sem prova verificável) não é prova; um baseline de
+    outro processo, de quadro posterior ou sem procedência declarada também não é —
+    o parser transporta a prova validada, não a fabrica. A procedência fechada aqui
+    é estrutural (mesma instância, ordem temporal); eliminar evento concorrente
+    entre baseline e captura continua sendo observação dinâmica."""
     prova = snapshot.prova_aquisicao
     cont = snapshot.contadores if isinstance(snapshot.contadores, dict) else {}
     if not isinstance(prova, dict):
@@ -107,6 +112,12 @@ def _prova_valida(snapshot) -> bool:
         antes, depois = base.get(r), cont.get(r)
         if not _inteiro(antes) or not _inteiro(depois) or depois - antes != 1:
             return False
+    # Procedência do baseline: mesma instância (pid) e leitura anterior (quadro).
+    if not _inteiro(prova.get("baseline_pid")) or prova["baseline_pid"] != snapshot.pid:
+        return False
+    if not _inteiro(prova.get("baseline_quadro")) or not _inteiro(snapshot.quadro) \
+            or prova["baseline_quadro"] >= snapshot.quadro:
+        return False
     return True
 
 
@@ -119,10 +130,12 @@ class SnapshotSlot5:
     vivo=True, estado_slot ativo, handles L1/L2 válidos, ids def==puppet,
     contadores ≥ 1). O jogo fornece contadores GLOBAIS por id, não contagem por
     titular: a titularidade nunca é lida diretamente. `aquisicao_comprovada` é a
-    declaração do chamador; a prova é `prova_aquisicao` (baseline por recurso),
-    que a guarda verifica (delta exato +1) — uma declaração avulsa sem prova
-    verificável não autoriza (T75). `origens` registra origem/validade de cada
-    campo (ver `parse_snapshot`); campo com origem `invalido` invalida o snapshot.
+    declaração do chamador; a prova é `prova_aquisicao` (baseline por recurso +
+    procedência `baseline_pid`/`baseline_quadro`), que a guarda verifica (delta
+    exato +1, mesmo processo, quadro anterior) — declaração avulsa ou baseline sem
+    procedência verificável não autoriza (T75). `origens` registra origem/validade
+    de cada campo (ver `parse_snapshot`); campo com origem `invalido` invalida o
+    snapshot.
     """
     pid: int | None = None
     sessao: str | None = None
@@ -206,7 +219,8 @@ def parse_snapshot(dados) -> SnapshotSlot5:
         return tuple(titulares)
 
     def v_prova(x):
-        # Prova causal transportada: baseline por recurso (a guarda verifica o delta).
+        # Prova causal transportada: baseline por recurso + procedência (pid/quadro
+        # da leitura de baseline). A guarda verifica delta +1 e a procedência.
         if not isinstance(x, dict):
             return None
         base = x.get("contadores_baseline")
@@ -215,7 +229,10 @@ def parse_snapshot(dados) -> SnapshotSlot5:
         saida = {r: (base.get(r) if _inteiro(base.get(r)) else None) for r in RECURSOS}
         if any(saida[r] is None for r in RECURSOS):
             return None
-        return {"contadores_baseline": saida}
+        pid, quadro = x.get("baseline_pid"), x.get("baseline_quadro")
+        return {"contadores_baseline": saida,
+                "baseline_pid": pid if _inteiro(pid) else None,
+                "baseline_quadro": quadro if _inteiro(quadro) else None}
 
     pid = obs("pid", v_int)
     return SnapshotSlot5(
