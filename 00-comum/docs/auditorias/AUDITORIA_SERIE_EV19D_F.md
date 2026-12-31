@@ -94,3 +94,26 @@ testes**): controle positivo sintético aceito nos dois modos coerentes
   versionados para as sessões anteriores).
 - Suíte completa após a bateria nova: **2.112 passed, 0 failed**
   (31/12/2026; 97 no arquivo da travessia).
+
+## 6. Pós-auditoria (continuação offline, 31/12/2026)
+
+- **Validação de combinações das flags da série F**: as cinco regras novas
+  de `validar` (`--corrida-f`, `--contato-f`, `--aproximacao-p2`,
+  `--teclas-p2`, `--prova-p2`) não tinham teste algum.
+  `test_validar_combinacoes_da_serie_f` (em
+  `tests/test_item_reencontro.py`) cobre agora 7 combinações válidas
+  (F humana, D, F6, F5, diagnóstico P2, F4, F3) e 7 recusas (modo ausente,
+  exclusão mútua), cada uma identificando a regra.
+- **Guarda de publicação** re-executada no HEAD corrente: 0 violações duras;
+  os digests sanitizados rastreados não contêm caminhos locais.
+- **`rfcoop-cli`** (CLI de apoio autodeclarada — "não comprova que o coop
+  funciona", fora da frente de evidência): a suíte não roda completa no
+  ambiente de referência — 7 dos 8 arquivos de teste exigem
+  `typer`/`rich`/`dolphin-memory-engine` (sem `.venv` na pasta; dependências
+  não instaladas de propósito). Os 6 testes sem dependência externa
+  (`test_evidence.py`, armazenamento de evidências com config isolada)
+  rodam **verdes** aqui. O último relatório autogerado da própria CLI
+  (2026-12-10) registra 0 FAIL, 8 PASS, 9 BLOCKED (ferramentas opcionais)
+  e 2 NOT_TESTED. Nenhuma mudança feita nesse subprojeto.
+- Suíte completa após os acréscimos: **2.118 passed, 0 failed**
+  (31/12/2026).

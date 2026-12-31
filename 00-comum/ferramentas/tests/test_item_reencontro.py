@@ -54,6 +54,41 @@ def test_porta_antecipada_somente_no_m_com_reencontro():
             validar(parser.parse_args(base+extras))
 
 
+def test_validar_combinacoes_da_serie_f():
+    """As regras de combinação da série F (auditoria offline, 31/12): cada
+    flag exige o modo certo e recusa misturas incoerentes antes de qualquer
+    sessão — `validar` recusa com ValueError identificando a regra."""
+    from dupla_motion_s05 import montar_parser, validar
+    parser = montar_parser()
+    base = ("--dupla-autorizada --teclado --mundo --menu-nativo --aproximar "
+            "--acompanhar --sem-fala --direcao --reencontro-m --voltar-m "
+            "--livre-m").split()
+
+    def aceita(extras=""):
+        validar(parser.parse_args(base + extras.split()))
+
+    def recusa(extras, trecho):
+        with pytest.raises(ValueError, match=trecho):
+            validar(parser.parse_args(base + extras.split()))
+
+    aceita()                                       # F humana: base válida
+    aceita("--prova-m-automatica")                 # D: roteiro livre
+    aceita("--prova-m-automatica --corrida-f")     # F6 exige D + livre
+    aceita("--prova-m-automatica --contato-f")     # F5 exige D + livre
+    aceita("--prova-p2")                           # diagnóstico P2: F, sem D
+    aceita("--prova-p2 --aproximacao-p2")          # F4
+    aceita("--prova-p2 --teclas-p2")               # F3: teclado preservado
+    recusa("--corrida-f", "corrida F exige")                    # sem D
+    recusa("--contato-f", "contato exige")                      # sem D
+    recusa("--prova-m-automatica --corrida-f --contato-f",
+           "corrida F exige")                                     # se excluem
+    recusa("--prova-p2 --prova-m-automatica", "prova P2 exclusiva")
+    recusa("--teclas-p2", "teclas P2 exigem")                   # sem diagnóstico
+    recusa("--aproximacao-p2", "aproximação exige")             # sem P2
+    recusa("--prova-p2 --aproximacao-p2 --teclas-p2",
+           "aproximação exige")                                   # se excluem
+
+
 def test_faixas_manuais_separam_sem_deslocar_o_parceiro():
     assert r.faixa_manual(0, (-1900, 700, 2250))
     assert r.faixa_manual(1, (-1900, 700, 2450))
