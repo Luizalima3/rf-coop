@@ -146,6 +146,43 @@ class ControleExterior:
         return self.corrigindo
 
 
+def proteger_repouso(real, passo, local, destino=None, *, motion_remoto=None):
+    """Limita só a aproximação do parceiro. O jogador local continua sob controle nativo."""
+    # A inversão de sentido intercala marcha (11) entre duas corridas (12).
+    corrida = local["motion"] in (11, 12) and motion_remoto in (11, 12)
+    retomada = local["motion"] in (11, 12) and motion_remoto in (0, 1)
+    if not (corrida or retomada) and local["motion"] not in (0, 1):
+        return passo
+    x, _, z = local["xyz"]
+    dx, dz = real[0]-x, real[2]-z
+    distancia = math.hypot(dx, dz)
+    if not math.isfinite(distancia):
+        raise ValueError("posição local não finita")
+    if distancia == 0:
+        return passo
+    # Plano tangente ao limite. Mesmo com uma sobreposição anterior, não
+    # empurrar mais para dentro nem inventar um passo para afastar o ator.
+    nx, nz = dx/distancia, dz/distancia
+    vx, vy, vz = passo
+    radial = vx*nx + vz*nz
+    # Em corrida simultânea reservar mais um passo de condução (20 unidades).
+    margem = 114. if corrida else 94.
+    excesso = -max(0., distancia-margem) - radial
+    if excesso <= 0:
+        return passo
+    vx, vz = vx + excesso*nx, vz + excesso*nz
+    if destino is not None:
+        # Se a origem remota já passou para o outro lado, não ficar preso
+        # contra o jogador. Contornar pelo lado mais curto sem aumentar o passo.
+        tx, tz = destino[0]-x, destino[2]-z
+        if tx*nx + tz*nz < 0 and math.hypot(tx, tz) >= 110:
+            lado = 1 if tz*nx - tx*nz >= 0 else -1
+            tangente = math.sqrt(max(0., passo[0]**2 + passo[2]**2 - (radial+excesso)**2))
+            vx = (radial+excesso)*nx - lado*tangente*nz
+            vz = (radial+excesso)*nz + lado*tangente*nx
+    return vx, vy, vz
+
+
 class ConducaoDelta:
     """Uma publicação em voo. O receptor conserva o estado remoto mais recente."""
 
@@ -162,7 +199,7 @@ class ConducaoDelta:
         self.pendente = None
         self.log = None
 
-    def atualizar(self, da, remoto, *, casa=None, apos_menu=False):
+    def atualizar(self, da, remoto, *, casa=None, apos_menu=False, local=None):
         validade = AUX_CONDUCAO + 0x110
         if remoto is None:
             self.reserva_exterior = 0
@@ -195,6 +232,7 @@ class ConducaoDelta:
             self.base = None
             return None
 
+        limitado = False
         if casa is None:
             delta = calcular_delta(self.base, remoto.xyz)
         else:
@@ -249,6 +287,11 @@ class ConducaoDelta:
                         self.recuperacao_menu -= 1
                     fator = min(1.0, 20.0 / distancia)
                     delta = (dx * fator, 0.0, dz * fator)
+            if local is not None:
+                pedido = delta
+                delta = proteger_repouso(real, pedido, local, remoto.xyz,
+                                         motion_remoto=getattr(remoto, "motion", None))
+                limitado = pedido != delta
         da.write_bytes(validade, bytes(4))
         da.write_bytes(AUX_CONDUCAO + 0x100, struct.pack(">fff", *delta))
         da.write_bytes(AUX_CONDUCAO + 0x114, struct.pack(">I", seq))
@@ -259,6 +302,8 @@ class ConducaoDelta:
         self.pendente = seq
         self.log = dict(seq=seq, xyz=list(delta), validade=1, aguardando=True,
                         consumidos_antes=contador)
+        if limitado:
+            self.log["contato"] = True
         if casa is not None and recuperar:
             self.log["curva"] = True
         return self.log

@@ -3,6 +3,7 @@ import json
 import struct
 import time
 import hashlib
+import math
 
 S04 = "2f8f5ad91f0c08f9db121f9227de69a02359cd19239270dec51d5ca7b0195fd2"
 CHAMADA_MUNDO = 0x8005E188
@@ -394,9 +395,61 @@ def verificar_partida(dupla, *, automatico):
     verificar(dupla)
 
 
-def fechar_partida(pasta, *, automatico):
+class MovimentoCasa:
+    """Diagnóstico local por quadro. Não participa da decisão de criar ou remover."""
+
+    def __init__(self):
+        self.quadro = self.origem = None
+        self.ativos = self.lidos = self.total = 0
+        self.maximo = 0.
+        self.avisado = False
+
+    def observar(self, dados):
+        quadro = dados.get("frame")
+        xyz = dados.get("xyz")
+        if (type(quadro) is not int or self.quadro is not None and quadro <= self.quadro
+                or not isinstance(xyz, (list, tuple)) or len(xyz) != 3
+                or not all(type(v) in (int, float) and math.isfinite(v) for v in xyz)):
+            return
+        self.quadro = quadro
+        self.total += 1
+        pos = xyz[0], xyz[2]
+        self.origem = self.origem or pos
+        self.maximo = max(self.maximo, math.dist(self.origem, pos))
+        sinal = dados.get("analogico_ativo")
+        if type(sinal) is bool:
+            self.lidos += 1
+            self.ativos += int(sinal)
+
+    def amostrar(self, sl, dados):
+        from ensaio_motion_udp import ep
+        if dados["frame"] == self.quadro:
+            return
+        kp = sl.kpad_estado()
+        if kp and sl.u32(ep.FRAME) == dados["frame"]:
+            x, y = kp["stick_x_0x60"], kp["stick_y_0x64"]
+            if max(abs(x), abs(y)) <= 1.1 and math.isfinite(x+y):
+                dados["analogico_ativo"] = math.hypot(x, y) >= .25
+        self.observar(dados)
+
+    def texto(self):
+        if not self.total:
+            return "Sem dados de posição na casa."
+        sinal = (f"analógico ativo em {self.ativos}/{self.lidos} quadros lidos"
+                 if self.lidos else "sem leitura do analógico")
+        return f"Casa | deslocamento máximo {self.maximo:.1f} unidades | {sinal}."
+
+    def aviso(self, segundos, lado):
+        if self.avisado or segundos < 15 or self.maximo >= 10 or self.total < 3:
+            return None
+        self.avisado = True
+        teclas = ("as setas", "I/J/K/L")[lado]
+        return f"P{lado+1} | {self.texto()} Teste {teclas} com o menu fechado."
+
+
+def fechar_partida(pasta, *, automatico, contato=False, corrida=False):
     """Gravar o diagnóstico sem substituir uma observação humana."""
-    linhas = [f"RF-Coop M → F | {pasta.name}",
+    linhas = [f"RF-Coop M -> F | {pasta.name}",
               "Roteiro automático" if automatico else "Teclado | observação humana pendente"]
     dupla = []
     try:
@@ -406,11 +459,42 @@ def fechar_partida(pasta, *, automatico):
             dupla.append(eventos)
             pid = next((e["pid"] for e in eventos if e["tipo"] == "boot"), "?")
             linhas.append(f"P{lado+1} | PID {pid}")
+            movimento = MovimentoCasa()
+            for e in eventos:
+                if e.get("tipo") == "tx":
+                    movimento.observar(e)
+            linhas.append(movimento.texto())
             for e in eventos:
                 if e["tipo"] in ("falha_reencontro", "falha_ponte", "falha_execucao"):
                     linhas.append(f"P{lado+1} | {e.get('erro', e['tipo'])}")
         verificar_partida(dupla, automatico=automatico)
+        if corrida or any(e["tipo"] == "prova_corrida" for eventos in dupla for e in eventos):
+            from diagnostico_p2 import conferir_corrida
+            if not automatico:
+                raise ValueError("corrida programada exige roteiro automático")
+            for etapa, nome in enumerate(("Casa inicial", "Exterior", "Retorno")):
+                for lado, r in enumerate(conferir_corrida(dupla, etapa), 1):
+                    linhas.append(f"{nome} P{lado} | corrida | mínimo {r['minimo']:.2f} | "
+                                  f"recuo {r['recuo']:.2f} | erro ao separar {r['erro']:.2f}")
+                    if not (90 <= r["minimo"] <= 114 and r["recuo"] <= 1):
+                        raise ValueError(f"{nome} P{lado} fora dos limites da corrida")
+        if contato or any(e["tipo"] == "prova_contato" for eventos in dupla for e in eventos):
+            from diagnostico_p2 import conferir_reencontro
+            if not automatico:
+                raise ValueError("contato programado exige roteiro automático")
+            for etapa, nome in ((1, "Exterior"), (2, "Retorno")):
+                r = conferir_reencontro(dupla, etapa)
+                e1, e2 = r["erros_apos_afastamento"]
+                linhas.append(f"{nome} | mínimo {r['minimo']:.2f} | "
+                              f"{r['quadros_perto']} quadros próximos | "
+                              f"deslocamento P1 {r['deslocamento_p1']:.2f} | "
+                              f"erros após afastamento {e1:.2f} / {e2:.2f}")
     except (ValueError, RuntimeError, KeyError, TypeError, OSError, IndexError) as erro:
+        if (len(dupla) == 2 and all(any(e.get("tipo") == "fim" for e in eventos)
+                                     for eventos in dupla)
+                and not any(e.get("tipo") in ("preparar_saida", "protegido")
+                            for eventos in dupla for e in eventos)):
+            linhas.append("A travessia não começou durante a janela da casa.")
         linhas.append(f"Verificação técnica incompleta ou recusada | {erro}")
         aceito = False
     else:

@@ -224,7 +224,8 @@ def controlar_area(d, sl, rsp, canal, lado, log, aviso, etapa=1):
     controle = ConducaoExterior(d, rsp, token, log, recuperar_curva=True)
     controle.ciclo = controle.apos_item = controle.pausada = True
     controle.aviso = aviso
-    controle.sem_parada = not getattr(canal, "livre", False)
+    controle.proteger_repouso = getattr(canal, "livre", False)
+    controle.sem_parada = not controle.proteger_repouso
     if getattr(canal, "mao_movimento", False):
         from mao_movimento import MaoMovimento
         controle.mao = MaoMovimento(controle, sl, canal.pasta_mao, etapa, canal.teste)
@@ -232,6 +233,12 @@ def controlar_area(d, sl, rsp, canal, lado, log, aviso, etapa=1):
     prazo = time.monotonic()+45
     if getattr(canal, "livre", False):
         janela = 35 if canal.teste and etapa == 2 else 120
+        if getattr(canal, "corrida_f", False):
+            log("prova_corrida", etapa=etapa, lado=lado, pid=sl.pid)
+        if getattr(canal, "contato_f", False):
+            log("prova_contato", etapa=etapa, lado=lado, pid=sl.pid)
+            if etapa == 2:
+                janela = 48
         prazo = min(canal.limite_rota, time.monotonic()+janela)
         print(f"P{lado+1} - Movimento livre por ate {janela} s. Sem menus ou interacoes. "
               + ("Para voltar, suba em direcao a casa." if etapa == 1 else "Fique na casa."), flush=True)

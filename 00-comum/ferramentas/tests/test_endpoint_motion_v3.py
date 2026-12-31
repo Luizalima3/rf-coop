@@ -549,3 +549,57 @@ def test_guardas_dupla_e_reversao(tmp_path, monkeypatch):
     assert lado.fonte.encerrado
     mq.restaurar(m, backup)
     assert all(m.u32(a) == op for a, op in mq.GUARDAS.items())
+
+
+@pytest.mark.parametrize("motion", [0, 1])
+def test_passo_tangencial_nao_empurra(motion):
+    local = dict(xyz=(10, 3, -10), motion=motion)
+    assert ep.proteger_repouso((110, 3, -10), (-16, 0, 12), local) == (-6, 0, 12)
+    assert ep.proteger_repouso((100, 3, -10), (-16, 0, 12), local) == (0, 0, 12)
+    for passo in ((0, 0, 20), (16, 0, 12)):
+        assert ep.proteger_repouso((100, 3, -10), passo, local) == passo
+
+
+def test_contato_preserva_movimento_e_rejeita_leitura_invalida():
+    passo = (-20, 0, 0)
+    for xyz, motion in [((0, 0, 0), 12), ((-200, 0, 0), 0), ((95, 0, 0), 1)]:
+        assert ep.proteger_repouso((95, 0, 0), passo, dict(xyz=xyz, motion=motion)) == passo
+    with pytest.raises(ValueError):
+        ep.proteger_repouso((95, 0, 0), passo, dict(xyz=(float("nan"), 0, 0), motion=0))
+
+
+@pytest.mark.parametrize("lado", [-1, 0, 1])
+def test_contorno_nao_cruza_jogador_nem_aumenta_passo(lado):
+    import math
+    local = dict(xyz=(0, 0, 0), motion=0)
+    real = (94, 0, 0)
+    destino = (-150, 0, lado*10)
+    for _ in range(40):
+        dx, dz = destino[0]-real[0], destino[2]-real[2]
+        comprimento = math.hypot(dx, dz)
+        if comprimento < 1:
+            break
+        fator = min(1, 20/comprimento)
+        passo = ep.proteger_repouso(real, (dx*fator, 0, dz*fator), local, destino)
+        assert math.hypot(*passo) <= 20.000001
+        for i in range(11):
+            assert math.hypot(real[0]+i*passo[0]/10, real[2]+i*passo[2]/10) >= 93.99999
+        real = tuple(a+b for a,b in zip(real,passo))
+    assert math.dist(real,destino) < 1
+
+
+def test_corrida_simultanea_limita_apenas_aproximacao():
+    local = dict(xyz=(0, 0, 0), motion=12)
+    for sinal in (1, -1):
+        real = (120*sinal, 0, 0)
+        pedido = (-16*sinal, 0, 12)
+        assert ep.proteger_repouso(real, pedido, local, motion_remoto=12) == (-6*sinal, 0, 12)
+        for origem, recebido in ((11, 11), (11, 12), (12, 11)):
+            assert ep.proteger_repouso(real, pedido, dict(local, motion=origem),
+                                       motion_remoto=recebido) == (-6*sinal, 0, 12)
+        for motion in (0, 1):
+            assert ep.proteger_repouso((90*sinal, 0, 0), pedido, local,
+                                       motion_remoto=motion) == (0, 0, 12)
+        assert ep.proteger_repouso(real, pedido, local, motion_remoto=None) == pedido
+        afastar = (20*sinal, 0, 0)
+        assert ep.proteger_repouso(real, afastar, local, motion_remoto=12) == afastar

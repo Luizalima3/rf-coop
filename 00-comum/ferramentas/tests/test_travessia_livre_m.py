@@ -496,3 +496,44 @@ def test_ficha_recusa_mistura(campo, valor):
     dupla[1][1][campo] = valor
     with pytest.raises(ValueError, match="dupla|modo de controle|identificação"):
         rota.verificar_partida(dupla, automatico=False)
+
+
+def test_ficha_sem_saida_console_windows(tmp_path, monkeypatch):
+    import io
+    for lado in (0, 1):
+        (tmp_path/f"lado{lado}.jsonl").write_text('{"tipo":"fim"}')
+    buffer = io.BytesIO()
+    console = io.TextIOWrapper(buffer, encoding="cp1252")
+    with monkeypatch.context() as m:
+        m.setattr(sys, "stdout", console)
+        assert not rota.fechar_partida(tmp_path, automatico=False)
+    assert "travessia não começou" in buffer.getvalue().decode("cp1252")
+
+
+def test_diagnostico_analogico_por_quadro():
+    m = rota.MovimentoCasa()
+    sl = NS(kpad_estado=lambda: {"stick_x_0x60": .5, "stick_y_0x64": 0.0},
+            u32=lambda _: 10)
+    for frame in (10, 10, 11, 12):
+        m.amostrar(sl, dict(frame=frame, xyz=[0, 1, 0]))
+    assert (m.total, m.ativos, m.lidos) == (3, 1, 1)
+    assert not m.aviso(14, 1)
+    assert "I/J/K/L" in m.aviso(15, 1)
+    assert not m.aviso(16, 1)
+
+
+def test_diagnostico_sem_input_nao_deduz_tecla():
+    m = rota.MovimentoCasa()
+    for frame in range(4):
+        m.observar(dict(frame=frame, xyz=[frame*3, 500, frame*4]))
+    assert m.maximo == 15 and not m.aviso(20, 0)
+    assert "sem leitura" in m.texto()
+
+
+@pytest.mark.parametrize("x", [float("nan"), 2, float("inf")])
+def test_analogico_invalido_nao_equivale_a_repouso(x):
+    m = rota.MovimentoCasa()
+    sl = NS(kpad_estado=lambda: {"stick_x_0x60": x, "stick_y_0x64": 0.0},
+            u32=lambda _: 1)
+    m.amostrar(sl, dict(frame=1, xyz=[0, 1, 0]))
+    assert not m.lidos

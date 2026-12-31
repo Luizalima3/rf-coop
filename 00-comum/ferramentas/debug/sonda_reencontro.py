@@ -306,7 +306,10 @@ class ConducaoExterior:
                 self.controle.atualizar(d, None)
             envio = None
         else:
-            envio = self.controle.atualizar(d, msg, casa=(banco.NPC, lado))
+            if getattr(self, "proteger_repouso", False):
+                envio = self.controle.atualizar(d, msg, casa=(banco.NPC, lado), local=local)
+            else:
+                envio = self.controle.atualizar(d, msg, casa=(banco.NPC, lado))
         if self.controle.reserva_exterior < antes:
             self.log("reserva_curva", seq=msg.seq, antes=antes, depois=self.controle.reserva_exterior,
                      usado=bool(envio and envio.get("curva")),
@@ -315,6 +318,7 @@ class ConducaoExterior:
             d.write_bytes(banco.NPC+0x14, struct.pack(">f", angulo))
         self.log("conducao_rx", cena=self.cena, seq=msg.seq, frame=quadro, pos=pos, yaw=yaw,
                  coerente=coerente, consumidos=consumidos, reserva_exterior=self.controle.reserva_exterior,
+                 contato=bool(envio and envio.get("contato") and envio.get("seq") == msg.seq),
                  repouso_sobreposto=suspenso and repouso_sobreposto(local, msg),
                  aguardando_separacao=local is not None and self.aguardando)
 

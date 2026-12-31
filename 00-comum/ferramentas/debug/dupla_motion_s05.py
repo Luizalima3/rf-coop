@@ -107,6 +107,11 @@ class Lado:
         self.delta = ep.ConducaoDelta()
 
     def controles(self):
+        if getattr(getattr(self.mundos, "encontro", None), "prova_p2", False):
+            from diagnostico_p2 import controles
+            if self.lado == 1 and getattr(self.mundos.encontro, "teclas_p2", False):
+                return bancada.jc.controles(1, False)
+            return controles(self.lado, aproximacao=self.mundos.encontro.aproximacao)
         if getattr(getattr(self.mundos, "encontro", None), "teste", False):
             def pulso(inicio, fim, ganho=40):
                 t = "(timer(600)*600-18)" if getattr(self.mundos.encontro, "livre", False) else "timer(300)*300"
@@ -132,8 +137,28 @@ class Lado:
                 teclas["Down"] = pulso(11+atraso,109+atraso,2)
                 teclas["Up"] = pulso(115,118.2) if not self.lado else "0"
                 teclas["Up"] += "+"+pulso(177 if self.lado == 0 else 181,211,2)
-                teclas[ida] += "+"+pulso(247,248.25)+"+"+pulso(262,264)
-                teclas[volta] += "+"+pulso(269,270)
+                contato = getattr(self.mundos.encontro, "contato_f", False)
+                espera = 14 if contato else 0
+                teclas[ida] += "+"+pulso(247,248.25)
+                if not getattr(self.mundos.encontro, "corrida_f", False):
+                    teclas[ida] += "+"+pulso(262+espera,264+espera)
+                    teclas[volta] += "+"+pulso(269+espera,270+espera)
+                if getattr(self.mundos.encontro, "corrida_f", False):
+                    teclas[ida] += "+"+pulso(1,2.8)
+                    # Esperar o parceiro percorrer a distância inicial antes do cruzamento.
+                    teclas[volta] += "+"+pulso(15,18)
+                    teclas[ida] += "+"+pulso(20,21.5)
+                    teclas["Down"] = pulso(24+atraso,109+atraso,2)
+                    aproximar, recuar = ("Down", "Up") if not self.lado else ("Up", "Down")
+                    teclas[aproximar] += "+"+pulso(155,157.6)
+                    teclas[recuar] += "+"+pulso(162,163.7)
+                    teclas[volta] += "+"+pulso(263,266.4)
+                    teclas[ida] += "+"+pulso(269,271)
+                if contato and self.lado == 1:
+                    teclas["Up"] += "+"+pulso(155,157.2)
+                    teclas["Down"] += "+"+pulso(162,164.3)
+                    teclas["Left"] += "+"+pulso(264,266.5)
+                    teclas["Right"] += "+"+pulso(270,272.5)
             return teclas
         if self.sonda:
             return dict.fromkeys(("Left", "Right", "Up", "Down"), "0")
@@ -285,6 +310,10 @@ class Lado:
             if manual and self.lado == 0 else []
         preparacao = None
         encontro = getattr(self.mundos, "encontro", None)
+        if getattr(encontro, "prova_p2", False):
+            duracao = 56 if encontro.aproximacao else 65
+            avisos = []
+            log("diagnostico_p2", pid=self.proc.pid, lado=self.lado, teclado=encontro.teclas_p2, aproximacao=encontro.aproximacao)
         if self.item_casa or (manual and getattr(encontro, "mao_movimento", False) and not encontro.teste):
             from observar_mochila import PreparacaoMao, capturar
             from mao_movimento import anexar, ler_mao
@@ -292,6 +321,10 @@ class Lado:
             preparacao = PreparacaoMao(log) if manual else None
             ultimo_quadro = None
         aguardando_espaco = getattr(encontro, "livre", False)
+        diagnostico = None
+        if aguardando_espaco:
+            from travessia_m import MovimentoCasa
+            diagnostico = MovimentoCasa()
         transmitir_mao = isinstance(self.direcao, DirecaoMaoCasa)
         if encontro is not None or self.item_casa:
             roteiro = []
@@ -371,6 +404,12 @@ class Lado:
                     dados["mao_local"] = mao_local
                     dados["simular"] = simular
                 self.canal.sendto(pacote, self.peer)
+                if diagnostico is not None:
+                    diagnostico.amostrar(sl, dados)
+                    if not encontro.teste:
+                        aviso = diagnostico.aviso(time.monotonic()-inicio, self.lado)
+                        if aviso:
+                            print(aviso, flush=True)
                 log("tx", seq=seq, **dados)
                 seq += 1
                 if (self.corte and pausa_ate is None and dados["motion"] == 12
@@ -444,8 +483,19 @@ class Lado:
                         aguardando_espaco = aguardar_separacao(dados, msg, True)
                     if aguardando_espaco:
                         alvo = None
+                local = None
+                if getattr(encontro, "livre", False) and alvo is not None and entrega:
+                    if pacote is None:
+                        # Uma leitura incoerente de yaw não deve cancelar a aproximação.
+                        pos = sl.floats(LOCAL + ep.L.ATOR_POS_AUTH, 3)
+                        if pos:
+                            local = dict(xyz=pos, motion=0)
+                        else:
+                            alvo = None
+                    else:
+                        local = dados
                 self.delta.atualizar(self.d, alvo if entrega else None, casa=(NPC, self.lado),
-                                     apos_menu=apos_menu)
+                                     apos_menu=apos_menu, local=local)
                 if entrega:
                     apos_menu = False
                 quadro_antes = sl.u32(ep.FRAME)
@@ -475,6 +525,9 @@ class Lado:
                 a["delta"] = struct.unpack(">5I", self.d.read_bytes(cave.AUX + 0x110, 20))
                 a["passos_restantes"] = self.delta.passos_iniciais
                 a["recuperacao_menu"] = self.delta.recuperacao_menu
+                if getattr(encontro, "corrida_f", False):
+                    a["contato"] = bool(entrega and self.delta.log and self.delta.log.get("contato")
+                                        and self.delta.log["seq"] == msg.seq)
                 a["vetor"] = sl.floats(cave.AUX + 0x100, 3)
                 a["coerente"] &= sl.u32(ep.FRAME) == a["frame"]
                 if not pronto and entrega and a["coerente"] and a["delta"][4] and a["contador"]:
@@ -558,6 +611,11 @@ def montar_parser():
     parser.add_argument("--corte", action="store_true", help="interromper envio por tres segundos em cada lado")
     parser.add_argument("--menu-nativo", action="store_true", help="corrigir chamada do menu do s05")
     parser.add_argument("--reencontro-m", action="store_true", help="uma ida monitorada ao Distrito Comercial")
+    parser.add_argument("--corrida-f", action="store_true", help="testar aproximação simultânea nos três trechos de F")
+    parser.add_argument("--contato-f", action="store_true", help="aproximar P2 de P1 parado nos dois reencontros automáticos")
+    parser.add_argument("--aproximacao-p2", action="store_true", help="aproximação curta na prova automática de P2")
+    parser.add_argument("--teclas-p2", action="store_true", help="preservar I/J/K/L no diagnóstico externo de P2")
+    parser.add_argument("--prova-p2", action="store_true", help="teste automático de P2 na casa, com P1 parado")
     parser.add_argument("--livre-m", action="store_true")
     parser.add_argument("--mao-movimento", action="store_true")
     parser.add_argument("--item-casa", action="store_true")
@@ -570,6 +628,16 @@ def montar_parser():
 
 def validar(args):
     """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
+    if getattr(args, "corrida_f", False) and (args.contato_f or not args.livre_m or not args.prova_m_automatica):
+        raise ValueError("corrida F exige roteiro automático livre sem contato F")
+    if getattr(args, "contato_f", False) and not (args.livre_m and args.prova_m_automatica):
+        raise ValueError("contato exige roteiro automático de F")
+    if getattr(args, "aproximacao_p2", False) and (not args.prova_p2 or args.teclas_p2):
+        raise ValueError("aproximação exige P2 automático")
+    if getattr(args, "teclas_p2", False) and not args.prova_p2:
+        raise ValueError("teclas P2 exigem diagnóstico")
+    if getattr(args, "prova_p2", False) and (not args.livre_m or args.prova_m_automatica):
+        raise ValueError("prova P2 exclusiva da casa em F")
     if getattr(args, "livre_m", False) and (not args.voltar_m or args.item_retorno):
         raise ValueError("livre exige ida e volta sem item")
     if getattr(args, "item_casa", False) and not (
@@ -630,7 +698,9 @@ def main():
         validar(args)
     except ValueError as erro:
         parser.error(str(erro))
-    if args.teclado:
+    if args.prova_p2:
+        print("Teste automatico de P2. Nao use os controles.", flush=True)
+    elif args.teclado:
         if args.livre_m:
             print("P1: setas | P2: I/J/K/L | Aguardem o aviso para se afastar. Ctrl+C encerra.", flush=True)
         else:
@@ -651,7 +721,12 @@ def main():
         mundos.encontro.suspender = ctx.Event()
         mundos.encontro.cenas = ctx.Array("i", 2)
         mundos.encontro.sair = ctx.Event()
-        mundos.encontro.teste = args.prova_m_automatica
+        mundos.encontro.contato_f = args.contato_f
+        mundos.encontro.corrida_f = args.corrida_f
+        mundos.encontro.aproximacao = args.aproximacao_p2
+        mundos.encontro.teclas_p2 = args.teclas_p2
+        mundos.encontro.prova_p2 = args.prova_p2
+        mundos.encontro.teste = args.prova_m_automatica or args.prova_p2
         mundos.encontro.voltar = args.voltar_m
         mundos.encontro.item_retorno = args.item_retorno
         mundos.encontro.mao_movimento = args.mao_movimento
@@ -675,9 +750,15 @@ def main():
             filho.start()
         for filho in filhos:
             filho.join()
+        if args.prova_p2:
+            from diagnostico_p2 import conferir
+            exigir(all(p.exitcode == 0 for p in filhos), "diagnóstico interrompido")
+            print(conferir(pasta))
+            return
         if args.livre_m:
             from travessia_m import fechar_partida
-            aceito = fechar_partida(pasta, automatico=args.prova_m_automatica)
+            aceito = fechar_partida(pasta, automatico=args.prova_m_automatica,
+                                     contato=args.contato_f, corrida=args.corrida_f)
             if args.prova_m_automatica:
                 exigir(aceito, "prova automática incompleta")
         if (args.teclado or args.item_casa) and all(p.exitcode == 0 for p in filhos):

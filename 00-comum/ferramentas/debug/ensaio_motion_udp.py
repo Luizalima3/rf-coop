@@ -182,6 +182,8 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
     estado = jc.ESTADO
     if livre:
         from travessia_m import S04, preparar_s04
+        from diagnostico_p2 import isolar_perfil
+        isolar_perfil(tmp)
         estado = jc.ESTADO.with_suffix(".s04")
         exigir(hashlib.sha256(estado.read_bytes()).hexdigest() == S04, "s04 inesperado")
         # Reconectar o Wii Remote interrompido no s04 antes da criação.
