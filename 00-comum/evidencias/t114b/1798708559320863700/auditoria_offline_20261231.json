@@ -1,0 +1,138 @@
+{
+  "descricao": "Resumo sanitizado da sessão (registros brutos permanecem locais por gitignore; este artefato derivado guarda contagens, PIDs e SHA-256 para conferencia de integridade).",
+  "sessao": "1798708559320863700",
+  "data_geracao": "2026-12-31",
+  "modo": "D - dupla automatica (roteiro sintetico); rota experimental M -> F; primeira sessao com formato de evidencia novo (pid nos reencontros; teste no rede)",
+  "verificacao": {
+    "verificador": "00-comum/ferramentas/debug/travessia_m.py :: verificar (endurecido em 31/12/2026)",
+    "resultado": "aceito"
+  },
+  "arquivos": {
+    "lado0.jsonl": {
+      "sha256": "fb22a6be1a6bac7b93c5a2d1e156bf17ecc6f85adf574044abfd0b09aae2d26d",
+      "bytes": 3489236,
+      "eventos": 11173
+    },
+    "lado1.jsonl": {
+      "sha256": "e8caa751f1354a51cd4dfaedcbc992955786992b8e1d65f2c519398009632a77",
+      "bytes": 3490065,
+      "eventos": 11175
+    },
+    "resumo_dupla.txt": {
+      "sha256": "84c4245bbcd1de8675f984ecbb85ce0bbb491454c4b9e127f9beb3f6eeee911b",
+      "bytes": 1464
+    },
+    "retirada_10612_1798708615776542100.json": {
+      "sha256": "1ea1a87a2211b4612c68dcbf6a856f0273a22ae953701c6d3d09e30a5d189ffb",
+      "bytes": 1444,
+      "pid": 10612,
+      "cena": 12
+    },
+    "retirada_10612_1798708793719957700.json": {
+      "sha256": "1930a2f8f4b64ea6fac2c452cc75d72e57f73ed81a9af09cddd584e4f419806a",
+      "bytes": 1443,
+      "pid": 10612,
+      "cena": 2
+    },
+    "retirada_10612_1798708904810036400.json": {
+      "sha256": "77605944359bd5a370b85412fdaeec208d90501b9c553dcd103435a0f3a9220c",
+      "bytes": 1444,
+      "pid": 10612,
+      "cena": 12
+    },
+    "retirada_33956_1798708615776542100.json": {
+      "sha256": "a7db733b85527ba7141437267bf31de4ddb740d3dbef5213c76a94b13097d59c",
+      "bytes": 1444,
+      "pid": 33956,
+      "cena": 12
+    },
+    "retirada_33956_1798708793719957700.json": {
+      "sha256": "27db616942d04bf687e4ffce9a7441136cbc489fc679055341581be615d326d3",
+      "bytes": 1443,
+      "pid": 33956,
+      "cena": 2
+    },
+    "retirada_33956_1798708904810036400.json": {
+      "sha256": "04cb426c8f8c3a97ab9f4c8365eb1c06b9f8cc61843942efebd1a375b4281cef",
+      "bytes": 1444,
+      "pid": 33956,
+      "cena": 12
+    }
+  },
+  "contagem_eventos": {
+    "lado0": {
+      "total": 11173,
+      "pid": 33956,
+      "boot": 1,
+      "baseline04": 1,
+      "criado04": 1,
+      "rollback_ok": 1,
+      "protegido": 1,
+      "retirada_backup": 3,
+      "retirada_restaurada": 3,
+      "retirada_observada": 3,
+      "separados": 2,
+      "relogios_proximos": 1,
+      "espera_relogio": 1,
+      "par_ativo": 2,
+      "controle_restaurado": 2,
+      "reversao": 1,
+      "rollback_s04": 1,
+      "fim": 1,
+      "motion_rx": 2438,
+      "conducao_rx": 2438,
+      "sonda_rx": 2438,
+      "rede_campos": {
+        "manual": true,
+        "teste": true,
+        "mundo": true,
+        "menu": true,
+        "combinado": true
+      },
+      "formato_novo_pid": [
+        "separados",
+        "par_ativo",
+        "controle_restaurado"
+      ]
+    },
+    "lado1": {
+      "total": 11175,
+      "pid": 10612,
+      "boot": 1,
+      "baseline04": 1,
+      "criado04": 1,
+      "rollback_ok": 1,
+      "protegido": 1,
+      "retirada_backup": 3,
+      "retirada_restaurada": 3,
+      "retirada_observada": 3,
+      "separados": 2,
+      "relogios_proximos": 1,
+      "par_ativo": 2,
+      "controle_restaurado": 2,
+      "reversao": 1,
+      "rollback_s04": 1,
+      "fim": 1,
+      "motion_rx": 2440,
+      "conducao_rx": 2440,
+      "sonda_rx": 2440,
+      "rede_campos": {
+        "manual": true,
+        "teste": true,
+        "mundo": true,
+        "menu": true,
+        "combinado": true
+      },
+      "formato_novo_pid": [
+        "separados",
+        "par_ativo",
+        "controle_restaurado"
+      ]
+    }
+  },
+  "limites": [
+    " resumo derivado: não substitui os registros brutos (não contém séries temporais, posições nem hashes de memória);",
+    " aceite do verificador não cobre controle humano, LAN, menus, inventário, outras áreas nem permanência indefinida;",
+    " L3/L4 do verificador seguem abertas (relatório da auditoria, §9)."
+  ]
+}

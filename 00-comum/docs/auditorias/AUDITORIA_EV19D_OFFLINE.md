@@ -206,3 +206,48 @@ seguida:
 Ressalva: o endurecimento é classe **C (offline)** — prova lógica do
 verificador, não evidência nova no jogo. A sessão aceita continua sustentada
 pelos registros brutos locais + digest com hashes.
+
+## 10. Addendum — sessão autônoma no mesmo dia: formato novo de evidência em execução
+
+O usuário autorizou a execução e a delegou de forma autônoma. A prova humana
+em si (classe P) exige dois operadores reais nos teclados e **não pode ser
+produzida de forma autônoma** — input sintético rotulado como controle humano
+fabricaria evidência (regra 1 do AGENTS.md). O máximo autônomo válido foi
+executado: **sessão completa do mesmo mecanismo da rota F, na rota D (roteiro
+sintético autodeclarado)**, com o verificador endurecido e o logging novo.
+
+- **Sessão** `1798708559320863700` (PIDs 33956 e 10612), iniciada às
+  06:16:00 por `dupla_motion_s05.py` com os mesmos flags do lançador F mais
+  `--prova-m-automatica`. Preflight somente-leitura antes de iniciar:
+  Dolphin/ROM presentes, nenhuma instância em execução, hashes do s04/s05
+  corretos, `keystone` disponível.
+- **Ciclo completo**: três retiradas por jogo (12→2→12), separação na ida e
+  na volta, espera de relógio, reencontros nos dois destinos, controle
+  restaurado nas duas etapas, reversão `saida_m`, `rollback_s04`, `fim`
+  íntegro e s05 intacto. Nenhum Dolphin deixou de rodar depois; a memória foi
+  restaurada pela própria sessão (backups em `evidencias/controller_v2/`,
+  locais por gitignore).
+- **Veredito**: `travessia_m.verificar` endurecido **aceitou** — duas vezes:
+  pelo lançador ao fim (sem exceção) e de forma independente (comando do §5
+  do plano → `ACEITO`). Reprodução versionada:
+  `test_reproducao_local_da_sessao_formato_novo` (afirma `rede.teste=true` e
+  `pid` correto em `separados`/`par_ativo`/`controle_restaurado`).
+- **Formato novo de evidência em execução real**: `pid` presente nos três
+  eventos de reencontro (L1 fechada nesta sessão — o verificador endurecido
+  conferiu cada um) e `teste=true` no evento `rede` (M1 fechada — a rota
+  sintética agora se autodeclara nos registros).
+- **Movimento** (resumo da dupla): medianas P1 15,5/19,5 e P2 19,5/19,5
+  unidades (limite 40), ângulos 0°, inícios e fins em zero (exterior de P2
+  terminou em 19,5). Teste de menu segue pendente nesta rota, como nas
+  sessões anteriores; a validação completa da casa também.
+- **Resumo sanitizado**: `auditoria_offline_20261231.json` na pasta da
+  sessão (hashes SHA-256 dos brutos, contagens, modo, veredito). Os logs
+  brutos seguem locais (decisão T105).
+- **Classificação honesta**: continua sendo uma sessão **D** (roteiro
+  sintético, `teste=true`). A prova humana (P) permanece pendente de dois
+  operadores reais — plano e Anexo A prontos. O valor da sessão é validar o
+  pipeline ponta a ponta **sem intervenção manual** (lançador → mecanismo →
+  logging novo → verificador endurecido → digest), que é exatamente o que a
+  prova humana usará.
+- Testes: 73 no arquivo; suíte completa **2.069 passed, 0 failed**
+  (31/12/2026).

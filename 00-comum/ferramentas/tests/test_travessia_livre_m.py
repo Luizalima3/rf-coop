@@ -437,3 +437,25 @@ def test_reproducao_local_da_sessao_ev19d():
     lados = [list(map(json.loads, (SESSAO_EV19D / f"lado{i}.jsonl")
                       .read_text(encoding="utf8").splitlines())) for i in range(2)]
     rota.verificar(lados)
+
+
+SESSAO_FORMATO_NOVO = (Path(__file__).resolve().parents[3]
+                       / "00-comum/evidencias/t114b/1798708559320863700")
+
+
+@pytest.mark.skipif(not (SESSAO_FORMATO_NOVO / "lado0.jsonl").exists(),
+                    reason="registros brutos locais; resumo sanitizado versionado no mapa")
+def test_reproducao_local_da_sessao_formato_novo():
+    """Sessão D de 31/12/2026 (PIDs 33956/10612) — a primeira com o formato de
+    evidência novo: `pid` em separados/par_ativo/controle_restaurado e `teste`
+    no evento rede. O verificador endurecido confere esses PIDs e aceita."""
+    lados = [list(map(json.loads, (SESSAO_FORMATO_NOVO / f"lado{i}.jsonl")
+                      .read_text(encoding="utf8").splitlines())) for i in range(2)]
+    rede = lados[0][next(i for i, x in enumerate(lados[0]) if x["tipo"] == "rede")]
+    assert rede["teste"] is True  # roteiro sintético autodeclarado (fecha M1)
+    for registros in lados:
+        pid = next(x["pid"] for x in registros if x["tipo"] == "boot")
+        for tipo in ("separados", "par_ativo", "controle_restaurado"):
+            eventos = [x for x in registros if x["tipo"] == tipo]
+            assert eventos and all(x.get("pid") == pid for x in eventos)
+    rota.verificar(lados)
