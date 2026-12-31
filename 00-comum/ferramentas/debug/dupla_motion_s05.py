@@ -524,6 +524,8 @@ def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproxim
         with (pasta / f"lado{lado}.jsonl").open("x", encoding="utf-8") as arq:
             def log(tipo, **campos):
                 if parar is not None:
+                    if tipo == "boot" and getattr(getattr(mundos, "encontro", None), "livre", False):
+                        print(f"P{lado+1} | Dolphin PID {campos['pid']}", flush=True)
                     aviso = relatorio_dupla.aviso(lado, tipo, campos)
                     if aviso:
                         print(aviso, flush=True)
@@ -673,6 +675,11 @@ def main():
             filho.start()
         for filho in filhos:
             filho.join()
+        if args.livre_m:
+            from travessia_m import fechar_partida
+            aceito = fechar_partida(pasta, automatico=args.prova_m_automatica)
+            if args.prova_m_automatica:
+                exigir(aceito, "prova automática incompleta")
         if (args.teclado or args.item_casa) and all(p.exitcode == 0 for p in filhos):
             print(relatorio_dupla.salvar(pasta), flush=True)
             print("Registros da partida em", pasta, flush=True)
@@ -682,11 +689,7 @@ def main():
             logs = [list(map(json.loads, (pasta/f"lado{i}.jsonl").read_text(
                 encoding="utf8").splitlines())) for i in (0, 1)]
             print(verificar(logs))
-        if args.prova_m_automatica and args.livre_m:
-            from travessia_m import verificar
-            verificar([list(map(json.loads, (pasta/f"lado{i}.jsonl").read_text(encoding="utf8").splitlines()))
-                       for i in range(2)])
-        elif args.prova_m_automatica:
+        if args.prova_m_automatica and not args.livre_m:
             from item_reencontro import conferir_prova_m
             from verificar_retorno import conferir_controle_m
             pids = set()

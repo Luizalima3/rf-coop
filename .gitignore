@@ -248,3 +248,4 @@ Thumbs.db
 
 # Backups locais por processo da travessia M
 /00-comum/evidencias/t114b/*/retirada_*.json
+/00-comum/evidencias/t114b/*/verificacao_f.txt

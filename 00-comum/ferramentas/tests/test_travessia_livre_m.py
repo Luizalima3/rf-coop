@@ -459,3 +459,40 @@ def test_reproducao_local_da_sessao_formato_novo():
             eventos = [x for x in registros if x["tipo"] == tipo]
             assert eventos and all(x.get("pid") == pid for x in eventos)
     rota.verificar(lados)
+
+
+@pytest.mark.skipif(not (SESSAO_FORMATO_NOVO / "lado0.jsonl").exists(),
+                    reason="reprodução local com registros do Dolphin")
+def test_ficha_real_nao_confunde_roteiro_com_teclado(tmp_path):
+    for i in range(2):
+        nome = f"lado{i}.jsonl"
+        (tmp_path/nome).write_bytes((SESSAO_FORMATO_NOVO/nome).read_bytes())
+    assert rota.fechar_partida(tmp_path, automatico=True)
+    ficha = tmp_path/"verificacao_f.txt"
+    texto = ficha.read_text(encoding="utf8")
+    assert "33956" in texto and "10612" in texto and "aceita" in texto
+    with pytest.raises(FileExistsError):
+        rota.fechar_partida(tmp_path, automatico=False)
+    assert ficha.read_text(encoding="utf8") == texto
+    dupla = [list(map(json.loads, (tmp_path/f"lado{i}.jsonl").read_text(encoding="utf8").splitlines()))
+             for i in range(2)]
+    with pytest.raises(ValueError, match="modo de controle"):
+        rota.verificar_partida(dupla, automatico=False)
+
+
+def test_ficha_parcial_mantem_erro(tmp_path):
+    (tmp_path/"lado0.jsonl").write_text('{"tipo":"falha_reencontro","erro":"sem parceiro"}')
+    assert not rota.fechar_partida(tmp_path, automatico=False)
+    texto = (tmp_path/"verificacao_f.txt").read_text(encoding="utf8")
+    assert "sem parceiro" in texto and "pendente" in texto and "aceita" not in texto
+
+
+@pytest.mark.parametrize("campo,valor", [("sessao", "outra"), ("peer", ["local", 3]),
+                                         ("teste", True), ("lado", 0)])
+def test_ficha_recusa_mistura(campo, valor):
+    dupla = [[dict(tipo="boot", pid=i+10), dict(tipo="rede", teste=False, lado=i,
+              manual=True, sessao="dupla", peer=["local", 2-i], bind=["local", 1+i])]
+             for i in range(2)]
+    dupla[1][1][campo] = valor
+    with pytest.raises(ValueError, match="dupla|modo de controle|identificação"):
+        rota.verificar_partida(dupla, automatico=False)

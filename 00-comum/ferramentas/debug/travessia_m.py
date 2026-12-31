@@ -365,3 +365,67 @@ def alinhar_hora(canal, lado, ler, rsp, sl, log):
         if aviso:
             retomar_janela(rsp, log, aviso)
     canal.barreira.wait()
+
+
+def verificar_partida(dupla, *, automatico):
+    """Vincular as duas gravações ao modo e à sessão efetivamente iniciados."""
+    if len(dupla) != 2:
+        raise ValueError("faltou um lado")
+    redes = []
+    for lado, eventos in enumerate(dupla):
+        rede = [e for e in eventos if e["tipo"] == "rede"]
+        if len(rede) != 1 or rede[0].get("lado") != lado:
+            raise ValueError(f"P{lado+1} sem identificação única da rede")
+        r = rede[0]
+        if r.get("teste") is not automatico or r.get("manual") is not True:
+            raise ValueError(f"P{lado+1} com modo de controle divergente")
+        if not r.get("sessao") or not r.get("bind") or not r.get("peer"):
+            raise ValueError(f"P{lado+1} sem identificação da sessão")
+        redes.append(r)
+        pid = eventos[0].get("pid")
+        for e in eventos:
+            if e["tipo"] in ("separados", "par_ativo", "controle_restaurado"):
+                if not pid or e.get("pid") != pid:
+                    raise ValueError(f"P{lado+1} sem PID confirmado em {e['tipo']}")
+    a, b = redes
+    if (a["sessao"] != b["sessao"] or a["bind"] != b["peer"]
+            or b["bind"] != a["peer"] or a["bind"] == b["bind"]):
+        raise ValueError("os registros não pertencem à mesma dupla")
+    verificar(dupla)
+
+
+def fechar_partida(pasta, *, automatico):
+    """Gravar o diagnóstico sem substituir uma observação humana."""
+    linhas = [f"RF-Coop M → F | {pasta.name}",
+              "Roteiro automático" if automatico else "Teclado | observação humana pendente"]
+    dupla = []
+    try:
+        for lado in range(2):
+            arquivo = pasta/f"lado{lado}.jsonl"
+            eventos = list(map(json.loads, arquivo.read_text(encoding="utf8").splitlines()))
+            dupla.append(eventos)
+            pid = next((e["pid"] for e in eventos if e["tipo"] == "boot"), "?")
+            linhas.append(f"P{lado+1} | PID {pid}")
+            for e in eventos:
+                if e["tipo"] in ("falha_reencontro", "falha_ponte", "falha_execucao"):
+                    linhas.append(f"P{lado+1} | {e.get('erro', e['tipo'])}")
+        verificar_partida(dupla, automatico=automatico)
+    except (ValueError, RuntimeError, KeyError, TypeError, OSError, IndexError) as erro:
+        linhas.append(f"Verificação técnica incompleta ou recusada | {erro}")
+        aceito = False
+    else:
+        linhas.append("Verificação técnica aceita | ida, volta e restauração confirmadas")
+        aceito = True
+    if not automatico:
+        linhas += ["", "Observações dos dois operadores, preencher após jogar",
+                   "P1 (setas) ____  P2 (I/J/K/L) ____",
+                   "O parceiro sumiu nos dois jogos na ida e na volta? ____",
+                   "Reapareceu no lugar esperado no exterior e em casa? ____",
+                   "Ambos responderam ao teclado após cada reencontro? ____",
+                   "Atrasos, colisões ou movimentos sem comando e momento observado ____"]
+    texto = "\n".join(linhas)
+    with (pasta/"verificacao_f.txt").open("x", encoding="utf8") as arq:
+        arq.write(texto+"\n")
+    print(texto, flush=True)
+    print("Ficha em", pasta/"verificacao_f.txt", flush=True)
+    return aceito

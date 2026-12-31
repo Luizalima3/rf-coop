@@ -42,8 +42,8 @@ sem depender das sequências automatizadas.
 
 ## 3. Procedimento
 
-1. Registrar antes de iniciar (em papel ou arquivo local): data, comandos
-   exatos, PIDs observados no console, quem opera qual teclado. Os registros
+1. Registrar data, comando e quem opera cada teclado. Durante a abertura,
+   conferir os PIDs apresentados no console. Os registros
    da sessão passam a trazer `teste=false` no evento `rede` (rota F humana);
    conferir isso junto com os PIDs.
 2. Iniciar pelo iniciador `Jogar_Dupla_Local.cmd` → modo **M** → opção
@@ -90,7 +90,8 @@ aviso de parada fora da faixa, diferença grande de relógio.
 
 ## 5. Veredito
 
-- **Automático:** rodar `travessia_m.verificar` sobre os `lado0/lado1.jsonl`
+- O iniciador verifica os dois registros ao encerrar M → F. Abra `verificacao_f.txt` na pasta indicada no console. Confira os PIDs e complete os campos de observação de ambos os operadores. A ficha fica fora do Git e o iniciador preserva um arquivo já existente. Um resultado técnico aceito ainda exige a avaliação visual do §4.
+- **Reprodução independente do percurso histórico:** rodar `travessia_m.verificar` sobre os `lado0/lado1.jsonl`
   da sessão gerada. A partir da raiz do repositório (PowerShell), trocando
   `SESSAO` pela pasta impressa pelo iniciador:
 
