@@ -1,6 +1,6 @@
 # Estado consolidado do RF-Coop
 
-## Estado atual vigente (fonte única — atualizado em 31/12/2026)
+## Estado atual vigente (fonte única — atualizado em 01/01/2027)
 
 > **Leia este bloco primeiro.** Ele prevalece sobre qualquer registro datado.
 > O histórico completo anterior à reorganização foi preservado em
