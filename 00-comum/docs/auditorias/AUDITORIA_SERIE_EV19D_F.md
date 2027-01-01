@@ -334,3 +334,76 @@ condução. Análise sem execução:
   diagnósticos do `conducao_rx`. **Não executada nesta tarefa** (sem
   Dolphin). Nenhum mecanismo de runtime foi alterado: o instrumento já
   existe; faltam a sessão e a análise.
+
+## 11. F7 — atribuição offline e preparação da sessão D (01/01/2027)
+
+Tarefa EV-19d-F7: preparar e fechar a análise offline da origem da
+divergência de posição no exterior. Nenhum Dolphin executado, nenhum
+mecanismo de condução alterado, `REUTILIZACAO_SLOT5_COMPROVADA = False`
+preservado.
+
+- **Código da sessão D confirmado** — o código de runtime não mudou desde a
+  sessão D aceita (`d99627f4`): `git diff d99627f4 HEAD` em
+  `02-implementacao/` e `ferramentas/{debug,core,caves_hooks,experimentos}`
+  mostra apenas o lançador `Jogar_Dupla_Local.cmd` (§8, irrelevante para
+  sessões com flags explícitas), testes, `requirements.txt` e docs. A
+  sessão D rodará exatamente o código atual.
+- **Instrumentação verificada nos brutos** — o esquema do `conducao_rx` da
+  sessão `1798772013517550900` confirma os seis diagnósticos por quadro
+  (`bloqueios_rota`, `flags_npc`, `origem_npc`, `passo_npc`, `comando`,
+  `aplicado`) além de `pos`/`consumidos`/`contato`/`coerente`, pareados com
+  `sonda_tx` (posição e motion locais) e `sonda_rx` (posição e motion
+  remotos) por `frame`/`seq`. Comando, vetor aplicado, posição anterior e
+  posterior são correlacionáveis no registro atual — não falta campo para a
+  atribuição por quadro no exterior.
+- **Analisador** — `ferramentas/debug/atribuicao_f7.py` (somente leitura,
+  CLI por pasta de sessão): normaliza os quadros da etapa, descarta amostras
+  incoerentes ou sem par sonda (contados), recusa fail-closed ordem
+  regressiva (quadro/tempo), posição inválida, etapa inválida e exterior sem
+  diagnósticos. Classifica cada transição na banda: `nao_consumido`,
+  `vetor_incorreto` (com a nota de que o ajuste de colisão em
+  `FUN_80068044` é explicação alternativa não distinguível só pelos
+  registros), `sobrescrita_nativa`, `cenario`, `indeterminado` e `alinhado`.
+  Mede por janela de repouso os critérios F7 (quadros, `d_min`/`d_max`,
+  `erro_max`/`erro_final`, `desloc_local`) e conta a zona de suspensão
+  (d < 94), saltos de quadro e divergências > 10. A volta (cena 12) não tem
+  diagnósticos por quadro — a análise ali é restrita (movimento/repouso) e o
+  analisador devolve `indeterminado` onde a atribuição os exigiria.
+- **Testes** — 24 em `tests/test_atribuicao_f7.py` (dados sintéticos:
+  validam a lógica, não são evidência de jogo): as quatro classes mais
+  indeterminado e alinhado, registros incompletos (exterior antigo recusado,
+  posição inválida, amostra incoerente, órfã sem par), fora de ordem (quadro
+  e tempo regressivo), divergências artificiais, zona de suspensão,
+  deslocamento local, contagem de janelas ≥ 6, saltos e os dois lados.
+  Suíte completa: **2.176 passed, 0 failed** (01/01/2027).
+- **Validação nos brutos (offline, somente leitura)** — sessão D aceita
+  `1798772013517550900`: exterior com 1.562/1.560 quadros diagnósticos e
+  **zero quadros na banda 94–110** — o repouso F8 ficou a 52,3 (abaixo de
+  94, zona de suspensão) e a 158–192 (acima da banda), coerente com a ficha
+  (origens 48–52). A sessão antiga do F7 `1798768222441384400` tinha 68
+  quadros de repouso na banda (mínimo 102,8), mas foi **recusada** pelo
+  analisador (registros anteriores à instrumentação — `ValueError`).
+  Conclusão: os registros do F7 não servem para atribuição e a sessão D
+  aceita do F8 também não cobre a banda — é preciso uma sessão nova.
+- **Configuração da sessão D preparada (não executada)** — flags da série:
+  `--dupla-autorizada --teclado --mundo --menu-nativo --aproximar
+  --acompanhar --sem-fala --direcao --reencontro-m --voltar-m --livre-m
+  --prova-m-automatica --corrida-f`, **sem** `--escala-f 0.58`: o perfil
+  rápido (`escala < 0,7`) repousa abaixo da banda (52,3 no F8) e a escala
+  padrão (≥ 0,7) reproduz a cadência antiga do roteiro, na qual o F7 repousava
+  na banda (102,8). Se a banda é alcançada com o filtro F8 instalado só a
+  execução confirma; o analisador reporta os quadros da banda e **zero
+  quadros torna a sessão inconclusiva para F7 — sem aprovar nem reprovar**.
+  A aprovação continua independente da análise: `verificar_partida` (ida,
+  volta e restauração) mais os critérios F7 da ficha (≥ 6 quadros com origens
+  94–<110 na ida e na volta, erro final ≤ 10 nos dois lados, deslocamento
+  local ≤ 1 e restauração). Aprovação da travessia não aprova F7.
+- **Ambiguidades registradas (não escondidas)** — a consumação final com
+  colisão não é registrada (`passo_npc` é a única evidência disponível);
+  republicação de valor idêntico é invisível em `comando` (mitigada pelo
+  `contato` do quadro publicador e pelo avanço do contador de consumação);
+  `passo_npc` só é comparável após consumação; `frame` é por instância e
+  `tempo` monotônico por lado (mesma máquina — comparável em ms); a medição
+  `medir_repouso` da ficha aceita `motion == 1`, a banda do analisador segue
+  o gatilho da suspensão (`motion == 0` estrito dos dois lados,
+  `repouso_sobreposto`).
