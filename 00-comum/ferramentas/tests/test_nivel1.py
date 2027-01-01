@@ -741,3 +741,69 @@ def test_retorno_exige_tres_trechos_estaveis():
     r[-4]["estado5"] = 1
     with pytest.raises(ValueError, match="instáveis"):
         verificar(r)
+
+
+def test_rota_exterior_ppc():
+    # O Unicorn usa exceções de memória tratadas internamente no Windows.
+    # Isolar a VM do processo do pytest e exigir sucesso de todos os cenários.
+    import subprocess
+    pytest.importorskip("unicorn")
+    subprocess.run([sys.executable, "-c", """
+from test_nivel1 import _executar_rota_exterior
+for caso in ("parceiro", "jogador", "outro", "pool", "raiz", "inativo", "modo"):
+    _executar_rota_exterior(caso)
+"""], cwd=Path(__file__).parent, check=True, timeout=30)
+
+
+def _executar_rota_exterior(caso):
+    import struct
+    import unicorn as uc
+    from unicorn import ppc_const as reg
+    from sonda_reencontro import banco, ROTA_NPC
+    c = banco.delta
+    npc, raiz = banco.NPC, 0x92A01F80
+    codigo, destino = c.montar_exterior(npc, raiz)
+    cpu = uc.Uc(uc.UC_ARCH_PPC, uc.UC_MODE_PPC32 | uc.UC_MODE_BIG_ENDIAN)
+    original = 0x800661E8
+    for a in (c.CAVE, c.POOL5, npc, ROTA_NPC, original):
+        cpu.mem_map(a & ~4095, 4096)
+    cpu.mem_write(c.CAVE, codigo)
+    def word(a, v):
+        cpu.mem_write(a, struct.pack(">I", v))
+    word(ROTA_NPC, c._branch(ROTA_NPC, destino, link=True))
+    word(c.POOL5, npc if caso != "pool" else 0)
+    word(npc+112, raiz if caso != "raiz" else 0)
+    word(c.AUX+0x110, 0)  # publicação em andamento
+    word(c.AUX+0x118, int(caso != "inativo"))
+    word(c.AUX+0x10C, int(caso != "modo"))
+    ator = {"jogador": 0x929E48E0, "outro": npc+4}.get(caso, npc)
+    cpu.reg_write(reg.UC_PPC_REG_3, ator)
+    cpu.reg_write(reg.UC_PPC_REG_CTR, original)
+    fim = ROTA_NPC+4 if caso == "parceiro" else original
+    cpu.emu_start(ROTA_NPC, fim, count=40)
+    assert cpu.reg_read(reg.UC_PPC_REG_PC) == fim
+    assert cpu.reg_read(reg.UC_PPC_REG_LR) == ROTA_NPC+4
+    assert cpu.reg_read(reg.UC_PPC_REG_3) == ator
+    assert int.from_bytes(cpu.mem_read(c.AUX+4, 4), "big") == int(caso == "parceiro")
+
+
+def test_filtro_rota_exterior_reversao(tmp_path, monkeypatch):
+    from contextlib import ExitStack
+    import sonda_reencontro as s
+    c = s.banco.delta
+    monkeypatch.setattr(c, "EVID", tmp_path)
+    monkeypatch.setattr(s, "ponto_chamada", lambda *a, **kw: None)
+    m = MemoriaVariante(0x92A01F80, 2)
+    m.word(c.ENTRY, c.ENTRY_ORIG)
+    m.word(s.banco.mq.CHAMADA, s.banco.mq.ORIGINAL)
+    controle = s.ConducaoExterior(m, None, None, lambda *a, **kw: None)
+    controle.pausada = controle.ciclo = controle.apos_item = controle.proteger_repouso = True
+    with ExitStack() as pilha, pytest.raises(RuntimeError, match="rota exterior desconhecida"):
+        controle.instalar(pilha)
+    m.write_bytes(s.ROTA_NPC-8, bytes.fromhex("818c001c7d8903a64e80042138000000"))
+    with ExitStack() as pilha:
+        controle.instalar(pilha)
+        assert c.u32(m, s.ROTA_NPC) == controle.patch_rota
+    assert c.u32(m, s.ROTA_NPC) == s.ORIGINAL_ROTA
+    assert c.u32(m, c.ENTRY) == c.ENTRY_ORIG
+    assert not any(m.read_bytes(c.CAVE, c.CAVE_TAM))

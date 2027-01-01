@@ -190,8 +190,9 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
         cfg = tmp/"Config"/"WiimoteNew.ini"
         texto = cfg.read_text(encoding="utf8")
         exigir("Buttons/A = \n" in texto, "botão A do perfil indisponível")
+        ate = 14 if getattr(encontro, "corrida_f", False) else 7
         cfg.write_text(texto.replace("Buttons/A = \n",
-            "Buttons/A = (timer(1) > 0.5) * (timer(600)*600 < 7)\n", 1), encoding="utf8")
+            f"Buttons/A = (timer(1) > 0.5) * (timer(600)*600 < {ate})\n", 1), encoding="utf8")
     cmd = [str(PASTA / "Dolphin.exe"), "-u", str(tmp), "-e", str(PASTA / "roms/RFF_USA.rvz"),
            "-s", str(estado)]
     if encontro is not None:

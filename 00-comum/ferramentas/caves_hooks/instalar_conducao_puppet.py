@@ -49,6 +49,15 @@ class Abortado(RuntimeError):
 
 
 def montar_cave() -> bytes:
+    return _montar(None)[0]
+
+
+def montar_exterior(npc, raiz):
+    """Só modo delta. Reutiliza o bloco de cálculo inativo e AUX+4 como contador."""
+    return _montar((npc, raiz))
+
+
+def _montar(exterior):
     """Monta a cave com encoder manual (o Keystone/PPC daqui quebra em FP).
 
     Toda palavra e conferida por desmontagem Capstone antes de retornar.
@@ -145,6 +154,7 @@ def montar_cave() -> bytes:
     emit(cmpwi(4, 1))
     pos_beq_modo = len(words)
     emit(0)                        # beq delta (preenchido abaixo)
+    inicio_calc = len(words)
     for off_p, off_a in ((0x84, 4), (0x88, 8), (0x8C, 0xC)):
         emit(lfs(0, off_p, 3))
         emit(stfs(0, off_a, 9))
@@ -223,6 +233,27 @@ def montar_cave() -> bytes:
     emit(mtlr(0))
     emit(addi(1, 1, 0xC0))  # liquido -0x60: simula o stwu original pulado
     emit(b(VOLTA, CAVE + 4 * len(words)))
+    destino = None
+    if exterior:
+        npc, raiz = exterior
+        # O caminho não delta sai sem executar este bloco. Só a chamada
+        # externa entra no filtro. r0, r11 e CR0 são voláteis na chamada.
+        words[inicio_calc] = b(fim_addr, CAVE + 4*inicio_calc)
+        destino = CAVE + 4*(inicio_calc+1)
+        def constante(reg, valor):
+            return [lis(reg, (valor+0x8000) >> 16), addi(reg, reg, valor)]
+        filtro = [*constante(11, npc), cmpw(3, 11), None,
+                  lis(11, (POOL5+0x8000) >> 16), lwz(0, POOL5, 11), cmpw(3, 0), None,
+                  *constante(11, raiz), lwz(0, 0x70, 3), cmpw(0, 11), None,
+                  lis(11, hi), lwz(0, 0x10C, 11), cmpwi(0, 1), None,
+                  # +110 zera entre publicações. +118 fica ativo do primeiro
+                  # consumo até o desarme pausado, mesmo durante contato.
+                  lwz(0, 0x118, 11), cmpwi(0, 1), None,
+                  lwz(0, 4, 11), 0x30000001,  # addic r0,r0,1
+                  stw(0, 4, 11), 0x4E800020, 0x4E800420]  # blr / bctr
+        assert lo == 0 and inicio_calc+1+len(filtro) <= pos_b_fim
+        for i, op in enumerate(filtro):
+            words[inicio_calc+1+i] = bne(4*(len(filtro)-1-i)) if op is None else op
     dados = b"".join(struct.pack(">I", w) for w in words)
     validar_tamanho(dados)
     # autoconferencia obrigatoria
@@ -234,9 +265,9 @@ def montar_cave() -> bytes:
     assert not any(i.mnemonic == "or" for i in ins), "mr quebrado"
     assert ins[1].mnemonic == "mflr", ins[1]
     assert not any(i.mnemonic == "or" for i in ins), "mr quebrado"
-    assert any(i.mnemonic == "bl" and i.op_str == hex(CALC) for i in ins),         [i.op_str for i in ins if i.mnemonic == "bl"]
+    assert exterior or any(i.mnemonic == "bl" and i.op_str == hex(CALC) for i in ins),         [i.op_str for i in ins if i.mnemonic == "bl"]
     assert ins[-1].mnemonic == "b" and ins[-1].op_str == hex(VOLTA), ins[-1]
-    return dados
+    return dados, destino
 
 
 def _branch(origem, destino, link=False):

@@ -603,3 +603,36 @@ def test_corrida_simultanea_limita_apenas_aproximacao():
         assert ep.proteger_repouso(real, pedido, local, motion_remoto=None) == pedido
         afastar = (20*sinal, 0, 0)
         assert ep.proteger_repouso(real, afastar, local, motion_remoto=12) == afastar
+
+
+@pytest.mark.parametrize("lado", (0, 1))
+@pytest.mark.parametrize("cena", (2, 12))
+def test_repouso_proximo_em_f(lado, cena):
+    """Geometria de EV-19d-F6 em XZ, com o mesmo destino estável por vários quadros."""
+    from types import SimpleNamespace
+    from math import dist
+    from sonda_reencontro import suspender_conducao
+
+    locais = [(-2056.39, 0, 2352.75), (-1993.84, 0, 2280.94)]
+    pos = [(-1994.60, 0, 2256.30), (-2062.31, 0, 2361.81)][lado]
+    local = dict(motion=0, xyz=locais[lado])
+    msg = SimpleNamespace(motion=0, xyz=locais[1-lado], cena=cena)
+    assert suspender_conducao(local, msg, True, True)
+    assert suspender_conducao(local, msg, False, False)
+    assert not suspender_conducao(local, msg, False, True)
+    assert suspender_conducao(local, SimpleNamespace(**local), False, True)
+    controle = ep.ConducaoDelta(acompanhar_s05=True, alinhar_s05=True, recuperar_exterior=True)
+    controle.base = msg.xyz
+    memoria = Memoria()
+    memoria.write_bytes = memoria.put
+    for seq in range(1, 7):
+        msg.seq = seq
+        memoria.put(NPC + ep.L.ATOR_POS_AUTH, struct.pack(">fff", *pos))
+        envio = controle.atualizar(memoria, msg, casa=(NPC, lado), local=local)
+        passo = envio["xyz"]
+        assert dist(passo, (0, 0, 0)) <= 20.001
+        pos = tuple(a+b for a, b in zip(pos, passo))
+        assert dist(pos, local["xyz"]) >= 94
+        memoria.put(ep.AUX_CONDUCAO+0x118, struct.pack(">III", 1, seq, seq))
+    assert dist(pos, msg.xyz) < .01
+    assert controle.reserva_exterior == 12

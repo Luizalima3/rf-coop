@@ -115,6 +115,10 @@ class Lado:
         if getattr(getattr(self.mundos, "encontro", None), "teste", False):
             def pulso(inicio, fim, ganho=40):
                 t = "(timer(600)*600-18)" if getattr(self.mundos.encontro, "livre", False) else "timer(300)*300"
+                # Apenas no roteiro automático. Ajustar os pulsos curtos à taxa
+                # medida no ensaio, sem modificar o relógio nem os controles humanos.
+                if inicio >= 115 and fim-inicio < 5 and getattr(self.mundos.encontro, "corrida_f", False):
+                    fim = round(inicio+(fim-inicio)*getattr(self.mundos.encontro, "escala_f", 1), 3)
                 if inicio >= 137 and getattr(self.mundos.encontro, "livre", False):
                     inicio, fim = inicio+28, fim+28
                 return f"clamp(({t}-{inicio})*{ganho},0,1)*clamp(({fim}-{t})*{ganho},0,1)"
@@ -132,14 +136,19 @@ class Lado:
                 teclas[volta] += "+"+pulso(269+espera, 270+espera)
             if getattr(self.mundos.encontro, "livre", False):
                 atraso = 10*self.lado
-                teclas["Right"] = pulso(48+atraso,54.5+atraso)+"+"+pulso(144,146.5)
+                rapido = getattr(self.mundos.encontro, "escala_f", 1) < .7
+                # O recuo inicial de P1 também altera X. Aproximar as duas
+                # trajetórias antes da corrida frontal no exterior.
+                lateral = 146.9 if rapido and self.lado == 0 else 146.5
+                teclas["Right"] = pulso(48+atraso,54.5+atraso)+"+"+pulso(144,lateral)
                 teclas["Left"] = pulso(58+atraso,67+atraso)+"+"+pulso(137,139.5)
                 teclas["Down"] = pulso(11+atraso,109+atraso,2)
                 teclas["Up"] = pulso(115,118.2) if not self.lado else "0"
-                teclas["Up"] += "+"+pulso(177 if self.lado == 0 else 181,211,2)
+                # Soltar antes de o controle voltar à casa no perfil mais rápido.
+                teclas["Up"] += "+"+pulso(177 if self.lado == 0 else 181,203 if rapido else 211,2)
                 contato = getattr(self.mundos.encontro, "contato_f", False)
                 espera = 14 if contato else 0
-                teclas[ida] += "+"+pulso(247,248.25)
+                teclas[ida] += "+"+pulso(247,248.5 if rapido else 248.25)
                 if not getattr(self.mundos.encontro, "corrida_f", False):
                     teclas[ida] += "+"+pulso(262+espera,264+espera)
                     teclas[volta] += "+"+pulso(269+espera,270+espera)
@@ -150,8 +159,8 @@ class Lado:
                     teclas[ida] += "+"+pulso(20,21.5)
                     teclas["Down"] = pulso(24+atraso,109+atraso,2)
                     aproximar, recuar = ("Down", "Up") if not self.lado else ("Up", "Down")
-                    teclas[aproximar] += "+"+pulso(155,157.6)
-                    teclas[recuar] += "+"+pulso(162,163.7)
+                    teclas[aproximar] += "+"+pulso(155,156.4 if rapido else 157.6)
+                    teclas[recuar] += "+"+pulso(162,164.25 if rapido else 163.7)
                     teclas[volta] += "+"+pulso(263,266.4)
                     teclas[ida] += "+"+pulso(269,271)
                 if contato and self.lado == 1:
@@ -611,6 +620,7 @@ def montar_parser():
     parser.add_argument("--corte", action="store_true", help="interromper envio por tres segundos em cada lado")
     parser.add_argument("--menu-nativo", action="store_true", help="corrigir chamada do menu do s05")
     parser.add_argument("--reencontro-m", action="store_true", help="uma ida monitorada ao Distrito Comercial")
+    parser.add_argument("--escala-f", type=float, default=1., help="duração relativa dos pulsos curtos após a saída em --corrida-f")
     parser.add_argument("--corrida-f", action="store_true", help="testar aproximação simultânea nos três trechos de F")
     parser.add_argument("--contato-f", action="store_true", help="aproximar P2 de P1 parado nos dois reencontros automáticos")
     parser.add_argument("--aproximacao-p2", action="store_true", help="aproximação curta na prova automática de P2")
@@ -628,6 +638,8 @@ def montar_parser():
 
 def validar(args):
     """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
+    if getattr(args, "escala_f", 1.) != 1. and (not args.corrida_f or not .5 <= args.escala_f <= 1.5):
+        raise ValueError("escala de 0,5 a 1,5 apenas para corrida F")
     if getattr(args, "corrida_f", False) and (args.contato_f or not args.livre_m or not args.prova_m_automatica):
         raise ValueError("corrida F exige roteiro automático livre sem contato F")
     if getattr(args, "contato_f", False) and not (args.livre_m and args.prova_m_automatica):
@@ -723,6 +735,7 @@ def main():
         mundos.encontro.sair = ctx.Event()
         mundos.encontro.contato_f = args.contato_f
         mundos.encontro.corrida_f = args.corrida_f
+        mundos.encontro.escala_f = args.escala_f
         mundos.encontro.aproximacao = args.aproximacao_p2
         mundos.encontro.teclas_p2 = args.teclas_p2
         mundos.encontro.prova_p2 = args.prova_p2

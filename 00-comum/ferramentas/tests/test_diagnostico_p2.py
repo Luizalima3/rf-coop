@@ -5,6 +5,8 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"debug"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"core"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]/"02-implementacao/C-dolphin/ponte-real"))
 import diagnostico_p2 as diag
 
 
@@ -132,3 +134,78 @@ def test_corrida_f_registros_locais(tmp_path):
         shutil.copy(arquivo, tmp_path)
     assert fechar_partida(tmp_path, automatico=True, corrida=True)
     assert (tmp_path/"verificacao_f.txt").read_text(encoding="utf8").count("| corrida |") == 6
+
+
+@pytest.mark.parametrize("distancia, suspender", [(0., True), (50., True), (93.99, True),
+                                                (94., False), (95.23, False), (109.99, False)])
+def test_faixa_de_repouso(distancia, suspender):
+    from types import SimpleNamespace
+    from sonda_reencontro import suspender_conducao
+    local = dict(motion=0, xyz=(0, 0, 0))
+    remoto = SimpleNamespace(motion=0, xyz=(0, 1, distancia))
+    assert suspender_conducao(local, remoto, False, True) is suspender
+    assert suspender_conducao(local, remoto, True, True)
+    assert suspender_conducao(local, remoto, False, False)
+
+
+def test_reproduzir_desalinhamento_anterior():
+    pasta = Path(__file__).resolve().parents[2]/"evidencias"/"t114b"/"1798748536717239900"
+    if not (pasta/"lado0.jsonl").exists():
+        pytest.skip("registros locais da corrida F")
+    dupla = [list(map(diag.json.loads, (pasta/f"lado{i}.jsonl").read_text(
+        encoding="utf8").splitlines())) for i in range(2)]
+    for lado, esperado in enumerate((24.66, 10.82)):
+        janela, = diag.medir_repouso(dupla, 1, lado)
+        assert round(janela["distancia"], 2) == 95.23
+        assert round(janela["erro"], 2) == esperado
+        assert janela["deslocamento"] == 0
+
+
+def test_filtro_exige_restauracao_bloqueios_e_rejeita_salto_transitorio():
+    eventos = [dict(tipo="boot", pid=1), dict(tipo="backup_rota", pid=1)]
+    for n in range(10):
+        eventos.extend([
+            dict(tipo="sonda_tx", etapa=1, frame=n, motion=0),
+            dict(tipo="sonda_rx", etapa=1, seq=n, motion=0, xyz=(120, 0, 0)),
+            dict(tipo="conducao_rx", cena=2, frame=n, seq=n, coerente=True,
+                 tempo=n/10, pos=(120, 0, 0), bloqueios_rota=n)])
+    with pytest.raises(ValueError, match="restauração"):
+        diag.conferir_rota_npc(eventos)
+    eventos.append(dict(tipo="rota_restaurada", pid=1))
+    assert diag.conferir_rota_npc(eventos) == dict(total=9, em_repouso=9, erro=0)
+    eventos[-5]["pos"] = (120, 0, 78.51)
+    with pytest.raises(ValueError, match="78.51"):
+        diag.conferir_rota_npc(eventos)
+    for e in eventos:
+        if e["tipo"] == "conducao_rx":
+            e["bloqueios_rota"] = 0
+    with pytest.raises(ValueError, match="sem bloqueios"):
+        diag.conferir_rota_npc(eventos)
+
+
+def test_reproduzir_falha_de_afastamento_e_salto_em_p2():
+    pasta = Path(__file__).resolve().parents[2]/"evidencias"/"t114b"/"1798770209943641500"
+    if not (pasta/"lado0.jsonl").exists():
+        pytest.skip("registros locais do primeiro filtro")
+    dupla = [list(map(diag.json.loads, (pasta/f"lado{i}.jsonl").read_text(
+        encoding="utf8").splitlines())) for i in range(2)]
+    with pytest.raises(ValueError, match="separação máxima em repouso 116"):
+        diag.conferir_corrida(dupla, 1)
+    with pytest.raises(ValueError, match="78.51"):
+        diag.conferir_rota_npc(dupla[1])
+
+
+def test_reproduzir_filtro_estavel_e_corrida_exterior(tmp_path):
+    import shutil
+    from travessia_m import fechar_partida
+    pasta = Path(__file__).resolve().parents[2]/"evidencias"/"t114b"/"1798772013517550900"
+    for lado, total in enumerate((188, 159)):
+        arquivo = pasta/f"lado{lado}.jsonl"
+        if not arquivo.exists():
+            pytest.skip("registros locais da correção de rota")
+        eventos = list(map(diag.json.loads, arquivo.read_text(encoding="utf8").splitlines()))
+        resultado = diag.conferir_rota_npc(eventos)
+        assert resultado["total"] == total and resultado["erro"] == 0
+        assert resultado["em_repouso"] >= 100
+        shutil.copy(arquivo, tmp_path)
+    assert fechar_partida(tmp_path, automatico=True, corrida=True)

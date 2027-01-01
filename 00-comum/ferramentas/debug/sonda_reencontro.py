@@ -173,13 +173,18 @@ def confirmar_pausa(rsp, log, ler_quadro):
     raise RuntimeError("avisos de pausa nao estabilizaram")
 
 
+# A chamada virtual +1C na rota do NPC sobrescreve o resultado do integrador.
+ROTA_NPC = 0x80218FB0
+ORIGINAL_ROTA = 0x4E800421  # bctrl
+
+
 def ponto_chamada(rsp, instalar, log, *, delta=False, restaurado=None):
     """Ponto interno do Dolphin na chamada já monitorada, sem escrever código."""
     from medir_eventos_s05 import resposta
     op = "Z" if instalar else "z"
     endereco = banco.delta.ENTRY if delta else banco.mq.CHAMADA
     if restaurado is not None:
-        if restaurado not in (0x8005E188, banco.mq.CHAMADA, *banco.mq.GUARDAS,
+        if restaurado not in (ROTA_NPC, 0x8005E188, banco.mq.CHAMADA, *banco.mq.GUARDAS,
                               banco.mq.mot.CAVE+416, banco.mq.mot.CAVE+512):
             raise ValueError("endereco fora da restauracao")
         endereco = restaurado
@@ -198,6 +203,19 @@ def repouso_sobreposto(local, remoto):
     """Não perseguir a posição que a própria colisão acabou de deslocar."""
     return (local["motion"] == remoto.motion == 0
             and math.hypot(local["xyz"][0]-remoto.xyz[0], local["xyz"][2]-remoto.xyz[2]) < 110)
+
+
+def suspender_conducao(local, remoto, aguardando, protegido):
+    """A margem radial só existe em F, depois da separação inicial."""
+    if local is None:
+        return False
+    if aguardando:
+        return True
+    if not repouso_sobreposto(local, remoto):
+        return False
+    # Não tentar alinhar origens que já estão dentro da margem de colisão.
+    distancia = math.hypot(local["xyz"][0]-remoto.xyz[0], local["xyz"][2]-remoto.xyz[2])
+    return not protegido or distancia < banco.ep.MARGEM_REPOUSO
 
 
 def aguardar_separacao(local, remoto, aguardando):
@@ -240,6 +258,11 @@ class ConducaoExterior:
         banco.exigir(all(areas(d).values()) and c.AUX == banco.cave.AUX == banco.ep.AUX_CONDUCAO
                      and c.CAVE+c.CAVE_TAM <= banco.cave.CAVE and banco.cave.MB == 0x124,
                      "layout exterior divergente")
+        filtrar = self.cena == 2 and getattr(self, "apos_item", False) and getattr(self, "proteger_repouso", False)
+        if filtrar:
+            banco.exigir(d.read_bytes(ROTA_NPC-8, 16) == bytes.fromhex("818c001c7d8903a64e80042138000000")
+                         and c.u32(d, banco.NPC) == c.VT_PC00N, "rota exterior desconhecida")
+            self.codigo, destino = c.montar_exterior(banco.NPC, self.raiz)
         caminho = c.aplicar(d, self.pid, self.codigo, modo="delta")
         def reverter():
             original = json.loads(caminho.read_text(encoding="utf8"))
@@ -251,6 +274,24 @@ class ConducaoExterior:
             self.atualizar_cache()
         pilha.callback(reverter)
         self.log("delta_inicial", pid=self.pid, backup=caminho.name)
+        if filtrar:
+            self.patch_rota = c._branch(ROTA_NPC, destino) | 1  # bl mantém o LR do bctrl
+            def cache_rota():
+                for ativar in (True, False):
+                    ponto_chamada(self.rsp, ativar, self.log, restaurado=ROTA_NPC)
+            def restaurar_rota():
+                banco.exigir(self.pausada and d.get_pid() == self.pid and
+                             c.u32(d, ROTA_NPC) in (self.patch_rota, ORIGINAL_ROTA), "conflito na rota")
+                d.write_bytes(ROTA_NPC, struct.pack(">I", ORIGINAL_ROTA))
+                banco.exigir(c.u32(d, ROTA_NPC) == ORIGINAL_ROTA, "rota não restaurada")
+                cache_rota()
+                self.log("rota_restaurada", pid=self.pid, cena=self.cena)
+            self.log("backup_rota", pid=self.pid, endereco=ROTA_NPC,
+                     original=c.u32(d, ROTA_NPC), patch=self.patch_rota, destino=destino)
+            pilha.callback(restaurar_rota)
+            d.write_bytes(ROTA_NPC, struct.pack(">I", self.patch_rota))
+            banco.exigir(c.u32(d, ROTA_NPC) == self.patch_rota, "filtro de rota ausente")
+            cache_rota()
 
     def instalar(self, pilha):
         c, d = banco.delta, self.d
@@ -296,17 +337,29 @@ class ConducaoExterior:
         pos = sl.floats(banco.NPC+banco.ep.L.ATOR_POS_AUTH, 3)
         yaw = sl.floats(banco.NPC+0x14, 1)[0]
         consumidos = sl.u32(c.AUX+0x120)
+        diagnostico = {}
+        if self.cena == 2 and getattr(self, "proteger_repouso", False):
+            # FUN_800625B8 escolhe a origem alternativa em 80062830.
+            banco.exigir(c.u32(d, ROTA_NPC) == self.patch_rota, "filtro de rota alterado")
+            diagnostico = dict(bloqueios_rota=sl.u32(c.AUX+4), flags_npc=sl.u32(banco.NPC+0x9C),
+                               origem_npc=sl.floats(banco.NPC+0x28, 3),
+                               passo_npc=sl.floats(banco.NPC+0x90, 3),
+                               comando=sl.floats(c.AUX+0x100, 3),
+                               aplicado=sl.u32(c.AUX+0x11C))
         coerente = sl.u32(banco.ep.FRAME) == quadro
         antes = self.controle.reserva_exterior
         if local is not None:
             self.aguardando = aguardar_separacao(local, msg, self.aguardando)
-        suspenso = local is not None and (self.aguardando or repouso_sobreposto(local, msg))
+        # Em F o limitador radial já impede que um ajuste de repouso empurre
+        # o jogador. Não congelar o erro de recepção entre a margem e 110.
+        protegido = getattr(self, "proteger_repouso", False)
+        suspenso = suspender_conducao(local, msg, self.aguardando, protegido)
         if suspenso:
             if self.controle.ultima is not None and self.controle.base is not None:
                 self.controle.atualizar(d, None)
             envio = None
         else:
-            if getattr(self, "proteger_repouso", False):
+            if protegido:
                 envio = self.controle.atualizar(d, msg, casa=(banco.NPC, lado), local=local)
             else:
                 envio = self.controle.atualizar(d, msg, casa=(banco.NPC, lado))
@@ -316,7 +369,7 @@ class ConducaoExterior:
                      delta=envio["xyz"] if envio else None)
         if yaw != angulo:
             d.write_bytes(banco.NPC+0x14, struct.pack(">f", angulo))
-        self.log("conducao_rx", cena=self.cena, seq=msg.seq, frame=quadro, pos=pos, yaw=yaw,
+        self.log("conducao_rx", **diagnostico, cena=self.cena, seq=msg.seq, frame=quadro, pos=pos, yaw=yaw,
                  coerente=coerente, consumidos=consumidos, reserva_exterior=self.controle.reserva_exterior,
                  contato=bool(envio and envio.get("contato") and envio.get("seq") == msg.seq),
                  repouso_sobreposto=suspenso and repouso_sobreposto(local, msg),

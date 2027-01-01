@@ -243,6 +243,7 @@ def conferir_corrida(dupla, etapa):
                                   parados=a["motion"] in (0, 1) and b["motion"] in (0, 1),
                                   limite=e.get("contato", False))
         pontos = list(quadros.values())
+        motivo = "sem contato simultâneo na aproximação"
         for j, q in enumerate(pontos):
             if not (q["juntos"] and q["limite"] and q["d"] <= 135):
                 continue
@@ -252,6 +253,13 @@ def conferir_corrida(dupla, etapa):
             fim = next((v for v in pontos[j:] if v["parados"] and v["d"] >= 120
                         and v["erro"] <= 10 and v["t"] <= q["t"]+12), None)
             if not fim:
+                repousos = [v for v in pontos[j:] if v["parados"] and v["t"] <= q["t"]+12]
+                if repousos:
+                    maior = max(v["d"] for v in repousos)
+                    motivo = (f"separação máxima em repouso {maior:.2f} < 120"
+                              if maior < 120 else "erro acima de 10 após separação")
+                else:
+                    motivo = "sem parada conjunta nos 12 s seguintes"
                 continue
             trecho = [v for v in pontos[j:] if v["t"] <= fim["t"]]
             corrida = []
@@ -265,7 +273,88 @@ def conferir_corrida(dupla, etapa):
                                     minimo=min(v["d"] for v in trecho), erro=fim["erro"]))
             break
         else:
-            raise ValueError(f"P{lado+1} sem aproximação e recuperação na etapa {etapa}")
+            raise ValueError(f"P{lado+1} sem aproximação e recuperação na etapa {etapa}: {motivo}")
     if max(r["inicio"] for r in resultados) > min(r["fim"] for r in resultados):
         raise ValueError(f"corridas sem sobreposição na etapa {etapa}")
     return resultados
+
+
+def medir_repouso(dupla, etapa, lado):
+    """Janelas estáveis de repouso próximo. Mede separadamente erro e colisão."""
+    cena = (12, 2, 12)[etapa]
+    eventos = dupla[lado]
+    locais = {e["frame"]: e for e in eventos if e["tipo"] == ("sonda_tx" if etapa else "tx")
+              and e.get("etapa", 0) == etapa and e["cena"] == cena}
+    origem = eventos if etapa else dupla[1-lado]
+    remotos = {e["seq"]: e for e in origem if e["tipo"] == ("sonda_rx" if etapa else "tx")
+               and e.get("etapa", 0) == etapa and e["cena"] == cena}
+    quadros = {}
+    for e in eventos:
+        if e["tipo"] != ("conducao_rx" if etapa else "rx") or not e["coerente"]:
+            continue
+        a = locais.get(e["frame"])
+        b = remotos.get(e["seq" if etapa else "recebido"])
+        if not a or not b:
+            continue
+        x, y = a["xyz"][::2], b["xyz"][::2]
+        z = e["pos" if etapa else "xyz"][::2]
+        d = math.dist(x, y)
+        parado = a["motion"] in (0, 1) and b["motion"] in (0, 1) and 0 < d < 110
+        quadros[e["frame"]] = (e["tempo"], x, y, z, d, parado)
+    janelas, atual = [], []
+    for ponto in quadros.values():
+        if not ponto[-1] or (atual and ponto[0]-atual[-1][0] > .6):
+            atual = []
+        if ponto[-1]:
+            if not atual:
+                janelas.append(atual)
+            atual.append(ponto)
+    for janela in janelas:
+        if len(janela) < 6:
+            continue
+        final = janela[-3:]
+        yield dict(quadros=len(janela), distancia=final[-1][4],
+                   deslocamento=max(math.dist(janela[0][1], v[1]) for v in janela),
+                   erro=max(math.dist(v[2], v[3]) for v in final),
+                   separacao=min(math.dist(v[1], v[3]) for v in final))
+
+
+def conferir_rota_npc(eventos):
+    """Verifica o filtro em repouso, independentemente da prova de corrida."""
+    pid = eventos[0]["pid"]
+    inicio = [i for i, e in enumerate(eventos) if e["tipo"] == "backup_rota"]
+    fim = [i for i, e in enumerate(eventos) if e["tipo"] == "rota_restaurada"]
+    if (len(inicio) != 1 or len(fim) != 1 or inicio[0] >= fim[0]
+            or any(eventos[i]["pid"] != pid for i in inicio+fim)):
+        raise ValueError("backup ou restauração da rota do NPC ausente")
+    dados = eventos[inicio[0]+1:fim[0]]
+    locais = {e["frame"]: e for e in dados if e["tipo"] == "sonda_tx" and e["etapa"] == 1}
+    remotos = {e["seq"]: e for e in dados if e["tipo"] == "sonda_rx" and e["etapa"] == 1}
+    grupos, atual = [], []
+    contador = 0
+    for e in dados:
+        if e["tipo"] != "conducao_rx" or e["cena"] != 2 or not e["coerente"]:
+            continue
+        if e["bloqueios_rota"] < contador:
+            raise ValueError("contador da rota regrediu")
+        contador = e["bloqueios_rota"]
+        a, b = locais.get(e["frame"]), remotos.get(e["seq"])
+        if not a or not b or max(a["motion"], b["motion"]) > 1:
+            atual = []
+            continue
+        pos, alvo = e["pos"][::2], b["xyz"][::2]
+        if atual and (e["tempo"]-atual[-1][0] > .5 or math.dist(atual[0][2], alvo) > 1):
+            atual = []
+        if not atual:
+            # Excluir apenas a recuperação inicial, antes de atingir o destino.
+            if math.dist(pos, alvo) > 1:
+                continue
+            grupos.append(atual)
+        atual.append((e["tempo"], pos, alvo, contador, e["frame"]))
+    validos = [g for g in grupos if g[-1][3]-g[0][3] >= 5 and len({v[4] for v in g}) >= 6]
+    if not validos:
+        raise ValueError("sem bloqueios de rota suficientes com o parceiro parado")
+    desvio = max(math.dist(v[1], v[2]) for g in validos for v in g)
+    if not desvio <= 1:
+        raise ValueError(f"NPC saiu do repouso em {desvio:.2f} unidades")
+    return dict(total=contador, em_repouso=sum(g[-1][3]-g[0][3] for g in validos), erro=desvio)

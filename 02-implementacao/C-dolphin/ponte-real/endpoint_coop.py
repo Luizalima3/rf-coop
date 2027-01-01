@@ -146,6 +146,9 @@ class ControleExterior:
         return self.corrigindo
 
 
+MARGEM_REPOUSO = 94.0
+
+
 def proteger_repouso(real, passo, local, destino=None, *, motion_remoto=None):
     """Limita só a aproximação do parceiro. O jogador local continua sob controle nativo."""
     # A inversão de sentido intercala marcha (11) entre duas corridas (12).
@@ -166,7 +169,7 @@ def proteger_repouso(real, passo, local, destino=None, *, motion_remoto=None):
     vx, vy, vz = passo
     radial = vx*nx + vz*nz
     # Em corrida simultânea reservar mais um passo de condução (20 unidades).
-    margem = 114. if corrida else 94.
+    margem = MARGEM_REPOUSO + (20. if corrida else 0.)
     excesso = -max(0., distancia-margem) - radial
     if excesso <= 0:
         return passo

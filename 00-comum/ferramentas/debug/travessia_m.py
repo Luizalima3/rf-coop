@@ -15,7 +15,7 @@ from conexao_segura import Carga04
 
 def preparar_s04(d, proc, estado, rsp, canal, log):
     from ensaio_exterior import modo, spawn, rede, exigir, PLAYER
-    from camada_leitura import SessaoLeitura
+    from camada_leitura import ErroLeitura, SessaoLeitura
     import instalar_spawn_call_v8 as definicao
     from medir_eventos_s05 import continuar
     from sonda_reencontro import confirmar_pausa, retomar_janela
@@ -23,7 +23,16 @@ def preparar_s04(d, proc, estado, rsp, canal, log):
     exigir(hashlib.sha256(estado.read_bytes()).hexdigest() == S04 and d.get_pid() == pid,
            "estado ou PID divergente")
     continuar(rsp)
-    sl = SessaoLeitura(pid=pid)
+    # Na carga lenta a primeira leitura pode preceder o primeiro quadro.
+    prazo_leitura = time.monotonic() + 5
+    while True:
+        try:
+            sl = SessaoLeitura(pid=pid)
+            break
+        except ErroLeitura:
+            if proc.poll() is not None or d.get_pid() != pid or time.monotonic() >= prazo_leitura:
+                raise
+            time.sleep(.25)
     try:
         import mundo_coop as mundo
         for n in range(150):
@@ -530,13 +539,23 @@ def fechar_partida(pasta, *, automatico, contato=False, corrida=False):
                     linhas.append(f"P{lado+1} | {e.get('erro', e['tipo'])}")
         verificar_partida(dupla, automatico=automatico)
         if corrida or any(e["tipo"] == "prova_corrida" for eventos in dupla for e in eventos):
-            from diagnostico_p2 import conferir_corrida
+            from diagnostico_p2 import conferir_corrida, medir_repouso, conferir_rota_npc
             if not automatico:
                 raise ValueError("corrida programada exige roteiro automático")
+            if any(e["tipo"] == "backup_rota" or "bloqueios_rota" in e
+                   for eventos in dupla for e in eventos):
+                for lado, eventos in enumerate(dupla, 1):
+                    rota = conferir_rota_npc(eventos)
+                    linhas.append(f"Exterior P{lado} | bloqueios {rota['total']} | "
+                                  f"em repouso {rota['em_repouso']} | erro máximo {rota['erro']:.2f}")
             for etapa, nome in enumerate(("Casa inicial", "Exterior", "Retorno")):
                 for lado, r in enumerate(conferir_corrida(dupla, etapa), 1):
                     linhas.append(f"{nome} P{lado} | corrida | mínimo {r['minimo']:.2f} | "
                                   f"recuo {r['recuo']:.2f} | erro ao separar {r['erro']:.2f}")
+                    for j in medir_repouso(dupla, etapa, lado-1):
+                        linhas.append(f"{nome} P{lado} | repouso {j['quadros']} quadros | "
+                                      f"origens {j['distancia']:.2f} | separação {j['separacao']:.2f} | "
+                                      f"erro {j['erro']:.2f} | deslocamento {j['deslocamento']:.2f}")
                     if not (90 <= r["minimo"] <= 114 and r["recuo"] <= 1):
                         raise ValueError(f"{nome} P{lado} fora dos limites da corrida")
         if contato or any(e["tipo"] == "prova_contato" for eventos in dupla for e in eventos):
