@@ -19,7 +19,7 @@ sem depender das sequências automatizadas.
 
 ## 2. Pré-requisitos
 
-- Suíte offline verde: **2.138 passed em 01/01/2027** (105 testes no arquivo
+- Suíte offline verde: **2.152 passed em 01/01/2027** (105 testes no arquivo
   da travessia: bateria adversarial, reproduções locais das sessões
   `1798694480559011400` e `1798708559320863700`, os testes da ficha
   EV-19d-F e o fechamento da L3; histórico das contagens no relatório,
@@ -28,6 +28,19 @@ sem depender das sequências automatizadas.
   (`test_mapeamento_de_teclado_da_prova_humana`): P1 setas, P2 I/K/J/L,
   botões limpos (sem interferência cruzada) e âncora única do pulso A no
   s04 — gerada em perfil temporário limpo, nunca no perfil real.
+- Iniciador `Jogar_Dupla_Local.cmd` com a seleção corrigida (01/01/2027 —
+  [relatório §8](../auditorias/AUDITORIA_SERIE_EV19D_F.md)): a escolha
+  **F** produz exatamente `--menu-nativo --reencontro-m --voltar-m
+  --livre-m`; regressão offline em `tests/test_lancador_local.py`. Antes
+  da correção, as escolhas V/R/I/F recebiam os argumentos de S (defeito
+  confirmado por harness) — uma prova iniciada pelo cmd teria rodado como
+  M de ida, sem s04, invalidando a classificação P.
+- A tentativa anterior por teclado (F1, `1798745102987205600`) terminou
+  com a janela de 120 s expirando **antes de a travessia começar** e a
+  causa da imobilidade de P2 segue indeterminada nos registros (sem
+  telemetria de entrada; relatório §9). Na prova futura, confirmar com
+  os operadores que ambos têm janela/teclado corretos antes do aviso de
+  afastamento e registrar quem operava qual teclado.
 - Pré-checagem de ambiente antes de qualquer autorização (somente leitura,
   na raiz do repositório):
   ```powershell
@@ -117,9 +130,11 @@ aviso de parada fora da faixa, diferença grande de relógio.
   roda contra a sessão D `1798694480559011400`). O verificador endurecido foi
   testado nos dois formatos de registro: o antigo, sem `pid` nos reencontros
   (sessão D aceita), e o novo, com `pid` (dupla sintética — esta prova será
-  do segundo). Limitações remanescentes: L3 (campo ausente vira `KeyError`,
-  não recusa padronizada) e L4 (relógio conferido só na ida); L1/L2/L5/M1
-  estão fechadas para novas sessões (§9 do relatório).
+  do segundo). Limitações (relatório §12): L3 está **fechada** na rota da
+  travessia (recusa padronizada inclusive nas amostras de movimento); L4
+  permanece **aberta como decisão registrada** (sem evidência de problema
+  de relógio no reencontro de volta); L1/L2/L5/M1 fechadas para novas
+  sessões (§9/§11).
 - **Humano:** critérios do §4 conferidos pelos dois jogadores, com as
   anotações de PID/comando do §3.1.
 - Só com os dois vereditos positivos a EV-19d fecha a prova humana; qualquer

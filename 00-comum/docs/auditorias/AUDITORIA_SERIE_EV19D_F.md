@@ -203,4 +203,134 @@ Observações (nenhuma mudança de código da série feita):
   distintos; janelas curtas saem da medição em vez de recusar (desenho de
   medição, registrado).
 - F7 permanece aberta conforme o ROADMAP (próximo passo: medir vetor aplicado
-  e movimento nativo no mesmo quadro no exterior).
+  e movimento nativo no mesmo quadro no exterior — análise offline no §10).
+
+## 8. Correção do iniciador M → F (01/01/2027)
+
+Tarefa: achar e corrigir a causa operacional que impedia a execução correta
+da rota F pelo `Jogar_Dupla_Local.cmd`.
+
+- **Defeito confirmado empiricamente** (não só por leitura): harness batch
+  com injeção do `errorlevel` (0–7) na cascata exata do arquivo. O comando
+  `set` **zera o `errorlevel`** (diagnóstico: `EL_antes=6` → `EL_apos_set=0`;
+  cadeia pura sem `set` dispara todas as faixas). Na cascata por faixas
+  (`if errorlevel N set "MENU_ARG=..."`), o primeiro `set` (escolha 2) zerava
+  o `errorlevel` e `if errorlevel 3/4/5/6` nunca disparava de novo: **as
+  escolhas V, R, I e F terminavam com os argumentos de S**
+  (`--menu-nativo --reencontro-m`) — F nunca recebia `--voltar-m --livre-m`.
+  A cascata existia desde `ef5d858c`; N (casa) e S eram as únicas corretas.
+- **Correção** — o bloco parentizado virou estrutura de `goto` (evita a
+  expansão de `%var%` no parse do bloco); `SUB` é capturado uma única vez
+  logo após o `choice`, com comparações **exatas** e guarda final para
+  valores fora de 1–6 (0/Ctrl+C e 7+ → `fim`). Harness pós-correção
+  (0–7): 0→CANCELADO, 1→`--menu-nativo` (casa), 2→S, 3→S+`--voltar-m`,
+  4→S+`--voltar-m --item-retorno --mao-movimento`, 5→`--menu-nativo
+  --item-casa`, **6→`--menu-nativo --reencontro-m --voltar-m --livre-m`**,
+  7→CANCELADO.
+- **Regressão** — `tests/test_lancador_local.py` (14 casos) lê o arquivo
+  real: fixa o mapeamento exato de cada escolha, proíbe o retorno do padrão
+  por faixas e valida cada conjunto de argumentos montado no `validar` do
+  próprio lançador (F passa com `livre_m` e sem `item_retorno`/
+  `prova_m_automatica` — rota humana).
+- **Impacto** — a prova humana planejada pelo iniciador (M → F) receberia os
+  argumentos de S: rodaria como sessão M de ida sem s04, invalidando a
+  prova P. O defeito **não** afetou sessões lançadas com flags explícitas
+  (§9 — F1 tem marcadores s04).
+
+## 9. F1 (`1798745102987205600`) — investigação da tentativa por teclado
+
+Análise offline dos registros brutos (somente leitura), PIDs 29888/31316,
+início 2026-12-31 16:25:31 (timestamps dos backups). Respostas às oito
+perguntas da tarefa:
+
+1. **A sessão iniciou na rota F? Sim** — marcadores exclusivos do s04 nos
+   dois lados (`inicio04`, `def04`, `spawn04`, `chamada04`, `controle04`,
+   `baseline04`, `criado04`, `rollback_s04` — registrados apenas por
+   `preparar_s04`/`restaurar_s04`) e `estado_mundo` com
+   `contexto_local="LIVRE"` e `mundo="livre"`.
+2. **Argumentos** — não gravados verbatim (nenhum evento registra argv);
+   inferíveis de `rede` (`manual=true`, `teste=false`,
+   `mundo/menu/acompanhar/direcao/sem_fala/aproximar/combinado=true`) mais
+   os marcadores s04 → `--dupla-autorizada --teclado --aproximar
+   --acompanhar --direcao --sem-fala --mundo --menu-nativo --reencontro-m
+   --voltar-m --livre-m` (ou chamada direta equivalente). `--voltar-m` não
+   é confirmável nos logs (a volta não chegou a ocorrer). **Não são os
+   argumentos de S** (S não produziria marcadores s04).
+3. **Controles previstos recebidos?** P1: sim — movimento observado
+   (519,1 unidades dentro da casa). P2: **indeterminável** — posição
+   constante (0,0 em 2.223 amostras) e a sessão não tem telemetria de
+   entrada (sem `motion_rx`/`sonda_rx`/`conducao_rx`; o sinal analógico de
+   `MovimentoCasa` veio depois).
+4. **Foco e configuração de entrada** — `Input.BackgroundInput=True` está
+   nas opções `-C` do `executar` desde 26/12/2026 (`d7064cc1`), anterior a
+   F1: a entrada em segundo plano estava configurada para as duas janelas;
+   o foco em si não é registrado (indeterminável além da configuração). O
+   mapeamento (setas / I-J-K-L) é escrito pelo `preparar` — código
+   determinístico, hoje coberto por teste.
+5. **Tentativa de movimento de P2 nos registros? Não** — sem telemetria de
+   entrada nesta sessão; a posição de P2 nunca mudou.
+6. **Em que etapa o movimento deixou de acontecer?** O movimento de P2 nunca
+   começou. A própria sessão terminou na etapa **pré-travessia**: a janela
+   manual de 120 s expirou (`total` em `inicio+120,0`) com encerramento
+   limpo (rollback + `fim` íntegro). A travessia nunca foi acionada: sem
+   `preparar_saida`, sem `limite_porta`, sem `protegido`, sem `saida`. P1
+   andou até o fim (519,1; cena 12 durante toda a sessão) sem acionar a
+   etapa de porta/saída.
+7. **A falha pode ser explicada pelo defeito do iniciador? Não** — os logs
+   de F1 provam que `--livre-m` estava ativo (marcadores s04 +
+   `contexto_local="LIVRE"`), que a cascata quebrada não produziria (ela
+   daria os argumentos de S, sem livre). O defeito (§8) só afeta lançamentos
+   via cmd nas escolhas V/R/I/F.
+8. **Evidência que confirma/rejeita** — marcadores exclusivos do s04 e
+   `contexto_local="LIVRE"` nos dois lados; demonstração empírica da cascata
+   quebrada (harness §8). **A causa da imobilidade de P2 permanece
+   indeterminada nos registros**: sem telemetria de entrada, tecla não
+   premida e tecla não registrada são indistinguíveis.
+
+Anomalia anotada (não conclusiva): a posição de P1 saltou ~19 unidades em um
+intervalo de amostra (261489,2, antes do `pronto`) — leitura transitória ou
+empurrão no jogo; não se repetiu.
+
+## 10. F7 — análise offline da medição por quadro (01/01/2027)
+
+Próximo passo do F7 no ROADMAP: medir no mesmo quadro o vetor aplicado pela
+condução e o movimento nativo posterior no exterior, antes de alterar a
+condução. Análise sem execução:
+
+- **Produtores** — (1) ponte: `ConducaoExterior.atualizar` publica o passo
+  delta (aux: `+0x100` comando, `+0x10C` modo, `+0x118` janela ativa,
+  `+0x11C` aplicado; contador de blocos em `AUX+4`) e o yaw (`NPC+0x14`),
+  calculado por `ConducaoDelta`/`proteger_repouso` (margem radial 94/114);
+  (2) nativo: o integrador `FUN_80062890` escreve posição a partir do aux
+  (observação F8: seguida de `0x800661F4` na pilha de `FUN_80218E14`); a
+  rota do NPC (chamada virtual `+1C` em `0x80218FB0`, origens
+  `FUN_800625B8`/`0x80062830`) pode sobrescrever posição após o consumo;
+  (3) física de colisão move o corpo independentemente dos dois.
+- **Consumidores/observadores** — o jogo (rota e integrador leem aux/
+  posição); a ponte lê posição via sonda (`tx`) e motion via `motion_rx`;
+  o filtro F8 conta bloqueios da chamada de rota (`bloqueios_rota`).
+- **Os registros do F7 bastam? Não** — conferido nos brutos:
+  `1798767500294759300`, `1798768222441384400` e `1798768774955740500` têm
+  `conducao_rx` com apenas `contato` como campo extra (de `f37a830c`); os
+  diagnósticos por quadro acrescentados em `d99627f4` (`bloqueios_rota`,
+  `flags_npc` em `NPC+0x9C`, `origem_npc` em `NPC+0x28`, `passo_npc` em
+  `NPC+0x90`, `comando`, `aplicado`) e o `backup_rota`/`rota_restaurada`
+  **não existem** nessas sessões — o F7 é anterior ao filtro. Sem o vetor
+  aplicado por quadro, não há como distinguir "condução aplicou passo
+  errado" de "nativo sobrescreveu depois" ou "colisão empurrou".
+- **Instrumento mínimo somente-leitura** — já existe no código atual: os
+  diagnósticos do `conducao_rx` (portão `cena==2` + `proteger_repouso` —
+  exatamente o cenário de repouso exterior do F7) e o filtro F8. Uma nova
+  sessão D automática no código atual daria a atribuição por quadro:
+  `comando`/`aplicado` (o que a ponte pediu/aplicou), `origem_npc`/
+  `passo_npc`/`flags_npc` (estado nativo), `bloqueios_rota` (bloqueios da
+  rota), `pos` (posição final) e `consumidos` (consumo). Divergência com
+  origem nativa movendo sem comando aplicado e sem bloqueio = movimento
+  nativo/colisão; divergência com `aplicado` diferente do pedido = erro de
+  condução.
+- **O que exigiria execução real** — uma sessão D (roteiro automático, sem
+  humanos) no código atual, com janela de repouso na faixa 94–110 no
+  exterior (cenário do F7), mais um script de atribuição sobre os
+  diagnósticos do `conducao_rx`. **Não executada nesta tarefa** (sem
+  Dolphin). Nenhum mecanismo de runtime foi alterado: o instrumento já
+  existe; faltam a sessão e a análise.

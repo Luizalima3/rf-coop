@@ -107,14 +107,20 @@ def test_lancador_oferece_s_m_r_l_n_sem_injecao():
     # S sem flag; M menu; R menu+relógio; L nível 1 manual sem menus; N cancela.
     assert texto.count("--menu-nativo") == 7
     assert "choice /C NSVRIF " in texto
-    assert 'if errorlevel 7 goto fim' in texto
-    assert 'if errorlevel 6 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --livre-m"' in texto
+    # Desde 01/01/2027 a seleção é exata por SUB: `set` zera o errorlevel,
+    # então a cascata por faixas (if errorlevel N set ...) nunca disparava
+    # depois do primeiro set — o defeito está vedado em test_lancador_local.
+    assert 'set "SUB=%errorlevel%"' in texto
+    assert 'if "%SUB%"=="0" goto fim' in texto
+    assert ('if not "%SUB%"=="2" if not "%SUB%"=="3" if not "%SUB%"=="4"'
+            ' if not "%SUB%"=="5" if not "%SUB%"=="6" goto fim' in texto)
+    assert 'if "%SUB%"=="6" set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --livre-m"' in texto
     assert texto.count("--livre-m") == 1
-    assert 'if errorlevel 5 set "MENU_ARG=--menu-nativo --item-casa"' in texto
+    assert 'if "%SUB%"=="5" set "MENU_ARG=--menu-nativo --item-casa"' in texto
     assert texto.count("--item-retorno") == 1
-    assert 'if errorlevel 4 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --item-retorno --mao-movimento"' in texto
-    assert 'if errorlevel 3 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m"' in texto
-    assert 'if errorlevel 2 set "MENU_ARG=--menu-nativo --reencontro-m"' in texto
+    assert 'if "%SUB%"=="4" set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --item-retorno --mao-movimento"' in texto
+    assert 'if "%SUB%"=="3" set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m"' in texto
+    assert 'if "%SUB%"=="2" set "MENU_ARG=--menu-nativo --reencontro-m"' in texto
     assert "--prova-m-automatica" not in texto
     assert 'if "%MODO%"=="2" set "MENU_ARG=--menu-nativo"' in texto
     assert 'if "%MODO%"=="3" set "MENU_ARG=--menu-nativo --relogio-autorizado"' in texto

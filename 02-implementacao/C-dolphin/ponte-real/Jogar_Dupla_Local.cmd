@@ -28,24 +28,32 @@ set "MODO=%errorlevel%"
 set "MENU_ARG="
 set "LEVEL_ARG="
 if "%MODO%"=="2" set "MENU_ARG=--menu-nativo"
-if "%MODO%"=="2" (
-    echo I testa o item 127 na casa por 120 segundos. Nao passe pela porta.
-    echo Em I, parem antes de abrir o menu e fechem antes do fim da partida.
-    echo I e R: botao A da mochila em V para P1 e P para P2.
-    echo S, V e R: fechem os menus antes da porta e sigam os avisos de parada.
-    echo No exterior cada jogador para na faixa indicada. Na volta P1 vai para a esquerda e P2 para a direita.
-    echo R sincroniza o item em movimento por 35 segundos em cada destino.
-    echo F usa s04. Afastem-se ao aviso. Ao sair, o parceiro some nos dois jogos.
-    echo F permite uma ida e volta pela porta da casa. Sem menus depois da saida.
-    choice /C NSVRIF /N /M "[N] casa / [S] ida / [V] ida e volta / [R] rota com item / [I] item na casa / [F] livre experimental "
-    if errorlevel 7 goto fim
-    if not errorlevel 1 goto fim
-    if errorlevel 2 set "MENU_ARG=--menu-nativo --reencontro-m"
-    if errorlevel 3 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m"
-    if errorlevel 4 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --item-retorno --mao-movimento"
-    if errorlevel 5 set "MENU_ARG=--menu-nativo --item-casa"
-    if errorlevel 6 set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --livre-m"
-)
+if not "%MODO%"=="2" goto pos_modo
+echo I testa o item 127 na casa por 120 segundos. Nao passe pela porta.
+echo Em I, parem antes de abrir o menu e fechem antes do fim da partida.
+echo I e R: botao A da mochila em V para P1 e P para P2.
+echo S, V e R: fechem os menus antes da porta e sigam os avisos de parada.
+echo No exterior cada jogador para na faixa indicada. Na volta P1 vai para a esquerda e P2 para a direita.
+echo R sincroniza o item em movimento por 35 segundos em cada destino.
+echo F usa s04. Afastem-se ao aviso. Ao sair, o parceiro some nos dois jogos.
+echo F permite uma ida e volta pela porta da casa. Sem menus depois da saida.
+choice /C NSVRIF /N /M "[N] casa / [S] ida / [V] ida e volta / [R] rota com item / [I] item na casa / [F] livre experimental "
+rem Selecao exata por SUB: o comando `set` zera o errorlevel, portanto a
+rem cascata por faixas (if errorlevel N) nunca disparava depois do primeiro
+rem set -- as escolhas V, R, I e F recebiam os argumentos de S. Corrigido
+rem em 01/01/2027; regressao offline em test_lancador_local.py.
+set "SUB=%errorlevel%"
+if "%SUB%"=="0" goto fim
+if "%SUB%"=="1" goto pos_modo
+if "%SUB%"=="2" set "MENU_ARG=--menu-nativo --reencontro-m"
+if "%SUB%"=="3" set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m"
+if "%SUB%"=="4" set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --item-retorno --mao-movimento"
+if "%SUB%"=="5" set "MENU_ARG=--menu-nativo --item-casa"
+if "%SUB%"=="6" set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --livre-m"
+if not "%SUB%"=="2" if not "%SUB%"=="3" if not "%SUB%"=="4" if not "%SUB%"=="5" if not "%SUB%"=="6" goto fim
+goto pos_modo
+
+:pos_modo
 if "%MODO%"=="3" set "MENU_ARG=--menu-nativo --relogio-autorizado"
 if "%MODO%"=="4" set "LEVEL_ARG=--nivel1"
 if defined MENU_ARG echo P1: setas, M abre o menu, N volta. P2: I/J/K/L, U abre, O volta.
