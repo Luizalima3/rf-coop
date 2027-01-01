@@ -26,6 +26,8 @@ CENA_MUNDO = 0x805706E8  # ep.CENA / mundo_coop.CENA
 # monitor apenas nos imediatos de raiz/cena. Aceitas no instalador SOMENTE
 # com opt-in explicito instalar(..., reencontro=(etapa, cena, raiz), token=..).
 VARIANTE_REENCONTRO = {
+    (1, 2, 0x92A01F80+0x60): "60855e7af98fbff561adb7eccdd735e51c52a3badf9df71a0467f4b05c32ab0c",
+    (2, 12, 0x92A020C0+0x60): "b2d05ba16583ca4d9b32cf1f37b724856022dff5e9eb66cd403a05d65699b017",
     (1, 2, 0x92A01F80): "fc4cbeab75a76d0d10d7bc85527ac74e4a091e30cf44dbec193a58ff54f46fd5",
     (2, 12, 0x92A020C0): "af9ad1dd9fb832aa69bf292aedc24d3951d292f170c1e93a682529aa52df7417",
 }
@@ -45,7 +47,7 @@ def montar(monitor=False):
 
 def montar_reencontro_offline(etapa, cena, raiz):
     """Apenas comparação offline. O instalador normal continua recusando estas variantes."""
-    if (etapa, cena, raiz) not in ((1, 2, 0x92A01F80), (2, 12, 0x92A020C0)):
+    if (etapa, cena, raiz) not in VARIANTE_REENCONTRO:
         raise mot.Abortado("destino fora de EV-49")
     original = montar(monitor=True)
     if hashlib.sha256(original).hexdigest() != SHA_MONITOR:
@@ -79,6 +81,10 @@ def _montar(monitor, parametros):
 
 
 MAO_MONITOR = {
+    "77dff686756a0b029afa4c2eb3d2503c1bf0ef360fd50ac4ac98215a41adea90":
+        ((1, 2, 0x92A01F80+0x60), "2f807ff420ddaaf5748faf0eb88dca5638816372dfa7b2bc591b6d2b468133b5"),
+    "abfc191e9ae55db28911c95a08e57eb41b35515d667d8c94ca072e88e0b57ed7":
+        ((2, 12, 0x92A020C0+0x60), "9eaa05188155ac2aedbc1a6691975b2d02d48c2b83e86086aa7e20dd6ba5e53a"),
     "ff59cc1bc20fffd292cd4f4e0350e972b8fb4956ed8cf0317bbc5370b0696deb":
         ((0, 12, 0x92A07FC0), "e57a5c0c7a4bb8760a13021e1db8e1fea5c7df1cf79cb602ba687114f79a3f2b"),
     "db3c18004a39796f13ef948a5de8f2bcdc12a4f6d5e2d69bf3b06d5d63119698":

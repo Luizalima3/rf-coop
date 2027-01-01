@@ -8,7 +8,7 @@
 
 ### E4/E5 · Item real em M → R
 
-Após a [primeira sessão com item real](planos/PLANO_ITEM_REAL_M_R.md), identificar qual condição de interação de P1 diverge com o 127 antes de qualquer nova escrita. Verificar os movimentos de transporte 29/33/34 frente à lista aceita no reencontro e reservar tempo de travessia após a preparação. Demonstrar o visual e a retirada na volta por direção. A limpeza final não atende S2.
+Após [1798835099198817500](planos/PLANO_ITEM_REAL_M_R.md), diagnosticar a perda de conexão de P1 na origem, confirmar a guarda pelo painel após o reencontro, conferir as duas reversões e corrigir TALK no parceiro recriado. Repetir no sentido inverso. Expiração e limpeza final não atendem S2.
 
 ### EV-19d · E4/B3 · transição assíncrona no modo M
 

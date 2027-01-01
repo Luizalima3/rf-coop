@@ -7,6 +7,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"debug"))
 import item_reencontro as r
 
 
+def test_reserva_r_protege_menu_e_restaura_enderecos():
+    import instalar_despawn_modo0 as modo
+    from types import SimpleNamespace
+    d = SimpleNamespace(get_pid=lambda: 42, read_bytes=lambda a, n: bytes(n))
+    antes = modo.carregar_caves()
+    def abrir():
+        return modo.reserva_rota_r(d, 42, 0x80800A00, lambda *a, **k: None)
+    with pytest.raises(ValueError):
+        with abrir():
+            assert set(modo.carregar_caves()) == {0x80800A00, 0x80800A40}
+            assert {s["cave"] for s in modo.SITES} == set(modo.carregar_caves())
+            raise ValueError
+    assert modo.carregar_caves() == antes
+    d.read_bytes = lambda a, n: bytes(n-1) + b"x"
+    with pytest.raises(modo.Abortado), abrir():
+        pass
+
+
+@pytest.mark.parametrize("destino", [2, 12])
+def test_espera_apenas_na_carga_do_destino_real(destino):
+    assert r.limite_carga(True, destino, destino, False) == 35
+    assert r.limite_carga(False, destino, destino, False) == 9
+    assert r.limite_carga(True, destino, destino, True) == 9
+    assert r.limite_carga(True, destino, None, False) == 9
+    assert r.limite_carga(True, destino, 14-destino, False) == 9
+
+
 @pytest.mark.parametrize("indice", [29, 33, 34])
 def test_transporte_somente_com_item_real(indice):
     from types import SimpleNamespace
@@ -24,6 +51,25 @@ def test_transporte_respeita_margem_parado_e_correndo():
         movimento = banco.ep.proteger_repouso((90, 0, 0), (-20, 0, 0),
             dict(xyz=(0, 0, 0), motion=local), motion_remoto=remoto)
         assert movimento[0] == 0
+
+
+def test_transicao_de_menu_exige_confirmacao_e_retomada_livre():
+    from threading import Event
+    from sonda_reencontro import PausaRetirada, mundo_coop
+    eventos = [Event(), Event()]
+    c = mundo_coop.Contexto
+    a, b = [PausaRetirada(eventos, i, lambda *args, **kw: None) for i in range(2)]
+    assert a.observar(c.LIVRE, 26, 26, True, pronto=False)
+    assert b.observar(c.LIVRE, 27, 27, False)
+    assert a.observar(c.LIVRE, 28, 28, True)
+    assert a.observar(c.MENU, 29, 29, True)
+    assert a.observar(c.LIVRE, 30, 30, False, pronto=False)
+    assert not a.observar(c.LIVRE, 31, 31, False)
+    assert not b.observar(c.LIVRE, 32, 32, False)
+    a = PausaRetirada(eventos, 0, lambda *args, **kw: None)
+    assert a.observar(c.CONTROLE_BLOQUEADO, 26, 26, True)
+    with pytest.raises(RuntimeError, match="confirmada"):
+        a.observar(c.LIVRE, 35, 35, True)
 
 
 def test_painel_retirada_real_bloqueia_os_dois_ate_fechar():
@@ -193,6 +239,34 @@ def test_resumo_distingue_item_real_ausente_e_prova():
     texto = relatorio.resumo([dados, dados])
     assert texto.count("item 127 conferido e retirado") == 2
     assert texto.count("sinal de teste") == 2
+
+
+def test_controle_m_transporte_exige_29_34_e_recusa_12():
+    # Sessão real do 127: parado com o item = 29, corrida com o item = 34.
+    # Dados sintéticos — validam o verificador, não são evidência de jogo.
+    from verificar_retorno import conferir_controle_m
+    def montar(motions, recebido):
+        eventos = []
+        for frame, motion in enumerate(motions):
+            eventos.append(dict(tipo="sonda_rx", etapa=1, seq=frame, tempo=frame,
+                                motion=motion, xyz=[frame*20, 0, 0], yaw=0))
+            eventos.append(dict(tipo="mao_rx", etapa=1, seq=frame, recebido=recebido,
+                                teste=False, simular=False, tempo=frame))
+            eventos.append(dict(tipo="conducao_rx", cena=2, seq=frame, tempo=frame,
+                                frame=frame, coerente=True, pos=[frame*20-10, 0, 0], yaw=0))
+            eventos.append(dict(tipo="motion_rx", etapa=1, npc=motion, motion=motion,
+                                frame=frame, coerente=True, contador=1, seq=1,
+                                seq_consumida=1, produtor=frame+1, eco=True,
+                                valido=1, pose=str(frame), fase=frame))
+        return eventos + [dict(tipo="controle_restaurado", etapa=1, cena=2)]
+    transporte = montar([29]*3 + [34]*4 + [29]*3, 1)
+    assert conferir_controle_m(transporte)["repouso"] == 3
+    # Mão vazia com movimentos de transporte: incompatível, não aceita.
+    with pytest.raises(ValueError):
+        conferir_controle_m(montar([29]*3 + [34]*4 + [29]*3, 0))
+    # Item presente mas animação sem o item (12/0): incompatível também.
+    with pytest.raises(ValueError):
+        conferir_controle_m(montar([0]*3 + [12]*4 + [0]*3, 1))
 
 
 def test_controle_m_exige_pose_movimento_repouso_e_reversao():

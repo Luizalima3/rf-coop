@@ -9,6 +9,23 @@ sys.path[:0] = [str(F / "debug"), str(F / "caves_hooks")]
 import interacao_s05 as fala
 
 
+def test_fala_retorno_confere_dono_e_no(tmp_path):
+    from types import SimpleNamespace
+    d = Memoria()
+    d.valores.update({0x804866FC+5*52: 2, fala.NPC+0x260: 1})
+    c = SimpleNamespace(d=d, pid=44, cena=12, raiz=0x92A020C0,
+                        pasta_interacao=tmp_path, conferir=lambda: None)
+    restaurar = fala.bloquear_recriado(c, lambda *a, **k: None)
+    assert d.valores[fala.ATIVO] == 0
+    d.valores[fala.DONO] = 0
+    with pytest.raises(RuntimeError):
+        restaurar()
+    assert d.escritas == [fala.ATIVO]
+    d.valores[fala.DONO] = fala.NPC
+    restaurar()
+    assert d.valores[fala.ATIVO] == 1
+
+
 class Memoria:
     def __init__(self):
         self.valores = {
@@ -101,3 +118,33 @@ def test_cauda_so_do_broto_na_mao_local(mem, tmp_path, alterar):
     else:
         restaurar()
         assert mem.escritas == [fala.ATIVO]*2
+
+
+def test_cauda_por_vinculos_sem_enderecos_fixos(mem, tmp_path):
+    # F5: a correção não pode depender dos endereços de uma única sessão.
+    restaurar = fala.bloquear(mem, 44, tmp_path, lambda *a, **kw: None)
+    j, o = 0x929E48E0, 0x93102980
+    n, r = fala.NO + 24, 0x92A0D3A0
+    mem.valores.update({
+        fala.LISTA: fala.NO-12, fala.LISTA+4: n, fala.LISTA+8: 3,
+        fala.NO-12: fala.NO, fala.NO: n, fala.NO+4: fala.NO-12, n+4: fala.NO, n+8: r,
+        r: 0x80355CD0, r+4: 1, r+8: 2, r+16: n, r+32: o,
+        0x804863D8: j, j: 0x803500D0, j+112: 0x929FC940, j+0xA48: o,
+        j+0xA58: 32, j+0xA50: 0x2E80000, j+0xA4C: 0x2E80000, j+0xA6C: 4,
+        0x805711B0: 0x2E80000, o: 0x80355C70, o+0x9C: j, o+0x7C: 1,
+        o+0x74: 127, o+0x78: 0x01010000})
+    restaurar()
+    assert mem.escritas == [fala.ATIVO]*2
+
+
+def test_recusa_registra_valores(mem, tmp_path):
+    eventos = []
+    restaurar = fala.bloquear(mem, 44, tmp_path,
+                              lambda tipo, **d: eventos.append(dict(tipo=tipo, **d)))
+    mem.valores[fala.LISTA+4] = 0xDEAD
+    with pytest.raises(RuntimeError):
+        restaurar()
+    recusa = [e for e in eventos if e["tipo"] == "interacao_restauracao_recusada"]
+    assert len(recusa) == 1 and recusa[0]["lista_mais4"] == 0xDEAD
+    assert recusa[0]["quadro"] == 1502348 and recusa[0]["pid"] == 44
+    assert mem.escritas == [fala.ATIVO]

@@ -80,6 +80,29 @@ def codificar_branch(origem, destino, link):
     return 0x48000000 | (1 if link else 0) | ((destino - origem) & 0x03FFFFFC)
 
 
+from contextlib import contextmanager
+
+
+@contextmanager
+def reserva_rota_r(d, pid, fim_item, log):
+    """Escopo do processo filho exclusivo de um Dolphin. Todas as guardas
+    e a reversão devem usar o mesmo par de endereços que o instalador."""
+    global CAVE, CAVE1, CAVE2, SITES
+    base = 0x80800A00
+    if (d.get_pid() != pid or CAVE != 0x8040D080 or fim_item != base
+            or d.read_bytes(base, CAVE_TAM) != bytes(CAVE_TAM)):
+        raise Abortado("reserva de saída R indisponível")
+    anterior = CAVE, CAVE1, CAVE2, SITES
+    try:
+        CAVE = CAVE1 = base
+        CAVE2 = base + 0x40
+        SITES = tuple(dict(s, cave=a) for s, a in zip(SITES, (CAVE1, CAVE2)))
+        log("reserva_saida_r", pid=pid, base=base, tamanho=CAVE_TAM)
+        yield
+    finally:
+        CAVE, CAVE1, CAVE2, SITES = anterior
+
+
 def carregar_caves() -> dict[int, bytes]:
     """O destino dos branches depende da base. Sempre montar nos enderecos atuais."""
     from gerar_despawn_modo0 import cave

@@ -241,6 +241,27 @@ def test_retirada_em_andamento(depois, antes, confirmado):
     assert ciclos_mao_real(log, emissor, 1) == (1, int(confirmado), int(not confirmado))
 
 
+def test_ciclo_real_conta_corrida_34():
+    # M→R com o item real: a corrida do portador é o movimento 34 (não 12).
+    # Dados sintéticos — validam o contador, não são evidência de jogo.
+    emissor, log = [], []
+    def sinal(valor, quadro):
+        seq = len(emissor)
+        emissor.append(dict(tipo="mao_tx", etapa=1, seq=seq, quadro=quadro,
+                            real=valor, enviado=valor, teste=False))
+        log.append(dict(tipo="mao_rx", seq=seq, quadro=quadro, tempo=quadro*.05,
+                        recebido=valor, teste=False))
+    sinal(1, 1)
+    log.append(dict(tipo="mao_vinculada", seq=0, objeto=9, modelo=10))
+    for i in range(3):
+        log.append(dict(tipo="mao_pose", objeto=9, modelo=10, motion=34, quadro=i,
+                        escala=[1.75]*3, xyz=[i, 0, 0], erro_modelo=0, erro_objeto=0))
+    sinal(0, 10)
+    log.append(dict(tipo="mao_retirada", motivo="vazia", seq=1, objeto=9))
+    log.append(dict(tipo="mao_restaurada", estado=0))
+    assert ciclos_mao_real(log, emissor, 1) == (1, 1, 0)
+
+
 def test_modo_real_recusa_sinal_de_teste():
     for valor in (0, 1, 2, 3):
         pacote = m.anexar(b"abc", valor, False)

@@ -15,7 +15,7 @@ PACOTE = struct.Struct(">16sBBI4s")
 
 def variante(codigo, destino):
     """Só as duas comparações do item mudam. Não aceita endereços recebidos."""
-    exigir(destino in (obj.mao.EXTERIOR, obj.mao.RETORNO) and hashlib.sha256(codigo).hexdigest() == item.SHA_ITEM,
+    exigir(destino in obj.mao.DESTINOS and hashlib.sha256(codigo).hexdigest() == item.SHA_ITEM,
            "destino ou rotina não reconhecidos")
     dados = bytearray(codigo)
     for off, antes, depois in ((52, 0x61297FC0, 0x61290000 | (destino[1] & 0xffff)), (72, 0x2C08000C, 0x2C080000 | destino[0])):
@@ -71,7 +71,7 @@ def parada_confirmada(inicio, quadro, xyz):
 def executar_item(proc, d, sl, rsp, saida, canal, lado, cena, raiz, modo, log, aviso):
     ler = sl.u32
     destino = (cena, raiz)
-    exigir(proc.poll() is None and proc.pid == d.get_pid() and destino in (obj.mao.EXTERIOR, obj.mao.RETORNO),
+    exigir(proc.poll() is None and proc.pid == d.get_pid() and destino in obj.mao.DESTINOS,
            "PID ou área inválida")
     log("identidade_item", dados=[hex(n) for n in obj.mao._identidade(ler)],
         esperado=hex(raiz), alocacao=obj.roteiro_alocacao(ler),
@@ -86,7 +86,10 @@ def executar_item(proc, d, sl, rsp, saida, canal, lado, cena, raiz, modo, log, a
     if modo != "medir":
         codigo = variante(item.montar(), destino)
         local = bytes.fromhex("007f0101") if modo == "teste" else mao_local(ler)
-        sinal = trocar(canal, lado, destino, local)
+        # O pacote de presença identifica a etapa comum, nunca a alocação
+        # privada de um processo. A variante instalada usa só a raiz local.
+        area = obj.mao.EXTERIOR if cena == 2 else obj.mao.RETORNO
+        sinal = trocar(canal, lado, area, local)
         log("recebido_item", cena=cena, raiz=hex(raiz), origem=1-lado, sintetico=modo == "teste", presente=sinal)
     # A prova automática conserva o controle positivo estático da EV-136.
     # Na partida a janela contínua é a única responsável pela criação.
@@ -105,6 +108,11 @@ def executar_item(proc, d, sl, rsp, saida, canal, lado, cena, raiz, modo, log, a
     return aviso
 
 
+def limite_carga(real, destino, cena, livre):
+    # A cena já muda antes de terminar a carga. Só aguardar, sem recriar.
+    return 35 if real and cena == destino and not livre else 9
+
+
 def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False, etapa=1):
     """Uma passagem da rota s05. Recebe o jogo rodando e termina em pausa."""
     import mundo_coop as mundo
@@ -115,12 +123,18 @@ def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False, e
     def pos():
         return sl.floats(item.banco.LOCAL+132, 3)
 
+    def faixa_volta(xyz):
+        if not origem_lateral(xyz, lado):
+            return False
+        # Em R, 192 unidades já permitiram selecionar o parceiro antes da pausa.
+        return not getattr(canal, "paineis", None) or abs(xyz[0]-5000) >= 110
+
     def ler_destino():
         exigir(proc.poll() is None and d.get_pid() == proc.pid, "PID divergente")
         m = mundo.ler(sl) or mundo.ler(sl)
         if (m and (m.cena, m.mapa, m.fase) == (cena, 33, 7) and not m.ocupado
                 and m.contexto == mundo.Contexto.LIVRE
-                and (origem_lateral(pos(), lado) if etapa == 2 else destino_valido(cena, pos()))
+                and (faixa_volta(pos()) if etapa == 2 else destino_valido(cena, pos()))
                 and sl.u32(obj.mao.ESTADO) == sl.u32(obj.DONO+0x260) == 0):
             return m
         return None
@@ -170,7 +184,9 @@ def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False, e
             quadro = sl.u32(obj.mao.FRAME)
             if quadro and quadro != ultimo_quadro:
                 avancou, ultimo_quadro = agora, quadro
-            if agora-avancou > 9:
+            limite = limite_carga(getattr(canal, "mao_movimento", False) and not sintetico,
+                                   cena, sl.u32(obj.mao.CENA), m is not None)
+            if agora-avancou > limite:
                 log("travessia_sem_avanco", pid=proc.pid, quadro=quadro, etapa=etapa)
                 raise RuntimeError("travessia sem avanço de quadro")
         informar = agora >= proximo
@@ -179,8 +195,8 @@ def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False, e
             log("trajeto", quadro=sl.u32(obj.mao.FRAME), cena=sl.u32(obj.mao.CENA), pos=xyz)
             proximo = agora+3
             if (etapa == 2 and not sintetico and not m and xyz and sl.u32(obj.mao.CENA) == 12
-                    and 0 < xyz[1] < 10 and 388 < xyz[2] < 440 and not origem_lateral(xyz, lado)):
-                direcao = "esquerda" if xyz[0] > (4900 if lado == 0 else 5100) else "direita"
+                    and 0 < xyz[1] < 10 and 388 < xyz[2] < 440 and not faixa_volta(xyz)):
+                direcao = "esquerda" if xyz[0] > (4870 if lado == 0 else 5130) else "direita"
                 print(f"P{lado+1} - De um passo curto para a {direcao} e pare.", flush=True)
         if m is None or (etapa == 1 and alinhar and not faixa_manual(lado, xyz)):
             if not sintetico and m and xyz and (avisado or informar):
@@ -211,11 +227,21 @@ def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False, e
     log("par_ativo", cena=cena, raiz=hex(raiz), alinhado=alinhar, pid=proc.pid,
         parceiro=sl.floats(obj.DONO+132, 3), local=pos())
     aviso = item.pausa.confirmar_pausa(rsp, log, lambda: sl.u32(obj.mao.FRAME))
+    if getattr(canal, "paineis", None):
+        canal.pausa_controle = aviso
+        normal = obj.mao.EXTERIOR if etapa == 1 else obj.mao.RETORNO
+        destino = (cena, raiz)
+        exigir(d.get_pid() == proc.pid == sl.pid and sl.u32(obj.DONO+112) == raiz
+               and (destino == normal or (destino == obj.mao.COM_ITEM[cena]
+                    and mao_local(sl.u32) == bytes.fromhex("007f0101"))),
+               "raiz local sem identidade de transporte")
+        exigir(obj.mao._no(sl.u32, raiz)-raiz == 0x2E8, "encaixe de transporte divergente")
+        canal.modelo_local = destino
     if getattr(canal, "livre", False):
         exigir(raiz == sl.u32(obj.DONO+112) == (obj.mao.EXTERIOR if etapa == 1 else obj.mao.RETORNO)[1],
                "modelo divergente")
         return aviso
-    if etapa == 2:
+    if etapa == 2 and not getattr(canal, "paineis", None):
         exigir(raiz == sl.u32(obj.DONO+112) == 0x92A020C0, "modelo de retorno divergente")
         if not getattr(canal, "item_retorno", False):
             return aviso
@@ -235,6 +261,11 @@ def controlar_area(d, sl, rsp, canal, lado, log, aviso, etapa=1):
     controle.aviso = aviso
     controle.proteger_repouso = getattr(canal, "livre", False)
     controle.proteger_transporte = bool(getattr(canal, "paineis", None))
+    if controle.proteger_transporte:
+        exigir(canal.modelo_local[0] == cena and canal.modelo_local in obj.mao.DESTINOS,
+               "geração local inválida")
+        controle.modelo_validado = canal.modelo_local
+        controle.cena, controle.raiz = cena, raiz = canal.modelo_local
     controle.sem_parada = not controle.proteger_repouso
     if getattr(canal, "mao_movimento", False):
         from mao_movimento import MaoMovimento
@@ -259,6 +290,7 @@ def controlar_area(d, sl, rsp, canal, lado, log, aviso, etapa=1):
                and sl.u32(obj.mao.CENA) == cena and sl.u32(obj.DONO+112) == raiz,
                "retorno fora da casa")
         controle.menu_volta = canal.menu_volta
+        controle.pasta_interacao = canal.pasta_mao
     canal.pausa_controle = None
     try:
         medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=d, token=token, rsp=rsp,
@@ -346,7 +378,7 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
         aviso = controlar_area(d, sl, rsp, canal, lado, log, inicio_area)
         if canal.voltar:
             if origem04:
-                aviso = retirar(proc, d, sl, rsp, pasta, log, aviso, *obj.mao.EXTERIOR, canal.referencia)
+                aviso = retirar(proc, d, sl, rsp, pasta, log, aviso, *getattr(canal, "modelo_local", obj.mao.EXTERIOR), canal.referencia)
                 canal.separado = False
                 canal.suspender.clear()
             canal.chegadas[lado] = 0
@@ -365,7 +397,7 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
                 liberar_criacao(d, proc, canal, log)
             aviso = controlar_area(d, sl, rsp, canal, lado, log, inicio_area, etapa=2)
             if origem04:
-                aviso = retirar(proc, d, sl, rsp, pasta, log, aviso, *obj.mao.RETORNO, canal.referencia)
+                aviso = retirar(proc, d, sl, rsp, pasta, log, aviso, *getattr(canal, "modelo_local", obj.mao.RETORNO), canal.referencia)
     except BaseException as erro:
         log("falha_reencontro", erro=repr(erro))
         canal.barreira.abort()

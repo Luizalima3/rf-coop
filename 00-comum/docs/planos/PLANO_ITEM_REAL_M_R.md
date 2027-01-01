@@ -1,6 +1,6 @@
 # Plano — Incremento 1: item real na rota M → R
 
-> **Status: EXECUTADO ATÉ A CASA INICIAL — F5.** Este arquivo não autoriza nenhuma
+> **Status atual · ida e retorno com broto visível, guarda final pendente.** Este arquivo não autoriza nenhuma
 > operação. A execução exige autorização explícita na sessão corrente
 > (regras 9, 10 e 15 do AGENTS.md), PID explícito e cópias temporárias com
 > perfil próprio. Autorizações antigas não valem.
@@ -9,7 +9,33 @@
 > (ENTREGA EV-19d-F7 encerrada; prioridade = gameplay compartilhado).
 > Estado vigente: [ESTADO_CONSOLIDADO](../ESTADO_CONSOLIDADO.md).
 
-## Sessão 1798788273580612500 · base 28ff25d1 com alterações locais
+## Ensaio real 1798835099198817500 · 01/01/2027 · base 8143ce45 com mudanças locais
+
+**Rota reprovada na retirada pelo menu.** O objetivo é guardar o broto depois da volta sem perder a identidade do parceiro. A hipótese de que o 127 impede todo reencontro foi refutada. A prova exige mão vazia por ação do jogador, desaparecimento observado em P2 e reversão de ambos. Na dúvida, interromper e conferir as cópias. Não reutilizar o slot fora desta rota.
+
+### F5 reproduzida e corrigida
+
+A primeira sessão não gravou o predicado nem o quadro da recusa. A reprodução isolada s05 (PID 7324) isolou a mudança. No quadro 1502973, LISTA+4 em 0x804B1500 valia NO (0x804896D4), contagem 2 e NO+0 zero. Com 127×1×1 no quadro 1503035, LISTA+4 e NO+0 passaram a 0x804896E0 e a contagem a 3. No quadro 1503109 o registro 0x92A0D360 apontava de volta para esse nó e para 0x93102980, o objeto da mão local. O parceiro continuava ligado a 0x92A0D2C0. A guarda antiga exigia a cauda anterior. A restauração admite a extensão apenas com vínculos, tipo, proprietário e célula conferidos. Não desfaz a lista criada pelo jogo. O log de recusa agora inclui valores e quadro.
+
+### Percurso observado
+
+A base s04 de dolphin3 permite medir os recursos no próprio PID antes de criar o parceiro. O s05 já o contém. O teclado foi operado por automação, com mão real e sem sinal simulado. As instruções originais sobre s05 abaixo são históricas.
+
+- P1 18356 e P2 34232. Quadro 1459118 vazio, P1 positivo em 1459683 pelo menu. P2 conferiu 513 pacotes na casa, incluindo a troca. F5 passou no quadro 1459911 de P1 e houve rollback_interacao dos dois.
+- Após retirada preventiva, as raízes locais no exterior foram 0x92A01FE0 e 0x92A01F80. Na volta, 0x92A02120 e 0x92A020C0. A variante local de +0x60 usa assinaturas próprias. O endereço do outro processo não seleciona a rotina local.
+- P2 registrou 116 poses na casa (1459724–1459954), 270 no exterior (1461002–1461540) e 279 na volta (1463154–1463710). Distribuição 29/33/34 por trecho, respectivamente 46/0/70, 241/4/25 e 250/3/26. Erro máximo de modelo 0,0353. O transporte exige sinal positivo real. P2 ficou com a mão local vazia.
+- Imagens locais de P2 no diretório da sessão em 00-comum/evidencias/t114b, corrida no exterior em 34232_1798835263783515700.png e no retorno em 34232_1798835395192422400.png. Em 34232_1798835398361562300.png aparece TALK no parceiro. A volta pela porta perto de X −2212 e Z 1008 leva ao interior X 5000, Z 434. A entrada lateral da tentativa 1798834190008060200 levou a X −151, Z 800 e o contador parou.
+- Controle restaurado no exterior dos dois lados. Na volta, guardar_item em 351754,281 s e último envio ainda positivo no quadro 1463651. Ao abrir o painel ocorreu identidade de destino perdida. P2 retirou por expiração da sequência 767. Nenhuma confirmação de guarda. Ambos registraram rollback_s04 e arquivos intactos, mas só P2 registrou reversao de saida_m. Não aprovar S5.
+- A espera limitada de carga do destino não autoriza criação. A nova suspensão pré-menu espera até oito segundos por MENU e requer retorno livre. Hipótese ainda offline. Nas repetições 1798835472913082900 e 1798835549207659300 o depurador de P1 perdeu a conexão na área inicial, sem pausa final confirmada. Investigar resposta incompleta antes de repetir. Não atribuir a perda à mochila sem evidência. Testes da versão local em ferramentas/tests, 102 selecionados e 2195 no conjunto completo.
+
+SHA-256 dos JSONL locais, P1 e P2 respectivamente
+
+- 2514383214308d7ccc82785b5a0490713a756953656cbfddeaf864fc9e1a2aaa
+- a64396b1ac30f5ba658cafb2e4daba397d25807c615e9e56e34101ca397544fc
+
+A evidência cobre a representação do item segurado em uma direção. Objeto no chão, transferência entre mochilas e inventário persistente compartilhado continuam fora do demonstrado.
+
+## Histórico · sessão 1798788273580612500 · base 28ff25d1 com alterações locais
 
 **Reprovada por restauração incompleta (F5).** Duas cópias temporárias
 autorizadas de dolphin3. Teclado operado pela IA, sem sinal sintético.
@@ -26,7 +52,7 @@ O quadro exato da recusa e a condição individual não foram registrados.
 O backup `interacao_17924_1798788282029988900.json` permanece local.
 S5 falhou apesar do retorno de movimento, direção, menu de P1 e delta,
 da restauração de interação de P2, dos processos encerrados e do s05
-intacto. Não houve nova tentativa nem instalação de rota exterior.
+intacto. A primeira tentativa terminou antes da instalação da rota exterior.
 
 Na volta foi implementada, sem validação dinâmica, uma janela de retirada
 após 25 s de controle. Reutiliza a chamada nativa com o backup do PID,
@@ -159,7 +185,7 @@ Lançador: escolha **R** de `Jogar_Dupla_Local.cmd` =
   por atribuição byte a byte (não sobrescreve região desconhecida);
   `retomar_backup` em nova instância. Somam-se o rollback de delta/rota
   (`backup_rota`/`rota_restaurada`/`rollback_delta`) e a conferência do
-  SHA-256 do s05. A rota R não carrega s04 nem gera `rollback_s04`.
+  Na versão atual de R, conferir também o s04 e o registro rollback_s04 por PID.
 
 ## 4. Pré-requisitos (responsável)
 

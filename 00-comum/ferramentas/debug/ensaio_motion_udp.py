@@ -187,7 +187,13 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                                         texto, count=7, flags=re.M)
                     exigir(n == 7, "teclado do ensaio não isolado")
                     alvo.write_text(texto, encoding="utf8")
-                log("teclado_ensaio", lado=dupla.lado)
+                # Os atalhos padrão são independentes dos controles emulados.
+                # Somente o ensaio automatizado usa este perfil temporário.
+                (tmp/"Config"/"Hotkeys.ini").write_text(
+                    "[Hotkeys]\nDevice = DInput/0/Keyboard Mouse\n"
+                    "Keys/Stop = 0\nKeys/Play/Pause = 0\nKeys/Reset = 0\n",
+                    encoding="utf8")
+                log("teclado_ensaio", lado=dupla.lado, atalhos_isolados=True)
     porta = jc.porta(socket.SOCK_STREAM)
     livre = getattr(encontro, "livre", False)
     origem04 = livre or bool(getattr(encontro, "paineis", None))
@@ -226,7 +232,7 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
 
         cmd.extend(["-C", "Dolphin.Core.DisableICache=True"])
     for opcao in (f"General.GDBPort={porta}", "General.GDBStubEnabled=True", "Core.EnableCheats=False",
-                  "Input.BackgroundInput=True", "Interface.ConfirmStop=False",
+                  "Input.BackgroundInput=True", f"Interface.ConfirmStop={bool(getattr(encontro, 'paineis', None))}",
                   "Display.RenderWindowWidth=640", "Display.RenderWindowHeight=480"):
         cmd.extend(["-C", "Dolphin." + opcao])
     proc = subprocess.Popen(cmd)
@@ -361,7 +367,8 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                     ponto_chamada(rsp, True, log)
                     rodando = True
                     retomar_janela(rsp, log, ultima_pausa)
-                    exigir(select.select([rsp], [], [], 8)[0], "sem atualização do parceiro")
+                    espera = 25 if getattr(encontro, "paineis", None) else 8
+                    exigir(select.select([rsp], [], [], espera)[0], "sem atualização do parceiro")
                     pc, _ = ler_pausa(rsp, log)
                     rodando = False
                     ponto_chamada(rsp, False, log)
@@ -442,7 +449,13 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                 if getattr(encontro, "paineis", None):
                     encontro.menu_volta = dupla.janela_menu
                 from item_reencontro import continuar_m
-                continuar_m(proc, d, dupla.leitura_area, rsp, dupla.pasta, encontro, dupla.lado, log, ultima_pausa)
+                reserva = nullcontext()
+                if getattr(encontro, "paineis", None):
+                    from ensaio_exterior import modo
+                    import mao_movimento as mm
+                    reserva = modo.reserva_rota_r(d, proc.pid, mm.BASE + mm.RESERVA_TAM, log)
+                with reserva:
+                    continuar_m(proc, d, dupla.leitura_area, rsp, dupla.pasta, encontro, dupla.lado, log, ultima_pausa)
     finally:
         try:
             if conexao is not None:
@@ -456,6 +469,8 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
             if proc.poll() is None:
                 proc.terminate()
                 proc.wait(timeout=10)
+            else:
+                log("saida_antecipada", pid=proc.pid, codigo=proc.returncode)
             if conexao is not None:
                 conexao.close()
             log("fim", pid=proc.pid, estado_intacto=hashlib.sha256(estado.read_bytes()).hexdigest() == (S04 if origem04 else S05), s05_intacto=hashlib.sha256(jc.ESTADO.read_bytes()).hexdigest() == S05)

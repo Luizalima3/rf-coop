@@ -14,6 +14,10 @@ PARCEIRO = 0x929E8CE0
 MODELO = 0x92A07FC0
 EXTERIOR = (2, 0x92A01F80)
 RETORNO = (12, 0x92A020C0)
+# Diferença medida entre as duas cópias no Distrito. Só aceitar na
+# reconstrução local com o 127 confirmado e a árvore WEAPON_R conferida.
+COM_ITEM = {c: (c, r+0x60) for c, r in (EXTERIOR, RETORNO)}
+DESTINOS = (EXTERIOR, RETORNO, *COM_ITEM.values())
 
 
 @dataclass(frozen=True)
@@ -79,7 +83,7 @@ def projetar(ler, sinal, *, destino=None):
     if any(type(sinal[k]) is not int for k in ("codigo", "quantidade", "atributo")):
         return None
     try:
-        if destino not in (None, EXTERIOR, RETORNO):
+        if destino not in (None, *DESTINOS):
             return None
         cena, modelo = destino or (12, MODELO)
         inicio = _identidade(ler)

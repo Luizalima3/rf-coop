@@ -4,7 +4,7 @@
 
 > **Leia este bloco primeiro.** Ele prevalece sobre qualquer registro datado.
 
-**M → R · [sessão 1798788273580612500](planos/PLANO_ITEM_REAL_M_R.md) · F5.** P1 segurou Bamboo Shoot (127×1×1) e P2 recebeu 489 pacotes positivos na casa inicial. O tempo terminou antes da porta. A identidade da interação de P1 foi recusada na restauração. Ambos encerrados, s05 intacto. A janela de retirada na volta tem teste offline. Aparência remota, travessia com item e retirada real permanecem pendentes.
+**M → R · [1798835099198817500](planos/PLANO_ITEM_REAL_M_R.md) · parcial.** S04 temporário, 127 real de P1 visível em P2 em corrida fora e na volta. Interação restaurada na origem, movimentos 29/33/34 registrados. O painel final interrompeu a sessão. Retirada por expiração e reversão incompleta nos registros de P1. Duas repetições perderam a conexão inicial. Sem transferência de inventário.
 
 > O histórico completo anterior à reorganização foi preservado em
 > [`00-comum/historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md`](../historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md).

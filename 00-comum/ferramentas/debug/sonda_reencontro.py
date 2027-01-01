@@ -237,7 +237,9 @@ class ConducaoExterior:
     def conferir(self):
         c, d = banco.delta, self.d
         banco.exigir(d.get_pid() == self.pid and c.validar_puppet(d) == (banco.NPC, [])
-                     and (self.cena, self.raiz) in ((2, 0x92A01F80), (12, 0x92A020C0))
+                     and ((self.cena, self.raiz) in ((2, 0x92A01F80), (12, 0x92A020C0))
+                          or (getattr(self, "proteger_transporte", False)
+                              and (self.cena, self.raiz) == self.modelo_validado))
                      and c.u32(d, banco.NPC+112) == self.raiz
                      and c.u32(d, banco.ep.CENA) == self.cena and d.read_bytes(banco.ep.MAPA, 1) == b"!",
                      "identidade exterior divergente")
@@ -403,6 +405,8 @@ def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conduca
                 painel.ativar()
                 pilha.callback(painel.restaurar)
                 log("menu_retorno_instalado", pid=d.get_pid(), etapa=etapa)
+                import interacao_s05
+                pilha.callback(interacao_s05.bloquear_recriado(conducao, log))
         backup = mq.instalar(d, d.get_pid(), codigo, 128, token=token,
                              reencontro=(etapa, cena, raiz))
         if mao:
@@ -574,13 +578,17 @@ class PausaRetirada:
         self.inicio = None
         self.aberto = None
         self.liberado = False
+        self.transicao = None
 
-    def observar(self, contexto, agora, segundos, presente):
+    def observar(self, contexto, agora, segundos, presente, *, pronto=True):
         if not self.liberado and segundos >= 25 and presente:
             self.liberado = True
             self.log("guardar_item", etapa=2)
             print("Pare. Guarde o 127 pelo menu agora e feche o painel. O parceiro deve esperar.", flush=True)
+        if self.transicao is not None and agora-self.transicao > 8:
+            raise RuntimeError("abertura do menu não confirmada")
         if contexto == mundo_coop.Contexto.MENU:
+            self.transicao = None
             if self.aberto is None:
                 if not self.liberado or not presente or self.par.is_set():
                     raise RuntimeError("menu fora da retirada")
@@ -589,7 +597,16 @@ class PausaRetirada:
                 self.log("painel_retirada", etapa=2)
             elif not self.meu.is_set():
                 raise RuntimeError("segunda abertura do painel")
-        elif self.meu.is_set() and contexto == mundo_coop.Contexto.LIVRE:
+        elif (self.aberto is None and self.liberado and presente and not self.par.is_set()
+              and (contexto != mundo_coop.Contexto.LIVRE or not pronto)
+              and contexto in (mundo_coop.Contexto.LIVRE, mundo_coop.Contexto.CONTROLE_BLOQUEADO,
+                               mundo_coop.Contexto.MODO_DESCONHECIDO)):
+            if self.transicao is None:
+                self.transicao = agora
+                self.meu.set()
+                self.log("aguardando_menu", contexto=contexto.name, pronto=pronto)
+        elif (self.meu.is_set() and self.aberto is not None and pronto
+              and contexto == mundo_coop.Contexto.LIVRE):
             self.meu.clear()
             self.log("painel_fechado", etapa=2)
         if self.meu.is_set() or self.par.is_set():
@@ -672,7 +689,8 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
                                  and sl.u32(banco.NPC+112) == raiz and not canal.barreira.broken,
                                  "identidade perdida durante retirada")
                     agora = time.monotonic()
-                    if painel.observar(m.contexto, agora, agora-inicio_mao, real == mm.PRESENTE):
+                    if painel.observar(m.contexto, agora, agora-inicio_mao, real == mm.PRESENTE,
+                                       pronto=m.fase == 7 and not m.ocupado):
                         suspenso = True
                         continue
                     if suspenso:

@@ -140,6 +140,10 @@ class MaoMovimento:
         self.etapa = etapa
         self.teste = teste
         self.destino = {0: None, 1: obj.mao.EXTERIOR, 2: obj.mao.RETORNO}[etapa]
+        if self.destino and getattr(controle, "proteger_transporte", False):
+            exigir(controle.cena == self.destino[0] and (controle.cena, controle.raiz) in obj.mao.DESTINOS,
+                   "modelo de transporte desconhecido")
+            self.destino = controle.cena, controle.raiz
         self.area = self.destino or (12, obj.mao.MODELO)
         self.codigo = codigo_item(self.destino)
         self.instalada = False
