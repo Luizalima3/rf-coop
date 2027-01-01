@@ -152,9 +152,11 @@ MARGEM_REPOUSO = 94.0
 def proteger_repouso(real, passo, local, destino=None, *, motion_remoto=None):
     """Limita só a aproximação do parceiro. O jogador local continua sob controle nativo."""
     # A inversão de sentido intercala marcha (11) entre duas corridas (12).
-    corrida = local["motion"] in (11, 12) and motion_remoto in (11, 12)
-    retomada = local["motion"] in (11, 12) and motion_remoto in (0, 1)
-    if not (corrida or retomada) and local["motion"] not in (0, 1):
+    movendo = (11, 12, 33, 34)
+    parado = (0, 1, 29)
+    corrida = local["motion"] in movendo and motion_remoto in movendo
+    retomada = local["motion"] in movendo and motion_remoto in parado
+    if not (corrida or retomada) and local["motion"] not in parado:
         return passo
     x, _, z = local["xyz"]
     dx, dz = real[0]-x, real[2]-z

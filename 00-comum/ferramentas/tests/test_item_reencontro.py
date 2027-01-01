@@ -7,6 +7,44 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"debug"))
 import item_reencontro as r
 
 
+@pytest.mark.parametrize("indice", [29, 33, 34])
+def test_transporte_somente_com_item_real(indice):
+    from types import SimpleNamespace
+    from sonda_reencontro import motion_permitido
+    assert motion_permitido(indice, SimpleNamespace(teste=False), 1)
+    for outro in (None, 0, 2, 3):
+        assert not motion_permitido(indice, SimpleNamespace(teste=False), outro)
+    assert not motion_permitido(indice, SimpleNamespace(teste=True), 1)
+    assert not motion_permitido(indice, None, 1)
+
+
+def test_transporte_respeita_margem_parado_e_correndo():
+    from sonda_reencontro import banco
+    for local, remoto in ((29, 0), (29, 29), (12, 34), (34, 12), (33, 11)):
+        movimento = banco.ep.proteger_repouso((90, 0, 0), (-20, 0, 0),
+            dict(xyz=(0, 0, 0), motion=local), motion_remoto=remoto)
+        assert movimento[0] == 0
+
+
+def test_painel_retirada_real_bloqueia_os_dois_ate_fechar():
+    from threading import Event
+    from sonda_reencontro import PausaRetirada, mundo_coop
+    eventos = [Event(), Event()]
+    a, b = [PausaRetirada(eventos, i, lambda *args, **kw: None) for i in range(2)]
+    livre, menu = mundo_coop.Contexto.LIVRE, mundo_coop.Contexto.MENU
+    with pytest.raises(RuntimeError):
+        a.observar(menu, 10, 10, True)
+    assert not a.observar(livre, 26, 26, True)
+    assert a.observar(menu, 27, 27, True)
+    assert b.observar(livre, 28, 28, False)
+    with pytest.raises(RuntimeError):
+        b.observar(menu, 29, 29, False)
+    assert not a.observar(livre, 30, 30, False)
+    assert not b.observar(livre, 31, 31, False)
+    with pytest.raises(RuntimeError):
+        a.observar(menu, 32, 32, True)
+
+
 def test_recusa_outra_geracao_lado_mapa_raiz_e_item():
     sessao = bytes(range(16))
     destino = r.obj.mao.EXTERIOR

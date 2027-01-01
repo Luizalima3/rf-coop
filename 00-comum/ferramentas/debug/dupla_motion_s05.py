@@ -296,6 +296,7 @@ class Lado:
         # manual vem de --teclado e é obrigatório nas duas rotas M.
         teste = getattr(getattr(self.mundos, "encontro", None), "teste", False)
         log("rede", lado=self.lado, sessao=self.sessao.hex(), peer=self.peer, manual=manual,
+            rota_item=bool(getattr(getattr(self.mundos, "encontro", None), "paineis", None)),
             teste=teste, alinhado=self.delta.alinhar_s05, item_casa=self.item_casa is not None,
             relogio=self.relogio,
             nivel1=self.nivel1,
@@ -319,6 +320,8 @@ class Lado:
             if manual and self.lado == 0 else []
         preparacao = None
         encontro = getattr(self.mundos, "encontro", None)
+        if getattr(encontro, "paineis", None):
+            duracao = 210  # preparação do item pelo menu antes da saída
         if getattr(encontro, "prova_p2", False):
             duracao = 56 if encontro.aproximacao else 65
             avisos = []
@@ -329,11 +332,13 @@ class Lado:
             self.direcao = DirecaoMaoCasa(self.corrida)
             preparacao = PreparacaoMao(log) if manual else None
             ultimo_quadro = None
+        proteger_contato = bool(getattr(encontro, "paineis", None))
         aguardando_espaco = getattr(encontro, "livre", False)
         diagnostico = None
         if aguardando_espaco:
             from travessia_m import MovimentoCasa
             diagnostico = MovimentoCasa()
+        aguardando_espaco |= proteger_contato
         transmitir_mao = isinstance(self.direcao, DirecaoMaoCasa)
         if encontro is not None or self.item_casa:
             roteiro = []
@@ -493,7 +498,7 @@ class Lado:
                     if aguardando_espaco:
                         alvo = None
                 local = None
-                if getattr(encontro, "livre", False) and alvo is not None and entrega:
+                if (proteger_contato or getattr(encontro, "livre", False)) and alvo is not None and entrega:
                     if pacote is None:
                         # Uma leitura incoerente de yaw não deve cancelar a aproximação.
                         pos = sl.floats(LOCAL + ep.L.ATOR_POS_AUTH, 3)
@@ -743,6 +748,10 @@ def main():
         mundos.encontro.voltar = args.voltar_m
         mundos.encontro.item_retorno = args.item_retorno
         mundos.encontro.mao_movimento = args.mao_movimento
+        if args.mao_movimento and args.voltar_m and not (mundos.encontro.teste or args.livre_m):
+            mundos.encontro.paineis = [ctx.Event(), ctx.Event()]
+            # Em R a mão da casa é retirada antes do rollback e da proteção da porta.
+            mundos.item_casa = True
     parar = ctx.Event() if args.teclado else None
     if args.livre_m:
         mundos.encontro.cancelar = parar

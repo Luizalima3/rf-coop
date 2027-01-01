@@ -17,13 +17,28 @@ NO = 0x804896D4
 from conexao_segura import quadro_inicial
 
 
-def conferir(d, pid):
+def _cauda_127(u):
+    """s05, PID 7324. O item carregado acrescenta um nó depois do parceiro."""
+    import auditar_item_s05 as audit
+    extra, registro = 0x804896E0, 0x92A0D360
+    jogador = 0x929E48E0
+    return (u(LISTA) == 0x804896C8 and u(LISTA+4) == extra and u(LISTA+8) == 3
+            and u(0x804896C8) == NO and u(NO+4) == 0x804896C8 and u(NO) == extra
+            and u(extra) == 0 and u(extra+4) == NO and u(extra+8) == registro
+            and u(registro) == 0x80355CD0 and u(registro+4) == 1
+            and u(registro+8) == 2 and u(registro+16) == extra
+            and u(0x804863D8) == jogador and u(registro+32) == u(jogador+0xA48)
+            and audit._mao(u) == audit.Celula(127, 1, 1))
+
+
+def conferir(d, pid, *, restaurando=False):
     u = lambda a: delta.u32(d, a)
     if (d.get_pid() != pid or delta.validar_puppet(d) != (NPC, [])
             or u(NPC + 0x70) != 0x92A07FC0 or u(NPC + 0x268) != CANDIDATO
             or u(0x805706E8) != 12 or d.read_bytes(0x8049912A, 1) != b"!"
             or u(CANDIDATO + 4) != 1 or u(CANDIDATO + 16) != NO or u(DONO) != NPC
-            or u(LISTA + 4) != NO or u(NO + 8) != CANDIDATO
+            or u(NO + 8) != CANDIDATO
+            or not ((u(LISTA + 4) == NO and u(NO) == 0) or (restaurando and _cauda_127(u)))
             or u(0x804B152C) != 0):
         raise RuntimeError("identidade de interacao divergente")
     identidade = u(CANDIDATO), u(CANDIDATO + 8)
@@ -47,8 +62,10 @@ def bloquear(d, pid, pasta, log):
     log("backup_interacao", **registro, arquivo=arquivo.name)
 
     def restaurar():
-        if conferir(d, pid) != identidade or delta.u32(d, ATIVO) not in (0, 1):
+        if conferir(d, pid, restaurando=True) != identidade or delta.u32(d, ATIVO) not in (0, 1):
             raise RuntimeError("registro substituido")
+        if delta.u32(d, LISTA + 4) != NO:
+            log("interacao_com_127", pid=pid, quadro=delta.u32(d, 0x80570FF4))
         d.write_bytes(ATIVO, anterior)
         if d.read_bytes(ATIVO, 4) != anterior:
             raise RuntimeError("restauracao de interacao divergente")

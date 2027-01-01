@@ -121,7 +121,8 @@ def _retirada_confirmada(pacotes, pedido):
 def comparar_mao_porta(log, emissor):
     """Compara as pontas da travessia sem presumir o que ocorreu no carregamento."""
     casa = [e for e in log if e["tipo"] == "mao_casa_rx"]
-    if not casa or casa[0].get("teste") or any(e.get("item_casa") for e in log if e["tipo"] == "rede"):
+    if not casa or casa[0].get("teste") or any(e.get("item_casa") and not e.get("rota_item")
+                                             for e in log if e["tipo"] == "rede"):
         return None
     envios = {e["seq"]: e for e in emissor if e["tipo"] == "tx" and "mao_local" in e}
     anterior = -1
@@ -202,7 +203,7 @@ def ciclos_mao_real(trecho, emissor, etapa):
         elif tipo == "mao_pose":
             if ativo != (e["objeto"], e["modelo"]):
                 raise ValueError("identidade do item divergente")
-            if (recebidos[ultimo] == 1 and e["motion"] == 12 and e["escala"] == [1.75]*3
+            if (recebidos[ultimo] == 1 and e["motion"] in (12, 34) and e["escala"] == [1.75]*3
                     and 0 <= e["erro_modelo"] <= .001 and 0 <= e["erro_objeto"] <= .001
                     and len(e["xyz"]) == 3 and all(map(math.isfinite, e["xyz"]))):
                 quadros.add(e["quadro"])
@@ -405,7 +406,8 @@ def resumo(logs):
                 continue
             origem = "objeto de teste" if recebidos[0]["teste"] else "mão real"
             contagens = [sum(x["recebido"] == v for x in recebidos) for v in range(4)]
-            poses = [x for x in trecho if x["tipo"] == "mao_pose" and x["motion"] == 12]
+            corridas = (12,) if recebidos[0]["teste"] else (12, 34)
+            poses = [x for x in trecho if x["tipo"] == "mao_pose" and x["motion"] in corridas]
             bons = sum(0 <= x["erro_modelo"] <= .001 and 0 <= x["erro_objeto"] <= .001 for x in poses)
             retiradas = sum(x["tipo"] == "mao_retirada" for x in trecho)
             linhas.append(f"P{i+1} | {area} | {origem} | Leituras remotas vazia/127/incerta/retirando "

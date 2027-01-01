@@ -69,6 +69,8 @@ def preparar(d, pid, pasta, log):
             return  # ja instalada (permanece ate o encerramento da sessao)
         if atual != anterior:
             raise RuntimeError("chamada modificada desde o backup")
+        if json.loads(arquivo.read_text(encoding="utf8")) != dados:
+            raise RuntimeError("backup do menu alterado")
         try:
             d.write_bytes(CHAMADA, NATIVO)
             if conferir() != NATIVO:

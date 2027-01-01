@@ -1,0 +1,10 @@
+1 e638061178ec1f5de3c0cd5112f50d8f5fbe92982b5999b51b92a51ceae04d0c 1646 pacotes conferidos na casa | Antes da porta: mão vazia | No exterior: inconclusivo
+1 conferir_controle_m corrida sem tres poses coerentes
+1 ciclos_mao_real registro incompleto
+2 conferir_controle_m corrida sem tres poses coerentes
+2 ciclos_mao_real registro incompleto
+2 af50a72492ca97cdee144742f0d68cc65805fdeee43b553559e00ea43c16d68d 1670 pacotes conferidos na casa | Antes da porta: item 127 | No exterior: inconclusivo
+1 conferir_controle_m corrida sem tres poses coerentes
+1 ciclos_mao_real registro incompleto
+2 conferir_controle_m corrida sem tres poses coerentes
+2 ciclos_mao_real registro incompleto

@@ -7,6 +7,8 @@
 > Regra: em divergência, vale a linha mais recente cuja evidência for mais
 > forte (D > C > H); a substituída fica registrada como R com sua fonte.
 
+**M → R · [1798788273580612500](planos/PLANO_ITEM_REAL_M_R.md) · D/C/P.** D para leitura real do 127 em P1, visual local e recepção P2 na casa inicial, com falha de restauração de interação P1. C para suspensão local da comunicação durante o painel na volta. P para retirada após a volta e visual remoto. Sem aprovação da rota.
+
 ## 1. Arquitetura e transporte
 
 | # | Afirmação | Cla. | Fonte (tarefa/commit) | Condições e limites |

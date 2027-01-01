@@ -1,5 +1,7 @@
 # Coleta e inventário | EV-38 e EV-69 a EV-144
 
+**M → R · [1798788273580612500](../planos/PLANO_ITEM_REAL_M_R.md).** O índice 3 contém 127×1×1 nas três imagens. Na cópia de dolphin3, P1 equipou Bamboo Shoot pelo menu e a leitura positiva chegou a P2. Em P1 houve 331 emissões de movimento 29, oito de 33 e 182 de 34 com mão positiva. Entre os quadros 1504167 e 1504219, o movimento 34 acompanhou a mudança de Z de −583,8 para −78,7. O 29 foi observado em repouso. A sonda de reencontro aceita apenas 0/1/11/12. Essa incompatibilidade é uma previsão pelo código, não a causa observada do fim da sessão na casa. Nenhuma transferência entre mochilas demonstrada.
+
 ## EV-144
 
 ### E4/E5 · Recuperação de falhas parciais e retomada por backup

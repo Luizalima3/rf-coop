@@ -3,6 +3,9 @@
 ## Estado atual vigente (fonte única — atualizado em 01/01/2027)
 
 > **Leia este bloco primeiro.** Ele prevalece sobre qualquer registro datado.
+
+**M → R · [sessão 1798788273580612500](planos/PLANO_ITEM_REAL_M_R.md) · F5.** P1 segurou Bamboo Shoot (127×1×1) e P2 recebeu 489 pacotes positivos na casa inicial. O tempo terminou antes da porta. A identidade da interação de P1 foi recusada na restauração. Ambos encerrados, s05 intacto. A janela de retirada na volta tem teste offline. Aparência remota, travessia com item e retirada real permanecem pendentes.
+
 > O histórico completo anterior à reorganização foi preservado em
 > [`00-comum/historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md`](../historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md).
 > Hierarquia completa: [MAPA_DE_EVIDENCIAS](MAPA_DE_EVIDENCIAS.md) ·

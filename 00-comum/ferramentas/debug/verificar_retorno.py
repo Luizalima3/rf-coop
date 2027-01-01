@@ -150,22 +150,29 @@ def verificar_motion(registros, etapa):
     return {indice: len(frames) for indice, frames in confirmados.items()}
 
 
+def _transporte(registros, etapa):
+    return {x["seq"] for x in registros if x["tipo"] == "mao_rx" and x.get("etapa") == etapa
+            and x.get("recebido") == 1 and x.get("teste") is False and x.get("simular") is False}
+
+
 def verificar_pose(registros, etapa, *, apos_repouso=False):
     """Exige avanço simultâneo de quadro, fase e transformações do modelo."""
     import math
     anterior = None
     avancos = 0
     repouso = set()
+    transporte = _transporte(registros, etapa)
     for x in registros:
         if x["tipo"] != "motion_rx" or x["etapa"] != etapa:
             continue
+        parado, corrida = (29, 34) if x.get("seq") in transporte else (0, 12)
         if apos_repouso and len(repouso) < 3:
             if (x.get("coerente") and x.get("eco") and x.get("produtor")
                     and x["contador"] and x["seq_consumida"] == x["seq"]
-                    and x["motion"] == x["npc"] == 0):
+                    and x["motion"] == x["npc"] == parado):
                 repouso.add(x["frame"])
             continue
-        if (x["motion"] != 12 or x["npc"] != 12 or not x["contador"]
+        if (x["motion"] != corrida or x["npc"] != corrida or not x["contador"]
                 or x["seq_consumida"] != x["seq"] or not x.get("coerente")
                 or not x.get("eco") or not x.get("produtor") or x.get("valido") != 1
                 or not x.get("pose") or not math.isfinite(x["fase"])):
@@ -459,7 +466,9 @@ def medir_movimento_ciclo(registros, etapa):
                 (*x["pos"], *msg["xyz"], msg["yaw"], x["yaw"]))):
             raise ValueError("conducao sem fonte valida")
         quadros.setdefault(x["frame"], (x, msg))
-    corrida = [(x, m) for x, m in quadros.values() if m["motion"] == 12]
+    transporte = _transporte(registros, etapa)
+    corrida = [(x, m) for x, m in quadros.values()
+               if m["motion"] == (34 if m["seq"] in transporte else 12)]
     if len(corrida) < 3:
         raise ValueError("corrida insuficiente no reencontro")
     def distancia(a, b):
@@ -652,6 +661,7 @@ def conferir_controle_m(registros, etapa=1, *, saida_em_movimento=False):
         raise ValueError(f"movimento divergente na etapa {etapa}: {resultado}")
     repouso = set()
     parada_completa = 0
+    transporte = _transporte(dados, etapa)
     corrida = None
     restaurado = False
     for x in dados:
@@ -662,12 +672,13 @@ def conferir_controle_m(registros, etapa=1, *, saida_em_movimento=False):
             break
         if x["tipo"] != "motion_rx":
             continue
-        if x["motion"] == 12:
+        parado, andando = (29, 34) if x.get("seq") in transporte else (0, 12)
+        if x["motion"] == andando:
             corrida = x["frame"]
             repouso.clear()
         elif (corrida is not None and x["frame"] > corrida and x["coerente"]
               and x.get("eco") and x.get("produtor") and x["seq_consumida"] == x["seq"]
-              and x["npc"] == x["motion"] == 0):
+              and x["npc"] == x["motion"] == parado):
             repouso.add(x["frame"])
             parada_completa = max(parada_completa, len(repouso))
     # A última corrida de F leva à porta. Exigir o ciclo completo anterior e

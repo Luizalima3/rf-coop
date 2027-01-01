@@ -105,7 +105,8 @@ def conferir_dupla(logs, teste):
                     exigir(e["estado"] == 0 and (not poses or retirado), "mão ainda ativa")
                     restaurado = True
             exigir(anterior >= 0 and restaurado, "mão sem confirmação")
-            corrida = [e for e in poses if e["motion"] == 12 and e["escala"] == [1.75]*3
+            indices = (12,) if teste else (12, 34)
+            corrida = [e for e in poses if e["motion"] in indices and e["escala"] == [1.75]*3
                        and 0 <= e["erro_modelo"] <= .001 and 0 <= e["erro_objeto"] <= .001]
             if teste:
                 exigir(fases == {VAZIA, PRESENTE} and retirado

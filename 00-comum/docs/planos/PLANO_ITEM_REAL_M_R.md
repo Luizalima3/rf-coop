@@ -1,6 +1,6 @@
 # Plano — Incremento 1: item real na rota M → R
 
-> **Status: PREPARADO — NÃO EXECUTADO.** Este arquivo não autoriza nenhuma
+> **Status: EXECUTADO ATÉ A CASA INICIAL — F5.** Este arquivo não autoriza nenhuma
 > operação. A execução exige autorização explícita na sessão corrente
 > (regras 9, 10 e 15 do AGENTS.md), PID explícito e cópias temporárias com
 > perfil próprio. Autorizações antigas não valem.
@@ -8,6 +8,69 @@
 > Preparado offline em 01/01/2027 por decisão do responsável
 > (ENTREGA EV-19d-F7 encerrada; prioridade = gameplay compartilhado).
 > Estado vigente: [ESTADO_CONSOLIDADO](../ESTADO_CONSOLIDADO.md).
+
+## Sessão 1798788273580612500 · base 28ff25d1 com alterações locais
+
+**Reprovada por restauração incompleta (F5).** Duas cópias temporárias
+autorizadas de dolphin3. Teclado operado pela IA, sem sinal sintético.
+P1 (17924) equipou Bamboo Shoot pela mochila. A imagem
+`17924_1798788472345812400.png` mostra o item na mão local. No quadro
+1503979 o console confirmou 127×1×1. P2 (2068) recebeu 489 pacotes
+positivos entre 1670 conferidos. P1 recebeu 1646 leituras vazias de P2.
+S1 demonstrado apenas na casa inicial. S2, S3, S4 e S6 sem comprovação.
+
+A preparação e o deslocamento consumiram os 210 s antes da porta.
+Último quadro transmitido de P1 1504225, de P2 1504234. Na pausa seguinte,
+`interacao_s05.conferir` recusou a identidade em P1 antes da escrita.
+O quadro exato da recusa e a condição individual não foram registrados.
+O backup `interacao_17924_1798788282029988900.json` permanece local.
+S5 falhou apesar do retorno de movimento, direção, menu de P1 e delta,
+da restauração de interação de P2, dos processos encerrados e do s05
+intacto. Não houve nova tentativa nem instalação de rota exterior.
+
+Na volta foi implementada, sem validação dinâmica, uma janela de retirada
+após 25 s de controle. Reutiliza a chamada nativa com o backup do PID,
+suspende a troca durante o painel e exige novas leituras ao fechar.
+Antes de nova prova, resolver a identidade da interação e a incompatibilidade
+entre os movimentos observados com o broto e a lista aceita no reencontro.
+Não afrouxar o critério de corrida.
+
+Registros locais em `00-comum/evidencias/t114b/1798788273580612500/`,
+incluindo observação, resumo e verificação. SHA-256 de lado0 e lado1, respectivamente:
+
+- `e638061178ec1f5de3c0cd5112f50d8f5fbe92982b5999b51b92a51ceae04d0c`
+- `af50a72492ca97cdee144742f0d68cc65805fdeee43b553559e00ea43c16d68d`
+
+## Pré-verificação anterior de 28ff25d1 (histórico)
+
+**Inconclusivo.** Nenhum Dolphin aberto, PID atribuído, instalação ou sessão de jogo.
+O auditor offline encontrou em cada s05 a mão vazia e uma `Celula(127, 1, 1)`
+na posição 3 da mochila (quarta posição). São imagens independentes.
+
+| Perfil | SHA-256 de RUFEMV.s05 |
+|---|---|
+| dolphin1 | `0f7cc756c022f3e805ed06d46ca42a4a67c4f96d8da793f49867653a43177be4` |
+| dolphin2 e dolphin3 | `7759d98190fc57bfd1c830455990dceb8b298ff6075a460a08d362bbefda7954` |
+
+1. O primeiro hash é válido para a referência 1 de `auditar_item_s05`.
+   A rota R exige o segundo em `ensaio_motion_udp.executar`.
+   `dupla_motion_s05` cria dois diretórios temporários independentes, mas
+   `jogar_casa.preparar` copia a configuração de dolphin3 para ambos e
+   `jc.ESTADO` também vem de dolphin3. O iniciador não oferece a seleção
+   do par dolphin1/dolphin2 solicitado. Não houve substituição de perfil.
+   A restauração s04 é exclusiva do modo livre.
+2. O passo 6 abaixo ainda precisa de uma janela segura. Na volta,
+   `item_reencontro.continuar_m` chama `controlar_area` sem liberar menus.
+   `sonda_reencontro` encerra a rotina da mão ao fim da janela.
+   `MaoMovimento.encerrar` registra limpeza por encerramento se houver
+   objeto ativo. Guardar o item depois disso não comprova a retirada.
+3. `relatorio_dupla` chama `ciclos_mao_real` por receptor e etapa com o
+   registro do emissor oposto. O relatório separa as contagens, sem dar
+   aprovação bilateral automática. Para S2 cada jogador precisa emitir
+   o próprio 127 e depois mão vazia em uma mesma janela, em turnos para
+   manter só uma mão ocupada. Um emissor permite observar apenas uma
+   direção. `comparar_mao_porta` compara a casa inicial com o exterior
+   e não comprova a retirada nem a volta.
 > Evidências de item: [COLETA_E_INVENTARIO](../investigacao/COLETA_E_INVENTARIO.md)
 > (EV-95, EV-131 a EV-144).
 
@@ -95,8 +158,8 @@ Lançador: escolha **R** de `Jogar_Dupla_Local.cmd` =
   falha restaura em ordem reversa com registro de `pendentes`; recuperação
   por atribuição byte a byte (não sobrescreve região desconhecida);
   `retomar_backup` em nova instância. Somam-se o rollback de delta/rota
-  (`backup_rota`/`rota_restaurada`/`rollback_delta`), do s04
-  (`rollback_s04`) e a conferência do SHA-256 do s05.
+  (`backup_rota`/`rota_restaurada`/`rollback_delta`) e a conferência do
+  SHA-256 do s05. A rota R não carrega s04 nem gera `rollback_s04`.
 
 ## 4. Pré-requisitos (responsável)
 
@@ -116,15 +179,16 @@ Lançador: escolha **R** de `Jogar_Dupla_Local.cmd` =
 
 Rota M → R (escolha R do lançador ou flags explícitas equivalentes). Fluxo:
 
-1. Boot s05, perfil isolado, instalação transacional de proteção + motion +
-   condução + rotina da mão (backups gravados).
+1. Boot s05, perfil isolado, instalação de movimento e condução com
+   backups. A rotina visual da mão em R é instalada nos reencontros.
 2. Casa inicial: leitura da mão (console); preparar o item; fechar menus.
 3. Porta/travessia: retirada do parceiro nos dois jogos; travessia protegida.
 4. Reencontro exterior: parceiro recriado; janela contínua da mão — o item
    real aparece na mão do boneco do parceiro; encaixe durante a corrida.
 5. Volta: leitura da mão recomeça na casa; janela de recriação com item.
-6. Retirada: quem segura guarda o item → mão vazia → representação removida
-   (ciclo completo) ou limpeza preventiva (registrada).
+6. Retirada experimental após o aviso de parada. Quem segura guarda
+   o item durante a observação, e a leitura de mão vazia confirma a retirada.
+   A limpeza preventiva é registrada separadamente.
 7. Encerramento: rollback de todas as regiões; s05 SHA-256 intacto;
    processos encerrados.
 

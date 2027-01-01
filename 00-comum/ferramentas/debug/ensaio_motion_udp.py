@@ -177,10 +177,22 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
         if not getattr(encontro, "teste", False):
             menu_s05.controles(tmp, dupla.lado, automatico=dupla.corrida,
                                mao=item_casa or getattr(encontro, "mao_movimento", False))
+            if getattr(encontro, "paineis", None) and os.environ.get("RF_TESTE_TECLADO_R") == "1":
+                import re
+                for arq in ("WiimoteNew.ini", "GCPadNew.ini"):
+                    alvo = tmp/"Config"/arq
+                    texto = alvo.read_text(encoding="utf8")
+                    texto, n = re.subn(r"^((?:Buttons/(?:A|B|Start|\+)|(?:Nunchuk/Stick|Main Stick)/(?:Up|Down|Left|Right)) = )([A-Z]+)$",
+                                        lambda m: m[1]+("W & X & " if m[1].startswith("Buttons/") else "Q & Z & ")+m[2],
+                                        texto, count=7, flags=re.M)
+                    exigir(n == 7, "teclado do ensaio não isolado")
+                    alvo.write_text(texto, encoding="utf8")
+                log("teclado_ensaio", lado=dupla.lado)
     porta = jc.porta(socket.SOCK_STREAM)
     livre = getattr(encontro, "livre", False)
+    origem04 = livre or bool(getattr(encontro, "paineis", None))
     estado = jc.ESTADO
-    if livre:
+    if origem04:
         from travessia_m import S04, preparar_s04
         from diagnostico_p2 import isolar_perfil
         isolar_perfil(tmp)
@@ -189,10 +201,17 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
         # Reconectar o Wii Remote interrompido no s04 antes da criação.
         cfg = tmp/"Config"/"WiimoteNew.ini"
         texto = cfg.read_text(encoding="utf8")
-        exigir("Buttons/A = \n" in texto, "botão A do perfil indisponível")
+        tecla = ""
+        if not livre:
+            tecla = ("V", "P")[dupla.lado]
+            if os.environ.get("RF_TESTE_TECLADO_R") == "1":
+                tecla = "W & X & "+tecla
+        linha = f"Buttons/A = {tecla}\n"
+        exigir(linha in texto, "botão A do perfil indisponível")
         ate = 14 if getattr(encontro, "corrida_f", False) else 7
-        cfg.write_text(texto.replace("Buttons/A = \n",
-            f"Buttons/A = (timer(1) > 0.5) * (timer(600)*600 < {ate})\n", 1), encoding="utf8")
+        extra = f" | ({tecla})" if tecla else ""
+        cfg.write_text(texto.replace(linha,
+            f"Buttons/A = ((timer(1) > 0.5) * (timer(600)*600 < {ate})){extra}\n", 1), encoding="utf8")
     cmd = [str(PASTA / "Dolphin.exe"), "-u", str(tmp), "-e", str(PASTA / "roms/RFF_USA.rvz"),
            "-s", str(estado)]
     if encontro is not None:
@@ -213,12 +232,14 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
     proc = subprocess.Popen(cmd)
     if encontro is not None:
         encontro.limite_rota = time.monotonic()+(390 if livre else 300)
+        if getattr(encontro, "paineis", None):
+            encontro.limite_rota += 135  # preparação e retirada manuais
     d = conexao = None
     try:
         log("boot", pid=proc.pid, porta=porta)
-        d = aguardar(proc, porta, livre=livre)
+        d = aguardar(proc, porta, livre=origem04)
         time.sleep(.3)
-        if livre:
+        if origem04:
             conexao = socket.create_connection(("127.0.0.1", porta), 5)
             d = preparar_s04(d, proc, estado, conexao, encontro, log)
         from conexao_segura import quadro_inicial
@@ -333,7 +354,7 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                             ponto_chamada(rsp, ativo, log, restaurado=entrada)
                 if dupla:
                     dupla.armar(d, proc, codigo)
-                if livre:
+                if origem04:
                     from sonda_reencontro import ponto_chamada, retomar_janela
                     from medir_eventos_s05 import ler_pausa
                     import select
@@ -418,6 +439,8 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                 log("rollback_ok", regioes=len(dados["regioes"]))
             if encontro is not None and encontro.sair.is_set():
                 pilha.close()
+                if getattr(encontro, "paineis", None):
+                    encontro.menu_volta = dupla.janela_menu
                 from item_reencontro import continuar_m
                 continuar_m(proc, d, dupla.leitura_area, rsp, dupla.pasta, encontro, dupla.lado, log, ultima_pausa)
     finally:
@@ -435,7 +458,7 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                 proc.wait(timeout=10)
             if conexao is not None:
                 conexao.close()
-            log("fim", pid=proc.pid, estado_intacto=hashlib.sha256(estado.read_bytes()).hexdigest() == (S04 if livre else S05), s05_intacto=hashlib.sha256(jc.ESTADO.read_bytes()).hexdigest() == S05)
+            log("fim", pid=proc.pid, estado_intacto=hashlib.sha256(estado.read_bytes()).hexdigest() == (S04 if origem04 else S05), s05_intacto=hashlib.sha256(jc.ESTADO.read_bytes()).hexdigest() == S05)
 
 
 def main():

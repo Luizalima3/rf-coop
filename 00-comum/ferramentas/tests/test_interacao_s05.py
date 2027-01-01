@@ -77,3 +77,27 @@ def test_identificar_slot_exige_vinculo_reciproco():
     assert identificar_slot(outro[3], dados, [ator, outro]) is None
     assert identificar_slot(fala.CANDIDATO, dados, [ator, ator]) is None
     assert identificar_slot(fala.CANDIDATO, dados, [(5, 0, *ator[2:])]) is None
+
+
+@pytest.mark.parametrize("alterar", [None, 0x804896E4, 0x92A0D380, 0x931029F4, fala.DONO, fala.NO])
+def test_cauda_so_do_broto_na_mao_local(mem, tmp_path, alterar):
+    restaurar = fala.bloquear(mem, 44, tmp_path, lambda *a, **kw: None)
+    j, o, n, r = 0x929E48E0, 0x93102980, 0x804896E0, 0x92A0D360
+    mem.valores.update({
+        fala.LISTA: fala.NO-12, fala.LISTA+4: n, fala.LISTA+8: 3,
+        fala.NO-12: fala.NO, fala.NO: n, fala.NO+4: fala.NO-12, n+4: fala.NO, n+8: r,
+        r: 0x80355CD0, r+4: 1, r+8: 2, r+16: n, r+32: o,
+        0x804863D8: j, j: 0x803500D0, j+112: 0x929FC940, j+0xA48: o,
+        j+0xA58: 32, j+0xA50: 0x2E80000, j+0xA4C: 0x2E80000, j+0xA6C: 4,
+        0x805711B0: 0x2E80000, o: 0x80355C70, o+0x9C: j, o+0x7C: 1,
+        o+0x74: 127, o+0x78: 0x01010000})
+    with pytest.raises(RuntimeError):
+        fala.conferir(mem, 44)
+    if alterar:
+        mem.valores[alterar] = 0
+        with pytest.raises(RuntimeError):
+            restaurar()
+        assert mem.escritas == [fala.ATIVO]
+    else:
+        restaurar()
+        assert mem.escritas == [fala.ATIVO]*2

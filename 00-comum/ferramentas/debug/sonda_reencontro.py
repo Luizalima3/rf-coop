@@ -201,7 +201,7 @@ def ponto_chamada(rsp, instalar, log, *, delta=False, restaurado=None):
 
 def repouso_sobreposto(local, remoto):
     """Não perseguir a posição que a própria colisão acabou de deslocar."""
-    return (local["motion"] == remoto.motion == 0
+    return (local["motion"] in (0, 29) and remoto.motion in (0, 29)
             and math.hypot(local["xyz"][0]-remoto.xyz[0], local["xyz"][2]-remoto.xyz[2]) < 110)
 
 
@@ -359,7 +359,7 @@ class ConducaoExterior:
                 self.controle.atualizar(d, None)
             envio = None
         else:
-            if protegido:
+            if protegido or getattr(self, "proteger_transporte", False):
                 envio = self.controle.atualizar(d, msg, casa=(banco.NPC, lado), local=local)
             else:
                 envio = self.controle.atualizar(d, msg, casa=(banco.NPC, lado))
@@ -396,6 +396,13 @@ def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conduca
     try:
         if conducao:
             conducao.instalar(pilha)
+            painel = getattr(conducao, "menu_volta", None)
+            if painel:
+                banco.exigir(etapa == 2 and cena == 12 and mao and not mao.teste,
+                             "menu fora do retorno real")
+                painel.ativar()
+                pilha.callback(painel.restaurar)
+                log("menu_retorno_instalado", pid=d.get_pid(), etapa=etapa)
         backup = mq.instalar(d, d.get_pid(), codigo, 128, token=token,
                              reencontro=(etapa, cena, raiz))
         if mao:
@@ -554,6 +561,46 @@ def janela_motion(d, rsp, token, etapa, cena, raiz, log, observar=False, conduca
                     retomar_janela(rsp, log, aviso)
 
 
+def motion_permitido(indice, mao, sinal):
+    return indice in (0, 1, 11, 12) or (
+        indice in (29, 33, 34) and mao is not None and not mao.teste and sinal == 1)
+
+
+class PausaRetirada:
+    """Dois processos locais. Só o dono da mão abre o painel na janela final."""
+    def __init__(self, paineis, lado, log):
+        self.meu, self.par = paineis[lado], paineis[1-lado]
+        self.log = log
+        self.inicio = None
+        self.aberto = None
+        self.liberado = False
+
+    def observar(self, contexto, agora, segundos, presente):
+        if not self.liberado and segundos >= 25 and presente:
+            self.liberado = True
+            self.log("guardar_item", etapa=2)
+            print("Pare. Guarde o 127 pelo menu agora e feche o painel. O parceiro deve esperar.", flush=True)
+        if contexto == mundo_coop.Contexto.MENU:
+            if self.aberto is None:
+                if not self.liberado or not presente or self.par.is_set():
+                    raise RuntimeError("menu fora da retirada")
+                self.aberto = agora
+                self.meu.set()
+                self.log("painel_retirada", etapa=2)
+            elif not self.meu.is_set():
+                raise RuntimeError("segunda abertura do painel")
+        elif self.meu.is_set() and contexto == mundo_coop.Contexto.LIVRE:
+            self.meu.clear()
+            self.log("painel_fechado", etapa=2)
+        if self.meu.is_set() or self.par.is_set():
+            if self.inicio is None:
+                self.inicio = agora
+            if agora-self.inicio > 65:
+                raise RuntimeError("tempo de retirada excedido")
+            return True
+        return False
+
+
 def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, rsp=None, prazo=None,
           observar=False, combinado=False):
     sessao = canal.sessoes[etapa-1]
@@ -606,16 +653,45 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
             ultimo_pacote = time.monotonic()
             silencio = False
             inicio_mao = time.monotonic()
+            painel = None
+            if getattr(conducao, "menu_volta", None):
+                painel = PausaRetirada(canal.paineis, lado, log)
+                fim += 80
+            real = None
+            suspenso = False
             remoto = None
             seq_mao = None
             while time.monotonic() < fim:
                 time.sleep(.04)
+                if painel:
+                    m = mundo_coop.ler(sl)
+                    if not m:
+                        continue
+                    banco.exigir((m.cena, m.mapa) == (12, 33) and sl.pid == depurgador.get_pid()
+                                 and sl.u32(banco.ep.L.POOL+20) == banco.NPC
+                                 and sl.u32(banco.NPC+112) == raiz and not canal.barreira.broken,
+                                 "identidade perdida durante retirada")
+                    agora = time.monotonic()
+                    if painel.observar(m.contexto, agora, agora-inicio_mao, real == mm.PRESENTE):
+                        suspenso = True
+                        continue
+                    if suspenso:
+                        # Nunca aplicar um comando anterior à abertura do painel.
+                        for _ in range(256):
+                            try:
+                                udp.recv(2048)
+                            except BlockingIOError:
+                                break
+                        remoto = None
+                        ultimo_pacote = agora
+                        suspenso = False
                 if getattr(conducao, "apos_item", False) and (
                         canal.barreira.broken or time.monotonic()-ultimo_pacote > 1.0):
                     log("fim_por_silencio", etapa=etapa)
                     silencio = True
                     break
-                m = mundo_coop.ler(sl)
+                if not painel:
+                    m = mundo_coop.ler(sl)
                 if not m:
                     continue
                 if ((m.cena,m.mapa,m.fase,m.ocupado,m.contexto) !=
@@ -678,7 +754,12 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
                             xyz=msg.xyz, motion=msg.motion, yaw=angulo, limite=limite)
                         recebidos += 1
                         if destino is not None:
-                            if msg.motion not in (0, 1, 11, 12) or not limite:
+                            if painel and painel.inicio is not None and remoto in (0, 2, 3) and msg.motion not in (0, 1, 11, 12):
+                                # A animação local de guardar não é um comando do parceiro.
+                                # A leitura real da mão ainda precisa chegar a mao.atualizar.
+                                log("transicao_retirada", etapa=etapa, seq=msg.seq, motion=msg.motion)
+                                continue
+                            if not motion_permitido(msg.motion, mao, remoto) or not limite:
                                 raise RuntimeError("motion inesperado")
                             estado = destino.atualizar(msg)
                             if not estado:
@@ -692,10 +773,10 @@ def medir(sl, canal, lado, etapa, cena, raiz, log, depurgador=None, token=None, 
                                           and pose["frame"] == sinais["quadro_monitor"]),
                                 fase=pose["fase"], pose=pose["pose"],
                                 valido=pose["valido"], **sinais, **estado)
-                            if msg.motion == 0:
+                            if msg.motion in (0, 29):
                                 repouso.add(msg.frame)
                                 corrida.clear()
-                        if msg.motion == 12 and limite > 12:
+                        if msg.motion in (12, 34) and limite > msg.motion:
                             corrida.add(msg.frame)
                 if mao and remoto is not None and time.monotonic()-ultimo_pacote < .3:
                     motivo = {mm.VAZIA: "vazia", mm.RETIRANDO: "retirando"}.get(remoto, "incerta")
