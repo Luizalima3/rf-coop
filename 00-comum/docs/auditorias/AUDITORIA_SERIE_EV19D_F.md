@@ -407,3 +407,49 @@ preservado.
   `medir_repouso` da ficha aceita `motion == 1`, a banda do analisador segue
   o gatilho da suspensão (`motion == 0` estrito dos dois lados,
   `repouso_sobreposto`).
+
+## 12. F7 — execução única da sessão D e encerramento (01/01/2027)
+
+Por decisão do responsável (01/01/2027): uma única execução no Dolphin
+com o analisador já preparado, sem ampliar escopo e sem criar ferramentas
+antes do resultado; se inconclusiva, registrar a limitação e encerrar a
+investigação. Nenhum Dolphin foi aberto/fechado/reiniciado fora desta
+operação; nenhuma escrita além da própria sessão (backups e reversão
+integrados).
+
+- **Sessão** — `1798782753133242400`, D automática, rota M → F → volta,
+  `--corrida-f` com escala padrão 1,0 (perfil não rápido, cadência antiga),
+  PIDs 15352/22816, iniciada 02:52. Registro bruto local (gitignore);
+  ficha `verificacao_f.txt` na pasta.
+- **Ciclo completo com restauração íntegra** — s04 carregado e verificado
+  nos dois lados; separação, ativação exterior e três retiradas por PID;
+  filtro F8 instalado e restaurado (`backup_rota`/`rota_restaurada` 1/1);
+  `rollback_s04`, `reversao`, `def 0x1B restaurado`, `controle_restaurado`
+  e `fim` conferidos nos dois lados; nenhum processo remanescente.
+- **Verificação da travessia: RECUSADA** — `movimento divergente na etapa
+  2` (retorno): 19 quadros, percurso 13,37 (< 30), origem 51,40,
+  `erro_xz` 31,35, `erro_graus` 0 (`conferir_controle_m`). A recusa
+  interrompeu a ficha antes das medições de corrida (nenhuma linha
+  exterior na ficha).
+- **Analisador F7 sobre os brutos** — exterior (etapa 1): 1.739/1.740
+  quadros com diagnósticos, **zero quadros na banda [94, 110)**; os
+  1.080 quadros de repouso por lado ficaram sempre a ≥ 110 (mediana
+  ~172); a distância mínima entre jogadores foi 56,09/55,62, atingida só
+  em movimento (57 quadros com um lado parado e d < 110, sem repouso
+  sobreposto dos dois). Zero janelas com ≥ 6 quadros, zero suspensões
+  (d < 94) no exterior, zero divergências > 10, zero saltos. Volta
+  (etapa 2): 801 quadros por lado, 61/62 na zona de suspensão, sem
+  diagnósticos (cena 12) — análise restrita, como previsto.
+- **Veredito** — **inconclusiva para F7** (a banda não foi alcançada, sem
+  cenário de atribuição) **e travessia recusada** (o retorno com a cadência
+  não rápida no código atual percorreu só 13,37 unidades). A geometria
+  antiga que repousava na banda (mínimo 102,8 em `1798768222441384400`)
+  não se reproduziu no código atual com escala padrão; a causa exigiria
+  novos ensaios — não autorizados.
+- **Encerramento** — F7 encerrada como inconclusiva por decisão de
+  01/01/2027: limitação registrada no ESTADO, no MAPA e no ROADMAP; o
+  analisador e os 24 testes permanecem prontos para uma futura sessão com
+  janelas na banda. Nenhuma alteração de mecanismo de condução foi feita.
+  A prioridade funcional passa a ser a entrega de gameplay compartilhado
+  (inventário e transferência de itens no fluxo normal), conforme decisão
+  do responsável.
