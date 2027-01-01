@@ -395,7 +395,9 @@ def resumo(logs):
             linhas.append(f"P{2-i} -> P{i+1} | {comparacao}")
         for evento in log:
             if evento["tipo"] in ("mao_casa", "mochila_127"):
-                linhas.append(f"Casa inicial | Quadro {evento['quadro']} | " + aviso(i, evento["tipo"], evento))
+                extra = f" [{evento['diagnostico']}]" if evento.get("diagnostico") else ""
+                linhas.append(f"Casa inicial | Quadro {evento['quadro']} | "
+                              + aviso(i, evento["tipo"], evento) + extra)
         for etapa, area in ((1, "Distrito Comercial"), (2, "Casa na volta")):
             trecho = [x for x in log if x.get("etapa") == etapa]
             recebidos = [x for x in trecho if x["tipo"] == "mao_rx"]

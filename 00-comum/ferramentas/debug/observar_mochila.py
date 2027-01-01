@@ -306,7 +306,15 @@ class PreparacaoMao:
         else:
             estado = "outro"
             self.seq.tentativa = None
-        self.log("mao_casa", quadro=amostra.quadro, estado=estado)
+        campos = {"quadro": amostra.quadro, "estado": estado}
+        if estado == "outro":
+            # `capturar` descarta anomalias estruturais ("desconhecido"),
+            # então "outro" é sempre item errado — e o registro passa a
+            # guardar a identidade real ("candidato <hex>"), dando o ponto
+            # exato da falha da sessão com o item real sem exigir novo
+            # ensaio para descobrir qual item estava na mão.
+            campos["diagnostico"] = amostra.mao
+        self.log("mao_casa", **campos)
 
 
 def acompanhar(pid, segundos):

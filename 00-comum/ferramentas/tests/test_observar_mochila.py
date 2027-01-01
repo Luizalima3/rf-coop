@@ -82,6 +82,23 @@ def test_preparacao_sem_reuso_de_outra_area(quadros):
     assert eventos == ["mao_casa", "mao_casa"]
 
 
+def test_preparacao_registra_item_errado(quadros):
+    # Incremento 1 (item real M→R): o ponto exato da falha fica no registro —
+    # "outro" traz a identidade real do item ("candidato <hex>"). Anomalia
+    # estrutural é descartada pela captura (None) e não gera evento.
+    # Dados sintéticos; não é evidência de jogo.
+    eventos = []
+    monitor = obs.PreparacaoMao(lambda tipo, **dados: eventos.append(dict(tipo=tipo, **dados)))
+    for _ in range(4):
+        monitor.observar(quadros(635, grade={}))
+    estados = [e for e in eventos if e["tipo"] == "mao_casa"]
+    assert [e["estado"] for e in estados] == ["outro"]
+    assert [e["diagnostico"] for e in estados] == ["candidato 027b0101"]
+    for _ in range(4):
+        monitor.observar(quadros(127, pendente=0x21, grade={}))
+    assert len([e for e in eventos if e["tipo"] == "mao_casa"]) == 1
+
+
 def test_sequencia(quadros):
     seq = obs.Sequencia()
     for codigo in (None, 1, 0, None, 1):
