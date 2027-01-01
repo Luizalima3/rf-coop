@@ -128,9 +128,22 @@ def preparar_s04(d, proc, estado, rsp, canal, log):
         conferir(atual, pid, 0x92A07FC0, True)
         exigir(not modo.OWN.avaliar_aquisicao(base, atual), "aquisição s04 divergente")
         canal.referencia04 = base
+        if getattr(canal, "paineis", None):
+            liberar_criacao(d, proc, canal, log)
         return Carga04(d, base, atual["frame"])
     finally:
         sl.fechar()
+
+
+def liberar_criacao(d, proc, canal, log):
+    """Na pausa confirmada, devolver a região que o menu utiliza."""
+    from ensaio_exterior import spawn, exigir
+    exigir(proc.poll() is None and d.get_pid() == proc.pid == canal.spawn04["pid"],
+           "PID da criação divergente")
+    exigir(not any(d.read_bytes(spawn.MAILBOX, spawn.MAILBOX_TAM)), "comando de criação residual")
+    spawn.reverter(d, canal.spawn04)
+    canal.spawn04 = None
+    log("criacao_restaurada_antes_menu", pid=proc.pid)
 
 
 def restaurar_s04(d, proc, canal, log):

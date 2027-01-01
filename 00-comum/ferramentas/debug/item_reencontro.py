@@ -321,6 +321,21 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
                 canal.barreira.wait()
             aviso = retirar(proc, d, sl, rsp, pasta, log, aviso, 12, obj.mao.MODELO, referencia)
             canal.barreira.wait()
+            if getattr(canal, "paineis", None):
+                from ensaio_exterior import spawn
+                def pausar_livre():
+                    nonlocal aviso
+                    aviso = item.pausa.confirmar_pausa(rsp, log, lambda: sl.u32(obj.mao.FRAME))
+                    exigir(proc.poll() is None and d.get_pid() == proc.pid == sl.pid
+                           and sl.u32(obj.mao.CENA) == 12 and sl.u32(obj.mao.ESTADO) == 0,
+                           "origem mudou antes da reinstalação")
+                item.pausa.retomar_janela(rsp, log, aviso)
+                aviso = None
+                caminho = spawn.aplicar(d, proc.pid, spawn.gerar_cave(),
+                                        jogo.ESTADO.with_suffix(".s04"), pausar=pausar_livre)
+                canal.spawn04 = json.loads(caminho.read_text(encoding="utf8"))
+                log("criacao_travessia", pid=proc.pid, backup=caminho.name)
+                canal.barreira.wait()
             item.pausa.retomar_janela(rsp, log, aviso)
             aviso = None
         def registrar(tipo, **dados):
@@ -344,6 +359,10 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
             canal.pausa_controle = None
             inicio_area = reencontrar(proc, d, sl, rsp, pasta, canal, lado, registrar,
                                       sintetico=canal.teste, etapa=2)
+            if getattr(canal, "paineis", None):
+                from travessia_m import liberar_criacao
+                canal.pausa_controle = inicio_area
+                liberar_criacao(d, proc, canal, log)
             aviso = controlar_area(d, sl, rsp, canal, lado, log, inicio_area, etapa=2)
             if origem04:
                 aviso = retirar(proc, d, sl, rsp, pasta, log, aviso, *obj.mao.RETORNO, canal.referencia)
