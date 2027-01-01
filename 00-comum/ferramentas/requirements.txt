@@ -3,3 +3,4 @@ numpy
 keyboard
 pytest
 capstone
+unicorn

@@ -121,7 +121,7 @@ testes**): controle positivo sintético aceito nos dois modos coerentes
   cobre a cadeia de entrada offline — P1 setas, P2 I/K/J/L, botões limpos e
   âncora única do pulso A no s04 (perfil temporário limpo; o perfil real não
   é tocado) — elevando a suíte a **2.119 passed, 0 failed** (31/12/2026).
-- **Falha transitória de CI em `c25d3f14` (31/12/2026)**: o workflow
+- **Falha transitória de CI em `c25d3f14`** (31/12/2026): o workflow
   "Testes offline" falhou no passo da suíte (exit 1), mas a falha não foi
   reproduzida: 4 execuções locais completas da mesma árvore verdes
   (1× Python 3.12.10 e 3× 3.11.9 + pytest 9.2.0 + `requirements.txt`
@@ -134,3 +134,57 @@ testes**): controle positivo sintético aceito nos dois modos coerentes
   teste específico que falhou não foi identificado. Para diagnóstico
   definitivo, a página da run é visível logado no GitHub:
   `actions/runs/53054847757`.
+
+## 7. Entrega noturna `d99627f4` (EV-19d-F7/F8) — revisão e reprodução (01/01/2027)
+
+O commit paralelo `d99627f4` (01/01/2027 00:10, CI verde) acrescentou F7 e F8
+sobre a série. Revisado e reproduzido offline (nenhum Dolphin executado):
+
+- **F8 — movimento involuntário no exterior (D aceito)**: filtro nativo em
+  `0x80218FB0` (`instalar_conducao_puppet.montar_exterior`), ativo do primeiro
+  consumo até o desarme em pausa, com verificação de ator/pool/raiz/modo e
+  contador em `+4`. Novas medições `medir_repouso`/`conferir_rota_npc` na
+  ficha; retry em `ErroLeitura` no `preparar_s04` (≤ 5 s, guardado por
+  processo/PID); `--escala-f` (0,5–1,5, só com `--corrida-f`) e pulso A de
+  14 s em `corrida_f`.
+- **Reprodução da aceitação `1798772013517550900`** (PIDs 9656/27736):
+  `verificar_partida` OK; corrida 90,41/90,41 (casa), 90,78/90,72 (exterior),
+  90,40/90,40 (volta), recuo zero, erros 0/0 · 0/2,43 · 0/0; bloqueios
+  188/159, 116/107 em repouso alinhado com erro máximo 0; janelas com
+  origens 52,26 → separação 91,01/90,97; erros de sobreposição 41,67/40,81.
+  **Todos os valores batem verbatim** com ESTADO, MAPA e ficha da sessão.
+- **Reprodução das recusas**: `1798770209943641500` — "separação máxima em
+  repouso 116,93 < 120" + salto de 78,51 no filtro de P2 (doc: 116,9/78,51);
+  `1798771446625855100` — dinâmica OK mas mínimos 115,69/115,76 **acima** do
+  limite de aceite 114 (ficha: "fora dos limites da corrida"; doc: "acima de
+  114"); `1798771805564614700` — sem `conducao_rx` nem `backup_rota`
+  ("não estabilizou a saída").
+- **F7 (alinhamento em repouso)**: estado como registrado — C na simulação
+  (`suspender_conducao` + `proteger_repouso`), **sem aceite**: "nenhuma das
+  11 duplas validou a solução completa". Dos 18 folders noturnos, 9 são
+  citados nos documentos e todos existem localmente com ficha; os outros 9
+  são ensaios intermediários.
+- **Lacuna de cobertura corrigida**: `test_rota_exterior_ppc` (emulação
+  Unicorn do filtro, 7 cenários) usava `importorskip` sem `unicorn` em
+  `requirements.txt` — o teste mais forte do código de cave novo **não rodava
+  no CI**. `unicorn` acrescentado ao `requirements.txt` (e instalado no venv
+  local): os 7 cenários passam (o filtro só desvia o parceiro identificado,
+  conta apenas nesse caso e preserva os registradores) e o teste de
+  instalação/reversão passa em memória falsa. A run do CI deste commit é a
+  primeira a executá-lo no runner.
+- **Cobertura de flags**: `--escala-f` acrescentado **dentro** da bateria de
+  combinações existente (aceita a chamada real da F8 `--escala-f 0.58` e a
+  borda 1,5; recusa sem `--corrida-f` e fora de 0,5–1,5) — casos adicionais,
+  sem alterar a contagem de testes.
+- Suíte: **2.135 passed, 0 failed** (01/01/2027, local; o CI deste commit é
+  a confirmação no runner — primeira run com `unicorn` instalado).
+
+Observações (nenhuma mudança de código da série feita):
+
+- O retry do `preparar_s04` (runtime) não tem teste offline — cobri-lo exige
+  extrair um auxiliar; deixado à criterio da sessão entregadora.
+- `conferir_rota_npc` mede só janelas com ≥ 5 bloqueios e ≥ 6 quadros
+  distintos; janelas curtas saem da medição em vez de recusar (desenho de
+  medição, registrado).
+- F7 permanece aberta conforme o ROADMAP (próximo passo: medir vetor aplicado
+  e movimento nativo no mesmo quadro no exterior).

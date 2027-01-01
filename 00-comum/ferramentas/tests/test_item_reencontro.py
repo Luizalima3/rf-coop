@@ -78,6 +78,12 @@ def test_validar_combinacoes_da_serie_f():
     aceita("--prova-p2")                           # diagnóstico P2: F, sem D
     aceita("--prova-p2 --aproximacao-p2")          # F4
     aceita("--prova-p2 --teclas-p2")               # F3: teclado preservado
+    # --escala-f (F8): 0,5 a 1,5 apenas com --corrida-f; 1,0 é o padrão neutro.
+    aceita("--prova-m-automatica --corrida-f --escala-f 0.58")  # chamada real F8
+    aceita("--prova-m-automatica --corrida-f --escala-f 1.5")   # borda superior
+    recusa("--escala-f 0.58", "escala")                           # sem corrida F
+    recusa("--prova-m-automatica --corrida-f --escala-f 0.4", "escala")
+    recusa("--prova-m-automatica --corrida-f --escala-f 1.6", "escala")
     recusa("--corrida-f", "corrida F exige")                    # sem D
     recusa("--contato-f", "contato exige")                      # sem D
     recusa("--prova-m-automatica --corrida-f --contato-f",

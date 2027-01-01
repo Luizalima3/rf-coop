@@ -137,7 +137,7 @@ começam pela inicialização sem s05 e pelo carregamento verificável nas duas 
 |---|---|
 | Objetivo | Mod instalável, atualizado e recuperável por terceiros |
 | Estado | **Não iniciado** |
-| Evidências | Suíte local em 31/12/2026: **2.119 passed, 0 failed** (`python -m pytest tests -q -rs` em `00-comum/ferramentas`; inclui a bateria adversarial da EV-19d e as reproduções das sessões locais — estas últimas ignoradas no CI, skips esperados) — base de regressão; CI verde no runner (workflow `Testes offline`, 31/12/2026). Referência anterior: 1.953 passed (EV-144, commit `f82af20f`, 30/12/2026; o runner ignora testes que exigem binários proprietários/devkitPPC) |
+| Evidências | Suíte local em 01/01/2027: **2.135 passed, 0 failed** (`python -m pytest tests -q -rs` em `00-comum/ferramentas`; inclui a bateria adversarial da EV-19d e as reproduções das sessões locais — estas últimas ignoradas no CI, skips esperados) — base de regressão; CI verde no runner (workflow `Testes offline`, 31/12/2026). Referência anterior: 1.953 passed (EV-144, commit `f82af20f`, 30/12/2026; o runner ignora testes que exigem binários proprietários/devkitPPC) |
 | Dependências | E3-E5 |
 | Bloqueio | Sem release, instalador ou canal de distribuição |
 | Próxima ação | E3 fechou (EV-51/52): executar as [provas A–E do estudo de distribuição](DISTRIBUICAO_RF_COOP.md#ordem-dos-experimentos-e-decisão-de-e6), começando por iniciar duas cópias limpas do jogo, sem `s05`, e verificar as alterações carregadas nas duas instâncias. Não iniciar ZIP/instalador antes dessas provas |

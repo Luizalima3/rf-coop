@@ -19,7 +19,7 @@ sem depender das sequências automatizadas.
 
 ## 2. Pré-requisitos
 
-- Suíte offline verde: **2.119 passed em 31/12/2026** (102 testes no arquivo
+- Suíte offline verde: **2.135 passed em 01/01/2027** (102 testes no arquivo
   da travessia: bateria adversarial, reproduções locais das sessões
   `1798694480559011400` e `1798708559320863700`, os testes da ficha
   EV-19d-F e o fechamento da L3; histórico das contagens no relatório,
