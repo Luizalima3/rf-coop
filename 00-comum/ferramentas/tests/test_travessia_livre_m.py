@@ -633,3 +633,63 @@ def test_analogico_invalido_nao_equivale_a_repouso(x):
             u32=lambda _: 1)
     m.amostrar(sl, dict(frame=1, xyz=[0, 1, 0]))
     assert not m.lidos
+
+
+# preparar_s04 — guardas do retry de ErroLeitura (entrega d99627f4, F8).
+# A sessão de leitura sempre falha; testam-se as guardas de segurança do
+# retry (processo morto, PID trocado, prazo de 5 s), não o fluxo completo
+# da carga — esse exige o harness de runtime.
+def _chamar_preparar_s04_ate_retry(monkeypatch, *, proc_morto=False, pid_muda=False):
+    """Executa preparar_s04 até o retry de ErroLeitura; devolve o número de
+    tentativas de SessaoLeitura antes da propagação."""
+    import hashlib
+    import time as relogio_module
+    import camada_leitura
+    import medir_eventos_s05
+
+    monkeypatch.setattr(hashlib, "sha256",
+                        lambda dados: NS(hexdigest=lambda: rota.S04))
+    monkeypatch.setattr(medir_eventos_s05, "continuar", lambda rsp: None)
+    chamadas = []
+
+    def sessao(pid=None):
+        chamadas.append(pid)
+        raise camada_leitura.ErroLeitura("quadro ainda não disponível")
+
+    monkeypatch.setattr(camada_leitura, "SessaoLeitura", sessao)
+    pid = 4242
+    primeiro = {"v": True}
+
+    def get_pid():
+        if pid_muda and primeiro["v"]:
+            primeiro["v"] = False
+            return pid
+        return pid + 1 if pid_muda else pid
+
+    proc = NS(pid=pid, poll=lambda: 1 if proc_morto else None)
+    d = NS(get_pid=get_pid)
+    estado = NS(read_bytes=lambda: b"qualquer")
+    relogio = {"t": 0.0}
+    monkeypatch.setattr(relogio_module, "monotonic", lambda: relogio["t"])
+    monkeypatch.setattr(relogio_module, "sleep",
+                        lambda s: relogio.__setitem__("t", relogio["t"] + 0.3))
+    with pytest.raises(camada_leitura.ErroLeitura):
+        rota.preparar_s04(d, proc, estado, None, None, lambda *a, **kw: None)
+    return len(chamadas)
+
+
+def test_preparar_s04_retry_para_com_processo_morto(monkeypatch):
+    """Processo morto durante a carga: o retry não insiste — propaga na
+    primeira falha, sem esperar o prazo."""
+    assert _chamar_preparar_s04_ate_retry(monkeypatch, proc_morto=True) == 1
+
+
+def test_preparar_s04_retry_para_com_pid_trocado(monkeypatch):
+    """PID alterado durante a carga: propaga na primeira falha."""
+    assert _chamar_preparar_s04_ate_retry(monkeypatch, pid_muda=True) == 1
+
+
+def test_preparar_s04_retry_esgota_prazo_e_propaga(monkeypatch):
+    """Com processo vivo e PID estável, o retry dura até o prazo (~5 s de
+    relógio falso) e então propaga o ErroLeitura."""
+    assert _chamar_preparar_s04_ate_retry(monkeypatch) > 5

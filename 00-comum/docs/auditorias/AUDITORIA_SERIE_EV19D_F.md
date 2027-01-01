@@ -176,13 +176,29 @@ sobre a série. Revisado e reproduzido offline (nenhum Dolphin executado):
   combinações existente (aceita a chamada real da F8 `--escala-f 0.58` e a
   borda 1,5; recusa sem `--corrida-f` e fora de 0,5–1,5) — casos adicionais,
   sem alterar a contagem de testes.
-- Suíte: **2.135 passed, 0 failed** (01/01/2027, local; o CI deste commit é
-  a confirmação no runner — primeira run com `unicorn` instalado).
+- **Guardas do retry do `preparar_s04`** (resiliência acrescentada em
+  `d99627f4`): 3 testes novos cobrem as guardas de segurança — processo
+  morto e PID trocado propagam `ErroLeitura` na primeira falha (o retry não
+  insiste); com processo vivo e PID estável, propaga após esgotar o prazo de
+  5 s (relógio falso, determinístico). O fluxo completo da carga exige o
+  harness de runtime — limitação registrada, não coberto.
+- **Digests das duas sessões D aceitas**: `auditoria_offline_20270101.json`
+  gerado para `1798748536717239900` (F6) e `1798772013517550900` (F8) —
+  SHA-256 dos brutos, contagens incluindo os tipos novos
+  (`backup_rota`/`rota_restaurada`/`prova_corrida`/`diagnostico_p2`), modo
+  (`teste=true`) e veredito do verificador. F6-final não tem `backup_rota`
+  (o filtro F8 é posterior); F8 tem 1/1 por lado (filtro instalado e
+  restaurado). Brutos seguem locais (T105).
+- Suíte: **2.138 passed, 0 failed** (01/01/2027, local; o runner confirmou
+  2.135 em `b950f716` — primeira run com `unicorn` instalado; este commit
+  acrescenta os 3 testes das guardas do retry).
 
 Observações (nenhuma mudança de código da série feita):
 
-- O retry do `preparar_s04` (runtime) não tem teste offline — cobri-lo exige
-  extrair um auxiliar; deixado à criterio da sessão entregadora.
+- O retry do `preparar_s04` tem agora cobertura das **guardas** (ver acima);
+  o fluxo completo da carga (retry bem-sucedido + mundo livre) continua sem
+  teste offline — exige o harness de runtime ou extração de auxiliar, a
+  criterio da sessão entregadora.
 - `conferir_rota_npc` mede só janelas com ≥ 5 bloqueios e ≥ 6 quadros
   distintos; janelas curtas saem da medição em vez de recusar (desenho de
   medição, registrado).

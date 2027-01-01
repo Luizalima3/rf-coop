@@ -1,0 +1,150 @@
+{
+  "descricao": "Resumo sanitizado da sessão (registros brutos permanecem locais por gitignore; este artefato derivado guarda contagens, PIDs e SHA-256 para conferencia de integridade).",
+  "sessao": "1798772013517550900",
+  "data_geracao": "2027-01-01",
+  "modo": "D - dupla automatica (roteiro sintetico); rota M -> F; --corrida-f --escala-f 0.58 (EV-19d-F8 aceita; filtro de rota 0x80218FB0)",
+  "verificacao": {
+    "verificador": "00-comum/ferramentas/debug/travessia_m.py :: verificar (endurecido em 31/12/2026)",
+    "resultado": "aceito"
+  },
+  "arquivos": {
+    "lado0.jsonl": {
+      "sha256": "6bf99384a2af71de33bce8c279a8beb922adb137b8e41dec8872092a0265cb86",
+      "bytes": 3812862,
+      "eventos": 10948
+    },
+    "lado1.jsonl": {
+      "sha256": "e58cea0c1c478142c601c6570af76938c02ca30cbc8f81b67989eee224d2bacb",
+      "bytes": 3815136,
+      "eventos": 10940
+    },
+    "resumo_dupla.txt": {
+      "sha256": "514f42bd7c07c9df48344b98e8143cfea8f260d54339b7831e79057ad0f43329",
+      "bytes": 1464
+    },
+    "retirada_27736_1798772077763561200.json": {
+      "sha256": "8ad95b6df7bb398c8a0e93f008ed2ce27b5fe48a82faf655b545d7fe05fff1ee",
+      "bytes": 1444,
+      "pid": 27736,
+      "cena": 12
+    },
+    "retirada_27736_1798772250770736700.json": {
+      "sha256": "8335a9f780e3729c3140e09fce944ec457106155b6fa360c79158558a63b044a",
+      "bytes": 1443,
+      "pid": 27736,
+      "cena": 2
+    },
+    "retirada_27736_1798772358980146500.json": {
+      "sha256": "2959094e1f867047e936ef948bc36da888ac570d553f13c901ab89c57c5e5338",
+      "bytes": 1444,
+      "pid": 27736,
+      "cena": 12
+    },
+    "retirada_9656_1798772077763561200.json": {
+      "sha256": "154822d6a97381ad7edcd306569146fdf8fd1582a3388ae5435b11efcf5497f7",
+      "bytes": 1442,
+      "pid": 9656,
+      "cena": 12
+    },
+    "retirada_9656_1798772250770237900.json": {
+      "sha256": "68e1750c80eff5dc6adaf5c854dbed789985a9667157c476c55607b379155d8c",
+      "bytes": 1441,
+      "pid": 9656,
+      "cena": 2
+    },
+    "retirada_9656_1798772358979647100.json": {
+      "sha256": "3e4a4f1c589aff939e52cea43307303eb14b58cfd22eaff0da90c738d75c843e",
+      "bytes": 1442,
+      "pid": 9656,
+      "cena": 12
+    },
+    "verificacao_f.txt": {
+      "sha256": "d9389beee261d5169bfddf358789f76bb6d68d19aeb34fed0cc8ad106bf4379c",
+      "bytes": 1552
+    }
+  },
+  "contagem_eventos": {
+    "lado0": {
+      "total": 10948,
+      "pid": 9656,
+      "boot": 1,
+      "baseline04": 1,
+      "criado04": 1,
+      "rollback_ok": 1,
+      "protegido": 1,
+      "retirada_backup": 3,
+      "retirada_restaurada": 3,
+      "retirada_observada": 3,
+      "separados": 2,
+      "relogios_proximos": 1,
+      "espera_relogio": 1,
+      "par_ativo": 2,
+      "controle_restaurado": 2,
+      "reversao": 1,
+      "rollback_s04": 1,
+      "fim": 1,
+      "motion_rx": 2352,
+      "conducao_rx": 2352,
+      "sonda_rx": 2352,
+      "backup_rota": 1,
+      "rota_restaurada": 1,
+      "delta_inicial": 2,
+      "prova_corrida": 2,
+      "rede_campos": {
+        "manual": true,
+        "teste": true,
+        "mundo": true,
+        "menu": true,
+        "combinado": true
+      },
+      "formato_novo_pid": [
+        "separados",
+        "par_ativo",
+        "controle_restaurado"
+      ]
+    },
+    "lado1": {
+      "total": 10940,
+      "pid": 27736,
+      "boot": 1,
+      "baseline04": 1,
+      "criado04": 1,
+      "rollback_ok": 1,
+      "protegido": 1,
+      "retirada_backup": 3,
+      "retirada_restaurada": 3,
+      "retirada_observada": 3,
+      "separados": 2,
+      "relogios_proximos": 1,
+      "par_ativo": 2,
+      "controle_restaurado": 2,
+      "reversao": 1,
+      "rollback_s04": 1,
+      "fim": 1,
+      "motion_rx": 2348,
+      "conducao_rx": 2348,
+      "sonda_rx": 2348,
+      "backup_rota": 1,
+      "rota_restaurada": 1,
+      "delta_inicial": 2,
+      "prova_corrida": 2,
+      "rede_campos": {
+        "manual": true,
+        "teste": true,
+        "mundo": true,
+        "menu": true,
+        "combinado": true
+      },
+      "formato_novo_pid": [
+        "separados",
+        "par_ativo",
+        "controle_restaurado"
+      ]
+    }
+  },
+  "limites": [
+    " resumo derivado: não substitui os registros brutos (não contém séries temporais, posições nem hashes de memória);",
+    " aceite do verificador não cobre controle humano, LAN, menus, inventário, outras áreas nem permanência indefinida;",
+    " L3 fechada na rota da travessia em 31/12/2026 (recusa padronizada de campos ausentes, inclusive amostras de movimento/condução/sonda); L4 analisada e mantida aberta como decisão registrada (relatórios §11/§12)."
+  ]
+}
