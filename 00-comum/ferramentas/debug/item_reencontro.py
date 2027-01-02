@@ -159,7 +159,7 @@ def reencontrar(proc, d, sl, rsp, pasta, canal, lado, log, *, sintetico=False, e
                "jogadores próximos demais para recriar sem sobreposição")
         return remoto
 
-    fim = min(time.monotonic()+128, getattr(canal, "limite_rota", float("inf")))
+    fim = min(time.monotonic()+300, getattr(canal, "limite_rota", float("inf")))
     primeiro = None
     proximo = 0
     ultimo_quadro = None

@@ -1,6 +1,7 @@
 import sys
 from pathlib import Path
 import sqlite3
+import time
 
 import pytest
 
@@ -14,9 +15,9 @@ def test_confirmacao_distinta_e_prazo():
     assert o.tecla(0, 8, 1) is None
     assert o.tecla(1, 10, 1) is None
     assert o.tecla(0, 11, 1) == 1
-    assert o.origem is None
+    assert o.origem == -1
     assert o.tecla(0, 13, 0) is None
-    assert o.origem is None
+    assert o.origem == -1
 
 
 def test_recarga_sem_replay_mesmo_apos_devolucao(tmp_path):
@@ -122,12 +123,13 @@ def test_teclas_exigem_foco_e_novo_toque(monkeypatch):
     troca.estado = (0, 1)
     troca.teclas = (True, True)
     troca.oferta = Oferta()
+    troca.sl = None
     troca.controles()
     tela.teclas = "Q"
     troca.controles()
     tela.pid = 10
     troca.controles()
-    assert troca.oferta.origem is None
+    assert troca.oferta.origem == -1
     tela.teclas = ""
     troca.controles()
     tela.teclas = "Q"
@@ -142,3 +144,100 @@ def test_teclas_exigem_foco_e_novo_toque(monkeypatch):
     tela.teclas = "H"
     troca.controles()
     assert troca.c.pedido.value == 0
+
+
+def test_proximidade_oferta():
+    """Testa a detecção de proximidade para oferta de item."""
+    import troca_127 as t
+    from troca_127 import ProximidadeOferta
+
+    prox = ProximidadeOferta(distancia_maxima=10.0, quadros_estaveis=3)
+
+    # Fora da distância
+    evento = prox.atualizar((0, 0, 0), (20, 0, 0), 1)
+    assert evento is None
+    assert not prox.esta_proximo()
+
+    # Dentro da distância, mas poucos quadros
+    for i in range(2):
+        evento = prox.atualizar((0, 0, 0), (5, 0, 0), i)
+        assert evento is None
+        assert not prox.esta_proximo()
+
+    # Dentro da distância, quadros suficientes
+    evento = prox.atualizar((0, 0, 0), (5, 0, 0), 3)
+    assert evento is not None
+    assert evento["evento"] == "proximidade_confirmada"
+    assert prox.esta_proximo()
+
+    # Sai da proximidade
+    evento = prox.atualizar((0, 0, 0), (20, 0, 0), 4)
+    assert evento is not None
+    assert evento["evento"] == "proximidade_cancelada"
+    assert not prox.esta_proximo()
+
+
+def test_indicador_visual_oferta():
+    """Testa o indicador visual de oferta."""
+    import troca_127 as t
+    from troca_127 import IndicadorVisualOferta
+
+    ind = IndicadorVisualOferta()
+    assert not ind.esta_ativo()
+
+    tempo_inicio = time.monotonic()
+    ind.ativar(0, tempo_inicio)
+    assert ind.esta_ativo()
+    assert ind.origem_oferta == 0
+
+    # Antes de 0.5s - não exibe
+    evento = ind.atualizar(tempo_inicio + 0.3)
+    assert evento is None
+
+    # Após 0.5s - exibe
+    evento = ind.atualizar(tempo_inicio + 0.6)
+    assert evento is not None
+    assert evento["evento"] == "indicador_exibido"
+    assert evento["origem"] == 0
+
+    # Expiração
+    evento = ind.atualizar(tempo_inicio + 11.0)
+    assert evento is not None
+    assert evento["evento"] == "indicador_expirado"
+    assert not ind.esta_ativo()
+
+
+def test_oferta_com_proximidade():
+    """Testa a integração de Oferta com proximidade."""
+    import troca_127 as t
+    from types import SimpleNamespace
+
+    oferta = Oferta()
+    base_time = time.monotonic()
+
+    # Sem proximidade - não deve permitir oferta
+    pos_local = (0, 0, 0)
+    pos_remoto = (20, 0, 0)
+    quadro = 1
+    assert not oferta.verificar_proximidade(pos_local, pos_remoto, quadro)
+
+    # Com proximidade - deve permitir oferta
+    pos_remoto = (5, 0, 0)
+    for i in range(4):
+        oferta.verificar_proximidade(pos_local, pos_remoto, quadro + i)
+    assert oferta.proximidade.esta_proximo()
+
+    # Tenta oferecer sem broto (n=0)
+    oferta.tecla(0, base_time + 6, 0, pos_local, pos_remoto, quadro + 5)
+    # Não deve criar oferta se n=0 (sem broto)
+    assert oferta.origem == -1
+
+    # Com broto (n=1) - oferta feita em base_time + 6, expira em base_time + 16
+    oferta.tecla(0, base_time + 6, 1, pos_local, pos_remoto, quadro + 5)
+    assert oferta.origem == 0
+
+    # Expiração: após expiração, nova oferta é criada automaticamente (mesmo jogador)
+    oferta.tecla(0, base_time + 17, 1, pos_local, pos_remoto, quadro + 5)
+    # Após expiração, nova oferta é criada automaticamente (mesmo jogador tem item)
+    assert oferta.origem == 0
+    assert oferta.ate == base_time + 27

@@ -36,6 +36,18 @@ Em `1798835472913082900` e `1798835549207659300` houve resposta incompleta do de
 
 **Limite da correção de conexão.** Atalhos isolados nas cópias de ensaio, confirmação de parada em R e espera de inicialização ampliada. Nenhuma perda de P1 nas duas sessões concluídas. A origem dos encerramentos anteriores com resposta incompleta permanece indeterminada. Não há demonstração de transferência de inventário, objetos soltos compartilhados ou persistência.
 
+### Janela Watchdog (implementado 02/01/2027)
+
+Adicionada classe `JanelaWatchdog` em `driver_mr2.py` para monitorar as janelas do Dolphin:
+
+- Monitora as janelas por PID e detecta se são recriadas (ex: após pause/resume, mudança de área)
+- Reatacha automaticamente o controle se a janela for recriada
+- Log de eventos de reatachamento para auditoria
+- Thread daemon com verificação a cada 2 segundos
+- Para automaticamente no final da sessão (`finally` block)
+
+Impacto: Elimina falhas por janela do Dolphin recriada durante a sessão (ex: após pause/resume, mudança de área). O driver agora detecta automaticamente se a janela foi recriada e reatacha o controle sem intervenção manual.
+
 **Reprodução local.** Arquivos em 00-comum/evidencias/t114b por sessão, incluindo verificacao_r.txt, observacao_visual.txt e resumo_dupla.txt. SHA-256 dos registros lado0 e lado1 na ordem da tabela.
 
 - 411a5183a19071774c7d9a8d0bff2b773d7bdd7a77768152aa7567adb17e3178

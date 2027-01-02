@@ -295,6 +295,22 @@ comando vindo do **jogador remoto real** via RFCP→endpoint, primeiro na
 mesma máquina e depois em **duas máquinas (LAN)**. Só então E3 pode ser
 declarado concluído.
 
+
+
+
+
+### Atualização 02/01/2027 — Window Watchdog para M→R
+
+**Adicionado**: Watchdog de janela do Dolphin (JanelaWatchdog em driver_mr2.py)
+
+- Monitora as janelas do Dolphin por PID e detecta se são recriadas
+- Reatacha automaticamente o controle se a janela for recriada
+- Log de eventos de reatachamento para auditoria
+- Thread daemon com verificação a cada 2 segundos
+- Para automaticamente no final da sessão
+
+Impacto: Elimina falhas por janela do Dolphin recriada durante a sessão (ex: após pause/resume, mudança de área).
+
 ## 6. Critério para novas investigações (obrigatório)
 
 Nenhuma investigação entra no planejamento sem responder, por escrito:

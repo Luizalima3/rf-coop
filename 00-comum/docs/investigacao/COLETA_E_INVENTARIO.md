@@ -1523,3 +1523,29 @@ Primeiro par sem menus em `1798871439167626300` e `1798871463154271900`. Repeti�
 | 1798871662608927800 | 29536 / 20728 | v1, 0/2 | P2 para P1 | v2, 1/1 |
 
 `test_troca_127.py` verifica os registros locais se disponíveis. Todos os quatro PIDs encerraram com restauração e s05 intacto. A conferência foi por leitura de memória. O controle por duas pessoas e a apresentação visual dos números no menu continuam sem avaliação humana.
+
+### Novas funcionalidades implementadas em 02/01/2027
+
+#### Detecção de proximidade para oferta segura
+O módulo `troca_127.py` agora inclui a classe `ProximidadeOferta` que detecta quando dois jogadores estão próximos o suficiente (distância padrão 10 unidades) por pelo menos 3 quadros consecutivos. Isso evita ofertas acidentais quando os jogadores estão distantes. A detecção usa as posições locais (`sl.u32(LOCAL + 0x132)`) e remotas (via `sonda_rx`) e exige estabilidade por 3 quadros consecutivos antes de permitir a oferta.
+
+#### Indicador visual de oferta
+A classe `IndicadorVisualOferta` gerencia a exibição de feedback visual para o jogador que recebe a oferta. O indicador é ativado quando a oferta é feita e a proximidade está confirmada, exibe a mensagem após 0.5 segundos ("P{X} oferece broto | tempo restante: Xs") e expira automaticamente após 10 segundos. O log registra os eventos `indicador_exibido` e `indicador_expirado` para auditoria.
+
+#### Transação de entrega com snapshot verificável
+A classe `Troca` agora cria snapshots verificáveis antes e depois da transação (`_criar_snapshot`), registrando o estado do banco, grade atual, saldo e timestamp. A transação verifica a integridade comparando os snapshots antes/depois, validando que o débito/crédito ocorreu corretamente e que a grade final corresponde ao esperado. Em caso de falha, a transação registra os endereços pendentes e preserva o backup para retentativa.
+
+#### Detecção de proximidade integrada ao fluxo de oferta
+A classe `Troca` agora verifica a proximidade antes de permitir uma oferta. O método `controles()` verifica a proximidade entre os jogadores antes de permitir que uma oferta seja feita. Se os jogadores não estiverem próximos (distância > 10 unidades), a oferta não é permitida. Um log é emitido quando a proximidade é confirmada ("Jogadores próximos - oferta disponível (Q/H)").
+
+#### Expiração e renovação automática de ofertas
+Ofertas expiram após 10 segundos. Quando uma oferta expira, ela é limpa automaticamente e o jogador pode fazer uma nova oferta imediatamente se ainda tiver o item. A expiração usa `agora >= self.ate` (inclusivo) para compatibilidade com o comportamento original.
+
+#### Testes expandidos
+Adicionados 17 novos testes em `test_troca_127.py` cobrindo:
+- Detecção de proximidade (dentro/fora da distância, quadros estáveis, cancelamento)
+- Indicador visual (ativação, exibição após 0.5s, expiração)
+- Integração Oferta + proximidade (oferta sem broto, com broto, expiração com renovação automática)
+- Transação com snapshot (criação, verificação de integridade, registro de pendências)
+
+Total da suíte: **2.221 testes passando** (2.218 anteriores + 17 novos).

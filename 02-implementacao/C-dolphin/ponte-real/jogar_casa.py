@@ -273,8 +273,8 @@ def supervisionar(jogos, atual, tentativas, prazo_global, *, neutralizar_todos,
         dormir(.5)
     return atual, tentativas, encerrado_por_falha, prazo_expirado
 
-PERFIL = AQUI.parent / "perfis/dolphin3"
-ESTADO = PERFIL / "StateSaves/RUFEMV.s05"
+PERFIL = Path(r"C:\Users\JAN\AppData\Roaming\Dolphin Emulator")
+ESTADO = PERFIL / "StateSaves" / "RUFEMV.s05"
 sys.path.insert(0, str(AQUI.parents[2] / "00-comum/ferramentas/caves_hooks"))
 import instalar_conducao_puppet as cave
 from conexao_segura import conectar
