@@ -363,6 +363,8 @@ def continuar_m(proc, d, sl, rsp, pasta, canal, lado, log, pausa_casa):
                            "origem mudou antes da reinstalação")
                 item.pausa.retomar_janela(rsp, log, aviso)
                 aviso = None
+                leituras = area.amostras_distintas(modo.leitor_sessao(d))
+                log("retomada_criacao_r", pid=proc.pid, quadros=[m["frame"] for m in leituras])
                 caminho = spawn.aplicar(d, proc.pid, spawn.gerar_cave(),
                                         jogo.ESTADO.with_suffix(".s04"), pausar=pausar_livre)
                 canal.spawn04 = json.loads(caminho.read_text(encoding="utf8"))

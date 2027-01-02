@@ -323,7 +323,8 @@ def resumo(logs):
                               f"Início {valores['erro_inicial']:.1f}, pico {valores['erro_maximo']:.1f}, "
                               f"fim {valores['erro_final']:.1f} unidades | Controle restaurado")
     travessia = any(x["tipo"] == "protegido" for log in logs for x in log)
-    logs = [trecho_casa(log) for log in logs]
+    percurso = logs
+    logs = [trecho_casa(log) for log in percurso]
     try:
         dados = verificar(logs)
     except (ValueError, KeyError, IndexError, TypeError, ArithmeticError) as erro:
@@ -373,6 +374,8 @@ def resumo(logs):
             linhas.append(f"P{i+1} | Comparação com a posição enviada, sem compensação | "
                           f"Desvio mediano X {d['desvio_x_mediano']:+.1f} | "
                           f"Erro horizontal p95 {d['p95_mundo']:.1f} unidades")
+    # Os verificadores da casa usam o recorte. A mão exige os dois reencontros.
+    logs = percurso
     for i, log in enumerate(logs):
         if any(e["tipo"] == "mao_casa_rx" and e.get("teste") for e in log):
             from verificar_dupla_motion import medir_item_casa

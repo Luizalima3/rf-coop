@@ -1,6 +1,6 @@
 # Coleta e inventário | EV-38 e EV-69 a EV-144
 
-**M → R · [127 real](../planos/PLANO_ITEM_REAL_M_R.md).** A sonda reconheceu transporte 29/33/34 com sinal real positivo. P2 viu o broto de P1 em movimento após as duas passagens. A retirada final ocorreu por expiração. Não há demonstração de guarda na volta, transferência, persistência compartilhada ou sincronização no chão.
+**[127 real](../planos/PLANO_ITEM_REAL_M_R.md) · 02/01/2027.** Ambos conseguiram equipar e guardar pela mochila em sessões separadas. O outro jogo recriou o visual na volta e o retirou após a guarda. Transferência, persistência compartilhada e objetos no chão continuam pendentes.
 
 ## EV-144
 

@@ -84,6 +84,9 @@ def test_mao_na_porta_nao_transporta_objeto_da_casa():
         log.append(dict(tipo="mao_rx", etapa=1, seq=n, teste=False, recebido=0, quadro=n+10, tempo=5+.1*n))
         emissor.append(dict(tipo="mao_tx", etapa=1, seq=n, real=0, enviado=0, quadro=n+10, teste=False))
     assert "Antes da porta: item 127 | No exterior: mão vazia" in comparar_mao_porta(log, emissor)
+    from relatorio_dupla import resumo
+    dupla = [lado[:3] + [dict(tipo="protegido")] + lado[3:] for lado in (emissor, log)]
+    assert "Antes da porta: item 127 | No exterior: mão vazia" in resumo(dupla)
     log[-1]["quadro"] = 11
     assert "No exterior: inconclusivo" in comparar_mao_porta(log, emissor)
     emissor[0]["mao_local"] = 0
@@ -194,6 +197,17 @@ def test_duas_trocas_com_reuso_do_mesmo_objeto(monkeypatch, motivo, esperado):
         mao.atualizar(False, motivo=motivo, seq=seq+1)
         assert ram[m.CMD] == 3
         ram[m.CMD] = 4
+        with monkeypatch.context() as parcial:
+            def ler_parcial(ler):
+                raise ValueError("ponteiro inválido")
+            parcial.setattr(m.obj, "registros_auxiliares", ler_parcial)
+            mao.atualizar(False, motivo="encerramento", seq=None)
+            assert ram[m.CMD] == 4 and mao.fase == 3
+            assert eventos[-1]["tipo"] == "descarte_em_curso"
+            parcial.setattr(m.time, "monotonic", lambda: mao.pedido + 2)
+            with pytest.raises(ValueError, match="ponteiro"):
+                mao.atualizar(False, motivo="encerramento", seq=None)
+            assert ram[m.CMD] == 4
         fila.append(aux)
         mao.atualizar(False, motivo="encerramento", seq=None)
         assert ram[m.CMD] == 4

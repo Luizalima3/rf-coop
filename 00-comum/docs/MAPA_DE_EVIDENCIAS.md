@@ -7,7 +7,7 @@
 > Regra: em divergência, vale a linha mais recente cuja evidência for mais
 > forte (D > C > H); a substituída fica registrada como R com sua fonte.
 
-**M → R · [1798835099198817500](planos/PLANO_ITEM_REAL_M_R.md).** D para restauração da interação na origem, transporte e visual P1 → P2 no exterior e retorno. C para a nova espera do painel. P para guarda com mão vazia, reversão integral e bloqueio de conversa após a volta. A primeira falha F5 está preservada no histórico.
+**[M → R](planos/PLANO_ITEM_REAL_M_R.md) · D.** 1798868594351699600 e 1798869389405111900. Um ciclo completo por direção com item real, controle nas duas áreas e restauração bilateral. C para reprodução local dos JSONL. P para S6 humano e causa da desconexão intermitente.
 
 ## 1. Arquitetura e transporte
 

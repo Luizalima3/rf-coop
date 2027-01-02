@@ -1,6 +1,6 @@
 # Plano — Incremento 1: item real na rota M → R
 
-> **Status atual · ida e retorno com broto visível, guarda final pendente.** Este arquivo não autoriza nenhuma
+> **Status atual · ciclo técnico S1–S5 demonstrado nos dois sentidos.** Este arquivo não autoriza nenhuma
 > operação. A execução exige autorização explícita na sessão corrente
 > (regras 9, 10 e 15 do AGENTS.md), PID explícito e cópias temporárias com
 > perfil próprio. Autorizações antigas não valem.
@@ -9,7 +9,31 @@
 > (ENTREGA EV-19d-F7 encerrada; prioridade = gameplay compartilhado).
 > Estado vigente: [ESTADO_CONSOLIDADO](../ESTADO_CONSOLIDADO.md).
 
-## Ensaio real 1798835099198817500 · 01/01/2027 · base 8143ce45 com mudanças locais
+## Resultado de 02/01/2027 · rota R com os dois emissores
+
+Base 0e63cc3d com alterações locais. Duas sessões separadas do s04, entrada de teclado automatizada, sem simulação do item. P1 e P2 usaram a própria mochila. O portador equipou 127×1×1, atravessou, correu no exterior, retornou à Sunshine Inn e guardou o broto na quarta posição. Cada carga descarta o visual antigo e recria outro a partir da mão local confirmada.
+
+| Sessão | PIDs P1 / P2 | Portador | Corrida fora / volta, encaixe ≤ 0,001 | Sequência de retirada / primeira vazia | Tempo do fechamento à retirada |
+|---|---|---|---|---|---|
+| 1798868594351699600 | 13968 / 20220 | P1 | 14/14 e 22/22 | 807 / 964 | 0,297 s |
+| 1798869389405111900 | 7980 / 31856 | P2 | 14/14 e 24/24 | 709 / 866 | 0,219 s |
+
+Na volta, ciclos_mao_real retornou (1, 1, 0) para cada receptor na respectiva sessão. A retirada ocorreu por transição da mão e foi seguida por mão vazia nos quadros 1462428 e 1462469. No exterior houve retirada preventiva para mudar de área. comparar_mao_porta confirmou o broto nos dois extremos. conferir_controle_m aprovou ambas as etapas dos quatro processos. Cada processo teve três retiradas, dois reencontros, reversão de três regiões, restauração da conversa e rollback_s04. Os arquivos s04 e s05 terminaram intactos. Ambos os iniciadores saíram com código zero.
+
+**Evidência visual.** Capturas locais verificadas pela IA. No primeiro ensaio, 20220_1798868951806770500.png e 20220_1798869005562177500.png. No segundo, 7980_1798869748937900600.png e 7980_1798869809825694200.png. Aproximação sem TALK após a volta. S6 humano permanece pendente. O verificador geral da casa inicial ainda sinaliza consumo durante menu. O movimento do NPC ficou em 1, com válido e delta zerados e sequência consumida fixa em 105 nas 346 e 345 amostras. O outro jogador não abriu menu na mesma sessão. Esses critérios gerais não foram alterados.
+
+**Falhas isoladas e mudanças.** A tentativa 1798836216646067200 mostrou divergência na proteção após o menu. R reserva agora 96 bytes em 0x80800A00, com checagem de região livre, backup e reversão. A retomada antes da reinstalação exige três avanços observados. A conversa é bloqueada só após verificar dono, nó e geração na volta. A separação mínima de 220 evita o alvo pré-selecionado observado a 192 unidades. Na tentativa 1798869232281370000 a leitura de P1 falhou durante a drenagem do visual de P2. Após o eco de retirada, a implementação aguarda até dois segundos por listas íntegras no mesmo quadro. Se a inconsistência persistir, aborta sem limpar o comando. O resumo agora preserva o percurso completo para a análise da mão.
+
+**Limite da correção de conexão.** Atalhos isolados nas cópias de ensaio, confirmação de parada em R e espera de inicialização ampliada. Nenhuma perda de P1 nas duas sessões concluídas. A origem dos encerramentos anteriores com resposta incompleta permanece indeterminada. Não há demonstração de transferência de inventário, objetos soltos compartilhados ou persistência.
+
+**Reprodução local.** Arquivos em 00-comum/evidencias/t114b por sessão, incluindo verificacao_r.txt, observacao_visual.txt e resumo_dupla.txt. SHA-256 dos registros lado0 e lado1 na ordem da tabela.
+
+- 411a5183a19071774c7d9a8d0bff2b773d7bdd7a77768152aa7567adb17e3178
+- 9be2013fbeb2ec3addf7822c216bd2bd51dbc7b5b75b0c3965612330deaa92b6
+- db7f8a589f85918654fa4330a84238eda5b7b486f62e2b37a9b6009bd9e73085
+- d534ee5f2091cd2f730b250026ad16be8bf9cb3d6042a6004db079a3d5c6db33
+
+## Histórico · ensaio real 1798835099198817500 · 01/01/2027
 
 **Rota reprovada na retirada pelo menu.** O objetivo é guardar o broto depois da volta sem perder a identidade do parceiro. A hipótese de que o 127 impede todo reencontro foi refutada. A prova exige mão vazia por ação do jogador, desaparecimento observado em P2 e reversão de ambos. Na dúvida, interromper e conferir as cópias. Não reutilizar o slot fora desta rota.
 

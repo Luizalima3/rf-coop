@@ -1,0 +1,6 @@
+1798868594351699600
+Teclado automatizado. Item real. Verificação por sessão.
+P1 PID 13968. Controle e reversão conferidos. 688 pacotes conferidos na casa | Antes da porta: mão vazia | No exterior: mão vazia
+411a5183a19071774c7d9a8d0bff2b773d7bdd7a77768152aa7567adb17e3178
+P2 PID 20220. Controle e reversão conferidos. 699 pacotes conferidos na casa | Antes da porta: item 127 | No exterior: item 127
+9be2013fbeb2ec3addf7822c216bd2bd51dbc7b5b75b0c3965612330deaa92b6

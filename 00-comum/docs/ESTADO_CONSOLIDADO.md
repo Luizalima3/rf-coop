@@ -4,7 +4,7 @@
 
 > **Leia este bloco primeiro.** Ele prevalece sobre qualquer registro datado.
 
-**M → R · [1798835099198817500](planos/PLANO_ITEM_REAL_M_R.md) · parcial.** S04 temporário, 127 real de P1 visível em P2 em corrida fora e na volta. Interação restaurada na origem, movimentos 29/33/34 registrados. O painel final interrompeu a sessão. Retirada por expiração e reversão incompleta nos registros de P1. Duas repetições perderam a conexão inicial. Sem transferência de inventário.
+**[M → R](planos/PLANO_ITEM_REAL_M_R.md) · 02/01/2027.** 127 real demonstrado de P1 para P2 e de P2 para P1 em duas sessões automáticas s04. Ida, volta, guarda pelo painel, parceiro sem TALK no retorno e reversões confirmadas. A causa das desconexões anteriores de P1, a avaliação humana e o verificador geral do menu inicial continuam abertos. Sem transferência entre mochilas.
 
 > O histórico completo anterior à reorganização foi preservado em
 > [`00-comum/historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md`](../historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md).

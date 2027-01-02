@@ -8,7 +8,7 @@
 
 ### E4/E5 · Item real em M → R
 
-Após [1798835099198817500](planos/PLANO_ITEM_REAL_M_R.md), diagnosticar a perda de conexão de P1 na origem, confirmar a guarda pelo painel após o reencontro, conferir as duas reversões e corrigir TALK no parceiro recriado. Repetir no sentido inverso. Expiração e limpeza final não atendem S2.
+[M → R](planos/PLANO_ITEM_REAL_M_R.md) demonstrou S1–S5 por direção em 02/01/2027. Acompanhar estabilidade de P1, investigar o movimento 1 durante o menu inicial e obter S6 humano. Transferência de inventário é outra entrega.
 
 ### EV-19d · E4/B3 · transição assíncrona no modo M
 

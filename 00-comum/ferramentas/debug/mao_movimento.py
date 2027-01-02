@@ -345,8 +345,19 @@ class MaoMovimento:
         exigir(estado in (0, 2, 4), "estado de mão desconhecido")
         if estado == 4:
             exigir(self.fase == 3 and self.chave, "retirada sem pedido")
-            regs, fila = obj.registros_auxiliares(ler)
-            if self.chave[0] in obj.vinculo.membros(ler) or self.chave[1] in regs or self.chave[1] in fila:
+            # O eco 4 precede a drenagem das listas nativas. Uma leitura
+            # interrompida pela remoção não autoriza limpar a caixa de comandos.
+            quadro = ler(obj.mao.FRAME)
+            try:
+                regs, fila = obj.registros_auxiliares(ler)
+                membros = obj.vinculo.membros(ler)
+            except ValueError as erro:
+                if time.monotonic()-self.pedido >= 2:
+                    raise
+                self.c.log("descarte_em_curso", etapa=self.etapa, quadro=quadro, erro=str(erro))
+                return
+            if (not quadro or quadro != ler(obj.mao.FRAME) or ler(CMD) != 4
+                    or self.chave[0] in membros or self.chave[1] in regs or self.chave[1] in fila):
                 exigir(time.monotonic()-self.pedido < 2, "item residual")
                 return
             self.gravar(CMD, bytes(12))
