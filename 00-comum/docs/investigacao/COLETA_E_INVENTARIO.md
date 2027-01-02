@@ -1474,3 +1474,52 @@ se repete ao voltar a A. Variar só a quantidade e depois só o equipamento.
 Se divergir, manter a mão remota desconhecida e investigar a transferência
 entre chão e mochila. Mesmo uma correspondência não identifica uma unidade
 única entre jogadores. Nenhum resultado desta ferramenta concede itens.
+
+<a id="ev95-transferencia"></a>
+
+## EV-95 · Uma unidade entre mochilas reais · 02/01/2027
+
+**Gate E5.** Entregar um broto ao parceiro. A guarda local da EV-95 não demonstrava crédito em outro processo. Hipótese de que a grade real de 60 células aceita duas alterações coordenadas, sem objeto na mão. Exigir item, quantidade, atributo, catálogo e contexto conhecidos, saldo total constante após retomada, demais células intactas e reversão exata. Na divergência, interromper sem reenviar, reverter apenas estados reconhecidos e descartar ambas as cópias. Se a grade fosse reconstruída pelo motor, localizar a operação nativa antes de prosseguir.
+
+**D local.** Em `debug/ensaio_transferencia_127.py`, duas cópias descartáveis do mesmo s05, na casa e com mãos vazias. Sessão `1798870915783760800` em `00-comum/evidencias/ev95/`. Backup das duas grades antes da escrita. Quadro 1502352, quarta célula de 0x80499240, limite 99 em ambos. A previsão da mochila escolheu a pilha existente. Cada escrita alterou quatro bytes em 0x8049924C.
+
+| PID | Antes | Após dez quadros | Reversão pausada |
+|---|---|---|---|
+| P1 16332 | 007f0101 | 02e80000 | 007f0101 |
+| P2 38840 | 007f0101 | 007f0201 | 007f0101 |
+
+No quadro 1502362, ambas as grades inteiras conferiram. O crédito foi desfeito e conferido antes de devolver a unidade ao emissor. Ambas as cópias encerradas. SHA-256 do s05 preservado `7759d98190fc57bfd1c830455990dceb8b298ff6075a460a08d362bbefda7954`. Registros locais `backup.json` (SHA-256 `d6d83297ee93e1f9d17dadf0fa83623fdea68f576574314454e99b0b51dd5dab`) e `eventos.jsonl` (`c0ed7e341074098d97500d8e23eb252f98f4e779d8d71c85d3d2cfa5e55c6991`).
+
+**Limites.** Coordenador local com jogos pausados. Repetir a operação contra as grades já alteradas falha. Interrupções após cada escrita e crédito desconhecido foram testados offline. Se perder acesso, a segurança depende do descarte sem salvar. Sem garantia de atomicidade entre processos, comando jogável, objeto visual, gravação em disco ou sincronização LAN. A próxima prova deve conferir a interface e recarregar duas cópias descartáveis com saldos 0/2, incluindo interrupção entre gravações e recuperação do par anterior. Não habilitar em perfis reais antes disso.
+
+Regressão local da rodada sobre `1db4d1d3` com alterações locais, 2.208 testes aprovados. O CI verde da base não inclui estas alterações.
+
+<a id="modo-t"></a>
+
+## M → T · Entrega de um broto na casa s05
+
+### Como jogar
+
+1. Abra [Jogar_Dupla_Local.cmd](../../../02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd), escolha **M** e depois **T**. A partida dura 120 segundos. Fique na casa e aguarde a sincronização. P1 usa setas e P2 usa I/J/K/L.
+2. Fechem os menus e mantenham as mãos vazias. Com uma janela do jogo em foco, quem oferece aperta **Q** (P1) ou **H** (P2). O outro aperta sua própria tecla em até dez segundos. Soltem entre toques. A mesma tecla não confirma a própria oferta. Sem confirmação, o saldo permanece.
+3. O console exibe o resultado. P1 confere a mochila com M/N e P2 com U/O. Fechem os menus antes do fim. Para devolver, invertam a ordem das teclas.
+4. Ao abrir M → T novamente, as posições P1 e P2 recuperam os saldos. A dupla tem dois brotos ao todo. Somente essa distribuição persiste em `%LOCALAPPDATA%/RF-Coop/s05/brotos.sqlite` no usuário do Windows. Não excluir o arquivo para manter o progresso. A partida normal, os outros modos e os saves nativos continuam independentes.
+
+### Critério e proteção
+
+E5 pede uma entrega entre jogadores. O ensaio anterior perdia o saldo ao fechar. A hipótese é reconstruir a quarta célula em duas cópias limpas a partir de uma única decisão local. Exigir uma entrega, reinício de ambos, devolução, menus e restauração. Em divergência, bloquear a escrita e descartar as cópias. Não reconciliar inventários arbitrários.
+
+O módulo `troca_127.py` aceita apenas a grade s05 esperada, catálogo de limite 99, mãos vazias e cena 12/mapa 33. O iniciador mantém uma trava exclusiva. Cada lado confere seu PID, guarda a grade original e pausa pelo depurador. As barreiras têm prazo. O débito confirmado precede o crédito, com releitura integral. A decisão SQLite só ocorre após os dois lados confirmarem. A versão e o saldo anterior precisam coincidir mesmo se uma devolução posterior recriar a mesma quantidade. P2 é sempre o complemento de P1. Uma interrupção antes da confirmação durável mantém a última versão. Depois da confirmação, a próxima carga reproduz o saldo novo mesmo se faltar o aviso no console. As cópias são descartáveis e o encerramento normal restaura as células conhecidas.
+
+O ensaio automático usa uma base isolada em evidências, entradas de oferta programadas e menus pelo controle temporário. O relatório geral da dupla também exige corrida independente, fora do roteiro de troca. A prova específica cruza sessão, PIDs, versões, saldos, menus, restauração e integridade do s05. Não cobre perda física do banco, troca via LAN, persistência nativa ou uso de outros itens.
+
+### Provas locais de 02/01/2027
+
+Primeiro par sem menus em `1798871439167626300` e `1798871463154271900`. Repetição com um menu por jogador em cada partida nos registros abaixo. O valor da quarta célula foi relido depois dos menus junto das outras 59. O saldo foi reaplicado em novos processos. O primeiro par usou uma base diferente da repetição.
+
+| Sessão em evidencias/t114b | PID P1 / P2 | Carga | Oferta | Após os menus |
+|---|---|---|---|---|
+| 1798871547542833100 | 23508 / 6916 | v0, 1/1 | P1 para P2 | v1, 0/2 |
+| 1798871662608927800 | 29536 / 20728 | v1, 0/2 | P2 para P1 | v2, 1/1 |
+
+`test_troca_127.py` verifica os registros locais se disponíveis. Todos os quatro PIDs encerraram com restauração e s05 intacto. A conferência foi por leitura de memória. O controle por duas pessoas e a apresentação visual dos números no menu continuam sem avaliação humana.

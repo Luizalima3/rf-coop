@@ -260,3 +260,27 @@ def test_rejeita(tipo, chave, valor):
             x[chave] = valor
     with pytest.raises(ValueError):
         verificar(logs)
+
+def test_menu_motion_retido():
+    log = log_menu()
+    for x in log[2:7]:
+        x.update(npc=1, motion=1, seq=12, fase=41., pose="abc", xyz=[60, 1, 323],
+                 valido=0, delta=[0, 0, 0, 0, 20])
+    log[2].update(mundo="controle_bloqueado", recebido=None, publicado=None)
+    assert medir_menu(log)["menu_amostras"] == 4
+    for campo, valor in dict(fase=42, pose="nova", xyz=[61, 1, 323], seq=13,
+                             consumida=13, npc=0, valido=1, contador=3).items():
+        with pytest.raises(ValueError):
+            medir_menu(log[:4] + [dict(log[4], **{campo: valor})] + log[5:])
+
+
+@pytest.mark.parametrize("sid,lado,n", [(1798868594351699600, 0, 346), (1798869389405111900, 1, 345)])
+def test_menu_real_retido(sid, lado, n):
+    import json
+    arq = Path(__file__).resolve().parents[2] / f"evidencias/t114b/{sid}/lado{lado}.jsonl"
+    if not arq.exists():
+        pytest.skip("telemetria local")
+    log = list(map(json.loads, arq.read_text(encoding="utf8").splitlines()))
+    assert medir_menu(log)["menu_amostras"] >= n
+    assert sum(x["tipo"] == "rx" and x["mundo"] == "menu" and x["npc"] == 1
+               and x["consumida"] == 105 for x in log) == n

@@ -21,8 +21,9 @@ import dupla_motion_s05 as dupla  # noqa: E402
 
 CMD = RAIZ / "02-implementacao/C-dolphin/ponte-real/Jogar_Dupla_Local.cmd"
 
-# choice /C NSVRIF: N=1 (casa), S=2, V=3, R=4, I=5, F=6; 0 = Ctrl+C.
+# choice /C NSVRIFT: N=1 (casa), S=2, V=3, R=4, I=5, F=6, T=7; 0 = Ctrl+C.
 ESPERADO = {
+    "7": "--menu-nativo --troca-127",
     "2": "--menu-nativo --reencontro-m",
     "3": "--menu-nativo --reencontro-m --voltar-m",
     "4": "--menu-nativo --reencontro-m --voltar-m --item-retorno --mao-movimento",
@@ -67,7 +68,7 @@ def test_escolha_f_produce_exatamente_os_argumentos_previstos(texto):
 
 def test_escolhas_externas_e_execucao_intactas(texto):
     assert re.search(r"choice /C SMRLN", texto)
-    assert re.search(r"choice /C NSVRIF", texto)
+    assert re.search(r"choice /C NSVRIFT ", texto)
     assert 'if "%MODO%"=="2" set "MENU_ARG=--menu-nativo"' in texto
     assert 'if "%MODO%"=="3" set "MENU_ARG=--menu-nativo --relogio-autorizado"' in texto
     assert 'if "%MODO%"=="4" set "LEVEL_ARG=--nivel1"' in texto

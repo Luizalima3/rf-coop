@@ -107,6 +107,8 @@ class Lado:
         self.delta = ep.ConducaoDelta()
 
     def controles(self):
+        if getattr(getattr(self.mundos, "troca", None), "prova", 0):
+            return dict.fromkeys(("Left", "Right", "Up", "Down"), "0")
         if getattr(getattr(self.mundos, "encontro", None), "prova_p2", False):
             from diagnostico_p2 import controles
             if self.lado == 1 and getattr(self.mundos.encontro, "teclas_p2", False):
@@ -294,7 +296,8 @@ class Lado:
         manual = self.parar is not None
         # teste=True distingue a rota D (roteiro sintético) da F (teclado humano);
         # manual vem de --teclado e é obrigatório nas duas rotas M.
-        teste = getattr(getattr(self.mundos, "encontro", None), "teste", False)
+        teste = (getattr(getattr(self.mundos, "encontro", None), "teste", False)
+                 or bool(getattr(getattr(self.mundos, "troca", None), "prova", 0)))
         log("rede", lado=self.lado, sessao=self.sessao.hex(), peer=self.peer, manual=manual,
             rota_item=bool(getattr(getattr(self.mundos, "encontro", None), "paineis", None)),
             teste=teste, alinhado=self.delta.alinhar_s05, item_casa=self.item_casa is not None,
@@ -342,6 +345,10 @@ class Lado:
         transmitir_mao = isinstance(self.direcao, DirecaoMaoCasa)
         if encontro is not None or self.item_casa:
             roteiro = []
+        if getattr(self.mundos, "troca", None):
+            from troca_127 import Troca
+            self.troca = Troca(self, sl, log)
+            roteiro = []
         while time.monotonic() - inicio < duracao:
             while roteiro and time.monotonic() - inicio >= roteiro[0]:
                 marco = roteiro.pop(0)
@@ -377,6 +384,8 @@ class Lado:
                     break
             if self.menu:
                 self.janela_menu.verificar(sl)
+            if getattr(self, "troca", None):
+                self.troca.ciclo()
             if preparacao:
                 quadro = sl.u32(ep.FRAME)
                 if quadro and quadro != ultimo_quadro:
@@ -633,6 +642,8 @@ def montar_parser():
     parser.add_argument("--prova-p2", action="store_true", help="teste automático de P2 na casa, com P1 parado")
     parser.add_argument("--livre-m", action="store_true")
     parser.add_argument("--mao-movimento", action="store_true")
+    parser.add_argument("--troca-127", action="store_true")
+    parser.add_argument("--prova-troca", action="store_true")
     parser.add_argument("--item-casa", action="store_true")
     parser.add_argument("--item-retorno", action="store_true", help="prova de item na volta do modo M")
     parser.add_argument("--voltar-m", action="store_true", help="monitorar também o retorno à casa")
@@ -643,6 +654,11 @@ def montar_parser():
 
 def validar(args):
     """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
+    if getattr(args, "troca_127", False) or getattr(args, "prova_troca", False):
+        if not (args.troca_127 and args.teclado and args.menu_nativo and args.sem_fala
+                and args.direcao and args.acompanhar and not (args.reencontro_m or args.item_casa
+                or args.relogio_autorizado or args.nivel1)):
+            raise ValueError("troca exige M → T na casa")
     if getattr(args, "escala_f", 1.) != 1. and (not args.corrida_f or not .5 <= args.escala_f <= 1.5):
         raise ValueError("escala de 0,5 a 1,5 apenas para corrida F")
     if getattr(args, "corrida_f", False) and (args.contato_f or not args.livre_m or not args.prova_m_automatica):
@@ -715,6 +731,25 @@ def main():
         validar(args)
     except ValueError as erro:
         parser.error(str(erro))
+    if args.troca_127:
+        import sqlite3
+        from contextlib import closing
+        raiz = bancada.RAIZ / "00-comum/evidencias/ev95"
+        if args.prova_troca:
+            raiz = raiz / str(time.time_ns())
+        else:
+            import os
+            raiz = Path(os.environ["LOCALAPPDATA"]) / "RF-Coop" / "s05"
+        raiz.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(raiz / "exclusivo.sqlite", timeout=0)) as trava:
+            trava.execute("BEGIN EXCLUSIVE")
+            for etapa in ((1, 2) if args.prova_troca else (0,)):
+                partida(args, raiz / "brotos.sqlite", etapa)
+        return
+    partida(args)
+
+
+def partida(args, banco=None, etapa=0):
     if args.prova_p2:
         print("Teste automatico de P2. Nao use os controles.", flush=True)
     elif args.teclado:
@@ -729,6 +764,11 @@ def main():
     print(pasta, flush=True)
     ctx = mp.get_context("spawn")
     mundos = mundo.CanalLocal(ctx) if args.mundo else None
+    if banco:
+        from troca_127 import Canal, saldo
+        mundos.troca = Canal(ctx, banco, etapa)
+        if etapa:
+            exigir(saldo(banco) == (etapa-1, 2-etapa), "saldo inicial da prova")
     if mundos:
         mundos.item_casa = args.item_casa
     if args.reencontro_m:
@@ -772,6 +812,11 @@ def main():
             filho.start()
         for filho in filhos:
             filho.join()
+        if etapa:
+            exigir(saldo(banco) == (etapa, etapa-1), "prova de saldo incompleta")
+            from troca_127 import conferir
+            conferir(pasta, etapa)
+            print("Saldo confirmado após os dois menus e restauração verificada.", flush=True)
         if args.prova_p2:
             from diagnostico_p2 import conferir
             exigir(all(p.exitcode == 0 for p in filhos), "diagnóstico interrompido")

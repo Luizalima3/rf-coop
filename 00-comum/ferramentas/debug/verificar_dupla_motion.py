@@ -189,6 +189,19 @@ def medir_evento(log):
                 desvio_evento=max(math.dist(x["xyz"], parados[0]["xyz"]) for x in parados))
 
 
+def repouso_retido(anterior, janela):
+    """Motion 1 já consumido antes de abrir o menu local do s04."""
+    if not anterior or anterior.get("mundo") != "controle_bloqueado":
+        return False
+    campos = ("fase", "pose", "xyz", "seq", "consumida", "contador", "motion", "npc", "delta")
+    return (all(anterior.get(k) is not None for k in campos)
+            and anterior["npc"] == anterior["motion"] == 1
+            and anterior["seq"] == anterior["consumida"] > 0
+            and anterior.get("valido") == 0 and anterior["delta"][0] == 0
+            and all(x.get("contexto_local") == "MENU"
+                    and all(x.get(k) == anterior[k] for k in campos) for x in janela))
+
+
 def medir_menu(log):
     """Suspensao e retomada do menu nativo, pelos campos da telemetria.
 
@@ -224,7 +237,9 @@ def medir_menu(log):
         exigir(len(janela) >= 3, "menu curto")
         exigir(all(x["publicado"] is None and x["recebido"] is None for x in janela),
                "publicacao durante menu")
-        exigir(all(not x["valido"] and not x["delta"][0] and x["npc"] == 0 for x in janela),
+        exigir(all(not x["valido"] and not x["delta"][0] for x in janela)
+               and (all(x["npc"] == 0 for x in janela)
+                    or (a > 0 and repouso_retido(rx[a - 1], janela))),
                "consumo durante menu")
         exigir(len({x["contador"] for x in janela}) == len({x["delta"][4] for x in janela})
                == len({x["consumida"] for x in janela}) == 1, "contadores durante menu")

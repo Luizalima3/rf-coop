@@ -212,6 +212,15 @@ def test_duas_trocas_com_reuso_do_mesmo_objeto(monkeypatch, motivo, esperado):
         mao.atualizar(False, motivo="encerramento", seq=None)
         assert ram[m.CMD] == 4
         fila.clear()
+        with monkeypatch.context() as parcial:
+            parcial.setattr(m.time, "monotonic", lambda: mao.pedido + 2)
+            with pytest.raises(RuntimeError, match="tardia"):
+                mao.atualizar(False, motivo="encerramento", seq=None)
+        ram[m.CMD+8] = aux + 4
+        with pytest.raises(RuntimeError, match="identidade"):
+            mao.atualizar(False, motivo="encerramento", seq=None)
+        assert ram[m.CMD] == 4
+        ram[m.CMD+8] = aux
         mao.atualizar(False, motivo="encerramento", seq=None)
         assert ram[m.CMD] == 0
     log("mao_restaurada", estado=0)

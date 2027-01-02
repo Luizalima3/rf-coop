@@ -1,10 +1,14 @@
 # Estado consolidado do RF-Coop
 
-## Estado atual vigente (fonte única — atualizado em 01/01/2027)
+## Estado atual vigente (fonte única — atualizado em 02/01/2027)
 
 > **Leia este bloco primeiro.** Ele prevalece sobre qualquer registro datado.
 
-**[M → R](planos/PLANO_ITEM_REAL_M_R.md) · 02/01/2027.** 127 real demonstrado de P1 para P2 e de P2 para P1 em duas sessões automáticas s04. Ida, volta, guarda pelo painel, parceiro sem TALK no retorno e reversões confirmadas. A causa das desconexões anteriores de P1, a avaliação humana e o verificador geral do menu inicial continuam abertos. Sem transferência entre mochilas.
+**[M → R](planos/PLANO_ITEM_REAL_M_R.md) · 02/01/2027.** 127 real demonstrado de P1 para P2 e de P2 para P1 em duas sessões automáticas s04. Ida, volta, guarda pelo painel, parceiro sem TALK no retorno e reversões confirmadas. S6 aprovado pelo operador nas quatro imagens em 02/01/2027. A aprovação cobre a aparência nas capturas, sem validar fluidez ou controle humano da rota. Movimento 1 congelado confirmado nos registros. A causa das perdas anteriores do P1 segue aberta.
+
+**M → T · 02/01/2027.** Oferta e aceite de um broto disponíveis na casa s05. Duas cópias novas recuperaram 0/2 e aceitaram a devolução para 1/1. Teste automático com ambos os menus e restauração. Persistência local do mod, exclusiva de T. Teclado por duas pessoas, gravação nativa e LAN pendentes. [Controles e evidências](investigacao/COLETA_E_INVENTARIO.md#modo-t).
+
+**[EV-95 · transferência em RAM](investigacao/COLETA_E_INVENTARIO.md#ev95-transferencia) · D.** Duas cópias s05, um broto de P1 para P2, saldos 1/1 → 0/2 após dez quadros e reversão integral. Ensaio inicial anterior à persistência de M → T. Falta salvar e recarregar inventários nativos independentes.
 
 > O histórico completo anterior à reorganização foi preservado em
 > [`00-comum/historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md`](../historico/ESTADO_CONSOLIDADO_HISTORICO_ATE_2026-12-26.md).

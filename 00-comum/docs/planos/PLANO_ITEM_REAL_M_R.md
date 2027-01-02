@@ -1,6 +1,6 @@
 # Plano — Incremento 1: item real na rota M → R
 
-> **Status atual · ciclo técnico S1–S5 demonstrado nos dois sentidos.** Este arquivo não autoriza nenhuma
+> **Status atual · ciclo técnico S1–S5 demonstrado nos dois sentidos. S6 aprovado nas imagens.** Este arquivo não autoriza nenhuma
 > operação. A execução exige autorização explícita na sessão corrente
 > (regras 9, 10 e 15 do AGENTS.md), PID explícito e cópias temporárias com
 > perfil próprio. Autorizações antigas não valem.
@@ -20,7 +20,17 @@ Base 0e63cc3d com alterações locais. Duas sessões separadas do s04, entrada d
 
 Na volta, ciclos_mao_real retornou (1, 1, 0) para cada receptor na respectiva sessão. A retirada ocorreu por transição da mão e foi seguida por mão vazia nos quadros 1462428 e 1462469. No exterior houve retirada preventiva para mudar de área. comparar_mao_porta confirmou o broto nos dois extremos. conferir_controle_m aprovou ambas as etapas dos quatro processos. Cada processo teve três retiradas, dois reencontros, reversão de três regiões, restauração da conversa e rollback_s04. Os arquivos s04 e s05 terminaram intactos. Ambos os iniciadores saíram com código zero.
 
-**Evidência visual.** Capturas locais verificadas pela IA. No primeiro ensaio, 20220_1798868951806770500.png e 20220_1798869005562177500.png. No segundo, 7980_1798869748937900600.png e 7980_1798869809825694200.png. Aproximação sem TALK após a volta. S6 humano permanece pendente. O verificador geral da casa inicial ainda sinaliza consumo durante menu. O movimento do NPC ficou em 1, com válido e delta zerados e sequência consumida fixa em 105 nas 346 e 345 amostras. O outro jogador não abriu menu na mesma sessão. Esses critérios gerais não foram alterados.
+**Evidência visual.** Capturas locais verificadas pela IA. No primeiro ensaio, 20220_1798868951806770500.png e 20220_1798869005562177500.png. No segundo, 7980_1798869748937900600.png e 7980_1798869809825694200.png. Aproximação sem TALK após a volta.
+
+**S6 · 02/01/2027.** O operador respondeu “Sim, aprovo a aparência nessas imagens”. A casa inicial veio do s05, sessão `1798789488243794200`, arquivo `17544_1798789555261477300.png`. Na sessão s04 `1798868594351699600`, P1 → P2, foram apresentados exterior, retorno e guarda em `20220_1798868773309005200.png`, `20220_1798868951806770500.png` e `20220_1798869005562177500.png`. Arquivos locais em `00-comum/evidencias/t114b/<sessão>/`. A inspeção não atesta fluidez, operação humana nem apreciação visual bilateral. S1–S5 continuam automáticos nos dois sentidos.
+
+**Menu inicial.** As duas publicações 105 no quadro 1459148 trazem remoto 1, movimento 1 e validade 1. A ponte alimenta a caixa. Em `motion_quadro.s`, consumir incrementa o contador e copia a sequência. Selecionar chama FUN_800F33F8 se o índice mudou. O escritor nativo de +0x100 é FUN_80064C6C em 0x80064CE8 ([T113](../investigacao/TAREFA_113_MOTION_POR_ATOR.md)). A atribuição desta execução é inferida pela sequência, sem rastreamento da instrução nesses dois jogos. Invalidar a caixa não zera o campo do ator. O ramo de ausência não consome e só solicita 0 ao esgotar a tolerância nas chamadas da rotina.
+
+Nas 346/345 amostras, desde antes do menu, fase 41/67 respectivamente, pose, posição, contador 2 e sequência consumida 105 permaneceram constantes. O índice retido não indica deslocamento. O verificador confundia índice diferente de zero com consumo. Agora exige evidência contínua desde o bloqueio anterior, menu local, comando inválido, delta inativo e estável, sem aceitação ou publicação, além da retomada já exigida. O outro jogador não abriu o menu nessa mesma sessão. Não há sinal de perda de controle por esse índice.
+
+**P1.** Em `1798869232281370000`, quadro 1459798, modo 4, cerca de 204 ms após preparar a saída, a ponte falhou com ponteiro inválido ao encerrar a mão da casa na fase 3. O caminho de confirmação do eco 4 percorre registros auxiliares e membros. Sem pilha completa não se distingue o nó. P1 ainda pausou e restaurou, P2 perdeu a barreira. A espera de dois segundos permite drenar as listas e falha fechada, com limite externo de três segundos no encerramento. A limpeza agora também recusa confirmação tardia ou par objeto/auxiliar divergente. As duas sessões boas não demonstram cura de desconexões.
+
+Em `1798835472913082900` e `1798835549207659300` houve resposta incompleta do depurador de P1 sem pausa final. Em `1798836982271111000` havia processo sem leitura e em `1798838471273672400` o quadro parado era de P2. Causa comum não demonstrada. Na recorrência preservar operação e pilha da exceção antes da reversão.
 
 **Falhas isoladas e mudanças.** A tentativa 1798836216646067200 mostrou divergência na proteção após o menu. R reserva agora 96 bytes em 0x80800A00, com checagem de região livre, backup e reversão. A retomada antes da reinstalação exige três avanços observados. A conversa é bloqueada só após verificar dono, nó e geração na volta. A separação mínima de 220 evita o alvo pré-selecionado observado a 192 unidades. Na tentativa 1798869232281370000 a leitura de P1 falhou durante a drenagem do visual de P2. Após o eco de retirada, a implementação aguarda até dois segundos por listas íntegras no mesmo quadro. Se a inconsistência persistir, aborta sem limpar o comando. O resumo agora preserva o percurso completo para a análise da mão.
 
@@ -176,7 +186,7 @@ Lançador: escolha **R** de `Jogar_Dupla_Local.cmd` =
    outro item real → "Este item ainda não aparece no parceiro." O registro
    passa a guardar a identidade real (`diagnostico: candidato <hex>`) para o
    ponto exato da falha sem novo ensaio.
-3. **Observação visual (P).** Toda evidência é de memória ("sem captura de
+3. **Observação visual (aprovada nas capturas acima).** Toda evidência é de memória ("sem captura de
    tela"; "A aparência ainda depende de avaliação visual"). O jogador deve
    registrar em `observacao_visual.txt`.
 4. **Aceite pelo relatório existente** (critérios S1–S6 abaixo) — sem código

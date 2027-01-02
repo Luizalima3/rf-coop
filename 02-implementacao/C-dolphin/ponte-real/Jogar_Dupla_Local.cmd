@@ -37,7 +37,8 @@ echo No exterior cada jogador para na faixa indicada. Na volta P1 vai para a esq
 echo R sincroniza o item em movimento por 35 segundos em cada destino.
 echo F usa s04. Afastem-se ao aviso. Ao sair, o parceiro some nos dois jogos.
 echo F permite uma ida e volta pela porta da casa. Sem menus depois da saida.
-choice /C NSVRIF /N /M "[N] casa / [S] ida / [V] ida e volta / [R] rota com item / [I] item na casa / [F] livre experimental "
+echo T salva somente os dois brotos no RF-Coop. Q para P1, H para P2. Fiquem na casa.
+choice /C NSVRIFT /N /M "[N] casa / [S] ida / [V] ida e volta / [R] rota com item / [I] item na casa / [F] livre / [T] troca "
 rem Selecao exata por SUB: o comando `set` zera o errorlevel, portanto a
 rem cascata por faixas (if errorlevel N) nunca disparava depois do primeiro
 rem set -- as escolhas V, R, I e F recebiam os argumentos de S. Corrigido
@@ -50,7 +51,8 @@ if "%SUB%"=="3" set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m"
 if "%SUB%"=="4" set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --item-retorno --mao-movimento"
 if "%SUB%"=="5" set "MENU_ARG=--menu-nativo --item-casa"
 if "%SUB%"=="6" set "MENU_ARG=--menu-nativo --reencontro-m --voltar-m --livre-m"
-if not "%SUB%"=="2" if not "%SUB%"=="3" if not "%SUB%"=="4" if not "%SUB%"=="5" if not "%SUB%"=="6" goto fim
+if "%SUB%"=="7" set "MENU_ARG=--menu-nativo --troca-127"
+if not "%SUB%"=="2" if not "%SUB%"=="3" if not "%SUB%"=="4" if not "%SUB%"=="5" if not "%SUB%"=="6" if not "%SUB%"=="7" goto fim
 goto pos_modo
 
 :pos_modo

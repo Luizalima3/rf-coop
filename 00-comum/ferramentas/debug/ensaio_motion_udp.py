@@ -175,7 +175,8 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
         import menu_s05
         # Na rota automática não deixar as teclas digitadas no PC abrirem menus.
         if not getattr(encontro, "teste", False):
-            menu_s05.controles(tmp, dupla.lado, automatico=dupla.corrida,
+            prova_troca = getattr(getattr(dupla.mundos, "troca", None), "prova", 0)
+            menu_s05.controles(tmp, dupla.lado, automatico=dupla.corrida or bool(prova_troca),
                                mao=item_casa or getattr(encontro, "mao_movimento", False))
             if getattr(encontro, "paineis", None) and os.environ.get("RF_TESTE_TECLADO_R") == "1":
                 import re
@@ -425,6 +426,11 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
                 # Nenhuma falha mascara a outra; endereços sem confirmação são
                 # registrados exatamente e o backup é preservado.
                 pendencias = []
+                if getattr(dupla, "troca", None):
+                    try:
+                        dupla.troca.restaurar()
+                    except Exception as erro:
+                        pendencias.append(f"mochila: {erro!r}")
                 if item_casa and dupla.item_casa:
                     try:
                         dupla.item_casa.restaurar()

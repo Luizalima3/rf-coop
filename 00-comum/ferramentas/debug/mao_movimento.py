@@ -360,6 +360,9 @@ class MaoMovimento:
                     or self.chave[0] in membros or self.chave[1] in regs or self.chave[1] in fila):
                 exigir(time.monotonic()-self.pedido < 2, "item residual")
                 return
+            exigir((ler(CMD+4), ler(CMD+8)) == self.chave[:2] and ler(CMD) == 4,
+                   "identidade da retirada divergente")
+            exigir(time.monotonic()-self.pedido < 2, "retirada tardia")
             self.gravar(CMD, bytes(12))
             self.c.log("mao_retirada", etapa=self.etapa, objeto=self.chave[0],
                        motivo=self.motivo, seq=self.seq_retirada)

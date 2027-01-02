@@ -7,7 +7,11 @@
 > Regra: em divergência, vale a linha mais recente cuja evidência for mais
 > forte (D > C > H); a substituída fica registrada como R com sua fonte.
 
-**[M → R](planos/PLANO_ITEM_REAL_M_R.md) · D.** 1798868594351699600 e 1798869389405111900. Um ciclo completo por direção com item real, controle nas duas áreas e restauração bilateral. C para reprodução local dos JSONL. P para S6 humano e causa da desconexão intermitente.
+**[M → R](planos/PLANO_ITEM_REAL_M_R.md) · D.** 1798868594351699600 e 1798869389405111900. Um ciclo completo por direção com item real, controle nas duas áreas e restauração bilateral. C para reprodução local dos JSONL. S6 aprovado pelo operador nas quatro imagens em 02/01/2027. A aprovação cobre a aparência nas capturas, sem validar fluidez ou controle humano da rota. C para movimento retido no menu. P para a causa das desconexões antigas.
+
+**M → T · D automático.** Sessões `1798871547542833100` e `1798871662608927800`. Oferta e devolução com reinício, menus e restauração nos quatro PIDs. C para concorrência, repetição de versão e interrupção SQLite. P para teclado humano e persistência nativa. [Controles e evidências](investigacao/COLETA_E_INVENTARIO.md#modo-t).
+
+**[EV-95 · transferência em RAM](investigacao/COLETA_E_INVENTARIO.md#ev95-transferencia) · D local.** Sessão `1798870915783760800`, PIDs 16332 e 38840. Débito, crédito e restauração das grades conferidos. C para recusa de repetição e interrupções simuladas. P para persistência, confirmação pela interface e recuperação entre máquinas.
 
 ## 1. Arquitetura e transporte
 
