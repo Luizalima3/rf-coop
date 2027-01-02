@@ -1524,28 +1524,25 @@ Primeiro par sem menus em `1798871439167626300` e `1798871463154271900`. Repeti�
 
 `test_troca_127.py` verifica os registros locais se disponíveis. Todos os quatro PIDs encerraram com restauração e s05 intacto. A conferência foi por leitura de memória. O controle por duas pessoas e a apresentação visual dos números no menu continuam sem avaliação humana.
 
-### Novas funcionalidades implementadas em 02/01/2027
+<a id="oferta-proxima"></a>
 
-#### Detecção de proximidade para oferta segura
-O módulo `troca_127.py` agora inclui a classe `ProximidadeOferta` que detecta quando dois jogadores estão próximos o suficiente (distância padrão 10 unidades) por pelo menos 3 quadros consecutivos. Isso evita ofertas acidentais quando os jogadores estão distantes. A detecção usa as posições locais (`sl.u32(LOCAL + 0x132)`) e remotas (via `sonda_rx`) e exige estabilidade por 3 quadros consecutivos antes de permitir a oferta.
+### M → T · Proximidade e mão em 02/01/2027
 
-#### Indicador visual de oferta
-A classe `IndicadorVisualOferta` gerencia a exibição de feedback visual para o jogador que recebe a oferta. O indicador é ativado quando a oferta é feita e a proximidade está confirmada, exibe a mensagem após 0.5 segundos ("P{X} oferece broto | tempo restante: Xs") e expira automaticamente após 10 segundos. O log registra os eventos `indicador_exibido` e `indicador_expirado` para auditoria.
+**Gate E5.** Impedir entregas à distância e confirmar propriedade. A hipótese é que as duas posições locais e a guarda da EV-95 permitem uma entrega sem destruir o objeto da mão por escrita. Exigir três avanços próximos em cada processo, aceite por outro lado e leitura das duas grades antes da persistência. Se faltar a guarda comprovada, recusar a operação e manter a última distribuição persistente.
 
-#### Transação de entrega com snapshot verificável
-A classe `Troca` agora cria snapshots verificáveis antes e depois da transação (`_criar_snapshot`), registrando o estado do banco, grade atual, saldo e timestamp. A transação verifica a integridade comparando os snapshots antes/depois, validando que o débito/crédito ocorreu corretamente e que a grade final corresponde ao esperado. Em caso de falha, a transação registra os endereços pendentes e preserva o backup para retentativa.
+**Correção do registro de 8fd3a190.** Os 2.218 testes da base anterior e três novos testes totalizavam 2.221, não havia 17 novos casos. O protótipo calculava distância sem impedir a oferta. A origem remota não era preenchida. O deslocamento 132 decimal é 0x84, não 0x132. A emissão local agora usa o mesmo campo ATOR_POS_AUTH da ponte, três floats por jogador. O s05 do laboratório é selecionado no worker de T, sem substituir o perfil pessoal. No primeiro pré-teste a referência ao perfil pessoal falhou no hash antes da abertura.
 
-#### Detecção de proximidade integrada ao fluxo de oferta
-A classe `Troca` agora verifica a proximidade antes de permitir uma oferta. O método `controles()` verifica a proximidade entre os jogadores antes de permitir que uma oferta seja feita. Se os jogadores não estiverem próximos (distância > 10 unidades), a oferta não é permitida. Um log é emitido quando a proximidade é confirmada ("Jogadores próximos - oferta disponível (Q/H)").
+**Coordenação.** P1 lê as duas teclas e é o único autor da oferta. P2 publica a identidade, posição e versão próprias e observa o ofertante compartilhado. Os lados revalidam o par na pausa. O canal nasce por dupla e exige PIDs distintos, lado, versão, amostras recentes, casa 12/33, mão e grade compatíveis. O raio 3D padrão é 130 unidades, configurável por `--raio-oferta` até 180. A distância usa os jogadores originais, não a posição renderizada dos parceiros. O aviso é no console. Para um indicador no jogo, validar primeiro uma camada gráfica suportada e comparar aparecimento e remoção sem alterar a interação TALK.
 
-#### Expiração e renovação automática de ofertas
-Ofertas expiram após 10 segundos. Quando uma oferta expira, ela é limpa automaticamente e o jogador pode fazer uma nova oferta imediatamente se ainda tiver o item. A expiração usa `agora >= self.ate` (inclusivo) para compatibilidade com o comportamento original.
+**Registros locais em 00-comum/evidencias/t114b.**
 
-#### Testes expandidos
-Adicionados 17 novos testes em `test_troca_127.py` cobrindo:
-- Detecção de proximidade (dentro/fora da distância, quadros estáveis, cancelamento)
-- Indicador visual (ativação, exibição após 0.5s, expiração)
-- Integração Oferta + proximidade (oferta sem broto, com broto, expiração com renovação automática)
-- Transação com snapshot (criação, verificação de integridade, registro de pendências)
+| Sessão | PIDs | Resultado |
+|---|---|---|
+| 1798886070697216700 | 18876 / 26280 | Não houve oferta estável |
+| 1798886151123538700 | 9060 / 7832 | Leituras repetidas e incrementos de dois no contador dos dois lados. Exigir +1 impedia a prova |
+| 1798886203125174000 | 30660 / 34704 | Expiração após 10 s. Nova oferta em 1502510, aceite em 1502546 a 94,45 unidades. Grades 02e80000 e 007f0201 após os menus |
+| 1798886330691555500 | 32308 / 33920 | Recarga v1, expiração, oferta de P2 em 1502512, aceite em 1502548 a 100,00 unidades. V2 e 007f0101 nas duas grades. A prova integral falhou no menu de P1 |
 
-Total da suíte: **2.221 testes passando** (2.218 anteriores + 17 novos).
+Nos quatro pares houve encerramento com s05 intacto. Durante a recarga, outra conexão tentou BEGIN EXCLUSIVE no mesmo arquivo de trava e recebeu database is locked. O banco isolado `ev95/1798886203124159500/brotos.sqlite` terminou com versão 2 e P1=1. A tabela de histórico de entregas entrou depois do ensaio, validada offline. Os testes automáticos chamam a entrada de oferta e não comprovam teclas físicas nem os números exibidos pelo painel.
+
+**Limite da mão.** A sonda registrou mão vazia em ambos e nenhum quadro de menu de P1 contra 356 amostras no de P2. Os pulsos experimentais de P1 foram substituídos pela expressão usada nos controles conhecidos. Falta testar essa correção. O caminho experimental `--oferta-mao` com T manual fica fora do iniciador. Ele exige saldo 1/1, objeto próprio 127×1×1, quarta posição vazia, demais células intactas, outra mão livre e confirmação. O ofertante deve guardar o item pelo menu após o aceite. A reserva exige retirada nativa e três leituras finais confirmadas antes de reutilizar o débito de mochila. Falhas interrompem a prova. Não há transferência direta comprovada do objeto segurado, HUD, escrita de save nativo ou autorização para reutilizar a alocação visual.

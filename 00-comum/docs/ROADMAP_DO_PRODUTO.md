@@ -8,6 +8,8 @@
 
 ### E4/E5 · Item real em M → R
 
+**[Proximidade · 02/01/2027](investigacao/COLETA_E_INVENTARIO.md#oferta-proxima).** E5 · Reproduzir abertura do painel do ofertante isolando os comandos temporários. Exigir broto confirmado na mão, aceite, retirada e guarda EV-95, débito e crédito únicos, recarga e verificação visual. Manter T de mochila separado até demonstrar o ciclo.
+
 **M → T · E5.** A distribuição de dois brotos já persiste entre duplas temporárias do s05. Validar Q/H com operadores e decidir a reconciliação com inventários independentes antes de permitir uso fora da casa. A próxima prova de persistência nativa continua separada. [Controles e evidências](investigacao/COLETA_E_INVENTARIO.md#modo-t).
 
 [M → R](planos/PLANO_ITEM_REAL_M_R.md) demonstrou S1–S5 por direção em 02/01/2027. S6 aprovado pelo operador nas quatro imagens em 02/01/2027. A aprovação cobre a aparência nas capturas, sem validar fluidez ou controle humano da rota. O movimento 1 permaneceu congelado. Acompanhar perdas de P1 separadamente. Após a [EV-95 · transferência em RAM](investigacao/COLETA_E_INVENTARIO.md#ev95-transferencia), validar recarga de duas cópias descartáveis e recuperação de falha entre gravações antes de habilitar a troca livre.

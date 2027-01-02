@@ -121,6 +121,10 @@ def test_teclas_exigem_foco_e_novo_toque(monkeypatch):
     troca.c = SimpleNamespace(prova=0, pids=[10, 11], pedido=SimpleNamespace(value=-1))
     troca.inicio = 0
     troca.estado = (0, 1)
+    troca.perto = True
+    troca.distancia, troca.quadros, troca.objetos = 1, (3, 3), (0, 0)
+    troca.log = lambda *a, **kw: None
+    troca.c.ofertante = SimpleNamespace(value=-1)
     troca.teclas = (True, True)
     troca.oferta = Oferta()
     troca.sl = None
@@ -159,7 +163,7 @@ def test_proximidade_oferta():
     assert not prox.esta_proximo()
 
     # Dentro da distância, mas poucos quadros
-    for i in range(2):
+    for i in (1, 2):
         evento = prox.atualizar((0, 0, 0), (5, 0, 0), i)
         assert evento is None
         assert not prox.esta_proximo()
@@ -213,6 +217,7 @@ def test_oferta_com_proximidade():
     from types import SimpleNamespace
 
     oferta = Oferta()
+    oferta.proximidade.distancia_maxima = 10
     base_time = time.monotonic()
 
     # Sem proximidade - não deve permitir oferta
@@ -228,16 +233,49 @@ def test_oferta_com_proximidade():
     assert oferta.proximidade.esta_proximo()
 
     # Tenta oferecer sem broto (n=0)
-    oferta.tecla(0, base_time + 6, 0, pos_local, pos_remoto, quadro + 5)
+    oferta.tecla(0, base_time + 6, 0, pos_local, pos_remoto, quadro + 4)
     # Não deve criar oferta se n=0 (sem broto)
     assert oferta.origem == -1
 
     # Com broto (n=1) - oferta feita em base_time + 6, expira em base_time + 16
-    oferta.tecla(0, base_time + 6, 1, pos_local, pos_remoto, quadro + 5)
+    oferta.tecla(0, base_time + 6, 1, pos_local, pos_remoto, quadro + 4)
     assert oferta.origem == 0
 
     # Expiração: após expiração, nova oferta é criada automaticamente (mesmo jogador)
-    oferta.tecla(0, base_time + 17, 1, pos_local, pos_remoto, quadro + 5)
+    oferta.tecla(0, base_time + 17, 1, pos_local, pos_remoto, quadro + 4)
     # Após expiração, nova oferta é criada automaticamente (mesmo jogador tem item)
     assert oferta.origem == 0
     assert oferta.ate == base_time + 27
+
+
+def test_quadro_repetido_salto_e_afastamento():
+    from troca_127 import ProximidadeOferta
+    prox = ProximidadeOferta(130, passo=2)
+    for q in (100, 100, 100, 102, 106, 108):
+        prox.atualizar((0, 0, 0), (100, 0, 0), q)
+        assert not prox.esta_proximo()
+    prox.atualizar((0, 0, 0), (100, 0, 0), 110)
+    assert prox.esta_proximo()
+    prox.atualizar((0, 0, 0), (131, 0, 0), 110)
+    assert not prox.esta_proximo()
+
+
+def test_distante_nao_abre_nem_confirma():
+    o = Oferta()
+    assert o.tecla(0, 0, 1, (0, 0, 0), (999, 0, 0), 1) is None
+    assert o.origem == -1
+    for q in range(2, 5):
+        o.tecla(0, q, 1, (0, 0, 0), (1, 0, 0), q)
+    assert o.origem == 0
+    assert o.tecla(1, 5, 1, (0, 0, 0), (200, 0, 0), 5) is None
+    assert o.origem == -1
+
+
+def test_registro_atomico_sem_reenvio(tmp_path):
+    p = tmp_path / "dupla.db"
+    saldo(p, saldo(p), 0)
+    with pytest.raises(RuntimeError):
+        saldo(p, (0, 1), 0)
+    db = sqlite3.connect(p)
+    assert db.execute("SELECT versao,origem,antes,depois FROM entregas").fetchall() == [(1,0,1,0)]
+    db.close()

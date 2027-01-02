@@ -177,7 +177,11 @@ def executar(tmp, log, corte_ativo, codigo=None, dupla=None):
         if not getattr(encontro, "teste", False):
             prova_troca = getattr(getattr(dupla.mundos, "troca", None), "prova", 0)
             menu_s05.controles(tmp, dupla.lado, automatico=dupla.corrida or bool(prova_troca),
-                               mao=item_casa or getattr(encontro, "mao_movimento", False))
+                               mao=item_casa or getattr(encontro, "mao_movimento", False)
+                               or getattr(getattr(dupla.mundos, "troca", None), "exigir_mao", False))
+            if prova_troca and dupla.mundos.troca.sondar and not dupla.lado:
+                from troca_127 import painel_automatico
+                painel_automatico(tmp)
             if getattr(encontro, "paineis", None) and os.environ.get("RF_TESTE_TECLADO_R") == "1":
                 import re
                 for arq in ("WiimoteNew.ini", "GCPadNew.ini"):

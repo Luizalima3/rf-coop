@@ -838,3 +838,33 @@ def test_lacuna_nao_simula_retirada(quadros):
         d[v.mao.FRAME] = q
         resultado = m.observar(d.get, q)
     assert "após lacuna" in resultado
+
+
+@pytest.mark.parametrize("codigo,atributo", [(None, 1), (635, 1), (127, 2)])
+def test_oferta_recusa_mao_incorreta(quadros, codigo, atributo):
+    from troca_127 import objeto_ofertavel, BASE
+    a = replace(quadros(codigo, grade={0:635, 2:0}), contexto=(12, 33, P, 0x929FC940))
+    if codigo == 127:
+        a.palavras[O+0x78] = atributo << 24 | 1 << 16
+    assert objeto_ofertavel(a, BASE, P) is None
+
+
+def test_oferta_exige_guarda_ev95(quadros):
+    from troca_127 import objeto_ofertavel, BASE, Guarda
+    def ler(codigo, guardado=False, acao=0):
+        a = quadros(codigo, grade={0:635, 2:0, **({3:127} if guardado else {})}, acao=acao)
+        a.palavras[obs.BASE+4] = 630 << 16 | 0x101
+        a.palavras[0x804A1A14 + 0x34*630] = 1 << 8
+        return replace(a, contexto=(12, 33, P, 0x929FC940),
+                       grade=obs.audit.ler_inventario(a.palavras.__getitem__))
+    a = ler(127)
+    assert objeto_ofertavel(a, BASE, P) == O
+    assert objeto_ofertavel(replace(a, contexto=(13, 33, P, 0x929FC940)), BASE, P) is None
+    with pytest.raises(RuntimeError):
+        Guarda(a, O+4)
+    with pytest.raises(RuntimeError):
+        Guarda(a, O).observar(ler(None, True))
+    g = Guarda(a, O)
+    assert not g.observar(ler(127, True, 0x11))
+    for esperado in (False, False, True):
+        assert g.observar(ler(None, True)) is esperado

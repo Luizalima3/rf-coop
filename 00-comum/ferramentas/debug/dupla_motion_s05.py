@@ -581,6 +581,10 @@ def worker(pasta, lado, sessao, canal, peer, barreira, corte, combinado, aproxim
         dupla = Lado(lado, sessao, canal, peer, barreira)
         dupla.corte = corte
         dupla.mundos = mundos
+        if getattr(mundos, "troca", None):
+            # Worker isolado. A referência M/T é o perfil do laboratório.
+            from ensaio_mochila_s05 import PERFIL, ESTADO
+            bancada.jc.PERFIL, bancada.jc.ESTADO = PERFIL, ESTADO
         dupla.menu = menu
         dupla.relogio = relogio
         dupla.nivel1 = nivel1
@@ -642,7 +646,12 @@ def montar_parser():
     parser.add_argument("--prova-p2", action="store_true", help="teste automático de P2 na casa, com P1 parado")
     parser.add_argument("--livre-m", action="store_true")
     parser.add_argument("--mao-movimento", action="store_true")
+    parser.add_argument("--oferta-mao", action="store_true", help="experimental, exige guarda nativa após aceite")
+    parser.add_argument("--raio-oferta", type=float, default=130)
     parser.add_argument("--troca-127", action="store_true")
+    parser.add_argument("--retomar-prova", type=int)
+    parser.add_argument("--sondar-mao", action="store_true")
+    parser.add_argument("--somente-ida", action="store_true")
     parser.add_argument("--prova-troca", action="store_true")
     parser.add_argument("--item-casa", action="store_true")
     parser.add_argument("--item-retorno", action="store_true", help="prova de item na volta do modo M")
@@ -654,6 +663,8 @@ def montar_parser():
 
 def validar(args):
     """Recusa combinacoes incoerentes; o manual implica conducao combinada."""
+    if getattr(args, "oferta_mao", False) and (not args.troca_127 or args.prova_troca):
+        raise ValueError("oferta da mão exige T separado do roteiro de mochila")
     if getattr(args, "troca_127", False) or getattr(args, "prova_troca", False):
         if not (args.troca_127 and args.teclado and args.menu_nativo and args.sem_fala
                 and args.direcao and args.acompanhar and not (args.reencontro_m or args.item_casa
@@ -736,14 +747,17 @@ def main():
         from contextlib import closing
         raiz = bancada.RAIZ / "00-comum/evidencias/ev95"
         if args.prova_troca:
-            raiz = raiz / str(time.time_ns())
+            raiz = raiz / str(args.retomar_prova or time.time_ns())
+            if args.retomar_prova and not (raiz / "brotos.sqlite").is_file():
+                parser.error("base de prova ausente")
         else:
             import os
             raiz = Path(os.environ["LOCALAPPDATA"]) / "RF-Coop" / "s05"
         raiz.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(raiz / "exclusivo.sqlite", timeout=0)) as trava:
             trava.execute("BEGIN EXCLUSIVE")
-            for etapa in ((1, 2) if args.prova_troca else (0,)):
+            etapas = (2,) if args.retomar_prova else (1,) if args.somente_ida else (1, 2)
+            for etapa in (etapas if args.prova_troca else (0,)):
                 partida(args, raiz / "brotos.sqlite", etapa)
         return
     partida(args)
@@ -766,7 +780,9 @@ def partida(args, banco=None, etapa=0):
     mundos = mundo.CanalLocal(ctx) if args.mundo else None
     if banco:
         from troca_127 import Canal, saldo
-        mundos.troca = Canal(ctx, banco, etapa)
+        mundos.troca = Canal(ctx, banco, etapa, args.raio_oferta)
+        mundos.troca.exigir_mao = args.oferta_mao
+        mundos.troca.sondar = bool(etapa and args.sondar_mao)
         if etapa:
             exigir(saldo(banco) == (etapa-1, 2-etapa), "saldo inicial da prova")
     if mundos:
